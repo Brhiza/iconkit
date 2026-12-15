@@ -1,0 +1,29 @@
+# IconKit
+
+Android 图标包的公共代码。完整客户端、图标与构建脚本见 [pack/toast](https://github.com/Brhiza/iconkit/tree/pack/toast)。main 只维护公共模块，不能单独生成客户端 APK。从 main 向图标包分支合并更新，公共修复在 main 提交。
+
+## Java 核心
+
+PackMapping 合并内置 appfilter、可见入口和手选覆盖，输出文本与二进制 XML。ApkV2Signer 用调用方提供的 RSA 密钥和证书签署本地生成的未签名 APK。输入限可信的自有构建文件。JDK 11 以上可在仓库根目录测试。
+
+```sh
+out=$(mktemp -d)
+javac --release 11 -encoding UTF-8 -d "$out" framework/src/iconkit/*.java framework/Check.java
+java -ea -cp "$out" Check
+```
+
+## 本地导出静态图标主题（实验）
+
+使用 Python 3.9 以上和 Pillow 9.1 以上。输入 APK 需包含 assets/appfilter.xml 和 res/drawable-nodpi-v4 下的方形 PNG。读取打包成品，无需签名密钥。以吐司为例，先在 pack/toast 构建调试包，再运行以下命令。
+
+```sh
+for fmt in itz mtz; do
+  python3 framework/export_themes.py dist/toast-icon-pack-1.8.5-debug.apk "dist/toast-1.8.5.$fmt" --title 吐司拟物 --author Brhiza --version 1.8.5
+done
+```
+
+- vivo / iQOO ITZ 使用 icons/包名.png，默认 sysromver 为 16.0，可用 --rom 调整。结构参考 [OriginOS ITZ Theme Studio](https://github.com/NoelLuo/originos-itz-theme-studio)。
+- 小米 MTZ 使用嵌套 icons 压缩包中的 res/drawable-xxhdpi/包名.png，默认 uiVersion 为 12，可用 --ui 调整。结构参考 [IconPack to MTZ](https://github.com/Adiker/IconPack-to-MTZ)。
+- 输出 192 × 192 RGBA PNG，保留包名大小写。同包多图跳过，旁边生成 CSV。包含仅包名映射，导出数量不代表真实启动入口命中。无壁纸、锁屏、动态日期或预览。只验证结构与图像，未验证系统导入。重复运行需换新文件名。
+
+[MIT](https://github.com/Brhiza/iconkit/blob/main/LICENSE) 仅适用于项目自有代码，图片、品牌和第三方材料不在授权范围内。

@@ -1,0 +1,131 @@
+"""Export static package icons from a trusted local APK with PNG drawables."""
+import argparse
+import csv
+import re
+import time
+import xml.etree.ElementTree as ET
+from collections import defaultdict
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from PIL import Image
+
+FORMATS = {"itz": ("icons/", 192), "mtz": ("res/drawable-xxhdpi/", 192)}
+
+
+def mapping(xml):
+    groups = defaultdict(set)
+    for entry in ET.fromstring(xml):
+        if entry.tag not in ("item", "package"):
+            continue
+        if entry.tag == "item":
+            match = re.fullmatch(r"ComponentInfo\{([\w.]+)/[^/{}]+\}", entry.attrib["component"])
+            if not match:
+                raise ValueError("启动组件格式错误")
+            package = match[1]
+        else:
+            package = entry.attrib["name"]
+        key = entry.attrib["drawable"]
+        if not re.fullmatch(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*", package) or not re.fullmatch(r"[a-z0-9_]+", key):
+            raise ValueError(f"包名或图片编号异常 {package} {key}")
+        groups[package].add(key)
+    if not groups:
+        raise ValueError("未找到图标映射")
+    return groups
+
+
+def description(fmt, args):
+    root = ET.Element("theme" if fmt == "itz" else "MIUI-Theme")
+    fields = dict(title=args.title, author=args.author, designer=args.author, description=args.title)
+    ET.SubElement(root, "version").text = args.version
+    if fmt == "itz":
+        stamp = str(time.time_ns() // 1000000)
+        for tag, value in dict(id=stamp, time=stamp, sysromver=args.rom).items():
+            ET.SubElement(root, tag).text = value
+        for tag, value in fields.items():
+            ET.SubElement(ET.SubElement(root, tag+"s"), tag, locale="zh_CN").text = value
+    else:
+        ET.SubElement(root, "uiVersion").text = args.ui
+        for tag, value in fields.items():
+            ET.SubElement(root, tag).text = value
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def write_icons(apk, groups, archive, fmt):
+    prefix, size = FORMATS[fmt]
+    rows = []
+    for package, keys in sorted(groups.items()):
+        if len(keys) != 1:
+            rows.append((package, "多图跳过", " ".join(sorted(keys))))
+            continue
+        key = next(iter(keys))
+        raw = apk.read(f"res/drawable-nodpi-v4/{key}.png")
+        with Image.open(BytesIO(raw)) as im:
+            if im.format != "PNG" or im.width != im.height or im.width > 2048:
+                raise ValueError(f"需要方形 PNG {key}")
+            data = BytesIO()
+            im.convert("RGBA").resize((size, size), Image.Resampling.LANCZOS).save(data, "PNG", compress_level=2)
+        archive.writestr(prefix + package + ".png", data.getvalue())
+        rows.append((package, "已导出", key))
+    return rows
+
+
+def verify(path, fmt, rows):
+    prefix, size = FORMATS[fmt]
+    expected = {prefix+p+".png" for p, status, _ in rows if status == "已导出"}
+    with ZipFile(path) as outer:
+        ET.fromstring(outer.read("description.xml"))
+        with ZipFile(BytesIO(outer.read("icons")) if fmt == "mtz" else path) as icons:
+            names = [n for n in icons.namelist() if n.startswith(prefix)]
+            if not expected or len(names) != len(expected) or set(names) != expected:
+                raise ValueError("导出包图标目录与映射不符")
+            for name in names:
+                with Image.open(BytesIO(icons.read(name))) as image:
+                    image.load()
+                    if image.size != (size, size) or image.mode != "RGBA":
+                        raise ValueError(name)
+    return len(expected)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("apk", type=Path)
+    parser.add_argument("output", type=Path, help="输出 .itz 或 .mtz")
+    for field in ("title", "version", "author"):
+        parser.add_argument("--"+field, required=True)
+    parser.add_argument("--rom", default="16.0")
+    parser.add_argument("--ui", default="12")
+    args = parser.parse_args()
+    target = args.output
+    fmt = target.suffix[1:]
+    if fmt not in FORMATS:
+        parser.error("仅支持 .itz 和 .mtz")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    report = target.with_suffix("."+fmt+".csv")
+    if target.exists() or report.exists():
+        parser.error("输出文件已存在，请换用新文件名")
+    with TemporaryDirectory(dir=target.parent) as folder, ZipFile(args.apk) as apk:
+        groups = mapping(apk.read("assets/appfilter.xml"))
+        result = Path(folder)/target.name
+        with ZipFile(result, "w") as outer:
+            outer.writestr("description.xml", description(fmt, args))
+            if fmt == "mtz":
+                module = Path(folder)/"icons"
+                with ZipFile(module, "w") as inner:
+                    rows = write_icons(apk, groups, inner, fmt)
+                outer.write(module, "icons")
+            else:
+                rows = write_icons(apk, groups, outer, fmt)
+        count = verify(result, fmt, rows)
+        with report.open("x", encoding="utf-8-sig", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["包名", "处理结果", "图标 ID"])
+            writer.writerows(rows)
+        result.rename(target)
+        print(f"{target} 已检查 {count} 个包名，跳过 {len(rows)-count} 个多图包")
+
+
+if __name__ == "__main__":
+    main()
