@@ -36,13 +36,17 @@ class CheckThemes {
         assert manual.themeIcons(null,new HashSet<>()).equals(Map.of("a.b","override"));
         ThemeArchive.Renderer renderer=new ThemeArchive.Renderer() {
             public void icon(String key,OutputStream out) throws IOException {out.write(42);}
-            public void preview(int i,int c,int r,int w,int h,OutputStream out) throws IOException {out.write(24);}
+            public void preview(int i,int c,int r,int w,int h,boolean png,OutputStream out) throws IOException {out.write(24);}
         };
         for(ThemeArchive.Format f:ThemeArchive.Format.values()) {
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();
             ThemeArchive.write(bytes,f,"A & B","C < D","1.0.0",Map.of("a.b","first"),renderer);
             Map<String,byte[]> outer=entries(bytes.toByteArray());
             Map<String,byte[]> images=outer.containsKey("icons")?entries(outer.get("icons")):outer;
+            if(f==ThemeArchive.Format.ITZ) {
+                assert !new String(outer.get("description.xml"),StandardCharsets.UTF_8).contains("sysromver");
+                assert outer.containsKey("preview/preview_launcher_1.png") && outer.containsKey("thumb/thumb_0.png");
+            }
             if(f==ThemeArchive.Format.COLOR)
                 assert new String(images.get("allApps.xml"),StandardCharsets.UTF_8).contains("package=\"a.b\"");
             assert images.values().stream().anyMatch(b->Arrays.equals(b,new byte[]{42}));

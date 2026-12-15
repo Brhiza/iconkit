@@ -42,8 +42,10 @@ def description(fmt, args):
     ET.SubElement(root, "version").text = args.version
     if fmt == "itz":
         stamp = str(time.time_ns() // 1000000)
-        for tag, value in dict(id=stamp, time=stamp, sysromver=args.rom).items():
+        for tag, value in dict(id=stamp, time=stamp).items():
             ET.SubElement(root, tag).text = value
+        if args.rom:
+            ET.SubElement(root,"sysromver").text = args.rom
         for tag, value in fields.items():
             ET.SubElement(ET.SubElement(root, tag+"s"), tag, locale="zh_CN").text = value
     else:
@@ -56,6 +58,7 @@ def description(fmt, args):
 def write_icons(apk, groups, archive, fmt):
     prefix, size = FORMATS[fmt]
     rows = []
+    samples = {}
     for package, keys in sorted(groups.items()):
         if len(keys) != 1:
             rows.append((package, "多图跳过", " ".join(sorted(keys))))
@@ -69,6 +72,17 @@ def write_icons(apk, groups, archive, fmt):
             im.convert("RGBA").resize((size, size), Image.Resampling.LANCZOS).save(data, "PNG", compress_level=2)
         archive.writestr(prefix + package + ".png", data.getvalue())
         rows.append((package, "已导出", key))
+        if fmt == "itz" and len(samples) < 32:
+            samples.setdefault(key, data.getvalue())
+    if samples:
+        page = Image.new("RGB", (1080, 2376), "#faf5ee")
+        for i, raw in enumerate(samples.values()):
+            with Image.open(BytesIO(raw)) as icon:
+                page.paste(icon, (39 + i%4*270, 52 + i//4*297), icon)
+        preview = BytesIO()
+        page.save(preview, "PNG")
+        for path in ("preview/preview_launcher_1.png", "thumb/thumb_0.png"):
+            archive.writestr(path, preview.getvalue())
     return rows
 
 
@@ -95,7 +109,7 @@ def main():
     parser.add_argument("output", type=Path, help="输出 .itz 或 .mtz")
     for field in ("title", "version", "author"):
         parser.add_argument("--"+field, required=True)
-    parser.add_argument("--rom", default="16.0")
+    parser.add_argument("--rom", help="指定 ITZ 的 sysromver，默认省略")
     parser.add_argument("--ui", default="12")
     args = parser.parse_args()
     target = args.output
