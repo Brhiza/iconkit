@@ -38,14 +38,16 @@ class CheckThemes {
             public void icon(String key,OutputStream out) throws IOException {out.write(42);}
             public void preview(int i,int c,int r,int w,int h,boolean png,OutputStream out) throws IOException {out.write(24);}
         };
+        assert ThemeArchive.Format.ITZ.canvas()==320 && ThemeArchive.Format.ITZ.inset()==34;
+        assert ThemeArchive.Format.ITZ_COMPAT.canvas()==192 && ThemeArchive.Format.ITZ_COMPAT.inset()==0;
         for(ThemeArchive.Format f:ThemeArchive.Format.values()) {
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();
             ThemeArchive.write(bytes,f,"A & B","C < D","1.0.0",Map.of("a.b","first"),renderer);
             Map<String,byte[]> outer=entries(bytes.toByteArray());
             Map<String,byte[]> images=outer.containsKey("icons")?entries(outer.get("icons")):outer;
-            if(f==ThemeArchive.Format.ITZ) {
+            if(f.vivo()) {
                 assert !new String(outer.get("description.xml"),StandardCharsets.UTF_8).contains("sysromver");
-                assert outer.containsKey("preview/preview_launcher_1.png") && outer.containsKey("thumb/thumb_0.png");
+                assert outer.containsKey("thumbnail.png") && outer.containsKey("preview/preview_launcher_1.png") && outer.containsKey("thumb/thumb_0.png");
             }
             if(f==ThemeArchive.Format.COLOR)
                 assert new String(images.get("allApps.xml"),StandardCharsets.UTF_8).contains("package=\"a.b\"");
