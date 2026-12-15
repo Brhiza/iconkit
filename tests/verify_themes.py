@@ -17,6 +17,12 @@ def verify(path,gray):
         if ROOTS[fmt]:
             xml='themeInfo.xml' if fmt=='.theme' else 'description.xml'
             assert ET.fromstring(archive.read(xml)).tag==ROOTS[fmt]
+        previews=('preview/preview_launcher_1.png','thumb/thumb_0.png') if fmt=='.itz' else ()
+        if previews:
+            for name in previews:
+                with Image.open(BytesIO(archive.read(name))) as preview:
+                    assert preview.format=='PNG' and preview.size==(1080,2376)
+                    preview.verify()
         if fmt in ('.hwt','.hnt','.mtz'):
             with Image.open(BytesIO(archive.read('preview/preview_icons_0.jpg'))) as preview:
                 assert preview.size==(1080,2160)
@@ -24,7 +30,7 @@ def verify(path,gray):
         module=BytesIO(archive.read('icons')) if fmt not in ('.itz','.zip') else path
     with ZipFile(module) as icons:
         prefix={'.itz':'icons/','.theme':'res/drawable-xxhdpi/','.mtz':'res/drawable-xxhdpi/'}.get(fmt,'')
-        names=[name for name in icons.namelist() if name.endswith('.png')]
+        names=[name for name in icons.namelist() if name.endswith('.png') and name not in previews]
         assert names and len(names)==len(set(names))
         if fmt=='.theme':
             index=ET.fromstring(icons.read('allApps.xml'))

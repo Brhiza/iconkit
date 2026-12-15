@@ -69,6 +69,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
                     result.append(pkg).append('\n');
                 }
             }
+            if(format==ThemeArchive.Format.ITZ) return result+"\n已保存图标文件。部分 i主题版本不提供本地 ITZ 导入，保存文件不会更改桌面。";
             return result+(format==ThemeArchive.Format.ZIP?"\n解压即可获取透明 PNG。":"\n仅含静态图标。能否导入取决于系统及主题应用版本。");
         } finally { tmp.delete(); }
     }
@@ -99,7 +100,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
         } finally { image.recycle(); }
     }
 
-    @Override public void preview(int offset,int cols,int rows,int w,int h,OutputStream out) throws IOException {
+    @Override public void preview(int offset,int cols,int rows,int w,int h,boolean png,OutputStream out) throws IOException {
         Bitmap page=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         try {
             Canvas canvas=new Canvas(page);
@@ -109,7 +110,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
                 int x=(2*(i%cols)+1)*w/(2*cols), y=(2*(i/cols)+1)*h/(2*rows);
                 draw(canvas,sample.get((offset+i)%sample.size()),new Rect(x-half,y-half,x+half,y+half));
             }
-            if(!page.compress(Bitmap.CompressFormat.JPEG,92,out)) throw new IOException("预览图写入失败");
+            if(!page.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,92,out)) throw new IOException("预览图写入失败");
         } finally { page.recycle(); }
     }
 }

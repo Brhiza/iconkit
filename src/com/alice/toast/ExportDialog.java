@@ -8,7 +8,7 @@ import iconkit.ThemeArchive.Format;
 /** Encode the format and scope in the activity request so rotation cannot change the output. */
 enum ExportDialog {
     APK("个性版 APK · 桌面图标包",null),
-    VIVO("vivo / iQOO · ITZ",Format.ITZ),
+    VIVO("vivo / iQOO · ITZ（实验）",Format.ITZ),
     XIAOMI("小米 / Redmi · MTZ",Format.MTZ),
     HUAWEI("华为 EMUI · HWT",Format.HWT),
     HONOR("荣耀 · HNT",Format.HNT),
@@ -39,6 +39,7 @@ enum ExportDialog {
                 .setPositiveButton("选择位置",(d,i)->save(a,false));
         } else {
             String note=this==PNG?"192 × 192 透明 PNG，按包名命名。":"实验性静态图标主题，系统可能不支持本地导入。";
+            if(this==VIVO) note="仅导出图标文件。i主题 11.5.5.0 实测未识别本地 ITZ。";
             dialog.setMessage(summary+"\n\n"+note+"\n同包共用一张图，手选优先。多张手选不同或无手选且多图时跳过。"
                 +"\n\n仅本机只打包当前可见的应用，完整图库包含未安装应用。文件含包名和选图，请留在本机。导出期间保持应用打开。")
                 .setPositiveButton("仅本机应用",(d,i)->save(a,true))

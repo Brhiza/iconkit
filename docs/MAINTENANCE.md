@@ -83,3 +83,15 @@ Feedback.java 负责入口多选、JSON 预览、系统文件选择器和邮箱�
 ExportDialog 通过请求码保留格式和范围，ThemeExport 复用 PackWriter.prepare、PackMapping.themeIcons 与 IconTone.applies。ThemeArchive 负责静态封装。先写本机缓存，再复制到系统选择的位置。源图不变，导出失败时目标位置可能留下空文件或未写完的文件。设备主题包、自选 APK 和本地清单均不得提交。
 
 勾选两个额外来源并用黑白预设测试，运行 `java tests/CheckTone.java 主包路径 自选包路径 --all` 检查内置图和原版。用 Pillow 运行 `python3 tests/verify_themes.py --gray 主题文件...` 检查主题和透明 PNG 包。其他滤镜省略 --gray。分别核对仅本机、完整图库、同包冲突、取消勾选时保留原色。文件结构验证不等同于厂商主题应用导入。
+
+## vivo 桌面临时测试
+
+只在已授权 Root 的 iQOO 11S、OriginOS 4、主用户、系统桌面样式 1 测试。电脑需 ADB、Python 3 和 Pillow。多设备时先用 ANDROID_SERIAL 指定目标，不要把序列号写入项目。使用本人导出的 ITZ，示例在项目根目录运行。
+
+```sh
+python3 tools/vivo_icon_test.py dist/toast-1.9.1.itz com.tencent.qqlive com.phoenix.read com.luna.music
+```
+
+脚本只读取指定包名对应的 192 × 192 透明 PNG，跳过整包导入流程。目标目录为 /data/bbkcore/download/style/1/icons。遇到同名文件停止，不替换原文件。写入后重启桌面，默认 30 秒后核对文件哈希、移除测试图并再次重启桌面。不会清除桌面数据。测试中不要拔线或强制退出。断连时可能残留测试图，应先核对目录、文件名和原 ITZ 内图片的 SHA-256，只移除一致的本次文件，再重启桌面。
+
+i主题显示「我的主题」后，只有实际出现并能应用才算整包导入成功。桌面直接显示单张图片是另一项测试。OriginOS 4 内置样式目录包含 icons/包名.png 和大图变体，系统预览和缩略图位于 preview/preview_launcher_1.png 与 thumb/thumb_0.png。内置目录、下载资源与可导入文件的结构不能直接等同。
