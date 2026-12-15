@@ -8,11 +8,27 @@ PackMapping 合并内置 appfilter、可见入口和手选覆盖，输出文本�
 
 ```sh
 out=$(mktemp -d)
-javac --release 11 -encoding UTF-8 -d "$out" framework/src/iconkit/*.java framework/Check.java
+javac --release 11 -encoding UTF-8 -d "$out" framework/src/iconkit/*.java framework/Check*.java
 java -ea -cp "$out" Check
+java -ea -cp "$out" CheckThemes
 ```
 
-## 本地导出静态图标主题（实验）
+## Android 主题导出（实验）
+
+ThemeArchive 在 Java 中写入静态图标主题，调用方提供 PNG 和预览渲染器。PackMapping.themeIcons 按包名合并，可限制可见入口。同一包的唯一手选会覆盖默认图。不同手选冲突或默认图不唯一且未手选时跳过。手机集成见 [pack/toast](https://github.com/Brhiza/iconkit/tree/pack/toast)。
+
+| 输出 | 图标布局 | 格式参考 |
+| --- | --- | --- |
+| vivo ITZ | icons/包名.png | [OriginOS ITZ](https://github.com/NoelLuo/originos-itz-theme-studio) |
+| 小米 MTZ | icons 内 res/drawable-xxhdpi | [IconPack to MTZ](https://github.com/Adiker/IconPack-to-MTZ) |
+| 华为 HWT | icons 内包名 PNG，HwTheme | [华为主题规范](https://developer.huawei.com/consumer/cn/doc/themes-specification-0000001160896163) |
+| 荣耀 HNT | icons 内包名 PNG，HnTheme | [荣耀主题工具](https://developer.honor.com/cn/kitdoc/content/11106/guides/themetool.md)、[图标结构](https://github.com/mocehu/themeshift/blob/main/docs/honor-icon-spec.md) |
+| ColorOS THEME | themeInfo.xml，icons 内 allApps.xml 和 res/drawable-xxhdpi | [OPPO 规范](https://open.oppomobile.com/new/developmentDoc/info?id=12057)、[ColorOS 17 结构参考](https://github.com/YL1526/ColorOS17-Theme-Studio) |
+| 通用 ZIP | 包名.png | 解压使用 |
+
+仅验证本地归档和图片。不含壁纸、系统覆盖层或动态资源，未验证厂商主题应用导入，版本差异可能影响识别。
+
+## 电脑端 Python 导出（实验）
 
 使用 Python 3.9 以上和 Pillow 9.1 以上。输入 APK 需包含 assets/appfilter.xml 和 res/drawable-nodpi-v4 下的方形 PNG。读取打包成品，无需签名密钥。以吐司为例，先在 pack/toast 构建调试包，再运行以下命令。
 
