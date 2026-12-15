@@ -72,6 +72,7 @@ for k,name,section,packages,ref in icons:
         ET.SubElement(catalog,'item',name=name,drawable=k)
 ET.indent(catalog)
 ET.ElementTree(catalog).write(assets/'drawable.xml',encoding='utf-8',xml_declaration=True)
+(root/'res/xml').mkdir(exist_ok=True)
 for name in ['appfilter.xml','drawable.xml']:
     shutil.copyfile(assets / name, root/'res/xml'/name)
 print(f'校验通过，{len(icons)} 枚自制，{len(mapped)} 个包名，{len(official)} 个官方适配')

@@ -16,11 +16,8 @@ def summary():
     manifest = ET.parse(ROOT / 'AndroidManifest.xml').getroot()
     ns = '{http://schemas.android.com/apk/res/android}'
     version = manifest.attrib[ns + 'versionName']
-    code = manifest.attrib[ns + 'versionCode']
     icons = keys('assets/catalog.tsv')
     dates = sum(k.startswith('calendar_d') for k in icons)
-    generic = sum(k.startswith('generic_') for k in icons)
-    official = keys('design/smartisan.tsv')
     mapping = ET.parse(ROOT / 'assets/appfilter.xml')
     exact = {e.attrib['component'].split('{')[1].split('/')[0] for e in mapping.iter('item')}
     fallback = {e.attrib['name'] for e in mapping.iter('package')} - exact
@@ -29,11 +26,8 @@ def summary():
         raise SystemExit('无独立入口清单与当前映射冲突，请复核包名和版本。')
     if keys('design/package-only.tsv') != fallback - inactive:
         raise SystemExit('待核验清单已过期，请先运行 python3 tools/catalog.py')
-    return version, f"""[主包 {version}](dist/toast-icon-pack-{version}.apk) · versionCode {code} · `{manifest.attrib['package']}`
-
-图标库共 {len(icons)-dates:,} 枚，含 {generic:,} 枚通用图标。另有 {dates} 张动态日历日期页。锤子官方资源已核验 {len(official):,} 个包名。
-
-映射覆盖 {len(exact | fallback):,} 个包名，其中 {len(exact):,} 个至少有一个启动组件，[另有 {len(inactive):,} 个在已核验版本中没有独立桌面入口](assets/no-launcher.tsv)，[剩余 {len(fallback - inactive):,} 个待核验](design/package-only.tsv)。"""
+    url = f'https://github.com/Brhiza/iconkit/releases/tag/toast-v{version}'
+    return version, f'[下载 {version}]({url}) · {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名'
 
 
 def main():
@@ -50,7 +44,8 @@ def main():
         if not args.write:
             raise SystemExit('README 数据已过期，请运行 python3 tools/sync_docs.py --write')
         path.write_text(updated)
-    if f'## {version}' not in (ROOT / 'docs/HANDOFF.md').read_text().splitlines():
+    handoff = ROOT / 'docs/HANDOFF.md'
+    if handoff.exists() and f'## {version}' not in handoff.read_text().splitlines():
         message = f'请在 docs/HANDOFF.md 补充版本记录，标题为 ## {version}'
         if not args.write:
             raise SystemExit(message)

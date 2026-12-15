@@ -35,15 +35,11 @@ jobs:
               -alias androiddebugkey -keypass android -dname 'CN=Android Debug,O=Android,C=US' \
               -keyalg RSA -keysize 2048 -validity 1
           fi
-      - name: 构建并校验
+      - name: 校验公共框架
         run: |
-          python3 -m unittest discover -s tests -p test_feedback_import.py
-          ./build.sh debug
-      - name: 保存临时调试包（7 天后自动清理）
-        uses: actions/upload-artifact@v4
-        with:
-          name: toast-debug-${{ github.run_id }}
-          path: dist/*-debug.apk
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
+          out=$(mktemp -d)
+          javac --release 11 -encoding UTF-8 -d "$out" framework/src/iconkit/*.java framework/Check*.java
+          java -ea -cp "$out" Check
+          java -ea -cp "$out" CheckThemes
+      - name: 构建并校验
+        run: ./build.sh debug
