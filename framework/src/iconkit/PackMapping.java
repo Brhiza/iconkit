@@ -17,6 +17,7 @@ public final class PackMapping {
     private final Map<String,String> items=new LinkedHashMap<>(), packages=new LinkedHashMap<>(),
             calendars=new LinkedHashMap<>();
     private final Map<String,String> unique=new HashMap<>();
+    private final Map<String,String> manual=new HashMap<>();
     private final Set<String> calendarPackages=new HashSet<>();
     private final Set<String> autoMatched=new HashSet<>();
     private final BinaryXmlWriter.Element root=new BinaryXmlWriter.Element("resources");
@@ -58,7 +59,7 @@ public final class PackMapping {
                 default: throw new IOException("图标包中的映射格式无法识别");
             }
             String p=component.isEmpty()?e.getAttribute("name"):pkg(component);
-            unique.merge(p,icon,(first,next)->first.equals(next)?first:"");
+            unique.merge(p,icon,PackMapping::agree);
         }
         // Expand package-only records and known single-icon aliases. Never guess between
         // multiple entries such as Phone and Contacts sharing the same package.
@@ -78,12 +79,32 @@ public final class PackMapping {
                 items.remove(shortName);
                 calendars.remove(shortName);
             }
+            manual.merge(pkg(component),custom.getValue(),PackMapping::agree);
             items.put(component,custom.getValue());
             calendars.remove(component);
         }
         append("item","component","drawable",items);
         append("package","name","drawable",packages);
         append("calendar","component","prefix",calendars);
+    }
+
+    private static String agree(String a,String b) { return a.equals(b)?a:""; }
+
+    /** A theme can hold one icon per package. A single explicit choice overrides defaults. */
+    public Map<String,String> themeIcons(Set<String> visible, Set<String> conflicts) throws IOException {
+        Map<String,String> result=new java.util.TreeMap<>(unique);
+        result.putAll(manual);
+        if(visible!=null) {
+            Set<String> allowed=new HashSet<>();
+            for(String entry:visible) allowed.add(pkg(normalize(entry)));
+            result.keySet().retainAll(allowed);
+        }
+        result.entrySet().removeIf(e->{
+            if(!e.getValue().isEmpty()) return false;
+            conflicts.add(e.getKey());
+            return true;
+        });
+        return result;
     }
 
     public Set<String> autoMatched() { return java.util.Collections.unmodifiableSet(autoMatched); }
