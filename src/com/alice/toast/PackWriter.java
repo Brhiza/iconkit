@@ -73,6 +73,27 @@ final class PackWriter {
         return result;
     }
 
+    PackMapping prepare(ZipFile source,boolean useOriginals,Map<String,String> choices,
+                        Set<String> installed,File localDirectory,Map<String,File> local) throws Exception {
+        readCatalog(source,"assets/catalog.tsv");
+        readCatalog(source,"assets/aliases.tsv");
+        try(InputStream stream=open(source,"assets/appfilter.xml")) {
+            return new PackMapping(stream,useOriginals?originals:java.util.Collections.emptyMap(),
+                    resolve(choices,localDirectory,local),installed);
+        }
+    }
+
+    InputStream image(ZipFile source,String key) throws IOException {
+        String path=images.get(key);
+        if(path==null) throw new IOException("无法找到图标，请重新选择");
+        return open(source,path);
+    }
+
+    String selectionKey(String key) {
+        String path=images.get(key);
+        return (path==null?"u/":path.startsWith(DRAWABLE)?"t/":"s/")+key;
+    }
+
     private static void entry(ZipOutputStream out,String name,byte[] data) throws IOException {
         ZipEntry e=new ZipEntry(name);
         if(name.equals("resources.arsc")) {
@@ -98,6 +119,7 @@ final class PackWriter {
     }
 
     interface Transform {
+        default boolean applies(String key) { return key.startsWith("t/"); }
         void write(InputStream in,java.io.OutputStream out) throws IOException;
     }
 
@@ -116,13 +138,7 @@ final class PackWriter {
         Map<String,File> local=new LinkedHashMap<>();
         try(ZipFile source=new ZipFile(apk);
             ZipOutputStream out=new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(unsigned),65536))) {
-            readCatalog(source,"assets/catalog.tsv");
-            readCatalog(source,"assets/aliases.tsv");
-            PackMapping mapping;
-            try(InputStream stream=open(source,"assets/appfilter.xml")) {
-                mapping=new PackMapping(stream,useOriginals?originals:java.util.Collections.emptyMap(),
-                        resolve(choices,localDirectory,local),installed);
-            }
+            PackMapping mapping=prepare(source,useOriginals,choices,installed,localDirectory,local);
             try(ZipInputStream template=new ZipInputStream(open(source,"assets/template_base.apk"))) {
                 ZipEntry e;
                 while((e=template.getNextEntry())!=null) {
@@ -141,14 +157,19 @@ final class PackWriter {
             out.setLevel(0);
             byte[] buffer=new byte[65536];
             for(Map.Entry<String,File> icon:local.entrySet()) {
-                entry(out,DRAWABLE+icon.getKey()+".png",java.nio.file.Files.readAllBytes(icon.getValue().toPath()));
+                String path=DRAWABLE+icon.getKey()+".png";
+                if(transform!=null && transform.applies(selectionKey(icon.getKey()))) {
+                    out.putNextEntry(new ZipEntry(path));
+                    try(InputStream in=new java.io.FileInputStream(icon.getValue())) { transform.write(in,out); }
+                    out.closeEntry();
+                } else entry(out,path,java.nio.file.Files.readAllBytes(icon.getValue().toPath()));
             }
             int count=0;
             for(Map.Entry<String,String> icon:images.entrySet()) {
                 if(count%50==0) progress.accept((transform==null?"正在打包图标 ":"正在调色并打包 ")+count+" / "+images.size());
                 try(InputStream in=open(source,icon.getValue())) {
                     out.putNextEntry(new ZipEntry(DRAWABLE+icon.getKey()+".png"));
-                    if(transform!=null && icon.getValue().startsWith(DRAWABLE)) {
+                    if(transform!=null && transform.applies(selectionKey(icon.getKey()))) {
                         transform.write(in,out);
                     } else {
                         int n;

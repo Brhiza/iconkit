@@ -366,7 +366,7 @@ public final class MainActivity extends Activity {
 
     private void guide(){
         new AlertDialog.Builder(this).setTitle("使用吐司")
-            .setMessage("在支持第三方图标包的桌面设置里，打开「图标包」并选择「"+getApplicationInfo().loadLabel(getPackageManager())+"」。\n\n单枚替换\n长按桌面图标，选择编辑图标，再从吐司里选图。收藏可让常用图标更好找。\n\n自选适配\n手选单枚图标只需安装吐司。要批量应用自选方案或优先使用锤子原版，请在「自选适配」中导出并安装独立的个性版，再在桌面选用。\n\n"+COPYRIGHT+"。")
+            .setMessage("在支持第三方图标包的桌面设置里，打开「图标包」并选择「"+getApplicationInfo().loadLabel(getPackageManager())+"」。\n\n单枚替换\n长按桌面图标，选择编辑图标，再从吐司里选图。收藏可让常用图标更好找。\n\n自选适配\n手选单枚图标只需安装吐司。要批量应用自选方案或优先使用锤子原版，请在「自选适配」中导出个性版 APK、厂商主题或 PNG 压缩包。APK 需手动安装并在桌面选用。\n\n"+COPYRIGHT+"。")
             .setPositiveButton("知道了",null).show();
     }
 

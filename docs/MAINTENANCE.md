@@ -45,8 +45,8 @@ TSV 使用 UTF-8，无表头，空字段也要保留制表符。新增资源使�
 
 - res/drawable-nodpi 保存未校色的吐司源图。构建时 tools/Grade.java 在临时资源目录校色一次，检查 APK 时从源图重算并比对尺寸和所有像素。禁止把校色成品写回原图。assets/smartisan 不参与处理。
 - 图册依赖 dist/graded 下的主包成品。修改校色算法后执行完整构建。只运行 gallery.py 会刷新页面，图片沿用上次构建结果。
-- ToneDialog 管预设和滑杆，IconTone 保存一次调色参数快照，预览和导出共用颜色矩阵。自选包逐图解码和编码，默认预设直接复制主包字节。锤子图标始终按原样复制。
-- 改滤镜后在模拟器核对浅色与深色预览、取消、保存、重进和恢复默认。用黑白预设导出，运行 `java tests/CheckTone.java 主包路径 黑白自选包路径`，检查吐司像素为灰阶、透明度不变，官方 PNG 与原文件相同。
+- ToneDialog 管预设和滑杆，IconTone 保存一次调色参数快照，预览和导出共用颜色矩阵。自选包逐图解码和编码，默认预设直接复制主包字节。锤子原版和本地图标默认按原样复制，用户勾选后随吐司原创一起处理。
+- 改滤镜后在模拟器核对浅色与深色预览、取消、保存、重进和恢复默认。不勾选额外来源，用黑白预设导出，运行 `java tests/CheckTone.java 主包路径 黑白自选包路径`，检查吐司像素为灰阶、透明度不变，官方 PNG 与原文件相同。
 
 ## 代码与验证
 
@@ -77,3 +77,9 @@ Feedback.java 负责入口多选、JSON 预览、系统文件选择器和邮箱�
 运行 `python3 tools/vivo_store_audit.py --pages 3 --output /tmp/toast-vivo-recommend.csv`，按官方 H5 应用推荐接口的包名对照目录。推荐页与排行榜的排序含义可能不同，按页码记录。结果只确认包名与商店版本，启动类需要设备或 APK 清单验证。接口变化或请求失败时工具停止，不输出不完整报告。
 
 使用 `python3 tools/vivo_manifest_probe.py --input 推荐清单.csv --output /tmp/vivo-apk --only-unmatched` 可从 vivo 官方地址按 HTTP 范围读取 APK 清单并输出启动入口候选。脚本不安装或运行应用，也不依赖 Root。网络失败或服务器不再提供安装包时需另查渠道。原始 .tree、签名链接和下载数据不放进项目。核验版本和包名后再制作图标与映射。
+
+## 手机主题导出
+
+ExportDialog 通过请求码保留格式和范围，ThemeExport 复用 PackWriter.prepare、PackMapping.themeIcons 与 IconTone.applies。ThemeArchive 负责静态封装。先写本机缓存，再复制到系统选择的位置。源图不变，导出失败时目标位置可能留下空文件或未写完的文件。设备主题包、自选 APK 和本地清单均不得提交。
+
+勾选两个额外来源并用黑白预设测试，运行 `java tests/CheckTone.java 主包路径 自选包路径 --all` 检查内置图和原版。用 Pillow 运行 `python3 tests/verify_themes.py --gray 主题文件...` 检查主题和透明 PNG 包。其他滤镜省略 --gray。分别核对仅本机、完整图库、同包冲突、取消勾选时保留原色。文件结构验证不等同于厂商主题应用导入。

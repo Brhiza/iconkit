@@ -19,9 +19,11 @@ final class ToneDialog {
             new IconTone(4,-18,100,2),new IconTone(3,14,95,0),new IconTone(2,0,0,8)};
     private final TextView[] buttons=new TextView[presets.length];
     private IconTone current;
+    private final CheckBox official,local;
+    private final String[] keys=new String[8];
     private boolean dark=true,updating;
 
-    ToneDialog(MainActivity a,IconTone initial,Consumer<IconTone> save) {
+    ToneDialog(MainActivity a,IconTone initial,String localSample,Consumer<IconTone> save) {
         this.a=a;
         body=a.layout(true);
         body.setPadding(a.dp(18),a.dp(14),a.dp(18),a.dp(4));
@@ -51,7 +53,8 @@ final class ToneDialog {
             image.setPadding(pad,pad,pad,pad);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             row.addView(image,new LinearLayout.LayoutParams(0,-1,1));
-            a.bindImage(image,"t/"+ids[i]);
+            keys[i]=i==6?"s/s_7c5bef4db09e4f29884bbba9eb28469c":i==7 && localSample!=null?localSample:"t/"+ids[i];
+            a.bindImage(image,keys[i]);
         }
         body.addView(sample,a.spaced(-2,10));
         String[] titles={"默认","明亮","冷白","暖调","黑白"};
@@ -90,14 +93,27 @@ final class ToneDialog {
                 }
             });
         }
-        TextView tip=a.text("仅调整吐司图标。保存后重新导出并安装个性版，桌面才会更新。",12,MUTED,false);
-        tip.setSingleLine(false);
-        body.addView(tip,a.spaced(-2,5));
+        body.addView(a.text("滤镜默认用于吐司原创，也可同时调整",13,MUTED,false),a.spaced(-2,5));
+        LinearLayout scope=a.layout(false);
+        official=option(scope,"锤子原版",initial.official);
+        local=option(scope,"本地图标",initial.local);
+        body.addView(scope,-1,a.dp(46));
         set(initial);
         ScrollView scroll=new ScrollView(a);
         scroll.addView(body);
         new AlertDialog.Builder(a).setView(scroll).setNegativeButton("取消",null)
             .setPositiveButton("保存",(d,i)->save.accept(current)).show();
+    }
+
+    private CheckBox option(LinearLayout row,String title,boolean checked) {
+        CheckBox box=new CheckBox(a);
+        box.setText(title);
+        box.setTextColor(INK);
+        box.setButtonTintList(ColorStateList.valueOf(ACCENT));
+        box.setChecked(checked);
+        box.setOnCheckedChangeListener((v,on)->update(current));
+        row.addView(box,new LinearLayout.LayoutParams(0,-1,1));
+        return box;
     }
 
     private int get(int i) { return controls[i].getProgress()+minima[i]; }
@@ -109,8 +125,8 @@ final class ToneDialog {
         update(t);
     }
     private void update(IconTone t) {
-        current=t;
-        for(ImageView image:images) image.setColorFilter(t.filter);
+        current=new IconTone(t.brightness,t.warmth,t.saturation,t.contrast,official.isChecked(),local.isChecked());
+        for(int i=0;i<images.length;i++) images[i].setColorFilter(current.applies(keys[i])?current.filter:null);
         for(int i=0;i<values.length;i++) {
             int v=get(i);
             values[i].setText(i==2?v+"%":i==1 && v!=0?(v<0?"冷 ":"暖 ")+Math.abs(v):(v>0?"+":"")+v);

@@ -17,7 +17,6 @@ import static com.alice.toast.CustomUiApps.Entry;
 
 /** Local configuration. A desktop sees the new mapping only after selecting the exported APK. */
 final class CustomUi {
-    private static final int CREATE=361;
     private static final String SMART="prefer_original";
     private static final String[] FILTERS={"全部","待适配","已自选","按包名"};
     private static final ExportJob job=new ExportJob();
@@ -77,7 +76,7 @@ final class CustomUi {
         toneButton=a.button(tone.isDefault()?"滤镜":"滤镜 · 已调",false);
         toneButton.setOnClickListener(v->{
             hideKeyboard();
-            new ToneDialog(a,tone,selected->{
+            new ToneDialog(a,tone,choices.values().stream().filter(k->k.startsWith("u/")).findFirst().orElse(null),selected->{
                 tone=selected;
                 tone.save(prefs);
                 toneButton.setText(tone.isDefault()?"滤镜":"滤镜 · 已调");
@@ -133,7 +132,7 @@ final class CustomUi {
         page.addView(list,new LinearLayout.LayoutParams(-1,0,1));
         page.addView(empty,new LinearLayout.LayoutParams(-1,0,1));
         list.setEmptyView(empty);
-        export=a.button("导出个性版 APK",true);
+        export=a.button("导出图标包 / 主题",true);
         export.setOnClickListener(v->requestFile());
         LinearLayout actions=a.layout(false);
         TextView report=a.button("适配反馈",false);
@@ -214,7 +213,7 @@ final class CustomUi {
         }
         caption.setText(filter==3 || automatic>0
                 ? "主包缺少 "+automatic+" 个精确入口。可反馈，或导出个性版并在桌面选用。"
-                : prefer.isChecked()?"自选优先 · "+COPYRIGHT:"点选应用更换图标，再导出并安装个性版。");
+                : prefer.isChecked()?"自选优先 · "+COPYRIGHT:"点选应用更换图标，再选择导出格式。");
         empty.setText(!q.isEmpty()?"没有找到应用，试试其他关键词":
                 filter==3?"没有需要按包名补齐的入口":
                 filter==2?"还没有自选图标，先去「全部」选择应用":
@@ -223,7 +222,7 @@ final class CustomUi {
     }
 
     void preview(ImageView image,String key) {
-        image.setColorFilter(key!=null && key.startsWith("t/")?tone.filter:null);
+        image.setColorFilter(tone.applies(key)?tone.filter:null);
     }
 
     boolean choosing() { return target!=null; }
@@ -238,7 +237,7 @@ final class CustomUi {
         }
         choices.put(target,key);
         if(!key.equals(previous)) LocalIcons.remove(a,previous);
-        a.message("已保存，导出并安装个性版后生效");
+        a.message("已保存，请重新导出图标包或主题");
         show();
     }
 
@@ -260,6 +259,7 @@ final class CustomUi {
         if(job.busy || !entry.equals(target)) return;
         ImageView preview=new ImageView(a);
         preview.setImageBitmap(bitmap);
+        preview(preview,"u/");
         preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
         preview.setPadding(a.dp(60),a.dp(18),a.dp(60),a.dp(18));
         preview.setAdjustViewBounds(true);
@@ -319,7 +319,7 @@ final class CustomUi {
 
     private void guide() {
         new AlertDialog.Builder(a).setTitle("自选适配")
-            .setMessage("图标未生效时，点「适配反馈」。按包名推断的入口会自动勾选，其他应用可在「全部」勾选。预览后可保存文件或发送邮件。\n\n只改一枚图标时，在支持的桌面长按应用并从吐司选图，只需安装主包。\n\n「按包名」列出已自动匹配图标的本机入口。无需手选，直接导出即可。重新进入此页可刷新列表。「待适配」列出仍未匹配的入口。点选后可使用图库、通用物件、锤子原版或收藏。自选图标优先于整套设置。\n\n导出后手动安装个性版，再到桌面选择「吐司 · 自选」。修改后重新导出并覆盖安装。若曾卸载主包导致签名变化，请先卸载旧个性版。\n\n"+COPYRIGHT+"。")
+            .setMessage("图标未生效时，点「适配反馈」。按包名推断的入口会自动勾选，其他应用可在「全部」勾选。预览后可保存文件或发送邮件。\n\n只改一枚图标时，在支持的桌面长按应用并从吐司选图，只需安装主包。\n\n「按包名」列出已自动匹配图标的本机入口。无需手选，直接导出即可。重新进入此页可刷新列表。「待适配」列出仍未匹配的入口。点选后可使用图库、通用物件、锤子原版或收藏。自选图标优先于整套设置。\n\n主题和 PNG 按包名导出，一包一图。滤镜默认调整吐司原创，可勾选锤子原版和本地图标。厂商主题为实验功能，系统可能不支持本地导入。\n\n选择 APK 后手动安装个性版，再到桌面选择「吐司 · 自选」。修改后重新导出并覆盖安装。若曾卸载主包导致签名变化，请先卸载旧个性版。\n\n"+COPYRIGHT+"。")
             .setPositiveButton("知道了",null).show();
     }
 
@@ -380,16 +380,8 @@ final class CustomUi {
     private void requestFile() {
         hideKeyboard();
         if(job.busy) return;
-        new AlertDialog.Builder(a).setTitle("导出个性版")
-                .setMessage((prefer.isChecked()?"锤子原版优先":"吐司原创")+" · 自选 "+choices.size()+" 个入口"+(tone.isDefault()?"":" · 已调滤镜")+"\n\n文件包含自动补齐和自选应用的包名及启动类，建议保存到本机。导出期间请保持应用打开。")
-                .setPositiveButton("选择位置",(d,i)->{
-                    Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT)
-                            .addCategory(Intent.CATEGORY_OPENABLE)
-                            .setType("application/vnd.android.package-archive")
-                            .putExtra(Intent.EXTRA_TITLE,"toast-custom.apk");
-                    try {a.startActivityForResult(save,CREATE);}
-                    catch(ActivityNotFoundException e) {a.message("找不到系统文件选择器，请启用系统文件管理");}
-                }).setNegativeButton("取消",null).show();
+        ExportDialog.show(a,(prefer.isChecked()?"锤子原版优先":"吐司原创")+" · 自选 "+choices.size()
+                +" 个入口"+(tone.isDefault()?"":" · 已调滤镜"));
     }
 
     void onResult(int request,int result,Intent data) {
@@ -409,22 +401,23 @@ final class CustomUi {
             return;
         }
         if(feedback.result(request,result,data)) return;
-        if(request!=CREATE || result!=Activity.RESULT_OK || job.busy) return;
+        ExportDialog output=ExportDialog.from(request);
+        if(output==null || result!=Activity.RESULT_OK || job.busy) return;
         Uri file=data==null?null:data.getData();
         if(file==null || !"content".equals(file.getScheme())) {
             a.message("保存位置无效，请重新选择本机文件夹");
             return;
         }
-        job.start(a.getApplicationContext(),file,prefer.isChecked(),new TreeMap<>(choices),tone);
+        job.start(a.getApplicationContext(),file,output,ExportDialog.deviceOnly(request),prefer.isChecked(),new TreeMap<>(choices),tone);
     }
 
     private void updateProgress() {
         export.setEnabled(!job.busy);
         prefer.setEnabled(!job.busy);
         toneButton.setEnabled(!job.busy);
-        export.setText(job.busy?job.status:"导出个性版 APK");
+        export.setText(job.busy?job.status:"导出图标包 / 主题");
         if(job.result!=null && !a.isFinishing() && !a.isDestroyed()) {
-            new AlertDialog.Builder(a).setTitle(job.failed?"导出失败":"已导出个性版")
+            new AlertDialog.Builder(a).setTitle(job.failed?"导出失败":"导出完成")
                     .setMessage(job.result).setPositiveButton("知道了",null).show();
             job.result=null;
         }
@@ -436,19 +429,24 @@ final class CustomUi {
         boolean busy,failed;
         String status,result;
         final Handler main=new Handler(Looper.getMainLooper());
-        void start(Context app,Uri uri,boolean smartisan,Map<String,String> choices,IconTone tone) {
+        void start(Context app,Uri uri,ExportDialog output,boolean deviceOnly,boolean smartisan,Map<String,String> choices,IconTone tone) {
             busy=true;
             status="正在准备图标…";
             notifyUi();
             new Thread(()->{
                 try {
-                    CustomPack.export(app,uri,smartisan,choices,tone,
-                            text->main.post(()->{status=text;notifyUi();}));
+                    java.util.function.Consumer<String> progress=text->main.post(()->{status=text;notifyUi();});
+                    if(output!=ExportDialog.APK) {
+                        String result=ThemeExport.save(app,uri,output.format,deviceOnly,smartisan,choices,tone,progress);
+                        main.post(()->finish(false,result));
+                        return;
+                    }
+                    CustomPack.export(app,uri,smartisan,choices,tone,progress);
                     main.post(()->finish(false,"在文件管理中打开刚保存的 APK，安装后到桌面的图标包设置中选择「吐司 · 自选」。下次更改请重新导出并覆盖安装。"));
                 } catch(Exception e) {
                     String detail=e.getMessage();
                     String message=detail!=null && detail.matches("(?s).*[一-鿿].*")?detail:
-                            "无法写入个性版，请确认本机存储空间充足，重新选择可写入的文件夹。";
+                            "导出失败，请确认本机存储空间充足，重新选择可写入的文件夹。";
                     main.post(()->finish(true,message));
                 }
             },"toast-export").start();

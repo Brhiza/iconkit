@@ -6,12 +6,13 @@ class CheckTone {
  public static void main(String[] args) throws Exception {
   ImageIO.setUseCache(false);
   int filtered=0,unchanged=0;
+  boolean all=args.length>2 && args[2].equals("--all");
   try(var apk=new ZipFile(args[0]);var custom=new ZipFile(args[1])) {
    for(var e:java.util.Collections.list(apk.entries())){
     String n=e.getName();
     if(!n.endsWith(".png")||!(n.startsWith("res/drawable-nodpi-v4/")||n.startsWith("assets/smartisan/")))continue;
     try(var in=apk.getInputStream(e);var out=custom.getInputStream(custom.getEntry(n.replace("assets/smartisan/","res/drawable-nodpi-v4/")))){
-     if(n.startsWith("assets/")){
+     if(!all && n.startsWith("assets/")){
       if(!java.util.Arrays.equals(in.readAllBytes(),out.readAllBytes()))throw new IOException(n);
       unchanged++;continue;
      }
@@ -28,7 +29,7 @@ class CheckTone {
     }
    }
   }
-  if(filtered==0||unchanged==0)throw new IOException("请提供主包和对应的黑白自选包");
+  if(filtered==0||(!all && unchanged==0))throw new IOException("请提供主包和对应的黑白自选包");
   System.out.println(filtered+" black and white, same alpha, "+unchanged+" originals intact");
  }
 }

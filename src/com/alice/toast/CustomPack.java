@@ -25,13 +25,13 @@ import java.util.function.Consumer;
 final class CustomPack {
     private static final String KEY="toast-custom-pack-v1";
 
-    private static Set<String> launchers(Context context) {
+    static Set<String> launchers(Context context,boolean visibleOnly) {
         Set<String> entries=new LinkedHashSet<>();
         Intent intent=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         for(ResolveInfo info:context.getPackageManager().queryIntentActivities(
-                intent,PackageManager.MATCH_DISABLED_COMPONENTS)) {
+                intent,visibleOnly?0:PackageManager.MATCH_DISABLED_COMPONENTS)) {
             ActivityInfo a=info.activityInfo;
-            if(a!=null && a.exported) entries.add(a.packageName+"/"+a.name);
+            if(a!=null && a.exported && (!visibleOnly || !a.packageName.equals(context.getPackageName()+".custom"))) entries.add(a.packageName+"/"+a.name);
         }
         return entries;
     }
@@ -58,7 +58,7 @@ final class CustomPack {
         try {
             KeyStore store=signingStore();
             new PackWriter().build(context.getApplicationInfo().sourceDir,tmp,smartisanFirst,
-                    choices,launchers(context),progress,tone.isDefault()?null:tone,LocalIcons.directory(context));
+                    choices,launchers(context,false),progress,tone.isDefault()?null:tone,LocalIcons.directory(context));
             progress.accept("正在使用本机密钥签名并保存");
             OutputStream stream=context.getContentResolver().openOutputStream(destination,"wt");
             if(stream==null) throw new IOException("无法写入，请选择其他保存位置");

@@ -9,8 +9,14 @@ final class IconTone implements PackWriter.Transform {
     static final IconTone DEFAULT=new IconTone(0,0,100,0);
     final int brightness, warmth, saturation, contrast;
     final ColorMatrixColorFilter filter;
+    final boolean official,local;
 
     IconTone(int brightness,int warmth,int saturation,int contrast) {
+        this(brightness,warmth,saturation,contrast,false,false);
+    }
+    IconTone(int brightness,int warmth,int saturation,int contrast,boolean official,boolean local) {
+        this.official=official;
+        this.local=local;
         this.brightness=limit(brightness,-30,30);
         this.warmth=limit(warmth,-40,40);
         this.saturation=limit(saturation,0,160);
@@ -33,11 +39,18 @@ final class IconTone implements PackWriter.Transform {
     boolean isDefault() { return brightness==0 && warmth==0 && saturation==100 && contrast==0; }
     static IconTone load(SharedPreferences p) {
         return new IconTone(p.getInt("tone_light",0),p.getInt("tone_temp",0),
-                p.getInt("tone_sat",100),p.getInt("tone_contrast",0));
+                p.getInt("tone_sat",100),p.getInt("tone_contrast",0),
+                p.getBoolean("tone_official",false),p.getBoolean("tone_local",false));
     }
     void save(SharedPreferences p) {
         p.edit().putInt("tone_light",brightness).putInt("tone_temp",warmth)
-            .putInt("tone_sat",saturation).putInt("tone_contrast",contrast).apply();
+            .putInt("tone_sat",saturation).putInt("tone_contrast",contrast)
+            .putBoolean("tone_official",official).putBoolean("tone_local",local).apply();
+    }
+
+    @Override public boolean applies(String key) {
+        return !isDefault() && key!=null && (key.startsWith("t/") || official && key.startsWith("s/")
+                || local && key.startsWith("u/"));
     }
 
     @Override public void write(InputStream in,OutputStream out) throws IOException {
