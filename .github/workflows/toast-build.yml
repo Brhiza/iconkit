@@ -25,8 +25,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
-      - name: 安装 Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;37.0.0'
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;37.0.0'
       - name: 创建临时调试签名
         run: |
           mkdir -p "$HOME/.android"
