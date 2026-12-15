@@ -42,7 +42,7 @@ final class CustomUiApps {
         for(ResolveInfo info:pm.queryIntentActivities(launcher,0)) {
             if(info.activityInfo==null || !info.activityInfo.exported) continue;
             String pkg=info.activityInfo.packageName;
-            if(pkg.equals("com.alice.toast.custom")) continue;
+            if(pkg.equals(app.getPackageName()+".custom")) continue;
             String id=new ComponentName(pkg,info.activityInfo.name).flattenToString();
             CharSequence label=info.loadLabel(pm);
             labels.put(id,label==null?pkg:label.toString());

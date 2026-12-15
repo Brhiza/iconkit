@@ -17,10 +17,10 @@ ns="http://schemas.android.com/apk/res/android"
 ET.register_namespace("android",ns)
 a="{"+ns+"}"
 base=ET.parse('AndroidManifest.xml').getroot()
-manifest=ET.Element('manifest',dict(base.attrib,package='com.alice.toast.custom'))
+manifest=ET.Element('manifest',dict(base.attrib,package='com.alice.toast.sugar.custom'))
 manifest.append(base.find('uses-sdk'))
-app=ET.SubElement(manifest,'application',{a+'label':'吐司 · 自选',a+'allowBackup':'false',a+'icon':'@mipmap/ic_launcher',a+'theme':'@android:style/Theme.Material.Light.Dialog.Alert'})
-activity=ET.SubElement(app,'activity',{a+'name':'.PackInfo',a+'exported':'true'})
+app=ET.SubElement(manifest,'application',{a+'label':'吐司方糖 · 自选',a+'allowBackup':'false',a+'icon':'@mipmap/ic_launcher',a+'theme':'@android:style/Theme.Material.Light.Dialog.Alert'})
+activity=ET.SubElement(app,'activity',{a+'name':'com.alice.toast.custom.PackInfo',a+'exported':'true'})
 for f in base.findall('application/activity/intent-filter'):
     if any('THEME' in ch.get(a+'name','') for ch in f):
         activity.append(f)
@@ -44,7 +44,7 @@ public final class PackInfo extends android.app.Activity {
         android.widget.TextView info=new android.widget.TextView(this);
         int pad=Math.round(22*getResources().getDisplayMetrics().density);
         info.setPadding(pad,pad,pad,pad);
-        info.setText("请在桌面设置的图标包中选择「吐司 · 自选」。\n\n锤子原版图标版权归锤子科技所有。");
+        info.setText("请在桌面设置的图标包中选择「吐司方糖 · 自选」。\n\n锤子原版图标版权归锤子科技所有。");
         setContentView(info);
     }
 }

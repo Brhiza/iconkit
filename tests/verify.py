@@ -36,8 +36,8 @@ for path in sys.argv[1:]:
         for ref in set(refs.values()) - {''}:
             assert z.read('assets/smartisan/'+ref+'.png')==(assets/'smartisan'/(ref+'.png')).read_bytes()
         assert not any(n.endswith(('.pk8','.jks','.keystore')) for n in names)
-        subprocess.run(['java','-Djava.awt.headless=true','-Djava.util.concurrent.ForkJoinPool.common.parallelism=7',
-                        'tools/Grade.java','verify',str(Path(path).resolve())],cwd=root,check=True)
+        for source in (root/'res/drawable-nodpi').glob('*.png'):
+            assert z.read('res/drawable-nodpi-v4/'+source.name) == source.read_bytes(), source.name
         assert z.read("assets/appfilter.xml") == (assets/"appfilter.xml").read_bytes() == (root/"res/xml/appfilter.xml").read_bytes()
         doc = ET.fromstring(z.read('assets/appfilter.xml'))
         for node in doc.iter('item'):
@@ -166,4 +166,7 @@ assert components['ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}']
 for attr in ('icon','roundIcon'):
     assert manifest.find('application').get(ns+attr)=='@mipmap/ic_launcher'
 assert packages['com.alice.toast']==compat['com_alice_toast']=='toast_self'
+assert components['ComponentInfo{com.alice.toast.sugar/com.alice.toast.MainActivity}']=='toast_self'
+assert packages['com.alice.toast.sugar']==compat['com_alice_toast_sugar']=='toast_self'
+assert manifest.getroot().attrib['package']=='com.alice.toast.sugar'
 assert 'toast_self' in displayed

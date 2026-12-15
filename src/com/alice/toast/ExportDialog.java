@@ -60,7 +60,7 @@ enum ExportDialog {
     private void save(MainActivity a,boolean deviceOnly) {
         Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType(this==APK?"application/vnd.android.package-archive":this==PNG?"application/zip":"application/octet-stream")
-            .putExtra(Intent.EXTRA_TITLE,(this==VIVO?"toast-320.":this==COMPAT?"toast-192.":"toast-custom.")+(this==APK?"apk":format.suffix));
+            .putExtra(Intent.EXTRA_TITLE,(this==VIVO?"toast-sugar-320.":this==COMPAT?"toast-sugar-192.":"toast-sugar-custom.")+(this==APK?"apk":format.suffix));
         try { a.startActivityForResult(intent,BASE+ordinal()*2+(deviceOnly?1:0)); }
         catch(ActivityNotFoundException ex) { a.message("找不到系统文件选择器，请启用系统文件管理"); }
     }

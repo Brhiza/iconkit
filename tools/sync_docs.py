@@ -26,8 +26,7 @@ def summary():
         raise SystemExit('无独立入口清单与当前映射冲突，请复核包名和版本。')
     if keys('design/package-only.tsv') != fallback - inactive:
         raise SystemExit('待核验清单已过期，请先运行 python3 tools/catalog.py')
-    url = f'https://github.com/Brhiza/iconkit/releases/tag/toast-v{version}'
-    return version, f'[下载 {version}]({url}) · {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名'
+    return version, f'开发中 · 目录 {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名。尚含吐司拟物占位，覆盖未完成。'
 
 
 def main():

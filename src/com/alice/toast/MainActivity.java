@@ -104,7 +104,7 @@ public final class MainActivity extends Activity {
         header.addView(logo,dp(54),dp(54));
         LinearLayout heading=layout(true);
         heading.setPadding(dp(10),0,dp(5),0);
-        title=text("吐司拟物",22,INK,true);
+        title=text("吐司方糖",22,INK,true);
         subtitle=text("正在读取图标…",12,MUTED,false);
         heading.addView(title);
         heading.addView(subtitle);
@@ -388,7 +388,7 @@ public final class MainActivity extends Activity {
     void showLibrary(View page, String target,boolean restoring) {
         page.setVisibility(View.GONE);
         libraryPage.setVisibility(View.VISIBLE);
-        title.setText(target==null?"吐司拟物":"为 "+target+" 选图");
+        title.setText(target==null?"吐司方糖":"为 "+target+" 选图");
         customize.setText(target==null?"自选适配":"取消选择");
         if(restoring) return;
         mode=0;

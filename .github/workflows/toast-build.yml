@@ -1,17 +1,17 @@
-name: 吐司构建与校验
+name: 吐司方糖构建与校验
 
 on:
   push:
-    branches: [pack/toast]
+    branches: [pack/sugar]
   pull_request:
-    branches: [pack/toast]
+    branches: [pack/sugar]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: toast-build-${{ github.workflow }}-${{ github.ref }}
+  group: sugar-build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.alice.toast" android:versionCode="35" android:versionName="1.9.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.alice.toast.sugar" android:versionCode="1" android:versionName="0.1.0-dev">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
     <queries>
         <intent>
@@ -11,8 +11,8 @@
         <intent><action android:name="com.anddoes.launcher.THEME"/></intent>
         <intent><action android:name="com.gau.go.launcherex.theme"/></intent>
     </queries>
-    <application android:label="吐司拟物图标包" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false">
-        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize|stateHidden">
+    <application android:label="吐司方糖图标包" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false">
+        <activity android:name="com.alice.toast.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize|stateHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -46,7 +46,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </activity>
-        <provider android:name=".MainActivity$IconProvider" android:authorities="com.alice.toast.icons" android:exported="false" android:grantUriPermissions="true"/>
-        <provider android:name=".FeedbackProvider" android:authorities="com.alice.toast.feedback" android:exported="false" android:grantUriPermissions="true"/>
+        <provider android:name="com.alice.toast.MainActivity$IconProvider" android:authorities="com.alice.toast.sugar.icons" android:exported="false" android:grantUriPermissions="true"/>
+        <provider android:name="com.alice.toast.FeedbackProvider" android:authorities="com.alice.toast.sugar.feedback" android:exported="false" android:grantUriPermissions="true"/>
     </application>
 </manifest>

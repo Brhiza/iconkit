@@ -283,7 +283,7 @@ final class Feedback {
     }
 
     private void mail(File file,int size) {
-        Uri uri=new Uri.Builder().scheme("content").authority("com.alice.toast.feedback")
+        Uri uri=new Uri.Builder().scheme("content").authority(a.getPackageName()+".feedback")
                 .appendPath(file.getName()).build();
         Intent send=new Intent(Intent.ACTION_SEND).setType("application/zip")
                 .putExtra(Intent.EXTRA_EMAIL,new String[]{EMAIL})

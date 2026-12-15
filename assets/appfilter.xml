@@ -5894,6 +5894,8 @@
     <item component="ComponentInfo{org.chromium.webapk.ae8c31d8bd94e8d1a_v2/org.chromium.webapk.shell_apk.h2o.H2OMainActivity}" drawable="os_syzw" />
     <item component="ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}" drawable="toast_self" />
     <package name="com.alice.toast" drawable="toast_self" />
+    <item component="ComponentInfo{com.alice.toast.sugar/com.alice.toast.MainActivity}" drawable="toast_self" />
+    <package name="com.alice.toast.sugar" drawable="toast_self" />
     <item component="ComponentInfo{org.schabi.newpipe/org.schabi.newpipe.MainActivity}" drawable="toast_newpipe" />
     <package name="org.schabi.newpipe" drawable="toast_newpipe" />
     <item component="ComponentInfo{com.github.libretube/com.github.libretube.IconBird}" drawable="toast_libretube" />
