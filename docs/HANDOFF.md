@@ -26,6 +26,8 @@
 
 ## 1.9.2
 
+正式 APK 已发布至 [GitHub Release](https://github.com/Brhiza/iconkit/releases/tag/toast-v1.9.2)。Cloudflare Worker `download.tusi.cc` 仅代理吐司 Release 安装包与校验文件，完整下载与本机正式包逐字节一致，Range 返回 206；GitHub 自动构建在修复 SDK 安装后通过。lkpanel 尚未准确支持 Worker 类型，面板测活与告警仍待接入。
+
 versionCode 35。反馈改为 ZIP，包含所选应用原图标；新增笔袋适配；vivo ITZ 默认导出 320 px（内容 252 px，四边各留 34 px），手机勾选「兼容模式」或电脑加 `--vivo-compat` 导出 192 px。基于 1.9.1 的独立测试构建用模拟器两次导出各 10 个包名，尺寸和留边校验通过。1.9.2 成品已核对两个选项。反馈 ZIP 在 Android 36 模拟器验证，真实邮件附件和厂商完整混搭仍待验证。GitHub Release 及加速线路以实际发布结果为准。
 
 ## 1.9.1

@@ -113,4 +113,6 @@ i主题显示「我的主题」后，只有实际出现并能应用才算整包�
 
 ## 自动构建与分发
 
-`.github/workflows/toast-build.yml` 在吐司分支更新、PR 和手动触发时构建并校验调试包；使用临时调试签名，不读取正式密钥，也不发布正式版本。Actions 临时产物保留 7 天后自动过期，同分支新运行会取消旧的未完成运行；正式发布包和版本记录不会被自动清理。工作流需推送到仓库后才能运行，首次运行结果应检查。正式包仍在本机签名并核对证书，之后手动上传到选定的国内网盘；目前 APK 约 299 MB，上传前核对网盘账户单文件额度，勿拆分 APK 或改变扩展名绕过限制。
+正式版从 GitHub Release（tag `toast-v<版本>`）分发，上传本机正式签名 APK 及 `.sha256`。`distribution/worker.mjs` 只读代理本仓库指定格式的 APK 与校验文件，保留 Range，`/health` 为健康检查；通过 `distribution/wrangler.toml` 部署到 `download.tusi.cc`。发布后应下载并核对 SHA-256。Cloudflare 在中国大陆不同运营商上的表现需要分别实测。
+
+`.github/workflows/toast-build.yml` 在吐司分支更新、PR 和手动触发时构建并校验调试包；使用临时调试签名，不读取正式密钥，也不发布正式版本。Actions 临时产物保留 7 天后自动过期，同分支新运行会取消旧的未完成运行；正式发布包和版本记录不会被自动清理。修复 Android SDK 初始化后，GitHub Actions 已验证通过。正式包仍在本机签名并核对证书后再上传 Release。

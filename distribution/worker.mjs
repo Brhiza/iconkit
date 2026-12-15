@@ -3,8 +3,8 @@ const ALLOWED = /^\/releases\/download\/(toast-v[0-9]+\.[0-9]+\.[0-9]+)\/(toast-
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    if (url.pathname === '/health' && request.method === 'GET')
-      return Response.json({ok:true, service:'toast-release-download'});
+    if (url.pathname === '/health' && (request.method === 'GET' || request.method === 'HEAD'))
+      return request.method === 'HEAD' ? new Response(null,{status:200}) : Response.json({ok:true, service:'toast-release-download'});
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return new Response('Method Not Allowed', {status:405, headers:{Allow:'GET, HEAD'}});
     const match = ALLOWED.exec(url.pathname);
