@@ -17,7 +17,7 @@ public final class ThemeArchive {
     }
     public interface Renderer {
         void icon(String key,OutputStream out) throws IOException;
-        void preview(int offset,int cols,int rows,int w,int h,OutputStream out) throws IOException;
+        void preview(int offset,int cols,int rows,int w,int h,boolean png,OutputStream out) throws IOException;
     }
 
     private static String xml(String s) {
@@ -34,7 +34,7 @@ public final class ThemeArchive {
                     +"<authors><author locale=\"zh_CN\">"+by+"</author></authors>"
                     +"<designers><designer locale=\"zh_CN\">"+by+"</designer></designers>"
                     +"<descriptions><description locale=\"zh_CN\">"+title+"</description></descriptions>"
-                    +"<time>"+time+"</time><sysromver>16.0</sysromver></theme>";
+                    +"<time>"+time+"</time></theme>";
             case MTZ:
                 return header+"<MIUI-Theme><version>"+v+"</version><uiVersion>12</uiVersion><author>"+by
                     +"</author><designer>"+by+"</designer><title>"+title+"</title><description>"+title+"</description></MIUI-Theme>";
@@ -81,7 +81,7 @@ public final class ThemeArchive {
 
     private static void preview(ZipOutputStream z,Renderer r,String name,int offset,int cols,int rows,int w,int h) throws IOException {
         z.putNextEntry(new ZipEntry("preview/"+name+".jpg"));
-        r.preview(offset,cols,rows,w,h,z);
+        r.preview(offset,cols,rows,w,h,false,z);
         z.closeEntry();
     }
 
@@ -103,6 +103,13 @@ public final class ThemeArchive {
                 }
                 outer.closeEntry();
             } else images(outer,format,icons,renderer);
+            if(format==Format.ITZ) {
+                for(String path:new String[]{"preview/preview_launcher_1.png","thumb/thumb_0.png"}) {
+                    outer.putNextEntry(new ZipEntry(path));
+                    renderer.preview(0,4,8,1080,2376,true,outer);
+                    outer.closeEntry();
+                }
+            }
             if(format==Format.HWT || format==Format.HNT || format==Format.MTZ) {
                 text(outer,"preview/","");
                 preview(outer,renderer,"preview_icons_0",0,4,8,1080,2160);
