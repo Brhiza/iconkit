@@ -1,0 +1,54 @@
+toast_vivo_ime	com.vivo.ai.ime.nex	com.vivo.ai.ime.LaunchIconActivity	APK 3.8.2.2604170 · activity
+toast_vivo_board	com.vivo.hiboard		无独立入口 · 7.85.5.0
+toast_vivo_car	com.vivo.car.networking		无独立入口 · 7.0.0.9
+toast_vivo_cards	com.vivo.card		无独立入口 · 8.0.2.21
+toast_vivo_memory	com.vivo.favorite		无独立入口 · 6.3.5.100
+toast_vivo_connect	com.vivo.connbase		无独立入口 · 3.0.5.4
+toast_vivo_suite	com.vivo.pcsuite		无独立入口 · 6.0.0.07
+toast_vivo_cast	com.vivo.upnpserver		无独立入口 · 6.1.3.0
+toast_oppo_tv	com.oppo.optvassistant	com.oneplus.optvassistant.ui.activity.OPHomeActivity	APK 1.1.4 · activity
+toast_oppo_play	com.heytap.aiplaylab	com.oplus.aiplayground.activity.MainActivity	组件表 · arc-new
+toast_hw_abroad	com.easy.abroad	com.easy.abroad.SplashActivity	APK 1.83.64 · activity
+toast_hw_guard	com.huawei.wear.guard	com.huawei.wear.guard.root.SplashActivity	APK 2.0.6.301 · activity
+toast_hw_link	com.huawei.linkhome	com.huawei.netopen.homenetwork.login.welcome.WelcomeActivity	APK 3.2.2 · activity
+toast_hw_meeting	com.huawei.CloudLink	com.huawei.cloudlink.launcher.LauncherActivity	APK 11.6.5 · activity
+toast_hw_members	com.huawei.mycenter	com.huawei.mycenter.module.main.view.MainActivity	组件表 · lawn, arc-new, cjycsm_mistiness-iconpack, dongpingwang_WithYouIconPack, names
+toast_hw_assistant	com.huawei.hisuite	com.huawei.hisuite.activity.MainActivity	APK 11.0.0.500_OVE · activity
+toast_hw_edu	com.huawei.educenter	com.huawei.educenter.MainActivity	APK 15.4.1.300 · activity
+toast_hw_clips	com.huawei.videoeditor		无独立入口 · 13.30.9.331
+toast_lenovo_health	com.lenovo.siot.health	com.lenovo.iot.health.ui.SplashActivity	APK 1.1.2.7 · activity
+toast_lenovo_eye	com.jooan.smarteye.lenovo	com.jooan.qiaoanzhilian.ui.activity.launch.SplashActivity	APK 5.3.18.78 · activity
+toast_shark_tools	com.blackshark.flutter_toolbox	com.blackshark.flutter_toolbox.MainActivity	APK 5.6.3 · activity
+toast_redmagic_gear	cn.nubia.externdevice	cn.nubia.externdevice.start.AppStartActivity	APK V3.4.0.202610091151_956enG · activity
+toast_smart_news	com.smartisan.reader	com.smartisan.reader.activities.MainActivity_	组件表 · by-syk_NanoIconPack, cjycsm_mistiness-iconpack, dongpingwang_WithYouIconPack, names
+toast_glyph_music	com.nothing.glyph.composer	com.nothing.glyph.composer.ui.MainActivity	组件表 · lawn, arc-new, delta
+toast_cmf_watch	com.nothing.cmf.watch	com.watchmanager.MainActivity	组件表 · lawn, arc-new, delta
+icon619105a4	com.vivo.globalsearch		无独立入口 · 8.80.50.41
+iconb9f239d6	com.vivo.findphone		无独立入口 · 6.7.4.2
+icona9504baa	com.vivo.gamespace		无独立入口 · 1.0.4.1
+icona9504baa	cn.nubia.gamelauncher		无独立入口 · 1.2.07_0429
+iconb516c70f	com.vivo.defaultPlayer		无独立入口 · 1.2.1.1
+icon447e351a	com.sohu.inputmethod.sogou.vivo		无独立入口 · 11.41.14023.2511060958
+iconddc03b9e	com.baidu.input_vivo		无独立入口 · 8.5.204.1751
+iconf42174db	com.vivo.puresearch		无独立入口 · 11.8.0.0
+icon33d7f468	com.mobile.iroaming		无独立入口 · 7.3.9.1
+toast_oppo_play	com.oneplus.aiplaylab	com.oplus.aiplayground.activity.MainActivity	组件表 · arc-new
+iconb1252bc1	com.oplus.screenrecorder		无独立入口 · 14.0.7
+toast_vivo_cast	com.oplus.cast		无独立入口 · 14.0.004
+toast_oppo_party	com.android.imedia.syncplay	com.android.mediacenter.PageActivity	组件表 · lawn, arc-new, dongpingwang_WithYouIconPack
+toast_moto_connect	com.motorola.readyforassist	com.motorola.readyforassist.ui.activities.ReadyForMainActivity	组件表 · lawn, arc-new
+iconb3978f8a	com.ume.browser.hs	com.ume.browser.MainActivity	APK BrowserV1.0.20251126 · activity
+iconb3978f8a	com.go.browser	com.miui.android.apps.chrome.Main	组件表 · lawn, arc-new
+icon35b8380b	cuuca.sendfiles.Activity	com.ume.weshare.activity.NewMainActivity	APK 16.2.2604142126 · activity
+icond562b620	com.hihonor.hnoffice	com.yozo.office.LauncherActivity	组件表 · arc-new
+toast_nothing_x	com.nothing.smartcenter_cn	com.nothing.smartcenter.host.MainActivity	APK 13.5.12 · activity
+icon1b207903	com.android.deskclock.go	com.android.deskclock.DeskClockTabActivity	组件表 · lawn, arc-new, delta
+iconf68411cf	com.android.calendar.go	com.android.calendar.go.homepage.AllInOneActivity	组件表 · lawn, arc-new, delta
+icon800b12e9	com.mi.global.mimover	com.miui.huanji.ui.PrivacyActivity	APK 3.2.2 · activity
+icon7bc18e85	com.xiaomi.aiasst.vision		无独立入口 · 5.12.1.60
+iconb8d56861	com.iflytek.inputmethod.miui		无独立入口 · 8.1.8168
+icon2e75b84c	com.lenovo.menu_assistant	com.lenovo.menu_assistant.AssistProxyActivity	组件表 · dongpingwang_WithYouIconPack
+toast_hw_hilink	com.wireless.cn.cpe	com.wireless.cpe.ui.LauncherActivity	APK 3.0.0.3 · activity
+icon8af3ce61	com.miui.tsmclient		无独立入口 · 25.06.13.1.f
+icon80261fd6	com.miui.mediaeditor		无独立入口 · 2.0.5.1.1
+icon1755db2a	com.miui.mediaviewer		无独立入口 · v2103251103(MediaViewer-ROM)

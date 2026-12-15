@@ -1,0 +1,5 @@
+# 1.8.2 反馈适配专绘
+
+使用内置 ImageGen 生成透明图集。按左上、右上、左下顺序提取三枚图标。
+
+Create ONE square sprite atlas with true transparency and exactly three separate skeuomorphic Android app icons, visually centered in an even 2 by 2 grid. TOP LEFT: biscuit golden toast slice with caramel crust, full bread silhouette, and a pair of small raised cobalt blue circular sync arrows on its face, represents Toast Sync. TOP RIGHT: two stacked indigo app tiles partially tucked behind a polished silver shield with a discreet closed-eye emblem, represents Hide My Applist. BOTTOM LEFT: cool dark teal compact camera with bright circular optical lens, a tiny brass open shackle above its right shoulder, represents a camera unlock utility. BOTTOM RIGHT: completely empty transparent quadrant. Wide transparent gutters, each item fully contained in its quadrant, identical scale, crisp simple silhouette, Smartisan-inspired sculpted satin enamel, subtle bevels, cool neutral bright upper-left lighting, readable at 48 pixels. No text, no numbers, no ground, no captions, no background tiles.

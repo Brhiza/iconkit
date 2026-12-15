@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Usage: bash tools/verify-custom.sh dist/toast-icon-pack-<version>.apk
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source_apk="${1:?请提供吐司主包 APK}"
+bt="${ANDROID_HOME:-$HOME/Library/Android/sdk}/build-tools/37.0.0"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+export TEST_PASSWORD="$(openssl rand -hex 24)"
+keytool -genkeypair -alias test -keyalg RSA -keysize 2048 -keystore "$tmp/test.p12" -storetype PKCS12 \
+  -storepass:env TEST_PASSWORD -dname "CN=TransientTest" -validity 1 >/dev/null
+cat >"$tmp/Check.java" <<'JAVA'
+package com.alice.toast;
+import iconkit.PackMapping;
+import iconkit.ApkV2Signer;
+import java.io.*;
+import java.security.*;
+import java.util.*;
+public class Check {
+    public static void main(String[] args) throws Exception {
+        File dir=new File(args[1]), unsigned=new File(dir,"test.unsigned");
+        Map<String,String> choices=new LinkedHashMap<>();
+        choices.put("com.bbk.calendar/.MainActivity","t/iconbe3df197");
+        choices.put("com.tencent.mm/com.tencent.mm.ui.LauncherUI","t/iconc0cc5517");
+        choices.put("net.test.data/.One","s/s_7c5bef4db09e4f29884bbba9eb28469c");
+        Set<String> launchers=new LinkedHashSet<>();
+        launchers.add("com.tencent.ima/com.tencent.ima.TestAlias");
+        launchers.add("com.android.contacts/com.android.contacts.TestAlias");
+        // Simulate a visible launcher for every package without a known component.
+        Map<String,String> probes=new LinkedHashMap<>();
+        for(String list:Arrays.asList("design/package-only.tsv","assets/no-launcher.tsv"))
+        for(String row:java.nio.file.Files.readAllLines(new File(list).toPath())) {
+            String pkg=row.split("\t")[0];
+            probes.put(pkg+"/"+pkg+".ToastProbe",pkg);
+        }
+        try(java.util.zip.ZipFile apk=new java.util.zip.ZipFile(args[0]);
+            InputStream xml=apk.getInputStream(apk.getEntry("assets/appfilter.xml"))) {
+            PackMapping mapping=new PackMapping(xml,Collections.emptyMap(),Collections.emptyMap(),probes.keySet());
+            if(!mapping.autoMatched().equals(probes.keySet())) throw new AssertionError("仅包名自动匹配不完整");
+        }
+        // Reported components must match even before package-based expansion.
+        Map<String,String> reported=new LinkedHashMap<>();
+        for(String row:java.nio.file.Files.readAllLines(new File("design/components-1.7.1.tsv").toPath())) {
+            String[] fields=row.split("\t");
+            reported.put(fields[1]+"/"+fields[2],fields[0]);
+        }
+        try(java.util.zip.ZipFile apk=new java.util.zip.ZipFile(args[0]);
+            InputStream xml=apk.getInputStream(apk.getEntry("assets/appfilter.xml"))) {
+            PackMapping mapping=new PackMapping(xml,Collections.emptyMap(),Collections.emptyMap(),reported.keySet());
+            if(reported.size()!=14 || !mapping.autoMatched().isEmpty()) throw new AssertionError("反馈入口仍依赖包名匹配");
+            reported.forEach((id,key)->{
+                if(!key.equals(mapping.drawableFor(id))) throw new AssertionError(id);
+            });
+        }
+        launchers.addAll(reported.keySet());
+        launchers.addAll(probes.keySet());
+        String localId="00000000-0000-4000-8000-000000000001";
+        try(java.util.zip.ZipFile src=new java.util.zip.ZipFile(args[0]);
+            InputStream png=src.getInputStream(src.getEntry("res/drawable-nodpi-v4/toast_self.png"))) {
+            java.nio.file.Files.copy(png,new File(dir,localId+".png").toPath());
+        }
+        choices.put("net.test.local/.Main","u/"+localId);
+        new PackWriter().build(args[0],unsigned,true,choices,launchers,msg->{},null,dir);
+        KeyStore store=KeyStore.getInstance("PKCS12");
+        char[] password=System.getenv("TEST_PASSWORD").toCharArray();
+        try(InputStream p=new FileInputStream(new File(dir,"test.p12"))) {store.load(p,password);}
+        try(OutputStream out=new FileOutputStream(new File(dir,"test.apk"))) {
+            ApkV2Signer.sign(unsigned,out,(PrivateKey)store.getKey("test",password),store.getCertificate("test").getEncoded());
+        }
+    }
+}
+JAVA
+javac --release 11 -encoding UTF-8 -d "$tmp" framework/src/iconkit/*.java src/com/alice/toast/PackWriter.java "$tmp/Check.java"
+java -cp "$tmp" com.alice.toast.Check "$source_apk" "$tmp"
+unset TEST_PASSWORD
+"$bt/apksigner" verify "$tmp/test.apk"
+"$bt/zipalign" -c 4 "$tmp/test.apk"
+"$bt/aapt2" dump xmltree --file res/xml/appfilter.xml "$tmp/test.apk" >"$tmp/tree"
+grep -q 'net.test.data/net.test.data.One' "$tmp/tree"
+"$bt/aapt2" dump resources "$tmp/test.apk" >"$tmp/resources"
+grep -q 'drawable/toast_local_0' "$tmp/resources"
+python3 - "$source_apk" "$tmp/test.apk" <<'PY'
+import sys,xml.etree.ElementTree as ET,zipfile
+with zipfile.ZipFile(sys.argv[1]) as src,zipfile.ZipFile(sys.argv[2]) as out:
+    before,after=(ET.fromstring(z.read('assets/appfilter.xml')) for z in (src,out))
+    def records(root,tag,key='component'):
+        return {e.get(key):e.get('drawable') for e in root.iter(tag)}
+    items=records(after,'item')
+    assert records(after,'package','name')['com.alice.toast']=='toast_self'
+    assert 'res/mipmap-anydpi-v26/ic_launcher.xml' not in out.namelist()
+    assert items['ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}']=='toast_self'
+    assert len(items)==len(after.findall('item'))
+    assert records(before,'package','name').keys()==records(after,'package','name').keys()
+    assert records(before,'item').keys()<=items.keys()
+    official={}
+    for file in ('catalog','aliases'):
+        for row in src.read('assets/'+file+'.tsv').decode().splitlines():
+            fields=row.split('\t')
+            if fields[-1]: official[fields[0]]=fields[-1]
+    pkg_icons=records(before,'package','name')
+    only=pkg_icons.keys()-{c[14:].split('/')[0] for c in records(before,'item')}
+    inactive={r.split('\t')[0] for r in src.read('assets/no-launcher.tsv').decode().splitlines()}
+    assert inactive <= only
+    # A different installed version can expose an entry even for a previously inactive package.
+    for pkg in only:
+        expected=pkg_icons[pkg]
+        assert items[f'ComponentInfo{{{pkg}/{pkg}.ToastProbe}}'] ==official.get(expected,expected),pkg
+    print('含不同版本的包名模拟匹配通过',len(only))
+    assert items['ComponentInfo{com.tencent.mm/com.tencent.mm.ui.LauncherUI}']=='iconc0cc5517'
+    assert items['ComponentInfo{net.test.local/net.test.local.Main}']=='toast_local_0'
+    assert out.read('res/drawable-nodpi-v4/toast_local_0.png')==src.read('res/drawable-nodpi-v4/toast_self.png')
+    assert items['ComponentInfo{net.test.data/net.test.data.One}']=='s_7c5bef4db09e4f29884bbba9eb28469c'
+    assert items['ComponentInfo{com.tencent.mobileqq/com.tencent.mobileqq.activity.SplashActivity}'].startswith('s_')
+    assert items['ComponentInfo{com.tencent.ima/com.tencent.ima.TestAlias}']=='os_ima'
+    assert 'ComponentInfo{com.android.contacts/com.android.contacts.TestAlias}' not in items
+    custom='ComponentInfo{com.bbk.calendar/com.bbk.calendar.MainActivity}'
+    assert items[custom]=='iconbe3df197'
+    assert records(after,'calendar').keys()==records(before,'calendar').keys()-{custom}
+    for name in src.namelist():
+        if name.startswith(('res/drawable-nodpi-v4/','assets/smartisan/')) and name.endswith('.png'):
+            assert src.read(name)==out.read('res/drawable-nodpi-v4/'+name.rsplit('/',1)[1])
+    print('自选包验证通过，组件数量',len(items))
+PY

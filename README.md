@@ -1,29 +1,89 @@
-# IconKit
+# 吐司拟物图标包
 
-Android 图标包的公共代码。完整客户端、图标与构建脚本见 [pack/toast](https://github.com/Brhiza/iconkit/tree/pack/toast)。main 只维护公共模块，不能单独生成客户端 APK。从 main 向图标包分支合并更新，公共修复在 main 提交。
+本分支为 pack/toast。请用 `git clone -b pack/toast https://github.com/Brhiza/iconkit.git` 获取完整项目。自有代码按 [MIT](LICENSE) 授权，图标、商标及第三方素材除外。
 
-## Java 核心
+支持在电脑上从吐司 APK 实验性导出 vivo / iQOO ITZ 和小米 MTZ 静态图标主题。见[命令与限制](framework/README.md)。未验证真机导入。
 
-PackMapping 合并内置 appfilter、可见入口和手选覆盖，输出文本与二进制 XML。ApkV2Signer 用调用方提供的 RSA 密钥和证书签署本地生成的未签名 APK。输入限可信的自有构建文件。JDK 11 以上可在仓库根目录测试。
+支持 Android 8.0 及以上，需要桌面支持第三方图标包。主包 com.alice.toast 可直接套用。没有联网、AI 生图或自动安装功能。
 
-```sh
-out=$(mktemp -d)
-javac --release 11 -encoding UTF-8 -d "$out" framework/src/iconkit/*.java framework/Check.java
-java -ea -cp "$out" Check
-```
+<!-- toast:begin -->
+[主包 1.8.5](dist/toast-icon-pack-1.8.5.apk) · versionCode 32 · `com.alice.toast`
 
-## 本地导出静态图标主题（实验）
+图标库共 2,902 枚，含 112 枚通用图标。另有 31 张动态日历日期页。锤子官方资源已核验 588 个包名。
 
-使用 Python 3.9 以上和 Pillow 9.1 以上。输入 APK 需包含 assets/appfilter.xml 和 res/drawable-nodpi-v4 下的方形 PNG。读取打包成品，无需签名密钥。以吐司为例，先在 pack/toast 构建调试包，再运行以下命令。
+映射覆盖 3,617 个包名，其中 3,546 个至少有一个启动组件，[另有 37 个在已核验版本中没有独立桌面入口](assets/no-launcher.tsv)，[剩余 34 个待核验](design/package-only.tsv)。
+<!-- toast:end -->
 
-```sh
-for fmt in itz mtz; do
-  python3 framework/export_themes.py dist/toast-icon-pack-1.8.5-debug.apk "dist/toast-1.8.5.$fmt" --title 吐司拟物 --author Brhiza --version 1.8.5
-done
-```
+1.7.3 起改用独立正式签名。从旧调试版切换时需要卸载旧主包，卸载会清除收藏和自选设置，建议先记录。自选方案需要重新导出，若与原自选包签名冲突，请先卸载旧自选包。
 
-- vivo / iQOO ITZ 使用 icons/包名.png，默认 sysromver 为 16.0，可用 --rom 调整。结构参考 [OriginOS ITZ Theme Studio](https://github.com/NoelLuo/originos-itz-theme-studio)。
-- 小米 MTZ 使用嵌套 icons 压缩包中的 res/drawable-xxhdpi/包名.png，默认 uiVersion 为 12，可用 --ui 调整。结构参考 [IconPack to MTZ](https://github.com/Adiker/IconPack-to-MTZ)。
-- 输出 192 × 192 RGBA PNG，保留包名大小写。同包多图跳过，旁边生成 CSV。包含仅包名映射，导出数量不代表真实启动入口命中。无壁纸、锁屏、动态日期或预览。只验证结构与图像，未验证系统导入。重复运行需换新文件名。
+## 从手机取图
 
-[MIT](https://github.com/Brhiza/iconkit/blob/main/LICENSE) 仅适用于项目自有代码，图片、品牌和第三方材料不在授权范围内。
+打开「自选适配」，点应用后可从吐司图库、已安装图标包、应用原图或本地图片选图。图标包浏览支持按资源名搜索，有匹配入口的图标会排在前面。导入 PNG、JPEG 或 WebP 时等比放入透明画布。图标存于吐司的本机数据，保存后可随「导出个性版 APK」使用。个性版最多包含 512 枚本地图标，使用图标包中的图片时请遵守其许可。
+
+## 图标未生效时如何反馈
+
+进入「自选适配 → 适配反馈」。默认勾选只有包名匹配的入口，包含已经手选的项目。可在「全部」中搜索并勾选其他未生效应用。「全选」和「取消全选」只影响当前可见结果。
+
+点「预览反馈」，检查内容后选择「导出文件」保存 toast-feedback.json，或点「邮件反馈」打开邮箱，确认后发送至 tusiicon@163.com。没有邮箱或内容过长时可改用附件。报告包含品牌、Android 和吐司版本，以及勾选应用的名称、版本、包名、启动类和图标匹配信息。主包不联网，不读取桌面图标实际显示状态。报告仅用于核对入口，导出后不会自动修改图标。
+
+在图标库搜「网盘」查看相关应用，搜「网盘新图」查看 18 枚新图。[网盘预览](dist/toast-cloud-1.7.0.png) · [核对明细](dist/toast-cloud-1.7.0.csv)
+
+
+搜索「品牌二期」查看 1.6.3 新增的 25 枚图标。预览中「清单核实」指在对应 APK 找到了桌面入口，「组件表兼容」指根据已知组件进行匹配，「无独立入口」仅针对所查版本。[带名预览](dist/toast-brands-1.6.3.png) · [vivo 核验](dist/toast-vivo-1.6.3.csv) · [本批 54 个包名](dist/toast-1.6.3.csv) · [未收录候选](dist/toast-appshare-review-1.6.3.csv)
+
+搜索「品牌专绘」查看 1.6.2 新增的 25 枚图标。另为 104 个包名复用现有图标。[品牌预览](dist/toast-brands-1.6.2.png) · [逐包入口和核验来源](dist/toast-1.6.2.csv)
+
+搜索「开源应用」查看两批共 75 款，搜「开源二期」只看本次新增的 25 款。「F-Droid」可找到商店本身及从该渠道核对入口的应用。
+
+- 1.6.1 [带名预览](dist/toast-open-source-1.6.1.png) · [包名与启动组件](dist/toast-1.6.1.csv)
+- 1.6.0 [带名预览](dist/toast-open-source-1.6.0.png) · [包名与启动组件](dist/toast-1.6.0.csv)
+
+[版本记录与待核验项](docs/HANDOFF.md) · [项目约定](AGENTS.md) · [适配与发布手册](docs/MAINTENANCE.md) · [离线专绘图册](dist/toast-gallery.html)
+
+主包和图册链接指向本地构建产物。只有源码时先按下文构建，查看图册时保留项目目录结构。每版的带名称预览见版本记录。
+
+## 颜色和滤镜
+
+主包默认提亮中间色调、减轻白色区域的黄调。锤子官方图标保留原色。[深浅桌面对比](dist/toast-color.png) · [滤镜面板](dist/toast-filter-1.5.0.png)
+
+打开「自选适配 → 滤镜」，切换深浅背景，选择默认、明亮、冷白、暖调或黑白，也可拖动亮度、冷暖、饱和度、对比度。点「保存」后自选列表和选图页显示预览。选「默认」可清除额外调整，回到主包校色效果。
+
+要更新桌面，请导出并手动安装个性版，在桌面选择「吐司 · 自选」。每次导出从主包重新处理，调色仅作用于吐司图标。调色导出需要重新编码图标，请保持应用打开并等待完成。
+
+## 单包使用
+
+在桌面设置中选择「吐司拟物图标包」。如桌面允许单独换图，长按应用进入编辑，选择吐司，再从图标库、通用适配、锤子原版或收藏中选图。只需安装主包。
+
+默认启动图标用白底托住整片吐司。主包和「吐司 · 自选」直接映射图标库中的透明吐司。可在「自选适配」搜索 com.alice.toast 预览或单独换图。使用旧个性版的用户需重新导出并覆盖安装。若桌面仍保留白底，可在桌面单图编辑中从吐司图标库重新选图。
+
+## 按包名兼容
+
+主包为只对应一张图的包名提供资源别名。支持按资源名查找的桌面可以直接使用。若桌面仅匹配精确启动类，打开「自选适配 → 按包名」，这里会列出已用本机入口匹配的图标。无需逐个点选，直接导出并手动安装一次，切换至「吐司 · 自选」。筛选只影响列表，导出仍包含整套图标。
+
+## 批量自选
+
+1. 打开吐司右上角「自选适配」。按包名或名称查找本机应用，也可直接看「待适配」。点应用选择图标来源，再保存。同一包的电话和联系人等入口可以分开选。
+2. 如需整套使用锤子官方资源，打开「优先使用锤子原版」。手选结果始终优先，未手选的入口按开关匹配 已核验的官方包名，其余沿用吐司。可直接导出，不要求逐项手选。
+3. 点「导出个性版 APK」，保存到手机本地，手动安装，在桌面选择「吐司 · 自选」。这个独立包 com.alice.toast.custom 只作为桌面主题，不显示启动图标。配置更改后重新导出并覆盖安装即可。旧版 com.alice.toast.smartisan 可并存，1.2.0 起不再单独构建它。
+
+桌面读取安装包内的静态映射。保存在主包里的选择不会直接修改桌面。导出时会为只有一个匹配图标的包补上本机可见的启动组件，自选日历使用固定图。导出的文件包含自动匹配及自选应用的包名和启动类，建议只保存在本机。导出前请留足暂存空间和输出空间（建议至少 750 MB）。签名密钥在本机 Android Keystore 中生成，换手机、卸载主包或清除数据后可能需要先卸载旧个性版才能安装新版本。
+
+## 无独立入口
+
+在「图标库」中筛选「无独立入口」，点开可看核验过的包名和版本。部分组件或服务没有可供桌面替换的应用入口，仍可手动选用其图标。同一张图可能也对应有启动入口的其他版本。
+
+## 图标没有生效时
+
+先在图标库按名称或包名搜索，确认是否已有设计。桌面可能只识别精确启动组件，同名应用的渠道版、分身或不同系统版本也可能用不同入口。如果包名已收录且只对应一种图，进入「自选适配」搜索该应用。标有「按包名」的入口无需手选，直接导出并安装个性版即可。显示「待适配」时再手动选图。反馈时提供应用名、包名、启动类（能查到时）、系统和桌面版本即可，无需上传整份安装清单。
+
+## 资源和版权
+
+[来源表](design/sources.tsv) · [造型记录](design/illustrations.tsv) · [制作记录](design/prompts.md)
+
+锤子原版图标版权归锤子科技所有。依据 [锤子图标元数据](https://icon.smartisan.com/info/com.tencent.mm/com.tencent.mm.xml) 和[接口历史记录](https://github.com/houyawei-NO1/DtkSmartisanosLogo)，按包名取核验通过的较新版本。详见[来源与 MD5](design/smartisan.tsv)。官方资源单独存放于 assets/smartisan。所有商标归各自权利人所有，文件校验和版权标注不代表再分发授权。历史自制作品使用的品牌路径与启动组件数据来源见 [NOTICE](assets/NOTICE.txt)。组件表仅采用包名与类名。
+
+## 本地构建
+
+在 macOS 上使用 JDK 11 或以上、Python 3.9 或以上、Android SDK 35 和 Build Tools 37.0.0。运行 `./build.sh release` 生成正式 APK 和 SHA-256 校验文件。运行 `./build.sh` 生成带 -debug 后缀的本地试用包，签名不同，不能直接覆盖正式版。脚本会运行资源核对、签名、对齐和主包、模拟自选包逐图对照。图标包识别入口参考 [Lawnchair 图标包文档](https://github.com/LawnchairLauncher/docs/blob/main/developers/concepts/icon-packs.md)。
+
+构建通过后会刷新专绘图册和本页自动统计。运行 `python3 tools/sync_docs.py` 可只读核对统计与当前版本交接记录。详见[维护手册](docs/MAINTENANCE.md)。

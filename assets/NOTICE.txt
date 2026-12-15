@@ -1,0 +1,59 @@
+吐司拟物图标包
+吐司默认图标由本项目制作。各应用的名称、商标及相关标志归各自权利人所有。
+可选锤子原版图标版权归锤子科技所有。来源为 icon.smartisan.com 发布的历史资源，由官方元数据核验。
+本项目与锤子科技无隶属或合作关系，版权声明不代表获得再分发授权。
+Brand paths used for the additional icons
+Simple Icons 16.40.0 and 11.15.0 (CC0 1.0), https://github.com/simple-icons/simple-icons
+Lobe Icons 1.107.0 (MIT), https://github.com/lobehub/lobe-icons
+Android launcher component names checked against https://github.com/LawnchairLauncher/lawnicons
+Smartisan OS icons matched by MD5 to icon.smartisan.com metadata. See design/smartisan.tsv in the project for URLs and dates.
+Reference archive and client https://github.com/houyawei-NO1/DtkSmartisanosLogo
+All trademarks belong to their respective owners.
+
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Additional activity names only: https://github.com/cjycsm/mistiness-iconpack and https://github.com/LawnchairLauncher/lawnicons
+
+1.2.0 启动类元数据来源包括 Lawnicons、Arcticons、Delta、WithYou 和本地历史组件表，仅使用包名及类名。
+
+1.3.0 启动组件与包名参考各应用商店详情、Lawnicons、Arcticons、Delta、WithYou、mistiness-iconpack 及历史清单，未使用第三方图标包图像。
+
+1.4.0 仅参考各应用商店、历史清单及 Lawnicons、Arcticons、Delta、WithYou、NanoIconPack、CleanIcon 等的包名和启动类，未引入其他图标包的图片。
+
+1.4.1 仅参考 SukiSU、ReSukiSU、KowSU 项目清单及 Lawnicons、Arcticons、Delta、WithYou、MonetCraft 的启动组件名称，新增图像均由本项目制作。
+
+1.4.2 补充本机可见的启动入口及 Lawnicons、Arcticons、Delta、panpan-dada/iconname 的组件元数据，仅使用包名和类名。
+
+1.4.3 仅核对应用宝、APKPure、芝麻粒-M 发布包和 FluxDO、Clash Mi 项目清单的启动组件，沿用现有吐司图标。
+
+1.4.4 仅参考 vivo 设备及本地安装包清单、叠纸官方渠道包、豌豆荚、GitHub 项目与发布包、Chromium WebAPK 模板的包名和组件元数据，沿用现有图片。
+
+1.6.0 开源应用适配仅从 F-Droid 和项目 GitHub 发布的 APK 核对包名、版本及桌面入口。图标为吐司专绘，应用名称及商标归各自权利人所有。
+
+1.6.1 开源应用适配仅从 F-Droid 发布的 APK 核对包名、版本及桌面入口。图标为吐司专绘，应用名称及商标归各自权利人所有。
+
+1.6.2 品牌扩展使用 AppShare（https://sharess.cn/page/category）的名称与包名，APKPure 公开 APK 的清单及既有组件表中的启动类。来源逐项见 design/components-1.6.2.tsv 和 design/manifests-1.6.2.tsv。未引入第三方图标。
+
+1.6.3 依据 AppShare 公开分类、vivo 本机系统包和公开发布的 APK 清单及组件表适配。版本与来源见 design/manifests-1.6.3.tsv 及 design/components-1.6.3.tsv。未使用第三方图片。
+
+1.7.0 网盘适配从应用宝和 APKPure 公开安装包中核对启动类，未使用第三方图标。
