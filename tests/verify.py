@@ -144,6 +144,10 @@ assert 'icon0a822cdb' in displayed
 assert components['ComponentInfo{com.tencent.mm/com.tencent.mm.ui.LauncherUI}']=='iconbe3df197'
 assert components['ComponentInfo{com.tencent.mm/com.tencent.mm.WeChatActivity}']=='iconbe3df197'
 assert components['ComponentInfo{com.xiaomi.midrop/com.xiaomi.midrop.HomeActivity}']=='toast_shareme'
+assert packages['com.baseus.intelligent']=='toast_baseus'
+assert components['ComponentInfo{com.baseus.intelligent/com.baseus.intelligent.view.SplashNewActivity}']=='toast_baseus'
+for activity in ('PadIconSplashActivity','SplashActivity'):
+    assert components[f'ComponentInfo{{my.maya.android/com.ss.android.ugc.aweme.splash.{activity}}}']=='toast_duoshan'
 assert 'ComponentInfo{com.xiaomi.midrop/app.lawnchair.LawnchairLauncher}' not in components
 for key in ['toast_lsposed','toast_lspatch','toast_hyperceiler','icond5d6f462','icona0e6232f','iconf6576c14']:
     assert key in displayed and any(k==key and section=='玩机工具' for k,_,section,*_ in rows)

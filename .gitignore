@@ -25,6 +25,7 @@ toast-feedback*.zip
 /docs/MAINTENANCE.md
 /design/**/*.png
 /design/**/*prompt*.md
+/design/pending-1.9.3/
 /distribution/
 /tools/*feedback*.py
 /tests/test_feedback_import.py

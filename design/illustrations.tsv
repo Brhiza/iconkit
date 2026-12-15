@@ -1919,7 +1919,7 @@ toast_sync	1.8.2-01	吐司与同步箭头
 toast_hide_apps	1.8.2-01	闭眼盾牌
 toast_vivo_camera_unlock	1.8.2-01	相机与开锁
 toast_hemadrama	1.8.4-01	河马场记板
-toast_duoshan	1.8.4-01	双重气泡
+toast_duoshan	pending-1.9.3	青绿渐变聊天气泡
 toast_citic_securities	1.8.4-01	蓝色公文包
 toast_vistastory	1.8.4-01	折叠报纸
 toast_instagram_layout	1.8.4-01	相片拼贴
@@ -1935,3 +1935,29 @@ toast_phone_watch	1.8.5-01	青色摄像机
 toast_camera_home	1.8.5-01	银色监控摄像机
 toast_mobile_monitor	1.8.5-01	海军蓝监控摄像机
 toast_bidai	feedback-1.9.2	蓝色布面笔袋
+toast_baseus	pending-1.9.3	黑黄智能连接控制器
+toast_mail_xiangheng	pending-mail-1.9.3	湘衡盐化专绘
+toast_mail_chaoge	pending-mail-1.9.3	超格教育专绘
+toast_mail_exeed_auto	pending-mail-1.9.3	星途汽车专绘
+toast_mail_moyu_audio	pending-mail-1.9.3	摸鱼听书专绘
+toast_mail_zhongyuanbank	pending-mail-1.9.3	中原银行专绘
+toast_mail_rstar	pending-mail-1.9.3	R星记账专绘
+toast_mail_sihaigongkao	pending-mail-1.9.3	四海公考专绘
+toast_mail_printershare	pending-mail-1.9.3	趣打印专绘
+toast_mail_ok_video	pending-mail-1.9.3	OK影视专绘
+toast_mail_geely_panel	pending-mail-1.9.3	G-Panel专绘
+toast_mail_geely	pending-mail-1.9.3	吉利汽车专绘
+toast_mail_my_tingshu	pending-mail-1.9.3	我的听书专绘
+toast_mail_hiseex	pending-mail-1.9.3	Hisee X专绘
+toast_mail_ka_music	pending-mail-1.9.3	KA Music专绘
+toast_mail_huatu	pending-mail-1.9.3	华图在线专绘
+toast_mail_ivbaby	pending-mail-1.9.3	爱维宝贝专绘
+toast_mail_gongkaoleida	pending-mail-1.9.3	公考雷达专绘
+toast_mail_markji	pending-mail-1.9.3	墨墨记忆卡专绘
+toast_mail_kaiyuan	pending-mail-1.9.3	开元阅读专绘
+toast_mail_peopleplus	pending-mail-1.9.3	人民网+专绘
+toast_mail_exeed_life	pending-mail-1.9.3	Hi星途专绘
+toast_mail_shift_assistant	pending-mail-1.9.3	倒班助手专绘
+toast_mail_huantai_tools	pending-mail-1.9.3	欢太工具箱专绘
+toast_mail_kito	pending-mail-1.9.3	可拓浏览器专绘
+toast_mail_personal_fitness	pending-mail-1.9.3	私人健身教练专绘

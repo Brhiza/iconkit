@@ -1553,6 +1553,7 @@
     <item component="ComponentInfo{com.mtime.pro/com.mtime.pro.cn.activity.MainActivity}" drawable="iconb28e8c93_0a415bf" />
     <item component="ComponentInfo{com.muzhiwan.market/com.muzhiwan.market.ui.activity.SplashActivity}" drawable="icon2c27a90c" />
     <item component="ComponentInfo{com.mybank.android.phone/com.mybank.android.phone.MainActivity}" drawable="iconff3a34a0" />
+    <item component="ComponentInfo{com.mybank.android.phone/com.alipay.mobile.quinox.LauncherActivity}" drawable="iconff3a34a0" />
     <item component="ComponentInfo{com.mxtech.videoplayer.ad/com.mxtech.videoplayer.ad.ActivityWelcomeMX}" drawable="icon6571ff43" />
     <item component="ComponentInfo{com.mxtech.videoplayer.ad/com.mxtech.videoplayer.ad.ActivityMediaList}" drawable="icon6571ff43" />
     <item component="ComponentInfo{com.mxtech.videoplayer.ad/com.mxtech.videoplayer.pro.ActivityMediaList}" drawable="icon6571ff43" />
@@ -6715,4 +6716,56 @@
     <item component="ComponentInfo{com.icqhmk.mlurzf/com.icqhmk.mlurzf.splash.SplashActivity}" drawable="toast_mobile_monitor" />
     <package name="com.gaojiua.bd" drawable="toast_bidai" />
     <item component="ComponentInfo{com.gaojiua.bd/io.dcloud.PandoraEntry}" drawable="toast_bidai" />
+    <package name="com.baseus.intelligent" drawable="toast_baseus" />
+    <item component="ComponentInfo{com.baseus.intelligent/com.baseus.intelligent.view.SplashNewActivity}" drawable="toast_baseus" />
+    <package name="com.android.ayplatform.qyhg" drawable="toast_mail_xiangheng" />
+    <item component="ComponentInfo{com.android.ayplatform.qyhg/com.android.ayplatform.activity.WelcomeActivity}" drawable="toast_mail_xiangheng" />
+    <package name="com.chaoge.athena_android" drawable="toast_mail_chaoge" />
+    <item component="ComponentInfo{com.chaoge.athena_android/com.chaoge.athena_android.appmain.MainActivity}" drawable="toast_mail_chaoge" />
+    <package name="com.chery.exeed" drawable="toast_mail_exeed_auto" />
+    <item component="ComponentInfo{com.chery.exeed/com.chery.exeed.SplashActivity}" drawable="toast_mail_exeed_auto" />
+    <package name="com.crawler.listener" drawable="toast_mail_moyu_audio" />
+    <item component="ComponentInfo{com.crawler.listener/com.crawler.listener.MainActivity}" drawable="toast_mail_moyu_audio" />
+    <package name="com.csii.zybk.ui" drawable="toast_mail_zhongyuanbank" />
+    <item component="ComponentInfo{com.csii.zybk.ui/com.zybank.mobilebank.MainActivity}" drawable="toast_mail_zhongyuanbank" />
+    <package name="com.cxincx.rstar_flutter" drawable="toast_mail_rstar" />
+    <item component="ComponentInfo{com.cxincx.rstar_flutter/com.cxincx.rstar_flutter.MainActivity}" drawable="toast_mail_rstar" />
+    <package name="com.daqi.sihaigongkao" drawable="toast_mail_sihaigongkao" />
+    <item component="ComponentInfo{com.daqi.sihaigongkao/com.hujiang.cctalk.LoadingActivity}" drawable="toast_mail_sihaigongkao" />
+    <package name="com.dynamixsoftware.printershare" drawable="toast_mail_printershare" />
+    <item component="ComponentInfo{com.dynamixsoftware.printershare/com.dynamixsoftware.printershare.ActivityMain}" drawable="toast_mail_printershare" />
+    <package name="com.fongmi.android.tv" drawable="toast_mail_ok_video" />
+    <item component="ComponentInfo{com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}" drawable="toast_mail_ok_video" />
+    <package name="com.geely.card" drawable="toast_mail_geely_panel" />
+    <item component="ComponentInfo{com.geely.card/com.geely.status.ui.LoginActivity}" drawable="toast_mail_geely_panel" />
+    <package name="com.geely.consumer" drawable="toast_mail_geely" />
+    <item component="ComponentInfo{com.geely.consumer/com.geely.consumer.main.ui.activity.SplashActivity}" drawable="toast_mail_geely" />
+    <package name="com.github.eprendre.tingshu" drawable="toast_mail_my_tingshu" />
+    <item component="ComponentInfo{com.github.eprendre.tingshu/com.github.eprendre.tingshu.ui.SplashActivity}" drawable="toast_mail_my_tingshu" />
+    <package name="com.hk.hiseex" drawable="toast_mail_hiseex" />
+    <item component="ComponentInfo{com.hk.hiseex/com.hk.hiseexp.activity.SplashActivity}" drawable="toast_mail_hiseex" />
+    <package name="com.hoilai.mm.music" drawable="toast_mail_ka_music" />
+    <item component="ComponentInfo{com.hoilai.mm.music/com.hoilai.mm.music.MainActivity}" drawable="toast_mail_ka_music" />
+    <package name="com.huatu.handheld_huatu" drawable="toast_mail_huatu" />
+    <item component="ComponentInfo{com.huatu.handheld_huatu/com.huatu.handheld_huatu.business.guide.SplashActivity}" drawable="toast_mail_huatu" />
+    <package name="com.jovision.ivbaby" drawable="toast_mail_ivbaby" />
+    <item component="ComponentInfo{com.jovision.ivbaby/com.jovision.ivbaby.activity.SplashActivity}" drawable="toast_mail_ivbaby" />
+    <package name="com.maidu.gkld" drawable="toast_mail_gongkaoleida" />
+    <item component="ComponentInfo{com.maidu.gkld/com.maidu.gkld.ui.splash.SplashActivity}" drawable="toast_mail_gongkaoleida" />
+    <package name="com.maimemo.markji.android" drawable="toast_mail_markji" />
+    <item component="ComponentInfo{com.maimemo.markji.android/com.maimemo.markji.android.feature.splash.SplashActivity}" drawable="toast_mail_markji" />
+    <package name="com.niki.xxread" drawable="toast_mail_kaiyuan" />
+    <item component="ComponentInfo{com.niki.xxread/com.niki.xxread.AppIconDefault}" drawable="toast_mail_kaiyuan" />
+    <package name="com.peopletech.peopleplus" drawable="toast_mail_peopleplus" />
+    <item component="ComponentInfo{com.peopletech.peopleplus/com.peopletech.main.mvp.ui.activity.Splash2022Activity}" drawable="toast_mail_peopleplus" />
+    <package name="com.qirui.exeedlife" drawable="toast_mail_exeed_life" />
+    <item component="ComponentInfo{com.qirui.exeedlife/com.qirui.exeedlife.StartUpActivity}" drawable="toast_mail_exeed_life" />
+    <package name="com.shougang.shiftassistant" drawable="toast_mail_shift_assistant" />
+    <item component="ComponentInfo{com.shougang.shiftassistant/com.shougang.shiftassistant.ui.activity.SplashActivity}" drawable="toast_mail_shift_assistant" />
+    <package name="com.xianbei.app" drawable="toast_mail_huantai_tools" />
+    <item component="ComponentInfo{com.xianbei.app/com.xianbei.app.MainActivity}" drawable="toast_mail_huantai_tools" />
+    <package name="com.yjllq.kito" drawable="toast_mail_kito" />
+    <item component="ComponentInfo{com.yjllq.kito/cn.yujian.MainActivity}" drawable="toast_mail_kito" />
+    <package name="homeworkout.homeworkouts.noequipment" drawable="toast_mail_personal_fitness" />
+    <item component="ComponentInfo{homeworkout.homeworkouts.noequipment/homeworkout.homeworkouts.noequipment.SplashActivity}" drawable="toast_mail_personal_fitness" />
 </resources>
