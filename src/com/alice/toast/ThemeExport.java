@@ -18,14 +18,15 @@ final class ThemeExport implements ThemeArchive.Renderer {
     private final IconTone tone;
     private final Consumer<String> progress;
     private final List<String> sample=new ArrayList<>();
-    private final int inset;
+    private final int size,inset;
     private int count,total;
 
     private ThemeExport(ZipFile source,IconTone tone,Consumer<String> progress,ThemeArchive.Format format) {
         this.source=source;
         this.tone=tone;
         this.progress=progress;
-        inset=format==ThemeArchive.Format.HNT?10:0;
+        size=format.canvas();
+        inset=format.inset();
     }
 
     static String save(Context app,Uri uri,ThemeArchive.Format format,boolean deviceOnly,
@@ -69,8 +70,10 @@ final class ThemeExport implements ThemeArchive.Renderer {
                     result.append(pkg).append('\n');
                 }
             }
-            if(format==ThemeArchive.Format.ITZ) return result+"\n已保存图标文件。部分 i主题版本不提供本地 ITZ 导入，保存文件不会更改桌面。";
-            return result+(format==ThemeArchive.Format.ZIP?"\n解压即可获取透明 PNG。":"\n仅含静态图标。能否导入取决于系统及主题应用版本。");
+            if(format==ThemeArchive.Format.ZIP) return result+"\n解压即可获取透明 PNG。";
+            result.append("\n导入后，在主题混搭中只选「图标」。");
+            if(format.vivo()) return result+"\n已保存图标文件。部分 i主题版本不提供本地 ITZ 导入，保存文件不会更改桌面。";
+            return result+"\n能否导入取决于系统及主题应用版本。";
         } finally { tmp.delete(); }
     }
 
@@ -92,9 +95,9 @@ final class ThemeExport implements ThemeArchive.Renderer {
 
     @Override public void icon(String key,OutputStream out) throws IOException {
         if(count%40==0) progress.accept("打包 "+count+" / "+total);
-        Bitmap image=Bitmap.createBitmap(192,192,Bitmap.Config.ARGB_8888);
+        Bitmap image=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
         try {
-            draw(new Canvas(image),key,new Rect(inset,inset,192-inset,192-inset));
+            draw(new Canvas(image),key,new Rect(inset,inset,size-inset,size-inset));
             if(!image.compress(Bitmap.CompressFormat.PNG,100,out)) throw new IOException("图标写入失败，请检查存储空间");
             count++;
         } finally { image.recycle(); }

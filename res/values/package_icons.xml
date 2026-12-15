@@ -944,6 +944,7 @@
   <item type="drawable" name="com_gamestar_pianoperfect">@drawable/iconb167d02a</item>
   <item type="drawable" name="com_ganji_android">@drawable/iconb15ab863</item>
   <item type="drawable" name="com_ganji_android_haoche_c">@drawable/icon91a71a02</item>
+  <item type="drawable" name="com_gaojiua_bd">@drawable/toast_bidai</item>
   <item type="drawable" name="com_gaotu100_superclass">@drawable/cn_gaotu</item>
   <item type="drawable" name="com_gaotu100_xuexiao">@drawable/cn_gaotu</item>
   <item type="drawable" name="com_garena_game_codm">@drawable/toast13_2_11</item>

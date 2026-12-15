@@ -26,7 +26,9 @@ ThemeArchive 在 Java 中写入静态图标主题，调用方提供 PNG 和预�
 | ColorOS THEME | themeInfo.xml，icons 内 allApps.xml 和 res/drawable-xxhdpi | [OPPO 规范](https://open.oppomobile.com/new/developmentDoc/info?id=12057)、[ColorOS 17 结构参考](https://github.com/YL1526/ColorOS17-Theme-Studio) |
 | 通用 ZIP | 包名.png | 解压使用 |
 
-仅验证本地归档和图片。不含壁纸、系统覆盖层或动态资源，iQOO 11S（OriginOS 4、i主题 11.5.5.0）实测未收录本地 ITZ。桌面单独加载部分图标成功，不能据此推断整包可导入。其他厂商尚未真机验证。
+在系统混搭时仅选择图标。调用方按 Format.canvas() 和 Format.inset() 渲染，ITZ 默认使用 320 像素画布，四周各留 34 像素透明边。ITZ_COMPAT 为 192 像素，无额外留边。ITZ 增加 [zTheme](https://github.com/St-Dct/zTheme) 使用的根目录 thumbnail.png。HNT 两层 ZIP 均写入 DOS 文件属性。
+
+不含壁纸、系统覆盖层或动态资源，iQOO 11S（OriginOS 4、i主题 11.5.5.0）实测未收录本地 ITZ。桌面单独加载部分图标成功，不能据此推断整包可导入。其他厂商尚未真机验证。
 
 ## 电脑端 Python 导出（实验）
 
@@ -38,8 +40,8 @@ for fmt in itz mtz; do
 done
 ```
 
-- vivo / iQOO ITZ 使用 icons/包名.png，包含桌面预览与缩略图，默认省略 sysromver，可用 --rom 指定。结构参考 [OriginOS ITZ Theme Studio](https://github.com/NoelLuo/originos-itz-theme-studio)。
+- vivo / iQOO ITZ 使用 icons/包名.png，包含桌面预览与缩略图，默认输出 320 px 留边版，旧参数 `--vivo-style` 仍可用。加 `--vivo-compat` 输出 192 px 兼容版。默认省略 sysromver，可用 --rom 指定。结构参考 [OriginOS ITZ Theme Studio](https://github.com/NoelLuo/originos-itz-theme-studio)。
 - 小米 MTZ 使用嵌套 icons 压缩包中的 res/drawable-xxhdpi/包名.png，默认 uiVersion 为 12，可用 --ui 调整。结构参考 [IconPack to MTZ](https://github.com/Adiker/IconPack-to-MTZ)。
-- 输出 192 × 192 RGBA PNG，保留包名大小写。同包多图跳过，旁边生成 CSV。包含仅包名映射，导出数量不代表真实启动入口命中。无壁纸、锁屏或动态日期。重复运行需换新文件名。
+- MTZ 保持 192 × 192。两种格式均使用 RGBA PNG，保留包名大小写。同包多图跳过，旁边生成 CSV。包含仅包名映射，导出数量不代表真实启动入口命中。无壁纸、锁屏或动态日期。重复运行需换新文件名。
 
 [MIT](https://github.com/Brhiza/iconkit/blob/main/LICENSE) 仅适用于项目自有代码，图片、品牌和第三方材料不在授权范围内。

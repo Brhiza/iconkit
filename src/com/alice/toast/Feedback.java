@@ -3,6 +3,9 @@ package com.alice.toast;
 import android.app.*;
 import android.content.*;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.*;
 import android.view.*;
@@ -11,6 +14,8 @@ import org.json.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import static com.alice.toast.CustomUiApps.Entry;
 import static com.alice.toast.MainActivity.*;
@@ -191,7 +196,7 @@ final class Feedback {
             header.addView(title,a.stretch());
             header.addView(new Space(a),a.dp(55),1);
             page.addView(header,-1,a.dp(50));
-            TextView note=a.text("可只保存文件。选择邮件反馈时，请在邮箱中确认发送给 "+EMAIL+"。",13,MUTED,false);
+            TextView note=a.text("反馈将打包为 ZIP，包含所选应用的原图标。邮件发送前请检查附件和收件人。",13,MUTED,false);
             note.setSingleLine(false);
             page.addView(note,a.spaced(-2,6));
             TextView body=a.text(report,13,INK,false);
@@ -206,11 +211,11 @@ final class Feedback {
             page.addView(scroll,size);
             LinearLayout actions=a.layout(false);
             TextView file=a.button("导出文件",false);
-            file.setOnClickListener(v->save(report));
+            file.setOnClickListener(v->prepare(report,false,entries.length()));
             actions.addView(file,new LinearLayout.LayoutParams(0,-1,1));
             actions.addView(new Space(a),a.dp(8),1);
             TextView email=a.button("邮件反馈",true);
-            email.setOnClickListener(v->mail(report,entries.length()));
+            email.setOnClickListener(v->prepare(report,true,entries.length()));
             actions.addView(email,new LinearLayout.LayoutParams(0,-1,1));
             page.addView(actions,a.spaced(50,8));
             preview.setContentView(page);
@@ -218,42 +223,98 @@ final class Feedback {
         } catch(JSONException e) {a.message("生成反馈失败，请返回重试");}
     }
 
-    private void mail(String report,int size) {
-        String title="吐司图标适配反馈（"+size+" 个入口）";
-        if(report.length()<48000) {
-            Intent send=new Intent(Intent.ACTION_SENDTO,Uri.parse("mailto:"+EMAIL))
-                    .putExtra(Intent.EXTRA_EMAIL,new String[]{EMAIL})
-                    .putExtra(Intent.EXTRA_SUBJECT,title).putExtra(Intent.EXTRA_TEXT,report);
-            try {a.startActivity(send);return;}
-            catch(ActivityNotFoundException | SecurityException ignored) {}
-        }
-        new AlertDialog.Builder(a).setTitle("请改用文件反馈")
-                .setMessage((report.length()>=48000?"反馈较长，邮件正文可能被截断。":"未能打开邮箱应用。")
-                        +"可保存 JSON 文件，作为附件发给 "+EMAIL+"。")
-                .setPositiveButton("导出文件",(d,i)->save(report)).setNegativeButton("取消",null).show();
+    private void prepare(String report,boolean email,int size) {
+        ProgressDialog progress=new ProgressDialog(a);
+        progress.setMessage("正在打包反馈和应用图标…");
+        progress.setCancelable(false);
+        progress.show();
+        new Thread(()->{
+            File file=null;
+            try {
+                File dir=FeedbackProvider.directory(a);
+                if(!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建缓存目录");
+                File[] old=dir.listFiles();
+                if(old!=null) for(File f:old) if(f.lastModified()<System.currentTimeMillis()-7L*86400000L) f.delete();
+                file=File.createTempFile("feedback-",".zip",dir);
+                JSONObject data=new JSONObject(report);
+                JSONArray items=data.getJSONArray("入口");
+                int missing=0;
+                try(ZipOutputStream zip=new ZipOutputStream(new FileOutputStream(file))) {
+                    for(int i=0;i<items.length();i++) {
+                        JSONObject item=items.getJSONObject(i);
+                        ComponentName component=new ComponentName(item.getString("包名"),item.getString("启动类"));
+                        String name="icons/"+String.format(Locale.ROOT,"%04d",i+1)+".png";
+                        byte[] png=null;
+                        try {
+                            Drawable icon=a.getPackageManager().getActivityInfo(component,0).loadIcon(a.getPackageManager());
+                            if(icon==null) throw new IOException("图标为空");
+                            Bitmap bitmap=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);
+                            icon.setBounds(0,0,256,256); icon.draw(new Canvas(bitmap));
+                            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                            boolean ok=bitmap.compress(Bitmap.CompressFormat.PNG,100,bytes);
+                            bitmap.recycle();
+                            if(!ok) throw new IOException("无法编码图标");
+                            png=bytes.toByteArray();
+                        } catch(PackageManager.NameNotFoundException | IOException | RuntimeException e) {
+                            item.put("原图标",JSONObject.NULL);
+                            item.put("原图标状态","读取失败");
+                            missing++;
+                        }
+                        if(png!=null) {
+                            zip.putNextEntry(new ZipEntry(name)); zip.write(png); zip.closeEntry();
+                            item.put("原图标",name);
+                        }
+                    }
+                    zip.putNextEntry(new ZipEntry("toast-feedback.json"));
+                    zip.write(data.toString(2).getBytes(StandardCharsets.UTF_8));
+                    zip.closeEntry();
+                }
+                File ready=file; int failures=missing;
+                a.runOnUiThread(()->{
+                    progress.dismiss();
+                    if(failures>0) a.message(failures+" 个入口的原图标读取失败，已在报告中标明");
+                    if(email) mail(ready,size); else save(ready);
+                });
+            } catch(Exception e) {
+                if(file!=null) file.delete();
+                a.runOnUiThread(()->{progress.dismiss();a.message("反馈打包失败，请检查存储空间后重试");});
+            }
+        },"toast-feedback-zip").start();
     }
 
-    private void save(String report) {
-        // Only a random private filename crosses activity recreation, never the whole report.
+    private void mail(File file,int size) {
+        Uri uri=new Uri.Builder().scheme("content").authority("com.alice.toast.feedback")
+                .appendPath(file.getName()).build();
+        Intent send=new Intent(Intent.ACTION_SEND).setType("application/zip")
+                .putExtra(Intent.EXTRA_EMAIL,new String[]{EMAIL})
+                .putExtra(Intent.EXTRA_SUBJECT,"吐司图标适配反馈（"+size+" 个入口）")
+                .putExtra(Intent.EXTRA_TEXT,"适配反馈及所选应用的原图标见附件。")
+                .putExtra(Intent.EXTRA_STREAM,uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        send.setClipData(ClipData.newRawUri("反馈附件",uri));
+        try {a.startActivity(Intent.createChooser(send,"选择邮箱发送反馈"));}
+        catch(ActivityNotFoundException | SecurityException e) {
+            new AlertDialog.Builder(a).setTitle("无法打开分享")
+                    .setMessage("请导出 ZIP 文件，再作为附件发送给 "+EMAIL+"。")
+                    .setPositiveButton("导出文件",(d,i)->save(file)).setNegativeButton("取消",null).show();
+        }
+    }
+
+    private void save(File file) {
         try {
-            File file=File.createTempFile("feedback-",".json",a.getCacheDir());
             pending=file.getName();
-            try(OutputStream out=new FileOutputStream(file)) {
-                out.write(report.getBytes(StandardCharsets.UTF_8));
-            }
             Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("application/json").putExtra(Intent.EXTRA_TITLE,"toast-feedback.json");
+                    .setType("application/zip").putExtra(Intent.EXTRA_TITLE,"toast-feedback.zip");
             a.startActivityForResult(save,SAVE);
-        } catch(IOException | ActivityNotFoundException | SecurityException e) {
-            if(pending!=null) new File(a.getCacheDir(),pending).delete();
-            pending=null;
+        } catch(ActivityNotFoundException | SecurityException e) {
+            file.delete(); pending=null;
             a.message("无法创建反馈文件，请检查存储空间和系统文件管理");
         }
     }
     boolean result(int request,int result,Intent data) {
         if(request!=SAVE) return false;
         if(pending==null) return true;
-        File file=new File(a.getCacheDir(),pending);
+        File file=new File(FeedbackProvider.directory(a),pending);
         pending=null;
         if(result!=Activity.RESULT_OK) {file.delete();return true;}
         Uri dest=data==null?null:data.getData();

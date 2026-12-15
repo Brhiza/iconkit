@@ -16,3 +16,5 @@ __pycache__/
 *.class
 local.properties
 toast-feedback*.json
+toast-feedback*.zip
+.wrangler/

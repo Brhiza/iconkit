@@ -2902,4 +2902,5 @@
   <item name="手机监控看家免费" drawable="toast_phone_watch" />
   <item name="摄像头监控远程看家" drawable="toast_camera_home" />
   <item name="移动手机远程监控看家" drawable="toast_mobile_monitor" />
+  <item name="笔袋" drawable="toast_bidai" />
 </resources>

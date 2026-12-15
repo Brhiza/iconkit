@@ -8,12 +8,15 @@ import java.util.zip.*;
 /** Streaming static icon packages. No wallpaper, system overlays or device identifiers. */
 public final class ThemeArchive {
     public enum Format {
-        ITZ("itz","icons/"), MTZ("mtz","res/drawable-xxhdpi/"),
+        ITZ("itz","icons/"), ITZ_COMPAT("itz","icons/"), MTZ("mtz","res/drawable-xxhdpi/"),
         HWT("hwt",""), HNT("hnt",""), COLOR("theme","res/drawable-xxhdpi/"), ZIP("zip","");
         public final String suffix;
         final String prefix;
         Format(String suffix,String prefix) { this.suffix=suffix; this.prefix=prefix; }
-        boolean nested() { return this!=ITZ && this!=ZIP; }
+        public boolean vivo() { return this==ITZ || this==ITZ_COMPAT; }
+        public int canvas() { return this==ITZ?320:192; }
+        public int inset() { return this==ITZ?34:this==HNT?10:0; }
+        boolean nested() { return !vivo() && this!=ZIP; }
     }
     public interface Renderer {
         void icon(String key,OutputStream out) throws IOException;
@@ -28,6 +31,7 @@ public final class ThemeArchive {
         String time=Long.toString(System.currentTimeMillis());
         String header="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
         switch(f) {
+            case ITZ_COMPAT:
             case ITZ:
                 return header+"<theme><id>"+time+"</id><version>"+v+"</version>"
                     +"<titles><title locale=\"zh_CN\">"+title+"</title></titles>"
@@ -88,25 +92,25 @@ public final class ThemeArchive {
     public static void write(OutputStream destination,Format format,String name,String author,String version,
                              Map<String,String> icons,Renderer renderer) throws IOException {
         if(icons.isEmpty()) throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
-        try(ZipOutputStream outer=new ZipOutputStream(new BufferedOutputStream(destination,131072))) {
-            outer.setLevel(0);
+        try(ZipOutputStream outer=ThemeZip.open(new BufferedOutputStream(destination,131072),format)) {
+
             if(format!=Format.ZIP)
                 text(outer,format==Format.COLOR?"themeInfo.xml":"description.xml",metadata(format,name,author,version));
             if(format.nested()) {
                 outer.putNextEntry(new ZipEntry("icons"));
                 // The inner ZIP must finish without closing its parent.
-                try(ZipOutputStream inner=new ZipOutputStream(new BufferedOutputStream(outer,65536) {
+                try(ZipOutputStream inner=ThemeZip.open(new BufferedOutputStream(outer,65536) {
                     @Override public void close() throws IOException { flush(); }
-                })) {
-                    inner.setLevel(0);
+                },format)) {
                     images(inner,format,icons,renderer);
                 }
                 outer.closeEntry();
             } else images(outer,format,icons,renderer);
-            if(format==Format.ITZ) {
-                for(String path:new String[]{"preview/preview_launcher_1.png","thumb/thumb_0.png"}) {
+            if(format.vivo()) {
+                for(String path:new String[]{"preview/preview_launcher_1.png","thumb/thumb_0.png","thumbnail.png"}) {
                     outer.putNextEntry(new ZipEntry(path));
-                    renderer.preview(0,4,8,1080,2376,true,outer);
+                    if(path.equals("thumbnail.png")) renderer.preview(0,3,4,540,720,true,outer);
+                    else renderer.preview(0,4,8,1080,2376,true,outer);
                     outer.closeEntry();
                 }
             }

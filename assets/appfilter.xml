@@ -6713,4 +6713,6 @@
     <item component="ComponentInfo{com.qhfyus.wljievz/com.qhfyus.wljievz.splash.SplashActivity}" drawable="toast_camera_home" />
     <package name="com.icqhmk.mlurzf" drawable="toast_mobile_monitor" />
     <item component="ComponentInfo{com.icqhmk.mlurzf/com.icqhmk.mlurzf.splash.SplashActivity}" drawable="toast_mobile_monitor" />
+    <package name="com.gaojiua.bd" drawable="toast_bidai" />
+    <item component="ComponentInfo{com.gaojiua.bd/io.dcloud.PandoraEntry}" drawable="toast_bidai" />
 </resources>

@@ -55,8 +55,15 @@ def description(fmt, args):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def write_icons(apk, groups, archive, fmt):
+def dimensions(fmt, style):
     prefix, size = FORMATS[fmt]
+    if fmt == "itz" and style is not False:
+        return prefix, 320, 34
+    return prefix, size, 0
+
+
+def write_icons(apk, groups, archive, fmt, style=None):
+    prefix, size, inset = dimensions(fmt, style)
     rows = []
     samples = {}
     for package, keys in sorted(groups.items()):
@@ -69,25 +76,39 @@ def write_icons(apk, groups, archive, fmt):
             if im.format != "PNG" or im.width != im.height or im.width > 2048:
                 raise ValueError(f"需要方形 PNG {key}")
             data = BytesIO()
-            im.convert("RGBA").resize((size, size), Image.Resampling.LANCZOS).save(data, "PNG", compress_level=2)
+            side = size - 2 * inset
+            icon = im.convert("RGBA").resize((side, side), Image.Resampling.LANCZOS)
+            if inset:
+                canvas = Image.new("RGBA", (size, size))
+                canvas.paste(icon, (inset, inset))
+                icon = canvas
+            icon.save(data, "PNG", compress_level=2)
         archive.writestr(prefix + package + ".png", data.getvalue())
         rows.append((package, "已导出", key))
         if fmt == "itz" and len(samples) < 32:
             samples.setdefault(key, data.getvalue())
     if samples:
         page = Image.new("RGB", (1080, 2376), "#faf5ee")
+        card = Image.new("RGB", (540, 720), "#faf5ee")
         for i, raw in enumerate(samples.values()):
             with Image.open(BytesIO(raw)) as icon:
-                page.paste(icon, (39 + i%4*270, 52 + i//4*297), icon)
+                tile = icon.resize((192,192), Image.Resampling.LANCZOS)
+                page.paste(tile, (39 + i%4*270, 52 + i//4*297), tile)
+                if i < 12:
+                    small = icon.resize((128,128), Image.Resampling.LANCZOS)
+                    card.paste(small, (26 + i%3*180, 26 + i//3*180), small)
         preview = BytesIO()
         page.save(preview, "PNG")
         for path in ("preview/preview_launcher_1.png", "thumb/thumb_0.png"):
             archive.writestr(path, preview.getvalue())
+        thumb = BytesIO()
+        card.save(thumb, "PNG")
+        archive.writestr("thumbnail.png", thumb.getvalue())
     return rows
 
 
-def verify(path, fmt, rows):
-    prefix, size = FORMATS[fmt]
+def verify(path, fmt, rows, style=None):
+    prefix, size, _ = dimensions(fmt, style)
     expected = {prefix+p+".png" for p, status, _ in rows if status == "已导出"}
     with ZipFile(path) as outer:
         ET.fromstring(outer.read("description.xml"))
@@ -111,9 +132,14 @@ def main():
         parser.add_argument("--"+field, required=True)
     parser.add_argument("--rom", help="指定 ITZ 的 sysromver，默认省略")
     parser.add_argument("--ui", default="12")
+    vivo = parser.add_mutually_exclusive_group()
+    vivo.add_argument("--vivo-style", action="store_true", default=None, help="ITZ 默认 320 px，每边预留 34 px")
+    vivo.add_argument("--vivo-compat", dest="vivo_style", action="store_false", help="ITZ 兼容版 192 px，不增加留边")
     args = parser.parse_args()
     target = args.output
     fmt = target.suffix[1:]
+    if args.vivo_style is not None and fmt != "itz":
+        parser.error("vivo 尺寸选项仅适用 ITZ")
     if fmt not in FORMATS:
         parser.error("仅支持 .itz 和 .mtz")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -131,8 +157,8 @@ def main():
                     rows = write_icons(apk, groups, inner, fmt)
                 outer.write(module, "icons")
             else:
-                rows = write_icons(apk, groups, outer, fmt)
-        count = verify(result, fmt, rows)
+                rows = write_icons(apk, groups, outer, fmt, args.vivo_style)
+        count = verify(result, fmt, rows, args.vivo_style)
         with report.open("x", encoding="utf-8-sig", newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(["包名", "处理结果", "图标 ID"])

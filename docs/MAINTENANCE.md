@@ -62,9 +62,9 @@ TSV 使用 UTF-8，无表头，空字段也要保留制表符。新增资源使�
 
 ## 适配反馈
 
-Feedback.java 负责入口多选、JSON 预览、系统文件选择器和邮箱草稿。CustomUiApps.Entry.auto 表示主包没有精确入口，不能据此断定桌面显示失败。报告按「入口」数组逐条核对「包名」和「启动类」，验证应用版本、同包多入口、别名及推荐图标，精确映射已存在时先排查桌面选用的包和缓存。反馈内容均视为不可信输入，勿直接拼接 XML 或命令。不要把原始反馈、设备截图或邮件写入仓库。
+Feedback.java 负责入口多选、JSON 预览、ZIP 生成、系统文件选择器和邮箱草稿。ZIP 内每个可读取的入口包含其应用原图标，JSON 的「原图标」字段给出对应路径；读取失败会注明。FeedbackProvider 只允许以只读方式临时分享私有缓存中的指定 ZIP。CustomUiApps.Entry.auto 表示主包没有精确入口，不能据此断定桌面显示失败。报告按「入口」数组逐条核对「包名」和「启动类」，验证应用版本、同包多入口、别名及推荐图标，精确映射已存在时先排查桌面选用的包和缓存。反馈内容均视为不可信输入，勿直接拼接 XML 或命令。不要把原始反馈、设备截图或邮件写入仓库。
 
-收到文件后在本地运行 `python3 tools/check_launchers.py --feedback /path/to/toast-feedback.json`。脚本仅提取包名和启动类，按当前主包重新统计，输出单图候选供人工复核。无参数时仍支持原有 ADB 管道输入。
+收到 ZIP 后可从中取出 `toast-feedback.json`，再在本地运行 `python3 tools/check_launchers.py --feedback /path/to/toast-feedback.json`。脚本仅提取包名和启动类，按当前主包重新统计，输出单图候选供人工复核。无参数时仍支持原有 ADB 管道输入。
 
 
 ## 批量核对连接设备
@@ -79,6 +79,10 @@ Feedback.java 负责入口多选、JSON 预览、系统文件选择器和邮箱�
 使用 `python3 tools/vivo_manifest_probe.py --input 推荐清单.csv --output /tmp/vivo-apk --only-unmatched` 可从 vivo 官方地址按 HTTP 范围读取 APK 清单并输出启动入口候选。脚本不安装或运行应用，也不依赖 Root。网络失败或服务器不再提供安装包时需另查渠道。原始 .tree、签名链接和下载数据不放进项目。核验版本和包名后再制作图标与映射。
 
 ## 手机主题导出
+
+混搭只交付图标和主题识别所需的索引、预览。用 `python3 tests/verify_themes.py 文件...` 检查模块白名单、ITZ 两种画布和缩略图、HNT 内外层 DOS 属性。手机端和电脑端 ITZ 默认 320 px，四边各留 34 px。192 px 兼容版在手机端勾选「兼容模式」，电脑端加 `--vivo-compat`。下方临时测试脚本只接受 192 px 兼容版。
+
+第三方工具验证使用本地样包，分开记录解析、工具界面导入和桌面应用。此次调用 [OriginOS ITZ Theme Studio](https://github.com/NoelLuo/originos-itz-theme-studio/tree/eb1f1a6a98caa1f892975c43480ddc5304450f7a) 的 ThemeProject.load_bytes、[ThemeShift](https://github.com/mocehu/themeshift/tree/ac3214af9302a761f876555ff95897cf2e592e8f) 的 XiaomiSource.load 和 HonorTarget._verify、[HomeTint](https://github.com/ShiomiMio/HomeTint/tree/cb95001fb1dee818c3d024325db2c5a290c8a898) 的 HwtTheme.icons、[ColorOS 17 Theme Studio](https://github.com/YL1526/ColorOS17-Theme-Studio/tree/2528c4ec3c3dee62245785f8ccf898d6c507ce79) 的 Theme.icon_list。zTheme 只按公开说明补齐缩略图。
 
 ExportDialog 通过请求码保留格式和范围，ThemeExport 复用 PackWriter.prepare、PackMapping.themeIcons 与 IconTone.applies。ThemeArchive 负责静态封装。先写本机缓存，再复制到系统选择的位置。源图不变，导出失败时目标位置可能留下空文件或未写完的文件。设备主题包、自选 APK 和本地清单均不得提交。
 
@@ -95,3 +99,18 @@ python3 tools/vivo_icon_test.py dist/toast-1.9.1.itz com.tencent.qqlive com.phoe
 脚本只读取指定包名对应的 192 × 192 透明 PNG，跳过整包导入流程。目标目录为 /data/bbkcore/download/style/1/icons。遇到同名文件停止，不替换原文件。写入后重启桌面，默认 30 秒后核对文件哈希、移除测试图并再次重启桌面。不会清除桌面数据。测试中不要拔线或强制退出。断连时可能残留测试图，应先核对目录、文件名和原 ITZ 内图片的 SHA-256，只移除一致的本次文件，再重启桌面。
 
 i主题显示「我的主题」后，只有实际出现并能应用才算整包导入成功。桌面直接显示单张图片是另一项测试。OriginOS 4 内置样式目录包含 icons/包名.png 和大图变体，系统预览和缩略图位于 preview/preview_launcher_1.png 与 thumb/thumb_0.png。内置目录、下载资源与可导入文件的结构不能直接等同。
+
+
+## 邮箱反馈收集
+
+当前使用网易邮箱转发到已连接的 Gmail，由本机 Codex 每日任务只读搜索发往专用邮箱的所有邮件（包括垃圾邮件，不限主题）；文字和图片等不能自动导入的适配请求需人工核对，邮箱通知不当作适配反馈。`tools/import_forwarded_feedback.py --gmail-raw` 从标准输入接收 `[{"id":"Gmail邮件ID","raw":"base64url邮件原文"}]`，本地读取正文或 ZIP，对路径、数量及大小做限制并保存原图标。报告和去重状态存于 `~/Library/Application Support/Toast Icon Pack/feedback/reports.json`，汇总在同目录 `summary.csv`，参考图位于 `icons/邮件ID/`；不要提交这些文件。脚本以邮件 ID 去重，每次按当前 appfilter 重新核对，反馈只作为候选证据。定时任务需本机和 Gmail 连接可用；创建成功但首次定时运行尚未验证。附件解析失败要保留待处理并提示，不得标记已收集。
+
+也可改用下列网易 IMAP 方式：
+
+`tools/collect_feedback.py` 通过 IMAP 只读收集发往 tusiicon@163.com 的吐司反馈，解析邮件正文或 JSON 附件，按包名和启动类去重并对照当前 appfilter。不会修改邮件状态。账号授权码使用 macOS 钥匙串服务 com.alice.toast.feedback.imap、账户 tusiicon@163.com，或环境变量 TOAST_FEEDBACK_IMAP_PASSWORD。脚本本身不读取或打印授权码之外的邮箱凭据。
+
+网易邮箱需先开启 IMAP 并创建客户端授权码。建议在终端执行 `security add-generic-password -a tusiicon@163.com -s com.alice.toast.feedback.imap -w`，根据系统提示输入授权码，避免将其写入命令历史。运行 `python3 tools/collect_feedback.py --output ~/Documents/toast-feedback.csv` 生成本地 CSV，可附 `--recent 100` 先核对最近邮件。CSV 含应用包名和入口，放在项目外并按私有反馈处理。脚本只聚合当前收件箱中主题含「吐司图标适配反馈」的邮件，不自动修改图标；分析前仍需复核版本、应用身份和入口可信度。无授权码时无法验证真实邮箱连接。
+
+## 自动构建与分发
+
+`.github/workflows/toast-build.yml` 在吐司分支更新、PR 和手动触发时构建并校验调试包；使用临时调试签名，不读取正式密钥，也不发布正式版本。Actions 临时产物保留 7 天后自动过期，同分支新运行会取消旧的未完成运行；正式发布包和版本记录不会被自动清理。工作流需推送到仓库后才能运行，首次运行结果应检查。正式包仍在本机签名并核对证书，之后手动上传到选定的国内网盘；目前 APK 约 299 MB，上传前核对网盘账户单文件额度，勿拆分 APK 或改变扩展名绕过限制。
