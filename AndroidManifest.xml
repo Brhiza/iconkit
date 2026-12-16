@@ -1,5 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.alice.toast" android:versionCode="36" android:versionName="1.9.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.alice.toast" android:versionCode="37" android:versionName="1.9.4">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN"/>
@@ -12,6 +13,7 @@
         <intent><action android:name="com.gau.go.launcherex.theme"/></intent>
     </queries>
     <application android:label="吐司拟物图标包" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false">
+        <receiver android:name="com.alice.toast.Updates" android:exported="false"/>
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize|stateHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

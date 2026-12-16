@@ -37,6 +37,11 @@ assert {key for key in refs.values() if key} == set(official.values())
 for k in names:
     data = (png/(k+'.png')).read_bytes()
     assert data.startswith(b'\x89PNG') and 's_'+hashlib.md5(data).hexdigest() not in refs.values(), k
+# A different app can share an official icon's package. Exclude only
+# reviewed components and still require the original app to be mapped.
+excluded = {(f'ComponentInfo{{{pkg}/{activity}}}', key)
+            for pkg, activity, key in table('design/smartisan-exclusions.tsv')}
+official_mapped = set()
 mapped=set()
 package_icons = defaultdict(set)
 for node in ET.parse(assets/'appfilter.xml').getroot():
@@ -44,10 +49,18 @@ for node in ET.parse(assets/'appfilter.xml').getroot():
     pkg = node.get('name') or node.get('component').split('{')[1].split('/')[0]
     key = node.attrib['drawable']
     assert key in refs and not key.startswith('generic_'), key
-    assert refs[key] == official.get(pkg,''), (pkg,key)
+    component = (node.get('component'), key)
+    if component in excluded:
+        assert node.tag == 'item' and pkg in official and not refs[key], component
+        excluded.remove(component)
+    else:
+        assert refs[key] == official.get(pkg,''), (pkg,key)
+        if pkg in official:
+            official_mapped.add(pkg)
     mapped.add(pkg)
     package_icons[pkg].add(key)
-assert official.keys() <= mapped
+assert not excluded, excluded
+assert official.keys() == official_mapped
 
 # Some launchers look up a drawable by the lower-case package with dots
 # converted to underscores. Never collapse distinct packages or multi-icon apps.

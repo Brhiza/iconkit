@@ -52,9 +52,9 @@ final class Feedback {
         selected.clear();
         for(Entry e:apps.entries) if(!apps.stale.contains(e.id)) {
             all.add(e);
-            if(e.auto) selected.add(e.id);
+            if(e.auto || e.toast==null) selected.add(e.id);
         }
-        filter=selected.isEmpty()?2:0;
+        filter=2;
         Dialog dialog=new Dialog(a,android.R.style.Theme_Material_Light_NoActionBar);
         LinearLayout page=a.layout(true);
         page.setBackgroundColor(MILK);
@@ -74,7 +74,7 @@ final class Feedback {
         });
         header.addView(toggle,-2,a.dp(42));
         page.addView(header,-1,a.dp(50));
-        TextView tip=a.text("默认勾选仅按包名匹配的入口。已有图标但没生效？在「全部」里勾选。只导出勾选项。",13,MUTED,false);
+        TextView tip=a.text("默认勾选按包名匹配和待适配的入口。已有图标但没生效？也可手动勾选。只导出勾选项。",13,MUTED,false);
         tip.setSingleLine(false);
         page.addView(tip,a.spaced(-2,8));
         search=a.search("搜索应用名、包名或启动类");
@@ -169,13 +169,76 @@ final class Feedback {
         }
         catch(PackageManager.NameNotFoundException | SecurityException e) {return "未知";}
     }
+    // Certificate digests identify an application's signer without exporting the APK.
+    private JSONArray signerDigests(String pkg) {
+        JSONArray result=new JSONArray();
+        try {
+            PackageManager pm=a.getPackageManager();
+            android.content.pm.PackageInfo info=pm.getPackageInfo(pkg, Build.VERSION.SDK_INT>=28
+                    ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES);
+            android.content.pm.Signature[] signatures=Build.VERSION.SDK_INT>=28
+                    ? (info.signingInfo==null?null:info.signingInfo.getApkContentsSigners()) : info.signatures;
+            if(signatures==null) return result;
+            ArrayList<String> hashes=new ArrayList<>();
+            for(android.content.pm.Signature signature:signatures) {
+                byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(signature.toByteArray());
+                StringBuilder hex=new StringBuilder();
+                for(byte b:digest) hex.append(String.format(Locale.ROOT,"%02x",b & 0xff));
+                hashes.add(hex.toString());
+            }
+            Collections.sort(hashes);
+            for(String hash:hashes) result.put(hash);
+        } catch(PackageManager.NameNotFoundException | RuntimeException | java.security.NoSuchAlgorithmException e) {
+            return new JSONArray();
+        }
+        return result;
+    }
+    private JSONObject describe(ComponentName component,Entry entry) throws JSONException {
+        String pkg=component.getPackageName();
+        JSONObject item=new JSONObject().put("应用",entry.label).put("包名",pkg)
+                .put("启动类",component.getClassName()).put("版本","未知");
+        PackageManager pm=a.getPackageManager();
+        try {
+            android.content.pm.PackageInfo info=pm.getPackageInfo(pkg,0);
+            long code=Build.VERSION.SDK_INT>=28?info.getLongVersionCode():info.versionCode;
+            item.put("版本码",code).put("版本",info.versionName==null?"版本码 "+code:info.versionName);
+            if(info.applicationInfo!=null)
+                item.put("应用名称",String.valueOf(info.applicationInfo.loadLabel(pm)));
+            android.content.pm.ActivityInfo activity=pm.getActivityInfo(component,0);
+            if(activity.targetActivity!=null) item.put("别名目标",activity.targetActivity);
+        } catch(PackageManager.NameNotFoundException | RuntimeException ignored) {
+            // Retain the queried launcher identity if the app was removed during preview.
+        }
+        return item;
+    }
+
+    private static Drawable launcherIcon(PackageManager pm,ComponentName component,JSONObject item)
+            throws PackageManager.NameNotFoundException,JSONException {
+        android.content.pm.ActivityInfo info=pm.getActivityInfo(component,0);
+        int id=info.getIconResource();
+        if(id!=0) {
+            try {
+                Drawable icon=pm.getResourcesForApplication(info.applicationInfo)
+                        .getDrawableForDensity(id,android.util.DisplayMetrics.DENSITY_XXXHIGH,null);
+                if(icon!=null) {
+                    item.put("图标来源",info.icon!=0?"启动组件资源":"应用资源");
+                    return icon;
+                }
+            } catch(PackageManager.NameNotFoundException | RuntimeException ignored) {
+                // Some vendor resources require a system theme.
+            }
+        }
+        item.put("图标来源","系统加载，可能受主题影响");
+        return info.loadIcon(pm);
+    }
+
     private void preview() {
         try {
             JSONArray entries=new JSONArray();
             for(Entry e:all) if(selected.contains(e.id)) {
                 ComponentName c=ComponentName.unflattenFromString(e.id);
-                entries.put(new JSONObject().put("应用",e.label).put("包名",c.getPackageName())
-                        .put("启动类",c.getClassName()).put("版本",version(c.getPackageName()))
+                entries.put(describe(c,e)
+                        .put("签名证书SHA256",signerDigests(c.getPackageName()))
                         .put("主包匹配",status(e)).put("主包图标",e.toast)
                         .put("自选方案图标",choices.getOrDefault(e.id,e.key(prefer)))
                         .put("手动指定",choices.containsKey(e.id)));
@@ -196,7 +259,7 @@ final class Feedback {
             header.addView(title,a.stretch());
             header.addView(new Space(a),a.dp(55),1);
             page.addView(header,-1,a.dp(50));
-            TextView note=a.text("反馈将打包为 ZIP，包含所选应用的原图标。邮件发送前请检查附件和收件人。",13,MUTED,false);
+            TextView note=a.text("反馈将打包为 ZIP，包含所选入口的应用名称、版本码、别名目标、签名证书摘要及图标。优先读取应用资源，系统回退图可能受主题影响。邮件发送前请检查附件和收件人。选择分享应用或导出成功后，打开图标包会联网检查新版并提醒一次。",13,MUTED,false);
             note.setSingleLine(false);
             page.addView(note,a.spaced(-2,6));
             TextView body=a.text(report,13,INK,false);
@@ -246,7 +309,7 @@ final class Feedback {
                         String name="icons/"+String.format(Locale.ROOT,"%04d",i+1)+".png";
                         byte[] png=null;
                         try {
-                            Drawable icon=a.getPackageManager().getActivityInfo(component,0).loadIcon(a.getPackageManager());
+                            Drawable icon=launcherIcon(a.getPackageManager(),component,item);
                             if(icon==null) throw new IOException("图标为空");
                             Bitmap bitmap=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);
                             icon.setBounds(0,0,256,256); icon.draw(new Canvas(bitmap));
@@ -292,7 +355,7 @@ final class Feedback {
                 .putExtra(Intent.EXTRA_STREAM,uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         send.setClipData(ClipData.newRawUri("反馈附件",uri));
-        try {a.startActivity(Intent.createChooser(send,"选择邮箱发送反馈"));}
+        try {a.startActivity(Intent.createChooser(send,"选择邮箱发送反馈",Updates.chosen(a)));}
         catch(ActivityNotFoundException | SecurityException e) {
             new AlertDialog.Builder(a).setTitle("无法打开分享")
                     .setMessage("请导出 ZIP 文件，再作为附件发送给 "+EMAIL+"。")
@@ -331,6 +394,7 @@ final class Feedback {
             } catch(Exception e) {
                 a.runOnUiThread(()->a.message("反馈保存失败，请检查空间或改存到本机"));return;
             } finally {file.delete();}
+            Updates.requested(a);
             a.runOnUiThread(()->a.message("反馈文件已保存，可以分享给维护者"));
         },"toast-feedback").start();
         return true;

@@ -35,31 +35,53 @@ final class CustomUiApps {
     final List<Entry> entries=new ArrayList<>();
     final Set<String> stale=new HashSet<>();
 
-    CustomUiApps(Context app,Set<String> selected) throws Exception {
-        Map<String,String> labels=new HashMap<>(), originals=new HashMap<>();
+    static PackMapping.Labels launchers(Context app,boolean visibleOnly) {
+        PackMapping.Labels labels=new PackMapping.Labels();
+        // Include disabled aliases in exported APKs without changing visible-entry matching.
+        if(!visibleOnly) {
+            labels=launchers(app,true);
+            labels.visible=new HashSet<>(labels.entries.keySet());
+        }
         PackageManager pm=app.getPackageManager();
         Intent launcher=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        for(ResolveInfo info:pm.queryIntentActivities(launcher,0)) {
+        for(ResolveInfo info:pm.queryIntentActivities(launcher,visibleOnly?0:PackageManager.MATCH_DISABLED_COMPONENTS)) {
             if(info.activityInfo==null || !info.activityInfo.exported) continue;
             String pkg=info.activityInfo.packageName;
-            if(pkg.equals("com.alice.toast.custom")) continue;
+            if(visibleOnly && pkg.equals(app.getPackageName()+".custom")) continue;
             String id=new ComponentName(pkg,info.activityInfo.name).flattenToString();
-            CharSequence label=info.loadLabel(pm);
-            labels.put(id,label==null?pkg:label.toString());
+            if(labels.entries.containsKey(id)) continue;
+            labels.entries.put(id,pkg);
+            try {
+                CharSequence label=info.loadLabel(pm);
+                if(label!=null) labels.entries.put(id,label.toString());
+                if(!labels.apps.containsKey(pkg)) {
+                    CharSequence name=info.activityInfo.applicationInfo.loadLabel(pm);
+                    labels.apps.put(pkg,name==null?"":name.toString());
+                }
+            } catch(RuntimeException ignored) {
+                // Unavailable resources must not block exact component matching.
+            }
         }
+        return labels;
+    }
+
+    CustomUiApps(Context app,Set<String> selected) throws Exception {
+        PackMapping.Labels names=launchers(app,true);
+        Map<String,String> labels=names.entries, originals=new HashMap<>();
         for(String file:new String[]{"catalog.tsv","aliases.tsv"}) {
             try(BufferedReader reader=new BufferedReader(new InputStreamReader(
                     app.getAssets().open(file),StandardCharsets.UTF_8))) {
                 String line;
                 while((line=reader.readLine())!=null) {
                     String[] row=line.split("\t",-1);
+                    names.readRow(row);
                     String ref=row[row.length-1];
                     if(!ref.isEmpty()) originals.put(row[0],ref);
                 }
             }
         }
         try(InputStream input=app.getAssets().open("appfilter.xml")) {
-            PackMapping rules=new PackMapping(input,Collections.emptyMap(),Collections.emptyMap(),labels.keySet());
+            PackMapping rules=new PackMapping(input,Collections.emptyMap(),Collections.emptyMap(),labels.keySet(),names);
             labels.forEach((id,label)->{
                 String key=rules.drawableFor(id);
                 entries.add(new Entry(label,id,key,originals.get(key),rules.autoMatched().contains(id)));

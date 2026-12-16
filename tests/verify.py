@@ -48,7 +48,14 @@ manifest=ET.parse(root/'AndroidManifest.xml')
 ns='{http://schemas.android.com/apk/res/android}'
 actions={i.get(ns+'name') for i in manifest.iter('action')}
 assert {'org.adw.ActivityStarter.THEMES','com.novalauncher.THEME','android.intent.action.GET_CONTENT'} <= actions
-assert not list(manifest.iter('uses-permission'))
+assert [n.get(ns+'name') for n in manifest.iter('uses-permission')] == ['android.permission.INTERNET']
+assert any(n.get(ns+'name')=='com.alice.toast.Updates' and n.get(ns+'exported')=='false'
+           for n in manifest.iter('receiver'))
+import tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    subprocess.run(['javac','--release','11','-d',tmp,root/'src/com/alice/toast/UpdatePolicy.java',
+                    root/'tests/CheckUpdates.java'],check=True)
+    subprocess.run(['java','-ea','-cp',tmp,'com.alice.toast.CheckUpdates'],check=True)
 
 pages={'calendar_d'+str(i) for i in range(1,32)}
 displayed={node.get('drawable') for node in ET.parse(assets/'drawable.xml').iter('item')}

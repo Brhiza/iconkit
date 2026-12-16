@@ -34,7 +34,7 @@ icon051c2cc1	联系人	系统	cn.nubia.contacts com.android.contacts com.android
 icon7eaca9fc	信息	系统	cn.nubia.mms com.android.messaging com.android.mms com.google.android.apps.messaging com.htc.sense.mms com.lenovo.ideafriend com.oneplus.mms com.samsung.android.messaging com.zui.mms org.fossify.messages com.hihonor.mms com.motorola.messaging	
 iconb3978f8a	浏览器	工具	cn.nubia.browser com.android.browser com.browser_llqhz com.heytap.browser com.huawei.browser com.lenovo.browser com.mokee.yubrowser com.sec.android.app.sbrowser com.sec.android.app.sbrowser.beta com.sec.android.app.sbrowser.lite com.vivo.browser com.zui.browser org.cyanogenmod.gello.browser org.lineageos.jelly com.hicloud.browser com.honor.browser com.coloros.browser com.ume.browser.hs com.go.browser	
 icon10af872e	便签	系统	cn.nubia.notepad.preset com.android.notes com.blackberry.notes com.blackberry.tasks com.coloros.note com.example.android.notepad com.fihtdc.note com.htc.task com.huawei.notepad com.letv.android.note com.mediatek.todos com.meizu.notepaper com.miui.notes com.oneplus.note com.qiku.android.memo com.samsung.android.app.memo com.samsung.android.app.notes com.samsung.android.snote com.simplemobiletools.notes com.simplemobiletools.notes.pro com.sonyericsson.notes com.sonymobile.notes com.vivo.notes com.wingtech.note com.yulong.android.memo com.zui.notes org.fossify.notes com.hihonor.notepad com.meizu.notes com.motorola.cn.notes com.blackshark.note com.asus.supernote	
-iconf68411cf	日历	系统	com.google.android.calendar am.sunrise.android.calendar cn.nubia.calendar.preset com.android.calendar com.bbk.calendar com.blackberry.calendar com.coloros.calendar com.htc.calendar com.lenovo.android.calendar com.lenovo.calendar com.oneplus.calendar com.samsung.android.calendar com.simplemobiletools.calendar com.simplemobiletools.calendar.pro com.smartisan.calendar com.sonymobile.calendar com.yulong.android.calendar com.zui.calendar org.fossify.calendar com.hihonor.calendar com.huawei.calendar com.oplus.calendar com.xiaomi.calendar com.oppo.calendar com.motorola.cn.calendar com.motorola.calendar com.blackshark.calendar com.asus.calendar com.android.calendar.go	s_0e61f4c7bc8868628be51c333f557147
+iconf68411cf	日历	系统	com.google.android.calendar am.sunrise.android.calendar cn.nubia.calendar.preset com.android.calendar com.bbk.calendar com.blackberry.calendar com.coloros.calendar com.htc.calendar com.lenovo.android.calendar com.lenovo.calendar com.oneplus.calendar com.samsung.android.calendar com.simplemobiletools.calendar com.simplemobiletools.calendar.pro com.smartisan.calendar com.sonymobile.calendar com.yulong.android.calendar com.zui.calendar org.fossify.calendar com.hihonor.calendar com.huawei.calendar com.oplus.calendar com.xiaomi.calendar com.oppo.calendar com.motorola.cn.calendar com.motorola.calendar com.blackshark.calendar com.asus.calendar com.android.calendar.go org.lineageos.etar	s_0e61f4c7bc8868628be51c333f557147
 icone913221f	天气	系统	cn.nubia.weather com.coloros.weather com.coloros.weather2 com.evenwell.weather com.htc.Weather com.huawei.android.totemweather com.huawei.android.totemweatherapp com.hy.weather.mz com.lge.sizechangable.weather com.meizu.flyme.weather com.miui.weather2 com.sec.android.daemonapp com.smartisanos.weather com.sonymobile.xperiaweather com.vivo.weather net.oneplus.weather sina.mobile.tianqitongletv com.hihonor.android.totemweather com.google.android.apps.weather com.zui.weather com.zte.mifavor.weather com.zte.weather com.nothing.weather	
 icon8af3ce61	钱包	系统	com.finshell.wallet com.huawei.wallet com.meizu.mznfcpay com.mipay.wallet com.samsung.android.spay com.vivo.wallet com.heytap.wallet com.coloros.wallet com.meizu.flyme.wallet com.motorola.cn.wallet com.zte.wallet com.miui.tsmclient	
 icon3c302a2d	计算器	系统	cn.nubia.calculator2.preset com.android.bbkcalculator com.android.calculator2 com.candl.athena com.coloros.calculator com.google.android.apps.calculator com.lenovo.calculator com.meizu.flyme.calculator com.oneplus.calculator com.sec.android.app.popupcalculator com.simplemobiletools.calculator com.smartisanos.calculator com.sonymobile.exactcalculator com.zui.calculator jp.co.sharp.android.calc org.fossify.math com.hihonor.calculator com.huawei.calculator com.vivo.calculator com.motorola.cn.calculator com.blackshark.calculator com.asus.calculator	
@@ -169,7 +169,7 @@ cn_xingtu	醒图	摄影	com.xt.retouch
 cn_didi	滴滴出行	出行	com.sdu.didi.psnger	s_1fd000be0681cf5034d442c8236501e6
 cn_dewu	得物	购物	com.shizhuang.duapp	
 cn_mijia	米家	智能设备	com.xiaomi.smarthome	s_22f4d14d255ce49f622fd7a4e415a013
-cn_hongguo	红果短剧	娱乐	com.phoenix.read	
+cn_hongguo	红果短剧	娱乐	com.phoenix.read com.phoenix.read.oversea.gp	
 cn_maoyan	猫眼	娱乐	com.sankuai.movie	s_b5ecfd22fb2ba3a4e3c1c48e0441403c
 cn_damai	大麦	娱乐	cn.damai	s_c0fd547e2c06b2197461c0e7db539746
 cn_alipan	阿里云盘	工具	com.alicloud.databox	
@@ -615,7 +615,7 @@ icone8109197	Alook	工具	alook.browser
 iconefd76482	今日校园	教育	com.wisedu.cpdaily	
 icon9c3f85d4	v2rayNG	工具	com.v2ray.ang	
 icone091dc44	中国移动云盘	工具	com.chinamobile.mcloud	
-icond898a2bf	和家亲	智能设备	com.cmri.universalapp	
+icond898a2bf	移动爱家	智能设备	com.cmri.universalapp	
 icon45b6999d	便携下载	工具	com.lcw.easydownload	
 icon4db5ff41	掌心宝贝	教育	com.ancda.parents	
 iconf486fab3	Kindle阅读	新闻阅读	com.amazon.kindlefc com.amazon.kindle	s_f32b24a9de3d3bddf9eb39a08a3d9d59
@@ -2958,3 +2958,169 @@ toast_mail_shift_assistant	倒班助手	办公	com.shougang.shiftassistant
 toast_mail_huantai_tools	欢太工具箱	工具	com.xianbei.app	
 toast_mail_kito	可拓浏览器	工具	com.yjllq.kito	
 toast_mail_personal_fitness	私人健身教练	运动健康	homeworkout.homeworkouts.noequipment	
+toast_feedback_cbn	中国广电	生活服务	com.ai.obc.cbn.app	
+toast_feedback_172	172号卡	生活服务	com.canghai.haoka	
+toast_feedback_atrust	aTrust	工具	com.sangfor.atrust	
+toast_feedback_yamby	Yamby	娱乐	com.hush.yamby	
+toast_feedback_mobioffice	MobiOffice	办公	com.mobisystems.office	
+toast_feedback_flowmix	Flowmix	工具	cn.ykload.flowmix	
+toast_feedback_dna	DNA桌面	个性化	com.atlantis.launcher	
+toast_feedback_grab	Grab	出行	com.grabtaxi.passenger	
+toast_feedback_pixez	PixEz	社交	com.perol.play.pixez com.perol.pixez	
+toast_feedback_iscreen	我的桌面iScreen	个性化	com.zerone.hidesktop	
+toast_feedback_multitts	MultiTTS	工具	org.nobody.multitts	
+toast_feedback_grace	Grace 设置	个性化	com.galaxyrio.gracelauncher	
+toast_feedback_komi	Komi Store	应用商店	zed.rainxch.githubstore	
+toast_feedback_anich	AniCh	娱乐	app.anich	
+toast_feedback_myboy	My Boy!	游戏	com.fastemulator.gba	
+toast_feedback_yukihub	YukiHub	工具	com.yuki.yukihub	
+toast_feedback_aiwanji	爱玩机工具箱	玩机工具	com.byyoung.setting	
+toast_feedback_metro	Metro大都会	出行	com.app.shanghai.metro	
+toast_feedback_mimikko	兽耳助手	娱乐	com.mimikko.mimikkoui	
+toast_feedback_swcloud	顺网云电脑	游戏	com.swcloud.game	
+toast_feedback_pxb	螃蟹账号	游戏	pxb7.com	
+toast_feedback_cvj	CVJ-AUDIO	智能设备	uni.app.UNI5905F5C	
+toast_feedback_haoyi	号易	生活服务	vip.lwhk.my	
+toast_feedback_telemetry	遥测组件清理	玩机工具	com.eynnzerr.telemetrycleaner	
+toast_feedback_walkie	vivo对讲机	工具	com.vivo.walkietalkie	
+toast_feedback_superimage	SuperImage Pro	摄影	com.zhenxiang.superimage.pro	
+toast_feedback_tyranor	Tyranor	游戏	com.akira.tyranoemu	
+toast_feedback_shaft	Shaft	社交	ceui.lisa.pixiv ceui.pixiv.shaft	
+toast_feedback_ctrip_business	携程商旅	旅行	com.ctrip.ct	
+toast_feedback_moepal	MoePal	工具	com.moecloud.helper	
+toast_feedback_watermarkcam	修改水印相机	摄影	com.hcn.mm	
+toast_feedback_gxrs	广西人社	生活服务	com.example.gxcs_app	
+toast_feedback_jsbank	江苏银行	金融	cn.jsb.china	
+toast_feedback_globalspeed	全球网测	工具	com.cnspeedtest.globalspeed	
+toast_feedback_sharkdown	鲨鱼下载器	工具	com.bclsapp.download	
+toast_feedback_salam	Salam Player	音乐	com.lab.salamandermusic	
+toast_feedback_mobipdf	MobiPDF	工具	com.mobisystems.mobiscanner	
+toast_feedback_ardoodle	AR 涂鸦	工具	com.samsung.android.ardrawing	
+toast_feedback_gameboost	游戏助推器+	游戏	com.samsung.android.game.honeyplayplus	
+toast_feedback_notistar	NotiStar	工具	com.samsung.systemui.notilus	
+toast_feedback_vivoclub	vivo社区	社交	com.vivo.club	
+toast_feedback_legado	阅读	阅读	io.legato.kazusa	
+toast_feedback_astrobox	AstroBox	工具	moe.astralsight.astrobox	
+toast_feedback_ciaywall	次元壁纸	壁纸	me.alzz.awsl	
+toast_feedback_photoncamera	光子相机	摄影	com.hinnka.mycamera	
+toast_feedback_memory	日子	工具	com.chenupt.memory	
+toast_feedback_healthresearch	运动健康研究	健康	com.vivo.health.healthresearch	
+toast_feedback_haylousound	Haylou Sound	工具	com.yingsheng.haylousound	
+toast_feedback_vivogames	vivo小游戏	游戏	com.vivo.minigamecenter	
+toast_feedback_ppcat	皮皮喵	阅读	com.gentle.ppcat	
+toast_feedback_gxbank	广西农信	金融	com.gx966888.pmbank	
+toast_feedback_magictools	奇妙工具箱	工具	com.magicalstory.toolbox	
+toast_feedback_ciyuanji	次元姬小说	阅读	com.xunyou.rb	
+toast_feedback_moeli	Moeli 阅读	阅读	top.moeli.reader.moeli_bookreader	
+toast_feedback_shizukurunner	ShizukuRunner	玩机工具	com.shizuku.uninstaller	
+toast_feedback_wallhaven	WallHaven	壁纸	wallhaven.top	
+toast_feedback_bangumi	Bangumi	社交	com.czy0729.bangumi	
+toast_feedback_tiebafrosted	TiebaFrosted	社交	com.tiebafrosted.app	
+toast_feedback_dllibrary	DL Library	阅读	jp.co.eisys.dlsitebook.prod	
+toast_feedback_dlsound	DLsiteSound	音乐	jp.co.eisys.dlsitesound	
+toast_feedback_muvizedge	Muviz Edge	工具	com.sparkine.muvizedge	
+toast_feedback_steampy	SteamPY	购物	com.steampy.app	
+toast_feedback_topwidgets	万能小组件 Top Widgets	工具	com.growing.topwidgets	
+toast_feedback_geekbench7	Geekbench 7	玩机工具	com.primatelabs.parkdale	
+toast_feedback_nicehck	原道	购物	com.yuandao.nicehck	
+toast_feedback_gamersky	游民星空	娱乐	com.gamersky	
+toast_feedback_ibassouac	iBasso UAC	工具	com.ibasso.volume	
+toast_feedback_xingfan	星返	购物	com.xingfan1.app	
+toast_feedback_yssound	原声	音乐	com.yscoco.yssound	
+toast_feedback_zaimanhua	再漫画	阅读	com.zaimanhua	
+toast_feedback_olib	Olib	阅读	com.open_library.app	
+toast_feedback_moegirl	萌娘百科	阅读	org.moegirl.moegirlview	
+toast_feedback_yunx	云析	工具	com.yunx.app	
+toast_feedback_haimabt	海马下载	工具	com.haimabt.download	
+toast_feedback_kbattery	Kbattery	工具	com.example.kbattery	
+toast_feedback_jhentai	JHenTai	阅读	top.jtmonster.jhentai	
+toast_feedback_ehviewercc	EhViewer	阅读	moe.tarsin.ehviewer.cc	
+toast_feedback_copymanga	拷貝漫畫	阅读	com.copymanga.app	
+toast_feedback_yuanluobo	元萝卜	工具	top.bienvenido.saas.i18n	
+toast_feedback_fpa	FPA	工具	fun.fpa	
+toast_feedback_shanxinongxin	山西农信	金融	cn.com.nxy.mbank.shanxi	
+toast_feedback_paperforge	PaperForge	工具	cn.paperforge.app	
+toast_feedback_chinatax	电子税务局	生活	cn.gov.chinatax.gt4.app	
+toast_feedback_qrpro	QR二维码&条形码扫描仪PRO	工具	com.gamma.scan2	
+toast_feedback_startravel	StarTravel	工具	com.startravel.app	
+toast_feedback_stellar	Stellar	工具	roro.stellar.manager	
+toast_feedback_agc88	AGC 8.8 相机	摄影	com.samsung.agc.gcam88	
+toast_feedback_agc84	AGC 8.4 相机	摄影	com.agc.gcam84	
+toast_feedback_minzhengtong	民政通	生活	com.neusoft.jmggfw	
+toast_feedback_ehviewerxjs	EhViewer 绿色版	阅读	com.xjs.ehviewer	
+toast_feedback_hipercalc	HiPER Calc Pro	工具	cz.hipercalc.pro	
+toast_feedback_deemo2	花雨旋律	游戏	com.hasu.deemo2	
+toast_feedback_hikiot	海康互联	工具	com.hikvision.sentinels	
+toast_feedback_mishuai	咪帅	娱乐	com.mishuai.bt	
+toast_feedback_miaoreader	喵喵电子书同步器	阅读	com.bandbbs.ebook	
+toast_feedback_musedash	喵斯快跑	游戏	com.prpr.musedash.TapTap	
+toast_feedback_smartcollection	智能收藏	工具	com.samsung.android.onetouch	
+toast_feedback_baozou	抱走漫画	阅读	com.example.comic	
+toast_feedback_sultan	苏丹的游戏	游戏	com.gametree.sultan.pd	
+toast_feedback_zhishireader	芝士读书	阅读	com.qgming.zlib	
+toast_feedback_winlator	Winlator 11.0 CN	工具	com.winlator	
+toast_feedback_liantongzhijia	联通智家	智能设备	com.woapp.hebei	
+toast_feedback_guangya	光鸭云盘	工具	com.guangshanyun.pan	
+toast_feedback_bcr	BCR	工具	com.chiller3.bcr	
+toast_feedback_weathermaster	WeatherMaster	生活	com.pranshulgg.weather_master_app	
+toast_feedback_xiaodou	小豆	工具	com.larus.doubaom	
+toast_feedback_safetyhub	安全	系统	com.google.android.apps.safetyhub	
+toast_feedback_googlewellbeing	数字健康	系统	com.google.android.apps.wellbeing	
+toast_feedback_minormode	未成年人模式	系统	com.samsung.android.minormode	
+toast_feedback_bloomberg	Bloomberg	新闻阅读	com.bloomberg.android.plus	
+toast_feedback_plenhanced	PLEnhanced	玩机工具	com.drdisagree.pixellauncherenhanced	
+toast_feedback_ksuwebui	KsuWebUI	玩机工具	io.github.a13e300.ksuwebui	
+toast_feedback_fakelocation	Fake Location	玩机工具	com.yinshibai.location	
+toast_feedback_ikunmusic	新洛雪音乐	音乐	com.ikunshare.music.mobile	
+toast_feedback_sankakublack	Sankaku Black	娱乐	com.sankakucomplex.channel.black	
+toast_feedback_wangxiang	妄想山海	游戏	com.tencent.tmgp.djsy	
+toast_feedback_rdr	RDR	游戏	com.netflix.NGP.Kamo	
+toast_vivo17_stories	每天读点故事	阅读	com.dudiangushi.dudiangushi	
+toast_vivo17_korean	韩语U学院	教育	com.easysay.korean	
+toast_vivo17_huhule	胡胡乐	游戏	com.hnly.hhl	
+toast_vivo17_iq33	33IQ	教育	com.jichuang.iq.client	
+toast_vivo17_tan8	弹琴吧	音乐	com.tan8	
+toast_vivo17_catenglish	喵喵少儿英语	教育	com.tenbillionbyte.catenglish	
+toast_vivo17_yingqiu	天天盈球	运动健康	com.ttyingqiu.bifen	
+toast_vivo17_abczone	英语天天练	教育	com.xueersi.abczone	
+toast_vivo17_xuetang	学堂在线	教育	com.xuetangx.mobile	
+toast_feedback_sona	Sona	音乐	app.sona.music	
+toast_feedback_dongting	动听	音乐	cmccwm.mobilemusic	
+toast_feedback_adshield	开屏卫士	工具	com.zai.adshield	
+toast_feedback_airbridge	AirBridge	工具	dev.limoest.airbridge	
+toast_feedback_yuyan	雨燕云	工具	yuyan.cloud.app	
+toast_feedback_qingni	氢拟物	个性化	cn.yiyekuzhou.qingni.full	
+toast_feedback_jmcomic	JMComic3	阅读	com.JMComic3.app	
+toast_feedback_bicy	拾空	音乐	com.bicy.mic	
+toast_feedback_duanju	全剧视界	娱乐	com.duanju.duanju_app	
+toast_feedback_lmc	LMC8.4	摄影	com.gcamlinkon.lmc843	
+toast_feedback_gyro	陀螺仪修复器	玩机工具	com.gyrofix	
+toast_feedback_baibian	百变相机	摄影	com.kobbin.baibian.capture	
+toast_feedback_ncat	网飞猫	娱乐	com.ncatC200000V260818.T150254	
+toast_feedback_dongman	动漫共和国	娱乐	com.sdmnfowa.soad.p1	
+toast_feedback_shenshi	绅士磁力	工具	com.shenshicili	
+toast_feedback_zhibogou	直播购	购物	com.startpineapple.zhibogou	
+toast_feedback_pvz	PvZ Ultimate	游戏	com.ultimate.pvz	
+toast_feedback_musicwidget	音乐控制组件	音乐	com.vivo.Rus.musicwidgetmix	
+toast_feedback_hassle	Hassle Kam.	摄影	com.xpanmode.app	
+toast_feedback_baimiao	盛夏白描	个性化	com.yangyanghuzhou.newbaimiao	
+toast_feedback_heijuan	盛夏黑卷	个性化	com.yangyanghuzhou.newheijuan	
+toast_feedback_xinyue	盛夏星月	个性化	com.yangyanghuzhou.xinyue	
+toast_feedback_yanhua	烟花下载	工具	com.yanhua.download	
+toast_feedback_guazi	瓜子影视	娱乐	com.z2c0507555.y7f88f6afb.ac37a4def120261108	
+toast_feedback_neo	NeoPlayer	娱乐	live.alist.mpv	
+toast_feedback_liems	LiEMS-M	办公	net.luculent.jsgxdc	
+toast_feedback_ncmdump	NCM Dump	工具	xvsc233.ncmdump	
+toast_vivo18_imooc	慕课网	教育	cn.com.open.mooc	
+toast_vivo18_shlib	上海图书馆	阅读	cn.sh.library.app	
+toast_vivo18_ucampus	U校园	教育	cn.unipus.cloud	
+toast_vivo18_icourses	爱课程	教育	com.css.bj.css	
+toast_vivo18_nihongo	日语U学院	教育	com.easysay.japanese	
+toast_vivo18_frhelper	法语助手	教育	com.eusoft.frhelper	
+toast_vivo18_hellotalk	HelloTalk	社交	com.hellotalk	
+toast_vivo18_mojidict	MOJi辞書	教育	com.mojitec.mojidict	
+toast_vivo18_lifelong	终身教育平台	教育	com.ouconline.lifelong.education	
+toast_vivo18_crazyword	疯狂背单词	教育	com.shark.crazyword	
+toast_vivo18_abcbooks	ABC Reading	教育	com.tal.abctimelibrary	
+toast_vivo18_yuketang	雨课堂	教育	com.xuetangx.ykt	
+toast_vivo18_diandu	典读	阅读	top.cloudfun.read	
