@@ -36,8 +36,25 @@ public final class PackMapping {
         return component.substring(14,component.indexOf('/'));
     }
 
+    /** Localized device labels are used only during on-device matching. */
+    public static final class Labels {
+        public Set<String> visible; // null when all entries are visible
+        public final Map<String,String> entries=new LinkedHashMap<>(), apps=new HashMap<>(),
+                catalog=new HashMap<>();
+        public void readRow(String[] row) {
+            if(row.length==5) catalog.put(row[0],row[1]);
+            else if(row.length==3 && catalog.containsKey(row[1])) catalog.put(row[0],catalog.get(row[1]));
+        }
+    }
+
     public PackMapping(InputStream in, Map<String,String> preferred, Map<String,String> choices,
                 Set<String> installed) throws Exception {
+        this(in,preferred,choices,installed,new Labels());
+    }
+
+    public PackMapping(InputStream in, Map<String,String> preferred, Map<String,String> choices,
+                Set<String> installed, Labels labels) throws Exception {
+        Map<String,Map<String,String>> named=new HashMap<>();
         // Only read the app's own APK, never external XML.
         NodeList nodes=DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(in)
                 .getDocumentElement().getChildNodes();
@@ -60,18 +77,37 @@ public final class PackMapping {
             }
             String p=component.isEmpty()?e.getAttribute("name"):pkg(component);
             unique.merge(p,icon,PackMapping::agree);
+            String name=labels.catalog.get(key);
+            if(name!=null && !name.trim().isEmpty() && labels.apps.containsKey(p))
+                named.computeIfAbsent(p,k->new HashMap<>()).merge(name.trim(),icon,PackMapping::agree);
         }
-        // Expand package-only records and known single-icon aliases. Never guess between
-        // multiple entries such as Phone and Contacts sharing the same package.
+        // Use an application label only when it cannot mask another launcher.
+        Map<String,Integer> counts=new HashMap<>();
+        for(String flat:installed) {
+            if(labels.visible==null || labels.visible.contains(flat))
+                counts.merge(pkg(normalize(flat)),1,Integer::sum);
+        }
+        Map<String,String> singleThemes=new HashMap<>();
         for(String flat:installed) {
             String component=normalize(flat), p=pkg(component);
             String icon=unique.get(p);
+            if("".equals(icon) && named.containsKey(p)) {
+                Map<String,String> candidates=named.get(p);
+                icon=candidates.get(labels.entries.getOrDefault(flat,"").trim());
+                boolean single=(labels.visible==null || labels.visible.contains(flat))
+                        && counts.getOrDefault(p,0)==1;
+                if(icon==null && single) icon=candidates.get(labels.apps.get(p).trim());
+                // Themes have one slot per package. Keep conflicts for multiple launchers.
+                if(single && icon!=null && !icon.isEmpty())
+                    singleThemes.put(p,items.getOrDefault(component,icon));
+            }
             if(icon!=null && !icon.isEmpty() && !items.containsKey(component)) {
                 items.put(component,icon);
                 autoMatched.add(flat);
                 if(calendarPackages.contains(p)) calendars.put(component,"calendar_d");
             }
         }
+        unique.putAll(singleThemes);
         for(Map.Entry<String,String> custom:choices.entrySet()) {
             String component=normalize(custom.getKey());
             String shortName=component.replace("/"+pkg(component)+".","/.");

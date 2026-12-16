@@ -27,6 +27,11 @@ final class PackWriter {
     private static final String DRAWABLE="res/drawable-nodpi-v4/";
     private final Map<String,String> images=new LinkedHashMap<>(), originals=new HashMap<>();
 
+    private final PackMapping.Labels labels;
+
+    PackWriter() { this(new PackMapping.Labels()); }
+    PackWriter(PackMapping.Labels labels) { this.labels=labels; }
+
     private static InputStream open(ZipFile source,String path) throws IOException {
         ZipEntry entry=source.getEntry(path);
         if(entry==null) throw new IOException("图标库不完整，请重新安装吐司");
@@ -38,6 +43,7 @@ final class PackWriter {
             String line;
             while((line=rows.readLine())!=null) {
                 String[] fields=line.split("\t",-1);
+                labels.readRow(fields);
                 String id=fields[0], original=fields[fields.length-1];
                 images.put(id,DRAWABLE+id+".png");
                 if(!original.isEmpty()) {
@@ -79,7 +85,7 @@ final class PackWriter {
         readCatalog(source,"assets/aliases.tsv");
         try(InputStream stream=open(source,"assets/appfilter.xml")) {
             return new PackMapping(stream,useOriginals?originals:java.util.Collections.emptyMap(),
-                    resolve(choices,localDirectory,local),installed);
+                    resolve(choices,localDirectory,local),installed,labels);
         }
     }
 

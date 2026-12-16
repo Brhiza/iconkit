@@ -9,7 +9,7 @@ icons=[[k,n,category] for k,n,category,*_ in load('assets/catalog.tsv') if k in 
 data=json.dumps(icons,ensure_ascii=False).replace('<','\\u003c')
 page="""<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>吐司拟物 · 重绘图册</title>
+<title>吐司方糖 · 重绘图册</title>
 <style>
 *{box-sizing:border-box}
 body{background:#fff9f1;color:#40291c;max-width:1260px;margin:auto;padding:0 24px 48px;font-family:system-ui,sans-serif}
@@ -27,7 +27,7 @@ dialog::backdrop{background:#44271966}dialog img{width:180px;height:180px}
 dialog button{background:#462918;padding:10px 30px;color:white}
 @media(max-width:550px){body{padding:0 12px 20px}main{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}h1{font-size:21px}}
 </style>
-<header><img src="../res/mipmap-xxhdpi/ic_launcher.png" alt=""><div><h1>吐司拟物 · 重绘图册</h1><p id="count"></p></div></header>
+<header><img src="../res/mipmap-xxhdpi/ic_launcher.png" alt=""><div><h1>吐司方糖 · 重绘图册</h1><p id="count"></p></div></header>
 <section><input type="search" placeholder="搜索应用名称" aria-label="搜索应用名称"><select aria-label="按分类筛选"><option value="">全部分类</option></select></section>
 <main></main>
 <dialog><img alt=""><h2></h2><p></p><button>关闭</button></dialog>

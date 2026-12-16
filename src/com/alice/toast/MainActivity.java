@@ -70,6 +70,7 @@ public final class MainActivity extends Activity {
     };
     private final Tiles tiles=new Tiles();
     private boolean picking;
+    private Updates.Screen updates;
     private CustomUi custom;
     private TextView customize;
     private LinearLayout libraryPage;
@@ -89,6 +90,7 @@ public final class MainActivity extends Activity {
         picking=Intent.ACTION_PICK.equals(action) || Intent.ACTION_GET_CONTENT.equals(action)
                 || "org.adw.launcher.icons.ACTION_PICK_ICON".equals(action)
                 || "com.phonemetra.turbo.launcher.icons.ACTION_PICK_ICON".equals(action);
+        if(!picking) updates=new Updates.Screen(this,"toast-sugar");
         favorites=getSharedPreferences("favorites",MODE_PRIVATE);
         if(state!=null) {
             section=state.getString("section",ALL);
@@ -365,9 +367,21 @@ public final class MainActivity extends Activity {
     }
 
     private void guide(){
-        new AlertDialog.Builder(this).setTitle("使用吐司")
+        AlertDialog.Builder guide=new AlertDialog.Builder(this).setTitle("使用吐司")
             .setMessage("在支持第三方图标包的桌面设置里，打开「图标包」并选择「"+getApplicationInfo().loadLabel(getPackageManager())+"」。\n\n单枚替换\n长按桌面图标，选择编辑图标，再从吐司里选图。收藏可让常用图标更好找。\n\n自选适配\n手选单枚图标只需安装吐司。要批量应用自选方案或优先使用锤子原版，请在「自选适配」中导出个性版 APK、厂商主题或 PNG 压缩包。APK 需手动安装并在桌面选用。\n\n"+COPYRIGHT+"。")
-            .setPositiveButton("知道了",null).show();
+            .setPositiveButton("知道了",null);
+        if(updates!=null) guide.setNeutralButton("版本更新",(d,i)->updates.settings());
+        guide.show();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if(updates!=null) updates.resume(libraryPage.getVisibility()==View.VISIBLE);
+    }
+
+    @Override protected void onPause() {
+        if(updates!=null) updates.pause();
+        super.onPause();
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {

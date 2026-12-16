@@ -1,5 +1,9 @@
 import AppKit
 
+// pack/sugar 的日期页是已审定的方糖素材，不可用拟物脚本覆盖。
+fputs("此脚本属于拟物风格，不能用于方糖。方糖日期页已作为资源保存。\n", stderr)
+exit(1)
+
 // The launcher requests calendar_d1 ... calendar_d31 by date.
 // Render real two-ring calendar pages independently of the app illustration catalog.
 let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

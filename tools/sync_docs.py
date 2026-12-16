@@ -26,7 +26,9 @@ def summary():
         raise SystemExit('无独立入口清单与当前映射冲突，请复核包名和版本。')
     if keys('design/package-only.tsv') != fallback - inactive:
         raise SystemExit('待核验清单已过期，请先运行 python3 tools/catalog.py')
-    return version, f'开发中 · 目录 {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名。尚含吐司拟物占位，覆盖未完成。'
+    pending = icons - keys('design/sugar-sources.tsv')
+    status = f' · {len(pending)} 项待制作' if pending else ''
+    return version, f'{version} · {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名{status}'
 
 
 def main():

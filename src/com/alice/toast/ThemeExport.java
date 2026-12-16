@@ -12,7 +12,7 @@ import java.util.zip.ZipFile;
 
 /** One export snapshot. Resolve the same catalog and choices as the APK writer. */
 final class ThemeExport implements ThemeArchive.Renderer {
-    private final PackWriter catalog=new PackWriter();
+    private final PackWriter catalog;
     private final Map<String,File> local=new HashMap<>();
     private final ZipFile source;
     private final IconTone tone;
@@ -21,7 +21,8 @@ final class ThemeExport implements ThemeArchive.Renderer {
     private final int size,inset;
     private int count,total;
 
-    private ThemeExport(ZipFile source,IconTone tone,Consumer<String> progress,ThemeArchive.Format format) {
+    private ThemeExport(PackMapping.Labels labels,ZipFile source,IconTone tone,Consumer<String> progress,ThemeArchive.Format format) {
+        catalog=new PackWriter(labels);
         this.source=source;
         this.tone=tone;
         this.progress=progress;
@@ -31,12 +32,13 @@ final class ThemeExport implements ThemeArchive.Renderer {
 
     static String save(Context app,Uri uri,ThemeArchive.Format format,boolean deviceOnly,
                        boolean originals,Map<String,String> choices,IconTone tone,Consumer<String> progress) throws Exception {
-        Set<String> visible=CustomPack.launchers(app,true);
+        PackMapping.Labels labels=CustomUiApps.launchers(app,true);
+        Set<String> visible=labels.entries.keySet();
         if(deviceOnly) choices.keySet().retainAll(visible);
         Set<String> conflicts=new TreeSet<>();
         File tmp=File.createTempFile("toast-theme-", ".tmp",app.getCacheDir());
         try(ZipFile source=new ZipFile(app.getApplicationInfo().sourceDir)) {
-            ThemeExport export=new ThemeExport(source,tone,progress,format);
+            ThemeExport export=new ThemeExport(labels,source,tone,progress,format);
             PackMapping rules=export.catalog.prepare(source,originals,choices,visible,LocalIcons.directory(app),export.local);
             Map<String,String> icons=rules.themeIcons(deviceOnly?visible:null,conflicts);
             export.total=icons.size();
