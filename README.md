@@ -3,7 +3,7 @@
 Android 8.0 及以上。吐司方糖采用柔软的立体造型和独立轮廓，可与吐司拟物同时安装。[官网下载](https://tusi.cc/download/toast-sugar) · [GitHub 发布记录](https://github.com/Brhiza/iconkit/releases/tag/sugar-v1.0.0)
 
 <!-- toast:begin -->
-1.0.0 · 3,095 枚图标 · 3,814 个包名
+1.0.1 · 3,270 枚图标 · 3,990 个包名
 <!-- toast:end -->
 
 ## 适配反馈
