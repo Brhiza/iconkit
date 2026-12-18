@@ -1,4 +1,4 @@
-"""Export static package icons from a trusted local APK with PNG drawables."""
+"""Export static package icons from a trusted local APK with PNG or WebP drawables."""
 import argparse
 import csv
 import re
@@ -13,6 +13,7 @@ from zipfile import ZipFile
 from PIL import Image
 
 FORMATS = {"itz": ("icons/", 192), "mtz": ("res/drawable-xxhdpi/", 192)}
+MTZ_PREVIEW = "preview/preview_icons_0.jpg"
 
 
 def mapping(xml):
@@ -71,10 +72,14 @@ def write_icons(apk, groups, archive, fmt, style=None):
             rows.append((package, "多图跳过", " ".join(sorted(keys))))
             continue
         key = next(iter(keys))
-        raw = apk.read(f"res/drawable-nodpi-v4/{key}.png")
+        base = f"res/drawable-nodpi-v4/{key}"
+        try:
+            raw = apk.read(base + ".webp")
+        except KeyError:
+            raw = apk.read(base + ".png")
         with Image.open(BytesIO(raw)) as im:
-            if im.format != "PNG" or im.width != im.height or im.width > 2048:
-                raise ValueError(f"需要方形 PNG {key}")
+            if im.format not in ("PNG", "WEBP") or im.width != im.height or im.width > 2048:
+                raise ValueError(f"需要方形 PNG 或 WebP {key}")
             data = BytesIO()
             side = size - 2 * inset
             icon = im.convert("RGBA").resize((side, side), Image.Resampling.LANCZOS)
@@ -85,26 +90,37 @@ def write_icons(apk, groups, archive, fmt, style=None):
             icon.save(data, "PNG", compress_level=2)
         archive.writestr(prefix + package + ".png", data.getvalue())
         rows.append((package, "已导出", key))
-        if fmt == "itz" and len(samples) < 32:
+        if len(samples) < 32:
             samples.setdefault(key, data.getvalue())
-    if samples:
-        page = Image.new("RGB", (1080, 2376), "#faf5ee")
-        card = Image.new("RGB", (540, 720), "#faf5ee")
-        for i, raw in enumerate(samples.values()):
-            with Image.open(BytesIO(raw)) as icon:
-                tile = icon.resize((192,192), Image.Resampling.LANCZOS)
-                page.paste(tile, (39 + i%4*270, 52 + i//4*297), tile)
-                if i < 12:
-                    small = icon.resize((128,128), Image.Resampling.LANCZOS)
-                    card.paste(small, (26 + i%3*180, 26 + i//3*180), small)
-        preview = BytesIO()
-        page.save(preview, "PNG")
-        for path in ("preview/preview_launcher_1.png", "thumb/thumb_0.png"):
-            archive.writestr(path, preview.getvalue())
-        thumb = BytesIO()
-        card.save(thumb, "PNG")
-        archive.writestr("thumbnail.png", thumb.getvalue())
-    return rows
+    return rows, samples
+
+
+def write_previews(archive, fmt, samples):
+    if not samples:
+        return
+    vivo = fmt == "itz"
+    page = Image.new("RGB", (1080, 2376 if vivo else 2160), "#faf5ee")
+    card = Image.new("RGB", (540, 720), "#faf5ee") if vivo else None
+    row_height = page.height // 8
+    for i, raw in enumerate(samples.values()):
+        with Image.open(BytesIO(raw)) as icon:
+            tile = icon.resize((192, 192), Image.Resampling.LANCZOS)
+            page.paste(tile, (39 + i % 4 * 270, 52 + i // 4 * row_height), tile)
+            if vivo and i < 12:
+                small = icon.resize((128, 128), Image.Resampling.LANCZOS)
+                card.paste(small, (26 + i % 3 * 180, 26 + i // 3 * 180), small)
+    preview = BytesIO()
+    if not vivo:
+        page.save(preview, "JPEG", quality=90)
+        archive.writestr("preview/", "")
+        archive.writestr(MTZ_PREVIEW, preview.getvalue())
+        return
+    page.save(preview, "PNG")
+    for path in ("preview/preview_launcher_1.png", "thumb/thumb_0.png"):
+        archive.writestr(path, preview.getvalue())
+    thumb = BytesIO()
+    card.save(thumb, "PNG")
+    archive.writestr("thumbnail.png", thumb.getvalue())
 
 
 def verify(path, fmt, rows, style=None):
@@ -112,6 +128,11 @@ def verify(path, fmt, rows, style=None):
     expected = {prefix+p+".png" for p, status, _ in rows if status == "已导出"}
     with ZipFile(path) as outer:
         ET.fromstring(outer.read("description.xml"))
+        if fmt == "mtz":
+            with Image.open(BytesIO(outer.read(MTZ_PREVIEW))) as preview:
+                if preview.format != "JPEG" or preview.size != (1080, 2160):
+                    raise ValueError("MTZ 预览格式或尺寸不符")
+                preview.verify()
         with ZipFile(BytesIO(outer.read("icons")) if fmt == "mtz" else path) as icons:
             names = [n for n in icons.namelist() if n.startswith(prefix)]
             if not expected or len(names) != len(expected) or set(names) != expected:
@@ -154,10 +175,11 @@ def main():
             if fmt == "mtz":
                 module = Path(folder)/"icons"
                 with ZipFile(module, "w") as inner:
-                    rows = write_icons(apk, groups, inner, fmt)
+                    rows, samples = write_icons(apk, groups, inner, fmt)
                 outer.write(module, "icons")
             else:
-                rows = write_icons(apk, groups, outer, fmt, args.vivo_style)
+                rows, samples = write_icons(apk, groups, outer, fmt, args.vivo_style)
+            write_previews(outer, fmt, samples)
         count = verify(result, fmt, rows, args.vivo_style)
         with report.open("x", encoding="utf-8-sig", newline="") as stream:
             writer = csv.writer(stream)

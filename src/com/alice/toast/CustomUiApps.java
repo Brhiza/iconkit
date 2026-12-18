@@ -1,0 +1,115 @@
+package com.alice.toast;
+import iconkit.PackMapping;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.text.Collator;
+import java.util.*;
+
+/** Each launcher entry is independent, including aliases such as Contacts and Dialer. */
+final class CustomUiApps {
+    static final class Entry {
+        final String label, id, keywords, toast, original;
+        final boolean auto, originalAuto;
+        Entry(String label,String id,String toast,String original,boolean auto,boolean originalAuto) {
+            this.label=label;
+            this.id=id;
+            this.toast=toast;
+            this.original=original;
+            this.auto=auto;
+            this.originalAuto=originalAuto;
+            keywords=(label+" "+id).toLowerCase(Locale.ROOT);
+        }
+        boolean byPackage(boolean prefer) {
+            return prefer && original!=null ? originalAuto : auto;
+        }
+        String key(boolean prefer) {
+            return prefer && original!=null ? "s/"+original : toast==null ? null : "t/"+toast;
+        }
+    }
+
+    final List<Entry> entries=new ArrayList<>();
+    final Set<String> stale=new HashSet<>();
+
+    static PackMapping.Labels launchers(Context app,boolean visibleOnly) {
+        PackMapping.Labels labels=new PackMapping.Labels();
+        // Include disabled aliases in exported APKs without changing visible-entry matching.
+        if(!visibleOnly) {
+            labels=launchers(app,true);
+            labels.visible=new HashSet<>(labels.entries.keySet());
+        }
+        PackageManager pm=app.getPackageManager();
+        Intent launcher=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        for(ResolveInfo info:pm.queryIntentActivities(launcher,visibleOnly?0:PackageManager.MATCH_DISABLED_COMPONENTS)) {
+            if(info.activityInfo==null || !info.activityInfo.exported) continue;
+            String pkg=info.activityInfo.packageName;
+            if(visibleOnly && pkg.equals(app.getPackageName()+".custom")) continue;
+            String id=new ComponentName(pkg,info.activityInfo.name).flattenToString();
+            if(labels.entries.containsKey(id)) continue;
+            labels.entries.put(id,pkg);
+            try {
+                CharSequence label=info.loadLabel(pm);
+                if(label!=null) labels.entries.put(id,label.toString());
+                if(!labels.apps.containsKey(pkg)) {
+                    CharSequence name=info.activityInfo.applicationInfo.loadLabel(pm);
+                    labels.apps.put(pkg,name==null?"":name.toString());
+                }
+            } catch(RuntimeException ignored) {
+                // Unavailable resources must not block exact component matching.
+            }
+        }
+        return labels;
+    }
+
+    CustomUiApps(Context app,Set<String> selected) throws Exception {
+        PackMapping.Labels names=launchers(app,true);
+        Map<String,String> labels=names.entries, originals=new HashMap<>();
+        for(String file:new String[]{"catalog.tsv","aliases.tsv","official-preferred.tsv"}) {
+            try(BufferedReader reader=new BufferedReader(new InputStreamReader(
+                    app.getAssets().open(file),StandardCharsets.UTF_8))) {
+                String line;
+                while((line=reader.readLine())!=null) {
+                    String[] row=line.split("\t",-1);
+                    names.readRow(row);
+                    String ref=row[row.length-1];
+                    if(!ref.isEmpty()) originals.put(row[0],ref);
+                }
+            }
+        }
+        try(InputStream in=app.getAssets().open("launcher-labels.tsv")) {
+            names.readAlternates(in);
+        }
+        PackMapping rules=match(app,names,Collections.emptyMap());
+        // Distinct base drawings (e.g. phone and dialer) can share one original.
+        // Use the same resolution as the exporter for otherwise ambiguous entries.
+        PackMapping preferred=match(app,names,originals);
+        for(Map.Entry<String,String> item:labels.entrySet()) {
+            String id=item.getKey(), key=rules.drawableFor(id);
+            String resolved=preferred.drawableFor(id);
+            String original=resolved!=null && resolved.startsWith("s_") ? resolved : null;
+            entries.add(new Entry(item.getValue(),id,key,original,rules.autoMatched().contains(id),
+                    preferred.autoMatched().contains(id)));
+        }
+        // Keep stale choices removable even after the target app is uninstalled.
+        for(String id:selected) if(!labels.containsKey(id)) {
+            stale.add(id);
+            entries.add(new Entry("未找到入口",id,null,null,false,false));
+        }
+        Collator collator=Collator.getInstance(Locale.CHINA);
+        entries.sort((a,b)->collator.compare(a.label,b.label));
+    }
+
+    private static PackMapping match(Context app,PackMapping.Labels names,Map<String,String> preferred) throws Exception {
+        try(InputStream input=app.getAssets().open("appfilter.xml")) {
+            return new PackMapping(input,preferred,Collections.emptyMap(),names.entries.keySet(),names);
+        }
+    }
+}

@@ -1,0 +1,117 @@
+import json
+import struct
+import tempfile
+import unittest
+import zlib
+from pathlib import Path
+from zipfile import ZipFile
+from PIL import Image
+import templates
+from cache import ImageCache
+from icon_resources import pack, verify, PREFIX
+from product import Product
+
+
+class BuildTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.apk = self.root/'toast-test.apk'
+        self.index = self.root/'cache.json'
+        self.source = self.root/'png'
+        self.source.mkdir()
+        for name in ['one','two','toast_self']:
+            self.paint(name,(35,70,110,212))
+
+    def paint(self, name, color):
+        image = Image.new('RGBA',(128,128),color)
+        image.putpixel((0,0),(3,2,1,0))
+        image.save(self.source/(name+'.png'))
+
+    def build(self, name, package='test'):
+        cache = ImageCache(self.index,package)
+        target = self.root/name
+        try:
+            hits = pack(self.source,target,cache)
+        finally:
+            cache.close()
+        with ZipFile(self.apk,'w') as archive:
+            for icon in target.iterdir():
+                archive.write(icon,PREFIX+icon.name)
+        verify(self.apk,self.source)
+        cache.publish(self.apk,self.root/'temp.json')
+        self.assertTrue((target/'toast_self.png').is_file())
+        return hits
+
+    def test_reuse_change_and_package_isolation(self):
+        self.assertEqual(self.build('first'),0)
+        self.assertEqual(self.build('second'),2)
+        self.paint('two',(44,88,77,99))
+        self.assertEqual(self.build('changed'),1)
+        self.assertEqual(self.build('different','other'),0)
+
+    def test_broken_cache(self):
+        self.build('first')
+        self.apk.write_bytes(b'bad')
+        self.assertEqual(self.build('repair'),0)
+        self.index.write_text('not JSON')
+        self.assertEqual(self.build('repair2'),0)
+        data = json.loads(self.index.read_text())
+        for record in data['entries'].values():
+            record[1] = 'bad'
+        self.index.write_text(json.dumps(data))
+        self.assertEqual(self.build('repair3'),0)
+
+    def test_verify_rejects_wrong_pixels(self):
+        self.build('initial')
+        self.paint('one',(99,12,47,20))
+        with self.assertRaises(ValueError):
+            verify(self.apk,self.source)
+
+    def test_future_product(self):
+        pkg='com.alice.toast.demo'
+        providers=''.join(f'<provider android:authorities="{pkg}.{suffix}"/>' for suffix in ['updates','feedback','icons'])
+        (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{pkg}" android:versionCode="2" android:versionName="1.2.3"><application android:label="吐司测试图标包">{providers}</application></manifest>')
+        path=self.root/'pack.json'
+        path.write_text(json.dumps(dict(style='demo',updates='toast-demo',grade=False)))
+        product=Product(self.root)
+        self.assertEqual(product.filename('debug'),'toast-demo-icon-pack-1.2.3-debug.apk')
+        self.assertEqual(product.custom,'吐司测试 · 自选')
+        self.assertIn('UPDATES="toast-demo"',product.java())
+        path.write_text(json.dumps(dict(style='toast',updates='toast-demo',grade=True)))
+        with self.assertRaises(ValueError):
+            Product(self.root)
+
+    def test_template_bundle_format(self):
+        bundle = self.root/'custom_base.dat'
+        entries = [
+            ('resources.arsc', b'PK\x03\x04fake-arsc'),
+            ('classes.dex', b'dex\n035\x00payload'),
+        ]
+        placeholder = b'\x89PNG\r\n\x1a\nplaceholder'
+        templates.write_bundle(bundle, entries, 4, placeholder)
+        raw = bundle.read_bytes()
+        self.assertTrue(raw.startswith(b'TPL1'))
+        self.assertNotIn(b'PK\x03\x04', raw)
+        self.assertNotIn(b'dex\n', raw)
+        payload = zlib.decompress(raw[4:], -15)
+        offset = 0
+        (count,) = struct.unpack_from('>I', payload, offset)
+        offset += 4
+        self.assertEqual(count, 2)
+        decoded = []
+        for _ in range(count):
+            (name_len,) = struct.unpack_from('>H', payload, offset)
+            offset += 2
+            name = payload[offset:offset+name_len].decode('utf-8')
+            offset += name_len
+            (data_len,) = struct.unpack_from('>I', payload, offset)
+            offset += 4
+            decoded.append((name, payload[offset:offset+data_len]))
+            offset += data_len
+        self.assertEqual(decoded, entries)
+        p_count, p_len = struct.unpack_from('>II', payload, offset)
+        offset += 8
+        self.assertEqual((p_count, payload[offset:offset+p_len]), (4, placeholder))
+        self.assertEqual(offset + p_len, len(payload))
