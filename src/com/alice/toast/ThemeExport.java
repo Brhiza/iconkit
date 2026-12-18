@@ -53,7 +53,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             }
             String version=app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionName;
             try(OutputStream file=new FileOutputStream(tmp)) {
-                ThemeArchive.write(file,format,"吐司 · 自选","Brhiza",version,icons,export);
+                ThemeArchive.write(file,format,MainActivity.CUSTOM_NAME,"Brhiza",version,icons,export);
             }
             progress.accept("正在保存 "+format.suffix.toUpperCase(Locale.ROOT));
             try(InputStream in=new FileInputStream(tmp);

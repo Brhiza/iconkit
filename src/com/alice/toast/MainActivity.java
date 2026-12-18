@@ -33,11 +33,15 @@ public final class MainActivity extends Activity {
     static final int INK=0xff412819, MUTED=0xff80654f, ACCENT=0xffa84116,
             MILK=0xfffff9f1, CREAM=0xfff6e8d9, WHITE=0xffffffff;
     private static final String ALL="全部", NO_LAUNCHER="无独立入口", ORIGINAL="锤子原版";
+    static final String PACK_NAME=Product.NAME;
+    static final String CUSTOM_NAME=Product.CUSTOM;
     static final String COPYRIGHT="锤子原版图标版权归锤子科技所有";
 
     private static final class Icon {
         final String id, name, section, packages, original, keywords, launcherNote;
-        Icon(String line, Map<String,String> aliases, Map<String,String> inactive) {
+        final boolean officialOnly;
+        Icon(String line, Map<String,String> aliases, Map<String,String> inactive, boolean officialOnly) {
+            this.officialOnly=officialOnly;
             String[] fields=line.split("\t",-1);
             id=fields[0];
             name=fields[1];
@@ -47,7 +51,8 @@ public final class MainActivity extends Activity {
             List<String> notes=new ArrayList<>();
             for(String pkg:packages.split(" ")) if(inactive.containsKey(pkg)) notes.add(inactive.get(pkg));
             launcherNote=String.join("\n",notes);
-            keywords=((launcherNote.isEmpty()?"":NO_LAUNCHER+" ")+name+" "+packages+" "+section+" "+id+" "+aliases.getOrDefault(id,"")).toLowerCase(Locale.ROOT);
+            String extra=fields.length>5 ? fields[5] : "";
+            keywords=(extra+" "+(launcherNote.isEmpty()?"":NO_LAUNCHER+" ")+name+" "+packages+" "+section+" "+id+" "+aliases.getOrDefault(id,"")).toLowerCase(Locale.ROOT);
         }
         boolean matchesSection(String type) {
             return ALL.equals(type) || section.equals(type) || (NO_LAUNCHER.equals(type) && !launcherNote.isEmpty());
@@ -90,7 +95,7 @@ public final class MainActivity extends Activity {
         picking=Intent.ACTION_PICK.equals(action) || Intent.ACTION_GET_CONTENT.equals(action)
                 || "org.adw.launcher.icons.ACTION_PICK_ICON".equals(action)
                 || "com.phonemetra.turbo.launcher.icons.ACTION_PICK_ICON".equals(action);
-        if(!picking) updates=new Updates.Screen(this,"toast-skeuomorphic");
+        if(!picking) updates=new Updates.Screen(this,Product.UPDATES);
         favorites=getSharedPreferences("favorites",MODE_PRIVATE);
         if(state!=null) {
             section=state.getString("section",ALL);
@@ -106,7 +111,7 @@ public final class MainActivity extends Activity {
         header.addView(logo,dp(54),dp(54));
         LinearLayout heading=layout(true);
         heading.setPadding(dp(10),0,dp(5),0);
-        title=text("吐司拟物",22,INK,true);
+        title=text(PACK_NAME,22,INK,true);
         subtitle=text("正在读取图标…",12,MUTED,false);
         heading.addView(title);
         heading.addView(subtitle);
@@ -240,9 +245,14 @@ public final class MainActivity extends Activity {
             String line;
             while((line=reader.readLine())!=null) {
                 // Dynamic date pages are selected by the launcher, never by hand.
-                if(!line.isEmpty() && !line.startsWith("calendar_d")) data.add(new Icon(line,aliases,inactive));
+                if(!line.isEmpty() && !line.startsWith("calendar_d")) data.add(new Icon(line,aliases,inactive,false));
             }
             if(data.isEmpty()) throw new IOException();
+            try(BufferedReader variants=new BufferedReader(new InputStreamReader(
+                    getAssets().open("official-variants.tsv"),StandardCharsets.UTF_8))) {
+                while((line=variants.readLine())!=null)
+                    data.add(new Icon(resolveArchiveLabel(line),aliases,inactive,true));
+            }
         } catch(Exception ex) {
             runOnUiThread(()->empty.setText("图标目录读取失败，请重新安装完整版本"));
             return;
@@ -256,6 +266,29 @@ public final class MainActivity extends Activity {
             rebuildChips();
             refresh();
         });
+    }
+
+    // Called by the library worker. Only unresolved legacy names need a local lookup.
+    private String resolveArchiveLabel(String line) {
+        if(!line.endsWith("\tpending")) return line;
+        String[] row=line.split("\t",-1);
+        if(row.length!=7) return line;
+        String title=row[1];
+        try {
+            android.content.pm.PackageManager pm=getPackageManager();
+            CharSequence label=pm.getApplicationLabel(pm.getApplicationInfo(row[3],0));
+            String local=label==null?"":label.toString().replaceAll("[\\p{Cntrl}]"," ").trim();
+            if(!local.isEmpty() && local.length()<=100 && !local.equals(row[3])) {
+                int suffix=title.indexOf(" · ");
+                row[1]=local+(suffix<0?"":title.substring(suffix));
+                row[5]=title+" "+row[5];
+                return String.join("\t",row);
+            }
+        } catch(android.content.pm.PackageManager.NameNotFoundException | RuntimeException ignored) {
+            // Missing packages and unavailable resources leave the archive searchable.
+        }
+        row[1]=title+"（待核验）";
+        return String.join("\t",row);
     }
 
     private void rebuildChips() {
@@ -279,14 +312,14 @@ public final class MainActivity extends Activity {
     }
 
     private boolean original(Icon icon) {
-        return icon.replaced(mode==2 || mode==3 && favorites.getBoolean("original_"+icon.id,false));
+        return icon.replaced(icon.officialOnly || mode==2 || mode==3 && favorites.getBoolean("original_"+icon.id,false));
     }
     private boolean inTab(Icon icon) {
         switch(mode) {
             case 1:return icon.id.startsWith("generic_");
             case 2:return !icon.original.isEmpty();
             case 3:return favorites.getBoolean(icon.id,false);
-            default:return true;
+            default:return !icon.officialOnly;
         }
     }
 
@@ -298,6 +331,11 @@ public final class MainActivity extends Activity {
         }
         // 先显示同名应用，再显示仅包名或分类包含关键词的结果。
         if(!q.isEmpty()) results.sort(Comparator.comparingInt(icon -> icon.searchRank(q)));
+        if(mode==2) {
+            // Filter and rank first so searching a manufacturer still shows the right title.
+            Set<String> shown=new HashSet<>();
+            results.removeIf(icon->!shown.add(icon.original));
+        }
         for(int i=0;i<nav.getChildCount();i++){
             TextView item=(TextView)nav.getChildAt(i);
             int color=i==mode ? ACCENT : MUTED;
@@ -402,7 +440,7 @@ public final class MainActivity extends Activity {
     void showLibrary(View page, String target,boolean restoring) {
         page.setVisibility(View.GONE);
         libraryPage.setVisibility(View.VISIBLE);
-        title.setText(target==null?"吐司拟物":"为 "+target+" 选图");
+        title.setText(target==null?PACK_NAME:"为 "+target+" 选图");
         customize.setText(target==null?"自选适配":"取消选择");
         if(restoring) return;
         mode=0;
@@ -526,8 +564,11 @@ public final class MainActivity extends Activity {
             return openPipeHelper(uri,getType(uri),null,uri.getPath().substring(1),(fd,u,m,o,key)->{
                 try(OutputStream dest=new ParcelFileDescriptor.AutoCloseOutputStream(fd);
                     InputStream src=openIcon(getContext(),key)) {
-                    byte[] buffer=new byte[8192];
-                    for(int n;(n=src.read(buffer))!=-1;) dest.write(buffer,0,n);
+                    // Launchers expect the advertised image/png, even for WebP resources.
+                    Bitmap bitmap=BitmapFactory.decodeStream(src);
+                    if(bitmap==null) return;
+                    try {bitmap.compress(Bitmap.CompressFormat.PNG,100,dest);}
+                    finally {bitmap.recycle();}
                 } catch(IOException ignored) { /* The receiver may have stopped reading. */ }
             });
         }

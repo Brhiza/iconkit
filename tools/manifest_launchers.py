@@ -1,24 +1,60 @@
-from pathlib import Path
+"""Read actual launcher filters from an aapt2 dump xmltree of AndroidManifest.xml."""
 import re
 
+
 def read_launchers(f):
- s=f.read_text()
- pkg=f.stem
- n=len(re.search(r'^( *)E: activity(?:-alias)? ',s,re.M)[1])-10
- if n:s='\n'.join(line[n:] for line in s.splitlines())
- assert re.search('^ +A: package="'+re.escape(pkg)+'"',s,re.M)
- rows={}
- for record in re.split(r'(?=^          E: )',s,flags=re.M):
-  if not re.match('          E: activity(?:-alias)? ',record):continue
-  attr=record.split('              E: ')[0]
-  if ':exported(0x01010010)=false' in attr:continue
-  for ch in re.split(r'(?=^              E: )',record,flags=re.M):
-   if not ch.startswith('              E: intent-filter '): continue
-   if 'E: data ' in ch:continue
-   if not ('="android.intent.action.MAIN"' in ch and '="android.intent.category.LAUNCHER"' in ch):continue
-   name=re.search(r':name\(0x01010003\)="([^"]+)"',attr)[1]
-   if name.startswith('.'):name=pkg+name
-   elif '.' not in name:name=pkg+'.'+name
-   assert re.fullmatch(r'[\w.$]+',name)
-   rows[name]=('alias' if 'E: activity-alias' in attr else 'activity')+(' (optional)' if ':enabled(0x0101000e)=false' in attr else '')
- return rows
+    text = f.read_text(encoding='utf-8')
+    pkg = f.stem
+    if not re.search(r'^ +A: package="'+re.escape(pkg)+'"', text, re.M):
+        raise ValueError('清单包名与目标不符 '+pkg)
+    rows = {}
+    # Namespace declarations can change the indentation even within a manifest.
+    records = re.split(r'(?=^ *E: (?:activity(?:-alias)?|service|provider|receiver|application) )',
+                       text, flags=re.M)
+    for record in records:
+        match = re.match(r'^ *E: (activity(?:-alias)?) ', record)
+        if not match:
+            continue
+        attrs = re.split(r'^ *E: ', record, maxsplit=2, flags=re.M)[1]
+        if '(0x01010010)=false' in attrs:
+            continue
+        filters = []
+        filter_depth = None
+        for node in re.finditer(r'^([ ]*)E: (\S+) [^\n]*\n((?:[ ]*A: [^\n]*\n?)*)', record, re.M):
+            depth, tag, attributes = len(node[1]), node[2], node[3]
+            if filter_depth is not None and depth <= filter_depth:
+                filter_depth = None
+            if filter_depth is None:
+                if tag == 'intent-filter':
+                    filter_depth = depth
+                    filters.append([])
+                    child_depth = None
+            else:
+                if child_depth is None:
+                    child_depth = depth
+                if depth == child_depth:
+                    filters[-1].append((tag, attributes))
+        for children in filters:
+            if any(tag == 'data' for tag, _ in children):
+                continue
+
+            def has(tag, value):
+                return any(child == tag and '(0x01010003)="'+value+'"' in attributes
+                           for child, attributes in children)
+            if not (has('action','android.intent.action.MAIN') and
+                    has('category','android.intent.category.LAUNCHER')):
+                continue
+            # Obfuscated builds sometimes preserve only android:name's resource ID.
+            raw = re.search(r'\(0x01010003\)="([^"]+)"',attrs)
+            if not raw:
+                raise ValueError('启动类缺少可解析的名称 '+pkg)
+            name = raw[1]
+            if name.startswith('.'):
+                name = pkg+name
+            elif '.' not in name:
+                name = pkg+'.'+name
+            if not re.fullmatch(r'[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$-]*)+',name):
+                raise ValueError('启动类名称无效 '+pkg)
+            kind = 'alias' if match[1]=='activity-alias' else 'activity'
+            rows[name] = kind+(' (optional)' if '(0x0101000e)=false' in attrs else '')
+    return rows

@@ -41,6 +41,24 @@ public final class PackMapping {
         public Set<String> visible; // null when all entries are visible
         public final Map<String,String> entries=new LinkedHashMap<>(), apps=new HashMap<>(),
                 catalog=new HashMap<>();
+        private final Map<String,String[]> alternates=new HashMap<>();
+
+        public void readAlternates(InputStream input) throws IOException {
+            java.io.BufferedReader rows=new java.io.BufferedReader(
+                    new java.io.InputStreamReader(input,StandardCharsets.UTF_8));
+            String line;
+            while((line=rows.readLine())!=null) {
+                String[] fields=line.split("\t",-1);
+                if(fields.length!=2 || !catalog.containsKey(fields[0]))
+                    throw new IOException("系统入口名称表无效，请重新安装图标包");
+                alternates.put(fields[0],fields[1].split("[|]"));
+            }
+        }
+
+        private static String normalizeLabel(String value) {
+            return value.trim().toLowerCase(java.util.Locale.ROOT);
+        }
+
         public void readRow(String[] row) {
             if(row.length==5) catalog.put(row[0],row[1]);
             else if(row.length==3 && catalog.containsKey(row[1])) catalog.put(row[0],catalog.get(row[1]));
@@ -55,6 +73,7 @@ public final class PackMapping {
     public PackMapping(InputStream in, Map<String,String> preferred, Map<String,String> choices,
                 Set<String> installed, Labels labels) throws Exception {
         Map<String,Map<String,String>> named=new HashMap<>();
+        Set<String> staticIcons=new HashSet<>(preferred.values());
         // Only read the app's own APK, never external XML.
         NodeList nodes=DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(in)
                 .getDocumentElement().getChildNodes();
@@ -62,7 +81,8 @@ public final class PackMapping {
             if(!(nodes.item(i) instanceof Element)) continue;
             Element e=(Element)nodes.item(i);
             String component=e.getAttribute("component"), key=e.getAttribute("drawable");
-            String icon=preferred.getOrDefault(key,key);
+            String p=component.isEmpty()?e.getAttribute("name"):pkg(component);
+            String icon=preferred.getOrDefault(p+"/"+key,preferred.getOrDefault(key,key));
             switch(e.getTagName()){
                 case "scale":
                     root.child(new BinaryXmlWriter.Element("scale").attr("factor",e.getAttribute("factor")));
@@ -75,11 +95,22 @@ public final class PackMapping {
                 case "package": packages.put(e.getAttribute("name"),icon); break;
                 default: throw new IOException("图标包中的映射格式无法识别");
             }
-            String p=component.isEmpty()?e.getAttribute("name"):pkg(component);
             unique.merge(p,icon,PackMapping::agree);
             String name=labels.catalog.get(key);
-            if(name!=null && !name.trim().isEmpty() && labels.apps.containsKey(p))
-                named.computeIfAbsent(p,k->new HashMap<>()).merge(name.trim(),icon,PackMapping::agree);
+            if(name!=null && !name.trim().isEmpty() && labels.apps.containsKey(p)) {
+                // Never use a label to introduce another package's icon.
+                Map<String,String> candidates=named.computeIfAbsent(p,k->new HashMap<>());
+                candidates.merge(Labels.normalizeLabel(name),icon,PackMapping::agree);
+                String[] alternates=labels.alternates.get(key);
+                if(alternates!=null) for(String alias:alternates)
+                    candidates.merge(Labels.normalizeLabel(alias),icon,PackMapping::agree);
+            }
+        }
+        // Archive entries exist only when originals are enabled. They must never
+        // create a package-wide alias or displace an existing style's exact match.
+        for(Map.Entry<String,String> entry:new java.util.TreeMap<>(preferred).entrySet()) {
+            String component=entry.getKey();
+            if(component.startsWith("ComponentInfo{")) items.putIfAbsent(component,entry.getValue());
         }
         // Use an application label only when it cannot mask another launcher.
         Map<String,Integer> counts=new HashMap<>();
@@ -91,12 +122,19 @@ public final class PackMapping {
         for(String flat:installed) {
             String component=normalize(flat), p=pkg(component);
             String icon=unique.get(p);
-            if("".equals(icon) && named.containsKey(p)) {
+            boolean single=(labels.visible==null || labels.visible.contains(flat))
+                    && counts.getOrDefault(p,0)==1;
+            if(icon==null && single) {
+                icon=items.getOrDefault(component,preferred.get(p+"/"));
+                if(icon!=null) singleThemes.put(p,icon);
+            }
+            if("".equals(icon) && single && items.containsKey(component)) {
+                // A single exact entry is more reliable than its localized label.
+                singleThemes.put(p,items.get(component));
+            } else if("".equals(icon) && named.containsKey(p)) {
                 Map<String,String> candidates=named.get(p);
-                icon=candidates.get(labels.entries.getOrDefault(flat,"").trim());
-                boolean single=(labels.visible==null || labels.visible.contains(flat))
-                        && counts.getOrDefault(p,0)==1;
-                if(icon==null && single) icon=candidates.get(labels.apps.get(p).trim());
+                icon=candidates.get(Labels.normalizeLabel(labels.entries.getOrDefault(flat,"")));
+                if(icon==null && single) icon=candidates.get(Labels.normalizeLabel(labels.apps.get(p)));
                 // Themes have one slot per package. Keep conflicts for multiple launchers.
                 if(single && icon!=null && !icon.isEmpty())
                     singleThemes.put(p,items.getOrDefault(component,icon));
@@ -107,6 +145,8 @@ public final class PackMapping {
                 if(calendarPackages.contains(p)) calendars.put(component,"calendar_d");
             }
         }
+        // Dynamic date pages belong to the base style and override static icons on launchers.
+        calendars.keySet().removeIf(component->staticIcons.contains(items.get(component)));
         unique.putAll(singleThemes);
         for(Map.Entry<String,String> custom:choices.entrySet()) {
             String component=normalize(custom.getKey());

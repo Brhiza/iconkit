@@ -18,14 +18,18 @@ import java.util.*;
 final class CustomUiApps {
     static final class Entry {
         final String label, id, keywords, toast, original;
-        final boolean auto;
-        Entry(String label,String id,String toast,String original,boolean auto) {
+        final boolean auto, originalAuto;
+        Entry(String label,String id,String toast,String original,boolean auto,boolean originalAuto) {
             this.label=label;
             this.id=id;
             this.toast=toast;
             this.original=original;
             this.auto=auto;
+            this.originalAuto=originalAuto;
             keywords=(label+" "+id).toLowerCase(Locale.ROOT);
+        }
+        boolean byPackage(boolean prefer) {
+            return prefer && original!=null ? originalAuto : auto;
         }
         String key(boolean prefer) {
             return prefer && original!=null ? "s/"+original : toast==null ? null : "t/"+toast;
@@ -68,7 +72,7 @@ final class CustomUiApps {
     CustomUiApps(Context app,Set<String> selected) throws Exception {
         PackMapping.Labels names=launchers(app,true);
         Map<String,String> labels=names.entries, originals=new HashMap<>();
-        for(String file:new String[]{"catalog.tsv","aliases.tsv"}) {
+        for(String file:new String[]{"catalog.tsv","aliases.tsv","official-preferred.tsv"}) {
             try(BufferedReader reader=new BufferedReader(new InputStreamReader(
                     app.getAssets().open(file),StandardCharsets.UTF_8))) {
                 String line;
@@ -80,19 +84,32 @@ final class CustomUiApps {
                 }
             }
         }
-        try(InputStream input=app.getAssets().open("appfilter.xml")) {
-            PackMapping rules=new PackMapping(input,Collections.emptyMap(),Collections.emptyMap(),labels.keySet(),names);
-            labels.forEach((id,label)->{
-                String key=rules.drawableFor(id);
-                entries.add(new Entry(label,id,key,originals.get(key),rules.autoMatched().contains(id)));
-            });
+        try(InputStream in=app.getAssets().open("launcher-labels.tsv")) {
+            names.readAlternates(in);
+        }
+        PackMapping rules=match(app,names,Collections.emptyMap());
+        // Distinct base drawings (e.g. phone and dialer) can share one original.
+        // Use the same resolution as the exporter for otherwise ambiguous entries.
+        PackMapping preferred=match(app,names,originals);
+        for(Map.Entry<String,String> item:labels.entrySet()) {
+            String id=item.getKey(), key=rules.drawableFor(id);
+            String resolved=preferred.drawableFor(id);
+            String original=resolved!=null && resolved.startsWith("s_") ? resolved : null;
+            entries.add(new Entry(item.getValue(),id,key,original,rules.autoMatched().contains(id),
+                    preferred.autoMatched().contains(id)));
         }
         // Keep stale choices removable even after the target app is uninstalled.
         for(String id:selected) if(!labels.containsKey(id)) {
             stale.add(id);
-            entries.add(new Entry("未找到入口",id,null,null,false));
+            entries.add(new Entry("未找到入口",id,null,null,false,false));
         }
         Collator collator=Collator.getInstance(Locale.CHINA);
         entries.sort((a,b)->collator.compare(a.label,b.label));
+    }
+
+    private static PackMapping match(Context app,PackMapping.Labels names,Map<String,String> preferred) throws Exception {
+        try(InputStream input=app.getAssets().open("appfilter.xml")) {
+            return new PackMapping(input,preferred,Collections.emptyMap(),names.entries.keySet(),names);
+        }
     }
 }

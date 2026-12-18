@@ -194,12 +194,16 @@ final class CustomUi {
         if(apps==null) return;
         String q=search.getText().toString().trim().toLowerCase(Locale.ROOT);
         visible.clear();
-        int pending=0, automatic=0;
+        int pending=0, automatic=0, originals=0, fallback=0;
         for(Entry app:apps.entries) {
             boolean saved=choices.containsKey(app.id);
-            boolean needs=!saved && app.toast==null;
+            boolean needs=!saved && app.toast==null && !(prefer.isChecked() && app.original!=null);
             if(needs) pending++;
-            boolean byPackage=app.auto && !saved;
+            if(!saved && !needs) {
+                if(app.original!=null) originals++;
+                else fallback++;
+            }
+            boolean byPackage=app.byPackage(prefer.isChecked()) && !saved;
             if(byPackage) automatic++;
             if(filter==1 && !needs || filter==2 && !saved || filter==3 && !byPackage) continue;
             if(app.keywords.contains(q)) visible.add(app);
@@ -211,9 +215,11 @@ final class CustomUi {
             button.setTextColor(i==filter?WHITE:MUTED);
             button.setBackground(a.round(i==filter?INK:MILK,19));
         }
-        caption.setText(filter==3 || automatic>0
+        caption.setText(prefer.isChecked() && filter!=3
+                ? "自动匹配中，锤子原版 "+originals+" 个，暂无原版 "+fallback+" 个。手选优先，修改后请重新导出。"
+                : filter==3 || automatic>0
                 ? "主包缺少 "+automatic+" 个精确入口。可反馈，或导出个性版并在桌面选用。"
-                : prefer.isChecked()?"自选优先 · "+COPYRIGHT:"点选应用更换图标，再选择导出格式。");
+                : "点选应用更换图标，再选择导出格式。");
         empty.setText(!q.isEmpty()?"没有找到应用，试试其他关键词":
                 filter==3?"没有需要按包名补齐的入口":
                 filter==2?"还没有自选图标，先去「全部」选择应用":
@@ -319,7 +325,7 @@ final class CustomUi {
 
     private void guide() {
         new AlertDialog.Builder(a).setTitle("自选适配")
-            .setMessage("图标未生效时，点「适配反馈」。按包名推断和待适配的入口会自动勾选，其他应用可在「全部」勾选。预览后可保存文件或发送邮件。\n\n只改一枚图标时，在支持的桌面长按应用并从吐司选图，只需安装主包。\n\n「按包名」列出已自动匹配图标的本机入口。无需手选，直接导出即可。重新进入此页可刷新列表。「待适配」列出仍未匹配的入口。点选后可使用图库、通用物件、锤子原版或收藏。自选图标优先于整套设置。\n\n主题和 PNG 按包名导出，一包一图。滤镜默认调整吐司原创，可勾选锤子原版和本地图标。厂商主题为实验功能，系统可能不支持本地导入。\n\n选择 APK 后手动安装个性版，再到桌面选择「吐司 · 自选」。修改后重新导出并覆盖安装。若曾卸载主包导致签名变化，请先卸载旧个性版。\n\n"+COPYRIGHT+"。")
+            .setMessage("图标未生效时，点「适配反馈」。按包名推断和待适配的入口会自动勾选，其他应用可在「全部」勾选。预览后可保存文件或发送邮件。\n\n只改一枚图标时，在支持的桌面长按应用并从吐司选图，只需安装主包。\n\n「按包名」列出已自动匹配图标的本机入口。无需手选，直接导出即可。重新进入此页可刷新列表。「待适配」列出仍未匹配的入口。点选后可使用图库、通用物件、锤子原版或收藏。自选图标优先于整套设置。锤子原版按已核对的应用和系统功能匹配，缺图时保留吐司原创。原版日历为静态图，关闭优先选项可恢复动态日期。\n\n主题和 PNG 按包名导出，一包一图。滤镜默认调整吐司原创，可勾选锤子原版和本地图标。厂商主题为实验功能，系统可能不支持本地导入。\n\n选择 APK 后手动安装个性版，再到桌面选择「"+CUSTOM_NAME+"」。修改后重新导出并覆盖安装。若曾卸载主包导致签名变化，请先卸载旧个性版。\n\n"+COPYRIGHT+"。")
             .setPositiveButton("知道了",null).show();
     }
 
@@ -359,7 +365,7 @@ final class CustomUi {
             id.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
             id.setText(app.id);
             String info=key==null?"待适配":
-                    (saved?"已自选 · ":app.auto?"按包名 · ":"")+(key.startsWith("s/")?"锤子原版":key.startsWith("u/")?"本地图标":"吐司原创");
+                    (saved?"已自选 · ":app.byPackage(prefer.isChecked())?"按包名 · ":"")+(key.startsWith("s/")?"锤子原版":key.startsWith("u/")?"本地图标":!saved && prefer.isChecked()?"暂无原版 · 吐司原创":"吐司原创");
             ((TextView)names.getChildAt(2)).setText(info);
             TextView remove=(TextView)row.getChildAt(2);
             remove.setVisibility(saved?View.VISIBLE:View.GONE);
@@ -442,7 +448,7 @@ final class CustomUi {
                         return;
                     }
                     CustomPack.export(app,uri,smartisan,choices,tone,progress);
-                    main.post(()->finish(false,"在文件管理中打开刚保存的 APK，安装后到桌面的图标包设置中选择「吐司 · 自选」。下次更改请重新导出并覆盖安装。"));
+                    main.post(()->finish(false,"在文件管理中打开刚保存的 APK，安装后到桌面的图标包设置中选择「"+CUSTOM_NAME+"」。下次更改请重新导出并覆盖安装。"));
                 } catch(Exception e) {
                     String detail=e.getMessage();
                     String message=detail!=null && detail.matches("(?s).*[一-鿿].*")?detail:
