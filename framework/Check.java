@@ -15,6 +15,31 @@ class Check {
         assert "manual".equals(rules.drawableFor("demo.two/demo.two.A"));
         assert "preferred".equals(rules.drawableFor("demo.one/demo.one.C"));
         assert rules.drawableFor("demo.two/demo.two.C") == null;
+        Map<String,String> specific=Map.of("a","generic","demo.one/a","vendor","demo.extra/","archive");
+        String extra="demo.extra/demo.extra.Start";
+        PackMapping original=new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+            specific,Map.of(),Set.of(extra,"demo.one/demo.one.C"));
+        assert "vendor".equals(original.drawableFor("demo.one/demo.one.C"));
+        assert "generic".equals(original.drawableFor("demo.two/demo.two.A"));
+        assert "archive".equals(original.drawableFor(extra));
+        assert "archive".equals(original.themeIcons(Set.of(extra),new java.util.HashSet<>()).get("demo.extra"));
+        PackMapping unknownMultiple=new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+            specific,Map.of(extra,"chosen"),Set.of(extra,"demo.extra/demo.extra.Second"));
+        assert "chosen".equals(unknownMultiple.drawableFor(extra));
+        assert unknownMultiple.drawableFor("demo.extra/demo.extra.Second")==null;
+        String first="demo.archive/demo.archive.Start", second="demo.archive/demo.archive.Other";
+        Map<String,String> archiveRules=Map.of("ComponentInfo{"+first+"}","archived");
+        PackMapping mixed=new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+            archiveRules,Map.of(),Set.of(first,second));
+        assert "archived".equals(mixed.drawableFor(first)) && mixed.drawableFor(second)==null;
+        assert mixed.autoMatched().isEmpty();
+        assert mixed.themeIcons(Set.of(first,second),new java.util.HashSet<>()).isEmpty();
+        PackMapping singleArchive=new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+            archiveRules,Map.of(),Set.of(first));
+        assert "archived".equals(singleArchive.themeIcons(Set.of(first),new java.util.HashSet<>()).get("demo.archive"));
+        PackMapping override=new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+            archiveRules,Map.of(first,"chosen"),Set.of(first));
+        assert "chosen".equals(override.drawableFor(first));
         PackMapping.Labels labels=new PackMapping.Labels();
         labels.readRow(new String[]{"a","咪咕音乐","音乐","demo.two",""});
         labels.readRow(new String[]{"b","动听","音乐","demo.two",""});
@@ -47,6 +72,36 @@ class Check {
         PackMapping ambiguous=new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
                 Map.of(),Map.of(),Set.of(alias),labels);
         assert ambiguous.drawableFor(alias)==null;
+        PackMapping shared=new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+                Map.of("a","same","b","same"),Map.of(),Set.of(alias));
+        assert "same".equals(shared.drawableFor(alias)) && shared.autoMatched().contains(alias);
+        PackMapping single=new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+                Map.of("a","original"),Map.of(),Set.of(exact));
+        assert "original".equals(single.themeIcons(Set.of(exact),new java.util.HashSet<>()).get("demo.two"));
+        String days="<resources><item component='ComponentInfo{cal/cal.Home}' drawable='day'/>"
+                +"<calendar component='ComponentInfo{cal/cal.Home}' prefix='calendar_d'/></resources>";
+        for(boolean prefer:new boolean[]{false,true}) {
+            PackMapping calendar=new PackMapping(new ByteArrayInputStream(days.getBytes(StandardCharsets.UTF_8)),
+                    prefer?Map.of("day","official"):Map.of(),Map.of(),Set.of("cal/cal.Other"));
+            assert new String(calendar.textXml(),StandardCharsets.UTF_8).contains("<calendar ")!=prefer;
+            assert (prefer?"official":"day").equals(calendar.drawableFor("cal/cal.Other"));
+        }
+        PackMapping.Labels oem=new PackMapping.Labels();
+        oem.readRow(new String[]{"a","电话","系统","demo.two",""});
+        oem.readRow(new String[]{"b","联系人","系统","demo.two",""});
+        oem.readAlternates(new ByteArrayInputStream("a\tPhone|Shared\nb\tContacts|通讯录|Shared\n".getBytes(StandardCharsets.UTF_8)));
+        oem.apps.put("demo.two","Phone");
+        oem.entries.put(exact,"Contacts");
+        oem.entries.put(alias,"  CONTACTS ");
+        String unknown="demo.two/demo.two.Unknown";
+        oem.entries.put(unknown,"Contacts Pro");
+        String conflict="demo.two/demo.two.Conflict";
+        oem.entries.put(conflict,"Shared");
+        PackMapping localized=new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+                Map.of("a","official"),Map.of(),oem.entries.keySet(),oem);
+        assert "official".equals(localized.drawableFor(exact));
+        assert "b".equals(localized.drawableFor(alias));
+        assert localized.drawableFor(unknown)==null && localized.drawableFor(conflict)==null;
         assert rules.binaryXml().length > 8;
         assert new String(rules.textXml(), StandardCharsets.UTF_8).contains("manual");
     }

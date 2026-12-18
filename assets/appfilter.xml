@@ -166,6 +166,7 @@
     <item component="ComponentInfo{com.zhiliaoapp.musically/com.ss.android.ugc.aweme.splash.SplashActivity}" drawable="iconb24fea5f" />
     <item component="ComponentInfo{com.ss.android.ugc.awemf/com.ss.android.ugc.aweme.splash.SplashActivity}" drawable="icone391791f" />
     <item component="ComponentInfo{com.ss.android.ugc.aweme/com.ss.android.ugc.aweme.carplay.main.CarPlayMainActivity}" drawable="cn_douyin" />
+    <item component="ComponentInfo{com.ss.android.ugc.awemf/com.ss.android.ugc.aweme.carplay.main.CarPlayMainActivity}" drawable="icone391791f" />
     <item component="ComponentInfo{com.dragon.read/com.dragon.read.pages.splash.SplashActivity}" drawable="icon4d69d827" />
     <item component="ComponentInfo{me.ele/me.ele.Launcher}" drawable="cn_flash" />
     <item component="ComponentInfo{com.kk.poem/com.kk.poem.activity.SplashActivity}" drawable="icone3cdc004" />
@@ -301,10 +302,10 @@
     <item component="ComponentInfo{com.oneplus.filemanager/com.oplus.filemanager.main.ui.MainActivity}" drawable="icon4bd10688_9f712ae" />
     <item component="ComponentInfo{com.android.fileexplorer/com.android.fileexplorer.MainActivity}" drawable="icon4bd10688_9f712ae" />
     <item component="ComponentInfo{com.android.filemanager/com.android.filemanager.FileManagerActivity}" drawable="icon4bd10688_9f712ae" />
-    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadActivity}" drawable="icon4bd10688_9f712ae" />
-    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadList}" drawable="icon4bd10688_9f712ae" />
-    <item component="ComponentInfo{com.jide.remixos.downloadsui/com.jide.remixos.downloadsui.JideDownloadStarter}" drawable="icon4bd10688_9f712ae" />
-    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.GnDownloadTabActivity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadActivity}" drawable="iconfe8ae709" />
+    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadList}" drawable="iconfe8ae709" />
+    <item component="ComponentInfo{com.jide.remixos.downloadsui/com.jide.remixos.downloadsui.JideDownloadStarter}" drawable="iconfe8ae709" />
+    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.GnDownloadTabActivity}" drawable="iconfe8ae709" />
     <item component="ComponentInfo{com.yulong.android.filebrowser/com.yulong.android.filebrowser.activity.FileLatestActivity}" drawable="icon4bd10688_9f712ae" />
     <item component="ComponentInfo{com.android.documentsui/com.android.documentsui.LauncherActivity}" drawable="icon4bd10688_9f712ae" />
     <item component="ComponentInfo{cn.nubia.myfile/cn.nubia.myfile.CategoryActivity}" drawable="icon4bd10688_9f712ae" />
@@ -1405,6 +1406,7 @@
     <item component="ComponentInfo{com.hlg.daydaytobusiness/com.hlg.daydaytobusiness.refactor.ui.main.splash.SplashActivity}" drawable="icon5030688b" />
     <item component="ComponentInfo{com.homelink.android/com.homelink.android.SplashScreenActivity}" drawable="icon0e286d7f" />
     <item component="ComponentInfo{com.honeybee.app/com.honeybee.app.ui.SplashActivity}" drawable="icon274d3693" />
+    <item component="ComponentInfo{com.honeybee.network/com.honeybee.network.ui.SplashActivity}" drawable="icon274d3693" />
     <item component="ComponentInfo{com.hongxiu.app/com.qidian.QDReader.SplashActivity}" drawable="icon2e6dde66" />
     <item component="ComponentInfo{com.huajiao/com.huajiao.cover.CoverActivity}" drawable="icon69d108c4" />
     <item component="ComponentInfo{com.huawei.bone/com.huawei.bone.root.SplashActivity}" drawable="icon8b1bd7f7" />
@@ -1489,6 +1491,7 @@
     <item component="ComponentInfo{com.kun.ems/com.primeton.emp.client.core.StartUpActivity}" drawable="icon9b05f3e9" />
     <item component="ComponentInfo{com.laiyin.bunny/com.laiyin.bunny.activity.WelcomeActivity}" drawable="icon113cd158" />
     <item component="ComponentInfo{com.leiting.app/com.leiting.app.ui.SplashActivity}" drawable="icone8787249" />
+    <item component="ComponentInfo{com.leiting.network/com.leiting.network.ui.SplashActivity}" drawable="icone8787249" />
     <item component="ComponentInfo{com.lenovo.club.app/com.lenovo.club.app.AppStart}" drawable="icon1f2f3ca3" />
     <item component="ComponentInfo{com.lianjia.beike/com.homelink.android.SplashScreenActivity}" drawable="icon977155e5" />
     <item component="ComponentInfo{com.lietou.mishu/com.lietou.mishu.activity.LPSecretaryActivity}" drawable="icon99ae701a" />
@@ -1652,6 +1655,7 @@
     <item component="ComponentInfo{com.qihoo.dr/com.qihoo.dr.ActivityWelcome}" drawable="iconc11319c6" />
     <item component="ComponentInfo{com.qihoo.freewifi/com.qihoo.freewifi.main.page.MainActivity}" drawable="icon17431ee8" />
     <item component="ComponentInfo{com.qihoo.freewifi/com.qihoo.freewifi.main.splash.WelcomeActivity}" drawable="icon17431ee8" />
+    <item component="ComponentInfo{com.qihoo.freewifi/com.qihoo360.mobilesafe.opti.ui.main.AppEnterActivity}" drawable="icon17431ee8" />
     <item component="ComponentInfo{com.quanleimu.activity/com.baixing.activity.BXMainActivity}" drawable="iconea8b7b2f" />
     <item component="ComponentInfo{com.qihoo.qeditor/com.media.editor.splash.SplashActivity}" drawable="iconc4c3d963" />
     <item component="ComponentInfo{com.quvideo.xiaoying/com.quvideo.xiaoying.app.SplashActivity}" drawable="icon277330f6" />
@@ -1911,6 +1915,7 @@
     <item component="ComponentInfo{tc.everphoto/cn.everphoto.lite.MainActivity}" drawable="icon8516cf0f" />
     <item component="ComponentInfo{tc.everphoto/cn.everphoto.lite.ui.SplashActivity}" drawable="icon8516cf0f" />
     <item component="ComponentInfo{top.linesoft.kiryuu.pandownload/top.linesoft.kiryuu.pandownload.MainActivity}" drawable="iconc9482436" />
+    <item component="ComponentInfo{top.linesoft.kiryuu.pandownload/top.linesoft.kiryuu.pandownload.StartActivity}" drawable="iconc9482436" />
     <item component="ComponentInfo{com.xiaomi.xmsf/top.trumeet.mipushframework.wizard.WelcomeActivity}" drawable="icon44c7b1cd" />
     <item component="ComponentInfo{top.trumeet.mipush/top.trumeet.mipushframework.wizard.WelcomeActivity}" drawable="icon44c7b1cd" />
     <item component="ComponentInfo{tv.xiaoka.live/tv.xiaoka.live.activity.AppSplashActivity}" drawable="icon5669d29a" />
@@ -2111,10 +2116,10 @@
     <item component="ComponentInfo{com.gameloft.android.ANMP.GloftA8CN/com.gameloft.android.ANMP.GloftA8CN.Game}" drawable="icon1f9aef8c" />
     <item component="ComponentInfo{com.gameloft.android.ANMP.GloftDMCN/com.ixsdk.pay.splash.IXSplashActivity}" drawable="icon75cd2b83" />
     <item component="ComponentInfo{com.gameloft.android.ANMP.GloftDMCN/cn.cmgame.billing.api.GameOpenActivity}" drawable="icon75cd2b83" />
+    <item component="ComponentInfo{com.gameloft.android.ANMP.GloftDMCN/com.gameloft.android.ANMP.GloftDMCN.Game}" drawable="icon75cd2b83" />
     <item component="ComponentInfo{com.ganji.android/com.ganji.android.control.LaunchActivity}" drawable="iconb15ab863" />
     <item component="ComponentInfo{com.gome.eshopnew/com.gome.ecmall.home.LaunchActivity}" drawable="iconb9f16ed6" />
     <item component="ComponentInfo{com.gold.palm.kitchen/com.gold.palm.kitchen.ui.guide.ZSplashActivity}" drawable="icon9e5b42f9" />
-    <item component="ComponentInfo{com.com.google.android.apps.walletnfcrel/com.google.commerce.tapandpay.android.cardlist.CardListActivity}" drawable="icone469781b" />
     <item component="ComponentInfo{com.google.earth/com.google.android.apps.earth.EarthActivity}" drawable="icon6f7cb843" />
     <item component="ComponentInfo{com.google.earth/com.google.earth.EarthActivity}" drawable="icon6f7cb843" />
     <item component="ComponentInfo{com.goski.gosking/com.goski.android.ui.activity.StartActivity}" drawable="icon38f819a9" />
@@ -2231,7 +2236,7 @@
     <item component="ComponentInfo{com.foxconn.iportalandroid/com.foxconn.iportal.welcomepager.WelcomeFirstPager}" drawable="iconc57ff7ff" />
     <item component="ComponentInfo{com.iudesk.android.photo.editor/app.activity.MainActivity}" drawable="icon9f8b4165" />
     <item component="ComponentInfo{com.tooyoung.smartisanwallpaper/com.androlua.Welcome}" drawable="icond1cebd3d" />
-    <item component="ComponentInfo{com.google.android.apps.wallpaper/com.google.android.apps.wallpaper.picker.CategoryPickerActivity}" drawable="icond1cebd3d" />
+    <item component="ComponentInfo{com.google.android.apps.wallpaper/com.google.android.apps.wallpaper.picker.CategoryPickerActivity}" drawable="toast_google_wallpaper" />
     <item component="ComponentInfo{info.muge.appshare/info.muge.appshare.view.launch.LaunchActivity}" drawable="icon96853d00" />
     <item component="ComponentInfo{com.video.hj/com.video.lizhi.future.main.acitivity.SplashActivity}" drawable="icond9fbb94d" />
     <item component="ComponentInfo{com.teslacoilsw.launcher/com.teslacoilsw.launcher.NovaShortcutHandler}" drawable="icond875e97c" />
@@ -2336,7 +2341,7 @@
     <item component="ComponentInfo{com.gwtrip.trip/com.yodoo.fkb.saas.android.activity.start.SplashActivity}" drawable="icon104aa31c" />
     <item component="ComponentInfo{com.gem.tastyfood/com.gem.tastyfood.LaunchActivity}" drawable="icon0a46dd0b" />
     <item component="ComponentInfo{com.sz.health/com.sz.health.activity.FirstActivity}" drawable="icon844e90e9" />
-    <item component="ComponentInfo{com.arinoft.vt/com.hongfan.Videoproduction.ui.activity.LauncherActivity}" drawable="icon727f8935" />
+    <item component="ComponentInfo{com.wuwuwu/cn.xg.video.MainActivity}" drawable="icon727f8935" />
     <item component="ComponentInfo{com.badmintoncn.bbs/net.duohuo.magappx.main.WelcomeActivity}" drawable="icon195d5dc1" />
     <item component="ComponentInfo{com.founder.hsdt/com.founder.hsdt.MainActivity}" drawable="icon39eda26d" />
     <item component="ComponentInfo{com.fileunzip.zxwknight/com.fileunzip.zxwknight.activity.MainActivity}" drawable="icon753de697" />
@@ -2544,6 +2549,7 @@
     <item component="ComponentInfo{app.huawei.motor/app.huawei.auto.privacyagreement.PrivacyAgreementActivity}" drawable="icone9ccd822" />
     <item component="ComponentInfo{com.zentraedi.zspace/com.zentraedi.zspace.activity.SplashActivity}" drawable="iconcd35b51a" />
     <item component="ComponentInfo{com.sjz.ss/com.example.untitled.MainActivity}" drawable="icon43057451" />
+    <item component="ComponentInfo{com.sjz.ss/com.androlua.Welcome}" drawable="icon43057451" />
     <item component="ComponentInfo{com.opluskgd.onetaplocking/com.oplus.onetaplocking.OneTapLockingActivity}" drawable="iconaa3922d7" />
     <item component="ComponentInfo{com.tencent.mp/com.tencent.mp.feature.launcher.ui.LauncherActivity}" drawable="icon37377ee8" />
     <item component="ComponentInfo{com.zeekrlife.mobile/com.zeekrlife.main.SplashActivity}" drawable="icon8ed98c30" />
@@ -3652,6 +3658,7 @@
     <item component="ComponentInfo{com.netease.uuremote/com.remote.app.ui.activity.LaunchActivity}" drawable="os_uuremote" />
     <item component="ComponentInfo{com.sz.china.weather/com.sz.china.mycityweather.ui.activity.WelcomeActivity}" drawable="os_szweather" />
     <item component="ComponentInfo{io.twoyi/io.twoyi.ui.twin.MainActivity}" drawable="os_twoyi" />
+    <item component="ComponentInfo{io.twoyi/io.twoyi.Render2Activity}" drawable="os_twoyi" />
     <item component="ComponentInfo{me.rerere.rikkahub/me.rerere.rikkahub.RouteActivity}" drawable="os_rikkahub" />
     <item component="ComponentInfo{top.hookvip.pro/top.hookvip.pro.app.activity.SplashActivity}" drawable="os_hookvip" />
     <item component="ComponentInfo{com.bbk.appstore/com.bbk.appstore.ui.AppStoreTabActivity}" drawable="toast13_1_01" />
@@ -3924,6 +3931,7 @@
     <item component="ComponentInfo{com.amazon.venezia/com.amazon.venezia.Venezia}" drawable="toast13_6_01" />
     <item component="ComponentInfo{com.amazon.venezia/com.amazon.venezia.activities.ContainerActivity}" drawable="toast13_6_01" />
     <item component="ComponentInfo{com.amazon.venezia/com.amazon.venezia.Launcher}" drawable="toast13_6_01" />
+    <item component="ComponentInfo{com.amazon.venezia/com.amazon.venezia.grid.AppsGridLauncherActivity}" drawable="toast13_6_01" />
     <item component="ComponentInfo{com.qooapp.qoohelper/com.qooapp.qoohelper.arch.welcome.WelcomeActivity}" drawable="toast13_6_02" />
     <item component="ComponentInfo{com.qooapp.qoohelper/com.qooapp.qoohelper.arch.welcome.BirthdayAlias}" drawable="toast13_6_02" />
     <item component="ComponentInfo{com.qooapp.qoohelper/com.qooapp.qoohelper.activity.WelcomeActivity}" drawable="toast13_6_02" />
@@ -7162,4 +7170,656 @@
     <item component="ComponentInfo{com.x200.auto/com.x200.auto.MainActivity}" drawable="toast_mail_8179f5737a" />
     <item component="ComponentInfo{com.yuki.controller/com.yuki.controller.ui.MainActivity}" drawable="toast_mail_cedac2b8a0" />
     <item component="ComponentInfo{com.flutterfly.zhuiyun/com.follow.clash.MainActivity}" drawable="toast_mail_00c738ab94" />
+    <item component="ComponentInfo{cn.nubia.calendar.preset/cn.nubia.calendar.CTAStartActivity}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{cn.nubia.calendar.preset/cn.nubia.calendar.CTAStartActivity}" prefix="calendar_d" />
+    <item component="ComponentInfo{cn.nubia.deskclock.preset/zte.com.cn.alarmclock.activity.AlarmClockActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{cn.nubia.myfile/zte.com.cn.filer.FileMgrActivity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{cn.nubia.soundrecorder.preset/cn.nubia.soundrecorder.ui.RecordingActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{cn.nubia.soundrecorder.preset/cn.zte.recorder.RecordHomeActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.bbksoundrecorder/com.android.activity.SoundRecorder}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.browser/com.android.browser.BrowserLaunchActivity}" drawable="iconb3978f8a" />
+    <item component="ComponentInfo{com.android.browser/com.android.browser.BrowserLauncherActivity}" drawable="iconb3978f8a" />
+    <item component="ComponentInfo{com.android.browser/com.android.browser.LauncherActivity}" drawable="iconb3978f8a" />
+    <item component="ComponentInfo{com.android.browser/com.android.browser.Main}" drawable="iconb3978f8a" />
+    <item component="ComponentInfo{com.android.browser/com.huawei.browser.Main2}" drawable="iconb3978f8a" />
+    <item component="ComponentInfo{com.android.calculator/com.android.calculator.Calculator}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.calculator2/com.android.calculator2.AsxCalculator}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.calculator2/com.android.calculator2.CalculatorActivity}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.calculator2/com.android.calculator2.CalculatorSprd}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.calculator2/com.android.calculator2.view.BaseActivity}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.calculator2/com.huawei.calculator.Calculator}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.calculatortecno/com.android.calculatortecno.Calculator}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.calendar/com.android.calendar.JumpActivity}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.android.calendar/com.android.calendar.JumpActivity}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.android.calendar/com.android.calendar.SplashActivity}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.android.calendar/com.android.calendar.SplashActivity}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.android.calendar/com.meizu.flyme.calendar.module.main.AllInOneActivity}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.android.calendar/com.meizu.flyme.calendar.module.main.AllInOneActivity}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.android.calendar/com.meizu.flyme.calendar.module.main.MainActivity}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.android.calendar/com.meizu.flyme.calendar.module.main.MainActivity}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.android.camera/com.android.camera.ArcCamera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera/com.android.camera.CameraActivityWraper}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera/com.android.camera.CameraEntry}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera/com.android.camera.CameraLoading}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera/com.android.camera.CameraPre}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera/com.android.camera.VideoCamera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera/com.android.camera.app.CameraApp}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera/com.android.camera.module.camera.CameraActivity}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera/com.android.camera.view.CameraActivity}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera2/com.android.camera.CameraActivity}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera2/com.android.camera.VideoCamera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.camera2/com.android.camera.app.CameraApp}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.BbDialtactsMainFrameActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.CallDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.CallLog}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.CallLogActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.CallLogLauncherActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.ContactHostActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.ContactsActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.ContactsListActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.ContactsListActivityEx}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.ContactsListActivityLauncher}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.ContactsMainFromHomeActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialerActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsCallListEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsCallLogActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsCallLogEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsCallsEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsContactsEntryActivityForDialpad}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsContactsEntryActivityForRecentCalls}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsDialerEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsPhoneEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsRecentCallEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsRecentCallsEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsRecentCallsListActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.DialtactsRecentEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.LaunchCallLogActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.MmsConversationActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.PhoneContactsActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.PhoneDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.RecentCallLogLaunchActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.RecentCallsEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.RecentCallsLauncherActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.RecentCallsListActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.SmartDialerActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.SmartDialerListActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.TwelveKeyDialer}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.CallLogActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.ContactTabBrowserActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.ContactsFrontDoor}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.DialerActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.FineOSPeopleActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.PCUDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.PeopleActivityEx}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.PhoneFrontDoor}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.att.ATTContactsActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.dialer.DialerPhoneActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.contacts.ice.IcePeopleActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.android.dialer.activities.DialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.dialer.app.DialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.android.mms.ui.ConversationList}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.contacts/com.app.contacts.PhoneBookTopMenuActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.freeme.contacts.FreemePeopleActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.oppo.contacts.OppoDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.prc.activities.ToDialerActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.sec.android.app.contacts.ContactListActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.sec.android.app.contacts.ContactsEntryActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.sec.android.app.contacts.DialerEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.contacts/com.sec.android.app.contacts.PhoneBookSplitTopMenuActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.sec.android.app.contacts.PhoneBookTopMenuActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.contacts/com.sec.android.app.contacts.RecntcallEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.BBKClock.Timer}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.clock.Clock}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.AlarmMainActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.ClockActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.ClockPackage}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.ClockTabStyle}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.DeskClockActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.DeskClockGroupActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.DeskClockMainActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.InitTab}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.MainActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.MultiClockTab}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.main.TabsActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.worldclock.TYClock}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.hisense.timetools.TimeToolsMainActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.jrdcom.timetool.TimeToolActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.pantech.app.clock.ClockLauncher}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock/com.sgtc.alarmclock.SgtcLocalAlarmClockList}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock.bb/com.android.deskclock.DeskClock}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.deskclock2/com.android.deskclock2.SamsungDeskClock}" drawable="icon1b207903" />
+    <item component="ComponentInfo{com.android.dialer/com.android.contacts.activities.PeopleActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dcm.Dialer}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.Contacts}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.ContactsLauncherActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.DialerCallLogActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.DialtactsActivityKc}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.DialtactsCallLogEntryActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.FtDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.HQDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.LaunchContactsActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.PCUDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.PeopleActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.PhoneContactsActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.SamsungContactsActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.activities.DialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.activities.PCUDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.alias.ContactsActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.allContactsActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.app.ContactsTabByAlias}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.app.calllog.CallLogActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.calllog.CallLogActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.android.dialer.dialpad}" drawable="icon12cf3b04" />
+    <item component="ComponentInfo{com.android.dialer/com.android.mms.ui.ConversationList}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.journeyui.contacts.ui.main.ContactMainActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.mediatek.dialer.calllogex.CallLogActivityEx}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.meitu.mobile.contacts.dialer.activities.MeiosDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.oneplus.contacts.activities.OPDialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.dialer/com.oneplus.contacts.activities.OPPeopleActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.dialer/com.ontim.dialer.DialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.documentsui/com.android.documentsui.Launcher2Activity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.documentsui/com.android.documentsui.StandaloneLauncherActivity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.documentsui/com.android.documentsui.files.FilesActivity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.documentsui/com.android.documentsui.files.LauncherActivity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.email/com.amazon.email.activity.EmailActivity}" drawable="iconbd864817" />
+    <item component="ComponentInfo{com.android.email/com.android.email.EmailLogoActivity}" drawable="iconbd864817" />
+    <item component="ComponentInfo{com.android.email/com.android.email.MainActivity}" drawable="iconbd864817" />
+    <item component="ComponentInfo{com.android.email/com.android.email.activity.ContainerActivity}" drawable="iconbd864817" />
+    <item component="ComponentInfo{com.android.email/com.kingsoft.email.activity.Welcome}" drawable="iconbd864817" />
+    <item component="ComponentInfo{com.android.email/com.vivo.email.activity.Welcome}" drawable="iconbd864817" />
+    <item component="ComponentInfo{com.android.filemanager/com.android.filemanager.FileManager}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.filemanager/com.android.filemanager.MainActivity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.filemanager/com.android.filemanager.MyFile}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.filemanager/com.android.filemanager.activities.NavigationActivity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.gallery3d/com.acer.muse.app.GalleryActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.amazon.gallery3d.app.AmazonGalleryActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.camera.Camera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.camera.CameraActivity}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.camera.LauncherActivity}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.camera.VideoCamera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.app.GalleryTabActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.app.HmctGalleryActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.app.MainActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.app.StarosGalleryActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.app.TNGalleryActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.camera_activity1}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.v2.app.GalleryActivity2}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.vivo.GalleryTabActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.hwcamera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.newgallery.NewGallery}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.android.photos.GalleryActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.cooliris.media.Gallery}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.freeme.gallery.app.GalleryNewActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.huawei.gallery.app.GalleryActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.gallery3d/com.zte.gallery3d.activity.launcher.MainGallery}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.android.htccontacts/com.android.htccontacts.BrowseLayerCarouselActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.htccontacts/com.android.htccontacts.ContactsTabActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.android.incallui/com.android.incallui.DialerLauncher}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.messaging/com.android.messaging.ui.conversation.FirstActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.messaging/com.android.mms.ui.ConversationList}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.MainUISelection}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.MultipleActivitiesMain}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.mainUISelection}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.tab.MmsMainActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.ui.EntryActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.ui.LaunchActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.ui.MainLayerTabSwitchActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.ui.MainUISelectionActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.ui.MessageTabActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.android.mms.ui.cellon.CellonMainTraditional}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.freeme.mms.FreemeConversationList}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.gionee.mms.ui.TabActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.qiku.android.mms.ui.MmsConversationListActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.mms/com.yulong.android.contacts.dial.DialActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.android.mms/com.yulong.android.mms.ui.MmsMainListFormActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.android.music/com.android.music.MusicBrowserTabActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.android.music/com.android.music.list.activity.MpMainTabActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.android.music/com.android.music.viewpager.MusicViewPagerActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.android.notepads/com.android.notepad.NotePadActivity}" drawable="icon10af872e" />
+    <item component="ComponentInfo{com.android.notepads/com.android.notepad.note.view.NotePadActivity}" drawable="icon10af872e" />
+    <item component="ComponentInfo{com.android.notepads/com.android.notepad.note.view.NotePadMainActivity}" drawable="icon10af872e" />
+    <item component="ComponentInfo{com.android.notepads/com.android.notepads.note.view.NotePadMainActivity}" drawable="icon10af872e" />
+    <item component="ComponentInfo{com.android.pri.calculator/com.android.calculator3.Calculator}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.pri.calculator/com.android.pri.calculator.CalculatorActivity}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.settings/com.android.kc_settings.LauncherActivity}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.kc_settings.common.LauncherActivity}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.MainActivity}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.MainEntry}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.MainSettingActivity}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.MainSettingsActivity}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.MySettingsActivity}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.OntimSettingsActivity}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.SettingsActivity}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.SettingsMain}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.settings/com.android.settings.simplesettings.SimpleSettingsActivity}" drawable="icon34b2a969" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.AsusRecorder}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.HQSoundRecorder}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.LewaSoundRecordMainActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.MainActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.NewSoundRecorder}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.RecordActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.RecordListActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.RecorderActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.SoundRecorderLauncher}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.SoundRecorderTab}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.VoiceNoteRecorder}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.activity.MzRecorderActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.bv.soundrecorder.RecorderActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.sprd.soundrecorder.RecorderActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.thememanager/com.android.thememanager.activities.ThemeManagerMainActivity}" drawable="icon92e03713" />
+    <item component="ComponentInfo{com.android.thememanager/com.android.thememanager.business.startup.view.StartupActivity}" drawable="icon92e03713" />
+    <item component="ComponentInfo{com.asus.contacts/com.android.contacts.activities.DialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.asus.contacts/com.android.contacts.activities.PeopleActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.asus.dialer/com.android.contacts.activities.DialtactsActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.bbk.cloud/com.bbk.cloud.ui.BBKCloudHomeScreen}" drawable="icon891a20f7" />
+    <item component="ComponentInfo{com.coloros.backuprestore/com.coloros.backuprestore.activity.BootActivity}" drawable="icon35b8380b" />
+    <item component="ComponentInfo{com.coloros.backuprestore/com.coloros.phoneclone.PhoneCloneMainActivity}" drawable="icon35b8380b" />
+    <item component="ComponentInfo{com.coloros.onekeylockscreen/com.heytap.onekeylockscreen.OneKeyLockScreen}" drawable="icon8ac90cfc" />
+    <item component="ComponentInfo{com.coloros.operationtips/com.coloros.operationtips.activities.WelcomeActivity}" drawable="icon93d84b69" />
+    <item component="ComponentInfo{com.coloros.providers.downloads.ui/com.coloros.providers.downloads.ui.DownloadListActivity}" drawable="iconfe8ae709" />
+    <item component="ComponentInfo{com.coloros.relax/com.coloros.relax.function.MainActivity}" drawable="icond8977e6d" />
+    <item component="ComponentInfo{com.coloros.shortcuts/com.coloros.shortcuts.modules.main.MainActivity}" drawable="icone53e26f3" />
+    <item component="ComponentInfo{com.coloros.yoli/com.coloros.yoli.maintab.ui.SplashActivity}" drawable="iconb516c70f" />
+    <item component="ComponentInfo{com.heytap.book/com.qq.reader.activity.DefaultIcon}" drawable="iconabe72a75" />
+    <item component="ComponentInfo{com.heytap.cloud/com.heytap.cloud.activity.CloudSettingsActivity}" drawable="icon891a20f7" />
+    <item component="ComponentInfo{com.heytap.cloud/com.heytap.cloud.activity.OPCloudSettingsActivity}" drawable="icon891a20f7" />
+    <item component="ComponentInfo{com.heytap.headset/com.heytap.headset.activity.StartupActivity}" drawable="iconaeab5256" />
+    <item component="ComponentInfo{com.heytap.health/com.heytap.health.launch.LaunchActivity}" drawable="icon9722ce79" />
+    <item component="ComponentInfo{com.heytap.music/com.nearme.music.local.ui.LocalMusicActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.heytap.speechassist/com.heytap.speechassist.SpeechAssistMainActivity}" drawable="icon2e75b84c" />
+    <item component="ComponentInfo{com.hihonor.android.totemweather/com.huawei.android.totemweather.WeatherHome}" drawable="icone913221f" />
+    <item component="ComponentInfo{com.hihonor.calculator/com.huawei.calculator.Calculator}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.hihonor.compass/com.huawei.compass.MainActivity}" drawable="icon8bc45f6f" />
+    <item component="ComponentInfo{com.hihonor.hnofficelauncher/com.hihonor.hnofficelauncher.MainActivity}" drawable="icond562b620" />
+    <item component="ComponentInfo{com.hihonor.hnvideoplayer/com.honor.videoplayer.MainActivity}" drawable="iconb516c70f" />
+    <item component="ComponentInfo{com.hihonor.mirror/com.hihonor.mirror.Mirror}" drawable="toast_hw_mirror" />
+    <item component="ComponentInfo{com.hihonor.photos/com.huawei.gallery.app.GalleryMain}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.hihonor.systemmanager/com.huawei.systemmanager.mainscreen.MainScreenActivity}" drawable="icon56a529ba" />
+    <item component="ComponentInfo{com.hihonor.tips/com.hihonor.tips.launch.ui.SplashActivity}" drawable="icon6c9275ae" />
+    <item component="ComponentInfo{com.huawei.android.FMRadio/com.huawei.android.FMRadio.FmRadioActivity}" drawable="icon840aabd7" />
+    <item component="ComponentInfo{com.huawei.android.FMRadio/com.huawei.fmradio.page.PageActivity}" drawable="icon840aabd7" />
+    <item component="ComponentInfo{com.huawei.android.dialer/com.huawei.android.dialer.KeyActivityNativeGui}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.huawei.android.dialer/com.huawei.android.dialer.TwelveKeyDialer}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.huawei.android.findmyphone/com.huawei.android.findmyphone.ui.FindMyPhoneActivity}" drawable="iconb9f239d6" />
+    <item component="ComponentInfo{com.huawei.android.tips/com.huawei.android.tips.DrawerDisplayActivity}" drawable="icon6c9275ae" />
+    <item component="ComponentInfo{com.huawei.android.tips/com.huawei.android.tips.launch.ui.SplashActivity}" drawable="icon6c9275ae" />
+    <item component="ComponentInfo{com.huawei.browser/com.huawei.browser.Main}" drawable="iconb3978f8a" />
+    <item component="ComponentInfo{com.huawei.health/com.huawei.health.ui.SplashActivity}" drawable="icon2ee81f0d" />
+    <item component="ComponentInfo{com.huawei.hidisk/com.huawei.hidisk.Main}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.huawei.phoneservice/com.huawei.phoneservice.ui.HelpCenterActivity}" drawable="toast_my_huawei" />
+    <item component="ComponentInfo{com.huawei.tipsove/com.huawei.android.tips.launch.ui.SplashActivity}" drawable="icon6c9275ae" />
+    <item component="ComponentInfo{com.huawei.vassistant/com.huawei.vassistant.platform.ui.HuaweiLauncherActivity}" drawable="icon2e75b84c" />
+    <item component="ComponentInfo{com.huawei.vassistant/com.huawei.vassistant.ui.VAssistantActivity}" drawable="icon2e75b84c" />
+    <item component="ComponentInfo{com.iqoo.secure/com.iqoo.secure.MainGuideActivity}" drawable="os_manager" />
+    <item component="ComponentInfo{com.lenovo.calendar/com.lenovo.calendar.AllInOneActivity}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.lenovo.calendar/com.lenovo.calendar.AllInOneActivity}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.lenovo.ideafriend/com.lenovo.ideafriend.alias.MmsActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.lenovo.scg/com.android.camera.CameraLauncher}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.meizu.datamigration/com.upuphone.bxmover.business.boxing.widget.home.HomeActivity}" drawable="icone6ca2821" />
+    <item component="ComponentInfo{com.meizu.mcare/com.meizu.mcare.ui.SplashActivity}" drawable="iconaaef2f87" />
+    <item component="ComponentInfo{com.meizu.mznfcpay/com.meizu.mznfcpay.cardlist.AllCardListActivity}" drawable="icon8af3ce61" />
+    <item component="ComponentInfo{com.meizu.voiceassistant/com.meizu.voiceassistant.RouterActivity}" drawable="icon2e75b84c" />
+    <item component="ComponentInfo{com.miui.camera/com.miui.camera.Camera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.miui.miservice/com.miui.miservice.main.MainAliasActivityShow}" drawable="icon8a44bb5f" />
+    <item component="ComponentInfo{com.miui.notes/com.miui.notes.notesui.feature.note.presentation.list.AINoteListActivity}" drawable="icon10af872e" />
+    <item component="ComponentInfo{com.miui.player/com.miui.player.component.MusicBrowserActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.miui.player/com.miui.player.drawerActivityGroup.MainActivityGroup}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.miui.player/com.miui.player.home.LauncherActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.miui.player/com.miui.player.pad.ui.MusicMainActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.miui.theme.lite/com.miui.theme.lite.WallpaperPickerActivity}" drawable="icon92e03713" />
+    <item component="ComponentInfo{com.miui.voiceassist/com.xiaomi.voiceassistant.LauncherRouterActivity}" drawable="icon848a6d98" />
+    <item component="ComponentInfo{com.motorola.camera1/com.motorola.camera.Camera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.motorola.cameraonemtk/com.motorola.camera.Camera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.motorola.dialer/com.android.dialer.main.impl.MainActivity}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.motorola.dialer/com.motorola.dialer.DialtactsContactsEntryActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.motorola.journal/com.motorola.journal.manager.NoteManagerActivity}" drawable="icon10af872e" />
+    <item component="ComponentInfo{com.motorola.motoemail/com.android.email.activity.Welcome}" drawable="iconbd864817" />
+    <item component="ComponentInfo{com.oneplus.mms/com.oneplus.mss.ui.ConversationList}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.oplus.vip/com.platform.usercenter.vip.ui.splash.VipMainActivity}" drawable="iconbaba5f1d" />
+    <item component="ComponentInfo{com.oppo.music/com.allsaints.music.SplashDefaultActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.oppo.music/com.allsaints.music.ui.splash.SplashActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.oppo.music/com.nearme.music.splash.SplashActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.oppo.music/com.oppo.music.MusicThemeStartActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.oppo.music/com.oppo.music.adutils.SplashActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.oppo.store/com.oppo.store.SplashActivity}" drawable="iconcb13793f" />
+    <item component="ComponentInfo{com.oppo.usercenter/com.platform.usercenter.vip.UCVIPMainActivity}" drawable="iconbaba5f1d" />
+    <item component="ComponentInfo{com.oppo.usercenter/com.platform.usercenter.vip.ui.splash.VipMainActivity}" drawable="iconbaba5f1d" />
+    <item component="ComponentInfo{com.samsung.android.app.galaxyfinder/com.samsung.android.app.galaxyfinder.GalaxyFinderActivity}" drawable="icon619105a4" />
+    <item component="ComponentInfo{com.samsung.android.app.galaxyfinder/com.samsung.android.app.galaxyfinder.GalaxyFinderLauncher}" drawable="icon619105a4" />
+    <item component="ComponentInfo{com.samsung.android.app.routines/com.samsung.android.app.routines.settings.RoutineLaunchActivity}" drawable="icon0926a54e" />
+    <item component="ComponentInfo{com.samsung.android.app.simplesharing/com.samsung.android.app.simplesharing.history.Launcher}" drawable="icon177dae8c" />
+    <item component="ComponentInfo{com.samsung.android.app.sreminder/com.samsung.android.app.sreminder.phone.cardlist.SReminderActivity}" drawable="icon382e0767" />
+    <item component="ComponentInfo{com.samsung.android.app.tips/com.samsung.android.app.tips.TipsLauncher}" drawable="icon6c9275ae" />
+    <item component="ComponentInfo{com.samsung.android.bixby.agent/com.samsung.android.bixby.assistanthome.AssistantHomeMainActivity}" drawable="icon2e75b84c" />
+    <item component="ComponentInfo{com.samsung.android.game.honeyplayplus/com.samsung.android.game.honeyplayplus.ui.LaunchActivity}" drawable="toast_feedback_gameboost" />
+    <item component="ComponentInfo{com.samsung.android.goodlock/com.samsung.android.goodlock.presentation.view.PluginListActivity}" drawable="iconcdcdfcba" />
+    <item component="ComponentInfo{com.samsung.android.scloud/com.samsung.android.scloud.app.ui.splash.SplashActivity}" drawable="icon891a20f7" />
+    <item component="ComponentInfo{com.samsung.android.spay/com.samsung.android.spay.InitActivity}" drawable="icon8af3ce61" />
+    <item component="ComponentInfo{com.samsung.android.themedesigner/com.samsung.android.themedesigner.StartupActivity}" drawable="icon9dc86c99" />
+    <item component="ComponentInfo{com.samsung.android.themestore/com.samsung.android.themestore.activity.WTLauncher}" drawable="icon9f79cdd9" />
+    <item component="ComponentInfo{com.samsung.android.videolist/com.samsung.android.videolist.list.root.activity.VideoList}" drawable="iconb516c70f" />
+    <item component="ComponentInfo{com.samsung.android.voc/com.samsung.android.voc.LauncherActivity}" drawable="icon52652fe7" />
+    <item component="ComponentInfo{com.samsung.android.voc/com.samsung.android.voc.MainActivity}" drawable="icon52652fe7" />
+    <item component="ComponentInfo{com.samsung.android.weather/com.samsung.android.weather.app.WeatherLauncher}" drawable="icone913221f" />
+    <item component="ComponentInfo{com.samsung.knox.securefolder/com.samsung.knox.securefolder.launcher.view.LauncherActivity}" drawable="icon05de9d52" />
+    <item component="ComponentInfo{com.samsung.knox.securefolder/com.samsung.knox.securefolder.presentation.switcher.SecureFolderShortcutActivity}" drawable="icon05de9d52" />
+    <item component="ComponentInfo{com.samsung.knox.securefolder/com.samsung.knox.securefolder.switcher.SecureFolderShortcutActivity}" drawable="icon05de9d52" />
+    <item component="ComponentInfo{com.sec.android.app.music/com.samsung.android.app.music.common.activity.MusicMainActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.sec.android.app.music/com.samsung.musicplus.MusicMainPagerActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.sec.android.app.music/com.sec.android.app.music.Default}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.sec.android.app.music/com.sec.android.app.music.MusicActionTabActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.sec.android.app.music/com.sec.android.app.music.MusicBrowserTabActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.sec.android.app.music/com.sec.android.app.music.list.activity.MpMainTabActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.sec.android.app.sbrowser/com.sec.android.app.sbrowser.SBrowserMainActivityManager}" drawable="iconb3978f8a" />
+    <item component="ComponentInfo{com.sec.android.app.shealth/com.samsung.android.app.shealth.home.HomeDashboardActivity}" drawable="icon905d533d" />
+    <item component="ComponentInfo{com.sec.android.app.shealth/com.sec.android.app.shealth.RootActivity}" drawable="icon905d533d" />
+    <item component="ComponentInfo{com.sec.android.app.shealth/com.sec.android.app.shealth.SplashScreenActivity}" drawable="icon905d533d" />
+    <item component="ComponentInfo{com.sec.android.daemonapp/com.sec.android.daemonapp.app.MainActivity}" drawable="icone913221f" />
+    <item component="ComponentInfo{com.sonyericsson.android.socialphonebook/com.sonyericsson.android.socialphonebook.SocialPhonebookActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.sonyericsson.contacts/com.sonyericsson.contacts.ContactTabActivity}" drawable="icon051c2cc1" />
+    <item component="ComponentInfo{com.sonyericsson.music/com.sonyericsson.music.PlayerActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.vivo.agent/com.vivo.agent.desktop.view.activities.JoviHomeNewActivity}" drawable="icon2e75b84c" />
+    <item component="ComponentInfo{com.vivo.browser/com.vivo.browser.filemanager.FileDocNew_OverAndroid16}" drawable="icond562b620" />
+    <item component="ComponentInfo{com.vivo.browser/com.vivo.browser.filemanager.FileDocNew_vivo}" drawable="icond562b620" />
+    <item component="ComponentInfo{com.vivo.vhome/com.vivo.vhome.ir.ui.IRDeviceManageActivity}" drawable="os_remote" />
+    <item component="ComponentInfo{com.xiaomi.hm.health/cn.com.smartdevices.bracelet.activity.MainActivity}" drawable="icon351a97b8" />
+    <item component="ComponentInfo{com.xiaomi.hm.health/cn.com.smartdevices.bracelet.activity.StartUpActivity}" drawable="icon351a97b8" />
+    <item component="ComponentInfo{com.xiaomi.mitv.phone.tvassistant/com.xiaomi.mitv.phone.tvassistant.MainActivityV2}" drawable="icon113a0289" />
+    <item component="ComponentInfo{com.xiaomi.scanner/com.example.emptyscan.MainActivity}" drawable="icon63c38584" />
+    <item component="ComponentInfo{com.xiaomi.smarthome/com.xiaomi.smarthome.StartupActivity}" drawable="cn_mijia" />
+    <item component="ComponentInfo{com.xiaomi.vipaccount/com.xiaomi.vipaccount.ui.VipAccountActivity}" drawable="iconf37c9af8" />
+    <item component="ComponentInfo{com.xiaomi.vipaccount/com.xiaomi.vipaccount.ui.home.dynamic.HomeFrameActivity}" drawable="iconf37c9af8" />
+    <item component="ComponentInfo{com.xiaomi.wearable/com.xiaomi.fitness.login.SplashActivity}" drawable="iconea0923f1" />
+    <item component="ComponentInfo{com.zui.filemanager/com.zui.filemanager.SplashActivity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.zui.gallery/com.zui.gallery.main.ui.activity.MainActivity}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.zui.mms/com.android.messaging.ui.conversationlist.ConversationListActivity}" drawable="icon7eaca9fc" />
+    <item component="ComponentInfo{com.zui.notes/com.zui.notes.home.MainActivity}" drawable="icon10af872e" />
+    <item component="ComponentInfo{com.zui.notes/com.zui.notes.main.home.MainActivity}" drawable="icon10af872e" />
+    <item component="ComponentInfo{net.oneplus.weather/com.oplus.weather.main.view.WeatherMainActivity}" drawable="icone913221f" />
+    <item component="ComponentInfo{org.lineageos.aperture/com.android.camera.CameraLauncher}" drawable="iconf7872952" />
+    <item component="ComponentInfo{zte.com.cn.alarmclock/zte.com.cn.alarmclock.activity.AlarmClockActivity}" drawable="icon1b207903" />
+    <item component="ComponentInfo{zte.com.cn.filer/zte.com.cn.filer.FileMgrActivity}" drawable="icon4bd10688_9f712ae" />
+    <item component="ComponentInfo{com.android.camera3/com.android.camera.CameraLauncher}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.cust.calculator3/com.android.calculator3.Calculator}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.FMRadioActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.FmActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.FmMainActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.FmMainUIActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.FmRadioActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.InfinixFmMainActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.MeituFmMainActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.ui.FmMainActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.android.hicompass/com.android.hicompass.HiCompassActivity}" drawable="icon8bc45f6f" />
+    <item component="ComponentInfo{com.android.lgecamera/com.android.lgecamera.CameraLoading}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.android.pri.calculator3/com.android.calculator3.Calculator}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadListStock}" drawable="iconfe8ae709" />
+    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadPagerActivity}" drawable="iconfe8ae709" />
+    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadTabActivity}" drawable="iconfe8ae709" />
+    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadsListTab}" drawable="iconfe8ae709" />
+    <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.activity.DownloadListEntry}" drawable="iconfe8ae709" />
+    <item component="ComponentInfo{com.android.soundrecorder2/com.android.soundrecorder2.SoundRecorder}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.asus.asusincallui/com.android.asusincallui.DialerLauncher}" drawable="icon55084832" />
+    <item component="ComponentInfo{com.asus.browser/com.android.browser.BrowserActivity}" drawable="iconb3978f8a" />
+    <item component="ComponentInfo{com.asus.fmradio/com.asus.fmradio.FMRadioMain}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.asus.fmradio/com.asus.fmradio.FMRadioUIv2}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.asus.fmradio/com.asus.fmradio.FMRadioUIv3}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.asus.music/com.asus.music.MusicMainActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{com.lenovo.app.Calendar/com.lenovo.app.Calendar.MonthActivityNew}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.lenovo.app.Calendar/com.lenovo.app.Calendar.MonthActivityNew}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.lenovo.app.Calendar/com.lenovo.app.Calendar.MonthUI}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.lenovo.app.Calendar/com.lenovo.app.Calendar.MonthUI}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.lenovo.scgmtk/com.android.camera.CameraLauncher}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.lenovo.soundrecorder/com.lenovo.soundrecorder.SoundRecorder}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.lenovo.videoplayer/com.lenovo.videoplayer.VideoPlayerActivity}" drawable="iconb516c70f" />
+    <item component="ComponentInfo{com.motorola.motofmradio/com.motorola.motofmradio.FMPlayer}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.motorola.odm.camera3/com.android.camera.CameraLauncher}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.nubia.nubrowser/com.android.browser.BrowserLauncher}" drawable="iconb3978f8a" />
+    <item component="ComponentInfo{com.sec.android.app.calculator/com.sec.android.app.calculator.Calculator}" drawable="icon3c302a2d" />
+    <item component="ComponentInfo{com.sec.android.app.fmradio/com.sec.android.app.fmradio.MainActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.sec.android.app.latin.launcher.calendar/com.sec.android.app.latin.launcher.calendar.Launcher}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.sec.android.app.latin.launcher.calendar/com.sec.android.app.latin.launcher.calendar.Launcher}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.sec.android.app.latin.launcher.camera/com.sec.android.app.latin.launcher.camera.Launcher}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.smartisanos.cloudsync/com.smartisanos.cloudsync.AccountsActivityLauncher}" drawable="icon891a20f7" />
+    <item component="ComponentInfo{com.smartisanos.handinhand/com.smartisanos.handinhand.activity.HomeActivity}" drawable="icon081967b2" />
+    <item component="ComponentInfo{com.smartisanos.home/com.smartisanos.home.Launcher}" drawable="iconc0a3f582" />
+    <item component="ComponentInfo{com.smartisanos.notes/com.smartisanos.notes.NotesActivity}" drawable="icon10af872e" />
+    <item component="ComponentInfo{com.smartisanos.quicksearch/com.android.quicksearchbox.SearchActivity}" drawable="icon619105a4" />
+    <item component="ComponentInfo{com.smartisanos.recorder/com.smartisanos.recorder.activity.RecorderActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.smartisanos.sara/com.smartisanos.sara.bubble.SettingActivity}" drawable="icon2e75b84c" />
+    <item component="ComponentInfo{com.smartisanos.screenrecorder/com.smartisanos.screenrecorder.EmptyActivity}" drawable="iconb1252bc1" />
+    <item component="ComponentInfo{com.smartisanos.wallet/com.smartisanos.wallet.WalletMainActivity}" drawable="icon8af3ce61" />
+    <item component="ComponentInfo{com.sony.nfx.app.calendar/com.android.calendar.AllInOneActivity}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.sony.nfx.app.calendar/com.android.calendar.AllInOneActivity}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.sony.nfx.app.gallery3d/com.android.camera.CameraLauncher}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.sony.nfx.app.gallery3d/com.android.gallery3d.app.Gallery}" drawable="icon1755db2a" />
+    <item component="ComponentInfo{com.sonyericsson.android.camera3d/com.sonyericsson.android.camera3d.CameraActivity}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.sonyericsson.calendar/com.sonyericsson.calendar.monthview.MonthViewActivity}" drawable="iconf68411cf_5784875" />
+    <calendar component="ComponentInfo{com.sonyericsson.calendar/com.sonyericsson.calendar.monthview.MonthViewActivity}" prefix="calendar_d" />
+    <item component="ComponentInfo{com.sonyericsson.camera/com.sonyericsson.camera.photo.Camera}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.sonyericsson.fmradio/com.sonyericsson.fmradio.FMRadioActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.sonyericsson.fmradio/com.sonyericsson.fmradio.ui.FmRadioActivity}" drawable="icon66d007d3" />
+    <item component="ComponentInfo{com.sonyericsson.video/com.sonyericsson.video.browser.BrowserActivity}" drawable="iconb516c70f" />
+    <item component="ComponentInfo{com.sonyericsson.video/com.sonyericsson.video.placeholderwrapper.MainActivity}" drawable="iconb516c70f" />
+    <item component="ComponentInfo{com.zui.camera/com.zui.camera.CameraActivity}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.zui.camera/com.zui.camera.CameraLauncher}" drawable="iconf7872952" />
+    <item component="ComponentInfo{org.lineageos.eleven/org.lineageos.eleven.ui.activities.HomeActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{org.lineageos.gramophone/org.lineageos.gramophone.ui.MainActivity}" drawable="iconeb4af34d" />
+    <item component="ComponentInfo{org.lineageos.snap/com.android.camera.CameraLauncher}" drawable="iconf7872952" />
+    <item component="ComponentInfo{com.smartisanos.writer/com.smartisanos.notes.NotesActivity}" drawable="icond92bfb02" />
+    <item component="ComponentInfo{com.kingkr.keqiaoling/com.bslyun.app.activity.MainActivity}" drawable="rank_f5adf9df17" />
+    <item component="ComponentInfo{com.pamirs.taoBaoLing/com.pamirs.taoBaoLing.activity.IndexActivity}" drawable="icon2b8d3e66" />
+    <item component="ComponentInfo{LAZY5.apk/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_7f67f0e598" />
+    <item component="ComponentInfo{app.unique.one/app.unique.one.Launcher}" drawable="toast_mail_bc5b2c007b" />
+    <item component="ComponentInfo{cn.kaiheila/cn.kaiheila.ui.main.SplashActivity}" drawable="toast_mail_e2072dd3d0" />
+    <item component="ComponentInfo{com.nasoft.socmark/com.nasoft.socmark.ui.MainActivity}" drawable="toast_mail_d58f4c9677" />
+    <item component="ComponentInfo{com.samsung.android.displayassistant/com.samsung.android.displayassistant.presentation.ui.main.DisplayAssistantMainActivity}" drawable="toast_mail_da818ac324" />
+    <item component="ComponentInfo{com.wrongchao.v2vpn/com.wrongchao.v2vpn.MainActivity}" drawable="toast_mail_885e6283b3" />
+    <item component="ComponentInfo{LAZY.APK/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_e2a52d65a0" />
+    <item component="ComponentInfo{LAZY3.APK/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_7110f10c9b" />
+    <item component="ComponentInfo{cn.com.njcb.android.mobilebank/com.yitong.mobile.biz.launcher.alias.DefaultIcon}" drawable="toast_mail_c7ccabeb9d" />
+    <item component="ComponentInfo{cn.edu.ouchn.app/com.rlstech.ui.view.splash.SplashActivity}" drawable="toast_mail_ca37556496" />
+    <item component="ComponentInfo{cn.jg.icon/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_f1fc1784e4" />
+    <item component="ComponentInfo{cn.leon.skeuoalpha.icons.oneui/cn.leon.skeuoalpha.icons.oneui.MainActivity}" drawable="toast_mail_ef72f19024" />
+    <item component="ComponentInfo{cn.ommiao.iconpack.flyme10.r/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_d3d8f5d221" />
+    <item component="ComponentInfo{cn.ommiao.iconpack.hm.bp/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_de23410969" />
+    <item component="ComponentInfo{cn.ommiao.iconpacktempl/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_b71bd2dab8" />
+    <item component="ComponentInfo{cn.ommiao.iconpacktemplate/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_d5e0dfb33d" />
+    <item component="ComponentInfo{cn.suanya.zhixing/com.app.main.entrance.MainActivity}" drawable="toast_mail_64f889108a" />
+    <item component="ComponentInfo{cn.zymk.comic/cn.zymk.comic.ui.CoverActivity}" drawable="toast_mail_3ddccd21e1" />
+    <item component="ComponentInfo{com.JindoBlu.OfflineGames/com.unity3d.player.UnityPlayerActivity}" drawable="toast_mail_180d6d67dd" />
+    <item component="ComponentInfo{com.Lsongren.QTQ.Iconpack/dev.jahir.blueprint.app.MainActivity}" drawable="toast_mail_680165cea0" />
+    <item component="ComponentInfo{com.Lsongren.Times.Iconpack/com.Lsongren.Times.Iconpack.MainActivity}" drawable="toast_mail_2e21ab604a" />
+    <item component="ComponentInfo{com.abilvcha.main/com.lvcha.main.activity.WelcomeActivity}" drawable="toast_mail_54a7b09678" />
+    <item component="ComponentInfo{com.along.dockwalls/com.along.dockwalls.activity.MainActivity}" drawable="toast_mail_140cdc4082" />
+    <item component="ComponentInfo{com.amazing.cloudisk.tv/com.amazing.cloudisk.tv.ui.activity.SplashActivity}" drawable="toast_mail_0fe3ed4d4f" />
+    <item component="ComponentInfo{com.apowersoft.backgrounderaser/com.backgrounderaser.main.page.splash.SplashActivity}" drawable="toast_mail_389539e8f0" />
+    <item component="ComponentInfo{com.appsgenz.launcherios.pro/com.babydola.launcherios.activities.SplashActivity}" drawable="toast_mail_c8c8806347" />
+    <item component="ComponentInfo{com.appsgenz.launcherios.pro/com.babydola.lockscreen.screens.LockScreenSplashActivity}" drawable="toast_mail_c8c8806347" />
+    <item component="ComponentInfo{com.asjdhjhd.mgd.p3/com.hive.SplashActivity}" drawable="toast_mail_ee55db3fe0" />
+    <item component="ComponentInfo{com.asus.aihome/com.asus.aihome.MainActivity}" drawable="toast_mail_f480a7ba4b" />
+    <item component="ComponentInfo{com.auto.fairy/com.auto.fairy.ui.activity.SplashActivity}" drawable="toast_mail_20cbdeb62f" />
+    <item component="ComponentInfo{com.cmi.jego.global/com.cmi.jego.global.ui.SplashActivity}" drawable="toast_mail_5b1443dad3" />
+    <item component="ComponentInfo{com.dmbz.xiu/com.android.dmbz.xiu.app.splash.BzSplashActivity}" drawable="toast_mail_d42a03425e" />
+    <item component="ComponentInfo{com.donghua.keepPet/com.xiaoqs.petalarm.LauncherAlias3}" drawable="toast_mail_6657e86fe7" />
+    <item component="ComponentInfo{com.dshzrw.pop/com.tunnet.client.MainActivity}" drawable="toast_mail_8f82124394" />
+    <item component="ComponentInfo{com.duanju.duanju_app.v2/com.duanju.duanju_app.MainActivity}" drawable="toast_mail_163ea7d027" />
+    <item component="ComponentInfo{com.dushikeji.zhongnongsj.yann/net.lab.atom.ui.MainActivity}" drawable="toast_mail_c8055b3359" />
+    <item component="ComponentInfo{com.easy.tv/com.easy.tv.MainActivity}" drawable="toast_mail_74a4b89728" />
+    <item component="ComponentInfo{com.eatos.iliquidos/com.eatos.iliquidos.MainActivity}" drawable="toast_mail_fcb093aa4c" />
+    <item component="ComponentInfo{com.eatos.onepro/com.eatos.onepro.MainActivity}" drawable="toast_mail_b180580b0e" />
+    <item component="ComponentInfo{com.edgepro.controlcenter/com.edgepro.controlcenter.activity.MainActivity}" drawable="toast_mail_86fb0cb7eb" />
+    <item component="ComponentInfo{com.example.qingniwu/com.template.iconpack.MainActivity}" drawable="toast_mail_5892cd4743" />
+    <item component="ComponentInfo{com.example.yunx/com.example.yunx.MainActivity}" drawable="toast_mail_4fe4d91e56" />
+    <item component="ComponentInfo{com.fanli.android.fans/com.fanli.android.basicarc.ui.activity.SplashActivity}" drawable="toast_mail_4bd3001a80" />
+    <item component="ComponentInfo{com.flyfishstudio.wearosbox/com.flyfishstudio.wearosbox.MainActivity}" drawable="toast_mail_f54f345834" />
+    <item component="ComponentInfo{com.flyme.guangying/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_5e39d53060" />
+    <item component="ComponentInfo{com.github.jing332.tts_server_android.hev/com.github.jing332.tts_server_android.compose.MainActivity}" drawable="toast_mail_9270616fa7" />
+    <item component="ComponentInfo{com.github.zly2006.zhplus.lite/com.github.zly2006.zhihu.MainActivity}" drawable="toast_mail_e38de9eb6a" />
+    <item component="ComponentInfo{com.gwm.fusion/com.gwm.fusion.LauncherAliasTTWO}" drawable="toast_mail_c1d130314e" />
+    <item component="ComponentInfo{com.gyrolet.mpvrx/app.gyrolet.mpvrx.IconBlackSolid}" drawable="toast_mail_304c009bc4" />
+    <item component="ComponentInfo{com.gzmusic.app/com.gzmusic.app.launcher.IconDefault}" drawable="toast_mail_574f4b65d6" />
+    <item component="ComponentInfo{com.hanweb.android.jszwfw.activity/com.hanweb.android.product.appproject.main.activity.SplashActivity}" drawable="toast_mail_3dbb6c0c0d" />
+    <item component="ComponentInfo{com.haokavip.mobile/io.dcloud.PandoraEntry}" drawable="toast_mail_97b90ddfbd" />
+    <item component="ComponentInfo{com.harmonyos.iconpack/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_3eed774967" />
+    <item component="ComponentInfo{com.hasmash.photoby/com.hasmash.photoby.MainActivity}" drawable="toast_mail_f8cd806ab2" />
+    <item component="ComponentInfo{com.healthdata.samsungreader/com.healthdata.samsungreader.MainActivity}" drawable="toast_mail_5a0a9c1fa6" />
+    <item component="ComponentInfo{com.hiker.youtoo/com.example.hikerview.ui.browser.WebViewActivity}" drawable="toast_mail_7c745f0e2e" />
+    <item component="ComponentInfo{com.honda.vspAppAndroid/com.nsr.module_usercenter.ui.start.StartActivity}" drawable="toast_mail_23b6cb2671" />
+    <item component="ComponentInfo{com.huamu013.ZhihuMinusMinus/com.huamu013.ZhihuMinusMinus.AppIconDefaultAlias}" drawable="toast_mail_6c69d0f5c7" />
+    <item component="ComponentInfo{com.huawei.photoassistant/com.huawei.photoassistant.MainActivity}" drawable="toast_mail_93c8a35501" />
+    <item component="ComponentInfo{com.huawei.photoassistant/com.huawei.photoassistant.ui.ads.SplashActivity}" drawable="toast_mail_93c8a35501" />
+    <item component="ComponentInfo{com.hwmix.whitedew/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_059dd56c35" />
+    <item component="ComponentInfo{com.icovj/org.greatfire.gfvpn.IntroActivity}" drawable="toast_mail_a8ecdd996d" />
+    <item component="ComponentInfo{com.ios.eraser/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_0d5e54a9d6" />
+    <item component="ComponentInfo{com.ios.guangying/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_58275eecb7" />
+    <item component="ComponentInfo{com.ios.iconpack/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_10082e6fa2" />
+    <item component="ComponentInfo{com.iunis.hdr.glow/com.iunis.hdr.glow.MainActivity}" drawable="toast_mail_b960acb1e9" />
+    <item component="ComponentInfo{com.jco.aiview/com.jco.jcoplus.account.activity.StartActivity}" drawable="toast_mail_3afb97b8c5" />
+    <item component="ComponentInfo{com.julanling.jobbunting/com.julanling.dgq.business.splash.ui.SplashActivity}" drawable="toast_mail_cb6912664d" />
+    <item component="ComponentInfo{com.keephealthpro.android/com.keephealth.android.ui.main.activity.WelcomeActivity}" drawable="toast_mail_28e24d497c" />
+    <item component="ComponentInfo{com.killshot.samfonts/com.killshot.samfonts.MainActivity}" drawable="toast_mail_f11a8412b2" />
+    <item component="ComponentInfo{com.kingzcheung.xime/com.kingzcheung.xime.MainActivity}" drawable="toast_mail_7f07c7261b" />
+    <item component="ComponentInfo{com.kuro.cloudgame/com.kuro.cloudgame.module.splash.KuroSplashActivity}" drawable="toast_mail_fd43a8d689" />
+    <item component="ComponentInfo{com.kurogame.kjq/com.kurogame.kjq.userlogin.ui.activity.SplashActivity}" drawable="toast_mail_ceae103a6a" />
+    <item component="ComponentInfo{com.kyrin.timegear.iconpack/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_037b3d3fb9" />
+    <item component="ComponentInfo{com.laobai.samsungweather/com.laobai.samsungweather.SplashActivity}" drawable="toast_mail_1b76b2052a" />
+    <item component="ComponentInfo{com.layaboxhmhz.gamehmhz.okys/com.fongmi.android.tv.ui.activity.HomeActivity}" drawable="toast_mail_b06fc6e63f" />
+    <item component="ComponentInfo{com.ld.mcy.dk1/com.ld.mcy.dk1.MainActivity}" drawable="toast_mail_c0a9d064d8" />
+    <item component="ComponentInfo{com.suishenji.cdscc.zaaf/com.suishenji.cdscc.zaaf.MainActivity}" drawable="toast_mail_c0a9d064d8" />
+    <item component="ComponentInfo{com.liangze.magicwidget/com.liangze.magicwidget.ui.activity.WelcomeActivity}" drawable="toast_mail_047d72eb76" />
+    <item component="ComponentInfo{com.lion.market/com.lion.market.app.InitiateActivity}" drawable="toast_mail_9b72bf7bf4" />
+    <item component="ComponentInfo{com.liuzho.file.explorer/com.liuzho.file.explorer.splash.SplashActivity}" drawable="toast_mail_a4143fd9e9" />
+    <item component="ComponentInfo{com.locnall.KimGiSa/com.kakao.taxi.MainActivity}" drawable="toast_mail_786b292c58" />
+    <item component="ComponentInfo{com.lonx.lyrico/com.lonx.lyrico.MainActivity}" drawable="toast_mail_d36b20cc4d" />
+    <item component="ComponentInfo{com.mayun.xspace/com.ft.mapp.splash.SplashActivity}" drawable="toast_mail_3f6f19a7ab" />
+    <item component="ComponentInfo{com.media720.games2020/com.media720.games2020.presentation.gamelist.redesign.GameListActivity2}" drawable="toast_mail_dc3e7cd78e" />
+    <item component="ComponentInfo{com.moondroplab.moondrop.moondrop_app/com.moondroplab.moondrop.moondrop_app.MainActivity}" drawable="toast_mail_d1d7617176" />
+    <item component="ComponentInfo{com.netmaster.cybercube/com.netmaster.cybercube.ui.SplashActivity}" drawable="toast_mail_5b6b0ea31b" />
+    <item component="ComponentInfo{com.never88gone.redlook/com.duanju.duanju_app.MainActivity}" drawable="toast_mail_2802fcb463" />
+    <item component="ComponentInfo{com.nixing.dev/com.nixing.dev.activities.MainActivity}" drawable="toast_mail_b07ea9fc5f" />
+    <item component="ComponentInfo{com.nurke.perfectone/com.nurke.iconpacktemplate.MainActivity}" drawable="toast_mail_87a9e937af" />
+    <item component="ComponentInfo{com.nurke.perfectoneii/com.nurke.iconpacktemplate.MainActivity}" drawable="toast_mail_e0fcf24e40" />
+    <item component="ComponentInfo{com.nynix.knots3d/com.nynix.knots3d.MainActivity}" drawable="toast_mail_b9400fb1bc" />
+    <item component="ComponentInfo{com.obscuredglass.guangying/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_105a7afdf8" />
+    <item component="ComponentInfo{com.onepuppy.hong.iconpack/cn.ommiao.iconpacktemplate.MainActivity}" drawable="toast_mail_e22b852e5a" />
+    <item component="ComponentInfo{com.oneui.duplicate/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_ade5463c3a" />
+    <item component="ComponentInfo{com.oneui.eraser/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_9b29301441" />
+    <item component="ComponentInfo{com.oneui.flyme9/com.oneui.flyme9.Launcher}" drawable="toast_mail_f86892ffe4" />
+    <item component="ComponentInfo{com.oneui.guangying/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_d3f53f509d" />
+    <item component="ComponentInfo{com.oneui.temperedglass/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_7550b6547f" />
+    <item component="ComponentInfo{com.oneui7.iconpack/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_d0e2784300" />
+    <item component="ComponentInfo{com.oumi.utility.media.hub/com.mac.utility.media.hub.ui.main.MainActivity}" drawable="toast_mail_a833bc2157" />
+    <item component="ComponentInfo{com.paint.yssh/com.sandbox.demo.ui.activities.SplashActivity}" drawable="toast_mail_7ab4a9518e" />
+    <item component="ComponentInfo{com.panpandada.bai.pay/com.panpandada.bai.pay.MainActivity}" drawable="toast_mail_15b4db5b47" />
+    <item component="ComponentInfo{com.panpandada.clay.pay/com.panpandada.clay.pay.MainActivity}" drawable="toast_mail_8dbe77f7ac" />
+    <item component="ComponentInfo{com.panpandada.fluffy.pay/com.panpandada.fluffy.pay.MainActivity}" drawable="toast_mail_2b3311249a" />
+    <item component="ComponentInfo{com.panpandada.ios26.pay/com.panpandada.ios26.pay.MainActivity}" drawable="toast_mail_5dda939e56" />
+    <item component="ComponentInfo{com.panpandada.van.pay/com.panpandada.van.pay.MainActivity}" drawable="toast_mail_2db12ae11f" />
+    <item component="ComponentInfo{com.pengyou.cloneapp/com.pengyou.cloneapp.SplashActivity}" drawable="toast_mail_9c5f2892e5" />
+    <item component="ComponentInfo{com.piaoling/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_e32cc8f800" />
+    <item component="ComponentInfo{com.q9uo11.nread/com.q9uo11.nread.MainActivityIcon15}" drawable="toast_mail_547ddfd942" />
+    <item component="ComponentInfo{com.rookie.v/com.rookie.v.ui.MainActivity}" drawable="toast_mail_ddf01768bc" />
+    <item component="ComponentInfo{com.samsung.agc.gcam84/com.android.camera.CameraLauncher}" drawable="toast_mail_85b355bf67" />
+    <item component="ComponentInfo{com.samsung.android.app.interpreter/com.samsung.android.app.interpreter.interpretation.view.InterpretationLauncherActivity}" drawable="toast_mail_4623a198ed" />
+    <item component="ComponentInfo{com.samsung.android.app.repaircal/com.samsung.android.app.repaircal.GcMainActivity}" drawable="toast_mail_a1e5a8b1bd" />
+    <item component="ComponentInfo{com.samsung.android.app.routineplus/com.samsung.android.app.routineplus.main.RoutinePlusLauncher}" drawable="toast_mail_b787378bd7" />
+    <item component="ComponentInfo{com.samsung.android.gallery.assistant.app/com.samsung.android.gallery.assistant.app.activity.launcher.LauncherActivity}" drawable="toast_mail_e319bc6c2e" />
+    <item component="ComponentInfo{com.samsung.android.imageenhancer/com.samsung.android.imageenhancer.presentation.activities.MainActivity}" drawable="toast_mail_a8f3bfd734" />
+    <item component="ComponentInfo{com.samsung.android.shealthmonitor/com.samsung.android.shealthmonitor.ui.activity.MainActivity}" drawable="toast_mail_8d8550d168" />
+    <item component="ComponentInfo{com.samsung.android.wonderland.wallpaper/com.samsung.android.wonderland.wallpaper.settings.LandingActivity}" drawable="toast_mail_2854e6d26c" />
+    <item component="ComponentInfo{com.sec.android.app.firewall/com.sec.android.app.firewall.ShortcutActivity}" drawable="toast_mail_4790323501" />
+    <item component="ComponentInfo{com.sec.android.app.vepreload/com.sec.android.app.vepreload.singleedit.activity.ProjectShortcutActivity}" drawable="toast_mail_17fab7a5e7" />
+    <item component="ComponentInfo{com.sfacg/com.sf.ui.launcher.SplashSecondActivity}" drawable="toast_mail_4fbfd5892e" />
+    <item component="ComponentInfo{com.sie.mp/com.sie.mp.activity.WelcomeActivity}" drawable="toast_mail_8a054a7fef" />
+    <item component="ComponentInfo{com.smartisanos.launcher/com.smartisanos.launcher.LauncherAlias}" drawable="iconc0a3f582" />
+    <item component="ComponentInfo{com.softoneui.icon/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_427786a535" />
+    <item component="ComponentInfo{com.sonify.music/yos.music.player.MainActivity}" drawable="toast_mail_6655fa311a" />
+    <item component="ComponentInfo{com.sparkle.tools/com.sparkle.tools.MainActivity}" drawable="toast_mail_78161a3e81" />
+    <item component="ComponentInfo{com.ss.android.ugc.sicily_cm/com.ss.android.ugc.aweme.splash.SplashActivity}" drawable="toast_mail_2e1919fdfa" />
+    <item component="ComponentInfo{com.star.channel.rudy/com.star.MainActivity}" drawable="toast_mail_93e66d1ec6" />
+    <item component="ComponentInfo{com.stars.app/com.stars.app.MainActivityIcon2}" drawable="toast_mail_50d2fa6e48" />
+    <item component="ComponentInfo{com.szlanyou.hondaiov/com.szlanyou.scattered.ui.HondaStartActivity.default}" drawable="toast_mail_4edd92d3c6" />
+    <item component="ComponentInfo{com.tcl.tclplus/com.tcl.bmmain.SplashActivity}" drawable="toast_mail_8158f9fdc8" />
+    <item component="ComponentInfo{com.truthvision.homecare.nb.bn/com.github.tvbox.osc.ui.activity.SplashActivity}" drawable="toast_mail_f45afce40b" />
+    <item component="ComponentInfo{com.waruan123.app/com.waruan123.app.main}" drawable="toast_mail_801a3fa033" />
+    <item component="ComponentInfo{com.wifi.masterkey.lite/com.wifitutu.ui.launcher.LauncherActivityV2}" drawable="toast_mail_33080d1239" />
+    <item component="ComponentInfo{com.wondersgroup.whs/com.wondersgroup.whs.Main.Controller.activity.LaunchActivity}" drawable="toast_mail_bcd3a8d3a4" />
+    <item component="ComponentInfo{com.xunlei.downloadprovider.pan.lite/com.xunlei.downloadprovider.launch.LaunchActivity}" drawable="toast_mail_83651426ac" />
+    <item component="ComponentInfo{com.xztheme.buddy/com.xztheme.buddy.activities.MainActivity}" drawable="toast_mail_ea2cc99eb6" />
+    <item component="ComponentInfo{com.yikayun.xuren/io.dcloud.PandoraEntry}" drawable="toast_mail_a57f5650ad" />
+    <item component="ComponentInfo{com.yingxiao.tvtools/com.yingxiao.tvtools.MainActivity}" drawable="toast_mail_b0a716a432" />
+    <item component="ComponentInfo{com.zhifanmall/io.dcloud.PandoraEntry}" drawable="toast_mail_914f2104cc" />
+    <item component="ComponentInfo{com.zzx.kuaidou/com.zzx.kuaidou.MainActivity}" drawable="toast_mail_07a7b6538a" />
+    <item component="ComponentInfo{cz.mod42.diktafon/cz.mod42.diktafon.MainActivity}" drawable="toast_mail_1d9972777a" />
+    <item component="ComponentInfo{fonts.mono.oneui_2_01/fonts.mono.oneui_2_0.MonoInstallerActivity}" drawable="toast_mail_49c3681300" />
+    <item component="ComponentInfo{fun.upup.musicfree/fun.upup.musicfree.MainActivity}" drawable="toast_mail_05c846b0f7" />
+    <item component="ComponentInfo{io.V3.okz.app/io.atlas.app.MainActivity}" drawable="toast_mail_e59856b2d1" />
+    <item component="ComponentInfo{io.legado.app.releaseS/io.legado.app.ui.welcome.WelcomeActivity}" drawable="toast_mail_85fbead30d" />
+    <item component="ComponentInfo{lerd.hotdownloader/lerd.hotdownloader.MainActivity}" drawable="toast_mail_ab59137f34" />
+    <item component="ComponentInfo{lock.open.com.openlock/lock.open.com.openlock.ui.SplashActivity}" drawable="toast_mail_f964191196" />
+    <item component="ComponentInfo{me.heemax.alterxx/me.heemax.alterxx.activities.MainActivity}" drawable="toast_mail_eb0119f055" />
+    <item component="ComponentInfo{me.zhj.reading/me.zhj.reading.activity.launcher.LauncherRouterActivity}" drawable="toast_mail_2b9f587daf" />
+    <item component="ComponentInfo{net.quetta.browser/com.google.android.apps.chrome.Main}" drawable="toast_mail_dbf937ee3a" />
+    <item component="ComponentInfo{sh.hnet.comfychair/sh.hnet.comfychair.MainActivity}" drawable="toast_mail_894cc601a9" />
+    <item component="ComponentInfo{sun.jyc.cwm/sun.jyc.cwm.MainActivity}" drawable="toast_mail_899b710876" />
+    <item component="ComponentInfo{tv.danmaku.bilu/tv.danmaku.bili.MainActivityV2}" drawable="toast_mail_960bb560f6" />
+    <item component="ComponentInfo{uni.UNI3DFAFCD/com.android.wuyin.ui.MainActivity}" drawable="toast_mail_6a3897015f" />
+    <item component="ComponentInfo{vip.laowang.app/com.laowang.forum.ui.launch.LaunchActivity}" drawable="toast_mail_5de87029e0" />
+    <item component="ComponentInfo{world.letsgo.booster.android.pro/world.letsgo.booster.android.pages.guide.GuideActivity}" drawable="toast_mail_54c9495b7b" />
+    <item component="ComponentInfo{xyz.a202132.app/xyz.a202132.app.MainActivity}" drawable="toast_mail_b169408f2c" />
+    <item component="ComponentInfo{cn.chinabus.metro.main/cn.chinabus.metro.main.StartActivity}" drawable="icon7e5bef93" />
+    <item component="ComponentInfo{com.byd.aeri.caranywhere/com.byd.aeri.splash.module_splash.activity.SeaLaunchActivity}" drawable="icondd7cdd81" />
+    <item component="ComponentInfo{com.didi.es.psngr/com.didi.es.biz.common.login.PrivacyActivity}" drawable="iconbf396d1b" />
+    <item component="ComponentInfo{com.hlyt.gamehlythz.yscsp/cn.activity.MobileHomeActivity}" drawable="icon08c2ed90" />
+    <item component="ComponentInfo{com.jingyao.easybike/com.hellobike.atlas.business.portal.MainActivityHolidayTravelIcon}" drawable="cn_hello" />
+    <item component="ComponentInfo{com.job.android/com.job.android.pages.launcher.LauncherActivity}" drawable="icon1ac5edfc" />
+    <item component="ComponentInfo{com.lietou.mishu/com.lietou.mishu.HomeActivity}" drawable="icon99ae701a" />
+    <item component="ComponentInfo{com.samsung.android.sm_cn/com.samsung.android.sm.ui.ShortcutIconLauncher}" drawable="iconbfed4a90" />
+    <item component="ComponentInfo{com.sf.activity/com.sf.activity.CustomActivity}" drawable="cn_sf" />
+    <item component="ComponentInfo{com.wsw.cospa/com.wsw.cospa.SplashActivity}" drawable="icon18aa9d8b" />
+    <item component="ComponentInfo{com.yumc.phsuperapp/com.yumc.phsuperapp.DefaultAlias}" drawable="icon89f439cb" />
+    <item component="ComponentInfo{io.legado.app.Archive/io.legado.app.ui.welcome.WelcomeActivity}" drawable="icon51cde75c" />
+    <item component="ComponentInfo{io.legato.kazusa/io.legado.app.ui.main.Launcher5}" drawable="toast_feedback_legado" />
+    <item component="ComponentInfo{moe.shizuku.privileged.api/moe.shizuku.manager.LauncherDefault}" drawable="icond5d6f462" />
+    <item component="ComponentInfo{idm.internet.download.manager.plus/idm.internet.download.manager.LauncherAlt04}" drawable="toast_mail_b47637f186" />
+    <item component="ComponentInfo{ai.today.android.app.cn/ai.today.android.app.MainActivity}" drawable="toast_mail_c2a8914ad0" />
+    <item component="ComponentInfo{ch.duartesantos.opengym/ch.duartesantos.opengym.MainActivity}" drawable="toast_mail_a5e806a7df" />
+    <item component="ComponentInfo{cn.yingmi.qieman.hermione/cn.yingmi.qieman.hermione.MainActivity}" drawable="toast_mail_91913bc682" />
+    <item component="ComponentInfo{com.appshub.bettbox/com.appshub.bettbox.MainActivity}" drawable="toast_mail_7a5b90993f" />
+    <item component="ComponentInfo{com.bambulab.creator/com.bambulab.bambulab.MainActivity}" drawable="toast_mail_9a5536b00a" />
+    <item component="ComponentInfo{com.chaochaoshishi.slytherin/com.chaochaoshishi.slytherin.EntryActivity}" drawable="toast_mail_191180b964" />
+    <item component="ComponentInfo{com.dynaudio.symphony/com.dynaudio.symphony.welcome.SplashActivity}" drawable="toast_mail_096364ec1e" />
+    <item component="ComponentInfo{com.eno.xyzq.page/com.xyzq.main.SplashActivity}" drawable="toast_mail_25577e972e" />
+    <item component="ComponentInfo{com.example.moviepilot_mobile/com.example.moviepilot_mobile.MainActivityDefault}" drawable="toast_mail_8efe93a18b" />
+    <item component="ComponentInfo{com.ez08.compass/com.ez08.compass.activity.StartActivity}" drawable="toast_mail_f271c745cc" />
+    <item component="ComponentInfo{com.feifeiduck.capyplayer/com.feifeiduck.capyplayer.MainActivity}" drawable="toast_mail_2839b42545" />
+    <item component="ComponentInfo{com.felix.mealful/com.felix.mealful.MainActivity}" drawable="toast_mail_4be852e1df" />
+    <item component="ComponentInfo{com.felix.mealful.debug/com.felix.mealful.MainActivity}" drawable="toast_mail_4be852e1df" />
+    <item component="ComponentInfo{com.garmin.android.apps.gccm/com.garmin.android.apps.gccm.MainActivity}" drawable="toast_mail_ade4ebf0ed" />
+    <item component="ComponentInfo{com.garmin.connectiq/com.garmin.connectiq.ui.nav.MainActivity}" drawable="toast_mail_ecab3126dc" />
+    <item component="ComponentInfo{com.google.android.apps.googlevoice/com.google.android.apps.googlevoice.SplashActivity}" drawable="toast_mail_7473bf637e" />
+    <item component="ComponentInfo{com.htsc.cftlight/com.lphtsccft.zhangle.startup.SplashScreenActivity}" drawable="toast_mail_9cbc293919" />
+    <item component="ComponentInfo{com.hzpd.jwztc/com.hzpd.jwztc.LaunchActivity}" drawable="toast_mail_23029008e1" />
+    <item component="ComponentInfo{com.jd.jxj/com.jd.jxj.ui.activity.LoadingActivity}" drawable="toast_mail_39ada927f9" />
+    <item component="ComponentInfo{com.jzyd.coupon/com.jzyd.coupon.page.launcher.mvp.SplashActivity}" drawable="toast_mail_4bcb089afb" />
+    <item component="ComponentInfo{com.kin.baking/com.kin.baking.MainActivity}" drawable="toast_mail_fc3ffe5b89" />
+    <item component="ComponentInfo{com.lfb.android.footprint/com.lfb.android.footprint.MainMapActivity}" drawable="toast_mail_06000fb458" />
+    <item component="ComponentInfo{com.lux.light.meter/com.lux.light.meter.ui.MainActivity}" drawable="toast_mail_62b04f55ca" />
+    <item component="ComponentInfo{com.niimbot.cxprinter/com.niimbot.cxprinter.MainActivity}" drawable="toast_mail_12b4fd8340" />
+    <item component="ComponentInfo{com.orangego.lcdclock/com.orangego.lcdclock.view.SplashActivity}" drawable="toast_mail_7fe772142b" />
+    <item component="ComponentInfo{com.sankuai.xmpp/com.sankuai.xmpp.WelcomeActivity}" drawable="toast_mail_63a22e09c3" />
+    <item component="ComponentInfo{com.smk/com.smk.activity.LaunchActivity}" drawable="toast_mail_7eabab9c9f" />
+    <item component="ComponentInfo{com.taoguba.app/com.taoguba.app.activity.LoadActivity}" drawable="toast_mail_513bddf66c" />
+    <item component="ComponentInfo{com.tencent.android.marvis/com.tencent.pangu.link.SplashActivity}" drawable="toast_mail_2b169d7ee7" />
+    <item component="ComponentInfo{com.tencent.dontstarve/com.tencent.gcloud.msdk.core.policy.MSDKPolicyActivity}" drawable="toast_mail_10098135cc" />
+    <item component="ComponentInfo{com.yyw.wangpan/com.main.partner.user.activity.LogActivity}" drawable="toast_mail_3c134ce0b2" />
+    <item component="ComponentInfo{com.zfuwfvqmx.jpqstudio/com.example.metronome.MainActivity}" drawable="toast_mail_9da90c4079" />
+    <item component="ComponentInfo{dji.mimo/dji.mimo.main.DJILaunchActivity}" drawable="toast_mail_78891b020b" />
+    <item component="ComponentInfo{org.chromium.webapk.a948dc2bc6281f7d4_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="toast_mail_e324a3b361" />
+    <item component="ComponentInfo{com.lianjia.beike/com.lianjia.activity.MainActivity}" drawable="icon977155e5" />
+    <item component="ComponentInfo{com.taobao.shoppingstreets/com.intime.android.startup.Welcome}" drawable="icon6dd41c7f" />
+    <item component="ComponentInfo{app.podcast.cosmos/app.podcast.cosmos.default}" drawable="icon977f5e12" />
 </resources>

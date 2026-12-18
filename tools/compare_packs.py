@@ -5,7 +5,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-SELF = {'com.alice.toast', 'com.alice.toast.sugar'}
+
 
 
 def table(path):
@@ -13,13 +13,13 @@ def table(path):
         return list(csv.reader(source, delimiter='\t'))
 
 
-def load(root):
+def load(root, own):
     assets=root/'assets'
     catalog={}
     for row in table(assets/'catalog.tsv'):
         if len(row)!=5 or row[0] in catalog:
             raise ValueError('目录字段数量错误或 ID 重复')
-        catalog[row[0]]=frozenset(row[3].split())-SELF
+        catalog[row[0]]=frozenset(row[3].split())-own
     entries={}
     for node in ET.parse(assets/'appfilter.xml').getroot():
         if node.tag == 'item':
@@ -31,7 +31,7 @@ def load(root):
             target=node.get('name','');pkg=target
         else:
             continue
-        if pkg in SELF:continue
+        if pkg in own and node.get('drawable')=='toast_self':continue
         if not target or not node.get('drawable'):
             raise ValueError('映射缺少字段')
         k=(node.tag,target)
@@ -48,9 +48,19 @@ def main():
     parser.add_argument('peer',type=Path,help='另一套图标包的工作区')
     args=parser.parse_args()
     root=Path(__file__).resolve().parents[1]
-    left=load(root);right=load(args.peer)
+    own={'com.alice.toast'} | {ET.parse(d/'AndroidManifest.xml').getroot().get('package') for d in (root,args.peer)}
+    left=load(root,own);right=load(args.peer,own)
+    left += (dict(table(root/'assets/launcher-labels.tsv')),)
+    right += (dict(table(args.peer/'assets/launcher-labels.tsv')),)
+    for file in ('design/oem-packages.tsv','design/smartisan-preferences.tsv','design/smartisan-firmware.tsv','design/smartisan-library.tsv','design/smartisan-roles.tsv','design/smartisan-components.tsv','design/smartisan-labels.tsv','design/smartisan-apks.tsv','design/smartisan-tables.tsv'):
+        if table(root/file)!=table(args.peer/file):
+            raise ValueError('产品依据不一致 '+file)
+    def originals(path):
+        return {key:ref for key,_,_,_,ref in table(path/'assets/catalog.tsv') if ref}
+    if originals(root)!=originals(args.peer):
+        raise ValueError('产品锤子原图映射不一致')
     total=0
-    for name,a,b in zip(('目录与包名','启动组件与包级映射','别名','无入口记录'),left,right):
+    for name,a,b in zip(('目录与包名','启动组件与包级映射','别名','无入口记录','系统入口名称'),left,right):
         if isinstance(a,set):
             only_left=a-b;only_right=b-a;changed=set()
         else:

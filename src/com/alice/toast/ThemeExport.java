@@ -53,7 +53,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             }
             String version=app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionName;
             try(OutputStream file=new FileOutputStream(tmp)) {
-                ThemeArchive.write(file,format,"吐司方糖 · 自选","Brhiza",version,icons,export);
+                ThemeArchive.write(file,format,MainActivity.CUSTOM_NAME,"Brhiza",version,icons,export);
             }
             progress.accept("正在保存 "+format.suffix.toUpperCase(Locale.ROOT));
             try(InputStream in=new FileInputStream(tmp);
@@ -74,7 +74,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             }
             if(format==ThemeArchive.Format.ZIP) return result+"\n解压即可获取透明 PNG。";
             result.append("\n导入后，在主题混搭中只选「图标」。");
-            if(format.vivo()) return result+"\n已保存图标文件。部分 i主题版本不提供本地 ITZ 导入，保存文件不会更改桌面。";
+            if(format.vivo()) return result+"\n文件已保存。部分 i主题版本无法导入本地 ITZ，第三方工具能否应用取决于系统版本。";
             return result+"\n能否导入取决于系统及主题应用版本。";
         } finally { tmp.delete(); }
     }

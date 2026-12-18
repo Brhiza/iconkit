@@ -15,8 +15,8 @@ class CompareTests(unittest.TestCase):
             (assets/'catalog.tsv').write_text('icon\tName\t类别\tcom.alice.toast com.example.app\t\n')
             (assets/'aliases.tsv').write_text('alias\ticon\t\n')
             (assets/'no-launcher.tsv').write_text('')
-            (assets/'appfilter.xml').write_text('<resources><item component="ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}" drawable="icon"/><item component="ComponentInfo{com.example.app/com.example.app.Home}" drawable="icon"/></resources>')
-            catalog,entries,aliases,inactive=module.load(Path(temp))
+            (assets/'appfilter.xml').write_text('<resources><item component="ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}" drawable="toast_self"/><item component="ComponentInfo{com.example.app/com.example.app.Home}" drawable="icon"/></resources>')
+            catalog,entries,aliases,inactive=module.load(Path(temp), {'com.alice.toast'})
             self.assertEqual(catalog['icon'],frozenset({'com.example.app'}))
             self.assertEqual(entries,{('item','ComponentInfo{com.example.app/com.example.app.Home}'):'icon'})
             self.assertEqual(aliases['alias'],('icon',''))
@@ -27,7 +27,7 @@ class CompareTests(unittest.TestCase):
             (assets/'catalog.tsv').write_text('icon\tName\t类别\tcom.example.app\t\n')
             (assets/'aliases.tsv').write_text('');(assets/'no-launcher.tsv').write_text('')
             (assets/'appfilter.xml').write_text('<resources><package name="com.example.app" drawable="a"/><package name="com.example.app" drawable="b"/></resources>')
-            with self.assertRaisesRegex(ValueError,'映射冲突'):module.load(Path(temp))
+            with self.assertRaisesRegex(ValueError,'映射冲突'):module.load(Path(temp), {'com.alice.toast'})
 
 
 if __name__=='__main__':unittest.main()

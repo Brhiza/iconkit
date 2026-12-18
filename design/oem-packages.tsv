@@ -1,0 +1,776 @@
+Android 通用	com.android.VideoPlayer
+Android 通用	com.android.alarmclock
+Android 通用	com.android.browser
+Android 通用	com.android.calculator
+Android 通用	com.android.calculator2
+Android 通用	com.android.calculatortecno
+Android 通用	com.android.calendar
+Android 通用	com.android.calendar.go
+Android 通用	com.android.camera
+Android 通用	com.android.camera2
+Android 通用	com.android.camera3
+Android 通用	com.android.contacts
+Android 通用	com.android.cust.calculator3
+Android 通用	com.android.deskclock
+Android 通用	com.android.deskclock.bb
+Android 通用	com.android.deskclock.go
+Android 通用	com.android.deskclock2
+Android 通用	com.android.dialer
+Android 通用	com.android.documentsui
+Android 通用	com.android.email
+Android 通用	com.android.fileexplorer
+Android 通用	com.android.filemanager
+Android 通用	com.android.fmradio
+Android 通用	com.android.gallery
+Android 通用	com.android.gallery3d
+Android 通用	com.android.hicompass
+Android 通用	com.android.incallui
+Android 通用	com.android.mediacenter
+Android 通用	com.android.messaging
+Android 通用	com.android.mms
+Android 通用	com.android.music
+Android 通用	com.android.notepads
+Android 通用	com.android.notes
+Android 通用	com.android.pri.calculator
+Android 通用	com.android.pri.calculator3
+Android 通用	com.android.providers.downloads.ui
+Android 通用	com.android.quicksearchbox
+Android 通用	com.android.settings
+Android 通用	com.android.soundrecorder
+Android 通用	com.android.soundrecorder2
+Android 通用	com.android.spare_parts
+Android 通用	com.android.stk
+Android 通用	com.android.stk2
+Android 通用	com.android.thememanager
+Google	com.android.chrome
+Google	com.android.vending
+Google	com.google.android.GoogleCamera
+Google	com.google.android.apps.messaging
+Google	com.google.android.apps.nbu.files
+Google	com.google.android.apps.photos
+Google	com.google.android.apps.recorder
+Google	com.google.android.calculator
+Google	com.google.android.calendar
+Google	com.google.android.contacts
+Google	com.google.android.deskclock
+Google	com.google.android.dialer
+HTC	com.android.htccontacts
+HTC	com.htc.Weather
+HTC	com.htc.albumgp
+HTC	com.htc.android.mail
+HTC	com.htc.calendar
+HTC	com.htc.camera2
+HTC	com.htc.filemanager
+HTC	com.htc.sense.mms
+HTC	com.htc.soundrecorder
+HTC	com.htc.task
+LG	com.android.lgecamera
+LG	com.lge.camera
+LG	com.lge.email
+LG	com.lge.filemanager
+LG	com.lge.music
+LG	com.lge.sizechangable.weather
+LineageOS	org.lineageos.aperture
+LineageOS	org.lineageos.eleven
+LineageOS	org.lineageos.etar
+LineageOS	org.lineageos.glimpse
+LineageOS	org.lineageos.gramophone
+LineageOS	org.lineageos.jelly
+LineageOS	org.lineageos.recorder
+LineageOS	org.lineageos.snap
+LineageOS	org.lineageos.twelve
+Nothing	com.nothing.camera
+Nothing	com.nothing.cmf.watch
+Nothing	com.nothing.gallery
+Nothing	com.nothing.glyph.composer
+Nothing	com.nothing.smartcenter
+Nothing	com.nothing.smartcenter_cn
+Nothing	com.nothing.soundrecorder
+Nothing	com.nothing.weather
+OPPO / realme	com.coloros.alarmclock
+OPPO / realme	com.coloros.backuprestore
+OPPO / realme	com.coloros.bbs
+OPPO / realme	com.coloros.browser
+OPPO / realme	com.coloros.calculator
+OPPO / realme	com.coloros.calendar
+OPPO / realme	com.coloros.childrenspace
+OPPO / realme	com.coloros.compass
+OPPO / realme	com.coloros.compass2
+OPPO / realme	com.coloros.deeptesting
+OPPO / realme	com.coloros.digitalwellbeing
+OPPO / realme	com.coloros.familyguard
+OPPO / realme	com.coloros.filemanager
+OPPO / realme	com.coloros.gallery3d
+OPPO / realme	com.coloros.gamespace
+OPPO / realme	com.coloros.gamespaceui
+OPPO / realme	com.coloros.musiclink
+OPPO / realme	com.coloros.note
+OPPO / realme	com.coloros.ocrscanner
+OPPO / realme	com.coloros.onekeylockscreen
+OPPO / realme	com.coloros.operationtips
+OPPO / realme	com.coloros.phonemanager
+OPPO / realme	com.coloros.providers.downloads.ui
+OPPO / realme	com.coloros.relax
+OPPO / realme	com.coloros.safecenter
+OPPO / realme	com.coloros.screenrecorder
+OPPO / realme	com.coloros.shortcuts
+OPPO / realme	com.coloros.soundrecorder
+OPPO / realme	com.coloros.speechassist
+OPPO / realme	com.coloros.translate
+OPPO / realme	com.coloros.video
+OPPO / realme	com.coloros.videoeditor
+OPPO / realme	com.coloros.wallet
+OPPO / realme	com.coloros.weather
+OPPO / realme	com.coloros.weather2
+OPPO / realme	com.coloros.yoli
+OPPO / realme	com.finshell.wallet
+OPPO / realme	com.heytap.aiplaylab
+OPPO / realme	com.heytap.book
+OPPO / realme	com.heytap.browser
+OPPO / realme	com.heytap.cloud
+OPPO / realme	com.heytap.headset
+OPPO / realme	com.heytap.health
+OPPO / realme	com.heytap.health.international
+OPPO / realme	com.heytap.lab
+OPPO / realme	com.heytap.mall
+OPPO / realme	com.heytap.market
+OPPO / realme	com.heytap.music
+OPPO / realme	com.heytap.ocsp.client
+OPPO / realme	com.heytap.quicksearchbox
+OPPO / realme	com.heytap.reader
+OPPO / realme	com.heytap.smarthome
+OPPO / realme	com.heytap.speechassist
+OPPO / realme	com.heytap.store
+OPPO / realme	com.heytap.themestore
+OPPO / realme	com.heytap.ugcvideo.praise
+OPPO / realme	com.heytap.vip
+OPPO / realme	com.heytap.wallet
+OPPO / realme	com.heytap.yoli
+OPPO / realme	com.nearme.fusionplay
+OPPO / realme	com.nearme.gamecenter
+OPPO / realme	com.nearme.play
+OPPO / realme	com.nearme.themestore
+OPPO / realme	com.oplus.ai.magicstudio
+OPPO / realme	com.oplus.aimemory
+OPPO / realme	com.oplus.aipaper
+OPPO / realme	com.oplus.calendar
+OPPO / realme	com.oplus.camera
+OPPO / realme	com.oplus.cast
+OPPO / realme	com.oplus.consumerIRApp
+OPPO / realme	com.oplus.dialer
+OPPO / realme	com.oplus.games
+OPPO / realme	com.oplus.gamespace
+OPPO / realme	com.oplus.logkit
+OPPO / realme	com.oplus.member
+OPPO / realme	com.oplus.phoneclone
+OPPO / realme	com.oplus.phonemanager
+OPPO / realme	com.oplus.phonemanagerlite
+OPPO / realme	com.oplus.play
+OPPO / realme	com.oplus.screenrecorder
+OPPO / realme	com.oplus.themestore
+OPPO / realme	com.oplus.tips
+OPPO / realme	com.oplus.videoeditor
+OPPO / realme	com.oplus.vip
+OPPO / realme	com.oppo.book
+OPPO / realme	com.oppo.calendar
+OPPO / realme	com.oppo.camera
+OPPO / realme	com.oppo.community
+OPPO / realme	com.oppo.community.global
+OPPO / realme	com.oppo.compass
+OPPO / realme	com.oppo.filemanager
+OPPO / realme	com.oppo.gallery3d
+OPPO / realme	com.oppo.market
+OPPO / realme	com.oppo.music
+OPPO / realme	com.oppo.optvassistant
+OPPO / realme	com.oppo.reader
+OPPO / realme	com.oppo.store
+OPPO / realme	com.oppo.store.saas
+OPPO / realme	com.oppo.usercenter
+OPPO / realme	com.oppo.video
+OPPO / realme	com.realme.as.music
+OPPO / realme	com.realme.backuprestore
+OPPO / realme	com.realme.link
+OPPO / realme	com.realme.linkcn
+OPPO / realme	com.realme.storecn
+vivo / iQOO	com.android.BBKClock
+vivo / iQOO	com.android.bbk.lockscreen3
+vivo / iQOO	com.android.bbkcalculator
+vivo / iQOO	com.android.bbkmusic
+vivo / iQOO	com.android.bbksoundrecorder
+vivo / iQOO	com.bbk.appstore
+vivo / iQOO	com.bbk.calendar
+vivo / iQOO	com.bbk.cloud
+vivo / iQOO	com.bbk.iqoo.feedback
+vivo / iQOO	com.bbk.theme
+vivo / iQOO	com.iqoo.bbs
+vivo / iQOO	com.iqoo.secure
+vivo / iQOO	com.iqoo.website
+vivo / iQOO	com.iqoo.website.gp
+vivo / iQOO	com.vivo.FMRadio
+vivo / iQOO	com.vivo.Rus.musicwidgetmix
+vivo / iQOO	com.vivo.Tips
+vivo / iQOO	com.vivo.agent
+vivo / iQOO	com.vivo.ai.copilot
+vivo / iQOO	com.vivo.ai.ime.nex
+vivo / iQOO	com.vivo.appstore
+vivo / iQOO	com.vivo.browser
+vivo / iQOO	com.vivo.browser.novel.widget
+vivo / iQOO	com.vivo.calculator
+vivo / iQOO	com.vivo.camera.unlock
+vivo / iQOO	com.vivo.car.networking
+vivo / iQOO	com.vivo.card
+vivo / iQOO	com.vivo.childrenmode
+vivo / iQOO	com.vivo.club
+vivo / iQOO	com.vivo.compass
+vivo / iQOO	com.vivo.connbase
+vivo / iQOO	com.vivo.defaultPlayer
+vivo / iQOO	com.vivo.easyshare
+vivo / iQOO	com.vivo.email
+vivo / iQOO	com.vivo.ese.widget
+vivo / iQOO	com.vivo.exhealth
+vivo / iQOO	com.vivo.familycare.local
+vivo / iQOO	com.vivo.familycare.widget
+vivo / iQOO	com.vivo.favorite
+vivo / iQOO	com.vivo.feedback
+vivo / iQOO	com.vivo.findphone
+vivo / iQOO	com.vivo.gallery
+vivo / iQOO	com.vivo.game
+vivo / iQOO	com.vivo.gamespace
+vivo / iQOO	com.vivo.globalsearch
+vivo / iQOO	com.vivo.health
+vivo / iQOO	com.vivo.health.healthresearch
+vivo / iQOO	com.vivo.healthcode
+vivo / iQOO	com.vivo.hiboard
+vivo / iQOO	com.vivo.imanager
+vivo / iQOO	com.vivo.minigamecenter
+vivo / iQOO	com.vivo.notes
+vivo / iQOO	com.vivo.pcsuite
+vivo / iQOO	com.vivo.puresearch
+vivo / iQOO	com.vivo.remotecontrol
+vivo / iQOO	com.vivo.simplelauncher
+vivo / iQOO	com.vivo.smartremote
+vivo / iQOO	com.vivo.sosappwidget
+vivo / iQOO	com.vivo.soundrecorder
+vivo / iQOO	com.vivo.space
+vivo / iQOO	com.vivo.symmetry
+vivo / iQOO	com.vivo.translator
+vivo / iQOO	com.vivo.upnpserver
+vivo / iQOO	com.vivo.upslide
+vivo / iQOO	com.vivo.vhome
+vivo / iQOO	com.vivo.videowidgetmix
+vivo / iQOO	com.vivo.vivoconsole
+vivo / iQOO	com.vivo.vivotws
+vivo / iQOO	com.vivo.vtouch
+vivo / iQOO	com.vivo.walkietalkie
+vivo / iQOO	com.vivo.wallet
+vivo / iQOO	com.vivo.wallet.appwidget
+vivo / iQOO	com.vivo.weather
+vivo / iQOO	com.vivo.website
+vivo / iQOO	com.vivo.website.gdpr
+vivo / iQOO	com.vivo.widget.iot
+vivo / iQOO	com.vivo.widget.vhome
+vivo / iQOO	com.vivo.wpslauncher
+一加	com.oneplus.aiplaylab
+一加	com.oneplus.backuprestore
+一加	com.oneplus.bbs
+一加	com.oneplus.brickmode
+一加	com.oneplus.calculator
+一加	com.oneplus.calendar
+一加	com.oneplus.camera
+一加	com.oneplus.card
+一加	com.oneplus.contacts
+一加	com.oneplus.deskclock
+一加	com.oneplus.dialer
+一加	com.oneplus.filemanager
+一加	com.oneplus.gallery
+一加	com.oneplus.gamespace
+一加	com.oneplus.health.international
+一加	com.oneplus.mall
+一加	com.oneplus.market
+一加	com.oneplus.member
+一加	com.oneplus.mms
+一加	com.oneplus.note
+一加	com.oneplus.opbugreport
+一加	com.oneplus.security
+一加	com.oneplus.soundrecorder
+一加	com.oneplus.store
+一加	net.oneplus.deskclock
+一加	net.oneplus.weather
+三星	com.android.samsung.utilityapp
+三星	com.samsung.android.app.cameraassistant
+三星	com.samsung.android.app.contacts
+三星	com.samsung.android.app.edgetouch
+三星	com.samsung.android.app.find
+三星	com.samsung.android.app.galaxyfinder
+三星	com.samsung.android.app.galaxyraw
+三星	com.samsung.android.app.goodcatch
+三星	com.samsung.android.app.memo
+三星	com.samsung.android.app.music.chn
+三星	com.samsung.android.app.notes
+三星	com.samsung.android.app.reminder
+三星	com.samsung.android.app.routines
+三星	com.samsung.android.app.searchwidget
+三星	com.samsung.android.app.simplesharing
+三星	com.samsung.android.app.sreminder
+三星	com.samsung.android.app.tips
+三星	com.samsung.android.app.watchmanager
+三星	com.samsung.android.ardrawing
+三星	com.samsung.android.arzone
+三星	com.samsung.android.bixby.agent
+三星	com.samsung.android.calendar
+三星	com.samsung.android.contacts
+三星	com.samsung.android.dialer
+三星	com.samsung.android.email.provider
+三星	com.samsung.android.email.ui
+三星	com.samsung.android.forest
+三星	com.samsung.android.galaxy
+三星	com.samsung.android.galaxycontinuity
+三星	com.samsung.android.game.gamehome
+三星	com.samsung.android.game.honeyplayplus
+三星	com.samsung.android.globalroaming
+三星	com.samsung.android.goodlock
+三星	com.samsung.android.keyscafe
+三星	com.samsung.android.livestickers
+三星	com.samsung.android.messaging
+三星	com.samsung.android.minormode
+三星	com.samsung.android.oneconnect
+三星	com.samsung.android.onetouch
+三星	com.samsung.android.pentastic
+三星	com.samsung.android.ruler
+三星	com.samsung.android.samsungpay.gear
+三星	com.samsung.android.scan3d
+三星	com.samsung.android.scloud
+三星	com.samsung.android.sidegesturepad
+三星	com.samsung.android.sm_cn
+三星	com.samsung.android.snote
+三星	com.samsung.android.soundassistant
+三星	com.samsung.android.spay
+三星	com.samsung.android.themedesigner
+三星	com.samsung.android.themestore
+三星	com.samsung.android.video
+三星	com.samsung.android.videolist
+三星	com.samsung.android.visionintelligence
+三星	com.samsung.android.voc
+三星	com.samsung.android.weather
+三星	com.samsung.knox.securefolder
+三星	com.samsung.systemui.notilus
+三星	com.sec.android.app.calculator
+三星	com.sec.android.app.camera
+三星	com.sec.android.app.clockpackage
+三星	com.sec.android.app.clockpackagechina
+三星	com.sec.android.app.fm
+三星	com.sec.android.app.fmradio
+三星	com.sec.android.app.kidshome
+三星	com.sec.android.app.latin.launcher.calendar
+三星	com.sec.android.app.latin.launcher.camera
+三星	com.sec.android.app.music
+三星	com.sec.android.app.myfiles
+三星	com.sec.android.app.popupcalculator
+三星	com.sec.android.app.samsungapps
+三星	com.sec.android.app.sbrowser
+三星	com.sec.android.app.sbrowser.beta
+三星	com.sec.android.app.sbrowser.lite
+三星	com.sec.android.app.shealth
+三星	com.sec.android.app.voicenote
+三星	com.sec.android.daemonapp
+三星	com.sec.android.easyMover
+三星	com.sec.android.gallery3d
+中兴 / 努比亚	cn.nubia.bbs
+中兴 / 努比亚	cn.nubia.browser
+中兴 / 努比亚	cn.nubia.calculator2.preset
+中兴 / 努比亚	cn.nubia.calendar.preset
+中兴 / 努比亚	cn.nubia.contacts
+中兴 / 努比亚	cn.nubia.deskclock.preset
+中兴 / 努比亚	cn.nubia.email
+中兴 / 努比亚	cn.nubia.externdevice
+中兴 / 努比亚	cn.nubia.fmradio.preset
+中兴 / 努比亚	cn.nubia.gallery3d
+中兴 / 努比亚	cn.nubia.gamelauncher
+中兴 / 努比亚	cn.nubia.mms
+中兴 / 努比亚	cn.nubia.music.preset
+中兴 / 努比亚	cn.nubia.myfile
+中兴 / 努比亚	cn.nubia.neogamecenter
+中兴 / 努比亚	cn.nubia.neostore
+中兴 / 努比亚	cn.nubia.notepad.preset
+中兴 / 努比亚	cn.nubia.scanner
+中兴 / 努比亚	cn.nubia.security2
+中兴 / 努比亚	cn.nubia.soundrecorder.preset
+中兴 / 努比亚	cn.nubia.thememanager
+中兴 / 努比亚	cn.nubia.video
+中兴 / 努比亚	cn.nubia.weather
+中兴 / 努比亚	cn.zte.music
+中兴 / 努比亚	cn.zte.recorder
+中兴 / 努比亚	com.nubia.nubrowser
+中兴 / 努比亚	com.zte.beautify
+中兴 / 努比亚	com.zte.camera
+中兴 / 努比亚	com.zte.cn.compass
+中兴 / 努比亚	com.zte.heartyservice
+中兴 / 努比亚	com.zte.mifavor.weather
+中兴 / 努比亚	com.zte.remotecontroller
+中兴 / 努比亚	com.zte.smarthome
+中兴 / 努比亚	com.zte.videoplayer
+中兴 / 努比亚	com.zte.wallet
+中兴 / 努比亚	com.zte.weather
+中兴 / 努比亚	zte.com.cn.alarmclock
+中兴 / 努比亚	zte.com.cn.filer
+华为	com.hicloud.android.clone
+华为	com.hicloud.browser
+华为	com.huawei.CloudLink
+华为	com.huawei.android.FMRadio
+华为	com.huawei.android.dialer
+华为	com.huawei.android.findmyphone
+华为	com.huawei.android.remotecontroller
+华为	com.huawei.android.thememanager
+华为	com.huawei.android.tips
+华为	com.huawei.android.totemweather
+华为	com.huawei.android.totemweatherapp
+华为	com.huawei.appmarket
+华为	com.huawei.bone
+华为	com.huawei.browser
+华为	com.huawei.calculator
+华为	com.huawei.calendar
+华为	com.huawei.camera
+华为	com.huawei.compass
+华为	com.huawei.contacts
+华为	com.huawei.deskclock
+华为	com.huawei.docs
+华为	com.huawei.educenter
+华为	com.huawei.email
+华为	com.huawei.fans
+华为	com.huawei.filemanager
+华为	com.huawei.gameassistant
+华为	com.huawei.gamebox
+华为	com.huawei.genexcloud.speedtest
+华为	com.huawei.health
+华为	com.huawei.hiassistantoversea
+华为	com.huawei.hidisk
+华为	com.huawei.himovie
+华为	com.huawei.himovie.overseas
+华为	com.huawei.hinote
+华为	com.huawei.hiskytone
+华为	com.huawei.hisuite
+华为	com.huawei.hwireader
+华为	com.huawei.hwonekeylock
+华为	com.huawei.hwread.dz
+华为	com.huawei.hwsearch
+华为	com.huawei.hwvplayer
+华为	com.huawei.hwvplayer.youku
+华为	com.huawei.linkhome
+华为	com.huawei.maps.app
+华为	com.huawei.meetime
+华为	com.huawei.mirror
+华为	com.huawei.music
+华为	com.huawei.music.local
+华为	com.huawei.mw
+华为	com.huawei.mycenter
+华为	com.huawei.notepad
+华为	com.huawei.ohos.inputmethod
+华为	com.huawei.petalmail
+华为	com.huawei.phoneservice
+华为	com.huawei.photos
+华为	com.huawei.smarthome
+华为	com.huawei.smartpvms
+华为	com.huawei.smartspeaker
+华为	com.huawei.soundrecorder
+华为	com.huawei.systemmanager
+华为	com.huawei.tipsove
+华为	com.huawei.vassistant
+华为	com.huawei.videoeditor
+华为	com.huawei.wallet
+华为	com.huawei.wear.guard
+华为	com.huawei.welink
+华硕	com.asus.asusincallui
+华硕	com.asus.browser
+华硕	com.asus.calculator
+华硕	com.asus.calendar
+华硕	com.asus.camera
+华硕	com.asus.contacts
+华硕	com.asus.deskclock
+华硕	com.asus.dialer
+华硕	com.asus.filemanager
+华硕	com.asus.fmradio
+华硕	com.asus.gallery
+华硕	com.asus.gamecenter
+华硕	com.asus.music
+华硕	com.asus.soundrecorder
+华硕	com.asus.supernote
+华硕	com.asus.themeapp
+小米 / Redmi	com.duokan.fiction
+小米 / Redmi	com.duokan.phone.remotecontroller
+小米 / Redmi	com.duokan.reader
+小米 / Redmi	com.mi.android.globalFileexplorer
+小米 / Redmi	com.mi.car.mobile
+小米 / Redmi	com.mi.earphone
+小米 / Redmi	com.mi.global.mimover
+小米 / Redmi	com.mi.global.shop
+小米 / Redmi	com.mi.health
+小米 / Redmi	com.mi.zg.client
+小米 / Redmi	com.mipay.wallet
+小米 / Redmi	com.miui.bugreport
+小米 / Redmi	com.miui.calculator
+小米 / Redmi	com.miui.calculator.go
+小米 / Redmi	com.miui.camera
+小米 / Redmi	com.miui.compass
+小米 / Redmi	com.miui.creation
+小米 / Redmi	com.miui.deskclock
+小米 / Redmi	com.miui.enbbs
+小米 / Redmi	com.miui.findmy
+小米 / Redmi	com.miui.fm
+小米 / Redmi	com.miui.gallery
+小米 / Redmi	com.miui.greenguard
+小米 / Redmi	com.miui.huanji
+小米 / Redmi	com.miui.mediaeditor
+小米 / Redmi	com.miui.mediaviewer
+小米 / Redmi	com.miui.miservice
+小米 / Redmi	com.miui.newmidrive
+小米 / Redmi	com.miui.notes
+小米 / Redmi	com.miui.player
+小米 / Redmi	com.miui.playerlite
+小米 / Redmi	com.miui.screenrecorder
+小米 / Redmi	com.miui.securitycenter
+小米 / Redmi	com.miui.securitymanager
+小米 / Redmi	com.miui.theme.lite
+小米 / Redmi	com.miui.themestore
+小米 / Redmi	com.miui.tsmclient
+小米 / Redmi	com.miui.video
+小米 / Redmi	com.miui.videoplayer
+小米 / Redmi	com.miui.virtualsim
+小米 / Redmi	com.miui.voiceassist
+小米 / Redmi	com.miui.weather2
+小米 / Redmi	com.miui.whitenoise
+小米 / Redmi	com.xiaomi.account
+小米 / Redmi	com.xiaomi.aiasst.vision
+小米 / Redmi	com.xiaomi.bbs
+小米 / Redmi	com.xiaomi.calendar
+小米 / Redmi	com.xiaomi.channel
+小米 / Redmi	com.xiaomi.gamecenter
+小米 / Redmi	com.xiaomi.glgm
+小米 / Redmi	com.xiaomi.health
+小米 / Redmi	com.xiaomi.hm.health
+小米 / Redmi	com.xiaomi.jr
+小米 / Redmi	com.xiaomi.loan
+小米 / Redmi	com.xiaomi.market
+小米 / Redmi	com.xiaomi.mico
+小米 / Redmi	com.xiaomi.midrop
+小米 / Redmi	com.xiaomi.mimobile
+小米 / Redmi	com.xiaomi.mipicks
+小米 / Redmi	com.xiaomi.mishare
+小米 / Redmi	com.xiaomi.mitv.phone.tvassistant
+小米 / Redmi	com.xiaomi.router
+小米 / Redmi	com.xiaomi.scanner
+小米 / Redmi	com.xiaomi.shop
+小米 / Redmi	com.xiaomi.shopgl
+小米 / Redmi	com.xiaomi.smarthome
+小米 / Redmi	com.xiaomi.superhexa
+小米 / Redmi	com.xiaomi.vipaccount
+小米 / Redmi	com.xiaomi.wearable
+小米 / Redmi	com.xiaomi.xiaoailite
+小米 / Redmi	com.xiaomi.xmsf
+小米 / Redmi	com.xiaomi.youpin
+摩托罗拉	com.motorola.MotGallery2
+摩托罗拉	com.motorola.audiorecorder
+摩托罗拉	com.motorola.calendar
+摩托罗拉	com.motorola.camera
+摩托罗拉	com.motorola.camera1
+摩托罗拉	com.motorola.camera2
+摩托罗拉	com.motorola.camera3
+摩托罗拉	com.motorola.camera5
+摩托罗拉	com.motorola.cameraone
+摩托罗拉	com.motorola.cameraonemtk
+摩托罗拉	com.motorola.cn.calculator
+摩托罗拉	com.motorola.cn.calendar
+摩托罗拉	com.motorola.cn.compass
+摩托罗拉	com.motorola.cn.deskclock
+摩托罗拉	com.motorola.cn.devicemigration
+摩托罗拉	com.motorola.cn.gallery
+摩托罗拉	com.motorola.cn.notes
+摩托罗拉	com.motorola.cn.wallet
+摩托罗拉	com.motorola.dialer
+摩托罗拉	com.motorola.email
+摩托罗拉	com.motorola.fmplayer
+摩托罗拉	com.motorola.gamemode
+摩托罗拉	com.motorola.journal
+摩托罗拉	com.motorola.messaging
+摩托罗拉	com.motorola.mobiledesktop
+摩托罗拉	com.motorola.motoemail
+摩托罗拉	com.motorola.motofmradio
+摩托罗拉	com.motorola.motomigrate
+摩托罗拉	com.motorola.odm.camera3
+摩托罗拉	com.motorola.readyforassist
+索尼	com.sony.appstore
+索尼	com.sony.nfx.app.calendar
+索尼	com.sony.nfx.app.gallery3d
+索尼	com.sonyericsson.album
+索尼	com.sonyericsson.android.camera
+索尼	com.sonyericsson.android.camera3d
+索尼	com.sonyericsson.android.socialphonebook
+索尼	com.sonyericsson.calendar
+索尼	com.sonyericsson.camera
+索尼	com.sonyericsson.contacts
+索尼	com.sonyericsson.conversations
+索尼	com.sonyericsson.fmradio
+索尼	com.sonyericsson.music
+索尼	com.sonyericsson.notes
+索尼	com.sonyericsson.organizer
+索尼	com.sonyericsson.video
+索尼	com.sonymobile.android.contacts
+索尼	com.sonymobile.android.dialer
+索尼	com.sonymobile.androidapp.audiorecorder
+索尼	com.sonymobile.calendar
+索尼	com.sonymobile.cinemapro
+索尼	com.sonymobile.cta
+索尼	com.sonymobile.email
+索尼	com.sonymobile.entrance
+索尼	com.sonymobile.exactcalculator
+索尼	com.sonymobile.notes
+索尼	com.sonymobile.smartoptimizer
+索尼	com.sonymobile.support
+索尼	com.sonymobile.xperiaweather
+联想 / ZUI	com.lenovo.FileBrowser
+联想 / ZUI	com.lenovo.FileBrowser2
+联想 / ZUI	com.lenovo.android.calendar
+联想 / ZUI	com.lenovo.app.Calendar
+联想 / ZUI	com.lenovo.browser
+联想 / ZUI	com.lenovo.calculator
+联想 / ZUI	com.lenovo.calendar
+联想 / ZUI	com.lenovo.club.app
+联想 / ZUI	com.lenovo.compass
+联想 / ZUI	com.lenovo.deskclock
+联想 / ZUI	com.lenovo.email
+联想 / ZUI	com.lenovo.gallery
+联想 / ZUI	com.lenovo.ideafriend
+联想 / ZUI	com.lenovo.leos.appstore
+联想 / ZUI	com.lenovo.leos.cloud.sync
+联想 / ZUI	com.lenovo.menu_assistant
+联想 / ZUI	com.lenovo.motorola.argus.camera
+联想 / ZUI	com.lenovo.music
+联想 / ZUI	com.lenovo.scg
+联想 / ZUI	com.lenovo.scgmtk
+联想 / ZUI	com.lenovo.security
+联想 / ZUI	com.lenovo.siot.health
+联想 / ZUI	com.lenovo.soundrecorder
+联想 / ZUI	com.lenovo.videoplayer
+联想 / ZUI	com.zui.browser
+联想 / ZUI	com.zui.calculator
+联想 / ZUI	com.zui.calendar
+联想 / ZUI	com.zui.camera
+联想 / ZUI	com.zui.cameragallery
+联想 / ZUI	com.zui.compass
+联想 / ZUI	com.zui.contacts
+联想 / ZUI	com.zui.deskclock
+联想 / ZUI	com.zui.email
+联想 / ZUI	com.zui.filemanager
+联想 / ZUI	com.zui.gallery
+联想 / ZUI	com.zui.mms
+联想 / ZUI	com.zui.notes
+联想 / ZUI	com.zui.recorder
+联想 / ZUI	com.zui.safecenter
+联想 / ZUI	com.zui.weather
+联想 / ZUI	com.zui.zhealthy
+荣耀	com.hihonor.android.clone
+荣耀	com.hihonor.android.fmradio
+荣耀	com.hihonor.android.remotecontroller
+荣耀	com.hihonor.android.thememanager
+荣耀	com.hihonor.android.totemweather
+荣耀	com.hihonor.appmarket
+荣耀	com.hihonor.calculator
+荣耀	com.hihonor.calendar
+荣耀	com.hihonor.camera
+荣耀	com.hihonor.cloudmusic
+荣耀	com.hihonor.compass
+荣耀	com.hihonor.contacts
+荣耀	com.hihonor.deskclock
+荣耀	com.hihonor.email
+荣耀	com.hihonor.filemanager
+荣耀	com.hihonor.gamecenter
+荣耀	com.hihonor.health
+荣耀	com.hihonor.hnmusicplayer
+荣耀	com.hihonor.hnoffice
+荣耀	com.hihonor.hnofficelauncher
+荣耀	com.hihonor.hnvideoplayer
+荣耀	com.hihonor.magichome
+荣耀	com.hihonor.magictranslate
+荣耀	com.hihonor.magicvoice
+荣耀	com.hihonor.mirror
+荣耀	com.hihonor.mms
+荣耀	com.hihonor.notepad
+荣耀	com.hihonor.phoneservice
+荣耀	com.hihonor.photos
+荣耀	com.hihonor.search
+荣耀	com.hihonor.soundrecorder
+荣耀	com.hihonor.systemmanager
+荣耀	com.hihonor.tips
+荣耀	com.hihonor.vmall
+荣耀	com.hihonor.wallet
+荣耀	com.honor.browser
+荣耀	com.honor.camera
+锤子	com.smartisan.appstore
+锤子	com.smartisan.calendar
+锤子	com.smartisan.clock
+锤子	com.smartisan.notes
+锤子	com.smartisan.reader
+锤子	com.smartisanos.appstore
+锤子	com.smartisanos.calculator
+锤子	com.smartisanos.clock
+锤子	com.smartisanos.cloudsync
+锤子	com.smartisanos.compass
+锤子	com.smartisanos.filemanager
+锤子	com.smartisanos.gamestore
+锤子	com.smartisanos.handinhand
+锤子	com.smartisanos.home
+锤子	com.smartisanos.music
+锤子	com.smartisanos.notes
+锤子	com.smartisanos.quicksearch
+锤子	com.smartisanos.recorder
+锤子	com.smartisanos.sara
+锤子	com.smartisanos.screenrecorder
+锤子	com.smartisanos.security
+锤子	com.smartisanos.securitycenter
+锤子	com.smartisanos.smartfolder.aoa
+锤子	com.smartisanos.wallet
+锤子	com.smartisanos.weather
+魅族	com.flyme.meizu.store
+魅族	com.flyme.scanner
+魅族	com.flyme.videoclips
+魅族	com.meizu.customizecenter
+魅族	com.meizu.datamigration
+魅族	com.meizu.feedback
+魅族	com.meizu.filemanager
+魅族	com.meizu.flyme.calculator
+魅族	com.meizu.flyme.dsgame
+魅族	com.meizu.flyme.find
+魅族	com.meizu.flyme.flymebbs
+魅族	com.meizu.flyme.gamecenter
+魅族	com.meizu.flyme.mall
+魅族	com.meizu.flyme.scanner
+魅族	com.meizu.flyme.toolbox
+魅族	com.meizu.flyme.wallet
+魅族	com.meizu.flyme.weather
+魅族	com.meizu.mcare
+魅族	com.meizu.measure
+魅族	com.meizu.media.camera
+魅族	com.meizu.media.ebook
+魅族	com.meizu.media.gallery
+魅族	com.meizu.media.music
+魅族	com.meizu.media.reader
+魅族	com.meizu.media.video
+魅族	com.meizu.meijia
+魅族	com.meizu.mstore
+魅族	com.meizu.mznfcpay
+魅族	com.meizu.net.map
+魅族	com.meizu.net.pedometer
+魅族	com.meizu.notepaper
+魅族	com.meizu.notes
+魅族	com.meizu.safe
+魅族	com.meizu.sceneinfo
+魅族	com.meizu.todolist
+魅族	com.meizu.voiceassistant
+魅族	com.meizu.wear
+黑鲨	com.blackshark.calculator
+黑鲨	com.blackshark.calendar
+黑鲨	com.blackshark.deskclock
+黑鲨	com.blackshark.flutter_toolbox
+黑鲨	com.blackshark.forum
+黑鲨	com.blackshark.note
+黑鲨	com.blackshark.phonemanager
+黑鲨	com.blackshark.recorder

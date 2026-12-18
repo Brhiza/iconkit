@@ -5,7 +5,6 @@ import android.app.PendingIntent;
 import android.content.*;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.widget.*;
 import java.io.*;
 import java.net.*;
@@ -130,13 +129,13 @@ public final class Updates extends BroadcastReceiver {
             String notes=data.optString("releaseNotes","");
             new AlertDialog.Builder(a).setTitle("发现新版本 "+data.optString("version"))
                 .setMessage(notes).setNegativeButton("稍后",null)
-                .setPositiveButton("前往下载",(d,i)->{
-                    try {a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://tusi.cc/download/"+id)));}
-                    catch(ActivityNotFoundException | SecurityException e) {a.message("请用浏览器打开 tusi.cc 下载");}
-                }).show();
+                .setPositiveButton("下载更新 · "+((data.optLong("apkSize")+1048575)/1048576)+" MB",
+                    (d,i)->UpdateActivity.start(a,data)).show();
             p.edit().putInt("shown",code).remove("pending").apply();
         }
     }
+
+    private static boolean localPreview() { return Product.DEVELOPMENT; }
 
     static JSONObject fetch(String id,String pkg) throws Exception {
         HttpURLConnection c=(HttpURLConnection)new URL(UpdatePolicy.endpoint(id)+"latest.json").openConnection();
@@ -147,7 +146,7 @@ public final class Updates extends BroadcastReceiver {
         c.setRequestProperty("Accept","application/json");
         try {
             int status=c.getResponseCode();
-            if(status==404 && "toast-sugar".equals(id)) return new JSONObject();
+            if(status==404 && localPreview()) return new JSONObject();
             if(status!=200 || c.getContentType()==null || !c.getContentType().startsWith("application/json"))
                 throw new IOException();
             try(InputStream in=c.getInputStream(); ByteArrayOutputStream out=new ByteArrayOutputStream()) {
@@ -159,6 +158,8 @@ public final class Updates extends BroadcastReceiver {
                 JSONObject d=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8));
                 if(!Integer.valueOf(1).equals(d.get("schemaVersion")) || !"latest".equals(d.getString("channel"))
                     || !"android".equals(d.getString("platform")) || !(d.get("versionCode") instanceof Integer)
+                    || !(d.get("apkSize") instanceof Integer)
+                    || !UpdateFile.metadata(d.getLong("apkSize"),d.getString("sha256"))
                     || !UpdatePolicy.valid(id,pkg,d.getString("appId"),d.getString("packageName"),
                         d.getString("version"),d.getString("fileName"),d.getString("apkUrl"),d.getInt("versionCode")))
                     throw new IOException();

@@ -1,6 +1,7 @@
 """Usage: python3 tests/verify.py main.apk."""
 from pathlib import Path
 import sys
+import tempfile
 import re
 import os
 import subprocess
@@ -17,8 +18,15 @@ for line in (assets/'aliases.tsv').read_text().splitlines():
 # Check aapt2's final resource table, including every package still missing a class.
 compat={e.attrib['name']:e.text.split('/')[1] for e in ET.parse(root/'res/values/package_icons.xml').iter('item')}
 sdk=Path(os.environ.get('ANDROID_HOME') or Path.home()/'Library/Android/sdk')
+aapt = sdk/'build-tools/37.0.0/aapt2'
+manifest = ET.parse(root/'AndroidManifest.xml')
+sys.path.insert(0,str(root/'framework'))
+from product import Product
+product = Product(root)
+app_id = product.package
 for path in sys.argv[1:]:
-    table=subprocess.check_output([sdk/'build-tools/37.0.0/aapt2','dump','resources',path],text=True)
+    assert subprocess.check_output([aapt,'dump','packagename',path], text=True).strip() == app_id
+    table=subprocess.check_output([aapt,'dump','resources',path],text=True)
     compiled=dict(re.findall(r'resource 0x[0-9a-f]+ drawable/(\w+)\s+\(\) @drawable/(\w+)',table))
     assert all(compiled.get(key)==value for key,value in compat.items()), '主包包名别名未正确编译'
 
@@ -28,33 +36,57 @@ for path in sys.argv[1:]:
         assert 'res/xml/appfilter.xml' in names
         assert 'res/mipmap-anydpi-v26/ic_launcher.xml' in names
         assert z.read('res/mipmap-xxhdpi-v4/ic_launcher.png') == z.read('res/drawable-nodpi-v4/toast_self.png')
+        for name in ('catalog.tsv','aliases.tsv','launcher-labels.tsv'):
+            assert z.read('assets/'+name) == (assets/name).read_bytes(), name
+        from oem import inventory
+        variants=[tuple(row.split('\t')) for row in z.read('assets/official-variants.tsv').decode().splitlines()]
+        assert variants == inventory(root)[2]
+        searchable={r[4] for r in rows if r[4]} | {r[4] for r in variants}
+        from official import library
+        assert dict(line.split('\t') for line in z.read('assets/official-preferred.tsv').decode().splitlines()) == library(root)[1]
+        assert searchable=={p.stem for p in (assets/'smartisan').glob('*.png')}, '锤子原版存在手选不可见的资源'
         assert z.read('assets/no-launcher.tsv') == (assets/'no-launcher.tsv').read_bytes()
         assert z.read('assets/drawable.xml')==(assets/'drawable.xml').read_bytes()
         assert '锤子原版图标版权归锤子科技所有' in z.read('assets/NOTICE.txt').decode()
-        assert 'assets/template_base.apk' in names
+        assert {'assets/custom_base.dat','assets/custom_webp.dat'} <= names
+        for tpl in ('assets/custom_base.dat','assets/custom_webp.dat'):
+            raw = z.read(tpl)
+            assert raw.startswith(b'TPL1'), tpl
+            assert b'PK\x03\x04' not in raw and b'dex\n' not in raw, tpl
         assert 'classes.dex' in names
-        for ref in set(refs.values()) - {''}:
+        for ref in searchable:
             assert z.read('assets/smartisan/'+ref+'.png')==(assets/'smartisan'/(ref+'.png')).read_bytes()
-        assert not any(n.endswith(('.pk8','.jks','.keystore')) for n in names)
-        for source in (root/'res/drawable-nodpi').glob('*.png'):
-            assert z.read('res/drawable-nodpi-v4/'+source.name) == source.read_bytes(), source.name
+        assert not any(n.endswith(('.apk','.pk8','.jks','.keystore')) for n in names)
+        with tempfile.TemporaryDirectory() as expected:
+            if product.grade:
+                subprocess.run(['java','-Djava.awt.headless=true','-Djava.util.concurrent.ForkJoinPool.common.parallelism=7',
+                            'tools/Grade.java','build',expected],cwd=root,check=True)
+            else:
+                expected = root/'res/drawable-nodpi'
+            subprocess.run([sys.executable,'framework/icon_resources.py','verify',Path(path).resolve(),
+                            expected],cwd=root,check=True)
         assert z.read("assets/appfilter.xml") == (assets/"appfilter.xml").read_bytes() == (root/"res/xml/appfilter.xml").read_bytes()
         doc = ET.fromstring(z.read('assets/appfilter.xml'))
         for node in doc.iter('item'):
             assert node.get('drawable') in refs
         assert b'com.google.android.apps.youtube.music/' in z.read('assets/appfilter.xml')
         print(path, '逐图验证通过', len(refs))
-manifest=ET.parse(root/'AndroidManifest.xml')
 ns='{http://schemas.android.com/apk/res/android}'
 actions={i.get(ns+'name') for i in manifest.iter('action')}
 assert {'org.adw.ActivityStarter.THEMES','com.novalauncher.THEME','android.intent.action.GET_CONTENT'} <= actions
-assert [n.get(ns+'name') for n in manifest.iter('uses-permission')] == ['android.permission.INTERNET']
+assert [n.get(ns+'name') for n in manifest.iter('uses-permission')] == [
+    'android.permission.INTERNET','android.permission.REQUEST_INSTALL_PACKAGES']
+assert any(n.get(ns+'name')=='com.alice.toast.UpdateActivity' and n.get(ns+'exported')=='false'
+           for n in manifest.iter('activity'))
+assert any(n.get(ns+'name')=='com.alice.toast.UpdateProvider' and n.get(ns+'exported')=='false'
+           and n.get(ns+'grantUriPermissions')=='true'
+           and n.get(ns+'authorities')==manifest.getroot().get('package')+'.updates'
+           for n in manifest.iter('provider'))
 assert any(n.get(ns+'name')=='com.alice.toast.Updates' and n.get(ns+'exported')=='false'
            for n in manifest.iter('receiver'))
-import tempfile
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(['javac','--release','11','-d',tmp,root/'src/com/alice/toast/UpdatePolicy.java',
-                    root/'tests/CheckUpdates.java'],check=True)
+                    root/'src/com/alice/toast/UpdateFile.java',root/'tests/CheckUpdates.java'],check=True)
     subprocess.run(['java','-ea','-cp',tmp,'com.alice.toast.CheckUpdates'],check=True)
 
 pages={'calendar_d'+str(i) for i in range(1,32)}
@@ -105,6 +137,8 @@ for path in evidence:
         continue
     for row in path.read_text().splitlines():
         icon,package,activity,_=row.split('\t')
+        if (icon, package, activity) == ('toast_self', 'com.alice.toast', 'com.alice.toast.MainActivity'):
+            package = app_id  # 旧证据中的拟物自图标，在产品分支按自身包名核对。
         if activity:
             actual=components[f'ComponentInfo{{{package}/{activity}}}']
             assert bases.get(actual,actual)==icon, row
@@ -151,6 +185,10 @@ assert 'icon0a822cdb' in displayed
 assert components['ComponentInfo{com.tencent.mm/com.tencent.mm.ui.LauncherUI}']=='iconbe3df197'
 assert components['ComponentInfo{com.tencent.mm/com.tencent.mm.WeChatActivity}']=='iconbe3df197'
 assert components['ComponentInfo{com.xiaomi.midrop/com.xiaomi.midrop.HomeActivity}']=='toast_shareme'
+assert packages['com.baseus.intelligent']=='toast_baseus'
+assert components['ComponentInfo{com.baseus.intelligent/com.baseus.intelligent.view.SplashNewActivity}']=='toast_baseus'
+for activity in ('PadIconSplashActivity','SplashActivity'):
+    assert components[f'ComponentInfo{{my.maya.android/com.ss.android.ugc.aweme.splash.{activity}}}']=='toast_duoshan'
 assert 'ComponentInfo{com.xiaomi.midrop/app.lawnchair.LawnchairLauncher}' not in components
 for key in ['toast_lsposed','toast_lspatch','toast_hyperceiler','icond5d6f462','icona0e6232f','iconf6576c14']:
     assert key in displayed and any(k==key and section=='玩机工具' for k,_,section,*_ in rows)
@@ -169,11 +207,20 @@ assert 'me.weishu.kernelsu' not in packages
 adaptive=ET.parse(root/'res/mipmap-anydpi-v26/ic_launcher.xml')
 assert adaptive.find('background').get(ns+'drawable')=='@android:color/white'
 assert adaptive.find('foreground/inset').get(ns+'drawable')=='@drawable/toast_self'
-assert components['ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}']=='toast_self'
+providers = {}
+for provider in manifest.iter('provider'):
+    name = provider.get(ns+'name')
+    if name.startswith('.'):
+        name = app_id + name
+    assert provider.get(ns+'exported') == 'false' and provider.get(ns+'grantUriPermissions') == 'true'
+    providers[provider.get(ns+'authorities')] = name
+assert providers == {app_id+'.'+key: 'com.alice.toast.'+name for key, name in
+                     [('icons','MainActivity$IconProvider'),('updates','UpdateProvider'),('feedback','FeedbackProvider')]}
+assert components['ComponentInfo{'+app_id+'/com.alice.toast.MainActivity}']=='toast_self'
 for attr in ('icon','roundIcon'):
     assert manifest.find('application').get(ns+attr)=='@mipmap/ic_launcher'
-assert packages['com.alice.toast']==compat['com_alice_toast']=='toast_self'
-assert components['ComponentInfo{com.alice.toast.sugar/com.alice.toast.MainActivity}']=='toast_self'
-assert packages['com.alice.toast.sugar']==compat['com_alice_toast_sugar']=='toast_self'
-assert manifest.getroot().attrib['package']=='com.alice.toast.sugar'
+assert packages[app_id]==compat[app_id.replace('.','_')]=='toast_self'
+if product.style=='sugar':
+    assert components['ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}']=='toast_self'
+    assert packages['com.alice.toast']==compat['com_alice_toast']=='toast_self'
 assert 'toast_self' in displayed

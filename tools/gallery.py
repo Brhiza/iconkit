@@ -1,7 +1,11 @@
 """Build an offline, searchable gallery of dedicated illustrations, with no package list or network calls."""
 from pathlib import Path
 import json
+import sys
 root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root/'framework'))
+from product import Product
+name=Product(root).name
 def load(path):
     return [line.split('\t') for line in (root/path).read_text().splitlines()]
 art={k: (desc,group) for k,group,desc in load('design/illustrations.tsv')}
@@ -9,7 +13,7 @@ icons=[[k,n,category] for k,n,category,*_ in load('assets/catalog.tsv') if k in 
 data=json.dumps(icons,ensure_ascii=False).replace('<','\\u003c')
 page="""<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>吐司方糖 · 重绘图册</title>
+<title>__NAME__ · 重绘图册</title>
 <style>
 *{box-sizing:border-box}
 body{background:#fff9f1;color:#40291c;max-width:1260px;margin:auto;padding:0 24px 48px;font-family:system-ui,sans-serif}
@@ -27,7 +31,7 @@ dialog::backdrop{background:#44271966}dialog img{width:180px;height:180px}
 dialog button{background:#462918;padding:10px 30px;color:white}
 @media(max-width:550px){body{padding:0 12px 20px}main{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}h1{font-size:21px}}
 </style>
-<header><img src="../res/mipmap-xxhdpi/ic_launcher.png" alt=""><div><h1>吐司方糖 · 重绘图册</h1><p id="count"></p></div></header>
+<header><img src="../res/mipmap-xxhdpi/ic_launcher.png" alt=""><div><h1>__NAME__ · 重绘图册</h1><p id="count"></p></div></header>
 <section><input type="search" placeholder="搜索应用名称" aria-label="搜索应用名称"><select aria-label="按分类筛选"><option value="">全部分类</option></select></section>
 <main></main>
 <dialog><img alt=""><h2></h2><p></p><button>关闭</button></dialog>
@@ -50,4 +54,4 @@ function draw(){
 modal.onclick=()=>modal.close();q.oninput=filter.onchange=draw;draw()
 </script></html>"""
 assert len(icons)==len(art)
-(root/'dist/toast-gallery.html').write_text(page.replace('__ROWS__',data))
+(root/'dist/toast-gallery.html').write_text(page.replace('__NAME__',name).replace('__ROWS__',data))

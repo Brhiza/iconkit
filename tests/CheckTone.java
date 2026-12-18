@@ -8,10 +8,18 @@ class CheckTone {
   int filtered=0,unchanged=0;
   boolean all=args.length>2 && args[2].equals("--all");
   try(var apk=new ZipFile(args[0]);var custom=new ZipFile(args[1])) {
+   // ImageIO cannot read WebP. Validate the graded PNGs before using them as references.
+   File graded=new File("dist/graded");
+   if(apk.stream().anyMatch(e->e.getName().endsWith(".webp")) &&
+      new ProcessBuilder("python3","framework/icon_resources.py","verify",args[0],graded.getPath())
+        .inheritIO().start().waitFor()!=0) throw new IOException("请使用主包对应的 dist/graded");
    for(var e:java.util.Collections.list(apk.entries())){
     String n=e.getName();
-    if(!n.endsWith(".png")||!(n.startsWith("res/drawable-nodpi-v4/")||n.startsWith("assets/smartisan/")))continue;
-    try(var in=apk.getInputStream(e);var out=custom.getInputStream(custom.getEntry(n.replace("assets/smartisan/","res/drawable-nodpi-v4/")))){
+    boolean webp=n.endsWith(".webp");
+    if(!(webp||n.endsWith(".png"))||!(n.startsWith("res/drawable-nodpi-v4/")||n.startsWith("assets/smartisan/")))continue;
+    String png=new File(n).getName().replace(".webp",".png");
+    try(var in=webp?new FileInputStream(new File(graded,png)):apk.getInputStream(e);
+        var out=custom.getInputStream(custom.getEntry("res/drawable-nodpi-v4/"+png))){
      if(!all && n.startsWith("assets/")){
       if(!java.util.Arrays.equals(in.readAllBytes(),out.readAllBytes()))throw new IOException(n);
       unchanged++;continue;

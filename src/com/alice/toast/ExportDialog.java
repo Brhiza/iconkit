@@ -43,7 +43,7 @@ enum ExportDialog {
             String note=this==PNG?"192 × 192 透明 PNG，按包名命名。":"仅含静态图标。导入后在主题混搭中只选「图标」。";
             CheckBox compat=this==VIVO?new CheckBox(a):null;
             if(compat!=null) {
-                note="默认 320 px，四周透明留边以减少裁切。需要支持 ITZ 的导入工具。";
+                note="实验功能。默认 320 px，四周透明留边以减少裁切。部分 i主题版本无法导入本地 ITZ，第三方工具能否应用取决于系统版本。";
                 compat.setText("兼容模式 · 192 px（无额外留边）");
                 dialog.setView(compat);
             }
@@ -60,7 +60,7 @@ enum ExportDialog {
     private void save(MainActivity a,boolean deviceOnly) {
         Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType(this==APK?"application/vnd.android.package-archive":this==PNG?"application/zip":"application/octet-stream")
-            .putExtra(Intent.EXTRA_TITLE,(this==VIVO?"toast-sugar-320.":this==COMPAT?"toast-sugar-192.":"toast-sugar-custom.")+(this==APK?"apk":format.suffix));
+            .putExtra(Intent.EXTRA_TITLE,Product.PREFIX+(this==VIVO?"-320.":this==COMPAT?"-192.":"-custom.")+(this==APK?"apk":format.suffix));
         try { a.startActivityForResult(intent,BASE+ordinal()*2+(deviceOnly?1:0)); }
         catch(ActivityNotFoundException ex) { a.message("找不到系统文件选择器，请启用系统文件管理"); }
     }
