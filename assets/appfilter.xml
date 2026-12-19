@@ -7822,4 +7822,9 @@
     <item component="ComponentInfo{com.lianjia.beike/com.lianjia.activity.MainActivity}" drawable="icon977155e5" />
     <item component="ComponentInfo{com.taobao.shoppingstreets/com.intime.android.startup.Welcome}" drawable="icon6dd41c7f" />
     <item component="ComponentInfo{app.podcast.cosmos/app.podcast.cosmos.default}" drawable="icon977f5e12" />
+    <item component="ComponentInfo{cn.com.pansky.sxzgyl/cn.com.pansky.sxzgyl.MainActivity}" drawable="toast_mail_c99eb90184" />
+    <item component="ComponentInfo{cn.hsa.app.sx/cn.hsa.app.sx.ui.SplashActivity}" drawable="toast_mail_4816dc64b4" />
+    <item component="ComponentInfo{com.ccb.fintech.app.productions.xianga/com.alibaba.gov.android.zwfw.main.LoadingActivity}" drawable="toast_mail_b9bf5ad8e4" />
+    <item component="ComponentInfo{com.leapp.yapartywork/com.leapp.yapartywork.ui.activity.SplashScreenFirstActivity}" drawable="toast_mail_f134fb403a" />
+    <item component="ComponentInfo{com.wishsoft.yyj.phone/com.wishsoft.yyj.splash.SplashActivity}" drawable="toast_mail_ac11f23dde" />
 </resources>
