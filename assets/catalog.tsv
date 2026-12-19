@@ -93,7 +93,7 @@ icon6772d24a	阅读	新闻阅读	com.heytap.reader com.mci.smagazine com.oppo.re
 icon0d90c1fe	云闪付	金融	com.unionpay	s_1276a8b18da6171871fd3deb0a29c1d7
 iconeeaf469f	Firefox	工具	org.mozilla.firefox org.mozilla.fenix org.mozilla.firefox_beta	s_97b96af876362b92bcff4510d61934ab
 iconf6576c14	MT管理器	玩机工具	bin.mt.plus bin.mt.plus.canary bin.mt	
-icon8779236e	Via	工具	mark.via mark.via.gp	
+icon8779236e	Via	工具	mark.via mark.via.gp com.android.browser	
 iconcb2ca534	彩云天气	生活服务	com.nowcasting.activity	s_9360733e4f59bf68668cff3f4c233ca7
 icon2cdf3b19	录音	系统	com.coloros.soundrecorder com.sec.android.app.voicenote	s_0627f727e12acf10c08137e53669de30
 icon2f3b55bc	淘票票	购物	com.taobao.movie.android	s_eb2a799ab523049e981d7371a634c2da
@@ -2214,7 +2214,7 @@ icon081967b2	锤子远程协助	办公	com.smartisanos.handinhand	s_457c3e96c9bd
 icona7eedf2b	畅呼吸	智能设备		
 icon30f46012	读者	新闻阅读		
 icon8182a997	锤子阅读	新闻阅读		
-icon2f152e95	爱字体	个性化		
+icon2f152e95	爱字体	个性化	com.kapp.ifont	
 iconc74d5d80	水果忍者	游戏		
 icone7063996	京东快递骑手	购物		
 iconf40bcc96	尺子	工具		
@@ -3492,3 +3492,59 @@ toast_mail_4816dc64b4	陕西医保	运动健康	cn.hsa.app.sx
 toast_mail_b9bf5ad8e4	秦务员	生活服务	com.ccb.fintech.app.productions.xianga	
 toast_mail_f134fb403a	延安互联网党建云平台	办公	com.leapp.yapartywork	
 toast_mail_ac11f23dde	云阅卷	教育	com.wishsoft.yyj.phone	
+toast_mail_62b3173bec	BiliMusic	影音	app.bilimusic.mobile	
+toast_mail_f69abaddf4	内蒙古农商银行	金融	cn.com.nxy.mbank.neimeng	
+toast_mail_95372efb76	PrettyUp视频p图	摄影	com.accordion.prettyo.cn	
+toast_mail_8614a77333	智慧搜索	工具	com.aizhihui.app	
+toast_mail_ededb79304	国泰海通通财	金融	com.android.haitong	
+toast_mail_17787044d8	TalkAI练口语	教育	com.app.chatspeak2023	
+toast_mail_004385fb31	SDGun社区	社交	com.appbyme.app283982	
+toast_mail_5da6c8a468	Aria	影音	com.aria.music	
+toast_mail_2d97ee2129	AiCloud	工具	com.asustek.aicloud	
+toast_mail_9808b3d7c4	宝贝云	生活	com.bby.client	
+toast_mail_731b577d64	小X分身	工具	com.bly.dkplat	
+toast_mail_66314440cf	夜间护眼	工具	com.chenai.ieyes	
+toast_mail_e50ac5e40d	移动云手机	工具	com.chinamobile.hycloudphone	
+toast_mail_899e512a97	无忧行	出行	com.cmi.jegotrip	
+toast_mail_cf7c5ccca4	aFBN	游戏	com.codegg.afbn	
+toast_mail_cf2baee511	小福家	社交	com.coocaa.familychat	
+toast_mail_3ceb311b41	当贝家	工具	com.dangbei.remotecontroller	
+toast_mail_4077c1efc7	小当竞拍	购物	com.dh.auction	
+toast_mail_81955f78f5	加加电池	工具	com.dijia1124.plusplusbattery	
+toast_mail_a3e03450c3	归否	生活	com.dyz.myas	
+toast_mail_a2161e5e8b	EDIFIER Connect	工具	com.edifier.edifierconnect	
+toast_mail_fa85133633	艾莫音乐	影音	com.example.mycompose.ammusic	
+toast_mail_767e59bd86	小猿智能设备	教育	com.fenbi.megrez.parent	
+toast_mail_69f596967c	Sense图标包	个性化	com.fungus.iconpack.sense	
+toast_mail_798f0a43a4	KB视频工厂	摄影	com.idaodan.video.factory	
+toast_mail_b36e372372	云之家	办公	com.kdweibo.client	
+toast_mail_6572966ebb	欢心乐学	教育	com.lily.stu	
+toast_mail_787189c960	RD Client	办公	com.microsoft.rdc.android	
+toast_mail_6a13a01d3c	泰剧兔	影音	com.miku.tool	
+toast_mail_18f242ee92	宁路	生活	com.ningway.app	
+toast_mail_4231c6e409	宁路	生活	com.ningway.me	
+toast_mail_34205bbf2d	我的宁夏	生活	com.nx.nxapp	
+toast_mail_c93caeab4b	汉印错题	教育	com.poooli.printer	
+toast_mail_e104d49d73	Z-Lib	阅读	com.positron_it.zlib	
+toast_mail_2c9459195d	BBPlayer	影音	com.roitium.bbplayer	
+toast_mail_205241c453	极梦匠	教育	com.sanyuehuakai.blueRobot	
+toast_mail_1316228d18	Scandit Demo	工具	com.scandit.demoapp	
+toast_mail_872174d3ce	热血足球联盟HD	游戏	com.spriteStage.soccer	
+toast_mail_c45b40d3be	千聊	教育	com.thinkwu.live	
+toast_mail_f3b4126389	笑容加	健康	com.usmile.health	
+toast_mail_8ebd204b6f	新东方乐词	教育	com.xdf.recite	
+toast_mail_2607614043	小鸡游戏世界	游戏	com.xiaoji.xtouch	
+toast_mail_ddd0849e93	黔农云	金融	csii.com.qny	
+toast_mail_5ae6a72a50	抖二	影音	dkplugin.mrk.ugq	
+toast_mail_f44126f6ec	NXLoader	工具	io.github.davidbuchanan314.nxloader	
+toast_mail_1a1f14d3d6	mcpro24fps	摄影	lv.mcprotector.mcpro24fps.red	
+toast_mail_2b750884b0	KiotViet 管理	办公	net.citigo.kiotviet.manager	
+toast_mail_f55bfb6c33	易上网	工具	rwy.baoan.netsupervisor	
+toast_mail_8a38ce4978	连连控	工具	ry.asklink.mobile	
+toast_mail_13183f7dae	nian	生活	sa.nian.so	
+toast_mail_4924646f75	30天内练出六块腹肌	健康	sixpack.sixpackabs.absworkout	
+toast_mail_951f5e6105	无痛单词	教育	tech.xiangzi.painless	
+toast_mail_2333db1339	Nekogram	社交	tw.nekomimi.nekogram	
+toast_mail_7bda251085	弟子归	阅读	uni.UNI8B56641	
+toast_mail_4e86451dc2	宁师文书	办公	uni.app.UNI18819B3	
+toast_mail_eaad76adb6	Nagram	社交	xyz.nextalone.nagram	

@@ -110,7 +110,6 @@ com.jiepang.android	com.jiepang.android.SplashActivity	iuni
 com.jsdev.instasize	com.jsdev.instasize.activities.MainActivity	delta,lawn
 com.jsdev.instasize	com.jsdev.instasize.activity.EditorActivity	delta
 com.kanbox.wp	com.kanbox.wp.Main	iuni
-com.kapp.ifont	com.kapp.ifont.ui.SplashScreenActivity	arc,mist
 com.kekeclient_	com.kekeclient.activity.InitActivity	mist
 com.kingroot.kinguser	com.kingroot.kinguser.activitys.SliderMainActivity-Entry	delta,mist
 com.kingsoft.email	com.kingsoft.email.ui.launch.WelcomeActivity	mist
@@ -846,8 +845,6 @@ com.wumii.android.mimi	com.wumii.android.mimi.ui.activities.NavigationActivity	x
 com.wzm.moviepic	com.wzm.moviepic.SplashActivity	apk,xml_9bf1e5f454
 com.wzm.moviepic	com.wzm.moviepic.ui.activity.SplashActivity	xml_143cbe9c87,xml_20966b3a9c
 com.xcar.activity	com.xcar.activity.ui.EntryActivity	apk,xml_06ae5a1b4e
-com.xdf.recite	com.xdf.recite.android.ui.activity.load.ActivityWelcome	apk
-com.xdf.recite	com.xdf.recite.android.ui.activity.load.WelcomeActivity	xml_20966b3a9c,xml_3499604262
 com.xfplay.play	com.xfplay.play.gui.MainActivity	apk,xml_9bf1e5f454
 com.xfplay.play	com.xfplay.play.gui.StartWindowsActivity	xml_20966b3a9c
 com.xfplay.play	com.xfplay.play.gui.WelcomeActivity	xml_0646180f7d,xml_1933c56c6c,xml_20966b3a9c,xml_3ab57c0e94
