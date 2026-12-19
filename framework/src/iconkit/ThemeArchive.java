@@ -3,10 +3,13 @@ package iconkit;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.zip.*;
 
 /** Streaming static icon packages. No wallpaper, system overlays or device identifiers. */
 public final class ThemeArchive {
+    private static final Pattern VALID_PACKAGE = Pattern.compile("[a-zA-Z0-9_]+(\\.[a-zA-Z0-9_]+)*");
+
     public enum Format {
         ITZ("itz","icons/"), ITZ_COMPAT("itz","icons/"), MTZ("mtz","res/drawable-xxhdpi/"),
         HWT("hwt",""), HNT("hnt",""), COLOR("theme","res/drawable-xxhdpi/"), ZIP("zip","");
@@ -24,7 +27,20 @@ public final class ThemeArchive {
     }
 
     private static String xml(String s) {
-        return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
+        StringBuilder out=new StringBuilder(s.length());
+        for(int i=0;i<s.length();i++) {
+            char c=s.charAt(i);
+            if(c<0x20 && c!='\t' && c!='\n' && c!='\r') continue;
+            switch(c) {
+                case '&': out.append("&amp;"); break;
+                case '<': out.append("&lt;"); break;
+                case '>': out.append("&gt;"); break;
+                case '"': out.append("&quot;"); break;
+                case '\'': out.append("&apos;"); break;
+                default: out.append(c);
+            }
+        }
+        return out.toString();
     }
     private static String metadata(Format f,String name,String author,String version) {
         String title=xml(name), by=xml(author), v=xml(version);
@@ -65,12 +81,22 @@ public final class ThemeArchive {
         z.closeEntry();
     }
 
+    private static void dir(ZipOutputStream z,String path) throws IOException {
+        ZipEntry entry=new ZipEntry(path);
+        entry.setMethod(ZipEntry.STORED);
+        entry.setSize(0);
+        entry.setCompressedSize(0);
+        entry.setCrc(0);
+        z.putNextEntry(entry);
+        z.closeEntry();
+    }
+
     private static void images(ZipOutputStream z,Format format,Map<String,String> icons,Renderer renderer) throws IOException {
         StringBuilder index=new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iconinfo>\n");
         int n=0;
         for(Map.Entry<String,String> entry:icons.entrySet()) {
             String pkg=entry.getKey();
-            if(!pkg.matches("[a-zA-Z0-9_]+(\\.[a-zA-Z0-9_]+)*")) throw new IOException("无法使用此包名导出主题");
+            if(!VALID_PACKAGE.matcher(pkg).matches()) throw new IOException("无法使用此包名导出主题");
             String file=pkg+".png";
             if(format==Format.COLOR) {
                 file="icon_"+(++n)+".png";
@@ -93,7 +119,6 @@ public final class ThemeArchive {
                              Map<String,String> icons,Renderer renderer) throws IOException {
         if(icons.isEmpty()) throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
         try(ZipOutputStream outer=ThemeZip.open(new BufferedOutputStream(destination,131072),format)) {
-
             if(format!=Format.ZIP)
                 text(outer,format==Format.COLOR?"themeInfo.xml":"description.xml",metadata(format,name,author,version));
             if(format.nested()) {
@@ -103,19 +128,25 @@ public final class ThemeArchive {
                     @Override public void close() throws IOException { flush(); }
                 },format)) {
                     images(inner,format,icons,renderer);
+                    inner.finish();
                 }
                 outer.closeEntry();
             } else images(outer,format,icons,renderer);
             if(format.vivo()) {
-                for(String path:new String[]{"preview/preview_launcher_1.png","thumb/thumb_0.png","thumbnail.png"}) {
+                ByteArrayOutputStream full=new ByteArrayOutputStream(262144);
+                renderer.preview(0,4,8,1080,2376,true,full);
+                byte[] fullBytes=full.toByteArray();
+                for(String path:new String[]{"preview/preview_launcher_1.png","thumb/thumb_0.png"}) {
                     outer.putNextEntry(new ZipEntry(path));
-                    if(path.equals("thumbnail.png")) renderer.preview(0,3,4,540,720,true,outer);
-                    else renderer.preview(0,4,8,1080,2376,true,outer);
+                    outer.write(fullBytes);
                     outer.closeEntry();
                 }
+                outer.putNextEntry(new ZipEntry("thumbnail.png"));
+                renderer.preview(0,3,4,540,720,true,outer);
+                outer.closeEntry();
             }
             if(format==Format.HWT || format==Format.HNT || format==Format.MTZ) {
-                text(outer,"preview/","");
+                dir(outer,"preview/");
                 preview(outer,renderer,"preview_icons_0",0,4,8,1080,2160);
                 if(format!=Format.MTZ) {
                     preview(outer,renderer,"preview_icons_1",32,4,8,1080,2160);
@@ -123,6 +154,7 @@ public final class ThemeArchive {
                     preview(outer,renderer,"icon_small_1",0,2,2,640,640);
                 }
             }
+            outer.finish();
         }
     }
 }

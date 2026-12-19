@@ -1,77 +1,110 @@
-"""Usage: python3 tests/verify.py main.apk."""
+"""Usage: python3 tests/verify.py [--graded-dir DIR] main.apk."""
+import argparse
 from pathlib import Path
 import sys
 import tempfile
 import re
-import os
 import subprocess
 import zipfile
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
-assets = root / 'assets'
-rows = [row.split('\t') for row in (assets/'catalog.tsv').read_text().splitlines()]
-refs = {key: original for key,name,section,pkgs,original in rows}
-for line in (assets/'aliases.tsv').read_text().splitlines():
-    key,source,original = line.split('\t')
-    refs[key] = original
-# Check aapt2's final resource table, including every package still missing a class.
-compat={e.attrib['name']:e.text.split('/')[1] for e in ET.parse(root/'res/values/package_icons.xml').iter('item')}
-sdk=Path(os.environ.get('ANDROID_HOME') or Path.home()/'Library/Android/sdk')
-aapt = sdk/'build-tools/37.0.0/aapt2'
-manifest = ET.parse(root/'AndroidManifest.xml')
-sys.path.insert(0,str(root/'framework'))
+sys.path.insert(0, str(root / 'framework'))
+from common import parse_appfilter, read_tsv, sdk_tools
 from product import Product
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--graded-dir', type=Path, help='复用当次构建已生成的校色目录（仍抽样重算核对）')
+parser.add_argument('apks', nargs='+')
+cli = parser.parse_args()
+
+assets = root / 'assets'
+rows = read_tsv(assets / 'catalog.tsv')
+refs = {key: original for key, name, section, pkgs, original in rows}
+alias_rows = read_tsv(assets / 'aliases.tsv')
+for key, source, original in alias_rows:
+    refs[key] = original
+# Check aapt2's final resource table, including package and alias mappings.
+compat = {e.attrib['name']: e.text.split('/')[1] for e in ET.parse(root / 'res/values/package_icons.xml').iter('item')}
+alias_xml = root / 'res/values/alias_icons.xml'
+alias_map = {e.attrib['name']: e.text.split('/')[1] for e in ET.parse(alias_xml).iter('item')} if alias_xml.is_file() else {}
+_, bt, _ = sdk_tools()
+aapt = bt / 'aapt2'
+manifest = ET.parse(root / 'AndroidManifest.xml')
 product = Product(root)
 app_id = product.package
-for path in sys.argv[1:]:
-    assert subprocess.check_output([aapt,'dump','packagename',path], text=True).strip() == app_id
-    table=subprocess.check_output([aapt,'dump','resources',path],text=True)
-    compiled=dict(re.findall(r'resource 0x[0-9a-f]+ drawable/(\w+)\s+\(\) @drawable/(\w+)',table))
-    assert all(compiled.get(key)==value for key,value in compat.items()), '主包包名别名未正确编译'
+
+
+def verify_graded_dir(graded_dir):
+    all_pngs = sorted(p.name for p in (root / 'res/drawable-nodpi').glob('*.png'))
+    if not all_pngs:
+        raise ValueError('源图目录为空')
+    step = max(1, len(all_pngs) // 31)
+    sample = sorted({'toast_self.png', *all_pngs[::step][:31]})
+    with tempfile.TemporaryDirectory() as tmp:
+        lst = Path(tmp) / 'sample.txt'
+        lst.write_text('\n'.join(sample) + '\n', encoding='utf-8')
+        subprocess.run(['java', '-Djava.awt.headless=true', 'tools/Grade.java', 'build', tmp, '@' + str(lst)],
+                       cwd=root, check=True)
+        for name in sample:
+            if (Path(tmp) / name).read_bytes() != (graded_dir / name).read_bytes():
+                raise ValueError(f'校色缓存抽样不一致：{name}')
+
+
+for path in cli.apks:
+    assert subprocess.check_output([aapt, 'dump', 'packagename', path], text=True).strip() == app_id
+    table = subprocess.check_output([aapt, 'dump', 'resources', path], text=True)
+    compiled = dict(re.findall(r'resource 0x[0-9a-f]+ drawable/(\w+)\s+\(\) @drawable/(\w+)', table))
+    assert all(compiled.get(key) == value for key, value in compat.items()), '主包包名别名未正确编译'
+    assert all(compiled.get(key) == value for key, value in alias_map.items()), '主包图标别名未正确编译'
 
     with zipfile.ZipFile(path) as z:
-        names=set(z.namelist())
-        assert len(names)==len(z.namelist())
+        names = set(z.namelist())
+        assert len(names) == len(z.namelist())
         assert 'res/xml/appfilter.xml' in names
         assert 'res/mipmap-anydpi-v26/ic_launcher.xml' in names
         assert z.read('res/mipmap-xxhdpi-v4/ic_launcher.png') == z.read('res/drawable-nodpi-v4/toast_self.png')
-        for name in ('catalog.tsv','aliases.tsv','launcher-labels.tsv'):
-            assert z.read('assets/'+name) == (assets/name).read_bytes(), name
+        for name in ('catalog.tsv', 'aliases.tsv', 'launcher-labels.tsv'):
+            assert z.read('assets/' + name) == (assets / name).read_bytes(), name
         from oem import inventory
-        variants=[tuple(row.split('\t')) for row in z.read('assets/official-variants.tsv').decode().splitlines()]
+        variants = [tuple(row.split('\t')) for row in z.read('assets/official-variants.tsv').decode('utf-8').splitlines()]
         assert variants == inventory(root)[2]
-        searchable={r[4] for r in rows if r[4]} | {r[4] for r in variants}
+        searchable = {r[4] for r in rows if r[4]} | {r[4] for r in variants}
         from official import library
-        assert dict(line.split('\t') for line in z.read('assets/official-preferred.tsv').decode().splitlines()) == library(root)[1]
-        assert searchable=={p.stem for p in (assets/'smartisan').glob('*.png')}, '锤子原版存在手选不可见的资源'
-        assert z.read('assets/no-launcher.tsv') == (assets/'no-launcher.tsv').read_bytes()
-        assert z.read('assets/drawable.xml')==(assets/'drawable.xml').read_bytes()
-        assert '锤子原版图标版权归锤子科技所有' in z.read('assets/NOTICE.txt').decode()
-        assert {'assets/custom_base.dat','assets/custom_webp.dat'} <= names
-        for tpl in ('assets/custom_base.dat','assets/custom_webp.dat'):
+        assert dict(line.split('\t') for line in z.read('assets/official-preferred.tsv').decode('utf-8').splitlines()) == library(root)[1]
+        assert searchable == {p.stem for p in (assets / 'smartisan').glob('*.png')}, '锤子原版存在手选不可见的资源'
+        assert z.read('assets/no-launcher.tsv') == (assets / 'no-launcher.tsv').read_bytes()
+        assert z.read('assets/drawable.xml') == (assets / 'drawable.xml').read_bytes()
+        assert '锤子原版图标版权归锤子科技所有' in z.read('assets/NOTICE.txt').decode('utf-8')
+        assert {'assets/custom_base.dat', 'assets/custom_webp.dat'} <= names
+        for tpl in ('assets/custom_base.dat', 'assets/custom_webp.dat'):
             raw = z.read(tpl)
             assert raw.startswith(b'TPL1'), tpl
             assert b'PK\x03\x04' not in raw and b'dex\n' not in raw, tpl
         assert 'classes.dex' in names
         for ref in searchable:
-            assert z.read('assets/smartisan/'+ref+'.png')==(assets/'smartisan'/(ref+'.png')).read_bytes()
-        assert not any(n.endswith(('.apk','.pk8','.jks','.keystore')) for n in names)
-        with tempfile.TemporaryDirectory() as expected:
-            if product.grade:
-                subprocess.run(['java','-Djava.awt.headless=true','-Djava.util.concurrent.ForkJoinPool.common.parallelism=7',
-                            'tools/Grade.java','build',expected],cwd=root,check=True)
-            else:
-                expected = root/'res/drawable-nodpi'
-            subprocess.run([sys.executable,'framework/icon_resources.py','verify',Path(path).resolve(),
-                            expected],cwd=root,check=True)
-        assert z.read("assets/appfilter.xml") == (assets/"appfilter.xml").read_bytes() == (root/"res/xml/appfilter.xml").read_bytes()
+            assert z.read('assets/smartisan/' + ref + '.png') == (assets / 'smartisan' / (ref + '.png')).read_bytes()
+        assert not any(n.endswith(('.apk', '.pk8', '.jks', '.keystore')) for n in names)
+        if not product.grade:
+            subprocess.run([sys.executable, 'framework/icon_resources.py', 'verify', Path(path).resolve(),
+                            root / 'res/drawable-nodpi'], cwd=root, check=True)
+        elif cli.graded_dir is not None:
+            verify_graded_dir(cli.graded_dir)
+            subprocess.run([sys.executable, 'framework/icon_resources.py', 'verify', Path(path).resolve(),
+                            cli.graded_dir.resolve()], cwd=root, check=True)
+        else:
+            with tempfile.TemporaryDirectory() as expected:
+                subprocess.run(['java', '-Djava.awt.headless=true', 'tools/Grade.java', 'build', expected],
+                               cwd=root, check=True)
+                subprocess.run([sys.executable, 'framework/icon_resources.py', 'verify', Path(path).resolve(),
+                                expected], cwd=root, check=True)
+        assert z.read("assets/appfilter.xml") == (assets / "appfilter.xml").read_bytes() == (root / "res/xml/appfilter.xml").read_bytes()
         doc = ET.fromstring(z.read('assets/appfilter.xml'))
         for node in doc.iter('item'):
             assert node.get('drawable') in refs
         assert b'com.google.android.apps.youtube.music/' in z.read('assets/appfilter.xml')
         print(path, '逐图验证通过', len(refs))
-ns='{http://schemas.android.com/apk/res/android}'
+ns = '{http://schemas.android.com/apk/res/android}'
 actions={i.get(ns+'name') for i in manifest.iter('action')}
 assert {'org.adw.ActivityStarter.THEMES','com.novalauncher.THEME','android.intent.action.GET_CONTENT'} <= actions
 assert [n.get(ns+'name') for n in manifest.iter('uses-permission')] == [
@@ -106,12 +139,12 @@ for component, key in components.items():
 assert components['ComponentInfo{com.google.android.GoogleCamera/com.android.camera.CameraLauncher}'] == 'icon0f7ec9a9'
 assert manifest.find('queries/intent/category').get(ns+'name')=='android.intent.category.LAUNCHER'
 assert components['ComponentInfo{com.zhiliaoapp.musically/com.ss.android.ugc.aweme.splash.SplashActivity}']=='iconb24fea5f'
-for row in (root/'design/components-1.2.0.tsv').read_text().splitlines():
+for row in (root/'design/components-1.2.0.tsv').read_text(encoding='utf-8').splitlines():
     package,activity,icon,_=row.split('\t')
     assert components[f'ComponentInfo{{{package}/{activity}}}']==icon
 
 # 品牌商店与多渠道游戏允许别名，禁止不同入口相互覆盖。
-bases={r.split('\t')[0]:r.split('\t')[1] for r in (assets/'aliases.tsv').read_text().splitlines()}
+bases={r[0]:r[1] for r in alias_rows}
 packages={i.get('name'):i.get('drawable') for i in doc.iter('package')}
 # 逐包检查主包实际指向的图标，渠道别名还原为主图。允许一包多个入口。
 assert components['ComponentInfo{com.xiaofeiji.app.disk/com.xiaofeiji.app.disk.MainActivity}']=='toast_feijipan'
@@ -220,7 +253,11 @@ assert components['ComponentInfo{'+app_id+'/com.alice.toast.MainActivity}']=='to
 for attr in ('icon','roundIcon'):
     assert manifest.find('application').get(ns+attr)=='@mipmap/ic_launcher'
 assert packages[app_id]==compat[app_id.replace('.','_')]=='toast_self'
-if product.style=='sugar':
+assert manifest.find('application').get(ns+'resizeableActivity')=='true', '未启用折叠屏 resizeableActivity'
+for act in manifest.iter('activity'):
+    cfg=act.get(ns+'configChanges','')
+    assert {'orientation','screenSize','screenLayout','smallestScreenSize','keyboardHidden'} <= set(cfg.split('|')), act.get(ns+'name')
+if not product.base:
     assert components['ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}']=='toast_self'
     assert packages['com.alice.toast']==compat['com_alice_toast']=='toast_self'
 assert 'toast_self' in displayed

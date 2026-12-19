@@ -3,8 +3,8 @@ package com.alice.toast;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.*;
-
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.graphics.Bitmap;
@@ -13,21 +13,23 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import android.text.*;
-import android.util.LruCache;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.Collator;
 import java.util.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
     static final int INK=0xff412819, MUTED=0xff80654f, ACCENT=0xffa84116,
@@ -36,15 +38,22 @@ public final class MainActivity extends Activity {
     static final String PACK_NAME=Product.NAME;
     static final String CUSTOM_NAME=Product.CUSTOM;
     static final String COPYRIGHT="锤子原版图标版权归锤子科技所有";
+    static final int MAX_CONTENT_DP=760;
+    private static final Map<String,String> SHORT_LABELS=new HashMap<>();
+    static {
+        SHORT_LABELS.put("Google Play 游戏","Play 游戏");
+        SHORT_LABELS.put("Google 云端硬盘","Google 云盘");
+    }
 
     private static final class Icon {
-        final String id, name, section, packages, original, keywords, launcherNote;
+        final String id, name, nameLower, section, packages, original, keywords, launcherNote;
         final boolean officialOnly;
         Icon(String line, Map<String,String> aliases, Map<String,String> inactive, boolean officialOnly) {
             this.officialOnly=officialOnly;
             String[] fields=line.split("\t",-1);
             id=fields[0];
             name=fields[1];
+            nameLower=name.toLowerCase(Locale.ROOT);
             section=fields[2];
             packages=fields[3];
             original=fields.length>4 ? fields[4] : "";
@@ -58,39 +67,52 @@ public final class MainActivity extends Activity {
             return ALL.equals(type) || section.equals(type) || (NO_LAUNCHER.equals(type) && !launcherNote.isEmpty());
         }
         int searchRank(String query) {
-            if(name.equalsIgnoreCase(query)) return 0;
-            if(name.regionMatches(true,0,query,0,query.length())) return 1;
-            return name.toLowerCase(Locale.ROOT).contains(query) ? 2 : 3;
+            if(nameLower.equals(query)) return 0;
+            if(nameLower.startsWith(query)) return 1;
+            return nameLower.contains(query) ? 2 : 3;
         }
         boolean replaced(boolean enabled) { return enabled && !original.isEmpty(); }
         String key(boolean enabled) { return replaced(enabled) ? "s/"+original : "t/"+id; }
     }
 
     private final List<Icon> library=new ArrayList<>(), results=new ArrayList<>();
-
+    private final Set<String> libraryIds=new HashSet<>();
     private final Set<String> sections=new TreeSet<>(Collator.getInstance(Locale.CHINA));
-    private final ExecutorService executor=Executors.newFixedThreadPool(3);
-    private final LruCache<String,Bitmap> images=new LruCache<String,Bitmap>(20*1024*1024) {
-        @Override protected int sizeOf(String key,Bitmap value) { return value.getByteCount(); }
-    };
+    private final Handler mainHandler=new Handler(Looper.getMainLooper());
+    private final Runnable pendingSearch=this::refresh;
     private final Tiles tiles=new Tiles();
+    private IconLoader iconLoader;
     private boolean picking;
     private Updates.Screen updates;
     private CustomUi custom;
     private TextView customize;
-    private LinearLayout libraryPage;
+    private LinearLayout libraryPage, header, nav;
     private FrameLayout pages;
     private String section=ALL;
     private int mode;
+    private int thumbPx;
     private TextView subtitle, title, empty, notice;
     private final String[] tabs={"图标库","通用适配","锤子原版","收藏"};
-    private LinearLayout chips, nav;
+    private LinearLayout chips;
     private EditText query;
     private GridView grid;
     private SharedPreferences favorites;
+    private GradientDrawable navActiveBg, navIdleBg, chipActiveBg, chipIdleBg;
+    private Object backCallback;
+    private boolean backRegistered;
+    private boolean imeVisible;
+    private int sysLeft, sysTop, sysRight, sysBottom;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        iconLoader=new IconLoader(this);
+        iconLoader.preloadResIds();
+        thumbPx=Math.max(128,Math.min(192,dp(64)));
+        navActiveBg=round(CREAM,18);
+        navIdleBg=round(MILK,18);
+        chipActiveBg=round(INK,19);
+        chipIdleBg=round(MILK,19);
+
         String action=getIntent().getAction();
         picking=Intent.ACTION_PICK.equals(action) || Intent.ACTION_GET_CONTENT.equals(action)
                 || "org.adw.launcher.icons.ACTION_PICK_ICON".equals(action)
@@ -104,8 +126,8 @@ public final class MainActivity extends Activity {
 
         LinearLayout root=libraryPage=layout(true);
         root.setFocusableInTouchMode(true);
-        root.setPadding(dp(16),dp(4),dp(16),dp(3));
-        LinearLayout header=layout(false);
+        root.setBackgroundColor(MILK);
+        header=layout(false);
         ImageView logo=new ImageView(this);
         logo.setImageResource(R.drawable.toast_self);
         header.addView(logo,dp(54),dp(54));
@@ -123,6 +145,7 @@ public final class MainActivity extends Activity {
             hideKeyboard();
             if(custom==null) custom=new CustomUi(this,null);
             custom.show();
+            syncBackCallback();
         });
         header.addView(customize,-2,dp(44));
         TextView help=button("?",false);
@@ -134,6 +157,7 @@ public final class MainActivity extends Activity {
         helpSize.leftMargin=dp(6);
         header.addView(help,helpSize);
         root.addView(header,-1,dp(76));
+
         LinearLayout bar=layout(false);
         GradientDrawable outline=round(WHITE,17);
         outline.setStroke(dp(1),0xffecdecf);
@@ -152,6 +176,7 @@ public final class MainActivity extends Activity {
         watch(query,()->clear.setVisibility(query.length()>0?View.VISIBLE:View.INVISIBLE));
         bar.addView(clear,dp(44),dp(44));
         root.addView(bar,spaced(48,2));
+
         HorizontalScrollView categories=new HorizontalScrollView(this);
         categories.setHorizontalScrollBarEnabled(false);
         chips=layout(false);
@@ -163,11 +188,11 @@ public final class MainActivity extends Activity {
         notice.setBackground(round(CREAM,10));
         notice.setVisibility(View.GONE);
         root.addView(notice,-1,dp(34));
+
         grid=new GridView(this);
         grid.setPadding(0,dp(10),0,dp(6));
         grid.setClipToPadding(false);
         grid.setVerticalScrollBarEnabled(false);
-        grid.setNumColumns(Math.max(3,Math.min(9,(getResources().getConfiguration().screenWidthDp-32)/86)));
         grid.setAdapter(tiles);
         grid.setSelector(round(CREAM,14));
         grid.setDrawSelectorOnTop(false);
@@ -179,9 +204,11 @@ public final class MainActivity extends Activity {
         root.addView(grid,new LinearLayout.LayoutParams(-1,0,1));
         root.addView(empty,new LinearLayout.LayoutParams(-1,0,1));
         grid.setEmptyView(empty);
+
         View line=new View(this);
         line.setBackgroundColor(0xffeaded0);
         root.addView(line,-1,dp(1));
+
         nav=layout(false);
         int[] glyphs={R.drawable.library,R.drawable.shapes,R.drawable.hammer,R.drawable.star};
         for(int i=0;i<tabs.length;i++){
@@ -202,22 +229,116 @@ public final class MainActivity extends Activity {
             nav.addView(item,new LinearLayout.LayoutParams(0,dp(60),1));
         }
         root.addView(nav,spaced(62,4));
+
         pages=new FrameLayout(this);
+        pages.setBackgroundColor(MILK);
         pages.addView(root);
         setContentView(pages);
-        root.requestFocus();
-        root.addOnLayoutChangeListener((v,l,t,r,b,oldL,oldT,oldR,oldB)->{
-            // Keep the results visible on small landscape screens and above the keyboard.
-            header.setVisibility(b-t<dp(420) && query.hasFocus()?View.GONE:View.VISIBLE);
-            nav.setVisibility(b-t<dp(335)?View.GONE:View.VISIBLE);
+        pages.setOnApplyWindowInsetsListener((v,insets)->{
+            if(Build.VERSION.SDK_INT>=30) {
+                android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime=insets.getInsets(WindowInsets.Type.ime());
+                sysLeft=bars.left;
+                sysTop=bars.top;
+                sysRight=bars.right;
+                sysBottom=Math.max(bars.bottom,ime.bottom);
+                imeVisible=insets.isVisible(WindowInsets.Type.ime());
+            } else {
+                sysLeft=insets.getSystemWindowInsetLeft();
+                sysTop=insets.getSystemWindowInsetTop();
+                sysRight=insets.getSystemWindowInsetRight();
+                sysBottom=insets.getSystemWindowInsetBottom();
+                imeVisible=sysBottom>dp(120);
+            }
+            applyResponsiveLayout();
+            return insets;
         });
-        watch(query,this::refresh);
+        applyResponsiveLayout();
+        root.requestFocus();
+        root.addOnLayoutChangeListener((v,l,t,r,b,oldL,oldT,oldR,oldB)->updateImeChrome(b-t));
+        watch(query,()->{
+            mainHandler.removeCallbacks(pendingSearch);
+            mainHandler.postDelayed(pendingSearch,120);
+        });
         if(state!=null) query.setText(state.getString("query",""));
         empty.setText("正在读取图标…");
-        executor.execute(this::readLibrary);
+        iconLoader.run(this::readLibrary);
         if(!picking && state!=null && state.getBoolean("custom")) {
             custom=new CustomUi(this,state);
             custom.restore(state);
+        }
+        syncBackCallback();
+    }
+
+    private void updateImeChrome(int height) {
+        header.setVisibility(imeVisible && height<dp(480) && query.hasFocus()?View.GONE:View.VISIBLE);
+        nav.setVisibility(imeVisible?View.GONE:View.VISIBLE);
+    }
+
+    int horizontalPadding(int baseDp) {
+        int base=dp(baseDp);
+        int width=getResources().getDisplayMetrics().widthPixels-sysLeft-sysRight;
+        int max=dp(MAX_CONTENT_DP);
+        return width>max?(width-max)/2:base;
+    }
+
+    void applyPageInsets(View page,int baseHPadDp,int topDp,int bottomDp) {
+        int h=horizontalPadding(baseHPadDp);
+        page.setPadding(sysLeft+h,sysTop+dp(topDp),sysRight+h,sysBottom+dp(bottomDp));
+    }
+
+    private void applyResponsiveLayout() {
+        applyPageInsets(libraryPage,16,4,3);
+        int availPx=getResources().getDisplayMetrics().widthPixels-sysLeft-sysRight;
+        int contentDp=Math.min(MAX_CONTENT_DP,Math.round(availPx/getResources().getDisplayMetrics().density));
+        grid.setNumColumns(Math.max(3,Math.min(10,(contentDp-32)/86)));
+        updateImeChrome(libraryPage.getHeight()>0?libraryPage.getHeight():getResources().getDisplayMetrics().heightPixels);
+        if(custom!=null) custom.applyInsets();
+    }
+
+    @Override public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        thumbPx=Math.max(128,Math.min(192,dp(64)));
+        applyResponsiveLayout();
+    }
+
+    boolean hasIcon(String id) { return libraryIds.contains(id); }
+    boolean hasOriginalAsset(String id) { return iconLoader.hasOriginalAsset(id); }
+
+    List<String> sampleToastKeys(int count) {
+        List<String> keys=new ArrayList<>(count);
+        for(Icon icon:library) {
+            if(!icon.officialOnly) {
+                keys.add("t/"+icon.id);
+                if(keys.size()>=count) break;
+            }
+        }
+        return keys;
+    }
+
+    String sampleOriginalKey() {
+        for(Icon icon:library) {
+            if(!icon.original.isEmpty()) return "s/"+icon.original;
+        }
+        return null;
+    }
+
+    private void syncBackCallback() {
+        if(Build.VERSION.SDK_INT<33) return;
+        boolean need=custom!=null && custom.isActive();
+        if(need && !backRegistered) {
+            if(backCallback==null) {
+                backCallback=(OnBackInvokedCallback)()->{
+                    if(custom!=null) custom.back();
+                    syncBackCallback();
+                };
+            }
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT,(OnBackInvokedCallback)backCallback);
+            backRegistered=true;
+        } else if(!need && backRegistered) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((OnBackInvokedCallback)backCallback);
+            backRegistered=false;
         }
     }
 
@@ -254,13 +375,16 @@ public final class MainActivity extends Activity {
                     data.add(new Icon(resolveArchiveLabel(line),aliases,inactive,true));
             }
         } catch(Exception ex) {
-            runOnUiThread(()->empty.setText("图标目录读取失败，请重新安装完整版本"));
+            runOnUiThread(()->{ if(!isFinishing() && !isDestroyed()) empty.setText("图标目录读取失败，请重新安装完整版本"); });
             return;
         }
         runOnUiThread(()->{
             if(isDestroyed()) return;
             library.addAll(data);
-            for(Icon icon:data) sections.add(icon.section);
+            for(Icon icon:data) {
+                if(!icon.officialOnly) libraryIds.add(icon.id);
+                sections.add(icon.section);
+            }
             sections.add(NO_LAUNCHER);
             empty.setText("没有找到图标，试试其他分类或关键词");
             rebuildChips();
@@ -273,33 +397,37 @@ public final class MainActivity extends Activity {
         if(!line.endsWith("\tpending")) return line;
         String[] row=line.split("\t",-1);
         if(row.length!=7) return line;
-        String title=row[1];
+        String titleText=row[1];
         try {
             android.content.pm.PackageManager pm=getPackageManager();
             CharSequence label=pm.getApplicationLabel(pm.getApplicationInfo(row[3],0));
             String local=label==null?"":label.toString().replaceAll("[\\p{Cntrl}]"," ").trim();
             if(!local.isEmpty() && local.length()<=100 && !local.equals(row[3])) {
-                int suffix=title.indexOf(" · ");
-                row[1]=local+(suffix<0?"":title.substring(suffix));
-                row[5]=title+" "+row[5];
+                int suffix=titleText.indexOf(" · ");
+                row[1]=local+(suffix<0?"":titleText.substring(suffix));
+                row[5]=titleText+" "+row[5];
                 return String.join("\t",row);
             }
         } catch(android.content.pm.PackageManager.NameNotFoundException | RuntimeException ignored) {
             // Missing packages and unavailable resources leave the archive searchable.
         }
-        row[1]=title+"（待核验）";
+        row[1]=titleText+"（待核验）";
         return String.join("\t",row);
     }
 
     private void rebuildChips() {
         chips.removeAllViews();
+        Set<String> present=new HashSet<>();
+        for(Icon icon:library) {
+            if(inTab(icon)) {
+                present.add(icon.section);
+                if(!icon.launcherNote.isEmpty()) present.add(NO_LAUNCHER);
+            }
+        }
         Set<String> items=new LinkedHashSet<>();
         items.add(ALL);
         for(String type:sections) {
-            for(Icon icon:library) if(icon.matchesSection(type) && inTab(icon)) {
-                items.add(type);
-                break;
-            }
+            if(present.contains(type)) items.add(type);
         }
         if(!items.contains(section)) section=ALL;
         for(String name:items) {
@@ -342,13 +470,13 @@ public final class MainActivity extends Activity {
             item.setSelected(i==mode);
             item.setTextColor(color);
             item.setCompoundDrawableTintList(ColorStateList.valueOf(color));
-            item.setBackground(round(i==mode ? CREAM : MILK,18));
+            item.setBackground(i==mode?navActiveBg:navIdleBg);
         }
         for(int i=0;i<chips.getChildCount();i++) {
             TextView chip=(TextView)chips.getChildAt(i);
             boolean selected=section.contentEquals(chip.getText());
             chip.setTextColor(selected?WHITE:MUTED);
-            chip.setBackground(round(selected?INK:MILK,19));
+            chip.setBackground(selected?chipActiveBg:chipIdleBg);
         }
         subtitle.setText(tabs[mode]+"  ·  "+results.size()+" 枚");
         notice.setVisibility(mode==2?View.VISIBLE:View.GONE);
@@ -360,23 +488,26 @@ public final class MainActivity extends Activity {
     private void preview(Icon icon) {
         hideKeyboard();
         String key=icon.key(original(icon));
-        Bitmap bmp=images.get(key);
-        if(bmp==null) bmp=decode(this,key);
-        if(bmp==null) { message("图标读取失败，请重新安装完整版本"); return; }
         if(picking) {
-            Uri uri=Uri.parse("content://"+getPackageName()+".icons/"+key);
-            Intent result=new Intent().setDataAndType(uri,"image/png")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    .putExtra("icon",Bitmap.createScaledBitmap(bmp,192,192,true));
-            setResult(RESULT_OK,result);
-            finish();
+            iconLoader.loadFull(key,bmp->{
+                if(isFinishing() || isDestroyed()) return;
+                if(bmp==null) { message("图标读取失败，请重新安装完整版本"); return; }
+                Uri uri=Uri.parse("content://"+getPackageName()+".icons/"+key);
+                Intent result=new Intent().setDataAndType(uri,"image/png")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        .putExtra("icon",Bitmap.createScaledBitmap(bmp,192,192,true));
+                setResult(RESULT_OK,result);
+                finish();
+            });
             return;
         }
         LinearLayout content=layout(true);
         content.setGravity(Gravity.CENTER);
         content.setPadding(dp(14),dp(18),dp(14),0);
         ImageView picture=new ImageView(this);
-        picture.setImageBitmap(bmp);
+        Bitmap initial=iconLoader.getCachedFull(key);
+        if(initial==null) initial=iconLoader.getCachedThumbnail(key,thumbPx);
+        if(initial!=null) picture.setImageBitmap(initial);
         if(custom!=null && custom.choosing()) custom.preview(picture,key);
         int size=dp(Math.min(176,getResources().getConfiguration().screenHeightDp/3));
         content.addView(picture,size,size);
@@ -392,16 +523,21 @@ public final class MainActivity extends Activity {
         }
         AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(icon.name).setView(content);
         boolean saved=favorites.getBoolean(icon.id,false);
+        AlertDialog shown;
         if(custom!=null && custom.choosing()) {
-            dialog.setNegativeButton("再看看",null).setPositiveButton("保存适配",(d,i)->custom.save(key)).show();
-            return;
+            shown=dialog.setNegativeButton("再看看",null).setPositiveButton("保存适配",(d,i)->custom.save(key)).show();
+        } else {
+            shown=dialog.setNegativeButton("关闭",null).setPositiveButton(saved?"取消收藏":"收藏",(d,i)->{
+                if(saved) favorites.edit().remove(icon.id).remove("original_"+icon.id).apply();
+                else favorites.edit().putBoolean(icon.id,true).putBoolean("original_"+icon.id,original(icon)).apply();
+                if(mode==3){rebuildChips();refresh();}
+            }).show();
         }
-        dialog.setNegativeButton("关闭",null).setPositiveButton(saved?"取消收藏":"收藏",(d,i)->{
-            if(saved) favorites.edit().remove(icon.id).remove("original_"+icon.id).apply();
-            else favorites.edit().putBoolean(icon.id,true).putBoolean("original_"+icon.id,original(icon)).apply();
-            if(mode==3){rebuildChips();refresh();}
-        });
-        dialog.show();
+        if(iconLoader.getCachedFull(key)==null) {
+            iconLoader.loadFull(key,bmp->{
+                if(bmp!=null && shown.isShowing() && !isFinishing() && !isDestroyed()) picture.setImageBitmap(bmp);
+            });
+        }
     }
 
     private void guide(){
@@ -434,7 +570,9 @@ public final class MainActivity extends Activity {
         if(page.getParent()==null) pages.addView(page);
         libraryPage.setVisibility(View.GONE);
         page.setVisibility(View.VISIBLE);
+        if(custom!=null) custom.applyInsets();
         page.requestFocus();
+        syncBackCallback();
     }
 
     void showLibrary(View page, String target,boolean restoring) {
@@ -442,6 +580,7 @@ public final class MainActivity extends Activity {
         libraryPage.setVisibility(View.VISIBLE);
         title.setText(target==null?PACK_NAME:"为 "+target+" 选图");
         customize.setText(target==null?"自选适配":"取消选择");
+        syncBackCallback();
         if(restoring) return;
         mode=0;
         section=ALL;
@@ -453,6 +592,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onBackPressed() {
         if(custom==null || !custom.back()) super.onBackPressed();
+        syncBackCallback();
     }
 
     @Override protected void onActivityResult(int request,int result,Intent data) {
@@ -461,9 +601,20 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        executor.shutdownNow();
+        mainHandler.removeCallbacks(pendingSearch);
+        if(Build.VERSION.SDK_INT>=33 && backRegistered) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((OnBackInvokedCallback)backCallback);
+            backRegistered=false;
+        }
+        iconLoader.shutdown();
         if(custom!=null) custom.detach();
         super.onDestroy();
+    }
+
+    private static final class TileHolder {
+        final ImageView image;
+        final TextView label;
+        TileHolder(ImageView image,TextView label) { this.image=image; this.label=label; }
     }
 
     private final class Tiles extends BaseAdapter {
@@ -473,111 +624,80 @@ public final class MainActivity extends Activity {
 
         @Override public View getView(int position,View recycled,ViewGroup parent) {
             LinearLayout tile=(LinearLayout)recycled;
+            TileHolder holder;
             if(tile==null) {
                 tile=layout(true);
                 tile.setGravity(Gravity.CENTER);
                 tile.setPadding(dp(3),dp(6),dp(3),dp(5));
-                tile.addView(new ImageView(MainActivity.this),dp(60),dp(60));
+                ImageView iv=new ImageView(MainActivity.this);
+                tile.addView(iv,dp(60),dp(60));
                 TextView label=text("",12,INK,false);
                 label.setGravity(Gravity.CENTER);
                 label.setAutoSizeTextTypeUniformWithConfiguration(10,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
                 tile.addView(label,spaced(19,5));
+                holder=new TileHolder(iv,label);
+                tile.setTag(holder);
+            } else {
+                holder=(TileHolder)tile.getTag();
             }
             Icon icon=getItem(position);
             String key=icon.key(original(icon));
-            ImageView image=(ImageView)tile.getChildAt(0);
-            String shortLabel=icon.name;
-            if ("Google Play 游戏".equals(shortLabel)) shortLabel="Play 游戏";
-            if ("Google 云端硬盘".equals(shortLabel)) shortLabel="Google 云盘";
-            ((TextView)tile.getChildAt(1)).setText(shortLabel);
+            String shortLabel=SHORT_LABELS.getOrDefault(icon.name,icon.name);
+            holder.label.setText(shortLabel);
             tile.setContentDescription(icon.name+"，"+(original(icon)?ORIGINAL:"吐司原创"));
-            bindImage(image,key);
-            if(custom!=null && custom.choosing()) custom.preview(image,key);
-            else image.clearColorFilter();
+            bindImage(holder.image,key);
+            if(custom!=null && custom.choosing()) custom.preview(holder.image,key);
+            else holder.image.clearColorFilter();
             return tile;
         }
     }
 
     void loadPackPreview(ImageView image,IconSources.PackIcons pack,String name) {
-        if(executor.isShutdown()) return;
-        executor.execute(()->{
-            try {
-                Bitmap bitmap=pack.bitmap(name,96);
-                runOnUiThread(()->{
-                    if(!isDestroyed() && name.equals(image.getTag())) image.setImageBitmap(bitmap);
-                });
-            } catch(RuntimeException ignored) {}
-        });
+        iconLoader.bindPackPreview(image,pack,name,Math.max(96,dp(56)));
     }
 
     void bindImage(ImageView image,String key) {
-        java.util.concurrent.Future<?> previous=(java.util.concurrent.Future<?>)image.getTag();
-        if(previous!=null) previous.cancel(false);
-        image.setTag(null);
-        Bitmap cached=key==null?null:images.get(key);
-        image.setImageBitmap(cached);
-        if(key!=null && cached==null && !executor.isShutdown()) {
-            java.util.concurrent.FutureTask<Bitmap> task=new java.util.concurrent.FutureTask<Bitmap>(
-                    ()->decode(MainActivity.this,key)) {
-                @Override protected void done() {
-                    if(isCancelled()) return;
-                    Bitmap loaded;
-                    try { loaded=get(); }
-                    catch(java.util.concurrent.ExecutionException e) { return; }
-                    catch(InterruptedException e) { Thread.currentThread().interrupt(); return; }
-                    if(loaded==null) return;
-                    images.put(key,loaded);
-                    runOnUiThread(()->{
-                        if(!isDestroyed() && image.getTag()==this) image.setImageBitmap(loaded);
-                    });
-                }
-            };
-            image.setTag(task);
-            executor.execute(task);
-        }
-    }
-
-    private static Bitmap decode(Context context,String key) {
-        try(InputStream in=openIcon(context,key)) { Bitmap bitmap=BitmapFactory.decodeStream(in);
-            if(bitmap!=null) bitmap.setHasMipMap(true);
-            return bitmap; }
-        catch(IOException | android.content.res.Resources.NotFoundException ex) { return null; }
-    }
-
-    private static InputStream openIcon(Context context,String key) throws IOException {
-        if(key.startsWith("u/")) return new FileInputStream(LocalIcons.file(context,key));
-        if(!key.matches("[ts]/[a-zA-Z0-9_.-]+")) throw new FileNotFoundException();
-        String id=key.substring(2);
-        if(key.startsWith("s/")) return context.getAssets().open("smartisan/"+id+".png");
-        int res=context.getResources().getIdentifier(id,"drawable",context.getPackageName());
-        if(res==0) throw new FileNotFoundException();
-        return context.getResources().openRawResource(res);
+        iconLoader.bindThumbnail(image,key,thumbPx);
     }
 
     /** Only the specific PNG granted through the system picker can be read. */
     public static final class IconProvider extends ContentProvider {
         @Override public boolean onCreate() { return true; }
         @Override public String getType(Uri uri) { return "image/png"; }
+        private String validKey(Uri uri) throws FileNotFoundException {
+            String path=uri.getPath();
+            if(path==null || !path.matches("/[ts]/[a-zA-Z0-9_]+")) throw new FileNotFoundException();
+            return path.substring(1);
+        }
         @Override public ParcelFileDescriptor openFile(Uri uri,String mode) throws FileNotFoundException {
-            if(!"r".equals(mode) || uri.getPath()==null || !uri.getPath().matches("/[ts]/[a-zA-Z0-9_.-]+"))
-                throw new FileNotFoundException();
-            return openPipeHelper(uri,getType(uri),null,uri.getPath().substring(1),(fd,u,m,o,key)->{
+            if(!"r".equals(mode)) throw new FileNotFoundException();
+            String key=validKey(uri);
+            InputStream preOpened;
+            try { preOpened=IconLoader.openIconStatic(getContext(),key); }
+            catch(IOException ex) { throw new FileNotFoundException(); }
+            return openPipeHelper(uri,getType(uri),null,preOpened,(fd,u,m,o,stream)->{
                 try(OutputStream dest=new ParcelFileDescriptor.AutoCloseOutputStream(fd);
-                    InputStream src=openIcon(getContext(),key)) {
+                    InputStream src=stream) {
                     // Launchers expect the advertised image/png, even for WebP resources.
                     Bitmap bitmap=BitmapFactory.decodeStream(src);
                     if(bitmap==null) return;
-                    try {bitmap.compress(Bitmap.CompressFormat.PNG,100,dest);}
-                    finally {bitmap.recycle();}
+                    try { bitmap.compress(Bitmap.CompressFormat.PNG,100,dest); }
+                    finally { bitmap.recycle(); }
                 } catch(IOException ignored) { /* The receiver may have stopped reading. */ }
             });
         }
         @Override public Cursor query(Uri uri,String[] projection,String selection,String[] args,String order) {
-            String[] names=projection==null?new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE}:projection;
-            MatrixCursor cursor=new MatrixCursor(names);
-            MatrixCursor.RowBuilder row=cursor.newRow();
-            for(String name:names) row.add(OpenableColumns.DISPLAY_NAME.equals(name)?uri.getLastPathSegment()+".png":null);
-            return cursor;
+            try {
+                String key=validKey(uri);
+                try(InputStream ignored=IconLoader.openIconStatic(getContext(),key)) {}
+                String[] names=projection==null?new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE}:projection;
+                MatrixCursor cursor=new MatrixCursor(names);
+                MatrixCursor.RowBuilder row=cursor.newRow();
+                for(String name:names) row.add(OpenableColumns.DISPLAY_NAME.equals(name)?uri.getLastPathSegment()+".png":null);
+                return cursor;
+            } catch(IOException ex) {
+                return null;
+            }
         }
         @Override public Uri insert(Uri u,ContentValues values) { throw new UnsupportedOperationException(); }
         @Override public int update(Uri u,ContentValues values,String s,String[] args) { throw new UnsupportedOperationException(); }

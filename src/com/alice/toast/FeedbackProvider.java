@@ -19,7 +19,9 @@ public final class FeedbackProvider extends ContentProvider {
     private File file(Uri uri) throws FileNotFoundException {
         String path=uri.getPath();
         if(path==null || !path.matches("/feedback-[A-Za-z0-9]+\\.zip")) throw new FileNotFoundException();
-        return new File(directory(getContext()),path.substring(1));
+        File target=new File(directory(getContext()),path.substring(1));
+        if(!target.isFile()) throw new FileNotFoundException();
+        return target;
     }
     public ParcelFileDescriptor openFile(Uri uri,String mode) throws FileNotFoundException {
         if(!"r".equals(mode)) throw new FileNotFoundException();

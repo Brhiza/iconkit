@@ -11,9 +11,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 纯 Java Android 二进制 XML (AXML) 编码器，用于生成 res/xml/appfilter.xml。
+ * 纯 Java Android 二进制 XML (AXML) 编码器（UTF-8 字符串池，零中间缓冲）。
  */
 final class BinaryXmlWriter {
+    private static final int UTF8_FLAG = 0x00000100;
+
     public static class Attr {
         public final String name;
         public final String value;
@@ -45,24 +47,20 @@ final class BinaryXmlWriter {
         collectStrings(root, strings, strIndex);
 
         byte[] stringPool = buildStringPool(strings);
-        byte[] resMap = buildResourceMap(strings.size());
+        int treeBytes = treeSize(root);
+        int totalSize = 8 + stringPool.length + treeBytes;
 
-        ByteArrayOutputStream treeOut = new ByteArrayOutputStream();
-        writeElementTree(treeOut, root, strIndex, 1);
-        byte[] treeBytes = treeOut.toByteArray();
-
-        int totalSize = 8 + stringPool.length + resMap.length + treeBytes.length;
         ByteBuffer buf = ByteBuffer.allocate(totalSize).order(ByteOrder.LITTLE_ENDIAN);
         buf.putShort((short) 0x0003); // RES_XML_TYPE
         buf.putShort((short) 8);
         buf.putInt(totalSize);
         buf.put(stringPool);
-        buf.put(resMap);
-        buf.put(treeBytes);
+        writeElementTree(buf, root, strIndex, 1);
         return buf.array();
     }
 
-    private static int intern(String s, List<String> list, Map<String, Integer> map) {
+    private static int intern(String s, List<String> list, Map<String, Integer> map) throws IOException {
+        if (s == null) throw new IOException("XML 节点或属性为空");
         Integer idx = map.get(s);
         if (idx != null) return idx;
         int n = list.size();
@@ -71,9 +69,12 @@ final class BinaryXmlWriter {
         return n;
     }
 
-    private static void collectStrings(Element el, List<String> list, Map<String, Integer> map) {
+    private static void collectStrings(Element el, List<String> list, Map<String, Integer> map) throws IOException {
+        if (el == null || el.tag == null) throw new IOException("XML 节点为空");
+        if (el.attrs.size() > 0xFFFF) throw new IOException("XML 属性数量超出上限");
         intern(el.tag, list, map);
         for (Attr a : el.attrs) {
+            if (a == null) throw new IOException("XML 属性为空");
             intern(a.name, list, map);
             intern(a.value, list, map);
         }
@@ -82,19 +83,29 @@ final class BinaryXmlWriter {
         }
     }
 
+    private static void writeUtf8Length(ByteArrayOutputStream out, int len) {
+        if (len < 0x80) {
+            out.write(len);
+        } else {
+            out.write(0x80 | ((len >> 8) & 0x7F));
+            out.write(len & 0xFF);
+        }
+    }
+
     private static byte[] buildStringPool(List<String> strings) throws IOException {
         int count = strings.size();
-        ByteArrayOutputStream data = new ByteArrayOutputStream();
+        ByteArrayOutputStream data = new ByteArrayOutputStream(count * 32 + 16);
         int[] offsets = new int[count];
         for (int i = 0; i < count; i++) {
             offsets[i] = data.size();
             String s = strings.get(i);
-            int len = s.length();
-            if (len >= 0x8000) throw new IOException("组件名称过长");
-            data.write(len & 0xFF);
-            data.write((len >> 8) & 0xFF);
-            data.write(s.getBytes(StandardCharsets.UTF_16LE));
-            data.write(0);
+            int charLen = s.length();
+            byte[] utf8 = s.getBytes(StandardCharsets.UTF_8);
+            int byteLen = utf8.length;
+            if (charLen >= 0x8000 || byteLen >= 0x8000) throw new IOException("组件名称过长");
+            writeUtf8Length(data, charLen);
+            writeUtf8Length(data, byteLen);
+            data.write(utf8);
             data.write(0);
         }
         while (data.size() % 4 != 0) data.write(0);
@@ -111,7 +122,7 @@ final class BinaryXmlWriter {
         buf.putInt(chunkSize);
         buf.putInt(count);
         buf.putInt(0); // styleCount
-        buf.putInt(0); // flags (UTF-16)
+        buf.putInt(UTF8_FLAG);
         buf.putInt(stringsStart);
         buf.putInt(0); // stylesStart
         for (int off : offsets) buf.putInt(off);
@@ -119,60 +130,53 @@ final class BinaryXmlWriter {
         return buf.array();
     }
 
-    private static byte[] buildResourceMap(int count) {
-        int chunkSize = 8 + count * 4;
-        ByteBuffer buf = ByteBuffer.allocate(chunkSize).order(ByteOrder.LITTLE_ENDIAN);
-        buf.putShort((short) 0x0180); // RES_XML_RESOURCE_MAP_TYPE
-        buf.putShort((short) 8);
-        buf.putInt(chunkSize);
-        for (int i = 0; i < count; i++) buf.putInt(0);
-        return buf.array();
+    private static int treeSize(Element el) {
+        int size = 36 + el.attrs.size() * 20 + 24;
+        for (Element c : el.children) size += treeSize(c);
+        return size;
     }
 
-    private static void writeElementTree(ByteArrayOutputStream out, Element el,
-                                         Map<String, Integer> strIndex, int line) throws IOException {
+    private static int writeElementTree(ByteBuffer buf, Element el,
+                                        Map<String, Integer> strIndex, int line) {
         int attrCount = el.attrs.size();
         int startSize = 36 + attrCount * 20;
-        ByteBuffer start = ByteBuffer.allocate(startSize).order(ByteOrder.LITTLE_ENDIAN);
-        start.putShort((short) 0x0102); // RES_XML_START_ELEMENT_TYPE
-        start.putShort((short) 16);
-        start.putInt(startSize);
-        start.putInt(line);
-        start.putInt(-1); // comment
-        start.putInt(-1); // ns
-        start.putInt(strIndex.get(el.tag));
-        start.putShort((short) 0x14); // attributeStart
-        start.putShort((short) 0x14); // attributeSize
-        start.putShort((short) attrCount);
-        start.putShort((short) 0); // idIndex
-        start.putShort((short) 0); // classIndex
-        start.putShort((short) 0); // styleIndex
+        buf.putShort((short) 0x0102); // RES_XML_START_ELEMENT_TYPE
+        buf.putShort((short) 16);
+        buf.putInt(startSize);
+        buf.putInt(line);
+        buf.putInt(-1); // comment
+        buf.putInt(-1); // ns
+        buf.putInt(strIndex.get(el.tag));
+        buf.putShort((short) 0x14); // attributeStart
+        buf.putShort((short) 0x14); // attributeSize
+        buf.putShort((short) attrCount);
+        buf.putShort((short) 0); // idIndex
+        buf.putShort((short) 0); // classIndex
+        buf.putShort((short) 0); // styleIndex
 
         for (Attr a : el.attrs) {
             int valIdx = strIndex.get(a.value);
-            start.putInt(-1); // ns
-            start.putInt(strIndex.get(a.name));
-            start.putInt(valIdx); // rawValue
-            start.putShort((short) 8); // typedValue size
-            start.put((byte) 0); // res0
-            start.put((byte) 0x03); // TYPE_STRING
-            start.putInt(valIdx); // data
+            buf.putInt(-1); // ns
+            buf.putInt(strIndex.get(a.name));
+            buf.putInt(valIdx); // rawValue
+            buf.putShort((short) 8); // typedValue size
+            buf.put((byte) 0); // res0
+            buf.put((byte) 0x03); // TYPE_STRING
+            buf.putInt(valIdx); // data
         }
-        out.write(start.array());
 
-        int childLine = line + 1;
+        int nextLine = line + 1;
         for (Element c : el.children) {
-            writeElementTree(out, c, strIndex, childLine++);
+            nextLine = writeElementTree(buf, c, strIndex, nextLine);
         }
 
-        ByteBuffer end = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN);
-        end.putShort((short) 0x0103); // RES_XML_END_ELEMENT_TYPE
-        end.putShort((short) 16);
-        end.putInt(24);
-        end.putInt(childLine);
-        end.putInt(-1);
-        end.putInt(-1);
-        end.putInt(strIndex.get(el.tag));
-        out.write(end.array());
+        buf.putShort((short) 0x0103); // RES_XML_END_ELEMENT_TYPE
+        buf.putShort((short) 16);
+        buf.putInt(24);
+        buf.putInt(nextLine);
+        buf.putInt(-1);
+        buf.putInt(-1);
+        buf.putInt(strIndex.get(el.tag));
+        return nextLine + 1;
     }
 }

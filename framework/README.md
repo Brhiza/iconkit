@@ -10,7 +10,11 @@ Android 图标包框架，提供启动组件映射、个性版 APK 签名及静�
 
 在 macOS 或 Linux 准备 JDK 17、Python 3.9+ 和支持 WebP 的 Pillow 11+。在 main 运行 `./build.sh check` 检查映射、主题和构建逻辑。打包另需 Android SDK 35、Build Tools 37.0.0 及调试密钥，可用 ANDROID_HOME 指定 SDK。
 
-产品分支运行 `./build.sh debug`。构建会从 dist 上一次同类 APK 复用内容未变的 WebP，仍对最终包逐张比对像素并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量编码。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
+产品分支运行 `./build.sh debug`。构建共用 `dist/.images-cache.json` 复用内容未变的 WebP 与 PNG 判定结果（按包名隔离），并通过 `dist/.grade-cache.json` 对校色产物增量复用，仍对最终包逐张比对像素、抽样重算校色并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
+
+渠道别名通过 `res/values/alias_icons.xml` 声明单跳资源引用，避免在主包与自选包重复存放相同图像。自选模板（`TPL1`）仅保留差异资源表、清单与 `classes.dex`，启动图标与 `res/xml/drawable.xml` 导出时直接复用主包字节以保持校色一致。
+
+公共工具函数（TSV 读取、`appfilter.xml` 解析、SDK 定位、按需写盘与硬链接）收口在 `framework/common.py`，各产品来源完整性统一使用 `tools/check_pack_sources.py <style>` 核验（`check_sugar_sources.py` 为兼容转发入口）。
 
 新增风格沿用产品分支的资源结构，在根目录 pack.json 配置风格键、更新服务标识和是否校色，例如 `{"style":"demo","updates":"toast-demo","grade":false}`。清单填写完整名称、版本和包名 com.alice.toast.demo，三个 provider 的前缀与包名一致。准备独立图稿与 design/demo-sources.tsv，正式构建要求覆盖完整。拟物保留历史包名和文件名。
 

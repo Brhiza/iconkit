@@ -8,17 +8,27 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.InterruptedIOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.zip.CRC32;
+import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
 import java.util.zip.ZipEntry;
@@ -30,7 +40,8 @@ final class PackWriter {
     static final int LOCAL_ICON_LIMIT=512;
     private static final String DRAWABLE="res/drawable-nodpi-v4/";
     private static final byte[] TEMPLATE_MAGIC={'T','P','L','1'};
-    private final Map<String,String> images=new LinkedHashMap<>(), originals=new HashMap<>();
+    private final Map<String,String> images=new LinkedHashMap<>(), originals=new HashMap<>(),
+            aliasToBase=new HashMap<>();
 
     private final PackMapping.Labels labels;
 
@@ -44,6 +55,7 @@ final class PackWriter {
     }
 
     private void readCatalog(ZipFile source,String table) throws IOException {
+        boolean isAliases=table.endsWith("aliases.tsv");
         try(BufferedReader rows=new BufferedReader(new InputStreamReader(open(source,table), StandardCharsets.UTF_8))) {
             String line;
             while((line=rows.readLine())!=null) {
@@ -59,6 +71,14 @@ final class PackWriter {
                 }
                 labels.readRow(fields);
                 String id=fields[0], original=fields[fields.length-1];
+                if(isAliases && fields.length==3) {
+                    aliasToBase.put(id,fields[1]);
+                    if(!original.isEmpty()) {
+                        images.put(original,"assets/smartisan/"+original+".png");
+                        originals.put(id,original);
+                    }
+                    continue;
+                }
                 String webp=DRAWABLE+id+".webp";
                 images.put(id,source.getEntry(webp)!=null?webp:DRAWABLE+id+".png");
                 if(!original.isEmpty()) {
@@ -67,6 +87,13 @@ final class PackWriter {
                 }
             }
         }
+    }
+
+    private String resolvePath(String key) {
+        String direct=images.get(key);
+        if(direct!=null) return direct;
+        String base=aliasToBase.get(key);
+        return base==null?null:images.get(base);
     }
 
     private Map<String,String> resolve(Map<String,String> choices,File localDirectory,Map<String,File> local)
@@ -85,11 +112,13 @@ final class PackWriter {
                 result.put(e.getKey(),name);
                 continue;
             }
+            String id=key==null?null:key.substring(2);
+            String path=id==null?null:resolvePath(id);
             if(key==null || !(key.startsWith("s/") || key.startsWith("t/"))
-                    || !images.containsKey(key.substring(2))
-                    || key.startsWith("s/")!=images.get(key.substring(2)).startsWith("assets/"))
+                    || path==null
+                    || key.startsWith("s/")!=path.startsWith("assets/"))
                 throw new IOException("自选图标已移除，请重新选择");
-            result.put(e.getKey(),key.substring(2));
+            result.put(e.getKey(),id);
         }
         return result;
     }
@@ -110,26 +139,37 @@ final class PackWriter {
     }
 
     InputStream image(ZipFile source,String key) throws IOException {
-        String path=images.get(key);
+        String path=resolvePath(key);
         if(path==null) throw new IOException("无法找到图标，请重新选择");
         return open(source,path);
     }
 
     String selectionKey(String key) {
-        String path=images.get(key);
+        String path=resolvePath(key);
         return (path==null?"u/":path.startsWith(DRAWABLE)?"t/":"s/")+key;
     }
 
-    private static void entry(ZipOutputStream out,String name,byte[] data) throws IOException {
+    private static final class CountingOutputStream extends FilterOutputStream {
+        long count;
+        CountingOutputStream(OutputStream out) { super(out); }
+        @Override public void write(int b) throws IOException { out.write(b); count++; }
+        @Override public void write(byte[] b,int off,int len) throws IOException { out.write(b,off,len); count+=len; }
+    }
+
+    private static void entry(ZipOutputStream out,CountingOutputStream counter,String name,byte[] data) throws IOException {
         ZipEntry e=new ZipEntry(name);
         if(name.equals("resources.arsc")) {
-            // This is always the first ZIP entry. 30 bytes + 14 ASCII chars is 4-byte aligned.
+            // Explicitly ensure 4-byte alignment of resources.arsc data payload.
             CRC32 crc=new CRC32();
             crc.update(data);
             e.setMethod(ZipEntry.STORED);
             e.setSize(data.length);
             e.setCompressedSize(data.length);
             e.setCrc(crc.getValue());
+            long nameBytes=name.getBytes(StandardCharsets.UTF_8).length;
+            long headerSize=30L+nameBytes;
+            int pad=(int)((4L-((counter.count+headerSize)%4L))%4L);
+            if(pad>0) e.setExtra(new byte[pad]);
         }
         out.putNextEntry(e);
         out.write(data);
@@ -144,7 +184,12 @@ final class PackWriter {
         return out.toByteArray();
     }
 
-    private static void copyTemplate(InputStream raw,ZipOutputStream out,Map<String,File> local) throws IOException {
+    private static void checkCancel(AtomicBoolean cancelled) throws InterruptedIOException {
+        if(cancelled!=null && cancelled.get()) throw new InterruptedIOException("已取消导出");
+    }
+
+    private static void copyTemplateEntries(InputStream raw,ZipOutputStream out,CountingOutputStream counter,
+            byte[][] placeholderOut,int[] placeholderCountOut) throws IOException {
         byte[] magic=new byte[TEMPLATE_MAGIC.length];
         for(int offset=0;offset<magic.length;) {
             int n=raw.read(magic,offset,magic.length-offset);
@@ -165,7 +210,7 @@ final class PackWriter {
                 if(dataLen<0 || dataLen>32*1024*1024) throw new IOException("自选模板条目大小异常");
                 byte[] data=new byte[dataLen];
                 in.readFully(data);
-                entry(out,path,data);
+                entry(out,counter,path,data);
             }
             int placeholders=in.readInt();
             int placeholderLen=in.readInt();
@@ -173,10 +218,8 @@ final class PackWriter {
                 throw new IOException("自选占位图信息异常");
             byte[] placeholder=new byte[placeholderLen];
             in.readFully(placeholder);
-            for(int i=0;i<placeholders;i++) {
-                if(!local.containsKey("toast_local_"+i))
-                    entry(out,DRAWABLE+"toast_local_"+i+".png",placeholder);
-            }
+            placeholderOut[0]=placeholder;
+            placeholderCountOut[0]=placeholders;
         } finally {
             inflater.end();
         }
@@ -184,62 +227,118 @@ final class PackWriter {
 
     interface Transform {
         default boolean applies(String key) { return key.startsWith("t/"); }
-        void write(InputStream in,java.io.OutputStream out) throws IOException;
+        void write(InputStream in,OutputStream out) throws IOException;
     }
 
     void build(String apk,File unsigned,boolean useOriginals,Map<String,String> choices,
                Set<String> installed,Consumer<String> progress) throws Exception {
-        build(apk,unsigned,useOriginals,choices,installed,progress,null);
+        build(apk,unsigned,useOriginals,choices,installed,progress,null,null,null);
     }
 
     void build(String apk,File unsigned,boolean useOriginals,Map<String,String> choices,
                Set<String> installed,Consumer<String> progress,Transform transform) throws Exception {
-        build(apk,unsigned,useOriginals,choices,installed,progress,transform,null);
+        build(apk,unsigned,useOriginals,choices,installed,progress,transform,null,null);
     }
 
     void build(String apk,File unsigned,boolean useOriginals,Map<String,String> choices,
                Set<String> installed,Consumer<String> progress,Transform transform,File localDirectory) throws Exception {
+        build(apk,unsigned,useOriginals,choices,installed,progress,transform,localDirectory,null);
+    }
+
+    void build(String apk,File unsigned,boolean useOriginals,Map<String,String> choices,
+               Set<String> installed,Consumer<String> progress,Transform transform,File localDirectory,
+               AtomicBoolean cancelled) throws Exception {
         Map<String,File> local=new LinkedHashMap<>();
         try(ZipFile source=new ZipFile(apk);
-            ZipOutputStream out=new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(unsigned),65536))) {
+            CountingOutputStream counter=new CountingOutputStream(new BufferedOutputStream(new FileOutputStream(unsigned),65536));
+            ZipOutputStream out=new ZipOutputStream(counter)) {
+            checkCancel(cancelled);
             PackMapping mapping=prepare(source,useOriginals,choices,installed,localDirectory,local);
             // Tone filters re-encode every pack drawable as PNG. Otherwise reuse the APK bytes.
             boolean packed=transform==null && source.getEntry("assets/custom_webp.dat")!=null;
             String templateName=packed?"assets/custom_webp.dat":"assets/custom_base.dat";
+            byte[][] placeholderHolder=new byte[1][];
+            int[] placeholderCount=new int[1];
+            out.setLevel(Deflater.DEFAULT_COMPRESSION);
             try(InputStream raw=open(source,templateName)) {
-                copyTemplate(raw,out,local);
+                copyTemplateEntries(raw,out,counter,placeholderHolder,placeholderCount);
             }
-            entry(out,"assets/appfilter.xml",mapping.textXml());
-            entry(out,"res/xml/appfilter.xml",mapping.binaryXml());
-            for(String path:new String[]{"assets/drawable.xml","assets/NOTICE.txt"}) {
-                try(InputStream in=open(source,path)) { entry(out,path,bytes(in)); }
+            entry(out,counter,"assets/appfilter.xml",mapping.textXml());
+            entry(out,counter,"res/xml/appfilter.xml",mapping.binaryXml());
+            for(String path:new String[]{"assets/drawable.xml","res/xml/drawable.xml","assets/NOTICE.txt"}) {
+                try(InputStream in=open(source,path)) { entry(out,counter,path,bytes(in)); }
             }
-            // PNG and WebP are already compressed. Level 0 avoids recompressing the entire library.
+            // PNG and WebP are already compressed. Level 0 avoids recompressing placeholders and icons.
             out.setLevel(0);
+            try(InputStream launcher=open(source,"res/mipmap-xxhdpi-v4/ic_launcher.png")) {
+                entry(out,counter,"res/mipmap-xxhdpi-v4/ic_launcher.png",bytes(launcher));
+            }
+            for(int i=0;i<placeholderCount[0];i++) {
+                if(!local.containsKey("toast_local_"+i))
+                    entry(out,counter,DRAWABLE+"toast_local_"+i+".png",placeholderHolder[0]);
+            }
             byte[] buffer=new byte[65536];
             for(Map.Entry<String,File> icon:local.entrySet()) {
+                checkCancel(cancelled);
                 String path=DRAWABLE+icon.getKey()+".png";
                 if(transform!=null && transform.applies(selectionKey(icon.getKey()))) {
                     out.putNextEntry(new ZipEntry(path));
                     try(InputStream in=new java.io.FileInputStream(icon.getValue())) { transform.write(in,out); }
                     out.closeEntry();
-                } else entry(out,path,java.nio.file.Files.readAllBytes(icon.getValue().toPath()));
+                } else entry(out,counter,path,java.nio.file.Files.readAllBytes(icon.getValue().toPath()));
             }
-            int count=0;
-            for(Map.Entry<String,String> icon:images.entrySet()) {
-                if(count%50==0) progress.accept((transform==null?"正在打包图标 ":"正在调色并打包 ")+count+" / "+images.size());
-                try(InputStream in=open(source,icon.getValue())) {
-                    String extension=packed && icon.getValue().endsWith(".webp")?".webp":".png";
-                    out.putNextEntry(new ZipEntry(DRAWABLE+icon.getKey()+extension));
-                    if(transform!=null && transform.applies(selectionKey(icon.getKey()))) {
-                        transform.write(in,out);
-                    } else {
+            List<Map.Entry<String,String>> allIcons=new ArrayList<>(images.entrySet());
+            if(transform==null) {
+                for(int i=0;i<allIcons.size();i++) {
+                    checkCancel(cancelled);
+                    if(i%50==0) progress.accept("正在打包图标 "+i+" / "+allIcons.size());
+                    Map.Entry<String,String> icon=allIcons.get(i);
+                    try(InputStream in=open(source,icon.getValue())) {
+                        String extension=packed && icon.getValue().endsWith(".webp")?".webp":".png";
+                        out.putNextEntry(new ZipEntry(DRAWABLE+icon.getKey()+extension));
                         int n;
                         while((n=in.read(buffer))!=-1) out.write(buffer,0,n);
+                        out.closeEntry();
                     }
-                    out.closeEntry();
                 }
-                count++;
+            } else {
+                int workers=Math.min(4,Math.max(2,Runtime.getRuntime().availableProcessors()/2));
+                int batchSize=workers*2;
+                ExecutorService pool=Executors.newFixedThreadPool(workers);
+                try {
+                    for(int start=0;start<allIcons.size();start+=batchSize) {
+                        checkCancel(cancelled);
+                        progress.accept("正在调色并打包 "+start+" / "+allIcons.size());
+                        int end=Math.min(allIcons.size(),start+batchSize);
+                        List<Future<byte[]>> pending=new ArrayList<>(end-start);
+                        for(int i=start;i<end;i++) {
+                            Map.Entry<String,String> icon=allIcons.get(i);
+                            boolean doFilter=transform.applies(selectionKey(icon.getKey()));
+                            final String entryPath=icon.getValue();
+                            pending.add(pool.submit(()->{
+                                byte[] rawData;
+                                synchronized(source) {
+                                    try(InputStream in=open(source,entryPath)) { rawData=bytes(in); }
+                                }
+                                if(!doFilter) return rawData;
+                                ByteArrayOutputStream encoded=new ByteArrayOutputStream(rawData.length);
+                                try(InputStream in=new java.io.ByteArrayInputStream(rawData)) {
+                                    transform.write(in,encoded);
+                                }
+                                return encoded.toByteArray();
+                            }));
+                        }
+                        for(int i=start;i<end;i++) {
+                            checkCancel(cancelled);
+                            byte[] data=pending.get(i-start).get();
+                            out.putNextEntry(new ZipEntry(DRAWABLE+allIcons.get(i).getKey()+".png"));
+                            out.write(data);
+                            out.closeEntry();
+                        }
+                    }
+                } finally {
+                    pool.shutdownNow();
+                }
             }
         }
     }

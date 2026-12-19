@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.*;
 import android.view.*;
@@ -23,6 +24,8 @@ import static com.alice.toast.MainActivity.*;
 /** User-selected launcher entries only. No network, screenshot, account or device identifiers. */
 final class Feedback {
     private static final int SAVE=362;
+    private static final int PREVIEW_TEXT_LIMIT=60000;
+    private static final int PREVIEW_ITEM_LIMIT=20;
     private static final String EMAIL="tusiicon@163.com";
     private final MainActivity a;
     private final Map<String,String> choices;
@@ -30,12 +33,15 @@ final class Feedback {
     private final List<Entry> all=new ArrayList<>(), rows=new ArrayList<>();
     private final Rows adapter=new Rows();
     private final TextView[] tabs=new TextView[3];
+    private final Handler searchHandler=new Handler(Looper.getMainLooper());
+    private final Runnable pendingSearch=this::refresh;
+    private GradientDrawable tabActiveBg,tabIdleBg,rowCheckedBg,rowIdleBg;
     private TextView count, toggle;
     private EditText search;
     private ListView list;
     private int filter;
     private String pending;
-    private boolean prefer;
+    private boolean prefer,preparingPreview,packing;
 
     Feedback(MainActivity a,Map<String,String> choices,Bundle state) {
         this.a=a;
@@ -45,9 +51,30 @@ final class Feedback {
 
     void saveState(Bundle state) { state.putString("feedbackFile",pending); }
 
+    private void applyDialogInsets(View page,int baseHPadDp,int topDp,int bottomDp) {
+        page.setOnApplyWindowInsetsListener((v,insets)->{
+            int l,t,r,b;
+            if(Build.VERSION.SDK_INT>=30) {
+                android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime=insets.getInsets(WindowInsets.Type.ime());
+                l=bars.left; t=bars.top; r=bars.right; b=Math.max(bars.bottom,ime.bottom);
+            } else {
+                l=insets.getSystemWindowInsetLeft(); t=insets.getSystemWindowInsetTop();
+                r=insets.getSystemWindowInsetRight(); b=insets.getSystemWindowInsetBottom();
+            }
+            int h=a.horizontalPadding(baseHPadDp);
+            v.setPadding(l+h,t+a.dp(topDp),r+h,b+a.dp(bottomDp));
+            return insets;
+        });
+    }
+
     void show(CustomUiApps apps,boolean original) {
         if(apps==null) { a.message("请等应用列表加载完成"); return; }
         prefer=original;
+        tabActiveBg=a.round(INK,18);
+        tabIdleBg=a.round(MILK,18);
+        rowCheckedBg=a.round(CREAM,12);
+        rowIdleBg=a.round(MILK,12);
         all.clear();
         selected.clear();
         for(Entry e:apps.entries) if(!apps.stale.contains(e.id)) {
@@ -55,10 +82,10 @@ final class Feedback {
             if(e.auto || e.toast==null) selected.add(e.id);
         }
         filter=2;
-        Dialog dialog=new Dialog(a,android.R.style.Theme_Material_Light_NoActionBar);
+        Dialog dialog=new Dialog(a,R.style.AppTheme);
         LinearLayout page=a.layout(true);
         page.setBackgroundColor(MILK);
-        page.setPadding(a.dp(14),a.dp(8),a.dp(14),a.dp(10));
+        applyDialogInsets(page,14,8,10);
         LinearLayout header=a.layout(false);
         TextView back=a.button("返回",false);
         back.setOnClickListener(v->dialog.dismiss());
@@ -106,7 +133,11 @@ final class Feedback {
         count=a.button("",true);
         count.setOnClickListener(v->preview());
         page.addView(count,a.spaced(50,6));
-        a.watch(search,this::refresh);
+        a.watch(search,()->{
+            searchHandler.removeCallbacks(pendingSearch);
+            searchHandler.postDelayed(pendingSearch,120);
+        });
+        dialog.setOnDismissListener(d->searchHandler.removeCallbacks(pendingSearch));
         refresh();
         dialog.setContentView(page);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
@@ -124,7 +155,7 @@ final class Feedback {
         for(Entry e:all) if((filter==2 || (filter==0?e.auto:e.toast==null)) && e.keywords.contains(q)) rows.add(e);
         for(int i=0;i<tabs.length;i++) {
             tabs[i].setTextColor(i==filter?WHITE:MUTED);
-            tabs[i].setBackground(a.round(i==filter?INK:MILK,18));
+            tabs[i].setBackground(i==filter?tabActiveBg:tabIdleBg);
         }
         update();
         list.setSelection(0);
@@ -132,9 +163,9 @@ final class Feedback {
     private void update() {
         toggle.setEnabled(!rows.isEmpty());
         toggle.setText(allChecked()?"取消全选":"全选");
-        count.setEnabled(!selected.isEmpty());
-        count.setAlpha(selected.isEmpty()?0.55f:1);
-        count.setText("预览反馈  ·  已选 "+selected.size()+" 项");
+        count.setEnabled(!selected.isEmpty() && !preparingPreview);
+        count.setAlpha(count.isEnabled()?1:0.55f);
+        count.setText(preparingPreview?"正在整理反馈…":"预览反馈  ·  已选 "+selected.size()+" 项");
         adapter.notifyDataSetChanged();
     }
 
@@ -155,8 +186,9 @@ final class Feedback {
                 t.setTextColor(INK);
                 t.setPadding(a.dp(8),a.dp(10),a.dp(6),a.dp(10));
             }
-            t.setChecked(selected.contains(e.id));
-            t.setBackground(a.round(t.isChecked()?CREAM:MILK,12));
+            boolean checked=selected.contains(e.id);
+            t.setChecked(checked);
+            t.setBackground(checked?rowCheckedBg:rowIdleBg);
             t.setText(e.label+"  ·  "+status(e)+(choices.containsKey(e.id)?"  ·  已自选":"")+"\n"+e.id);
             return t;
         }
@@ -165,7 +197,8 @@ final class Feedback {
     private String version(String pkg) {
         try {
             android.content.pm.PackageInfo info=a.getPackageManager().getPackageInfo(pkg,0);
-            return info.versionName==null?"版本码 "+info.versionCode:info.versionName;
+            long code=Build.VERSION.SDK_INT>=28?info.getLongVersionCode():info.versionCode;
+            return info.versionName==null?"版本码 "+code:info.versionName;
         }
         catch(PackageManager.NameNotFoundException | SecurityException e) {return "未知";}
     }
@@ -180,9 +213,11 @@ final class Feedback {
                     ? (info.signingInfo==null?null:info.signingInfo.getApkContentsSigners()) : info.signatures;
             if(signatures==null) return result;
             ArrayList<String> hashes=new ArrayList<>();
+            java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");
             for(android.content.pm.Signature signature:signatures) {
-                byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(signature.toByteArray());
-                StringBuilder hex=new StringBuilder();
+                md.reset();
+                byte[] digest=md.digest(signature.toByteArray());
+                StringBuilder hex=new StringBuilder(64);
                 for(byte b:digest) hex.append(String.format(Locale.ROOT,"%02x",b & 0xff));
                 hashes.add(hex.toString());
             }
@@ -233,68 +268,108 @@ final class Feedback {
     }
 
     private void preview() {
-        try {
-            JSONArray entries=new JSONArray();
-            for(Entry e:all) if(selected.contains(e.id)) {
-                ComponentName c=ComponentName.unflattenFromString(e.id);
-                entries.put(describe(c,e)
-                        .put("签名证书SHA256",signerDigests(c.getPackageName()))
-                        .put("主包匹配",status(e)).put("主包图标",e.toast)
-                        .put("自选方案图标",choices.getOrDefault(e.id,e.key(prefer)))
-                        .put("手动指定",choices.containsKey(e.id)));
+        if(preparingPreview || selected.isEmpty()) return;
+        preparingPreview=true;
+        update();
+        List<Entry> snapshot=new ArrayList<>();
+        for(Entry e:all) if(selected.contains(e.id)) snapshot.add(e);
+        Map<String,String> choiceSnap=new HashMap<>(choices);
+        boolean preferSnap=prefer;
+        new Thread(()->{
+            try {
+                JSONArray entries=new JSONArray();
+                for(Entry e:snapshot) {
+                    ComponentName c=ComponentName.unflattenFromString(e.id);
+                    if(c==null) continue;
+                    entries.put(describe(c,e)
+                            .put("签名证书SHA256",signerDigests(c.getPackageName()))
+                            .put("主包匹配",status(e)).put("主包图标",e.toast)
+                            .put("自选方案图标",choiceSnap.getOrDefault(e.id,e.key(preferSnap)))
+                            .put("手动指定",choiceSnap.containsKey(e.id)));
+                }
+                JSONObject doc=new JSONObject().put("吐司版本",version(a.getPackageName()))
+                        .put("Android",Build.VERSION.RELEASE).put("品牌",Build.BRAND)
+                        .put("入口",entries);
+                String report=doc.toString(2);
+                String displayText=report;
+                if(report.length()>PREVIEW_TEXT_LIMIT && entries.length()>PREVIEW_ITEM_LIMIT) {
+                    JSONArray head=new JSONArray();
+                    for(int i=0;i<PREVIEW_ITEM_LIMIT;i++) head.put(entries.get(i));
+                    displayText=new JSONObject().put("吐司版本",doc.getString("吐司版本"))
+                            .put("Android",doc.getString("Android")).put("品牌",doc.getString("品牌"))
+                            .put("入口总数",entries.length()).put("预览前项",head).toString(2)
+                            +"\n\n（共 "+entries.length()+" 项，仅预览前 "+PREVIEW_ITEM_LIMIT+" 项，完整内容将写入 ZIP。）";
+                }
+                String shownBody=displayText;
+                int total=entries.length();
+                a.runOnUiThread(()->{
+                    preparingPreview=false;
+                    if(a.isFinishing() || a.isDestroyed()) return;
+                    update();
+                    showPreviewDialog(report,shownBody,total);
+                });
+            } catch(JSONException e) {
+                a.runOnUiThread(()->{
+                    preparingPreview=false;
+                    if(a.isFinishing() || a.isDestroyed()) return;
+                    update();
+                    a.message("生成反馈失败，请返回重试");
+                });
             }
-            String report=new JSONObject().put("吐司版本",version(a.getPackageName()))
-                    .put("Android",Build.VERSION.RELEASE).put("品牌",Build.BRAND)
-                    .put("入口",entries).toString(2);
-            Dialog preview=new Dialog(a,android.R.style.Theme_Material_Light_NoActionBar);
-            LinearLayout page=a.layout(true);
-            page.setBackgroundColor(MILK);
-            page.setPadding(a.dp(14),a.dp(8),a.dp(14),a.dp(10));
-            LinearLayout header=a.layout(false);
-            TextView back=a.button("返回",false);
-            back.setOnClickListener(v->preview.dismiss());
-            header.addView(back,-2,a.dp(44));
-            TextView title=a.text("反馈预览 · "+entries.length()+" 项",19,INK,true);
-            title.setGravity(Gravity.CENTER);
-            header.addView(title,a.stretch());
-            header.addView(new Space(a),a.dp(55),1);
-            page.addView(header,-1,a.dp(50));
-            TextView note=a.text("反馈将打包为 ZIP，包含所选入口的应用名称、版本码、别名目标、签名证书摘要及图标。优先读取应用资源，系统回退图可能受主题影响。邮件发送前请检查附件和收件人。选择分享应用或导出成功后，打开图标包会联网检查新版并提醒一次。",13,MUTED,false);
-            note.setSingleLine(false);
-            page.addView(note,a.spaced(-2,6));
-            TextView body=a.text(report,13,INK,false);
-            body.setSingleLine(false);
-            body.setTextIsSelectable(true);
-            body.setPadding(a.dp(12),a.dp(12),a.dp(12),a.dp(12));
-            ScrollView scroll=new ScrollView(a);
-            scroll.setBackground(a.round(WHITE,14));
-            scroll.addView(body);
-            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(-1,0,1);
-            size.topMargin=a.dp(10);
-            page.addView(scroll,size);
-            LinearLayout actions=a.layout(false);
-            TextView file=a.button("导出文件",false);
-            file.setOnClickListener(v->prepare(report,false,entries.length()));
-            actions.addView(file,new LinearLayout.LayoutParams(0,-1,1));
-            actions.addView(new Space(a),a.dp(8),1);
-            TextView email=a.button("邮件反馈",true);
-            email.setOnClickListener(v->prepare(report,true,entries.length()));
-            actions.addView(email,new LinearLayout.LayoutParams(0,-1,1));
-            page.addView(actions,a.spaced(50,8));
-            preview.setContentView(page);
-            preview.show();
-        } catch(JSONException e) {a.message("生成反馈失败，请返回重试");}
+        },"toast-feedback-preview").start();
     }
 
-    private void prepare(String report,boolean email,int size) {
-        ProgressDialog progress=new ProgressDialog(a);
-        progress.setMessage("正在打包反馈和应用图标…");
-        progress.setCancelable(false);
-        progress.show();
+    private void showPreviewDialog(String report,String displayText,int total) {
+        Dialog preview=new Dialog(a,R.style.AppTheme);
+        LinearLayout page=a.layout(true);
+        page.setBackgroundColor(MILK);
+        applyDialogInsets(page,14,8,10);
+        LinearLayout header=a.layout(false);
+        TextView back=a.button("返回",false);
+        back.setOnClickListener(v->preview.dismiss());
+        header.addView(back,-2,a.dp(44));
+        TextView title=a.text("反馈预览 · "+total+" 项",19,INK,true);
+        title.setGravity(Gravity.CENTER);
+        header.addView(title,a.stretch());
+        header.addView(new Space(a),a.dp(55),1);
+        page.addView(header,-1,a.dp(50));
+        TextView note=a.text("反馈将打包为 ZIP，包含所选入口的应用名称、版本码、别名目标、签名证书摘要及图标。优先读取应用资源，系统回退图可能受主题影响。邮件发送前请检查附件和收件人。选择分享应用或导出成功后，打开图标包会联网检查新版并提醒一次。",13,MUTED,false);
+        note.setSingleLine(false);
+        page.addView(note,a.spaced(-2,6));
+        TextView body=a.text(displayText,13,INK,false);
+        body.setSingleLine(false);
+        body.setTextIsSelectable(true);
+        body.setPadding(a.dp(12),a.dp(12),a.dp(12),a.dp(12));
+        ScrollView scroll=new ScrollView(a);
+        scroll.setBackground(a.round(WHITE,14));
+        scroll.addView(body);
+        LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(-1,0,1);
+        size.topMargin=a.dp(10);
+        page.addView(scroll,size);
+        LinearLayout actions=a.layout(false);
+        TextView file=a.button("导出文件",false);
+        TextView email=a.button("邮件反馈",true);
+        file.setOnClickListener(v->prepare(report,false,total,file,email));
+        email.setOnClickListener(v->prepare(report,true,total,file,email));
+        actions.addView(file,new LinearLayout.LayoutParams(0,-1,1));
+        actions.addView(new Space(a),a.dp(8),1);
+        actions.addView(email,new LinearLayout.LayoutParams(0,-1,1));
+        page.addView(actions,a.spaced(50,8));
+        preview.setContentView(page);
+        preview.show();
+    }
+
+    private void prepare(String report,boolean email,int size,TextView fileBtn,TextView emailBtn) {
+        if(packing) return;
+        packing=true;
+        fileBtn.setEnabled(false);
+        emailBtn.setEnabled(false);
+        (email?emailBtn:fileBtn).setText("正在打包…");
+        Context ctx=a.getApplicationContext();
         new Thread(()->{
             File file=null;
             try {
-                File dir=FeedbackProvider.directory(a);
+                File dir=FeedbackProvider.directory(ctx);
                 if(!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建缓存目录");
                 File[] old=dir.listFiles();
                 if(old!=null) for(File f:old) if(f.lastModified()<System.currentTimeMillis()-7L*86400000L) f.delete();
@@ -309,15 +384,15 @@ final class Feedback {
                         String name="icons/"+String.format(Locale.ROOT,"%04d",i+1)+".png";
                         byte[] png=null;
                         try {
-                            Drawable icon=launcherIcon(a.getPackageManager(),component,item);
+                            Drawable icon=launcherIcon(ctx.getPackageManager(),component,item);
                             if(icon==null) throw new IOException("图标为空");
                             Bitmap bitmap=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);
-                            icon.setBounds(0,0,256,256); icon.draw(new Canvas(bitmap));
-                            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
-                            boolean ok=bitmap.compress(Bitmap.CompressFormat.PNG,100,bytes);
-                            bitmap.recycle();
-                            if(!ok) throw new IOException("无法编码图标");
-                            png=bytes.toByteArray();
+                            try {
+                                icon.setBounds(0,0,256,256); icon.draw(new Canvas(bitmap));
+                                ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                                if(!bitmap.compress(Bitmap.CompressFormat.PNG,100,bytes)) throw new IOException("无法编码图标");
+                                png=bytes.toByteArray();
+                            } finally { bitmap.recycle(); }
                         } catch(PackageManager.NameNotFoundException | IOException | RuntimeException e) {
                             item.put("原图标",JSONObject.NULL);
                             item.put("原图标状态","读取失败");
@@ -334,13 +409,22 @@ final class Feedback {
                 }
                 File ready=file; int failures=missing;
                 a.runOnUiThread(()->{
-                    progress.dismiss();
+                    packing=false;
+                    if(a.isFinishing() || a.isDestroyed()) return;
+                    fileBtn.setEnabled(true); emailBtn.setEnabled(true);
+                    fileBtn.setText("导出文件"); emailBtn.setText("邮件反馈");
                     if(failures>0) a.message(failures+" 个入口的原图标读取失败，已在报告中标明");
                     if(email) mail(ready,size); else save(ready);
                 });
             } catch(Exception e) {
                 if(file!=null) file.delete();
-                a.runOnUiThread(()->{progress.dismiss();a.message("反馈打包失败，请检查存储空间后重试");});
+                a.runOnUiThread(()->{
+                    packing=false;
+                    if(a.isFinishing() || a.isDestroyed()) return;
+                    fileBtn.setEnabled(true); emailBtn.setEnabled(true);
+                    fileBtn.setText("导出文件"); emailBtn.setText("邮件反馈");
+                    a.message("反馈打包失败，请检查存储空间后重试");
+                });
             }
         },"toast-feedback-zip").start();
     }
@@ -384,18 +468,20 @@ final class Feedback {
         if(dest==null || !"content".equals(dest.getScheme())) {
             file.delete();a.message("保存位置无效，请重新导出");return true;
         }
+        Context ctx=a.getApplicationContext();
         new Thread(()->{
             try(InputStream in=new FileInputStream(file);
-                OutputStream out=a.getContentResolver().openOutputStream(dest,"wt")) {
+                OutputStream out=ctx.getContentResolver().openOutputStream(dest,"wt")) {
                 if(out==null) throw new IOException();
-                byte[] buf=new byte[8192];
+                byte[] buf=new byte[32768];
                 int n;
                 while((n=in.read(buf))!=-1) out.write(buf,0,n);
             } catch(Exception e) {
-                a.runOnUiThread(()->a.message("反馈保存失败，请检查空间或改存到本机"));return;
+                a.runOnUiThread(()->{ if(!a.isFinishing() && !a.isDestroyed()) a.message("反馈保存失败，请检查空间或改存到本机"); });
+                return;
             } finally {file.delete();}
-            Updates.requested(a);
-            a.runOnUiThread(()->a.message("反馈文件已保存，可以分享给维护者"));
+            Updates.requested(ctx);
+            a.runOnUiThread(()->{ if(!a.isFinishing() && !a.isDestroyed()) a.message("反馈文件已保存，可以分享给维护者"); });
         },"toast-feedback").start();
         return true;
     }

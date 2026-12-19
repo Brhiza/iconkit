@@ -73,7 +73,7 @@ public final class UpdateActivity extends Activity {
                     if(resumed) install();
                 });
             } catch(SecurityException e) {
-                failed("安装包校验失败，已停止安装。请重新检查更新。",false);
+                failed("安装包校验失败，已清理损坏缓存。请重试下载或重新检查更新。",true);
             } catch(Exception e) {
                 failed("下载中断，请检查网络和存储空间后重试。",true);
             }
@@ -90,13 +90,23 @@ public final class UpdateActivity extends Activity {
         File partial=new File(dir,hash+".part"), apk=new File(dir,hash+".apk");
         File[] cached=dir.listFiles();
         if(cached!=null) for(File f:cached) if(!f.equals(partial) && !f.equals(apk)) f.delete();
+        if(apk.exists()) {
+            try {
+                UpdateFile.verify(apk,size,hash);
+            } catch(SecurityException corrupted) {
+                apk.delete();
+            }
+        }
         if(!apk.exists()) {
             transfer.receive(args.getStringExtra("url"),partial,size,value->runOnUiThread(()->{
+                if(isFinishing() || isDestroyed()) return;
                 status.setText("正在下载  "+value+"%");
                 progress.setProgress(value);
             }));
         }
-        runOnUiThread(()->status.setText("正在校验安装包…"));
+        runOnUiThread(()->{
+            if(!isFinishing() && !isDestroyed()) status.setText("正在校验安装包…");
+        });
         File file=apk.exists()?apk:partial;
         UpdateFile.verify(file,size,hash);
         // PackageManager needs an .apk path to parse the archive.

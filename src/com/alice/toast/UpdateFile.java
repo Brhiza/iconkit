@@ -46,45 +46,63 @@ final class UpdateFile {
     }
 
     void receive(String url,File partial,long size,Progress progress) throws IOException {
-        long offset=partial.length();
-        if(offset==size) return;
-        if(offset>size) {partial.delete(); offset=0;}
-        HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
-        connection=c;
-        try {
-            c.setInstanceFollowRedirects(false);
-            c.setUseCaches(false);
-            c.setConnectTimeout(12000);
-            c.setReadTimeout(90000);
-            c.setRequestProperty("Accept","application/vnd.android.package-archive");
-            c.setRequestProperty("Accept-Encoding","identity");
-            if(offset>0) {
-                progress.report((int)(offset*100/size));
-                c.setRequestProperty("Range","bytes="+offset+"-"+(size-1));
-            }
-            if(Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
-            boolean resume=append(c.getResponseCode(),c.getHeaderField("Content-Range"),offset,size);
-            if(!resume) offset=0;
-            long length=c.getContentLengthLong();
-            if(length>=0 && length!=size-offset) throw new IOException("安装包大小不符");
-            if(partial.getParentFile().getUsableSpace()<size-offset)
-                throw new IOException("空间不足");
-            int displayed=-1;
-            byte[] block=new byte[131072];
-            try(InputStream in=c.getInputStream(); OutputStream out=new FileOutputStream(partial,resume)) {
-                for(int n;(n=in.read(block))!=-1;) {
-                    if(Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
-                    if(offset+n>size) throw new SecurityException("安装包大小异常，请重新下载");
-                    out.write(block,0,n);
-                    offset+=n;
-                    int percent=(int)(offset*100/size);
-                    if(percent!=displayed) {displayed=percent; progress.report(percent);}
+        for(int attempt=0;attempt<2;attempt++) {
+            long offset=partial.length();
+            if(offset==size) return;
+            if(offset>size) {partial.delete(); offset=0;}
+            HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
+            connection=c;
+            boolean restartFromZero=false;
+            try {
+                c.setInstanceFollowRedirects(false);
+                c.setUseCaches(false);
+                c.setConnectTimeout(12000);
+                c.setReadTimeout(90000);
+                c.setRequestProperty("Accept","application/vnd.android.package-archive");
+                c.setRequestProperty("Accept-Encoding","identity");
+                if(offset>0) {
+                    progress.report((int)(offset*100/size));
+                    c.setRequestProperty("Range","bytes="+offset+"-"+(size-1));
                 }
+                if(Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
+                int code=c.getResponseCode();
+                boolean resume;
+                try {
+                    resume=append(code,c.getHeaderField("Content-Range"),offset,size);
+                } catch(IOException badRange) {
+                    if(offset>0 && attempt==0 && (code==416 || code==206)) {
+                        partial.delete();
+                        restartFromZero=true;
+                        resume=false;
+                    } else {
+                        throw badRange;
+                    }
+                }
+                if(!restartFromZero) {
+                    if(!resume) offset=0;
+                    long length=c.getContentLengthLong();
+                    if(length>=0 && length!=size-offset) throw new IOException("安装包大小不符");
+                    if(partial.getParentFile().getUsableSpace()<size-offset)
+                        throw new IOException("空间不足");
+                    int displayed=-1;
+                    byte[] block=new byte[131072];
+                    try(InputStream in=c.getInputStream(); OutputStream out=new FileOutputStream(partial,resume)) {
+                        for(int n;(n=in.read(block))!=-1;) {
+                            if(Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
+                            if(offset+n>size) throw new SecurityException("安装包大小异常，请重新下载");
+                            out.write(block,0,n);
+                            offset+=n;
+                            int percent=(int)(offset*100/size);
+                            if(percent!=displayed) {displayed=percent; progress.report(percent);}
+                        }
+                    }
+                    if(offset!=size) throw new EOFException();
+                    return;
+                }
+            } finally {
+                connection=null;
+                c.disconnect();
             }
-            if(offset!=size) throw new EOFException();
-        } finally {
-            connection=null;
-            c.disconnect();
         }
     }
 }

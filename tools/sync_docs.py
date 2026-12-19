@@ -12,7 +12,7 @@ END = '<!-- toast:end -->'
 
 
 def keys(path):
-    return {line.split('\t')[0] for line in (ROOT / path).read_text().splitlines() if line}
+    return {line.split('\t')[0] for line in (ROOT / path).read_text(encoding='utf-8').splitlines() if line}
 
 
 def summary():
@@ -48,7 +48,7 @@ def main():
     parser.add_argument('--write', action='store_true', help='更新 README 自动区')
     args = parser.parse_args()
     path = ROOT / 'README.md'
-    original = path.read_text()
+    original = path.read_text(encoding='utf-8')
     if original.count(START) != 1 or original.count(END) != 1 or original.index(START) > original.index(END):
         raise SystemExit('README 自动区标记缺失、重复或顺序错误，请恢复后重试。')
     version, block = summary()
@@ -56,9 +56,9 @@ def main():
     if updated != original:
         if not args.write:
             raise SystemExit('README 数据已过期，请运行 python3 tools/sync_docs.py --write')
-        path.write_text(updated)
+        path.write_text(updated, encoding='utf-8')
     handoff = ROOT / 'docs/HANDOFF.md'
-    if handoff.exists() and f'## {version}' not in handoff.read_text().splitlines():
+    if handoff.exists() and f'## {version}' not in handoff.read_text(encoding='utf-8').splitlines():
         message = f'请在 docs/HANDOFF.md 补充版本记录，标题为 ## {version}'
         if not args.write:
             raise SystemExit(message)

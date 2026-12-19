@@ -25,8 +25,22 @@ final class ThemeZip extends ZipOutputStream {
         if(finished) return;
         finished=true;
         directory.buffer=new ByteArrayOutputStream();
-        super.finish();
-        directory.publish();
+        try {
+            super.finish();
+            directory.publish();
+        } finally {
+            directory.buffer=null;
+        }
+    }
+
+    @Override public void close() throws IOException {
+        // Avoid calling super.finish()/publish() on abnormal exit so the original exception is preserved.
+        if(!finished) {
+            directory.buffer=null;
+            directory.close();
+            return;
+        }
+        super.close();
     }
 
     private static final class Directory extends OutputStream {
@@ -53,10 +67,12 @@ final class ThemeZip extends ZipOutputStream {
                 bytes[p+39]=bytes[p+40]=bytes[p+41]=0;
                 p=next;
             }
-            if(p+22!=bytes.length || word(bytes,p)!=0x4b50 || word(bytes,p+2)!=0x0605)
+            if(p+22>bytes.length || word(bytes,p)!=0x4b50 || word(bytes,p+2)!=0x0605)
+                throw new IOException("荣耀主题目录格式不支持");
+            int comment=word(bytes,p+20);
+            if(p+22+comment!=bytes.length)
                 throw new IOException("荣耀主题目录格式不支持");
             target.write(bytes);
-            buffer=null;
         }
     }
 }
