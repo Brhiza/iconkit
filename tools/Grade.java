@@ -5,10 +5,9 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.List;
-import java.util.zip.ZipFile;
 import java.util.stream.Collectors;
 
-/** Grade originals once at build time. Also checks the compiled pixels against the sources. */
+/** Grade originals once at build time. */
 public class Grade {
     static final Path SOURCE=Path.of("res/drawable-nodpi");
     static final int[] lift=new int[256];
@@ -74,29 +73,18 @@ public class Grade {
     public static void main(String[] args) throws Exception {
         ImageIO.setUseCache(false);
         if(args[0].equals("preview")) {preview(Path.of("dist"));return;}
-        boolean verify=args[0].equals("verify");
+        if(!args[0].equals("build")) throw new IllegalArgumentException("请使用 tests/verify.py 校验 APK");
         Path path=Path.of(args[1]);
-        if(!verify && Files.isSameFile(path,SOURCE)) throw new IOException("不能覆盖原图");
-        try(ZipFile apk=verify?new ZipFile(path.toFile()):null; var files=Files.list(SOURCE)) {
+        if(Files.isSameFile(path,SOURCE)) throw new IOException("不能覆盖原图");
+        try(var files=Files.list(SOURCE)) {
             List<Path> inputs=files.filter(p->p.toString().endsWith(".png")).collect(Collectors.toList());
             inputs.parallelStream().forEach(p->{
                 try {
-                    BufferedImage source=ImageIO.read(p.toFile());
-                    BufferedImage image=apply(source);
-                    if(!verify) {
-                        if(!ImageIO.write(image,"png",path.resolve(p.getFileName()).toFile())) throw new IOException("写入失败");
-                        return;
-                    }
-                    try(InputStream in=apk.getInputStream(apk.getEntry("res/drawable-nodpi-v4/"+p.getFileName()))) {
-                        BufferedImage actual=ImageIO.read(in);
-                        int w=image.getWidth(),h=image.getHeight();
-                        if(w!=actual.getWidth() || h!=actual.getHeight() ||
-                           !Arrays.equals(image.getRGB(0,0,w,h,null,0,w),actual.getRGB(0,0,w,h,null,0,w)))
-                            throw new IOException("校色结果不一致 "+p);
-                    }
+                    BufferedImage image=apply(ImageIO.read(p.toFile()));
+                    if(!ImageIO.write(image,"png",path.resolve(p.getFileName()).toFile())) throw new IOException("写入失败");
                 } catch(IOException e) {throw new UncheckedIOException(e);}
             });
-            System.out.println((verify?"校色检查通过 ":"已校色 ")+inputs.size()+" 枚资源");
+            System.out.println("已校色 "+inputs.size()+" 枚资源");
         }
     }
 }

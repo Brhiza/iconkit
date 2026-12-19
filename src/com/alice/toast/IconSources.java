@@ -54,7 +54,7 @@ final class IconSources {
                 "com.teslacoilsw.launcher.THEME","com.anddoes.launcher.THEME","com.gau.go.launcherex.theme"}) {
             for(ResolveInfo info:pm.queryIntentActivities(new Intent(action),0)) {
                 String pkg=info.activityInfo.packageName;
-                if(!pkg.equals(a.getPackageName()) && !pkg.equals("com.alice.toast.custom"))
+                if(!pkg.equals(a.getPackageName()) && !pkg.equals(a.getPackageName()+".custom"))
                     packs.put(pkg,info.activityInfo.applicationInfo.loadLabel(pm).toString());
             }
         }

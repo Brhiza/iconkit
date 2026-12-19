@@ -19,21 +19,63 @@ icons = table('assets/catalog.tsv')
 aliases = table('assets/aliases.tsv')
 names = {k for k, *_ in icons}
 assert len(names) == len(icons)
+launcher_labels = table('assets/launcher-labels.tsv')
+assert len({row[0] for row in launcher_labels}) == len(launcher_labels)
+for key, labels in launcher_labels:
+    assert key in names and all(label.strip() for label in labels.split('|')), key
 sources = {k: source for k, name, category, source in table('design/sources.tsv')}
 assert names == sources.keys()
 official = {p: key for p, key, *_ in table('design/smartisan.tsv')}
-assert len(official) == 588
-for key in set(official.values()):
+assert official and len(official) == len(table('design/smartisan.tsv')), '原包名依据为空或重复'
+firmware = {}
+for path,pkg,entry,apk,cert,image in table('design/smartisan-firmware.tsv'):
+    model,filename,resource = path.split('/',2)
+    assert re.fullmatch('[a-zA-Z0-9_-]+', model) and re.fullmatch(r'[\w.-]+[.]apk',filename)
+    assert re.fullmatch(r'res/(?:drawable|mipmap)[-a-z0-9]*/[a-z0-9_]+[.]png',resource), path
+    assert entry.endswith('/'+filename) and pkg and path not in firmware, path
+    assert all(re.fullmatch('[0-9a-f]{64}',value) for value in (apk,cert,image)), path
+    firmware[path] = image
+import sys
+sys.path.insert(0,str(root/'framework'))
+from official import library
+supplement,_,pinned = library(root,verify=True)
+for path,pkg,*_ in table('design/smartisan-firmware.tsv'):
+    if path in pinned:
+        assert pinned[path] == (pkg,firmware[path]), path
+assert pinned.keys() <= firmware.keys()
+used_firmware = set(pinned)
+# Each reviewed alternative targets a drawable, never a whole package.
+# Channel variants may only reuse their own base. System resources are pinned by digest.
+alternatives = {}
+bases = {key: base for key,base,_ in aliases}
+primary = {key: ref for key,_,_,_,ref in icons}
+for key,ref,source,sha in table('design/smartisan-preferences.tsv'):
+    assert key not in alternatives and key in (names | bases.keys()), key
+    assert re.fullmatch('s_[a-f0-9]{32}', ref), key
+    if sha:
+        if source in firmware:
+            assert sha == firmware[source], key
+            used_firmware.add(source)
+        else:
+            assert re.fullmatch(r'res/drawable(?:-xxhdpi-v4)?/[a-z_]+[.]png', source), source
+        assert hashlib.sha256((assets/'smartisan'/(ref+'.png')).read_bytes()).hexdigest()==sha, key
+    else:
+        assert bases[key] == source and primary[source] == ref and ref in official.values(), key
+    alternatives[key] = ref
+assert used_firmware == firmware.keys(), '存在未使用的固件来源'
+all_originals = set(official.values()) | set(alternatives.values())
+for key in all_originals:
     data = (assets / 'smartisan' / (key + '.png')).read_bytes()
     assert key == 's_' + hashlib.md5(data).hexdigest()
-assert set(official.values()) == {f.stem for f in (assets / 'smartisan').glob('*.png')}
+assert all_originals | {row[4] for row in supplement} == {f.stem for f in (assets / 'smartisan').glob('*.png')}
 refs = {k: r for k,n,s,p,r in icons}
 for k, base, ref in aliases:
     assert k not in names and base in names
     shutil.copyfile(png / (base+'.png'),png / (k+'.png'))
     refs[k] = ref
 assert set(refs) == {f.stem for f in png.glob('*.png')}
-assert {key for key in refs.values() if key} == set(official.values())
+assert {key for key in refs.values() if key} == all_originals
+assert all(refs[key] == ref for key,ref in alternatives.items())
 for k in names:
     data = (png/(k+'.png')).read_bytes()
     assert data.startswith(b'\x89PNG') and 's_'+hashlib.md5(data).hexdigest() not in refs.values(), k
@@ -54,7 +96,7 @@ for node in ET.parse(assets/'appfilter.xml').getroot():
         assert node.tag == 'item' and pkg in official and not refs[key], component
         excluded.remove(component)
     else:
-        assert refs[key] == official.get(pkg,''), (pkg,key)
+        assert refs[key] == official.get(pkg,alternatives.get(key,'')), (pkg,key)
         if pkg in official:
             official_mapped.add(pkg)
     mapped.add(pkg)
@@ -88,7 +130,7 @@ ET.ElementTree(catalog).write(assets/'drawable.xml',encoding='utf-8',xml_declara
 (root/'res/xml').mkdir(exist_ok=True)
 for name in ['appfilter.xml','drawable.xml']:
     shutil.copyfile(assets / name, root/'res/xml'/name)
-print(f'校验通过，{len(icons)} 枚自制，{len(mapped)} 个包名，{len(official)} 个官方适配')
+print(f'校验通过，{len(icons)} 枚自制，{len(mapped)} 个包名，{len(official)} 个原包名适配，{len(alternatives)} 个原版扩展映射')
 # Only package-level matches may require manual selection on component-only launchers.
 components={entry.get('component')[14:].split('/')[0] for entry in ET.parse(assets/'appfilter.xml').iter('item')}
 labels={pkg: name for _,name,_,pkgs,_ in icons for pkg in pkgs.split()}

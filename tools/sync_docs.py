@@ -1,9 +1,12 @@
 """Refresh only the generated README block. Default to a read-only check."""
 import argparse
+import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'framework'))
+from product import Product
 START = '<!-- toast:begin -->'
 END = '<!-- toast:end -->'
 
@@ -13,9 +16,8 @@ def keys(path):
 
 
 def summary():
-    manifest = ET.parse(ROOT / 'AndroidManifest.xml').getroot()
-    ns = '{http://schemas.android.com/apk/res/android}'
-    version = manifest.attrib[ns + 'versionName']
+    product = Product(ROOT)
+    version = product.version
     icons = keys('assets/catalog.tsv')
     dates = sum(k.startswith('calendar_d') for k in icons)
     mapping = ET.parse(ROOT / 'assets/appfilter.xml')
@@ -26,6 +28,17 @@ def summary():
         raise SystemExit('无独立入口清单与当前映射冲突，请复核包名和版本。')
     if keys('design/package-only.tsv') != fallback - inactive:
         raise SystemExit('待核验清单已过期，请先运行 python3 tools/catalog.py')
+    if not product.base:
+        finished = keys(f'design/{product.style}-sources.tsv')
+        if not finished <= icons:
+            raise SystemExit('来源表包含目录外图标')
+        if product.style == 'sugar':
+            pending = icons - finished
+            status = f' · {len(pending)} 项待制作' if pending else ''
+            return version, f'{version} · {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名{status}'
+        finished_dates = sum(k.startswith('calendar_d') for k in finished)
+        return version, (f'{version} · {len(finished)-finished_dates:,} / {len(icons)-dates:,} 枚图标'
+                         f' · 日期页 {finished_dates} / {dates} · {len(exact | fallback):,} 个目标包名')
     url = f'https://github.com/Brhiza/iconkit/releases/tag/toast-v{version}'
     return version, f'[下载 {version}]({url}) · {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名'
 

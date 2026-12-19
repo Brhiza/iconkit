@@ -57,6 +57,23 @@ public class Check {
         String localId="00000000-0000-4000-8000-000000000001";
         try(java.util.zip.ZipFile src=new java.util.zip.ZipFile(args[0]);
             InputStream png=src.getInputStream(src.getEntry("res/drawable-nodpi-v4/toast_self.png"))) {
+            Map<String,String> archive=new LinkedHashMap<>();
+            try(BufferedReader in=new BufferedReader(new InputStreamReader(
+                    src.getInputStream(src.getEntry("assets/official-preferred.tsv")),"UTF-8"))) {
+                for(String line;(line=in.readLine())!=null;) {
+                    String[] pair=line.split("\t");
+                    if(pair[0].endsWith("/")) archive.put(pair[0]+"test.VisibleEntry",pair[1]);
+                }
+            }
+            PackMapping on=new PackWriter().prepare(src,true,Map.of(),archive.keySet(),null,new HashMap<>());
+            PackMapping off=new PackWriter().prepare(src,false,Map.of(),archive.keySet(),null,new HashMap<>());
+            Map<String,String> theme=on.themeIcons(archive.keySet(),new HashSet<>());
+            for(Map.Entry<String,String> pair:archive.entrySet()) {
+                String id=pair.getKey(),ref=pair.getValue();
+                if(!ref.equals(on.drawableFor(id)) || off.drawableFor(id)!=null
+                        || !ref.equals(theme.get(id.substring(0,id.indexOf('/'))))) throw new AssertionError(id);
+            }
+            System.out.println("锤子补充库单入口模拟与主题映射通过 "+archive.size());
             java.nio.file.Files.copy(png,new File(dir,localId+".png").toPath());
         }
         choices.put("net.test.local/.Main","u/"+localId);
@@ -75,20 +92,23 @@ java -cp "$tmp" com.alice.toast.Check "$source_apk" "$tmp"
 unset TEST_PASSWORD
 "$bt/apksigner" verify "$tmp/test.apk"
 "$bt/zipalign" -c 4 "$tmp/test.apk"
+"$bt/aapt2" dump packagename "$tmp/test.apk" >"$tmp/package"
+main_id=$("$bt/aapt2" dump packagename "$source_apk")
+grep -Fxq "$main_id.custom" "$tmp/package"
 "$bt/aapt2" dump xmltree --file res/xml/appfilter.xml "$tmp/test.apk" >"$tmp/tree"
 grep -q 'net.test.data/net.test.data.One' "$tmp/tree"
 "$bt/aapt2" dump resources "$tmp/test.apk" >"$tmp/resources"
 grep -q 'drawable/toast_local_0' "$tmp/resources"
-python3 - "$source_apk" "$tmp/test.apk" <<'PY'
+python3 - "$source_apk" "$tmp/test.apk" "$main_id" <<'PY'
 import sys,xml.etree.ElementTree as ET,zipfile
 with zipfile.ZipFile(sys.argv[1]) as src,zipfile.ZipFile(sys.argv[2]) as out:
     before,after=(ET.fromstring(z.read('assets/appfilter.xml')) for z in (src,out))
     def records(root,tag,key='component'):
         return {e.get(key):e.get('drawable') for e in root.iter(tag)}
     items=records(after,'item')
-    assert records(after,'package','name')['com.alice.toast']=='toast_self'
+    assert records(after,'package','name')[sys.argv[3]]=='toast_self'
     assert 'res/mipmap-anydpi-v26/ic_launcher.xml' not in out.namelist()
-    assert items['ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}']=='toast_self'
+    assert items['ComponentInfo{'+sys.argv[3]+'/com.alice.toast.MainActivity}']=='toast_self'
     assert len(items)==len(after.findall('item'))
     assert records(before,'package','name').keys()==records(after,'package','name').keys()
     assert records(before,'item').keys()<=items.keys()
@@ -97,6 +117,16 @@ with zipfile.ZipFile(sys.argv[1]) as src,zipfile.ZipFile(sys.argv[2]) as out:
         for row in src.read('assets/'+file+'.tsv').decode().splitlines():
             fields=row.split('\t')
             if fields[-1]: official[fields[0]]=fields[-1]
+    preferred=dict(row.split('\t') for row in src.read('assets/official-preferred.tsv').decode().splitlines())
+    entries=[line.split('\t') for line in open('design/smartisan-components.tsv').read().splitlines()]
+    archive={p:r for p,r,_,_,mode,*_ in (line.split('\t') for line in open('design/smartisan-library.tsv')) if mode in ('*','=')}
+    base_items=records(before,'item')
+    for p,activity,_ in entries:
+        component='ComponentInfo{'+p+'/'+activity+'}'
+        assert component not in base_items and items[component]==archive[p],component
+    print('锤子补充库精确入口核对通过',len(entries))
+    def resolve(pkg,key):
+        return preferred.get(pkg+'/'+key,preferred.get(key,official.get(key,key)))
     pkg_icons=records(before,'package','name')
     only=pkg_icons.keys()-{c[14:].split('/')[0] for c in records(before,'item')}
     inactive={r.split('\t')[0] for r in src.read('assets/no-launcher.tsv').decode().splitlines()}
@@ -104,7 +134,7 @@ with zipfile.ZipFile(sys.argv[1]) as src,zipfile.ZipFile(sys.argv[2]) as out:
     # A different installed version can expose an entry even for a previously inactive package.
     for pkg in only:
         expected=pkg_icons[pkg]
-        assert items[f'ComponentInfo{{{pkg}/{pkg}.ToastProbe}}'] ==official.get(expected,expected),pkg
+        assert items[f'ComponentInfo{{{pkg}/{pkg}.ToastProbe}}'] ==resolve(pkg,expected),pkg
     print('含不同版本的包名模拟匹配通过',len(only))
     assert items['ComponentInfo{com.tencent.mm/com.tencent.mm.ui.LauncherUI}']=='iconc0cc5517'
     assert items['ComponentInfo{net.test.local/net.test.local.Main}']=='toast_local_0'
@@ -115,9 +145,18 @@ with zipfile.ZipFile(sys.argv[1]) as src,zipfile.ZipFile(sys.argv[2]) as out:
     assert 'ComponentInfo{com.android.contacts/com.android.contacts.TestAlias}' not in items
     custom='ComponentInfo{com.bbk.calendar/com.bbk.calendar.MainActivity}'
     assert items[custom]=='iconbe3df197'
-    assert records(after,'calendar').keys()==records(before,'calendar').keys()-{custom}
+    source_items=records(before,'item')
+    assert records(after,'calendar').keys()=={
+        c for c in records(before,'calendar') if c!=custom and not resolve(c[14:].split('/')[0],source_items.get(c,'')).startswith('s_')}
+    for component,key in source_items.items():
+        if component in {custom,'ComponentInfo{com.tencent.mm/com.tencent.mm.ui.LauncherUI}'}: continue
+        assert items[component]==resolve(component[14:].split('/')[0],key),component
+    actual_packages=records(after,'package','name')
+    for pkg,key in pkg_icons.items():
+        assert actual_packages[pkg]==resolve(pkg,key),pkg
+    print('自选包逐项核对锤子优先和手选覆盖通过',sum(resolve(c[14:].split('/')[0],k).startswith('s_') for c,k in source_items.items()))
     for name in src.namelist():
-        if name.startswith(('res/drawable-nodpi-v4/','assets/smartisan/')) and name.endswith('.png'):
+        if name.startswith(('res/drawable-nodpi-v4/','assets/smartisan/')) and name.endswith(('.png','.webp')):
             assert src.read(name)==out.read('res/drawable-nodpi-v4/'+name.rsplit('/',1)[1])
     print('自选包验证通过，组件数量',len(items))
 PY

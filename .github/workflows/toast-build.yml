@@ -2,9 +2,9 @@ name: 吐司构建与校验
 
 on:
   push:
-    branches: [pack/toast]
+    branches: [main, 'pack/**']
   pull_request:
-    branches: [pack/toast]
+    branches: [main, 'pack/**']
   workflow_dispatch:
 
 permissions:
@@ -24,10 +24,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: 安装图标无损压缩依赖
+        run: python3 -m pip install "Pillow>=11"
+      - name: 校验公共框架
+        run: ./build.sh check
       - uses: android-actions/setup-android@v3
+        if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         with:
           packages: 'platform-tools platforms;android-35 build-tools;37.0.0'
       - name: 创建临时调试签名
+        if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         run: |
           mkdir -p "$HOME/.android"
           if [ ! -f "$HOME/.android/debug.keystore" ]; then
@@ -35,11 +41,6 @@ jobs:
               -alias androiddebugkey -keypass android -dname 'CN=Android Debug,O=Android,C=US' \
               -keyalg RSA -keysize 2048 -validity 1
           fi
-      - name: 校验公共框架
-        run: |
-          out=$(mktemp -d)
-          javac --release 11 -encoding UTF-8 -d "$out" framework/src/iconkit/*.java framework/Check*.java
-          java -ea -cp "$out" Check
-          java -ea -cp "$out" CheckThemes
-      - name: 构建并校验
+      - name: 构建并校验产品
+        if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         run: ./build.sh debug

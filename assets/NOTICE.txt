@@ -1,6 +1,6 @@
-吐司拟物图标包
+吐司像素图标包
 吐司默认图标由本项目制作。各应用的名称、商标及相关标志归各自权利人所有。
-可选锤子原版图标版权归锤子科技所有。来源为 icon.smartisan.com 发布的历史资源，由官方元数据核验。
+可选锤子原版图标版权归锤子科技所有。历史图标经 icon.smartisan.com 元数据核验。系统功能图取自锤子桌面 1.5.1 与 Smartisan OS 系统应用原签名 APK，按功能对应其他厂商。渠道版按已核对的应用关联复用。
 本项目与锤子科技无隶属或合作关系，版权声明不代表获得再分发授权。
 Brand paths used for the additional icons
 Simple Icons 16.40.0 and 11.15.0 (CC0 1.0), https://github.com/simple-icons/simple-icons
@@ -349,3 +349,398 @@ ABC Reading（com.tal.abctimelibrary）由吐司参考vivo 应用商店展示图
 典读（top.cloudfun.read）由吐司参考vivo 应用商店展示图重新绘制，相关商标及角色权利归其权利人所有。
 
 本包专绘图标的原标参考与校验信息见 design/toast-sources.tsv，商标及标志归各自权利人所有。
+
+本包专绘图标的原标参考与校验信息见 design/voxel-sources.tsv，商标及标志归各自权利人所有。
+
+考拉 FM 电台（com.itings.myradio）和 BBC 英语（com.iyuba.bbcinone）图标由吐司参考对应第三方目录展示图重新绘制，相关商标与角色归各自权利人所有。
+
+360 免费 WiFi（com.qihoo.freewifi）图标由吐司参考 360 应用分发的 8.2.0 发行 APK 启动图重新绘制，相关商标及标志归其权利人所有。
+
+旺信（com.alibaba.mobileim）图标由吐司参考第三方目录公开展示图重新绘制，蓝白图形已与 4.5.8 签名 APK 的启动图对照。旺信及相关商标归各自权利人所有。
+
+畅连（com.huawei.meetime）与 360 影视大全（com.qihoo.video）图标由吐司参考第三方目录公开展示图重新绘制。李跳跳（com.litiaotiao.app）图标由吐司参考波吉 1.0 beta3 的展示图重新绘制，已核对该图与签名 APK 的启动位图一致。相关商标、标志与角色归各自权利人所有。
+
+掌上WeGame（com.tencent.tgp）与和平营地（com.tencent.gamehelper.pg）图标由吐司分别参考 3.9.11 和 3.36.4.1563 发行 APK 的启动图资源重新绘制。相关商标及标志归腾讯及各权利人所有。
+
+机锋（cn.net.gfan.portal）与课程格子（fm.jihua.kecheng）图标由吐司参考第三方目录展示图重新绘制。相关商标及标志归各自权利人所有。
+
+花瓣剪辑（com.huawei.videoeditor）图标由吐司参考华为花瓣剪辑 13.30.9.331 发行 APK 的图标重新绘制。有道背单词（com.youdao.reciteword）图标由吐司参考有道背单词 1.5.12 官方发行 APK 的图标重新绘制。商标及标志归各自权利人所有。
+
+Amazon Appstore（com.amazon.venezia）图标由吐司参考 Fire TV 430082710 发行 APK 的启动图重绘。亚马逊商标及标志归其权利人所有。
+
+花瓣邮箱（com.huawei.petalmail）图标由吐司参考 2.0.0.302 下载目录展示图重绘，并与华为花瓣邮箱官方网站标志核对。华为及花瓣邮箱商标和标志归其权利人所有。
+
+51吃瓜（dark.GpGNa.NRWLP）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+磁域（com.metacube.magnet）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+软天空（com.rtk.app）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+杀戮尖塔（com.humble.SlayTheSpire）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+水智星2.0 天天一泉 商家端（com.example.ttyqadmin_szx）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+万兴脑图（com.edrawsoft.mindmaster）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+新日出行（com.lixfz.center.app）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+血压记录（com.bp.app）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+羊跳跳（com.sheepskip.app）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+AIR-Look（com.air.airlook）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+jmtt2mic（opensource.jmtt2mic）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Patrick's Parabox（com.PatrickTraynor.PatricksParabox）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Speedtest5g（cn.nokia.speedtest5g）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Star Walk 2（com.vitotechnology.StarWalk2Free）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+1DM+（idm.internet.download.manager.plus）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+1DM+ 浏览器（idm.internet.download.manager.plus）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+纯净图标包（com.panpandada.pure）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+谷歌相机（com.samsung.android.ruler）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+光影ColorOS（com.oneui7.darkplan）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+光子相机（com.hinnka.mycamera.reconstruction.debug）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+蟒蛇下载（com.mangshe.tvdown）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+全能计算器（all.in.one.calculator）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+雀华立体版（com.opaldnay.icons）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+山水有清音（com.sonance.player）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+神奇小部件（com.sun.magic.widget）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+文档阅读器（com.united.office.reader）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+西游云（com.appshub.xiyouyun）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+相机（com.agc.gcam96）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+星闪传声（com.yscoco.aitrans）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+音乐播放器（mp3player.theme.music.player）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+主页选项（com.ss.squarehome2）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+专业照片编辑器 - Polish（photo.editor.photoeditor.photoeditorpro）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+资源大师plus（com.yfoo.resource.master）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+AGC Camera（com.agc.gcam）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+AGC Toolkit Pro（com.agc.toolKit）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Arcticons（com.donnnno.arcticons）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Audio Editor（audioeditor.musiceditor.soundeditor.songeditor）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Aura Player（btm.m.auraplayer）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Boltgun Boom（com.nitrogames.boltgunboom）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+CraftEcho Icons（com.bytemyth.craftecho.icons）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Cross Profile Test App（com.android.cts.crossprofilepermissioncontrol）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Filmix（com.jason.filmlut_mobile）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+FrameMark（com.framemark.native.qa20261106uiv2）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Glass 光栅壁纸（studio.glassraster）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+HXAudio Pro（com.lab.hxaudio）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+INSIDE（com.inside.port）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+iOS26（com.light.AE26）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+ios26·v4-icons（cn.sealili.icons）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+iPrism（com.eatos.iliquidcolor.glass）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Meeye（com.yeyebbc.play.meeye.iconpack）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Muviz Widgets（com.sparkine.widgets）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+OMaster（com.silas.omaster）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+ONEUI白露（com.oneui.whitedew）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Oto Music（com.piyush.music）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+photoo（com.photoo.app）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+PiePlus 图标包（com.modetime.pieplus）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Poweramp 均衡器（com.maxmpz.equalizer）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Recticons（com.jndapp.recticons.iconpack）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Square Home（com.ss.squarehome2）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+StandBy（br.com.zetabit.ios_standby）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+WB水滴图标（com.example.myiconpack17553）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+XPlayer - 万能视频播放器（video.player.videoplayer）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+3733游戏盒（com.a3733.gameboxwww）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+7881游戏交易（w2a.app7881.com）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+爱唱（cn.banshenggua.aichang）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+安芯看看（com.cloudbirds.aisee）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+保卫萝卜4（com.feiyu.luobo4.vivo）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+币安（com.binance.dev）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+采招网（com.bidcenter.mm）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+超级直播（com.hd.zhibo）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+锤子图标包（com.panpandada.smartisan.free）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+大大姐（com.lcs.pureads）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+大海视频（com.elane.qiancengta.lhce）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+当当闪存测试（cn.dangdang.flashcheck）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+到到（com.jdxd）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+电子书（com.chaozh.iReader）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+东方赢家（com.dfzq.winner）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+堆叠信号（com.sdmnx.signalstyle）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+方特旅游（com.hytch.ftthemepark）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+粉象生活（com.n_add.android）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+高德NEO（com.autonavi.amapair）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+咕噜咕噜（com.himrsc.viz）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+怪物联萌（com.kyruanjian.gwlm.vivo）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+国家网络身份认证（cn.cyberIdentity.certification）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+国盛通（com.hundsun.stockwinner.gszq）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+弘愿之音（com.amtbhy.application）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+互动易（cninfo.irm.mobile）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+幻·实验室（com.itos.shellbox）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+慧博投资分析（cn.com.hibor）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+韭研公社（com.jiucaigongshe）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+剧白白（com.fgame.eye.adm.jbb）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+开盘啦（com.aiyu.kaipanla）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+酷客工具箱（com.yorick.cokotools）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+徕卡一瞬（com.kobbin.leica.wmrebuild）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+徕卡一瞬·接入版（com.codex.leica.rawbridge）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+老A视频（com.vbb724eac8.ia106d4b7c.t8c59dd57020261021）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+连连看经典版（com.fingertip.llk.vivo）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+内核提权（com.kernelelevate.app.release）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+拍机堂（com.aihuishou.opt）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+盼之账号（com.pzds.pzds）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+佩奇影视（com.ylws.qsk.pqa）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+偏离Deviate（com.zhangensong.ya）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+平安好生活（com.pingan.lifecircle）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+权利卫士（com.unitrust.tsa）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+肉呆去广告（com.ahuamiao.adcleaner）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+软重启（com.softreboot.qs）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+三国杀OL（com.gameabc.sgspad）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+山茶yu KSU Loader（com.shanyu.ksuloader）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+绍兴银行（com.csii.sx.ui）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+识典古籍（com.shidianguji.android）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+实时第三方镂空 V5.0（com.lihuashi656335623）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+拾玥越狱（com.shiyue.jb）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+水星安防（com.mercury.ipc）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+瞬间下载（com.instant.download）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+速搜视频（com.jz.ss）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+淘宝联盟（com.alimama.moon）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+淘小说（com.martian.ttbook）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+听·下-plus（com.listendown.music.plus）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+同花顺期货通（com.hexin.android.futures）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+玩机应用库（com.wanji.app）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+文析助手（com.asterlink.app）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+无障碍管理器（com.accessibilitymanager.pro）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+享趣视频（com.xiangqu）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+小马模拟器（com.ponyemu.main）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+小柚子（com.fgame.eye.adm.xyz）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+新昌信息港（com.appbyme.app43537）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+星芽免费短剧（com.jz.xydj）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+星影视频（com.pledpl.wap）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+盐言故事（com.zhihu.vip.android）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+一汽奥迪（com.timanetworks.android.frame.audisuper.release）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+一汽丰田（com.toyota.ftmsApp）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+音量君（com.gzapp.volumeman）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+隐秘参数（com.x1y9.probe）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+应用更新管理器（io.github.vay1314.updatesmanagerextendedmod）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+永远的蔚蓝星球（com.songyue.yydwlxq.bilibili）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+有数（com.zhumeng.assets）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+约个妞（app.zdanaj.uwjqma）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+约牌（com.uc108.mobile.tcyy.vivo）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+月虹提权助手（roro.stellar.yuehong）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+阅读·A（io.legado.app.releaseA）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+掌上12333（com.ylzinfo.chinahrss）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+植物大战僵尸3（com.plantsvszombies3.mengxing.vivo）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+智安星（com.tutu.zhianxing）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+中国结算（chinaclear.cn.chinaclear）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+中国银河证券（com.galaxy.stock）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+状态栏定制·五合一（com.doubao.hidecelltype）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+状态栏增强（com.colo.statusbar）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+状态栏增强（com.colo.statusbar2）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+追踪犬（com.trkdog.flutter_gps_tracker）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+AndroBench（com.andromeda.androbench2）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Auto Clicker（com.truedevelopersstudio.automatictap.autoclicker）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+BlockAds（app.pwhs.blockads）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+DJ呦呦（com.djuu.player）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+GC Tune（com.poc.gctune）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+HMA-OSS（org.frknkrc44.hma_oss）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+HubeRSoundX（com.hbx.hxaudio）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+kiroot（com.kiroot.manager）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+MActivePro（com.njj.mactivepro）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+nBank（com.f1soft.nabilmbank）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Orange（com.baron.orange）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Pixel 圆圆（com.panpandada.nexus.pay）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Pure Icon Pack（me.morirain.dev.iconpack.pure）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+RaptorMark（io.github.devriesl.raptormark）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Repair（com.example.repair）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+ST管理器（com.example.filemanager）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+SystemUI 双卡信号（com.asuna.systemuisignal）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+UFS 型号（com.zryadj.ufsmodel）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+UniCanta（io.github.a303562915.unicanta）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+vivo 短视频（com.kaixinkan.ugc.video）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Vivo助手（com.longmo.vivo.helper）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Wavelet（com.pittvandewitt.wavelet）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+X200 ROOT（com.x200pro.root）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+X200 ROOT Auto（com.x200.auto）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Yuki Controller（com.yuki.controller）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+ZY（com.flutterfly.zhuiyun）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
+
+Smartisan Launcher 1.5.1 (27) com.smartisanos.home, original signed APK archived at https://github.com/rianlu/smartisan-launcher-maintained/blob/e1fe4a6830df2b337527c438518402907d96f8c8/com.smartisanos.home_27.apk
+APK SHA-256 9f3470ecfb46e4596225b6ffad8cf66c785e51a9e6161208120199dba2b74177. Signer SHA-256 49011af6437f51a4c29907c1ca45af6507bd7461cc892509fa6c9f4a9ab678a3 matches Smartisan Notes from https://www.smartisan.com/www_json/apps/cn.json. See design/smartisan-preferences.tsv for original resources and reviewed aliases.
+
+厂商入口依据见 design/components-oem-20261217.tsv。仅使用以下组件表的包名和启动类，未使用其图片。
+arc https://raw.githubusercontent.com/Arcticons-Team/Arcticons/004747864b2b86fbff5eb8e2ce7e09f943f53e3a/app/src/main/res/xml/appfilter.xml
+delta https://raw.githubusercontent.com/Delta-Icons/android/76f16d61472597848ff76b7d1b0025f938496ec7/app/src/main/res/xml/appfilter.xml
+lawn https://raw.githubusercontent.com/LawnchairLauncher/lawnicons/079ad1b95e7127a0ef6c0e23731d85d336f7a856/app/assets/appfilter.xml
+mist https://raw.githubusercontent.com/cjycsm/mistiness-iconpack/125aada714a3971d24de8f3f9f09f5d4370ccbfb/MistinessIconpack/app/src/main/res/xml/appfilter.xml
+
+厂商补充依据见 design/components-oem-20261218.tsv。系统图标按功能对应，非原厂为其他品牌专门适配。APK、证书与资源摘要见 design/smartisan-firmware.tsv。
+Smartisan OS M1 6.1.3 https://dl2.smartisan.com/ota/M1/surabaya/6.1.3/20190823/6.1.3-201908231156-user-sur-af7ff9a104.zip SHA-256 cc97fb2923bc979da962ce442ed2855154af54dafdbfaea94507c821d9400802
+Smartisan OS ODIN 6.7.2 https://dl2.smartisan.com/ota/ODIN/odin_ct/6.7.2/20191108/6.7.2-201911061638-user-od-a4248b7ad3.zip SHA-256 e2255cefecf2753630eda6e524df82d90995496fdc6bbef083cfcf86a83b57fc
+
+锤子原版补充库归锤子科技所有。通过 https://setting.smartisan.com/app/icon/ 按公开包名查询，按 icon.smartisan.com 的逐图 XML、包名与 MD5 核对原图。包名来源另含 DtkSmartisanosLogo 的 allapp.json 和历史归档，以及上述公开组件表和 Universal-Debloater-Alliance/universal-android-debloater-next-generation 的公开系统包名。历史图片仅在与官方元数据一致时采用。
+Smartisan OS 固件另取原签名系统应用和 media/icon 下的旧版原图。M1、ODIN 依据见上。T1 整包 SHA-256 e9b63a3b9139f8ef3ba341aef711027426dc6c28060eda0d545638e1f97c1579
+逐项来源见 design/smartisan-library.tsv、design/smartisan-firmware.tsv。同用途复用见 design/smartisan-roles.tsv，不代表锤子为其他设备单独绘制。未核验启动类的包名仅用于设备端单入口匹配。
+
+历史应用名称和入口依据见 design/smartisan-labels.tsv 和 design/smartisan-components.tsv。只用公开名称、包名和入口记录，不收录这些站点的图片。
+wd2、mi、gp、ac 对应豌豆荚、小米应用商店、Google Play、应用汇，逐项记录网址。相对路径为 360、淘宝和应用汇历史目录，基址 https://github.com/Ivonhoe/DataTalk/blob/ed764b40286d6fd6b28640323bda885796e28aff/data/app/
+iuni 指 IUNI 桌面资源表 https://github.com/devserg/iuni-translation-Russian-1/blob/67a5bc5b677c97dcaca7460c783514c1cc253223/Russian/main/Aurora_Launcher_Res.apk/res/values-ru/arrays.xml
+arc、delta、mist、lawn 同前述组件来源。组件表不能证明用户设备所用版本的实际入口。
+apk 对应 design/smartisan-apks.tsv 中的 25PP、360、APKPure、应用汇、candies.monster、Aptoide、九游、Internet Archive 与国内软件档案站 历史 APK 清单。xml_ 开头的组件表和 qii 四次元源码清单见 design/smartisan-tables.tsv。只提取入口信息，不分发第三方 APK 或图标包素材。
+
+吐司像素手选「锤子」的原创绘制以锤子科技公开商标图为形态参考。商标与标志归各自权利人所有，来源见 design/voxel-sources.tsv。
