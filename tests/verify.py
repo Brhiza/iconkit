@@ -257,7 +257,7 @@ assert manifest.find('application').get(ns+'resizeableActivity')=='true', 'æœªå
 for act in manifest.iter('activity'):
     cfg=act.get(ns+'configChanges','')
     assert {'orientation','screenSize','screenLayout','smallestScreenSize','keyboardHidden'} <= set(cfg.split('|')), act.get(ns+'name')
-if not product.base:
+if product.style == 'sugar':
     assert components['ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}']=='toast_self'
     assert packages['com.alice.toast']==compat['com_alice_toast']=='toast_self'
 assert 'toast_self' in displayed
