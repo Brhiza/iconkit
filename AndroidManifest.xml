@@ -13,13 +13,14 @@
         <intent><action android:name="com.anddoes.launcher.THEME"/></intent>
         <intent><action android:name="com.gau.go.launcherex.theme"/></intent>
     </queries>
-    <application android:label="吐司像素图标包" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false">
+    <application android:label="吐司像素图标包" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" android:resizeableActivity="true">
         <activity android:name="com.alice.toast.UpdateActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:theme="@android:style/Theme.Material.Light.Dialog.Alert"/>
         <provider android:name="com.alice.toast.UpdateProvider" android:authorities="com.alice.toast.voxel.updates"
             android:exported="false" android:grantUriPermissions="true"/>
         <receiver android:name="com.alice.toast.Updates" android:exported="false"/>
-        <activity android:name="com.alice.toast.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize|stateHidden">
+        <activity android:name="com.alice.toast.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize|stateHidden" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
