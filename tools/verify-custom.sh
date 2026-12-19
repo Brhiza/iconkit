@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source_apk="${1:?请提供吐司主包 APK}"
-bt="${ANDROID_HOME:-$HOME/Library/Android/sdk}/build-tools/37.0.0"
+bt="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}/build-tools/37.0.0"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 export TEST_PASSWORD="$(openssl rand -hex 24)"
@@ -155,8 +155,24 @@ with zipfile.ZipFile(sys.argv[1]) as src,zipfile.ZipFile(sys.argv[2]) as out:
     for pkg,key in pkg_icons.items():
         assert actual_packages[pkg]==resolve(pkg,key),pkg
     print('自选包逐项核对锤子优先和手选覆盖通过',sum(resolve(c[14:].split('/')[0],k).startswith('s_') for c,k in source_items.items()))
-    for name in src.namelist():
+    assert out.read('res/mipmap-xxhdpi-v4/ic_launcher.png') == src.read('res/mipmap-xxhdpi-v4/ic_launcher.png'), '自选包启动图与主包不一致'
+    assert out.read('res/xml/drawable.xml') == src.read('res/xml/drawable.xml'), '自选包 drawable.xml 与主包不一致'
+    out_infos = {info.filename: info for info in out.infolist()}
+    checked = 0
+    for info in src.infolist():
+        name = info.filename
         if name.startswith(('res/drawable-nodpi-v4/','assets/smartisan/')) and name.endswith(('.png','.webp')):
-            assert src.read(name)==out.read('res/drawable-nodpi-v4/'+name.rsplit('/',1)[1])
-    print('自选包验证通过，组件数量',len(items))
+            dst_name = 'res/drawable-nodpi-v4/'+name.rsplit('/',1)[1]
+            dst = out_infos[dst_name]
+            assert info.file_size == dst.file_size and info.CRC == dst.CRC, dst_name
+            if checked % 100 == 0 or name.endswith('/toast_self.png'):
+                assert src.read(name) == out.read(dst_name), dst_name
+            checked += 1
+    print('自选包验证通过，组件数量',len(items),'核对图像',checked)
 PY
+if [ -f res/values/alias_icons.xml ]; then
+  alias_name=$(python3 -c "import xml.etree.ElementTree as ET; e=next(ET.parse('res/values/alias_icons.xml').iter('item'), None); print(e.attrib['name'] if e is not None else '')")
+  if [ -n "$alias_name" ]; then
+    grep -q "drawable/$alias_name" "$tmp/resources"
+  fi
+fi

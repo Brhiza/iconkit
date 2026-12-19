@@ -25,8 +25,12 @@ public final class Updates extends BroadcastReceiver {
         requested(context);
     }
 
+    private static int versionCode(PackageInfo info) {
+        return (int)(android.os.Build.VERSION.SDK_INT>=28?info.getLongVersionCode():info.versionCode);
+    }
+
     static void requested(Context context) {
-        prefs(context).edit().putInt("pending",installed(context).versionCode).apply();
+        prefs(context).edit().putInt("pending",versionCode(installed(context))).apply();
     }
 
     private static PackageInfo installed(Context context) {
@@ -50,7 +54,7 @@ public final class Updates extends BroadcastReceiver {
             id=appId;
             local=installed(a);
             p=prefs(a);
-            if(pending()<local.versionCode && pending()>0) p.edit().remove("pending").apply();
+            if(pending()<versionCode(local) && pending()>0) p.edit().remove("pending").apply();
         }
 
         private int pending() { return p.getInt("pending",0); }
@@ -62,7 +66,7 @@ public final class Updates extends BroadcastReceiver {
                 Runnable task=result;
                 result=null;
                 task.run();
-            } else if(library && !checking && UpdatePolicy.due(automatic(),pending(),local.versionCode,
+            } else if(library && !checking && UpdatePolicy.due(automatic(),pending(),versionCode(local),
                        p.getLong("last",0),System.currentTimeMillis())) check(false);
         }
 
@@ -85,7 +89,7 @@ public final class Updates extends BroadcastReceiver {
                 once.setText("适配反馈后提醒一次");
                 once.setMinHeight(a.dp(48));
                 once.setChecked(true);
-                once.setOnCheckedChangeListener((v,on)->p.edit().putInt("pending",on?local.versionCode:0).apply());
+                once.setOnCheckedChangeListener((v,on)->p.edit().putInt("pending",on?versionCode(local):0).apply());
                 box.addView(once,-1,-2);
             }
             ScrollView scroll=new ScrollView(a);
@@ -98,7 +102,6 @@ public final class Updates extends BroadcastReceiver {
             if(user) {manual=true; a.message("正在检查更新…");}
             if(checking) return;
             checking=true;
-            if(!user) p.edit().putLong("last",System.currentTimeMillis()).apply();
             new Thread(()->{
                 JSONObject data;
                 try { data=fetch(id,a.getPackageName()); }
@@ -119,13 +122,15 @@ public final class Updates extends BroadcastReceiver {
                 if(user) a.message("检查失败，请检查网络或稍后重试");
                 return;
             }
-            if(user) p.edit().putLong("last",System.currentTimeMillis()).apply();
+            // Only record cooldown timestamp after a valid response so offline failures retry next open.
+            p.edit().putLong("last",System.currentTimeMillis()).apply();
             int code=data.optInt("versionCode",0);
-            if(code<=local.versionCode) {
+            int installedCode=versionCode(local);
+            if(code<=installedCode) {
                 if(user) a.message(code==0?"暂无正式版":"暂无更新，当前版本 "+local.versionName);
                 return;
             }
-            if(!user && !UpdatePolicy.notify(local.versionCode,code,automatic(),pending(),p.getInt("shown",0))) return;
+            if(!user && !UpdatePolicy.notify(installedCode,code,automatic(),pending(),p.getInt("shown",0))) return;
             String notes=data.optString("releaseNotes","");
             new AlertDialog.Builder(a).setTitle("发现新版本 "+data.optString("version"))
                 .setMessage(notes).setNegativeButton("稍后",null)

@@ -2,8 +2,8 @@ package iconkit;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.OutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -12,15 +12,19 @@ import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.Signature;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
- * 纯 Java Android APK Signature Scheme v2 签名器（SHA256withRSA, 0x0103）。
+ * 纯 Java Android APK Signature Scheme v2 签名器（SHA256withRSA, 0x0103，含 4096 页对齐填充）。
  */
 public final class ApkV2Signer {
     private static final int SIG_ALG_RSA_PKCS1_V15_SHA256 = 0x0103;
     private static final int APK_SIGNATURE_SCHEME_V2_BLOCK_ID = 0x7109871a;
+    private static final int VERITY_PADDING_BLOCK_ID = 0x42726577;
     private static final int CHUNK_SIZE = 1024 * 1024;
+    private static final long ALIGNMENT = 4096L;
+    private static final long ZIP_UINT32_MAX = 0xFFFFFFFFL;
     private static final byte[] MAGIC = "APK Sig Block 42".getBytes(StandardCharsets.US_ASCII);
 
     public static void sign(File unsignedApk, OutputStream fos, PrivateKey privateKey, byte[] x509Cert) throws Exception {
@@ -33,24 +37,41 @@ public final class ApkV2Signer {
             byte[] cdInfo = new byte[8];
             raf.readFully(cdInfo);
             ByteBuffer cdBuf = ByteBuffer.wrap(cdInfo).order(ByteOrder.LITTLE_ENDIAN);
-            long cdSize = cdBuf.getInt() & 0xFFFFFFFFL;
-            long cdOffset = cdBuf.getInt() & 0xFFFFFFFFL;
+            long cdSize = cdBuf.getInt() & ZIP_UINT32_MAX;
+            long cdOffset = cdBuf.getInt() & ZIP_UINT32_MAX;
+            if (cdOffset == ZIP_UINT32_MAX || cdSize == ZIP_UINT32_MAX)
+                throw new IOException("暂不支持 ZIP64 格式 APK");
+            if (cdOffset < 0 || cdOffset + cdSize != eocdOffset)
+                throw new IOException("无效 APK：中央目录与 EOCD 偏移不一致");
+            if (cdOffset >= 24) {
+                byte[] maybeMagic = new byte[16];
+                raf.seek(cdOffset - 16);
+                raf.readFully(maybeMagic);
+                if (Arrays.equals(maybeMagic, MAGIC))
+                    throw new IOException("APK 已包含 v2 签名块，请使用未签名包");
+            }
 
             byte[] eocdBytes = new byte[(int) (fileLen - eocdOffset)];
             raf.seek(eocdOffset);
             raf.readFully(eocdBytes);
 
-            // 计算 3 个分区的 1MB 分块 SHA-256 摘要
-            List<byte[]> chunkDigests = new ArrayList<>();
-            digestSection(raf, 0, cdOffset, chunkDigests);
-            digestSection(raf, cdOffset, cdSize, chunkDigests);
-            digestSection(raf, eocdOffset, eocdBytes.length, chunkDigests);
+            // 复用单个 MessageDigest 与分块缓冲，计算 3 个分区的 1MB SHA-256 摘要
+            MessageDigest chunkMd = MessageDigest.getInstance("SHA-256");
+            int bufSize = (int) Math.min(CHUNK_SIZE, Math.max(1L, Math.max(cdOffset, cdSize)));
+            byte[] sharedBuf = new byte[bufSize];
+            byte[] chunkHeader = new byte[5];
+            chunkHeader[0] = (byte) 0xa5;
 
-            MessageDigest topMd = MessageDigest.getInstance("SHA-256");
-            topMd.update((byte) 0x5a);
-            topMd.update(intToLe(chunkDigests.size()));
-            for (byte[] d : chunkDigests) topMd.update(d);
-            byte[] contentDigest = topMd.digest();
+            List<byte[]> chunkDigests = new ArrayList<>();
+            digestSection(raf, 0, cdOffset, chunkMd, sharedBuf, chunkHeader, chunkDigests);
+            digestSection(raf, cdOffset, cdSize, chunkMd, sharedBuf, chunkHeader, chunkDigests);
+            digestBytes(eocdBytes, chunkMd, chunkHeader, chunkDigests);
+
+            chunkMd.reset();
+            chunkMd.update((byte) 0x5a);
+            chunkMd.update(intToLe(chunkDigests.size()));
+            for (byte[] d : chunkDigests) chunkMd.update(d);
+            byte[] contentDigest = chunkMd.digest();
 
             // 构造 signedData
             byte[] digestItem = lengthPrefixed(concat(
@@ -80,26 +101,41 @@ public final class ApkV2Signer {
             );
             byte[] signersBlock = lengthPrefixed(lengthPrefixed(signer));
 
-            // 构造 APK Signing Block
+            // 构造 APK Signing Block，并按 4096 字节对齐追加 Verity Padding（0x42726577）
             long pairValueLen = 4L + signersBlock.length; // id(4) + value
-            long blockSizeField = 8L + pairValueLen + 8L + 16L; // pair(8 + pairValueLen) + size(8) + magic(16)
-            ByteArrayOutputStream blk = new ByteArrayOutputStream();
+            long baseBlockSize = 8L + pairValueLen + 8L + 16L; // pair(8 + pairValueLen) + size(8) + magic(16)
+            long baseTotal = 8L + baseBlockSize;
+            int padTotal = (int) ((ALIGNMENT - ((cdOffset + baseTotal) % ALIGNMENT)) % ALIGNMENT);
+            if (padTotal > 0 && padTotal < 12) padTotal += (int) ALIGNMENT;
+            int padBytes = padTotal > 0 ? padTotal - 12 : 0;
+            long blockSizeField = baseBlockSize + padTotal;
+
+            ByteArrayOutputStream blk = new ByteArrayOutputStream((int) (8L + blockSizeField));
             blk.write(longToLe(blockSizeField));
             blk.write(longToLe(pairValueLen));
             blk.write(intToLe(APK_SIGNATURE_SCHEME_V2_BLOCK_ID));
             blk.write(signersBlock);
+            if (padTotal > 0) {
+                blk.write(longToLe(4L + padBytes));
+                blk.write(intToLe(VERITY_PADDING_BLOCK_ID));
+                blk.write(new byte[padBytes]);
+            }
             blk.write(longToLe(blockSizeField));
             blk.write(MAGIC);
             byte[] signingBlock = blk.toByteArray();
 
+            long newCdOffset = cdOffset + signingBlock.length;
+            if (newCdOffset > ZIP_UINT32_MAX)
+                throw new IOException("签名后中央目录偏移超出 32 位上限");
+
             // 更新 EOCD 的 centralDirectoryOffset
             ByteBuffer newEocd = ByteBuffer.wrap(eocdBytes.clone()).order(ByteOrder.LITTLE_ENDIAN);
-            newEocd.putInt(16, (int) (cdOffset + signingBlock.length));
+            newEocd.putInt(16, (int) newCdOffset);
 
             // 写出最终签名 APK
-            copyRange(raf, 0, cdOffset, fos);
+            copyRange(raf, 0, cdOffset, sharedBuf, fos);
             fos.write(signingBlock);
-            copyRange(raf, cdOffset, cdSize, fos);
+            copyRange(raf, cdOffset, cdSize, sharedBuf, fos);
             fos.write(newEocd.array());
         }
     }
@@ -111,25 +147,46 @@ public final class ApkV2Signer {
         return cert.getPublicKey().getEncoded();
     }
 
-    private static void digestSection(RandomAccessFile raf, long offset, long length, List<byte[]> out) throws Exception {
+    private static void writeIntLe(byte[] out, int off, int v) {
+        out[off] = (byte) v;
+        out[off + 1] = (byte) (v >>> 8);
+        out[off + 2] = (byte) (v >>> 16);
+        out[off + 3] = (byte) (v >>> 24);
+    }
+
+    private static void digestSection(RandomAccessFile raf, long offset, long length,
+                                      MessageDigest md, byte[] buf, byte[] header, List<byte[]> out) throws IOException {
         raf.seek(offset);
-        byte[] buf = new byte[CHUNK_SIZE];
         long remaining = length;
         while (remaining > 0) {
             int toRead = (int) Math.min(CHUNK_SIZE, remaining);
             raf.readFully(buf, 0, toRead);
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            md.update((byte) 0xa5);
-            md.update(intToLe(toRead));
+            md.reset();
+            writeIntLe(header, 1, toRead);
+            md.update(header, 0, 5);
             md.update(buf, 0, toRead);
             out.add(md.digest());
             remaining -= toRead;
         }
     }
 
-    private static void copyRange(RandomAccessFile raf, long offset, long length, OutputStream fos) throws IOException {
+    private static void digestBytes(byte[] data, MessageDigest md, byte[] header, List<byte[]> out) {
+        int offset = 0;
+        int remaining = data.length;
+        while (remaining > 0) {
+            int toRead = Math.min(CHUNK_SIZE, remaining);
+            md.reset();
+            writeIntLe(header, 1, toRead);
+            md.update(header, 0, 5);
+            md.update(data, offset, toRead);
+            out.add(md.digest());
+            offset += toRead;
+            remaining -= toRead;
+        }
+    }
+
+    private static void copyRange(RandomAccessFile raf, long offset, long length, byte[] buf, OutputStream fos) throws IOException {
         raf.seek(offset);
-        byte[] buf = new byte[65536];
         long remaining = length;
         while (remaining > 0) {
             int n = raf.read(buf, 0, (int) Math.min(buf.length, remaining));
@@ -140,13 +197,17 @@ public final class ApkV2Signer {
     }
 
     private static long findEocd(RandomAccessFile raf, long fileLen) throws IOException {
+        if (fileLen < 22) return -1;
         int maxSearch = (int) Math.min(fileLen, 65536 + 22);
         byte[] tail = new byte[maxSearch];
         raf.seek(fileLen - maxSearch);
         raf.readFully(tail);
         for (int i = maxSearch - 22; i >= 0; i--) {
             if (tail[i] == 0x50 && tail[i + 1] == 0x4b && tail[i + 2] == 0x05 && tail[i + 3] == 0x06) {
-                return (fileLen - maxSearch) + i;
+                int commentLen = (tail[i + 20] & 0xFF) | ((tail[i + 21] & 0xFF) << 8);
+                if (i + 22 + commentLen == maxSearch) {
+                    return (fileLen - maxSearch) + i;
+                }
             }
         }
         return -1;
@@ -160,7 +221,9 @@ public final class ApkV2Signer {
     }
 
     private static byte[] concat(byte[]... arrays) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        int total = 0;
+        for (byte[] a : arrays) total += a.length;
+        ByteArrayOutputStream out = new ByteArrayOutputStream(total);
         for (byte[] a : arrays) out.write(a);
         return out.toByteArray();
     }

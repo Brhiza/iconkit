@@ -55,13 +55,23 @@ class BuildTests(unittest.TestCase):
         self.build('first')
         self.apk.write_bytes(b'bad')
         self.assertEqual(self.build('repair'),0)
-        self.index.write_text('not JSON')
+        self.index.write_text('not JSON', encoding='utf-8')
         self.assertEqual(self.build('repair2'),0)
-        data = json.loads(self.index.read_text())
+        data = json.loads(self.index.read_text(encoding='utf-8'))
         for record in data['entries'].values():
             record[1] = 'bad'
-        self.index.write_text(json.dumps(data))
+        self.index.write_text(json.dumps(data), encoding='utf-8')
         self.assertEqual(self.build('repair3'),0)
+
+    def test_negative_png_cache(self):
+        from random import Random
+        rng = Random(42)
+        noise = Image.frombytes('RGBA', (64, 64), bytes(rng.randrange(256) for _ in range(64 * 64 * 4)))
+        noise.save(self.source / 'noise.png')
+        self.assertEqual(self.build('neg1'), 0)
+        data = json.loads(self.index.read_text(encoding='utf-8'))
+        self.assertIn(['PNG', ''], data['entries'].values())
+        self.assertEqual(self.build('neg2'), 2)
 
     def test_verify_rejects_wrong_pixels(self):
         self.build('initial')

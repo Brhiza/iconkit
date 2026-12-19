@@ -104,5 +104,51 @@ class Check {
         assert localized.drawableFor(unknown)==null && localized.drawableFor(conflict)==null;
         assert rules.binaryXml().length > 8;
         assert new String(rules.textXml(), StandardCharsets.UTF_8).contains("manual");
+
+        // Short class name in appfilter.xml must normalize and match full ComponentName.
+        String shortXml = "<resources><item component='ComponentInfo{demo.short/.Main}' drawable='s_main'/></resources>";
+        PackMapping shortRule = new PackMapping(new ByteArrayInputStream(shortXml.getBytes(StandardCharsets.UTF_8)),
+                Map.of(), Map.of(), Set.of("demo.short/demo.short.Main"));
+        check("s_main".equals(shortRule.drawableFor("demo.short/demo.short.Main")), "短类名精确匹配失败");
+        check("s_main".equals(shortRule.drawableFor("demo.short/.Main")), "短类名查询失败");
+        check(shortRule.autoMatched().isEmpty(), "短类名精确匹配不应计入 autoMatched");
+
+        // Custom calendar prefix, package-level override removal, and unrelated preferred value isolation.
+        String customCal = "<resources><package name='cal2' drawable='day'/>"
+                + "<calendar component='ComponentInfo{cal2/cal2.Home}' prefix='custom_d'/></resources>";
+        PackMapping calKeep = new PackMapping(new ByteArrayInputStream(customCal.getBytes(StandardCharsets.UTF_8)),
+                Map.of("unrelated", "day"), Map.of(), Set.of("cal2/cal2.Other"));
+        String keepText = new String(calKeep.textXml(), StandardCharsets.UTF_8);
+        check(keepText.contains("prefix=\"custom_d\"") && keepText.contains("cal2.Other"), "自定义日历前缀丢失或误删");
+        PackMapping calDrop = new PackMapping(new ByteArrayInputStream(customCal.getBytes(StandardCharsets.UTF_8)),
+                Map.of("day", "official"), Map.of(), Set.of("cal2/cal2.Other"));
+        check(!new String(calDrop.textXml(), StandardCharsets.UTF_8).contains("<calendar "), "包级原版日历未移除动态日期");
+
+        // Empty alternates must be ignored.
+        PackMapping.Labels emptyAlt = new PackMapping.Labels();
+        emptyAlt.readRow(new String[]{"a","甲","系统","demo.two",""});
+        emptyAlt.readRow(new String[]{"b","乙","系统","demo.two",""});
+        emptyAlt.readAlternates(new ByteArrayInputStream("a\t| |甲|\n".getBytes(StandardCharsets.UTF_8)));
+        emptyAlt.entries.put("demo.two/demo.two.Blank", "   ");
+        PackMapping blankRule = new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+                Map.of(), Map.of(), emptyAlt.entries.keySet(), emptyAlt);
+        check(blankRule.drawableFor("demo.two/demo.two.Blank") == null, "空别名不应命中无名入口");
+
+        // Invalid component name must fail fast.
+        try {
+            new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+                    Map.of(), Map.of("bad component", "x"), Set.of());
+            throw new AssertionError("非法组件名未被拒绝");
+        } catch (java.io.IOException expected) {}
+
+        // Multi-level BinaryXmlWriter smoke check lives in CheckApk; here ensure lazy textXml strips control chars.
+        PackMapping ctrlRule = new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+                Map.of(), Map.of("demo.two/.Ctrl", "val\u0007ok"), Set.of());
+        check(new String(ctrlRule.textXml(), StandardCharsets.UTF_8).contains("drawable=\"valok\""), "未剥离 XML 控制字符");
+        System.out.println("PackMapping 核心与边界校验通过");
+    }
+
+    private static void check(boolean ok, String message) {
+        if (!ok) throw new AssertionError(message);
     }
 }
