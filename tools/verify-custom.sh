@@ -103,8 +103,13 @@ python3 - "$source_apk" "$tmp/test.apk" "$main_id" <<'PY'
 import sys,xml.etree.ElementTree as ET,zipfile
 with zipfile.ZipFile(sys.argv[1]) as src,zipfile.ZipFile(sys.argv[2]) as out:
     before,after=(ET.fromstring(z.read('assets/appfilter.xml')) for z in (src,out))
+    def norm(c):
+        if c and c.startswith('ComponentInfo{') and c.endswith('}'):
+            pkg,cls=c[14:-1].split('/',1)
+            if cls.startswith('.'): return f'ComponentInfo{{{pkg}/{pkg}{cls}}}'
+        return c
     def records(root,tag,key='component'):
-        return {e.get(key):e.get('drawable') for e in root.iter(tag)}
+        return {(norm(e.get(key)) if key=='component' else e.get(key)):e.get('drawable') for e in root.iter(tag)}
     items=records(after,'item')
     assert records(after,'package','name')[sys.argv[3]]=='toast_self'
     assert 'res/mipmap-anydpi-v26/ic_launcher.xml' not in out.namelist()
