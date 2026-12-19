@@ -159,7 +159,7 @@ no_launcher={r.split('\t')[0] for r in (assets/'no-launcher.tsv').read_text().sp
 pending={r.split('\t')[0] for r in (root/'design/package-only.tsv').read_text().splitlines()}
 exact={c[14:].split('/')[0] for c in components}
 for pkg in pending | no_launcher:
-    assert compat.get(pkg.lower().replace('.', '_')) == packages[pkg], pkg
+    assert compat.get(pkg.lower().replace('.', '_')) == bases.get(packages[pkg], packages[pkg]), pkg
 for pkg in ('com.android.contacts','me.weishu.kernelsu'):
     assert pkg.replace('.', '_') not in compat, '多图入口不能强制合并'
 assert not pending & no_launcher and pending | no_launcher == packages.keys() - exact
