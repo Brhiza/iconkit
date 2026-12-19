@@ -2,36 +2,113 @@ package iconkit;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.regex.Pattern;
-import java.util.zip.*;
 
-/** Streaming static icon packages. No wallpaper, system overlays or device identifiers. */
+/** Lightweight complete vendor theme shells containing static icons for reliable local import and mix-match. */
 public final class ThemeArchive {
-    private static final Pattern VALID_PACKAGE = Pattern.compile("[a-zA-Z0-9_]+(\\.[a-zA-Z0-9_]+)*");
+    private static final long MIB = 1024L * 1024L;
+    private static final Pattern VALID_NAME = Pattern.compile("[a-zA-Z0-9_$]+(\\.[a-zA-Z0-9_$]+)*");
+    private static final String ENGINE_VERSION = "12.0.0";
+    private static final String HUAWEI_UNLOCK =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+            + "<HWTheme>\n"
+            + "  <item style=\"magazine\"/>\n"
+            + "  <item wallpaper=\"unlock_wallpaper_0.jpg\"/>\n"
+            + "</HWTheme>\n";
+    private static final String VIVO_ICONSIZE =
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            + "<ICONSIZE>\n"
+            + "  <width>52</width>\n"
+            + "  <height>52</height>\n"
+            + "  <leftoffset>0</leftoffset>\n"
+            + "  <topoffset>0</topoffset>\n"
+            + "  <foldericonwidth>46</foldericonwidth>\n"
+            + "  <foldericonheight>46</foldericonheight>\n"
+            + "  <folderpreviewcolumn>3</folderpreviewcolumn>\n"
+            + "  <folderpreviewrow>3</folderpreviewrow>\n"
+            + "  <folderpreviewpadding>0</folderpreviewpadding>\n"
+            + "  <version>1</version>\n"
+            + "  <folder_color>#80f7f7f7</folder_color>\n"
+            + "</ICONSIZE>\n";
 
     public enum Format {
-        ITZ("itz","icons/"), ITZ_COMPAT("itz","icons/"), MTZ("mtz","res/drawable-xxhdpi/"),
-        HWT("hwt",""), HNT("hnt",""), COLOR("theme","res/drawable-xxhdpi/"), ZIP("zip","");
+        ITZ("itz", "icons/"),
+        ITZ_COMPAT("itz", "icons/"),
+        MTZ("mtz", "res/drawable-xxhdpi/"),
+        HWT("hwt", ""),
+        HNT("hnt", ""),
+        COLOR("theme", "res/drawable-xxhdpi/"),
+        ZIP("zip", ""),
+        MAGISK("zip", "res/drawable-xxhdpi/"),
+        MAGISK_VIVO("zip", "res/drawable-xxhdpi/");
+
         public final String suffix;
         final String prefix;
-        Format(String suffix,String prefix) { this.suffix=suffix; this.prefix=prefix; }
-        public boolean vivo() { return this==ITZ || this==ITZ_COMPAT; }
-        public int canvas() { return this==ITZ?320:192; }
-        public int inset() { return this==ITZ?34:this==HNT?10:0; }
-        boolean nested() { return !vivo() && this!=ZIP; }
+
+        Format(String suffix, String prefix) {
+            this.suffix = suffix;
+            this.prefix = prefix;
+        }
+
+        public boolean vivo() { return this == ITZ || this == ITZ_COMPAT; }
+        public boolean magisk() { return this == MAGISK || this == MAGISK_VIVO; }
+        public int canvas() { return (this == ITZ || this == MAGISK_VIVO) ? 320 : 192; }
+        public int inset() { return (this == ITZ || this == MAGISK_VIVO) ? 34 : this == HNT ? 10 : 0; }
+        public boolean supportsActivityNames() { return this == HWT || this == HNT || vivo(); }
+        boolean nested() { return !vivo() && this != ZIP; }
+
+        public long maxBytes() {
+            switch (this) {
+                case HNT: return 96L * MIB;
+                case HWT: return 192L * MIB;
+                case ITZ:
+                case ITZ_COMPAT:
+                case MTZ:
+                case COLOR: return 240L * MIB;
+                case ZIP:
+                case MAGISK:
+                case MAGISK_VIVO:
+                default: return Long.MAX_VALUE;
+            }
+        }
+
+        public int maxIcons() {
+            if (vivo()) return 2000;
+            if (this == ZIP) return Integer.MAX_VALUE;
+            return 18000;
+        }
     }
+
     public interface Renderer {
-        void icon(String key,OutputStream out) throws IOException;
-        void preview(int offset,int cols,int rows,int w,int h,boolean png,OutputStream out) throws IOException;
+        void icon(String key, OutputStream out) throws IOException;
+        void preview(int offset, int cols, int rows, int w, int h, boolean png, OutputStream out) throws IOException;
+        default void wallpaper(int w, int h, boolean lock, boolean png, OutputStream out) throws IOException {
+            preview(lock ? 1 : 0, 3, 6, w, h, png, out);
+        }
+    }
+
+    public static final class Result {
+        public final int written;
+        public final int caseSkipped;
+        public final int limitSkipped;
+        public final long bytes;
+
+        Result(int written, int caseSkipped, int limitSkipped, long bytes) {
+            this.written = written;
+            this.caseSkipped = caseSkipped;
+            this.limitSkipped = limitSkipped;
+            this.bytes = bytes;
+        }
     }
 
     private static String xml(String s) {
-        StringBuilder out=new StringBuilder(s.length());
-        for(int i=0;i<s.length();i++) {
-            char c=s.charAt(i);
-            if(c<0x20 && c!='\t' && c!='\n' && c!='\r') continue;
-            switch(c) {
+        StringBuilder out = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c < 0x20 && c != '\t' && c != '\n' && c != '\r') continue;
+            switch (c) {
                 case '&': out.append("&amp;"); break;
                 case '<': out.append("&lt;"); break;
                 case '>': out.append("&gt;"); break;
@@ -42,119 +119,565 @@ public final class ThemeArchive {
         }
         return out.toString();
     }
-    private static String metadata(Format f,String name,String author,String version) {
-        String title=xml(name), by=xml(author), v=xml(version);
-        String time=Long.toString(System.currentTimeMillis());
-        String header="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
-        switch(f) {
+
+    private static String jsonString(String s) {
+        StringBuilder out = new StringBuilder(s.length() + 2);
+        out.append('"');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '\\': out.append("\\\\"); break;
+                case '"': out.append("\\\""); break;
+                case '\b': out.append("\\b"); break;
+                case '\f': out.append("\\f"); break;
+                case '\n': out.append("\\n"); break;
+                case '\r': out.append("\\r"); break;
+                case '\t': out.append("\\t"); break;
+                default:
+                    if (c < 0x20) {
+                        out.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
+                    } else {
+                        out.append(c);
+                    }
+            }
+        }
+        return out.append('"').toString();
+    }
+
+    private static final String MAGISK_UPDATER_SCRIPT = "#MAGISK\n";
+    private static final String MAGISK_UPDATE_BINARY =
+            "#!/sbin/sh\n"
+            + "umask 022\n"
+            + "ui_print() { echo \"$1\"; }\n"
+            + "require_new_magisk() {\n"
+            + "  ui_print \"*******************************\"\n"
+            + "  ui_print \" Please install Magisk v20.4+! \"\n"
+            + "  ui_print \"*******************************\"\n"
+            + "  exit 1\n"
+            + "}\n"
+            + "OUTFD=$2\n"
+            + "ZIPFILE=$3\n"
+            + "mount /data 2>/dev/null\n"
+            + "[ -f /data/adb/magisk/util_functions.sh ] || require_new_magisk\n"
+            + ". /data/adb/magisk/util_functions.sh\n"
+            + "[ \"$MAGISK_VER_CODE\" -lt 20400 ] && require_new_magisk\n"
+            + "install_module\n"
+            + "exit 0\n";
+    private static final String MAGISK_CUSTOMIZE =
+            "#!/system/bin/sh\n"
+            + "SKIPUNZIP=1\n"
+            + "\n"
+            + "ui_print \"- 正在安装吐司图标模块...\"\n"
+            + "\n"
+            + "unzip -oj \"$ZIPFILE\" module.prop post-fs-data.sh uninstall.sh -d \"$MODPATH\" >/dev/null 2>&1 || abort \"! 模块解压失败\"\n"
+            + "\n"
+            + "clear_caches() {\n"
+            + "  rm -rf /data/system/package_cache/* \\\n"
+            + "         /data/system/theme_magic/customized_icons/* \\\n"
+            + "         /data/system/customized_icons/* 2>/dev/null || true\n"
+            + "}\n"
+            + "\n"
+            + "write_empty_zip() {\n"
+            + "  printf '\\120\\113\\005\\006\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000' > \"$1\"\n"
+            + "}\n"
+            + "\n"
+            + "map_mod_dir() {\n"
+            + "  case \"$1\" in\n"
+            + "    /system/*) echo \"$MODPATH$1\" ;;\n"
+            + "    /product/*|/vendor/*|/system_ext/*|/odm/*) echo \"$MODPATH/system$1\" ;;\n"
+            + "    *) echo \"\" ;;\n"
+            + "  esac\n"
+            + "}\n"
+            + "\n"
+            + "MIUI_VER=\"$(getprop ro.miui.ui.version.code 2>/dev/null)\"\n"
+            + "VIVO_VER=\"$(getprop ro.vivo.os.build.display.id 2>/dev/null)\"\n"
+            + "\n"
+            + "if [ -n \"$MIUI_VER\" ] || [ -d /system/media/theme/default ] || [ -d /product/media/theme/default ]; then\n"
+            + "  if [ -e /system/media ]; then\n"
+            + "    REAL_MEDIA=\"$(readlink -f /system/media 2>/dev/null || echo /system/media)\"\n"
+            + "  elif [ -d /product/media ]; then\n"
+            + "    REAL_MEDIA=\"$(readlink -f /product/media 2>/dev/null || echo /product/media)\"\n"
+            + "  else\n"
+            + "    abort \"! 未找到主题目录\"\n"
+            + "  fi\n"
+            + "  case \"$REAL_MEDIA\" in\n"
+            + "    /system/*) MOUNT_MEDIA=\"${REAL_MEDIA#/}\" ;;\n"
+            + "    /product/*|/vendor/*|/system_ext/*|/odm/*) MOUNT_MEDIA=\"system$REAL_MEDIA\" ;;\n"
+            + "    *) MOUNT_MEDIA=\"\" ;;\n"
+            + "  esac\n"
+            + "  if [ -n \"$MOUNT_MEDIA\" ]; then\n"
+            + "    THEME_BASE=\"$MODPATH/$MOUNT_MEDIA/theme\"\n"
+            + "    REPLACE=\"/$MOUNT_MEDIA/theme/miui_mod_icons/dynamic\"\n"
+            + "    ui_print \"- 检测到 MIUI / HyperOS（$REAL_MEDIA）\"\n"
+            + "  else\n"
+            + "    THEME_BASE=\"$MODPATH/payload/miui/theme\"\n"
+            + "    printf '%s\\n' \"$REAL_MEDIA/theme\" > \"$MODPATH/.bind_target\"\n"
+            + "    ui_print \"- 检测到 MIUI / HyperOS 独立分区（$REAL_MEDIA）\"\n"
+            + "  fi\n"
+            + "  mkdir -p \"$THEME_BASE/default\" \"$THEME_BASE/miui_mod_icons\"\n"
+            + "  unzip -oj \"$ZIPFILE\" icons -d \"$THEME_BASE/default\" >/dev/null 2>&1 || abort \"! 写入 icons 失败\"\n"
+            + "  unzip -oj \"$THEME_BASE/default/icons\" \"res/drawable-xxhdpi/*.png\" -d \"$THEME_BASE/miui_mod_icons\" >/dev/null 2>&1 || true\n"
+            + "  write_empty_zip \"$THEME_BASE/default/dynamicicons\"\n"
+            + "  clear_caches\n"
+            + "elif [ -n \"$VIVO_VER\" ] || [ -d /system/etc/theme/style/1/icons ] || [ -d /system/etc/theme/icons ]; then\n"
+            + "  if [ -d /system/etc/theme/style/1/icons ]; then\n"
+            + "    RAW_TARGET=/system/etc/theme/style/1/icons\n"
+            + "  elif [ -d /system/etc/theme/icons ]; then\n"
+            + "    RAW_TARGET=/system/etc/theme/icons\n"
+            + "  else\n"
+            + "    abort \"! 未找到 OriginOS 图标目录\"\n"
+            + "  fi\n"
+            + "  REAL_TARGET=\"$(readlink -f \"$RAW_TARGET\" 2>/dev/null || echo \"$RAW_TARGET\")\"\n"
+            + "  MAPPED=\"$(map_mod_dir \"$REAL_TARGET\")\"\n"
+            + "  if [ -n \"$MAPPED\" ]; then\n"
+            + "    TARGET_DIR=\"$MAPPED\"\n"
+            + "    ui_print \"- 检测到 OriginOS（$REAL_TARGET）\"\n"
+            + "  else\n"
+            + "    TARGET_DIR=\"$MODPATH/payload/vivo_icons\"\n"
+            + "    printf '%s\\n' \"$REAL_TARGET\" > \"$MODPATH/.bind_dir\"\n"
+            + "    ui_print \"- 检测到 OriginOS 独立分区（$REAL_TARGET）\"\n"
+            + "  fi\n"
+            + "  mkdir -p \"$TARGET_DIR\"\n"
+            + "  TMP_ICONS=\"$MODPATH/.icons.tmp\"\n"
+            + "  unzip -oj \"$ZIPFILE\" icons -d \"$MODPATH\" >/dev/null 2>&1 || abort \"! 读取 icons 失败\"\n"
+            + "  mv -f \"$MODPATH/icons\" \"$TMP_ICONS\"\n"
+            + "  unzip -oj \"$TMP_ICONS\" \"res/drawable-xxhdpi/*.png\" -d \"$TARGET_DIR\" >/dev/null 2>&1 || { rm -f \"$TMP_ICONS\"; abort \"! 展开图标失败\"; }\n"
+            + "  rm -f \"$TMP_ICONS\"\n"
+            + "else\n"
+            + "  abort \"! 当前系统暂不支持面具图标挂载\"\n"
+            + "fi\n"
+            + "\n"
+            + "set_perm_recursive \"$MODPATH\" 0 0 0755 0644\n"
+            + "set_perm \"$MODPATH/post-fs-data.sh\" 0 0 0755\n"
+            + "set_perm \"$MODPATH/uninstall.sh\" 0 0 0755\n"
+            + "ui_print \"- 完成，重启设备生效\"\n";
+    private static final String MAGISK_POST_FS_DATA =
+            "#!/system/bin/sh\n"
+            + "MODDIR=\"${0%/*}\"\n"
+            + "\n"
+            + "if [ -f \"$MODDIR/.bind_target\" ]; then\n"
+            + "  TARGET=\"$(cat \"$MODDIR/.bind_target\" 2>/dev/null)\"\n"
+            + "  SRC=\"$MODDIR/payload/miui/theme\"\n"
+            + "  if [ -n \"$TARGET\" ] && [ -d \"$SRC\" ]; then\n"
+            + "    [ -f \"$SRC/default/icons\" ] && [ -f \"$TARGET/default/icons\" ] && mount --bind \"$SRC/default/icons\" \"$TARGET/default/icons\" 2>/dev/null || true\n"
+            + "    [ -f \"$SRC/default/dynamicicons\" ] && [ -f \"$TARGET/default/dynamicicons\" ] && mount --bind \"$SRC/default/dynamicicons\" \"$TARGET/default/dynamicicons\" 2>/dev/null || true\n"
+            + "    [ -d \"$SRC/miui_mod_icons\" ] && [ -d \"$TARGET/miui_mod_icons\" ] && mount --bind \"$SRC/miui_mod_icons\" \"$TARGET/miui_mod_icons\" 2>/dev/null || true\n"
+            + "  fi\n"
+            + "fi\n"
+            + "\n"
+            + "if [ -f \"$MODDIR/.bind_dir\" ]; then\n"
+            + "  TARGET=\"$(cat \"$MODDIR/.bind_dir\" 2>/dev/null)\"\n"
+            + "  SRC=\"$MODDIR/payload/vivo_icons\"\n"
+            + "  if [ -n \"$TARGET\" ] && [ -d \"$TARGET\" ] && [ -d \"$SRC\" ]; then\n"
+            + "    mount --bind \"$SRC\" \"$TARGET\" 2>/dev/null || true\n"
+            + "  fi\n"
+            + "fi\n";
+    private static final String MAGISK_UNINSTALL =
+            "#!/system/bin/sh\n"
+            + "rm -rf /data/system/package_cache/* \\\n"
+            + "       /data/system/theme_magic/customized_icons/* \\\n"
+            + "       /data/system/customized_icons/* 2>/dev/null || true\n";
+
+    private static String propValue(String value) {
+        return value.replace('\r', ' ').replace('\n', ' ').trim();
+    }
+
+    private static String moduleId(String asciiTitle) {
+        String[] raw = asciiTitle.toLowerCase(Locale.ROOT).split("[^a-z0-9]+");
+        StringBuilder out = new StringBuilder();
+        for (String token : raw) {
+            if (token.isEmpty() || token.matches("\\d+") || token.equals("custom") || token.equals("icons")) {
+                continue;
+            }
+            if (out.length() > 0) out.append('_');
+            out.append(token);
+        }
+        String id = out.length() == 0 ? "toast_icons" : out + "_icons";
+        return id.length() > 64 ? id.substring(0, 64) : id;
+    }
+
+    private static int moduleVersionCode(String version) {
+        String[] parts = version.split("[^0-9]+");
+        int major = 0, minor = 0, patch = 0, idx = 0;
+        for (String part : parts) {
+            if (part.isEmpty()) continue;
+            int n;
+            try { n = Integer.parseInt(part); } catch (NumberFormatException ignored) { break; }
+            if (idx == 0) major = Math.min(n, 9999);
+            else if (idx == 1) minor = Math.min(n, 99);
+            else if (idx == 2) { patch = Math.min(n, 99); break; }
+            idx++;
+        }
+        int code = major * 10000 + minor * 100 + patch;
+        return code > 0 ? code : 1;
+    }
+
+    private static String moduleProp(String name, String asciiTitle, String author, String version) {
+        return "id=" + moduleId(asciiTitle) + "\n"
+                + "name=" + propValue(name) + "\n"
+                + "version=" + propValue(version) + "\n"
+                + "versionCode=" + moduleVersionCode(version) + "\n"
+                + "author=" + propValue(author) + "\n"
+                + "description=Toast Icon Pack module (MIUI / HyperOS / OriginOS)\n";
+    }
+
+    private static String defaultAscii(String name, String version) {
+        StringBuilder clean = new StringBuilder();
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+                    || c == ' ' || c == '-' || c == '_') {
+                clean.append(c);
+            }
+        }
+        String value = clean.toString().trim().replaceAll("\\s+", " ");
+        if (value.isEmpty()) value = "Toast Icons " + version;
+        return value;
+    }
+
+    private static String metadata(Format f, String name, String asciiTitle, String author, String version) {
+        String title = xml(name);
+        String enTitle = xml(asciiTitle);
+        String by = xml(author);
+        String v = xml(version);
+        long now = System.currentTimeMillis();
+        String timeMs = Long.toString(now);
+        String header = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+        switch (f) {
             case ITZ_COMPAT:
-            case ITZ:
-                return header+"<theme><id>"+time+"</id><version>"+v+"</version>"
-                    +"<titles><title locale=\"zh_CN\">"+title+"</title></titles>"
-                    +"<authors><author locale=\"zh_CN\">"+by+"</author></authors>"
-                    +"<designers><designer locale=\"zh_CN\">"+by+"</designer></designers>"
-                    +"<descriptions><description locale=\"zh_CN\">"+title+"</description></descriptions>"
-                    +"<time>"+time+"</time></theme>";
+            case ITZ: {
+                long sec = now / 1000L;
+                String id = Long.toString(100_000_000L + Math.abs(sec % 899_999_999L));
+                return header + "<theme>\n"
+                        + "  <id>" + id + "</id>\n"
+                        + "  <id3>" + id + "</id3>\n"
+                        + "  <uid>" + id + "</uid>\n"
+                        + "  <edition>7</edition>\n"
+                        + "  <version>" + v + "</version>\n"
+                        + "  <titles>\n"
+                        + "    <title locale=\"zh_CN\">" + title + "</title>\n"
+                        + "    <title locale=\"en_US\">" + enTitle + "</title>\n"
+                        + "  </titles>\n"
+                        + "  <authors>\n"
+                        + "    <author locale=\"zh_CN\">" + by + "</author>\n"
+                        + "    <author locale=\"en_US\">" + by + "</author>\n"
+                        + "  </authors>\n"
+                        + "  <designers>\n"
+                        + "    <designer locale=\"zh_CN\">" + by + "</designer>\n"
+                        + "    <designer locale=\"en_US\">" + by + "</designer>\n"
+                        + "  </designers>\n"
+                        + "  <descriptions>\n"
+                        + "    <description locale=\"zh_CN\">" + title + "</description>\n"
+                        + "    <description locale=\"en_US\">" + enTitle + "</description>\n"
+                        + "  </descriptions>\n"
+                        + "  <tool locale=\"zh_CN\">03</tool>\n"
+                        + "  <toolversion>03v4.0.0</toolversion>\n"
+                        + "  <time>" + timeMs + "</time>\n"
+                        + "</theme>\n";
+            }
             case MTZ:
-                return header+"<MIUI-Theme><version>"+v+"</version><uiVersion>12</uiVersion><author>"+by
-                    +"</author><designer>"+by+"</designer><title>"+title+"</title><description>"+title+"</description></MIUI-Theme>";
+                return header + "<theme>\n"
+                        + "  <version>" + v + "</version>\n"
+                        + "  <uiVersion>15</uiVersion>\n"
+                        + "  <miuiAdapterVersion>3.2</miuiAdapterVersion>\n"
+                        + "  <author>" + by + "</author>\n"
+                        + "  <designer>" + by + "</designer>\n"
+                        + "  <title>" + title + "</title>\n"
+                        + "  <description>" + title + "</description>\n"
+                        + "  <titles>\n"
+                        + "    <title locale=\"zh_CN\">" + title + "</title>\n"
+                        + "    <title locale=\"en_US\">" + enTitle + "</title>\n"
+                        + "  </titles>\n"
+                        + "  <authors>\n"
+                        + "    <author locale=\"zh_CN\">" + by + "</author>\n"
+                        + "    <author locale=\"en_US\">" + by + "</author>\n"
+                        + "  </authors>\n"
+                        + "  <designers>\n"
+                        + "    <designer locale=\"zh_CN\">" + by + "</designer>\n"
+                        + "    <designer locale=\"en_US\">" + by + "</designer>\n"
+                        + "  </designers>\n"
+                        + "  <descriptions>\n"
+                        + "    <description locale=\"zh_CN\">" + title + "</description>\n"
+                        + "    <description locale=\"en_US\">" + enTitle + "</description>\n"
+                        + "  </descriptions>\n"
+                        + "</theme>\n";
             case HWT:
-                return header+"<HwTheme><title>Custom Icons</title><title-cn>"+title+"</title-cn><author>"+by
-                    +"</author><designer>"+by+"</designer><screen>WQHD</screen><version>"+v
-                    +"</version><font>Default</font><font-cn>默认</font-cn><briefinfo>"+title+"</briefinfo></HwTheme>";
-            case HNT:
-                return header+"<HnTheme><title>"+title+"</title><designer>"+by+"</designer><version>"+v
-                    +"</version><briefInfo>"+title+"</briefInfo><extra>{\"extraContentFlag\":\"5\"}</extra></HnTheme>";
-            case COLOR:
-                return header+"<OplusSmartPhoneThemeInfo><Author>"+by+"</Author><Summary>"+title
-                    +"</Summary><Description>"+title+"</Description><UUID>"+UUID.randomUUID()
-                    +"</UUID><VersionName>"+v+"</VersionName><VersionCode>1</VersionCode>"
-                    +"<LastModifyTime>"+time+"</LastModifyTime><IsGlobalTheme>0</IsGlobalTheme>"
-                    +"<package name=\"icons\"/></OplusSmartPhoneThemeInfo>";
-            default: throw new IllegalArgumentException();
-        }
-    }
-
-    private static void text(ZipOutputStream z,String path,String value) throws IOException {
-        z.putNextEntry(new ZipEntry(path));
-        z.write(value.getBytes(StandardCharsets.UTF_8));
-        z.closeEntry();
-    }
-
-    private static void dir(ZipOutputStream z,String path) throws IOException {
-        ZipEntry entry=new ZipEntry(path);
-        entry.setMethod(ZipEntry.STORED);
-        entry.setSize(0);
-        entry.setCompressedSize(0);
-        entry.setCrc(0);
-        z.putNextEntry(entry);
-        z.closeEntry();
-    }
-
-    private static void images(ZipOutputStream z,Format format,Map<String,String> icons,Renderer renderer) throws IOException {
-        StringBuilder index=new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iconinfo>\n");
-        int n=0;
-        for(Map.Entry<String,String> entry:icons.entrySet()) {
-            String pkg=entry.getKey();
-            if(!VALID_PACKAGE.matcher(pkg).matches()) throw new IOException("无法使用此包名导出主题");
-            String file=pkg+".png";
-            if(format==Format.COLOR) {
-                file="icon_"+(++n)+".png";
-                index.append("<icon name=\"").append(file).append("\" package=\"").append(pkg).append("\"/>\n");
+                return header + "<HwTheme>\n"
+                        + "  <title>" + enTitle + "</title>\n"
+                        + "  <title-cn>" + title + "</title-cn>\n"
+                        + "  <author>" + by + "</author>\n"
+                        + "  <designer>" + by + "</designer>\n"
+                        + "  <version>" + ENGINE_VERSION + "</version>\n"
+                        + "  <font>Default</font>\n"
+                        + "  <font-cn>默认</font-cn>\n"
+                        + "  <briefinfo>" + title + "</briefinfo>\n"
+                        + "  <briefInfo>" + title + "</briefInfo>\n"
+                        + "</HwTheme>\n";
+            case HNT: {
+                String extraJson = "{\"extraContentFlag\":\"0\","
+                        + "\"zh\":{\"title\":" + jsonString(name) + ",\"briefInfo\":" + jsonString(name) + "},"
+                        + "\"en\":{\"title\":" + jsonString(asciiTitle) + ",\"briefInfo\":" + jsonString(asciiTitle) + "}}";
+                return header + "<HnTheme>\n"
+                        + "  <title>" + title + "</title>\n"
+                        + "  <designer>" + by + "</designer>\n"
+                        + "  <screen>WQHD</screen>\n"
+                        + "  <version>" + ENGINE_VERSION + "</version>\n"
+                        + "  <briefInfo>" + title + "</briefInfo>\n"
+                        + "  <extra>" + xml(extraJson) + "</extra>\n"
+                        + "</HnTheme>\n";
             }
-            z.putNextEntry(new ZipEntry(format.prefix+file));
-            renderer.icon(entry.getValue(),z);
-            z.closeEntry();
+            case COLOR: {
+                String uuid = UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.ROOT);
+                SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT);
+                String modified = df.format(new Date(now));
+                return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+                        + "<OplusSmartPhoneThemeInfo>\n"
+                        + "  <Author>" + by + "</Author>\n"
+                        + "  <Summary>" + title + "</Summary>\n"
+                        + "  <Description>" + title + "</Description>\n"
+                        + "  <EditorVersion>17000</EditorVersion>\n"
+                        + "  <LastModifyTime>" + modified + "</LastModifyTime>\n"
+                        + "  <IsGlobalTheme>0</IsGlobalTheme>\n"
+                        + "  <UUID>" + uuid + "</UUID>\n"
+                        + "  <PackageName>" + uuid + "</PackageName>\n"
+                        + "  <StandardVersion>1</StandardVersion>\n"
+                        + "  <VersionName>" + v + "</VersionName>\n"
+                        + "  <VersionCode>1</VersionCode>\n"
+                        + "  <disableLockPictorial>1</disableLockPictorial>\n"
+                        + "  <enableLauncherApplyEffect>1</enableLauncherApplyEffect>\n"
+                        + "  <packageInfo>\n"
+                        + "    <package name=\"icons\" version=\"001\"/>\n"
+                        + "    <package name=\"wallpaper\" version=\"001\"/>\n"
+                        + "    <package name=\"picture\" version=\"001\"/>\n"
+                        + "  </packageInfo>\n"
+                        + "  <resolutionInfo>\n"
+                        + "    <resolution>2400*1080</resolution>\n"
+                        + "    <resolution>1920*1080</resolution>\n"
+                        + "  </resolutionInfo>\n"
+                        + "</OplusSmartPhoneThemeInfo>\n";
+            }
+            default:
+                throw new IllegalArgumentException();
         }
-        if(format==Format.COLOR) text(z,"allApps.xml",index.append("</iconinfo>").toString());
     }
 
-    private static void preview(ZipOutputStream z,Renderer r,String name,int offset,int cols,int rows,int w,int h) throws IOException {
-        z.putNextEntry(new ZipEntry("preview/"+name+".jpg"));
-        r.preview(offset,cols,rows,w,h,false,z);
-        z.closeEntry();
+    private static byte[] renderPreview(Renderer r, int offset, int cols, int rows,
+                                        int w, int h, boolean png) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(png ? 262144 : 65536);
+        r.preview(offset, cols, rows, w, h, png, out);
+        return out.toByteArray();
     }
 
-    public static void write(OutputStream destination,Format format,String name,String author,String version,
-                             Map<String,String> icons,Renderer renderer) throws IOException {
-        if(icons.isEmpty()) throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
-        try(ZipOutputStream outer=ThemeZip.open(new BufferedOutputStream(destination,131072),format)) {
-            if(format!=Format.ZIP)
-                text(outer,format==Format.COLOR?"themeInfo.xml":"description.xml",metadata(format,name,author,version));
-            if(format.nested()) {
-                outer.putNextEntry(new ZipEntry("icons"));
-                // The inner ZIP must finish without closing its parent.
-                try(ZipOutputStream inner=ThemeZip.open(new BufferedOutputStream(outer,65536) {
-                    @Override public void close() throws IOException { flush(); }
-                },format)) {
-                    images(inner,format,icons,renderer);
+    private static byte[] renderWallpaper(Renderer r, int w, int h, boolean lock, boolean png) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(65536);
+        r.wallpaper(w, h, lock, png, out);
+        return out.toByteArray();
+    }
+
+    private static File tempZip(File tempDir, String tag) throws IOException {
+        return tempDir == null
+                ? File.createTempFile("toast-" + tag + "-", ".zip")
+                : File.createTempFile("toast-" + tag + "-", ".zip", tempDir);
+    }
+
+    private static int[] writeIcons(ThemeZip z, Format format, Map<String, String> icons,
+                                    Renderer renderer, long maxArchiveBytes) throws IOException {
+        int maxIcons = format.maxIcons();
+        long xmlReserve = format == Format.COLOR
+                ? Math.min(2L * MIB, 65536L + icons.size() * 128L)
+                : 0L;
+        long iconByteCap = maxArchiveBytes == Long.MAX_VALUE
+                ? Long.MAX_VALUE
+                : Math.max(0L, maxArchiveBytes - xmlReserve);
+        Set<String> seenLower = new HashSet<>();
+        StringBuilder index = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iconinfo>\n");
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream(32768);
+        int written = 0;
+        int caseSkipped = 0;
+        int limitSkipped = 0;
+        boolean hitLimit = false;
+        for (Map.Entry<String, String> entry : icons.entrySet()) {
+            String name = entry.getKey();
+            if (!VALID_NAME.matcher(name).matches()) {
+                throw new IOException("无法使用此包名导出主题");
+            }
+            if (hitLimit || written >= maxIcons) {
+                hitLimit = true;
+                limitSkipped++;
+                continue;
+            }
+            String lower = name.toLowerCase(Locale.ROOT);
+            if (!seenLower.add(lower)) {
+                caseSkipped++;
+                continue;
+            }
+            String file = format == Format.COLOR ? "icon_" + (written + 1) + ".png" : name + ".png";
+            String path = format.prefix + file;
+            buffer.reset();
+            renderer.icon(entry.getValue(), buffer);
+            byte[] png = buffer.toByteArray();
+            long projected = z.size() + png.length + 128L + path.getBytes(StandardCharsets.UTF_8).length * 2L;
+            if (iconByteCap != Long.MAX_VALUE && projected > iconByteCap) {
+                hitLimit = true;
+                limitSkipped++;
+                continue;
+            }
+            if (!z.putBytes(path, png, false)) {
+                hitLimit = true;
+                limitSkipped++;
+                continue;
+            }
+            if (format == Format.COLOR) {
+                index.append("  <icon name=\"").append(file).append("\" package=\"").append(name).append("\"/>\n");
+            }
+            written++;
+        }
+        if (format == Format.COLOR) {
+            z.putBytes("allApps.xml", index.append("</iconinfo>\n").toString().getBytes(StandardCharsets.UTF_8), true);
+        }
+        return new int[]{written, caseSkipped, limitSkipped};
+    }
+
+    public static void write(OutputStream destination, Format format, String name, String author,
+                             String version, Map<String, String> icons, Renderer renderer) throws IOException {
+        write(destination, format, name, defaultAscii(name, version), author, version, icons, renderer, null);
+    }
+
+    public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
+                               String author, String version, Map<String, String> icons,
+                               Renderer renderer, File tempDir) throws IOException {
+        if (icons.isEmpty()) {
+            throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
+        }
+        String safeAscii = (asciiTitle == null || asciiTitle.trim().isEmpty())
+                ? defaultAscii(name, version) : asciiTitle.trim();
+        File iconsTmp = null;
+        File wallTmp = null;
+        ThemeZip outer = new ThemeZip(destination);
+        try {
+            outer.setLimits(Integer.MAX_VALUE, format.maxBytes());
+            if (format == Format.HWT || format == Format.HNT) {
+                byte[] lockWall = renderWallpaper(renderer, 1080, 2160, true, false);
+                outer.putBytes("wallpaper/home_wallpaper_0.jpg", renderWallpaper(renderer, 1080, 2160, false, false), false);
+                outer.putBytes("wallpaper/unlock_wallpaper_0.jpg", lockWall, false);
+                outer.putBytes("unlock/theme.xml", HUAWEI_UNLOCK.getBytes(StandardCharsets.UTF_8), true);
+                outer.putBytes("preview/cover.jpg", renderPreview(renderer, 0, 3, 5, 1080, 1920, false), false);
+                outer.putBytes("preview/icon_small.jpg",
+                        renderPreview(renderer, 0, 3, 2, 510, format == Format.HWT ? 340 : 345, false), false);
+                outer.putBytes("preview/icon_small_1.jpg", renderPreview(renderer, 0, 2, 2, 640, 640, false), false);
+                outer.putBytes("preview/preview_icons_0.jpg", renderPreview(renderer, 0, 4, 8, 1080, 2160, false), false);
+                outer.putBytes("preview/preview_icons_1.jpg", renderPreview(renderer, 32, 4, 8, 1080, 2160, false), false);
+                outer.putBytes("preview/preview_unlock_0.jpg", lockWall, false);
+                outer.putBytes("preview/preview_widget_0.jpg", renderPreview(renderer, 0, 4, 6, 1080, 2160, false), false);
+                outer.putBytes("preview/preview_land_icons_0.jpg", renderPreview(renderer, 0, 6, 4, 2560, 1600, false), false);
+                outer.putBytes("description.xml",
+                        metadata(format, name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
+            } else if (format == Format.COLOR) {
+                outer.putBytes("themeInfo.xml",
+                        metadata(format, name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
+                wallTmp = tempZip(tempDir, "wall");
+                ThemeZip wz = new ThemeZip(new FileOutputStream(wallTmp));
+                try {
+                    wz.putBytes("res/drawable-xxhdpi/default_wallpaper.jpg",
+                            renderWallpaper(renderer, 1080, 2400, false, false), false);
+                    wz.putBytes("res/drawable-xxhdpi/default_lock_wallpaper.jpg",
+                            renderWallpaper(renderer, 1080, 2400, true, false), false);
+                    wz.finish();
+                } catch (Throwable t) {
+                    wz.abort();
+                    throw t;
+                } finally {
+                    wz.close();
+                }
+                outer.putFile("wallpaper", wallTmp, false);
+                outer.putBytes("picture/res/drawable-xxhdpi/preview_lock.png",
+                        renderWallpaper(renderer, 1080, 2160, true, true), false);
+                outer.putBytes("picture/res/drawable-xxhdpi/preview_menu.png",
+                        renderPreview(renderer, 0, 4, 8, 1080, 2160, true), false);
+                outer.putBytes("picture/res/drawable-xxhdpi/preview_third.png",
+                        renderPreview(renderer, 32, 4, 8, 1080, 2160, true), false);
+                outer.putBytes("picture/res/drawable-xxhdpi/thumbnail.png",
+                        renderPreview(renderer, 0, 3, 4, 540, 720, true), false);
+            } else if (format == Format.MTZ) {
+                byte[] lockWall = renderWallpaper(renderer, 1080, 2160, true, false);
+                byte[] preview0 = renderPreview(renderer, 0, 4, 8, 1080, 2160, false);
+                outer.putBytes("description.xml",
+                        metadata(format, name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
+                outer.putBytes("wallpaper/default_wallpaper.jpg",
+                        renderWallpaper(renderer, 1080, 2160, false, false), false);
+                outer.putBytes("wallpaper/default_lock_wallpaper.jpg", lockWall, false);
+                outer.putBytes("preview/preview_icons_0.jpg", preview0, false);
+                outer.putBytes("preview/preview_launcher_0.jpg", preview0, false);
+                outer.putBytes("preview/preview_lockscreen_0.jpg", lockWall, false);
+            } else if (format.vivo()) {
+                byte[] lockWall = renderWallpaper(renderer, 1080, 2376, true, false);
+                outer.putBytes("description.xml",
+                        metadata(format, name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
+                outer.putBytes("wallpaper/default_wallpaper.jpg",
+                        renderWallpaper(renderer, 1080, 2376, false, false), false);
+                outer.putBytes("wallpaper/default_lock_wallpaper.jpg", lockWall, false);
+                outer.putBytes("launcher/iconsize.xml",
+                        VIVO_ICONSIZE.getBytes(StandardCharsets.UTF_8), true);
+                outer.putBytes("preview/preview_launcher_0.jpg",
+                        renderPreview(renderer, 0, 4, 8, 1080, 2376, false), false);
+                outer.putBytes("preview/preview_lockscreen_0.jpg", lockWall, false);
+                byte[] fullPng = renderPreview(renderer, 0, 4, 8, 1080, 2376, true);
+                outer.putBytes("preview/preview_launcher_1.png", fullPng, false);
+                outer.putBytes("thumb/thumb_0.png", fullPng, false);
+                outer.putBytes("thumbnail.png", renderPreview(renderer, 0, 3, 4, 540, 720, true), false);
+            } else if (format.magisk()) {
+                outer.putBytes("META-INF/com/google/android/updater-script",
+                        MAGISK_UPDATER_SCRIPT.getBytes(StandardCharsets.UTF_8), true);
+                outer.putBytes("META-INF/com/google/android/update-binary",
+                        MAGISK_UPDATE_BINARY.getBytes(StandardCharsets.UTF_8), true);
+                outer.putBytes("module.prop",
+                        moduleProp(name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
+                outer.putBytes("customize.sh",
+                        MAGISK_CUSTOMIZE.getBytes(StandardCharsets.UTF_8), true);
+                outer.putBytes("post-fs-data.sh",
+                        MAGISK_POST_FS_DATA.getBytes(StandardCharsets.UTF_8), true);
+                outer.putBytes("uninstall.sh",
+                        MAGISK_UNINSTALL.getBytes(StandardCharsets.UTF_8), true);
+            }
+
+            int[] stats;
+            if (format.nested()) {
+                long remaining = format.maxBytes() == Long.MAX_VALUE
+                        ? Long.MAX_VALUE
+                        : Math.max(0L, format.maxBytes() - outer.size() - 4096L);
+                iconsTmp = tempZip(tempDir, "icons");
+                ThemeZip inner = new ThemeZip(new FileOutputStream(iconsTmp));
+                try {
+                    inner.setLimits(Integer.MAX_VALUE, remaining);
+                    stats = writeIcons(inner, format, icons, renderer, remaining);
+                    if (stats[0] == 0) {
+                        throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
+                    }
                     inner.finish();
+                } catch (Throwable t) {
+                    inner.abort();
+                    throw t;
+                } finally {
+                    inner.close();
                 }
-                outer.closeEntry();
-            } else images(outer,format,icons,renderer);
-            if(format.vivo()) {
-                ByteArrayOutputStream full=new ByteArrayOutputStream(262144);
-                renderer.preview(0,4,8,1080,2376,true,full);
-                byte[] fullBytes=full.toByteArray();
-                for(String path:new String[]{"preview/preview_launcher_1.png","thumb/thumb_0.png"}) {
-                    outer.putNextEntry(new ZipEntry(path));
-                    outer.write(fullBytes);
-                    outer.closeEntry();
+                if (!outer.putFile("icons", iconsTmp, false)) {
+                    throw new IOException("导出主题包超过厂商单包容量上限，请选择「仅本机应用」重试");
                 }
-                outer.putNextEntry(new ZipEntry("thumbnail.png"));
-                renderer.preview(0,3,4,540,720,true,outer);
-                outer.closeEntry();
-            }
-            if(format==Format.HWT || format==Format.HNT || format==Format.MTZ) {
-                dir(outer,"preview/");
-                preview(outer,renderer,"preview_icons_0",0,4,8,1080,2160);
-                if(format!=Format.MTZ) {
-                    preview(outer,renderer,"preview_icons_1",32,4,8,1080,2160);
-                    preview(outer,renderer,"icon_small",0,3,2,510,345);
-                    preview(outer,renderer,"icon_small_1",0,2,2,640,640);
+            } else {
+                stats = writeIcons(outer, format, icons, renderer, format.maxBytes());
+                if (stats[0] == 0) {
+                    throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
                 }
             }
             outer.finish();
+            return new Result(stats[0], stats[1], stats[2], outer.size());
+        } catch (Throwable t) {
+            outer.abort();
+            throw t;
+        } finally {
+            if (iconsTmp != null) iconsTmp.delete();
+            if (wallTmp != null) wallTmp.delete();
+            outer.close();
         }
     }
 }

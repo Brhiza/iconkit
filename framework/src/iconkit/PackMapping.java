@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import javax.xml.parsers.SAXParserFactory;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
@@ -21,6 +22,7 @@ import org.xml.sax.helpers.DefaultHandler;
 
 /** Merge a signed, bundled appfilter with this device's launcher entries. */
 public final class PackMapping {
+    private static final Pattern VALID_CLASS=Pattern.compile("[a-zA-Z0-9_$]+(\\.[a-zA-Z0-9_$]+)*");
     private final List<String> scales=new ArrayList<>();
     private final Map<String,String> items=new LinkedHashMap<>(), packages=new LinkedHashMap<>(),
             calendars=new LinkedHashMap<>();
@@ -304,6 +306,85 @@ public final class PackMapping {
             return true;
         });
         return result;
+    }
+
+    /**
+     * Resolve theme icon entries. When allowActivityNames is true (HWT/HNT/ITZ),
+     * multi-icon packages are rescued using full Activity class names instead of
+     * being dropped completely, with a non-dialer package-level fallback when present.
+     */
+    public Map<String,String> themeEntries(Set<String> visible, boolean allowActivityNames,
+                                           Set<String> conflicts) throws IOException {
+        Map<String,String> pkgMap=new java.util.TreeMap<>(unique);
+        pkgMap.putAll(manual);
+        Set<String> normalizedVisible=null;
+        if(visible!=null) {
+            Set<String> allowed=new HashSet<>();
+            normalizedVisible=new HashSet<>();
+            for(String entry:visible) {
+                String comp=normalize(entry);
+                allowed.add(pkg(comp));
+                normalizedVisible.add(comp);
+            }
+            pkgMap.keySet().retainAll(allowed);
+        }
+        Set<String> multiPkgs=new java.util.TreeSet<>();
+        pkgMap.entrySet().removeIf(e->{
+            if(!e.getValue().isEmpty()) return false;
+            multiPkgs.add(e.getKey());
+            return true;
+        });
+        if(!allowActivityNames) {
+            conflicts.addAll(multiPkgs);
+            return pkgMap;
+        }
+        Map<String,String> result=new java.util.TreeMap<>(pkgMap);
+        Map<String,List<Map.Entry<String,String>>> byPkg=new HashMap<>();
+        for(Map.Entry<String,String> entry:items.entrySet()) {
+            String comp=entry.getKey();
+            if(!comp.startsWith("ComponentInfo{") || !comp.endsWith("}")) continue;
+            String p=pkg(comp);
+            if(!multiPkgs.contains(p)) continue;
+            if(normalizedVisible!=null && !normalizedVisible.contains(comp)) continue;
+            byPkg.computeIfAbsent(p,k->new ArrayList<>()).add(entry);
+        }
+        for(String p:multiPkgs) {
+            List<Map.Entry<String,String>> list=byPkg.get(p);
+            if(list==null || list.isEmpty()) {
+                conflicts.add(p);
+                continue;
+            }
+            int added=0;
+            String fallback=null;
+            for(Map.Entry<String,String> entry:list) {
+                String icon=entry.getValue();
+                if(icon==null || icon.isEmpty()) continue;
+                String comp=entry.getKey();
+                int slash=comp.indexOf('/');
+                String fullCls=comp.substring(slash+1,comp.length()-1);
+                if(!VALID_CLASS.matcher(fullCls).matches() || fullCls.equals(p)) continue;
+                if(!result.containsKey(fullCls)) {
+                    result.put(fullCls,icon);
+                    added++;
+                }
+                if(fallback==null && !isDialerActivity(fullCls)) fallback=icon;
+            }
+            if(added==0) {
+                conflicts.add(p);
+            } else {
+                String manualIcon=manual.get(p);
+                if(manualIcon!=null && !manualIcon.isEmpty()) result.putIfAbsent(p,manualIcon);
+                else if(fallback!=null) result.putIfAbsent(p,fallback);
+            }
+        }
+        return result;
+    }
+
+    private static boolean isDialerActivity(String fullCls) {
+        int dot=fullCls.lastIndexOf('.');
+        String simple=(dot>=0?fullCls.substring(dot+1):fullCls).toLowerCase(Locale.ROOT);
+        return simple.contains("dial") || simple.contains("phone")
+                || simple.contains("call") || simple.contains("twelvekey");
     }
 
     public Set<String> autoMatched() { return Collections.unmodifiableSet(autoMatched); }

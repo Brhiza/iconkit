@@ -22,13 +22,19 @@ Android 图标包框架，提供启动组件映射、个性版 APK 签名及静�
 
 ## 电脑端导出
 
-使用 Python 3.9+ 和 Pillow 9.1+，从吐司格式的 APK 导出 ITZ 或 MTZ。
+使用 Python 3.9+ 和 Pillow 9.1+，从吐司格式的 APK 导出 ITZ、MTZ、HWT、HNT 或 ColorOS THEME 轻量完整主题壳。
 
 ```sh
-python3 framework/export_themes.py input.apk output.itz --title 吐司拟物 --author Brhiza --version 1.9.2
+python3 framework/export_themes.py input.apk output.hwt --title 吐司拟物 --author Brhiza --version 1.9.8
 ```
 
-ITZ 默认 320 px，每边预留 34 px。加 `--vivo-compat` 导出 192 px。输出文件名改为 `output.mtz` 可导出小米主题。同一包名对应多张图时跳过并记录到 CSV。主题只包含静态图标，导入取决于系统和工具版本。
+产物均写入完整 Local File Header（无 Data Descriptor）、DOS 属性与显式空目录项，并自动去重大小写冲突包名、读取 `assets/aliases.tsv` 归并渠道别名、按厂商上限控容（HNT ≤96 MiB、HWT ≤192 MiB、ITZ ≤2000 图 / ≤240 MiB、MTZ/THEME ≤240 MiB）。HWT、HNT、ITZ 额外按完整 Activity 类名救回同包多图应用。ITZ 默认 320 px（每边留 34 px），加 `--vivo-compat` 导出 192 px；可用 `--max-icons` 指定更小的图标数量上限。导出后导入系统并在「混搭」中只选「图标」。
+
+输出文件名以 `magisk.zip` 结尾（或加 `--magisk`）可导出 Magisk / KernelSU / APatch 通用模块（自动识别 MIUI / HyperOS 与 OriginOS）；加 `--vivo-style` 输出 320 px 留边版本。
+
+## 清理构建产物
+
+在产品分支运行 `python3 tools/clean_dist.py` 预览待删的旧版 APK、临时实验目录与日志；确认后加 `--apply` 执行清理（保留当前版本正式/调试 APK、`.sha256`、`graded/`、图册与缓存索引）。
 
 ## 无损图标压缩
 
