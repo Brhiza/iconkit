@@ -44,11 +44,5 @@ toast-feedback*.zip
 /res/xml/appfilter.xml
 /res/xml/drawable.xml
 /res/values/package_icons.xml
+/res/values/alias_icons.xml
 /res/drawable-nodpi/toast_self.png
-/res/drawable-nodpi/icon????????_???????.png
-/res/drawable-nodpi/icon????????_intl.png
-/res/drawable-nodpi/icon????????_region.png
-/res/drawable-nodpi/icon????????_oem.png
-/res/drawable-nodpi/cn_dingtalk_region.png
-/res/drawable-nodpi/cn_tencentvideo_region.png
-/res/drawable-nodpi/z_shazam_f0ea0b3.png
