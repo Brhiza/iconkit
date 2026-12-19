@@ -40,10 +40,12 @@ final class ToneDialog {
             sample.setBackground(a.round(dark?0xff292c34:0xffe6e9ed,16));
             background.setText(dark?"换浅色背景":"换深色背景");
         });
-        String[] ids={"iconbe3df197","iconc0cc5517","icon9b94ba82","cn_red",
+        String[] preferredIds={"iconbe3df197","iconc0cc5517","icon9b94ba82","cn_red",
                 "cn_meituan","icon98e57426","icon23c27238","icon2613de68"};
+        java.util.List<String> fallback=a.sampleToastKeys(8);
+        int fbIdx=0;
         LinearLayout row=null;
-        for(int i=0;i<ids.length;i++){
+        for(int i=0;i<preferredIds.length;i++){
             if(i%4==0) {
                 row=a.layout(false);
                 sample.addView(row,-1,a.dp(58));
@@ -53,7 +55,17 @@ final class ToneDialog {
             image.setPadding(pad,pad,pad,pad);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             row.addView(image,new LinearLayout.LayoutParams(0,-1,1));
-            keys[i]=i==6?"s/s_7c5bef4db09e4f29884bbba9eb28469c":i==7 && localSample!=null?localSample:"t/"+ids[i];
+            String resolved=null;
+            if(i==6) {
+                String defOrig="s_7c5bef4db09e4f29884bbba9eb28469c";
+                resolved=a.hasOriginalAsset(defOrig)?"s/"+defOrig:a.sampleOriginalKey();
+            } else if(i==7 && localSample!=null) {
+                resolved=localSample;
+            } else if(a.hasIcon(preferredIds[i])) {
+                resolved="t/"+preferredIds[i];
+            }
+            if(resolved==null && !fallback.isEmpty()) resolved=fallback.get((fbIdx++)%fallback.size());
+            keys[i]=resolved;
             a.bindImage(image,keys[i]);
         }
         body.addView(sample,a.spaced(-2,10));

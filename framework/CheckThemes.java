@@ -4,60 +4,293 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.zip.*;
 import javax.xml.parsers.DocumentBuilderFactory;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
 /** JVM regression tests, no Android SDK or artwork required. */
 class CheckThemes {
-    static Map<String,byte[]> entries(byte[] data) throws Exception {
-        Map<String,byte[]> result=new HashMap<>();
-        try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(data))) {
+    private static void check(boolean ok, String msg) {
+        if (!ok) throw new AssertionError(msg);
+    }
+
+    private static int u16(byte[] b, int off) {
+        return (b[off] & 255) | ((b[off + 1] & 255) << 8);
+    }
+
+    private static long u32(byte[] b, int off) {
+        return ((long) u16(b, off)) | (((long) u16(b, off + 2)) << 16);
+    }
+
+    private static void checkZipBinary(byte[] data, String label) throws IOException {
+        int eocd = -1;
+        for (int i = data.length - 22; i >= Math.max(0, data.length - 65558); i--) {
+            if (u32(data, i) == 0x06054b50L) {
+                int comment = u16(data, i + 20);
+                if (i + 22 + comment == data.length) {
+                    eocd = i;
+                    break;
+                }
+            }
+        }
+        check(eocd >= 0, label + " 缺少有效 EOCD");
+        int count = u16(data, eocd + 10);
+        int cdOffset = (int) u32(data, eocd + 16);
+        int p = cdOffset;
+        Set<String> names = new HashSet<>();
+        Set<String> lower = new HashSet<>();
+        List<String> all = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            check(u32(data, p) == 0x02014b50L, label + " CD 签名异常");
+            int madeBy = u16(data, p + 4);
+            check((madeBy >> 8) == 0, label + " 非 DOS/FAT 来源");
+            int cdFlags = u16(data, p + 8);
+            check((cdFlags & 0x08) == 0, label + " CD 含 Data Descriptor 标志");
+            int method = u16(data, p + 10);
+            long cdCrc = u32(data, p + 16);
+            long cdCsize = u32(data, p + 20);
+            long cdUsize = u32(data, p + 24);
+            int nameLen = u16(data, p + 28);
+            int extraLen = u16(data, p + 30);
+            int commentLen = u16(data, p + 32);
+            long extAttr = u32(data, p + 38);
+            int localOff = (int) u32(data, p + 42);
+            String name = new String(data, p + 46, nameLen, StandardCharsets.UTF_8);
+            boolean isDir = name.endsWith("/");
+            check(extAttr == (isDir ? 0x10L : 0x20L), label + " DOS 属性异常: " + name + " -> " + extAttr);
+            check(lower.add(name.toLowerCase(Locale.ROOT)), label + " 存在大小写重名: " + name);
+            names.add(name);
+            all.add(name);
+
+            // Verify corresponding Local File Header has real CRC & sizes and NO data descriptor.
+            check(u32(data, localOff) == 0x04034b50L, label + " LFH 签名异常: " + name);
+            int lFlags = u16(data, localOff + 6);
+            check((lFlags & 0x08) == 0, label + " LFH 含 Data Descriptor 标志: " + name);
+            check(u16(data, localOff + 8) == method, label + " LFH 压缩方法不一致: " + name);
+            check(u32(data, localOff + 14) == cdCrc, label + " LFH CRC 不一致: " + name);
+            check(u32(data, localOff + 18) == cdCsize, label + " LFH csize 不一致: " + name);
+            check(u32(data, localOff + 22) == cdUsize, label + " LFH usize 不一致: " + name);
+            if (isDir) {
+                check(method == 0 && cdCsize == 0 && cdUsize == 0, label + " 目录条目非 STORED 空目录: " + name);
+            } else if (cdUsize > 0) {
+                check(cdCrc != 0 && cdCsize > 0, label + " 非空文件头校验或大小为空: " + name);
+            }
+            p += 46 + nameLen + extraLen + commentLen;
+        }
+        check(p == eocd, label + " CD 结束偏移不一致");
+        // Verify every nested file has explicit parent directory entries.
+        for (String name : all) {
+            String trimmed = name.endsWith("/") ? name.substring(0, name.length() - 1) : name;
+            int slash = trimmed.indexOf('/');
+            while (slash > 0) {
+                String parent = trimmed.substring(0, slash + 1);
+                check(names.contains(parent), label + " 缺少显式父目录: " + parent + " for " + name);
+                slash = trimmed.indexOf('/', slash + 1);
+            }
+        }
+    }
+
+    static Map<String, byte[]> entries(byte[] data, String label) throws Exception {
+        checkZipBinary(data, label);
+        Map<String, byte[]> result = new HashMap<>();
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(data))) {
             ZipEntry file;
-            while((file=zip.getNextEntry())!=null) {
-                byte[] bytes=zip.readAllBytes();
-                assert result.put(file.getName(),bytes)==null;
-                if(file.getName().endsWith(".xml"))
+            while ((file = zip.getNextEntry()) != null) {
+                byte[] bytes = zip.readAllBytes();
+                check(result.put(file.getName(), bytes) == null, "重复条目 " + file.getName());
+                if (file.getName().endsWith(".xml")) {
                     DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(bytes));
+                }
             }
         }
         return result;
     }
+
+    private static Document parseXml(byte[] bytes) throws Exception {
+        return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(bytes));
+    }
+
+    private static String tagText(Element root, String tag) {
+        NodeList nodes = root.getElementsByTagName(tag);
+        return nodes.getLength() > 0 ? nodes.item(0).getTextContent() : "";
+    }
+
     public static void main(String[] args) throws Exception {
-        String xml="<resources><package name='a.b' drawable='first'/>"
-                +"<item component='ComponentInfo{c.d/c.d.One}' drawable='one'/>"
-                +"<item component='ComponentInfo{c.d/c.d.Two}' drawable='two'/></resources>";
-        byte[] filter=xml.getBytes(StandardCharsets.UTF_8);
-        Set<String> conflicts=new TreeSet<>();
-        PackMapping rules=new PackMapping(new ByteArrayInputStream(filter),Map.of("first","official"),
-                Map.of("m.n/.New","local"),Set.of());
-        assert rules.themeIcons(null,conflicts).equals(Map.of("a.b","official","m.n","local"));
-        assert conflicts.equals(Set.of("c.d"));
-        assert rules.themeIcons(Set.of("m.n/.New"),new HashSet<>()).equals(Map.of("m.n","local"));
-        PackMapping manual=new PackMapping(new ByteArrayInputStream(filter),Map.of("first","official"),
-                Map.of("a.b/.A","override","c.d/.One","x","c.d/.Two","y"),Set.of());
-        assert manual.themeIcons(null,new HashSet<>()).equals(Map.of("a.b","override"));
-        ThemeArchive.Renderer renderer=new ThemeArchive.Renderer() {
-            public void icon(String key,OutputStream out) throws IOException {out.write(42);}
-            public void preview(int i,int c,int r,int w,int h,boolean png,OutputStream out) throws IOException {out.write(24);}
-        };
-        assert ThemeArchive.Format.ITZ.canvas()==320 && ThemeArchive.Format.ITZ.inset()==34;
-        assert ThemeArchive.Format.ITZ_COMPAT.canvas()==192 && ThemeArchive.Format.ITZ_COMPAT.inset()==0;
-        for(ThemeArchive.Format f:ThemeArchive.Format.values()) {
-            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
-            ThemeArchive.write(bytes,f,"A & B","C < D","1.0.0",Map.of("a.b","first"),renderer);
-            Map<String,byte[]> outer=entries(bytes.toByteArray());
-            Map<String,byte[]> images=outer.containsKey("icons")?entries(outer.get("icons")):outer;
-            if(f.vivo()) {
-                assert !new String(outer.get("description.xml"),StandardCharsets.UTF_8).contains("sysromver");
-                assert outer.containsKey("thumbnail.png") && outer.containsKey("preview/preview_launcher_1.png") && outer.containsKey("thumb/thumb_0.png");
+        String xml = "<resources><package name='a.b' drawable='first'/>"
+                + "<item component='ComponentInfo{c.d/c.d.One}' drawable='one'/>"
+                + "<item component='ComponentInfo{c.d/c.d.Two}' drawable='two'/>"
+                + "<item component='ComponentInfo{e.f/e.f.DialerActivity}' drawable='dial'/>"
+                + "<item component='ComponentInfo{e.f/e.f.ContactsActivity}' drawable='contacts'/></resources>";
+        byte[] filter = xml.getBytes(StandardCharsets.UTF_8);
+        Set<String> conflicts = new TreeSet<>();
+        PackMapping rules = new PackMapping(new ByteArrayInputStream(filter), Map.of("first", "official"),
+                Map.of("m.n/.New", "local"), Set.of());
+        check(rules.themeIcons(null, conflicts).equals(Map.of("a.b", "official", "m.n", "local")), "themeIcons 行为异常");
+        check(conflicts.equals(Set.of("c.d", "e.f")), "themeIcons 冲突集合异常");
+        check(rules.themeIcons(Set.of("m.n/.New"), new HashSet<>()).equals(Map.of("m.n", "local")), "themeIcons visible 异常");
+
+        // Verify activity-level rescue on multi-icon packages.
+        Set<String> rescueConflicts = new TreeSet<>();
+        Map<String, String> rescued = rules.themeEntries(null, true, rescueConflicts);
+        check(rescueConflicts.isEmpty(), "支持 Activity 名时不应跳过有精确入口的包: " + rescueConflicts);
+        check("one".equals(rescued.get("c.d.One")) && "two".equals(rescued.get("c.d.Two")), "多图包应产出完整 Activity 名");
+        check("contacts".equals(rescued.get("e.f")), "多图包单槽兜底应避开拨号入口");
+        check("dial".equals(rescued.get("e.f.DialerActivity")), "拨号入口应保留独立 Activity 映射");
+
+        Set<String> noRescueConflicts = new TreeSet<>();
+        Map<String, String> pkgOnly = rules.themeEntries(null, false, noRescueConflicts);
+        check(noRescueConflicts.equals(Set.of("c.d", "e.f")) && !pkgOnly.containsKey("c.d.One"), "不支持 Activity 名时应保持包级跳过");
+
+        // Manual override compatibility.
+        PackMapping manual = new PackMapping(new ByteArrayInputStream(filter), Map.of("first", "official"),
+                Map.of("a.b/.A", "override", "c.d/.One", "x", "c.d/.Two", "y"), Set.of());
+        check(manual.themeIcons(null, new HashSet<>()).equals(Map.of("a.b", "override")), "manual themeIcons 异常");
+
+        ThemeArchive.Renderer renderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException {
+                out.write(new byte[]{1, 2, 3, 4, 5, 6, 7, 8});
             }
-            if(f==ThemeArchive.Format.COLOR)
-                assert new String(images.get("allApps.xml"),StandardCharsets.UTF_8).contains("package=\"a.b\"");
-            assert images.values().stream().anyMatch(b->Arrays.equals(b,new byte[]{42}));
-            assert f==ThemeArchive.Format.ZIP || outer.containsKey(f==ThemeArchive.Format.COLOR?"themeInfo.xml":"description.xml");
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException {
+                out.write(new byte[]{9, 10, 11, 12});
+            }
+            public void wallpaper(int w, int h, boolean lock, boolean png, OutputStream out) throws IOException {
+                out.write(new byte[]{13, 14, 15, 16});
+            }
+        };
+        check(ThemeArchive.Format.ITZ.canvas() == 320 && ThemeArchive.Format.ITZ.inset() == 34, "ITZ 画布异常");
+        check(ThemeArchive.Format.ITZ_COMPAT.canvas() == 192 && ThemeArchive.Format.ITZ_COMPAT.inset() == 0, "ITZ_COMPAT 画布异常");
+        check(ThemeArchive.Format.MAGISK.canvas() == 192 && ThemeArchive.Format.MAGISK.inset() == 0 && ThemeArchive.Format.MAGISK.magisk(), "MAGISK 参数异常");
+        check(ThemeArchive.Format.MAGISK_VIVO.canvas() == 320 && ThemeArchive.Format.MAGISK_VIVO.inset() == 34 && ThemeArchive.Format.MAGISK_VIVO.magisk(), "MAGISK_VIVO 参数异常");
+        check(ThemeArchive.Format.HNT.maxBytes() == 96L * 1024 * 1024, "HNT 体积上限异常");
+        check(ThemeArchive.Format.HWT.maxBytes() == 192L * 1024 * 1024, "HWT 体积上限异常");
+        check(ThemeArchive.Format.ITZ.maxIcons() == 2000, "ITZ 数量上限异常");
+
+        // Test every format including case-insensitive deduplication.
+        Map<String, String> sampleIcons = new LinkedHashMap<>();
+        sampleIcons.put("com.synology.DSfile", "ds_upper");
+        sampleIcons.put("com.synology.dsfile", "ds_lower");
+        sampleIcons.put("a.b", "first");
+        for (ThemeArchive.Format f : ThemeArchive.Format.values()) {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ThemeArchive.Result res = ThemeArchive.write(bytes, f, "吐司 & 测试", "Toast Test 1.0", "Brhiza", "1.9.8", sampleIcons, renderer, null);
+            check(res.written == 2 && res.caseSkipped == 1 && res.limitSkipped == 0, f + " 去重结果异常: " + res.written + "/" + res.caseSkipped);
+            Map<String, byte[]> outer = entries(bytes.toByteArray(), f.name());
+            Map<String, byte[]> images = outer.containsKey("icons") ? entries(outer.get("icons"), f.name() + ":icons") : outer;
+            if (f == ThemeArchive.Format.HWT) {
+                Element root = parseXml(outer.get("description.xml")).getDocumentElement();
+                check("HwTheme".equals(root.getTagName()), "HWT 根节点异常");
+                check("12.0.0".equals(tagText(root, "version")), "HWT 引擎版本异常");
+                check("Toast Test 1.0".equals(tagText(root, "title")), "HWT 英文标题不应写死");
+                check(outer.containsKey("wallpaper/home_wallpaper_0.jpg") && outer.containsKey("wallpaper/unlock_wallpaper_0.jpg"), "HWT 缺少壁纸");
+                check(outer.containsKey("unlock/theme.xml") && outer.containsKey("preview/cover.jpg") && outer.containsKey("preview/preview_land_icons_0.jpg"), "HWT 缺少锁屏或预览");
+            }
+            if (f == ThemeArchive.Format.HNT) {
+                Element root = parseXml(outer.get("description.xml")).getDocumentElement();
+                check("HnTheme".equals(root.getTagName()), "HNT 根节点异常");
+                check("12.0.0".equals(tagText(root, "version")), "HNT 引擎版本异常");
+                String extra = tagText(root, "extra");
+                check(extra.contains("\"extraContentFlag\":\"0\"") && extra.contains("\"zh\"") && extra.contains("\"en\""), "HNT extra JSON 异常: " + extra);
+                // Verify strict HnTheme child element order.
+                List<String> order = new ArrayList<>();
+                NodeList kids = root.getChildNodes();
+                for (int i = 0; i < kids.getLength(); i++) {
+                    if (kids.item(i) instanceof Element) order.add(((Element) kids.item(i)).getTagName());
+                }
+                check(order.equals(List.of("title", "designer", "screen", "version", "briefInfo", "extra")), "HNT 标签顺序异常: " + order);
+                check(outer.containsKey("wallpaper/home_wallpaper_0.jpg") && outer.containsKey("unlock/theme.xml") && outer.containsKey("preview/cover.jpg"), "HNT 缺少完整主题壳文件");
+            }
+            if (f == ThemeArchive.Format.COLOR) {
+                Element root = parseXml(outer.get("themeInfo.xml")).getDocumentElement();
+                check("OplusSmartPhoneThemeInfo".equals(root.getTagName()), "COLOR 根节点异常");
+                check(root.getElementsByTagName("packageInfo").getLength() == 1, "COLOR 缺少 packageInfo");
+                check(root.getElementsByTagName("PackageName").getLength() == 1, "COLOR 缺少 PackageName");
+                check(tagText(root, "LastModifyTime").matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"), "COLOR 时间格式异常");
+                entries(outer.get("wallpaper"), "COLOR:wallpaper");
+                check(outer.containsKey("picture/res/drawable-xxhdpi/preview_menu.png"), "COLOR 缺少预览图");
+                String idx = new String(images.get("allApps.xml"), StandardCharsets.UTF_8);
+                check(idx.contains("package=\"a.b\"") && idx.contains("package=\"com.synology.DSfile\"") && !idx.contains("dsfile"), "COLOR allApps.xml 异常");
+            }
+            if (f == ThemeArchive.Format.MTZ) {
+                Element root = parseXml(outer.get("description.xml")).getDocumentElement();
+                check("theme".equals(root.getTagName()), "MTZ 根节点应为 theme");
+                check("15".equals(tagText(root, "uiVersion")) && !tagText(root, "miuiAdapterVersion").isEmpty(), "MTZ 版本标记异常");
+                check(outer.containsKey("wallpaper/default_wallpaper.jpg") && outer.containsKey("preview/preview_launcher_0.jpg") && outer.containsKey("preview/preview_lockscreen_0.jpg"), "MTZ 缺少壁纸或预览");
+            }
+            if (f.vivo()) {
+                String desc = new String(outer.get("description.xml"), StandardCharsets.UTF_8);
+                Element root = parseXml(outer.get("description.xml")).getDocumentElement();
+                check(!desc.contains("sysromver"), "ITZ 默认应省略 sysromver");
+                String id = tagText(root, "id");
+                check(id.matches("[1-9][0-9]{8}") && id.equals(tagText(root, "id3")) && id.equals(tagText(root, "uid")), "ITZ id/id3/uid 异常: " + id);
+                check(outer.containsKey("wallpaper/default_wallpaper.jpg") && outer.containsKey("launcher/iconsize.xml")
+                        && outer.containsKey("preview/preview_launcher_0.jpg") && outer.containsKey("preview/preview_lockscreen_0.jpg")
+                        && outer.containsKey("preview/preview_launcher_1.png") && outer.containsKey("thumb/thumb_0.png")
+                        && outer.containsKey("thumbnail.png"), "ITZ 缺少完整主题壳文件");
+            }
+            if (f.magisk()) {
+                for (String req : new String[]{
+                        "META-INF/com/google/android/updater-script",
+                        "META-INF/com/google/android/update-binary",
+                        "module.prop", "customize.sh", "post-fs-data.sh", "uninstall.sh", "icons"}) {
+                    check(outer.containsKey(req), f + " 缺少 " + req);
+                }
+                String prop = new String(outer.get("module.prop"), StandardCharsets.UTF_8);
+                check(prop.contains("id=toast_test_icons\n"), f + " module.prop id 异常: " + prop);
+                check(prop.contains("versionCode=10908\n"), f + " module.prop versionCode 异常: " + prop);
+                for (String script : new String[]{"META-INF/com/google/android/update-binary", "customize.sh", "post-fs-data.sh", "uninstall.sh"}) {
+                    byte[] raw = outer.get(script);
+                    check(!(raw.length >= 3 && (raw[0] & 255) == 0xEF && (raw[1] & 255) == 0xBB && (raw[2] & 255) == 0xBF),
+                            f + " 脚本含 BOM: " + script);
+                    String text = new String(raw, StandardCharsets.UTF_8);
+                    check(!text.contains("\r"), f + " 脚本含 CRLF: " + script);
+                }
+                check(images.containsKey("res/drawable-xxhdpi/a.b.png")
+                        && images.containsKey("res/drawable-xxhdpi/com.synology.DSfile.png")
+                        && !images.containsKey("res/drawable-xxhdpi/com.synology.dsfile.png"),
+                        f + " 内嵌 icons 异常");
+                // Syntax-check extracted POSIX shell scripts when /bin/sh is available.
+                for (String script : new String[]{"META-INF/com/google/android/update-binary", "customize.sh", "post-fs-data.sh", "uninstall.sh"}) {
+                    File tmp = File.createTempFile("toast-sh-", ".sh");
+                    try {
+                        try (FileOutputStream fos = new FileOutputStream(tmp)) { fos.write(outer.get(script)); }
+                        Process proc = new ProcessBuilder("sh", "-n", tmp.getAbsolutePath()).start();
+                        check(proc.waitFor() == 0, f + " 脚本语法错误: " + script);
+                    } finally {
+                        tmp.delete();
+                    }
+                }
+            }
             try {
-                ThemeArchive.write(bytes,f,"Test","Test","1",Map.of("../bad","first"),renderer);
+                ThemeArchive.write(bytes, f, "Test", "Test", "1", Map.of("../bad", "first"), renderer);
                 throw new AssertionError("Invalid package accepted");
-            } catch(IOException expected) { assert expected.getMessage().contains("包名"); }
+            } catch (IOException expected) {
+                check(expected.getMessage().contains("包名"), "非法包名提示异常");
+            }
         }
-        System.out.println("主题映射、目录、XML 与路径校验通过");
+
+        // Verify ITZ 2000-icon hard cap protection.
+        Map<String, String> many = new LinkedHashMap<>();
+        for (int i = 0; i < 2050; i++) many.put("com.demo.app" + i, "k");
+        ByteArrayOutputStream itzBytes = new ByteArrayOutputStream();
+        ThemeArchive.Result capRes = ThemeArchive.write(itzBytes, ThemeArchive.Format.ITZ, "Cap", "Cap", "Brhiza", "1.0", many, renderer, null);
+        check(capRes.written == 2000 && capRes.limitSkipped == 50, "ITZ 数量上限截断异常: " + capRes.written + "/" + capRes.limitSkipped);
+
+        // Verify HNT 96 MiB byte limit protection using large incompressible payloads.
+        byte[] blob = new byte[1024 * 1024];
+        new Random(42).nextBytes(blob);
+        ThemeArchive.Renderer bigRenderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException { out.write(blob); }
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{1, 2}); }
+            public void wallpaper(int w, int h, boolean lock, boolean png, OutputStream out) throws IOException { out.write(new byte[]{3, 4}); }
+        };
+        Map<String, String> bigMap = new LinkedHashMap<>();
+        for (int i = 0; i < 105; i++) bigMap.put("com.big.app" + i, "b");
+        ByteArrayOutputStream hntBytes = new ByteArrayOutputStream();
+        ThemeArchive.Result byteRes = ThemeArchive.write(hntBytes, ThemeArchive.Format.HNT, "Big", "Big", "Brhiza", "1.0", bigMap, bigRenderer, null);
+        check(byteRes.written > 90 && byteRes.written < 100 && byteRes.limitSkipped > 0
+                && hntBytes.size() <= ThemeArchive.Format.HNT.maxBytes(),
+                "HNT 容量上限截断异常: written=" + byteRes.written + " skipped=" + byteRes.limitSkipped + " bytes=" + hntBytes.size());
+
+        System.out.println("主题映射、合规 ZIP 头、完整主题壳、Activity 救回、大小写去重与上限校验通过");
     }
 }

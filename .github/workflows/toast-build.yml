@@ -24,10 +24,24 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: 缓存 Python 依赖
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-pillow11
       - name: 安装图标无损压缩依赖
         run: python3 -m pip install "Pillow>=11"
       - name: 校验公共框架
         run: ./build.sh check
+      - name: 缓存 Android SDK
+        if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME || '~/.android/sdk' }}
+            /usr/local/lib/android/sdk/platforms/android-35
+            /usr/local/lib/android/sdk/build-tools/37.0.0
+          key: android-sdk-${{ runner.os }}-35-37.0.0
       - uses: android-actions/setup-android@v3
         if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         with:

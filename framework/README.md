@@ -10,7 +10,11 @@ Android 图标包框架，提供启动组件映射、个性版 APK 签名及静�
 
 在 macOS 或 Linux 准备 JDK 17、Python 3.9+ 和支持 WebP 的 Pillow 11+。在 main 运行 `./build.sh check` 检查映射、主题和构建逻辑。打包另需 Android SDK 35、Build Tools 37.0.0 及调试密钥，可用 ANDROID_HOME 指定 SDK。
 
-产品分支运行 `./build.sh debug`。构建会从 dist 上一次同类 APK 复用内容未变的 WebP，仍对最终包逐张比对像素并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量编码。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
+产品分支运行 `./build.sh debug`。构建共用 `dist/.images-cache.json` 复用内容未变的 WebP 与 PNG 判定结果（按包名隔离），并通过 `dist/.grade-cache.json` 对校色产物增量复用，仍对最终包逐张比对像素、抽样重算校色并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
+
+渠道别名通过 `res/values/alias_icons.xml` 声明单跳资源引用，避免在主包与自选包重复存放相同图像。自选模板（`TPL1`）仅保留差异资源表、清单与 `classes.dex`，启动图标与 `res/xml/drawable.xml` 导出时直接复用主包字节以保持校色一致。
+
+公共工具函数（TSV 读取、`appfilter.xml` 解析、SDK 定位、按需写盘与硬链接）收口在 `framework/common.py`，各产品来源完整性统一使用 `tools/check_pack_sources.py <style>` 核验（`check_sugar_sources.py` 为兼容转发入口）。
 
 新增风格沿用产品分支的资源结构，在根目录 pack.json 配置风格键、更新服务标识和是否校色，例如 `{"style":"demo","updates":"toast-demo","grade":false}`。清单填写完整名称、版本和包名 com.alice.toast.demo，三个 provider 的前缀与包名一致。准备独立图稿与 design/demo-sources.tsv，正式构建要求覆盖完整。拟物保留历史包名和文件名。
 
@@ -18,13 +22,19 @@ Android 图标包框架，提供启动组件映射、个性版 APK 签名及静�
 
 ## 电脑端导出
 
-使用 Python 3.9+ 和 Pillow 9.1+，从吐司格式的 APK 导出 ITZ 或 MTZ。
+使用 Python 3.9+ 和 Pillow 9.1+，从吐司格式的 APK 导出 ITZ、MTZ、HWT、HNT 或 ColorOS THEME 轻量完整主题壳。
 
 ```sh
-python3 framework/export_themes.py input.apk output.itz --title 吐司拟物 --author Brhiza --version 1.9.2
+python3 framework/export_themes.py input.apk output.hwt --title 吐司拟物 --author Brhiza --version 1.9.8
 ```
 
-ITZ 默认 320 px，每边预留 34 px。加 `--vivo-compat` 导出 192 px。输出文件名改为 `output.mtz` 可导出小米主题。同一包名对应多张图时跳过并记录到 CSV。主题只包含静态图标，导入取决于系统和工具版本。
+产物均写入完整 Local File Header（无 Data Descriptor）、DOS 属性与显式空目录项，并自动去重大小写冲突包名、读取 `assets/aliases.tsv` 归并渠道别名、按厂商上限控容（HNT ≤96 MiB、HWT ≤192 MiB、ITZ ≤2000 图 / ≤240 MiB、MTZ/THEME ≤240 MiB）。HWT、HNT、ITZ 额外按完整 Activity 类名救回同包多图应用。ITZ 默认 320 px（每边留 34 px），加 `--vivo-compat` 导出 192 px；可用 `--max-icons` 指定更小的图标数量上限。导出后导入系统并在「混搭」中只选「图标」。
+
+输出文件名以 `magisk.zip` 结尾（或加 `--magisk`）可导出 Magisk / KernelSU / APatch 通用模块（自动识别 MIUI / HyperOS 与 OriginOS）；加 `--vivo-style` 输出 320 px 留边版本。
+
+## 清理构建产物
+
+在产品分支运行 `python3 tools/clean_dist.py` 预览待删的旧版 APK、临时实验目录与日志；确认后加 `--apply` 执行清理（保留当前版本正式/调试 APK、`.sha256`、`graded/`、图册与缓存索引）。
 
 ## 无损图标压缩
 

@@ -77,8 +77,10 @@ final class IconSources {
         EditText search=a.search("搜索图标资源名");
         body.addView(search,-1,a.dp(44));
         GridView grid=new GridView(a);
-        grid.setNumColumns(4);
-        body.addView(grid,-1,a.dp(340));
+        int widthDp=Math.max(300,a.getResources().getConfiguration().screenWidthDp-80);
+        grid.setNumColumns(Math.max(3,Math.min(7,widthDp/76)));
+        int maxH=a.dp(Math.max(220,Math.min(460,a.getResources().getConfiguration().screenHeightDp*48/100)));
+        body.addView(grid,-1,maxH);
         ArrayAdapter<String> adapter=new ArrayAdapter<String>(a,android.R.layout.simple_list_item_1) {
             @Override public android.view.View getView(int pos,android.view.View recycled,ViewGroup parent) {
                 LinearLayout tile=recycled==null?a.layout(true):(LinearLayout)recycled;
@@ -91,14 +93,13 @@ final class IconSources {
                 }
                 String name=getItem(pos);
                 ImageView image=(ImageView)tile.getChildAt(0);
-                image.setImageDrawable(null);
-                image.setTag(name);
                 ((TextView)tile.getChildAt(1)).setText(name);
                 a.loadPackPreview(image,pack,name);
                 return tile;
             }
         };
         grid.setAdapter(adapter);
+        android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
         Runnable filter=()->{
             String query=search.getText().toString().trim().toLowerCase(Locale.ROOT);
             adapter.setNotifyOnChange(false);
@@ -107,9 +108,13 @@ final class IconSources {
             adapter.notifyDataSetChanged();
         };
         filter.run();
-        a.watch(search,filter);
+        a.watch(search,()->{
+            handler.removeCallbacks(filter);
+            handler.postDelayed(filter,120);
+        });
         AlertDialog dialog=new AlertDialog.Builder(a).setTitle(title).setView(body)
                 .setNegativeButton("返回",null).create();
+        dialog.setOnDismissListener(d->handler.removeCallbacks(filter));
         grid.setOnItemClickListener((p,v,i,id)->{
             String name=adapter.getItem(i);
             dialog.dismiss();

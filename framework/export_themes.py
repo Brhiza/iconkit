@@ -1,192 +1,894 @@
-"""Export static package icons from a trusted local APK with PNG or WebP drawables."""
+"""Export lightweight complete vendor themes from a trusted local APK with PNG or WebP drawables."""
+from __future__ import annotations
+
 import argparse
 import csv
+import json
 import re
 import time
+import uuid
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-FORMATS = {"itz": ("icons/", 192), "mtz": ("res/drawable-xxhdpi/", 192)}
-MTZ_PREVIEW = "preview/preview_icons_0.jpg"
+MIB = 1024 * 1024
+ENGINE_VERSION = "12.0.0"
+VALID_NAME = re.compile(r"[A-Za-z0-9_$]+(?:\.[A-Za-z0-9_$]+)*")
+FORMATS = {
+    "itz": {"prefix": "icons/", "size": 192, "max_bytes": 240 * MIB, "max_icons": 2000, "nested": False, "activity": True},
+    "mtz": {"prefix": "res/drawable-xxhdpi/", "size": 192, "max_bytes": 240 * MIB, "max_icons": 18000, "nested": True, "activity": False},
+    "hwt": {"prefix": "", "size": 192, "max_bytes": 192 * MIB, "max_icons": 18000, "nested": True, "activity": True},
+    "hnt": {"prefix": "", "size": 192, "inset": 10, "max_bytes": 96 * MIB, "max_icons": 18000, "nested": True, "activity": True},
+    "theme": {"prefix": "res/drawable-xxhdpi/", "size": 192, "max_bytes": 240 * MIB, "max_icons": 18000, "nested": True, "activity": False},
+    "magisk": {"prefix": "res/drawable-xxhdpi/", "size": 192, "max_bytes": None, "max_icons": 18000, "nested": True, "activity": False},
+}
+MAGISK_UPDATER_SCRIPT = b"#MAGISK\n"
+MAGISK_UPDATE_BINARY = (
+    "#!/sbin/sh\n"
+    "umask 022\n"
+    'ui_print() { echo "$1"; }\n'
+    "require_new_magisk() {\n"
+    '  ui_print "*******************************"\n'
+    '  ui_print " Please install Magisk v20.4+! "\n'
+    '  ui_print "*******************************"\n'
+    "  exit 1\n"
+    "}\n"
+    "OUTFD=$2\n"
+    "ZIPFILE=$3\n"
+    "mount /data 2>/dev/null\n"
+    "[ -f /data/adb/magisk/util_functions.sh ] || require_new_magisk\n"
+    ". /data/adb/magisk/util_functions.sh\n"
+    '[ "$MAGISK_VER_CODE" -lt 20400 ] && require_new_magisk\n'
+    "install_module\n"
+    "exit 0\n"
+).encode("utf-8")
+MAGISK_CUSTOMIZE = (
+    "#!/system/bin/sh\n"
+    "SKIPUNZIP=1\n"
+    "\n"
+    'ui_print "- 正在安装吐司图标模块..."\n'
+    "\n"
+    'unzip -oj "$ZIPFILE" module.prop post-fs-data.sh uninstall.sh -d "$MODPATH" >/dev/null 2>&1 || abort "! 模块解压失败"\n'
+    "\n"
+    "clear_caches() {\n"
+    "  rm -rf /data/system/package_cache/* \\\n"
+    "         /data/system/theme_magic/customized_icons/* \\\n"
+    "         /data/system/customized_icons/* 2>/dev/null || true\n"
+    "}\n"
+    "\n"
+    "write_empty_zip() {\n"
+    "  printf '\\120\\113\\005\\006\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000' > \"$1\"\n"
+    "}\n"
+    "\n"
+    "map_mod_dir() {\n"
+    '  case "$1" in\n'
+    '    /system/*) echo "$MODPATH$1" ;;\n'
+    '    /product/*|/vendor/*|/system_ext/*|/odm/*) echo "$MODPATH/system$1" ;;\n'
+    '    *) echo "" ;;\n'
+    "  esac\n"
+    "}\n"
+    "\n"
+    'MIUI_VER="$(getprop ro.miui.ui.version.code 2>/dev/null)"\n'
+    'VIVO_VER="$(getprop ro.vivo.os.build.display.id 2>/dev/null)"\n'
+    "\n"
+    'if [ -n "$MIUI_VER" ] || [ -d /system/media/theme/default ] || [ -d /product/media/theme/default ]; then\n'
+    "  if [ -e /system/media ]; then\n"
+    '    REAL_MEDIA="$(readlink -f /system/media 2>/dev/null || echo /system/media)"\n'
+    "  elif [ -d /product/media ]; then\n"
+    '    REAL_MEDIA="$(readlink -f /product/media 2>/dev/null || echo /product/media)"\n'
+    "  else\n"
+    '    abort "! 未找到主题目录"\n'
+    "  fi\n"
+    '  case "$REAL_MEDIA" in\n'
+    '    /system/*) MOUNT_MEDIA="${REAL_MEDIA#/}" ;;\n'
+    '    /product/*|/vendor/*|/system_ext/*|/odm/*) MOUNT_MEDIA="system$REAL_MEDIA" ;;\n'
+    '    *) MOUNT_MEDIA="" ;;\n'
+    "  esac\n"
+    '  if [ -n "$MOUNT_MEDIA" ]; then\n'
+    '    THEME_BASE="$MODPATH/$MOUNT_MEDIA/theme"\n'
+    '    REPLACE="/$MOUNT_MEDIA/theme/miui_mod_icons/dynamic"\n'
+    '    ui_print "- 检测到 MIUI / HyperOS（$REAL_MEDIA）"\n'
+    "  else\n"
+    '    THEME_BASE="$MODPATH/payload/miui/theme"\n'
+    '    printf \'%s\\n\' "$REAL_MEDIA/theme" > "$MODPATH/.bind_target"\n'
+    '    ui_print "- 检测到 MIUI / HyperOS 独立分区（$REAL_MEDIA）"\n'
+    "  fi\n"
+    '  mkdir -p "$THEME_BASE/default" "$THEME_BASE/miui_mod_icons"\n'
+    '  unzip -oj "$ZIPFILE" icons -d "$THEME_BASE/default" >/dev/null 2>&1 || abort "! 写入 icons 失败"\n'
+    '  unzip -oj "$THEME_BASE/default/icons" "res/drawable-xxhdpi/*.png" -d "$THEME_BASE/miui_mod_icons" >/dev/null 2>&1 || true\n'
+    '  write_empty_zip "$THEME_BASE/default/dynamicicons"\n'
+    "  clear_caches\n"
+    'elif [ -n "$VIVO_VER" ] || [ -d /system/etc/theme/style/1/icons ] || [ -d /system/etc/theme/icons ]; then\n'
+    "  if [ -d /system/etc/theme/style/1/icons ]; then\n"
+    "    RAW_TARGET=/system/etc/theme/style/1/icons\n"
+    "  elif [ -d /system/etc/theme/icons ]; then\n"
+    "    RAW_TARGET=/system/etc/theme/icons\n"
+    "  else\n"
+    '    abort "! 未找到 OriginOS 图标目录"\n'
+    "  fi\n"
+    '  REAL_TARGET="$(readlink -f "$RAW_TARGET" 2>/dev/null || echo "$RAW_TARGET")"\n'
+    '  MAPPED="$(map_mod_dir "$REAL_TARGET")"\n'
+    '  if [ -n "$MAPPED" ]; then\n'
+    '    TARGET_DIR="$MAPPED"\n'
+    '    ui_print "- 检测到 OriginOS（$REAL_TARGET）"\n'
+    "  else\n"
+    '    TARGET_DIR="$MODPATH/payload/vivo_icons"\n'
+    '    printf \'%s\\n\' "$REAL_TARGET" > "$MODPATH/.bind_dir"\n'
+    '    ui_print "- 检测到 OriginOS 独立分区（$REAL_TARGET）"\n'
+    "  fi\n"
+    '  mkdir -p "$TARGET_DIR"\n'
+    '  TMP_ICONS="$MODPATH/.icons.tmp"\n'
+    '  unzip -oj "$ZIPFILE" icons -d "$MODPATH" >/dev/null 2>&1 || abort "! 读取 icons 失败"\n'
+    '  mv -f "$MODPATH/icons" "$TMP_ICONS"\n'
+    '  unzip -oj "$TMP_ICONS" "res/drawable-xxhdpi/*.png" -d "$TARGET_DIR" >/dev/null 2>&1 || { rm -f "$TMP_ICONS"; abort "! 展开图标失败"; }\n'
+    '  rm -f "$TMP_ICONS"\n'
+    "else\n"
+    '  abort "! 当前系统暂不支持面具图标挂载"\n'
+    "fi\n"
+    "\n"
+    'set_perm_recursive "$MODPATH" 0 0 0755 0644\n'
+    'set_perm "$MODPATH/post-fs-data.sh" 0 0 0755\n'
+    'set_perm "$MODPATH/uninstall.sh" 0 0 0755\n'
+    'ui_print "- 完成，重启设备生效"\n'
+).encode("utf-8")
+MAGISK_POST_FS_DATA = (
+    "#!/system/bin/sh\n"
+    'MODDIR="${0%/*}"\n'
+    "\n"
+    'if [ -f "$MODDIR/.bind_target" ]; then\n'
+    '  TARGET="$(cat "$MODDIR/.bind_target" 2>/dev/null)"\n'
+    '  SRC="$MODDIR/payload/miui/theme"\n'
+    '  if [ -n "$TARGET" ] && [ -d "$SRC" ]; then\n'
+    '    [ -f "$SRC/default/icons" ] && [ -f "$TARGET/default/icons" ] && mount --bind "$SRC/default/icons" "$TARGET/default/icons" 2>/dev/null || true\n'
+    '    [ -f "$SRC/default/dynamicicons" ] && [ -f "$TARGET/default/dynamicicons" ] && mount --bind "$SRC/default/dynamicicons" "$TARGET/default/dynamicicons" 2>/dev/null || true\n'
+    '    [ -d "$SRC/miui_mod_icons" ] && [ -d "$TARGET/miui_mod_icons" ] && mount --bind "$SRC/miui_mod_icons" "$TARGET/miui_mod_icons" 2>/dev/null || true\n'
+    "  fi\n"
+    "fi\n"
+    "\n"
+    'if [ -f "$MODDIR/.bind_dir" ]; then\n'
+    '  TARGET="$(cat "$MODDIR/.bind_dir" 2>/dev/null)"\n'
+    '  SRC="$MODDIR/payload/vivo_icons"\n'
+    '  if [ -n "$TARGET" ] && [ -d "$TARGET" ] && [ -d "$SRC" ]; then\n'
+    '    mount --bind "$SRC" "$TARGET" 2>/dev/null || true\n'
+    "  fi\n"
+    "fi\n"
+).encode("utf-8")
+MAGISK_UNINSTALL = (
+    "#!/system/bin/sh\n"
+    "rm -rf /data/system/package_cache/* \\\n"
+    "       /data/system/theme_magic/customized_icons/* \\\n"
+    "       /data/system/customized_icons/* 2>/dev/null || true\n"
+).encode("utf-8")
+HUAWEI_UNLOCK = (
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    "<HWTheme>\n"
+    '  <item style="magazine"/>\n'
+    '  <item wallpaper="unlock_wallpaper_0.jpg"/>\n'
+    "</HWTheme>\n"
+).encode("utf-8")
+VIVO_ICONSIZE = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    "<ICONSIZE>\n"
+    "  <width>52</width>\n"
+    "  <height>52</height>\n"
+    "  <leftoffset>0</leftoffset>\n"
+    "  <topoffset>0</topoffset>\n"
+    "  <foldericonwidth>46</foldericonwidth>\n"
+    "  <foldericonheight>46</foldericonheight>\n"
+    "  <folderpreviewcolumn>3</folderpreviewcolumn>\n"
+    "  <folderpreviewrow>3</folderpreviewrow>\n"
+    "  <folderpreviewpadding>0</folderpreviewpadding>\n"
+    "  <version>1</version>\n"
+    "  <folder_color>#80f7f7f7</folder_color>\n"
+    "</ICONSIZE>\n"
+).encode("utf-8")
 
 
-def mapping(xml):
-    groups = defaultdict(set)
-    for entry in ET.fromstring(xml):
+class CompliantZip:
+    """ZIP writer emitting DOS attributes, explicit STORED folders, and no data descriptors."""
+
+    def __init__(self, path: Path, max_bytes: int | None = None):
+        self.path = path
+        self.max_bytes = max_bytes
+        self._zf = ZipFile(path, "w", allowZip64=False)
+        self._lower: set[str] = set()
+        now = time.localtime()
+        year = min(max(now.tm_year, 1980), 2107)
+        self._date_time = (year, now.tm_mon, now.tm_mday, now.tm_hour, now.tm_min, now.tm_sec)
+        self._bytes = 22  # EOCD
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self._zf.close()
+
+    @property
+    def estimated_size(self) -> int:
+        return self._bytes
+
+    def _entry_overhead(self, name: str) -> int:
+        return 30 + 46 + 2 * len(name.encode("utf-8"))
+
+    def _missing_parents(self, path: str) -> list[str]:
+        parts = path.split("/")[:-1]
+        out = []
+        acc = ""
+        for part in parts:
+            acc += part + "/"
+            if acc.lower() not in self._lower:
+                out.append(acc)
+        return out
+
+    def _make_info(self, name: str, compress_type: int, is_dir: bool) -> ZipInfo:
+        zi = ZipInfo(name, date_time=self._date_time)
+        zi.create_system = 0
+        zi.compress_type = compress_type
+        zi.external_attr = 0x10 if is_dir else 0x20
+        zi.flag_bits = 0x0800
+        return zi
+
+    def add_dir(self, raw_name: str) -> bool:
+        name = raw_name if raw_name.endswith("/") else raw_name + "/"
+        if name.lower() in self._lower:
+            return False
+        parents = self._missing_parents(name[:-1])
+        add = self._entry_overhead(name) + sum(self._entry_overhead(p) for p in parents)
+        if self.max_bytes is not None and self._bytes + add > self.max_bytes:
+            return False
+        for parent in parents:
+            self._zf.writestr(self._make_info(parent, ZIP_STORED, True), b"")
+            self._lower.add(parent.lower())
+            self._bytes += self._entry_overhead(parent)
+        self._zf.writestr(self._make_info(name, ZIP_STORED, True), b"")
+        self._lower.add(name.lower())
+        self._bytes += self._entry_overhead(name)
+        return True
+
+    def put_bytes(self, name: str, data: bytes, deflate: bool = False) -> bool:
+        if name.lower() in self._lower:
+            return False
+        parents = self._missing_parents(name)
+        # Estimate using uncompressed payload as a conservative upper bound when deflating.
+        add = self._entry_overhead(name) + len(data) + sum(self._entry_overhead(p) for p in parents)
+        if self.max_bytes is not None and self._bytes + add > self.max_bytes:
+            return False
+        for parent in parents:
+            self._zf.writestr(self._make_info(parent, ZIP_STORED, True), b"")
+            self._lower.add(parent.lower())
+            self._bytes += self._entry_overhead(parent)
+        method = ZIP_DEFLATED if deflate and data else ZIP_STORED
+        self._zf.writestr(self._make_info(name, method, False), data, compresslevel=6 if method == ZIP_DEFLATED else None)
+        info = self._zf.getinfo(name)
+        self._lower.add(name.lower())
+        self._bytes += self._entry_overhead(name) + info.compress_size
+        return True
+
+    def put_file(self, name: str, src: Path) -> bool:
+        if name.lower() in self._lower:
+            return False
+        size = src.stat().st_size
+        parents = self._missing_parents(name)
+        add = self._entry_overhead(name) + size + sum(self._entry_overhead(p) for p in parents)
+        if self.max_bytes is not None and self._bytes + add > self.max_bytes:
+            return False
+        for parent in parents:
+            self._zf.writestr(self._make_info(parent, ZIP_STORED, True), b"")
+            self._lower.add(parent.lower())
+            self._bytes += self._entry_overhead(parent)
+        self._zf.write(src, arcname=name, compress_type=ZIP_STORED)
+        info = self._zf.getinfo(name)
+        info.create_system = 0
+        info.external_attr = 0x20
+        info.date_time = self._date_time
+        self._lower.add(name.lower())
+        self._bytes += self._entry_overhead(name) + info.compress_size
+        return True
+
+
+def is_dialer(full_cls: str) -> bool:
+    simple = full_cls.rsplit(".", 1)[-1].lower()
+    return any(tok in simple for tok in ("dial", "phone", "call", "twelvekey"))
+
+
+def load_aliases(apk: ZipFile) -> dict[str, str]:
+    if "assets/aliases.tsv" not in apk.namelist():
+        return {}
+    aliases: dict[str, str] = {}
+    for line in apk.read("assets/aliases.tsv").decode("utf-8").splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 2:
+            aliases[parts[0]] = parts[1]
+    return aliases
+
+
+def parse_mapping(xml_bytes: bytes, aliases: dict[str, str] | None = None):
+    alias_map = aliases or {}
+    pkg_keys = defaultdict(set)
+    pkg_items = defaultdict(list)
+    for entry in ET.fromstring(xml_bytes):
         if entry.tag not in ("item", "package"):
             continue
+        raw_key = entry.attrib["drawable"]
+        if not re.fullmatch(r"[a-z0-9_]+", raw_key):
+            raise ValueError(f"图片编号异常 {raw_key}")
+        key = alias_map.get(raw_key, raw_key)
         if entry.tag == "item":
-            match = re.fullmatch(r"ComponentInfo\{([\w.]+)/[^/{}]+\}", entry.attrib["component"])
+            match = re.fullmatch(r"ComponentInfo\{([\w.]+)/([^/{}]+)\}", entry.attrib["component"])
             if not match:
                 raise ValueError("启动组件格式错误")
-            package = match[1]
+            package, cls = match[1], match[2]
+            if cls.startswith("."):
+                cls = package + cls
+            if not VALID_NAME.fullmatch(package) or re.search(r"[\s\x00-\x1f\x7f]", cls):
+                raise ValueError(f"组件格式异常 {package}/{cls}")
+            pkg_keys[package].add(key)
+            pkg_items[package].append((cls, key))
         else:
             package = entry.attrib["name"]
-        key = entry.attrib["drawable"]
-        if not re.fullmatch(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*", package) or not re.fullmatch(r"[a-z0-9_]+", key):
-            raise ValueError(f"包名或图片编号异常 {package} {key}")
-        groups[package].add(key)
-    if not groups:
+            if not VALID_NAME.fullmatch(package):
+                raise ValueError(f"包名异常 {package}")
+            pkg_keys[package].add(key)
+    if not pkg_keys:
         raise ValueError("未找到图标映射")
-    return groups
+    return pkg_keys, pkg_items
 
 
-def description(fmt, args):
-    root = ET.Element("theme" if fmt == "itz" else "MIUI-Theme")
-    fields = dict(title=args.title, author=args.author, designer=args.author, description=args.title)
-    ET.SubElement(root, "version").text = args.version
+def resolve_entries(pkg_keys, pkg_items, allow_activity: bool):
+    entries = {}
+    rows = []
+    for package in sorted(pkg_keys):
+        keys = pkg_keys[package]
+        if len(keys) == 1:
+            entries[package] = next(iter(keys))
+            continue
+        if not allow_activity:
+            rows.append((package, "多图跳过", " ".join(sorted(keys))))
+            continue
+        items = pkg_items.get(package, [])
+        added = 0
+        fallback = None
+        for cls, key in items:
+            if not VALID_NAME.fullmatch(cls) or cls == package or cls in entries:
+                continue
+            entries[cls] = key
+            added += 1
+            if fallback is None and not is_dialer(cls):
+                fallback = key
+        if added == 0:
+            rows.append((package, "多图跳过", " ".join(sorted(keys))))
+        elif fallback and package not in entries:
+            entries[package] = fallback
+    return entries, rows
+
+
+def ascii_title(title: str, version: str) -> str:
+    clean = re.sub(r"\s+", " ", re.sub(r"[^A-Za-z0-9 _-]+", "", title)).strip()
+    return clean if clean else f"Toast Icons {version}"
+
+
+def description(fmt: str, args) -> bytes:
+    title = args.title
+    en_title = args.ascii_title or ascii_title(title, args.version)
+    author = args.author
+    ver = args.version
+    now_ms = str(time.time_ns() // 1_000_000)
+
     if fmt == "itz":
-        stamp = str(time.time_ns() // 1000000)
-        for tag, value in dict(id=stamp, time=stamp).items():
-            ET.SubElement(root, tag).text = value
+        root = ET.Element("theme")
+        short_id = str(100_000_000 + (int(time.time()) % 899_999_999))
+        for tag, val in (("id", short_id), ("id3", short_id), ("uid", short_id), ("edition", "7"), ("version", ver)):
+            ET.SubElement(root, tag).text = val
         if args.rom:
-            ET.SubElement(root,"sysromver").text = args.rom
-        for tag, value in fields.items():
-            ET.SubElement(ET.SubElement(root, tag+"s"), tag, locale="zh_CN").text = value
-    else:
-        ET.SubElement(root, "uiVersion").text = args.ui
-        for tag, value in fields.items():
-            ET.SubElement(root, tag).text = value
+            ET.SubElement(root, "sysromver").text = args.rom
+        for plural, singular, zh_val, en_val in (
+            ("titles", "title", title, en_title),
+            ("authors", "author", author, author),
+            ("designers", "designer", author, author),
+            ("descriptions", "description", title, en_title),
+        ):
+            grp = ET.SubElement(root, plural)
+            ET.SubElement(grp, singular, locale="zh_CN").text = zh_val
+            ET.SubElement(grp, singular, locale="en_US").text = en_val
+        ET.SubElement(root, "tool", locale="zh_CN").text = "03"
+        ET.SubElement(root, "toolversion").text = "03v4.0.0"
+        ET.SubElement(root, "time").text = now_ms
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+    if fmt == "mtz":
+        root = ET.Element("theme")
+        for tag, val in (
+            ("version", ver),
+            ("uiVersion", args.ui),
+            ("miuiAdapterVersion", "3.2"),
+            ("author", author),
+            ("designer", author),
+            ("title", title),
+            ("description", title),
+        ):
+            ET.SubElement(root, tag).text = val
+        for plural, singular, zh_val, en_val in (
+            ("titles", "title", title, en_title),
+            ("authors", "author", author, author),
+            ("designers", "designer", author, author),
+            ("descriptions", "description", title, en_title),
+        ):
+            grp = ET.SubElement(root, plural)
+            ET.SubElement(grp, singular, locale="zh_CN").text = zh_val
+            ET.SubElement(grp, singular, locale="en_US").text = en_val
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+    if fmt == "hwt":
+        root = ET.Element("HwTheme")
+        for tag, val in (
+            ("title", en_title),
+            ("title-cn", title),
+            ("author", author),
+            ("designer", author),
+            ("version", ENGINE_VERSION),
+            ("font", "Default"),
+            ("font-cn", "默认"),
+            ("briefinfo", title),
+            ("briefInfo", title),
+        ):
+            ET.SubElement(root, tag).text = val
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+    if fmt == "hnt":
+        root = ET.Element("HnTheme")
+        extra = {
+            "extraContentFlag": "0",
+            "zh": {"title": title, "briefInfo": title},
+            "en": {"title": en_title, "briefInfo": en_title},
+        }
+        for tag, val in (
+            ("title", title),
+            ("designer", author),
+            ("screen", "WQHD"),
+            ("version", ENGINE_VERSION),
+            ("briefInfo", title),
+            ("extra", json.dumps(extra, ensure_ascii=False, separators=(",", ":"))),
+        ):
+            ET.SubElement(root, tag).text = val
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+    # ColorOS .theme
+    uid = uuid.uuid4().hex.upper()
+    root = ET.Element("OplusSmartPhoneThemeInfo")
+    for tag, val in (
+        ("Author", author),
+        ("Summary", title),
+        ("Description", title),
+        ("EditorVersion", "17000"),
+        ("LastModifyTime", time.strftime("%Y-%m-%d %H:%M:%S")),
+        ("IsGlobalTheme", "0"),
+        ("UUID", uid),
+        ("PackageName", uid),
+        ("StandardVersion", "1"),
+        ("VersionName", ver),
+        ("VersionCode", "1"),
+        ("disableLockPictorial", "1"),
+        ("enableLauncherApplyEffect", "1"),
+    ):
+        ET.SubElement(root, tag).text = val
+    pkg_info = ET.SubElement(root, "packageInfo")
+    for mod in ("icons", "wallpaper", "picture"):
+        ET.SubElement(pkg_info, "package", name=mod, version="001")
+    res_info = ET.SubElement(root, "resolutionInfo")
+    ET.SubElement(res_info, "resolution").text = "2400*1080"
+    ET.SubElement(res_info, "resolution").text = "1920*1080"
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def dimensions(fmt, style):
-    prefix, size = FORMATS[fmt]
-    if fmt == "itz" and style is not False:
-        return prefix, 320, 34
-    return prefix, size, 0
+def module_id(en_title: str) -> str:
+    tokens = [
+        t for t in re.split(r"[^a-z0-9]+", en_title.lower())
+        if t and not t.isdigit() and t not in ("custom", "icons")
+    ]
+    base = "_".join(tokens)
+    return (f"{base}_icons" if base else "toast_icons")[:64]
 
 
-def write_icons(apk, groups, archive, fmt, style=None):
+def module_version_code(version: str) -> int:
+    nums = [int(p) for p in re.split(r"[^0-9]+", version) if p][:3]
+    if not nums:
+        return 1
+    major = min(nums[0], 9999)
+    minor = min(nums[1], 99) if len(nums) > 1 else 0
+    patch = min(nums[2], 99) if len(nums) > 2 else 0
+    code = major * 10000 + minor * 100 + patch
+    return code if code > 0 else 1
+
+
+def module_prop(args) -> bytes:
+    clean = lambda s: re.sub(r"[\r\n]+", " ", s).strip()
+    en_title = args.ascii_title or ascii_title(args.title, args.version)
+    text = (
+        f"id={module_id(en_title)}\n"
+        f"name={clean(args.title)}\n"
+        f"version={clean(args.version)}\n"
+        f"versionCode={module_version_code(args.version)}\n"
+        f"author={clean(args.author)}\n"
+        "description=Toast Icon Pack module (MIUI / HyperOS / OriginOS)\n"
+    )
+    return text.encode("utf-8")
+
+
+def dimensions(fmt: str, style):
+    cfg = FORMATS[fmt]
+    if (fmt == "itz" and style is not False) or (fmt == "magisk" and style is True):
+        return cfg["prefix"], 320, 34
+    return cfg["prefix"], cfg["size"], cfg.get("inset", 0)
+
+
+def render_wallpaper(w: int, h: int, lock: bool, fmt: str = "JPEG") -> bytes:
+    if lock:
+        c0, c1, c2 = (34, 39, 49), (45, 52, 66), (29, 33, 42)
+    else:
+        c0, c1, c2 = (252, 248, 242), (244, 236, 224), (235, 224, 208)
+    img = Image.new("RGB", (w, h))
+    draw = ImageDraw.Draw(img)
+    for y in range(h):
+        t = y / max(1, h - 1)
+        if t < 0.52:
+            u = t / 0.52
+            rgb = tuple(int(c0[i] + (c1[i] - c0[i]) * u) for i in range(3))
+        else:
+            u = (t - 0.52) / 0.48
+            rgb = tuple(int(c1[i] + (c2[i] - c1[i]) * u) for i in range(3))
+        draw.line([(0, y), (w, y)], fill=rgb)
+    buf = BytesIO()
+    if fmt == "PNG":
+        img.save(buf, "PNG", compress_level=6)
+    else:
+        img.save(buf, "JPEG", quality=86)
+    return buf.getvalue()
+
+
+def render_grid(samples: list[bytes], offset: int, cols: int, rows: int, w: int, h: int, fmt: str = "JPEG") -> bytes:
+    bg = (250, 245, 238) if offset == 0 else (44, 48, 57)
+    page = Image.new("RGB", (w, h), bg)
+    cell = min(w // cols, h // rows)
+    side = max(1, cell * 72 // 100)
+    decoded = []
+    for raw in samples:
+        with Image.open(BytesIO(raw)) as im:
+            decoded.append(im.convert("RGBA").resize((side, side), Image.Resampling.LANCZOS))
+    for i in range(cols * rows):
+        tile = decoded[(offset + i) % len(decoded)]
+        cx = (2 * (i % cols) + 1) * w // (2 * cols)
+        cy = (2 * (i // cols) + 1) * h // (2 * rows)
+        page.paste(tile, (cx - side // 2, cy - side // 2), tile)
+    buf = BytesIO()
+    if fmt == "PNG":
+        page.save(buf, "PNG", compress_level=6)
+    else:
+        page.save(buf, "JPEG", quality=90)
+    return buf.getvalue()
+
+
+def load_icon_png(apk: ZipFile, key: str, size: int, inset: int) -> bytes:
+    base = f"res/drawable-nodpi-v4/{key}"
+    try:
+        raw = apk.read(base + ".webp")
+    except KeyError:
+        raw = apk.read(base + ".png")
+    with Image.open(BytesIO(raw)) as im:
+        if im.format not in ("PNG", "WEBP") or im.width != im.height or im.width > 2048:
+            raise ValueError(f"需要方形 PNG 或 WebP {key}")
+        side = size - 2 * inset
+        icon = im.convert("RGBA").resize((side, side), Image.Resampling.LANCZOS)
+        if inset:
+            canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+            canvas.alpha_composite(icon, (inset, inset))
+            icon = canvas
+        buf = BytesIO()
+        icon.save(buf, "PNG", compress_level=6)
+        return buf.getvalue()
+
+
+def collect_samples(apk: ZipFile, entries: dict[str, str], size: int, inset: int) -> list[bytes]:
+    # Render preview samples without theme inset so ITZ previews never double-shrink icons.
+    seen = set()
+    samples = []
+    for key in entries.values():
+        if key in seen:
+            continue
+        seen.add(key)
+        samples.append(load_icon_png(apk, key, size, 0))
+        if len(samples) >= 64:
+            break
+    return samples
+
+
+def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fmt: str,
+                style, max_icons: int, reserve_bytes: int = 0):
     prefix, size, inset = dimensions(fmt, style)
     rows = []
-    samples = {}
-    for package, keys in sorted(groups.items()):
-        if len(keys) != 1:
-            rows.append((package, "多图跳过", " ".join(sorted(keys))))
+    seen_lower: set[str] = set()
+    rendered: dict[str, bytes] = {}
+    icon_info = ET.Element("iconinfo") if fmt == "theme" else None
+    written = 0
+    hit_limit = False
+    byte_cap = None if archive.max_bytes is None else max(0, archive.max_bytes - reserve_bytes)
+
+    for name in sorted(entries):
+        key = entries[name]
+        if hit_limit or written >= max_icons:
+            hit_limit = True
+            rows.append((name, "超限省略", key))
             continue
-        key = next(iter(keys))
-        base = f"res/drawable-nodpi-v4/{key}"
-        try:
-            raw = apk.read(base + ".webp")
-        except KeyError:
-            raw = apk.read(base + ".png")
-        with Image.open(BytesIO(raw)) as im:
-            if im.format not in ("PNG", "WEBP") or im.width != im.height or im.width > 2048:
-                raise ValueError(f"需要方形 PNG 或 WebP {key}")
-            data = BytesIO()
-            side = size - 2 * inset
-            icon = im.convert("RGBA").resize((side, side), Image.Resampling.LANCZOS)
-            if inset:
-                canvas = Image.new("RGBA", (size, size))
-                canvas.paste(icon, (inset, inset))
-                icon = canvas
-            icon.save(data, "PNG", compress_level=2)
-        archive.writestr(prefix + package + ".png", data.getvalue())
-        rows.append((package, "已导出", key))
-        if len(samples) < 32:
-            samples.setdefault(key, data.getvalue())
-    return rows, samples
+        lower = name.lower()
+        if lower in seen_lower:
+            rows.append((name, "大小写重名跳过", key))
+            continue
+        seen_lower.add(lower)
+        png = rendered.get(key)
+        if png is None:
+            png = load_icon_png(apk, key, size, inset)
+            rendered[key] = png
+        file_name = f"icon_{written + 1}.png" if fmt == "theme" else f"{name}.png"
+        path = prefix + file_name
+        projected = archive.estimated_size + len(png) + 128 + 2 * len(path.encode("utf-8"))
+        if byte_cap is not None and projected > byte_cap:
+            hit_limit = True
+            rows.append((name, "超限省略", key))
+            continue
+        if not archive.put_bytes(path, png, deflate=False):
+            hit_limit = True
+            rows.append((name, "超限省略", key))
+            continue
+        if icon_info is not None:
+            ET.SubElement(icon_info, "icon", name=file_name, package=name)
+        rows.append((name, "已导出", key))
+        written += 1
+
+    if icon_info is not None:
+        xml_bytes = ET.tostring(icon_info, encoding="utf-8", xml_declaration=True)
+        if not archive.put_bytes("allApps.xml", xml_bytes, deflate=True):
+            raise ValueError("ColorOS allApps.xml 写入失败，超出容量上限")
+    return rows, written
 
 
-def write_previews(archive, fmt, samples):
-    if not samples:
-        return
-    vivo = fmt == "itz"
-    page = Image.new("RGB", (1080, 2376 if vivo else 2160), "#faf5ee")
-    card = Image.new("RGB", (540, 720), "#faf5ee") if vivo else None
-    row_height = page.height // 8
-    for i, raw in enumerate(samples.values()):
-        with Image.open(BytesIO(raw)) as icon:
-            tile = icon.resize((192, 192), Image.Resampling.LANCZOS)
-            page.paste(tile, (39 + i % 4 * 270, 52 + i // 4 * row_height), tile)
-            if vivo and i < 12:
-                small = icon.resize((128, 128), Image.Resampling.LANCZOS)
-                card.paste(small, (26 + i % 3 * 180, 26 + i // 3 * 180), small)
-    preview = BytesIO()
-    if not vivo:
-        page.save(preview, "JPEG", quality=90)
-        archive.writestr("preview/", "")
-        archive.writestr(MTZ_PREVIEW, preview.getvalue())
-        return
-    page.save(preview, "PNG")
-    for path in ("preview/preview_launcher_1.png", "thumb/thumb_0.png"):
-        archive.writestr(path, preview.getvalue())
-    thumb = BytesIO()
-    card.save(thumb, "PNG")
-    archive.writestr("thumbnail.png", thumb.getvalue())
+def verify(path: Path, fmt: str, rows, style, max_icons: int):
+    cfg = FORMATS[fmt]
+    prefix, size, inset = dimensions(fmt, style)
+    expected_entries = [name for name, status, _ in rows if status == "已导出"]
+    assert expected_entries and len(expected_entries) <= max_icons
+    if cfg["max_bytes"] is not None:
+        assert path.stat().st_size <= cfg["max_bytes"], f"{path} 超出体积上限: {path.stat().st_size}"
 
+    def check_headers(zf: ZipFile, label: str):
+        seen_lower = set()
+        names = set(zf.namelist())
+        for info in zf.infolist():
+            assert (info.flag_bits & 0x08) == 0, f"{label} 含 Data Descriptor: {info.filename}"
+            assert info.create_system == 0, f"{label} 非 DOS 来源: {info.filename}"
+            expected_attr = 0x10 if info.is_dir() else 0x20
+            assert info.external_attr == expected_attr, f"{label} DOS 属性异常: {info.filename} -> {info.external_attr:#x}"
+            if info.is_dir():
+                assert info.compress_type == ZIP_STORED and info.file_size == 0
+            elif info.file_size > 0:
+                assert info.CRC != 0 and info.compress_size > 0
+            key = info.filename.lower()
+            assert key not in seen_lower, f"{label} 存在大小写重名: {info.filename}"
+            seen_lower.add(key)
+            if "/" in info.filename.rstrip("/"):
+                parts = info.filename.rstrip("/").split("/")[:-1]
+                acc = ""
+                for part in parts:
+                    acc += part + "/"
+                    assert acc in names, f"{label} 缺少显式目录项: {acc}"
 
-def verify(path, fmt, rows, style=None):
-    prefix, size, _ = dimensions(fmt, style)
-    expected = {prefix+p+".png" for p, status, _ in rows if status == "已导出"}
     with ZipFile(path) as outer:
-        ET.fromstring(outer.read("description.xml"))
-        if fmt == "mtz":
-            with Image.open(BytesIO(outer.read(MTZ_PREVIEW))) as preview:
-                if preview.format != "JPEG" or preview.size != (1080, 2160):
-                    raise ValueError("MTZ 预览格式或尺寸不符")
-                preview.verify()
-        with ZipFile(BytesIO(outer.read("icons")) if fmt == "mtz" else path) as icons:
-            names = [n for n in icons.namelist() if n.startswith(prefix)]
-            if not expected or len(names) != len(expected) or set(names) != expected:
-                raise ValueError("导出包图标目录与映射不符")
-            for name in names:
-                with Image.open(BytesIO(icons.read(name))) as image:
-                    image.load()
-                    if image.size != (size, size) or image.mode != "RGBA":
-                        raise ValueError(name)
-    return len(expected)
+        assert outer.testzip() is None
+        check_headers(outer, path.name)
+        if fmt == "magisk":
+            for req in (
+                "META-INF/com/google/android/updater-script",
+                "META-INF/com/google/android/update-binary",
+                "module.prop",
+                "customize.sh",
+                "post-fs-data.sh",
+                "uninstall.sh",
+                "icons",
+            ):
+                assert req in outer.namelist(), f"缺少 {req}"
+            prop_lines = dict(
+                line.split("=", 1) for line in outer.read("module.prop").decode("utf-8").splitlines() if "=" in line
+            )
+            assert re.fullmatch(r"[a-z0-9_]+", prop_lines.get("id", "")), f"module.prop id 异常: {prop_lines.get('id')}"
+            assert not re.search(r"\d", prop_lines["id"]), f"module.prop id 不应含版本号: {prop_lines['id']}"
+            for key in ("name", "version", "versionCode", "author"):
+                assert prop_lines.get(key), f"module.prop 缺少 {key}"
+            for script in ("META-INF/com/google/android/update-binary", "customize.sh", "post-fs-data.sh", "uninstall.sh"):
+                raw = outer.read(script)
+                assert not raw.startswith(b"\xef\xbb\xbf"), f"{script} 含 UTF-8 BOM"
+                assert b"\r" not in raw, f"{script} 含 CRLF"
+        else:
+            meta_name = "themeInfo.xml" if fmt == "theme" else "description.xml"
+            root = ET.fromstring(outer.read(meta_name))
+            expected_root = {"itz": "theme", "mtz": "theme", "hwt": "HwTheme", "hnt": "HnTheme", "theme": "OplusSmartPhoneThemeInfo"}[fmt]
+            assert root.tag == expected_root, f"根节点不符: {root.tag}"
+            if fmt == "theme":
+                assert root.find("./packageInfo/package[@name='icons']") is not None
+            if fmt == "hnt":
+                assert json.loads(root.findtext("extra")).get("extraContentFlag") == "0"
+            if fmt in ("hwt", "hnt"):
+                assert root.findtext("version") == ENGINE_VERSION
+                for req in ("wallpaper/home_wallpaper_0.jpg", "wallpaper/unlock_wallpaper_0.jpg", "unlock/theme.xml", "preview/cover.jpg", "preview/preview_land_icons_0.jpg"):
+                    assert req in outer.namelist(), f"缺少 {req}"
+            if fmt == "mtz":
+                for req in ("wallpaper/default_wallpaper.jpg", "wallpaper/default_lock_wallpaper.jpg", "preview/preview_icons_0.jpg", "preview/preview_launcher_0.jpg", "preview/preview_lockscreen_0.jpg"):
+                    assert req in outer.namelist(), f"缺少 {req}"
+            if fmt == "itz":
+                for req in ("wallpaper/default_wallpaper.jpg", "wallpaper/default_lock_wallpaper.jpg", "launcher/iconsize.xml", "preview/preview_launcher_0.jpg", "preview/preview_lockscreen_0.jpg", "preview/preview_launcher_1.png", "thumb/thumb_0.png", "thumbnail.png"):
+                    assert req in outer.namelist(), f"缺少 {req}"
+
+        nested_bytes = outer.read("icons") if cfg["nested"] else None
+        if fmt == "theme":
+            with ZipFile(BytesIO(outer.read("wallpaper"))) as wz:
+                assert wz.testzip() is None
+                check_headers(wz, f"{path.name}:wallpaper")
+
+    with ZipFile(BytesIO(nested_bytes) if nested_bytes is not None else path) as icons:
+        assert icons.testzip() is None
+        if nested_bytes is not None:
+            check_headers(icons, f"{path.name}:icons")
+        png_names = [
+            n for n in icons.namelist()
+            if n.startswith(prefix) and n.endswith(".png") and "/" not in n[len(prefix):]
+        ]
+        assert len(png_names) == len(expected_entries), f"图标数不符: {len(png_names)} != {len(expected_entries)}"
+        if fmt == "theme":
+            idx = ET.fromstring(icons.read("allApps.xml"))
+            assert idx.tag == "iconinfo"
+            assert sorted(prefix + e.attrib["name"] for e in idx) == sorted(png_names)
+        for sample_name in (png_names[0], png_names[-1]):
+            with Image.open(BytesIO(icons.read(sample_name))) as im:
+                assert im.format == "PNG" and im.size == (size, size) and im.mode == "RGBA"
+                if inset:
+                    bbox = im.split()[3].getbbox()
+                    if bbox:
+                        assert min(bbox[0], bbox[1]) >= inset and max(bbox[2], bbox[3]) <= size - inset
+    return len(png_names)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
-    parser.add_argument("output", type=Path, help="输出 .itz 或 .mtz")
+    parser.add_argument("output", type=Path, help="输出 .itz / .mtz / .hwt / .hnt / .theme / *magisk.zip")
     for field in ("title", "version", "author"):
-        parser.add_argument("--"+field, required=True)
+        parser.add_argument("--" + field, required=True)
+    parser.add_argument("--ascii-title", help="英文/ASCII 标题，默认由 title 自动提取")
     parser.add_argument("--rom", help="指定 ITZ 的 sysromver，默认省略")
-    parser.add_argument("--ui", default="12")
+    parser.add_argument("--ui", default="15", help="指定 MTZ 的 uiVersion，默认 15")
+    parser.add_argument("--max-icons", type=int, help="覆盖厂商默认图标上限")
+    parser.add_argument("--magisk", action="store_true", help="输出 Magisk / KernelSU / APatch 模块（.zip）")
     vivo = parser.add_mutually_exclusive_group()
-    vivo.add_argument("--vivo-style", action="store_true", default=None, help="ITZ 默认 320 px，每边预留 34 px")
+    vivo.add_argument("--vivo-style", action="store_true", default=None, help="ITZ 或 Magisk 320 px，每边预留 34 px")
     vivo.add_argument("--vivo-compat", dest="vivo_style", action="store_false", help="ITZ 兼容版 192 px，不增加留边")
     args = parser.parse_args()
+
     target = args.output
-    fmt = target.suffix[1:]
-    if args.vivo_style is not None and fmt != "itz":
-        parser.error("vivo 尺寸选项仅适用 ITZ")
+    suffix = target.suffix.lstrip(".").lower()
+    if args.magisk or target.name.lower().endswith("magisk.zip"):
+        if suffix != "zip":
+            parser.error("Magisk 模块需使用 .zip 后缀")
+        fmt = "magisk"
+    else:
+        fmt = suffix
+    if args.vivo_style is not None and fmt not in ("itz", "magisk"):
+        parser.error("vivo 尺寸选项仅适用 ITZ 或 Magisk 模块")
+    if fmt == "magisk" and args.vivo_style is False:
+        parser.error("Magisk 模块默认即为 192 px，无需 --vivo-compat")
     if fmt not in FORMATS:
-        parser.error("仅支持 .itz 和 .mtz")
+        parser.error("仅支持 .itz、.mtz、.hwt、.hnt、.theme 和 *magisk.zip（或 --magisk）")
+    cfg = FORMATS[fmt]
+    max_icons = args.max_icons if args.max_icons is not None else cfg["max_icons"]
+    if max_icons < 1:
+        parser.error("--max-icons 必须大于 0")
     target.parent.mkdir(parents=True, exist_ok=True)
-    report = target.with_suffix("."+fmt+".csv")
+    report = target.with_suffix("." + suffix + ".csv")
     if target.exists() or report.exists():
         parser.error("输出文件已存在，请换用新文件名")
+
     with TemporaryDirectory(dir=target.parent) as folder, ZipFile(args.apk) as apk:
-        groups = mapping(apk.read("assets/appfilter.xml"))
-        result = Path(folder)/target.name
-        with ZipFile(result, "w") as outer:
-            outer.writestr("description.xml", description(fmt, args))
-            if fmt == "mtz":
-                module = Path(folder)/"icons"
-                with ZipFile(module, "w") as inner:
-                    rows, samples = write_icons(apk, groups, inner, fmt)
-                outer.write(module, "icons")
+        pkg_keys, pkg_items = parse_mapping(apk.read("assets/appfilter.xml"), load_aliases(apk))
+        entries, skipped_rows = resolve_entries(pkg_keys, pkg_items, cfg["activity"])
+        _, size, inset = dimensions(fmt, args.vivo_style)
+        samples = collect_samples(apk, entries, size, inset)
+        if not samples:
+            raise ValueError("没有可导出的图标")
+        result = Path(folder) / target.name
+        with CompliantZip(result, max_bytes=cfg["max_bytes"]) as outer:
+            if fmt == "magisk":
+                outer.put_bytes("META-INF/com/google/android/updater-script", MAGISK_UPDATER_SCRIPT, deflate=True)
+                outer.put_bytes("META-INF/com/google/android/update-binary", MAGISK_UPDATE_BINARY, deflate=True)
+                outer.put_bytes("module.prop", module_prop(args), deflate=True)
+                outer.put_bytes("customize.sh", MAGISK_CUSTOMIZE, deflate=True)
+                outer.put_bytes("post-fs-data.sh", MAGISK_POST_FS_DATA, deflate=True)
+                outer.put_bytes("uninstall.sh", MAGISK_UNINSTALL, deflate=True)
             else:
-                rows, samples = write_icons(apk, groups, outer, fmt, args.vivo_style)
-            write_previews(outer, fmt, samples)
-        count = verify(result, fmt, rows, args.vivo_style)
+                meta = description(fmt, args)
+                if fmt in ("hwt", "hnt"):
+                    lock_wall = render_wallpaper(1080, 2160, True)
+                    outer.put_bytes("wallpaper/home_wallpaper_0.jpg", render_wallpaper(1080, 2160, False))
+                    outer.put_bytes("wallpaper/unlock_wallpaper_0.jpg", lock_wall)
+                    outer.put_bytes("unlock/theme.xml", HUAWEI_UNLOCK, deflate=True)
+                    outer.put_bytes("preview/cover.jpg", render_grid(samples, 0, 3, 5, 1080, 1920))
+                    outer.put_bytes("preview/icon_small.jpg", render_grid(samples, 0, 3, 2, 510, 340 if fmt == "hwt" else 345))
+                    outer.put_bytes("preview/icon_small_1.jpg", render_grid(samples, 0, 2, 2, 640, 640))
+                    outer.put_bytes("preview/preview_icons_0.jpg", render_grid(samples, 0, 4, 8, 1080, 2160))
+                    outer.put_bytes("preview/preview_icons_1.jpg", render_grid(samples, 32, 4, 8, 1080, 2160))
+                    outer.put_bytes("preview/preview_unlock_0.jpg", lock_wall)
+                    outer.put_bytes("preview/preview_widget_0.jpg", render_grid(samples, 0, 4, 6, 1080, 2160))
+                    outer.put_bytes("preview/preview_land_icons_0.jpg", render_grid(samples, 0, 6, 4, 2560, 1600))
+                    outer.put_bytes("description.xml", meta, deflate=True)
+                elif fmt == "theme":
+                    outer.put_bytes("themeInfo.xml", meta, deflate=True)
+                    wall_path = Path(folder) / "wallpaper"
+                    with CompliantZip(wall_path) as wz:
+                        wz.put_bytes("res/drawable-xxhdpi/default_wallpaper.jpg", render_wallpaper(1080, 2400, False))
+                        wz.put_bytes("res/drawable-xxhdpi/default_lock_wallpaper.jpg", render_wallpaper(1080, 2400, True))
+                    outer.put_file("wallpaper", wall_path)
+                    outer.put_bytes("picture/res/drawable-xxhdpi/preview_lock.png", render_wallpaper(1080, 2160, True, "PNG"))
+                    outer.put_bytes("picture/res/drawable-xxhdpi/preview_menu.png", render_grid(samples, 0, 4, 8, 1080, 2160, "PNG"))
+                    outer.put_bytes("picture/res/drawable-xxhdpi/preview_third.png", render_grid(samples, 32, 4, 8, 1080, 2160, "PNG"))
+                    outer.put_bytes("picture/res/drawable-xxhdpi/thumbnail.png", render_grid(samples, 0, 3, 4, 540, 720, "PNG"))
+                elif fmt == "mtz":
+                    lock_wall = render_wallpaper(1080, 2160, True)
+                    preview0 = render_grid(samples, 0, 4, 8, 1080, 2160)
+                    outer.put_bytes("description.xml", meta, deflate=True)
+                    outer.put_bytes("wallpaper/default_wallpaper.jpg", render_wallpaper(1080, 2160, False))
+                    outer.put_bytes("wallpaper/default_lock_wallpaper.jpg", lock_wall)
+                    outer.put_bytes("preview/preview_icons_0.jpg", preview0)
+                    outer.put_bytes("preview/preview_launcher_0.jpg", preview0)
+                    outer.put_bytes("preview/preview_lockscreen_0.jpg", lock_wall)
+                else:
+                    lock_wall = render_wallpaper(1080, 2376, True)
+                    outer.put_bytes("description.xml", meta, deflate=True)
+                    outer.put_bytes("wallpaper/default_wallpaper.jpg", render_wallpaper(1080, 2376, False))
+                    outer.put_bytes("wallpaper/default_lock_wallpaper.jpg", lock_wall)
+                    outer.put_bytes("launcher/iconsize.xml", VIVO_ICONSIZE, deflate=True)
+                    outer.put_bytes("preview/preview_launcher_0.jpg", render_grid(samples, 0, 4, 8, 1080, 2376))
+                    outer.put_bytes("preview/preview_lockscreen_0.jpg", lock_wall)
+                    full_png = render_grid(samples, 0, 4, 8, 1080, 2376, "PNG")
+                    outer.put_bytes("preview/preview_launcher_1.png", full_png)
+                    outer.put_bytes("thumb/thumb_0.png", full_png)
+                    outer.put_bytes("thumbnail.png", render_grid(samples, 0, 3, 4, 540, 720, "PNG"))
+
+            if cfg["nested"]:
+                remaining = None if cfg["max_bytes"] is None else max(0, cfg["max_bytes"] - outer.estimated_size - 4096)
+                reserve = min(2 * MIB, 65536 + len(entries) * 128) if fmt == "theme" else 0
+                module = Path(folder) / "icons"
+                with CompliantZip(module, max_bytes=remaining) as inner:
+                    rows, written = write_icons(apk, entries, inner, fmt, args.vivo_style, max_icons, reserve)
+                if not written:
+                    raise ValueError("没有可导出的图标")
+                if not outer.put_file("icons", module):
+                    raise ValueError("导出主题包超出厂商容量上限")
+            else:
+                rows, written = write_icons(apk, entries, outer, fmt, args.vivo_style, max_icons)
+                if not written:
+                    raise ValueError("没有可导出的图标")
+
+        all_rows = rows + skipped_rows
+        count = verify(result, fmt, all_rows, args.vivo_style, max_icons)
         with report.open("x", encoding="utf-8-sig", newline="") as stream:
             writer = csv.writer(stream)
-            writer.writerow(["包名", "处理结果", "图标 ID"])
-            writer.writerows(rows)
+            writer.writerow(["名称", "处理结果", "图标 ID"])
+            writer.writerows(all_rows)
         result.rename(target)
-        print(f"{target} 已检查 {count} 个包名，跳过 {len(rows)-count} 个多图包")
+        size_mib = target.stat().st_size / MIB
+        omitted = sum(1 for _, st, _ in all_rows if st == "超限省略")
+        case_skip = sum(1 for _, st, _ in all_rows if st == "大小写重名跳过")
+        print(f"{target} ({size_mib:.1f} MiB) 已写入 {count} 枚图标，多图跳过 {len(skipped_rows)}，大小写去重 {case_skip}，超限省略 {omitted}")
 
 
 if __name__ == "__main__":

@@ -41,18 +41,31 @@ final class CustomUiApps {
 
     static PackMapping.Labels launchers(Context app,boolean visibleOnly) {
         PackMapping.Labels labels=new PackMapping.Labels();
-        // Include disabled aliases in exported APKs without changing visible-entry matching.
-        if(!visibleOnly) {
-            labels=launchers(app,true);
-            labels.visible=new HashSet<>(labels.entries.keySet());
-        }
+        if(!visibleOnly) labels.visible=new HashSet<>();
         PackageManager pm=app.getPackageManager();
         Intent launcher=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        for(ResolveInfo info:pm.queryIntentActivities(launcher,visibleOnly?0:PackageManager.MATCH_DISABLED_COMPONENTS)) {
+        int flags=visibleOnly?0:PackageManager.MATCH_DISABLED_COMPONENTS;
+        String customPkg=app.getPackageName()+".custom";
+        // Single IPC query for both visible and disabled components.
+        for(ResolveInfo info:pm.queryIntentActivities(launcher,flags)) {
             if(info.activityInfo==null || !info.activityInfo.exported) continue;
             String pkg=info.activityInfo.packageName;
-            if(visibleOnly && pkg.equals(app.getPackageName()+".custom")) continue;
-            String id=new ComponentName(pkg,info.activityInfo.name).flattenToString();
+            ComponentName cn=new ComponentName(pkg,info.activityInfo.name);
+            String id=cn.flattenToString();
+            boolean isVisible=true;
+            if(!visibleOnly) {
+                try {
+                    int compState=pm.getComponentEnabledSetting(cn);
+                    boolean compEnabled=compState==PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                            || (compState==PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && info.activityInfo.enabled);
+                    isVisible=compEnabled && info.activityInfo.applicationInfo.enabled && !pkg.equals(customPkg);
+                } catch(RuntimeException ignored) {
+                    isVisible=info.activityInfo.enabled && !pkg.equals(customPkg);
+                }
+            } else if(pkg.equals(customPkg)) {
+                continue;
+            }
+            if(isVisible && labels.visible!=null) labels.visible.add(id);
             if(labels.entries.containsKey(id)) continue;
             labels.entries.put(id,pkg);
             try {

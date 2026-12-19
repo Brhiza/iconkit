@@ -3,6 +3,7 @@ package com.alice.toast;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.*;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -12,6 +13,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import static com.alice.toast.MainActivity.*;
 import static com.alice.toast.CustomUiApps.Entry;
 
@@ -28,6 +30,9 @@ final class CustomUi {
     private final Map<String,String> choices=new TreeMap<>();
     private final LinearLayout page,filters;
     private final TextView export,empty,caption,toneButton;
+    private final GradientDrawable chipActiveBg,chipIdleBg,placeholderBg;
+    private final Handler searchHandler=new Handler(Looper.getMainLooper());
+    private final Runnable pendingSearch=()->{refresh();listTop();};
     private IconTone tone;
     private final EditText search;
     private final Switch prefer;
@@ -45,12 +50,16 @@ final class CustomUi {
         sources=new IconSources(a);
         feedback=new Feedback(a,choices,state);
         prefs=a.getSharedPreferences("personal_pack",Context.MODE_PRIVATE);
+        chipActiveBg=a.round(INK,19);
+        chipIdleBg=a.round(MILK,19);
+        placeholderBg=a.round(CREAM,12);
         prefs.getAll().forEach((key,value)->{
             if(value instanceof String && key.contains("/")) choices.put(key,(String)value);
         });
         page=a.layout(true);
         page.setFocusableInTouchMode(true);
-        page.setPadding(a.dp(16),a.dp(4),a.dp(16),a.dp(8));
+        page.setBackgroundColor(MILK);
+        applyInsets();
         LinearLayout header=a.layout(false);
         TextView back=a.button("返回",false);
         back.setOnClickListener(v->back());
@@ -133,7 +142,10 @@ final class CustomUi {
         page.addView(empty,new LinearLayout.LayoutParams(-1,0,1));
         list.setEmptyView(empty);
         export=a.button("导出图标包 / 主题",true);
-        export.setOnClickListener(v->requestFile());
+        export.setOnClickListener(v->{
+            if(job.busy) job.cancel();
+            else requestFile();
+        });
         LinearLayout actions=a.layout(false);
         TextView report=a.button("适配反馈",false);
         report.setOnClickListener(v->{hideKeyboard();feedback.show(apps,prefer.isChecked());});
@@ -152,8 +164,14 @@ final class CustomUi {
             filter=state.getInt("filter");
             search.setText(state.getString("app_search",""));
         }
-        a.watch(search,()->{refresh();listTop();});
+        a.watch(search,()->{
+            searchHandler.removeCallbacks(pendingSearch);
+            searchHandler.postDelayed(pendingSearch,120);
+        });
     }
+
+    boolean isActive() { return active; }
+    void applyInsets() { a.applyPageInsets(page,16,4,8); }
 
     private void listTop() { list.setSelection(0); }
 
@@ -176,13 +194,14 @@ final class CustomUi {
             try {
                 CustomUiApps result=new CustomUiApps(ctx,ids);
                 a.runOnUiThread(()->{
-                    if(a.isDestroyed()) return;
+                    if(a.isFinishing() || a.isDestroyed()) return;
                     loading=false;
                     apps=result;
                     refresh();
                 });
             } catch(Exception ex) {
                 a.runOnUiThread(()->{
+                    if(a.isFinishing() || a.isDestroyed()) return;
                     loading=false;
                     empty.setText("应用列表读取失败，请返回重试");
                 });
@@ -213,7 +232,7 @@ final class CustomUi {
             TextView button=(TextView)filters.getChildAt(i);
             button.setText(FILTERS[i]+" "+counts[i]);
             button.setTextColor(i==filter?WHITE:MUTED);
-            button.setBackground(a.round(i==filter?INK:MILK,19));
+            button.setBackground(i==filter?chipActiveBg:chipIdleBg);
         }
         caption.setText(prefer.isChecked() && filter!=3
                 ? "自动匹配中，锤子原版 "+originals+" 个，暂无原版 "+fallback+" 个。手选优先，修改后请重新导出。"
@@ -235,16 +254,24 @@ final class CustomUi {
 
     void save(String key) {
         if(target==null || job.busy) return;
-        String previous=choices.get(target);
-        if(!prefs.edit().putString(target,key).commit()) {
-            LocalIcons.remove(a,key);
-            a.message("无法保存自选图标，请检查存储空间");
-            return;
-        }
-        choices.put(target,key);
-        if(!key.equals(previous)) LocalIcons.remove(a,previous);
-        a.message("已保存，请重新导出图标包或主题");
-        show();
+        String entry=target;
+        String previous=choices.get(entry);
+        Context ctx=a.getApplicationContext();
+        new Thread(()->{
+            boolean ok=prefs.edit().putString(entry,key).commit();
+            if(!ok) LocalIcons.remove(ctx,key);
+            else if(!key.equals(previous)) LocalIcons.remove(ctx,previous);
+            a.runOnUiThread(()->{
+                if(a.isFinishing() || a.isDestroyed()) return;
+                if(!ok) {
+                    a.message("无法保存自选图标，请检查存储空间");
+                    return;
+                }
+                choices.put(entry,key);
+                a.message("已保存，请重新导出图标包或主题");
+                show();
+            });
+        },"toast-save-choice").start();
     }
 
     private void select(Entry app) {
@@ -280,8 +307,19 @@ final class CustomUi {
                         a.message("个性版最多使用 "+PackWriter.LOCAL_ICON_LIMIT+" 枚本地图标，请先移除一枚");
                         return;
                     }
-                    try { save(LocalIcons.store(a,bitmap)); }
-                    catch(java.io.IOException e) { a.message("保存图标失败，请检查存储空间"); }
+                    Context ctx=a.getApplicationContext();
+                    new Thread(()->{
+                        try {
+                            String storedKey=LocalIcons.store(ctx,bitmap);
+                            a.runOnUiThread(()->{
+                                if(!a.isFinishing() && !a.isDestroyed()) save(storedKey);
+                            });
+                        } catch(java.io.IOException e) {
+                            a.runOnUiThread(()->{
+                                if(!a.isFinishing() && !a.isDestroyed()) a.message("保存图标失败，请检查存储空间");
+                            });
+                        }
+                    },"toast-store-local").start();
                 }).create();
         dialog.setOnDismissListener(d->{if(entry.equals(target)) show();});
         dialog.show();
@@ -290,7 +328,11 @@ final class CustomUi {
     boolean back() {
         if(!active) return false;
         if(choosing()) {show();return true;}
-        if(job.busy) {a.message("正在导出，请稍候");return true;}
+        if(job.busy) {
+            job.cancel();
+            a.message("正在取消导出…");
+            return true;
+        }
         hideKeyboard();
         active=false;
         detach();
@@ -320,6 +362,7 @@ final class CustomUi {
     }
 
     void detach() {
+        searchHandler.removeCallbacks(pendingSearch);
         if(job.listener==this) job.listener=null;
     }
 
@@ -329,55 +372,74 @@ final class CustomUi {
             .setPositiveButton("知道了",null).show();
     }
 
+    private static final class RowHolder {
+        final ImageView image;
+        final TextView title, id, info, remove;
+        RowHolder(ImageView image,TextView title,TextView id,TextView info,TextView remove) {
+            this.image=image; this.title=title; this.id=id; this.info=info; this.remove=remove;
+        }
+    }
+
     private final class Rows extends BaseAdapter {
         public int getCount() {return visible.size();}
         public Entry getItem(int position) {return visible.get(position);}
         public long getItemId(int position) {return position;}
         public View getView(int position,View recycled,ViewGroup parent) {
             LinearLayout row=(LinearLayout)recycled;
+            RowHolder h;
             if(row==null) {
                 row=a.layout(false);
                 row.setPadding(0,a.dp(8),0,a.dp(8));
-                row.addView(new ImageView(a),a.dp(44),a.dp(44));
+                ImageView iv=new ImageView(a);
+                row.addView(iv,a.dp(44),a.dp(44));
                 LinearLayout text=a.layout(true);
                 text.setPadding(a.dp(10),0,a.dp(4),0);
-                text.addView(a.text("",15,INK,true));
-                text.addView(a.text("",11,MUTED,false));
-                text.addView(a.text("",11,ACCENT,false));
+                TextView title=a.text("",15,INK,true);
+                TextView id=a.text("",11,MUTED,false);
+                id.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+                TextView info=a.text("",11,ACCENT,false);
+                text.addView(title);
+                text.addView(id);
+                text.addView(info);
                 row.addView(text,a.stretch());
                 TextView remove=a.button("移除",false);
                 remove.setFocusable(false);
                 row.addView(remove,-2,a.dp(44));
+                h=new RowHolder(iv,title,id,info,remove);
+                row.setTag(h);
+            } else {
+                h=(RowHolder)row.getTag();
             }
             Entry app=getItem(position);
             boolean saved=choices.containsKey(app.id);
             String key=saved?choices.get(app.id):app.key(prefer.isChecked());
-            ImageView image=(ImageView)row.getChildAt(0);
-            a.bindImage(image,key);
-            preview(image,key);
+            a.bindImage(h.image,key);
+            preview(h.image,key);
             if(key==null) {
-                image.setImageResource(android.R.drawable.ic_input_add);
-                image.setBackground(a.round(CREAM,12));
-            } else image.setBackground(null);
-            LinearLayout names=(LinearLayout)row.getChildAt(1);
-            ((TextView)names.getChildAt(0)).setText(app.label);
-            TextView id=(TextView)names.getChildAt(1);
-            id.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
-            id.setText(app.id);
+                h.image.setImageResource(android.R.drawable.ic_input_add);
+                h.image.setBackground(placeholderBg);
+            } else h.image.setBackground(null);
+            h.title.setText(app.label);
+            h.id.setText(app.id);
             String info=key==null?"待适配":
                     (saved?"已自选 · ":app.byPackage(prefer.isChecked())?"按包名 · ":"")+(key.startsWith("s/")?"锤子原版":key.startsWith("u/")?"本地图标":!saved && prefer.isChecked()?"暂无原版 · 吐司原创":"吐司原创");
-            ((TextView)names.getChildAt(2)).setText(info);
-            TextView remove=(TextView)row.getChildAt(2);
-            remove.setVisibility(saved?View.VISIBLE:View.GONE);
-            remove.setOnClickListener(v->{
+            h.info.setText(info);
+            h.remove.setVisibility(saved?View.VISIBLE:View.GONE);
+            h.remove.setOnClickListener(v->{
                 if(job.busy) return;
-                if(!prefs.edit().remove(app.id).commit()) {
-                    a.message("移除失败，请检查存储空间");
-                    return;
-                }
-                LocalIcons.remove(a,choices.remove(app.id));
-                if(apps.stale.remove(app.id)) apps.entries.remove(app);
-                refresh();
+                String oldKey=choices.get(app.id);
+                Context ctx=a.getApplicationContext();
+                new Thread(()->{
+                    boolean ok=prefs.edit().remove(app.id).commit();
+                    if(ok) LocalIcons.remove(ctx,oldKey);
+                    a.runOnUiThread(()->{
+                        if(a.isFinishing() || a.isDestroyed()) return;
+                        if(!ok) { a.message("移除失败，请检查存储空间"); return; }
+                        choices.remove(app.id);
+                        if(apps!=null && apps.stale.remove(app.id)) apps.entries.remove(app);
+                        refresh();
+                    });
+                },"toast-remove-choice").start();
             });
             return row;
         }
@@ -418,12 +480,12 @@ final class CustomUi {
     }
 
     private void updateProgress() {
-        export.setEnabled(!job.busy);
+        export.setEnabled(true);
         prefer.setEnabled(!job.busy);
         toneButton.setEnabled(!job.busy);
-        export.setText(job.busy?job.status:"导出图标包 / 主题");
+        export.setText(job.busy?job.status+"（点此取消）":"导出图标包 / 主题");
         if(job.result!=null && !a.isFinishing() && !a.isDestroyed()) {
-            new AlertDialog.Builder(a).setTitle(job.failed?"导出失败":"导出完成")
+            new AlertDialog.Builder(a).setTitle(job.failed?"导出已停止":"导出完成")
                     .setMessage(job.result).setPositiveButton("知道了",null).show();
             job.result=null;
         }
@@ -431,33 +493,46 @@ final class CustomUi {
 
     /** The current activity may rotate or be recreated while the document is written. */
     private static final class ExportJob {
-        CustomUi listener;
-        boolean busy,failed;
-        String status,result;
+        volatile CustomUi listener;
+        volatile boolean busy,failed;
+        volatile String status,result;
+        private volatile AtomicBoolean cancelled=new AtomicBoolean();
         final Handler main=new Handler(Looper.getMainLooper());
-        void start(Context app,Uri uri,ExportDialog output,boolean deviceOnly,boolean smartisan,Map<String,String> choices,IconTone tone) {
+        synchronized void start(Context app,Uri uri,ExportDialog output,boolean deviceOnly,boolean smartisan,Map<String,String> choices,IconTone tone) {
+            if(busy) return;
             busy=true;
+            AtomicBoolean token=new AtomicBoolean();
+            cancelled=token;
             status="正在准备图标…";
             notifyUi();
             new Thread(()->{
                 try {
-                    java.util.function.Consumer<String> progress=text->main.post(()->{status=text;notifyUi();});
+                    java.util.function.Consumer<String> progress=text->main.post(()->{if(busy){status=text;notifyUi();}});
                     if(output!=ExportDialog.APK) {
-                        String result=ThemeExport.save(app,uri,output.format,deviceOnly,smartisan,choices,tone,progress);
+                        String result=ThemeExport.save(app,uri,output.format,deviceOnly,smartisan,choices,tone,progress,token);
                         main.post(()->finish(false,result));
                         return;
                     }
-                    CustomPack.export(app,uri,smartisan,choices,tone,progress);
+                    CustomPack.export(app,uri,smartisan,choices,tone,progress,token);
                     main.post(()->finish(false,"在文件管理中打开刚保存的 APK，安装后到桌面的图标包设置中选择「"+CUSTOM_NAME+"」。下次更改请重新导出并覆盖安装。"));
                 } catch(Exception e) {
                     String detail=e.getMessage();
-                    String message=detail!=null && detail.matches("(?s).*[一-鿿].*")?detail:
+                    String message=token.get()?"已取消导出，未完成的临时文件已清理。":
+                            detail!=null && detail.matches("(?s).*[一-鿿].*")?detail:
                             "导出失败，请确认本机存储空间充足，重新选择可写入的文件夹。";
                     main.post(()->finish(true,message));
                 }
             },"toast-export").start();
         }
-        void notifyUi() {if(listener!=null) listener.updateProgress();}
+        void cancel() {
+            cancelled.set(true);
+            status="正在取消…";
+            notifyUi();
+        }
+        void notifyUi() {
+            CustomUi ui=listener;
+            if(ui!=null) ui.updateProgress();
+        }
         void finish(boolean error,String message) {
             busy=false;
             result=message;

@@ -53,6 +53,8 @@ final class IconTone implements PackWriter.Transform {
                 || local && key.startsWith("u/"));
     }
 
+    private static final ThreadLocal<Paint> THREAD_PAINT=ThreadLocal.withInitial(Paint::new);
+
     @Override public void write(InputStream in,OutputStream out) throws IOException {
         Bitmap source=BitmapFactory.decodeStream(in);
         if(source==null) throw new IOException("读取图标失败，请重新安装完整图标包");
@@ -60,7 +62,7 @@ final class IconTone implements PackWriter.Transform {
         try {
             result=Bitmap.createBitmap(source.getWidth(),source.getHeight(),Bitmap.Config.ARGB_8888);
             result.setDensity(source.getDensity());
-            Paint paint=new Paint();
+            Paint paint=THREAD_PAINT.get();
             paint.setColorFilter(filter);
             new Canvas(result).drawBitmap(source,0,0,paint);
             if(!result.compress(Bitmap.CompressFormat.PNG,100,out))

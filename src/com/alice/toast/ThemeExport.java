@@ -7,63 +7,204 @@ import iconkit.PackMapping;
 import iconkit.ThemeArchive;
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.zip.ZipFile;
 
 /** One export snapshot. Resolve the same catalog and choices as the APK writer. */
 final class ThemeExport implements ThemeArchive.Renderer {
+    private static final int PNG_CACHE_LIMIT=16*1024*1024;
     private final PackWriter catalog;
     private final Map<String,File> local=new HashMap<>();
     private final ZipFile source;
     private final IconTone tone;
     private final Consumer<String> progress;
+    private final AtomicBoolean cancelled;
     private final List<String> sample=new ArrayList<>();
+    private final Set<String> sharedKeys=new HashSet<>();
+    private final Map<String,byte[]> encodedCache=new HashMap<>();
     private final int size,inset;
-    private int count,total;
+    private final Bitmap reusable;
+    private final Canvas reusableCanvas;
+    private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Rect iconArea;
+    private int cachedBytes,count,total;
 
-    private ThemeExport(PackMapping.Labels labels,ZipFile source,IconTone tone,Consumer<String> progress,ThemeArchive.Format format) {
+    private ThemeExport(PackMapping.Labels labels,ZipFile source,IconTone tone,
+                        Consumer<String> progress,ThemeArchive.Format format,AtomicBoolean cancelled) {
         catalog=new PackWriter(labels);
         this.source=source;
         this.tone=tone;
         this.progress=progress;
+        this.cancelled=cancelled;
         size=format.canvas();
         inset=format.inset();
+        reusable=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        reusableCanvas=new Canvas(reusable);
+        iconArea=new Rect(inset,inset,size-inset,size-inset);
+    }
+
+    private void close() {
+        reusable.recycle();
+        encodedCache.clear();
+    }
+
+    private static void checkCancel(AtomicBoolean cancelled) throws InterruptedIOException {
+        if(cancelled!=null && cancelled.get()) throw new InterruptedIOException("已取消导出");
+    }
+
+    private static String asciiProduct(String prefix) {
+        String[] parts=prefix.split("[-_]+");
+        StringBuilder out=new StringBuilder();
+        for(String part:parts) {
+            if(part.isEmpty()) continue;
+            if(out.length()>0) out.append(' ');
+            out.append(Character.toUpperCase(part.charAt(0)));
+            if(part.length()>1) out.append(part.substring(1));
+        }
+        return out.length()==0?"Toast":out.toString();
+    }
+
+    private static String unwrap(String flat) {
+        return (flat.startsWith("ComponentInfo{") && flat.endsWith("}"))
+                ? flat.substring(14,flat.length()-1) : flat;
+    }
+
+    private static String entryPackage(String flat) {
+        flat=unwrap(flat);
+        int slash=flat.indexOf('/');
+        return slash>0?flat.substring(0,slash):flat;
+    }
+
+    private static String entryClass(String flat) {
+        flat=unwrap(flat);
+        int slash=flat.indexOf('/');
+        if(slash<=0 || slash==flat.length()-1) return "";
+        String pkg=flat.substring(0,slash), cls=flat.substring(slash+1);
+        return cls.startsWith(".")?pkg+cls:cls;
+    }
+
+    private static LinkedHashMap<String,String> prioritize(Map<String,String> icons,
+                                                          Map<String,String> choices,
+                                                          Set<String> visible) {
+        LinkedHashMap<String,String> ordered=new LinkedHashMap<>();
+        Set<String> chosenKeys=new HashSet<>();
+        for(String flat:choices.keySet()) {
+            chosenKeys.add(entryPackage(flat));
+            String cls=entryClass(flat);
+            if(!cls.isEmpty()) chosenKeys.add(cls);
+        }
+        Set<String> visibleKeys=new HashSet<>();
+        for(String flat:visible) {
+            visibleKeys.add(entryPackage(flat));
+            String cls=entryClass(flat);
+            if(!cls.isEmpty()) visibleKeys.add(cls);
+        }
+        for(Map.Entry<String,String> e:icons.entrySet()) {
+            if(chosenKeys.contains(e.getKey())) ordered.put(e.getKey(),e.getValue());
+        }
+        for(Map.Entry<String,String> e:icons.entrySet()) {
+            if(!ordered.containsKey(e.getKey()) && visibleKeys.contains(e.getKey()))
+                ordered.put(e.getKey(),e.getValue());
+        }
+        for(Map.Entry<String,String> e:icons.entrySet()) {
+            ordered.putIfAbsent(e.getKey(),e.getValue());
+        }
+        return ordered;
+    }
+
+    private static String importGuide(ThemeArchive.Format format) {
+        switch(format) {
+            case HWT:
+                return "将文件放入内部存储 Huawei/Themes/，打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。";
+            case HNT:
+                return "将文件放入内部存储 Honor/Themes/，打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。";
+            case COLOR:
+                return "ColorOS 12+ 桌面建议直接安装吐司 APK（无试用限制）。使用 .theme 文件时，请用兼容的本地主题工具导入并仅选「图标」。";
+            case MTZ:
+                return "已打包为完整主题壳。MIUI / HyperOS 大陆稳定版需通过设计师账号或第三方工具导入，导入后在「混搭 → 图标」中应用。";
+            case ITZ:
+            case ITZ_COMPAT:
+                return "已打包为完整主题壳（兼容 VFont / zTheme）。新版 i主题不支持直接导入本地 ITZ，请使用 VFont（配合 Shizuku）或兼容工具应用。";
+            case MAGISK:
+            case MAGISK_VIVO:
+                return "在 Magisk / KernelSU / APatch 中刷入后重启。";
+            case ZIP:
+            default:
+                return "解压即可获取透明 PNG。";
+        }
+    }
+
+    private static boolean isVivoDevice() {
+        String brand=(android.os.Build.BRAND==null?"":android.os.Build.BRAND).toLowerCase(Locale.ROOT);
+        String maker=(android.os.Build.MANUFACTURER==null?"":android.os.Build.MANUFACTURER).toLowerCase(Locale.ROOT);
+        return brand.contains("vivo") || brand.contains("iqoo") || maker.contains("vivo") || maker.contains("iqoo");
     }
 
     static String save(Context app,Uri uri,ThemeArchive.Format format,boolean deviceOnly,
-                       boolean originals,Map<String,String> choices,IconTone tone,Consumer<String> progress) throws Exception {
+                       boolean originals,Map<String,String> choices,IconTone tone,
+                       Consumer<String> progress,AtomicBoolean cancelled) throws Exception {
+        if(format==ThemeArchive.Format.MAGISK && isVivoDevice()) format=ThemeArchive.Format.MAGISK_VIVO;
         PackMapping.Labels labels=CustomUiApps.launchers(app,true);
         Set<String> visible=labels.entries.keySet();
         if(deviceOnly) choices.keySet().retainAll(visible);
         Set<String> conflicts=new TreeSet<>();
+        CustomPack.cleanupTempFiles(app.getCacheDir());
         File tmp=File.createTempFile("toast-theme-", ".tmp",app.getCacheDir());
+        boolean saved=false;
+        ThemeExport export=null;
         try(ZipFile source=new ZipFile(app.getApplicationInfo().sourceDir)) {
-            ThemeExport export=new ThemeExport(labels,source,tone,progress,format);
+            export=new ThemeExport(labels,source,tone,progress,format,cancelled);
             PackMapping rules=export.catalog.prepare(source,originals,choices,visible,LocalIcons.directory(app),export.local);
-            Map<String,String> icons=rules.themeIcons(deviceOnly?visible:null,conflicts);
-            export.total=icons.size();
+            Map<String,String> resolved=rules.themeEntries(deviceOnly?visible:null,format.supportsActivityNames(),conflicts);
+            LinkedHashMap<String,String> icons=prioritize(resolved,choices,visible);
+            if(icons.isEmpty()) throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
+            export.total=Math.min(icons.size(),format.maxIcons());
+            Map<String,Integer> freq=new HashMap<>();
+            for(String key:icons.values()) freq.merge(key,1,Integer::sum);
+            for(Map.Entry<String,Integer> e:freq.entrySet()) if(e.getValue()>1) export.sharedKeys.add(e.getKey());
+            LinkedHashSet<String> sampleSet=new LinkedHashSet<>();
             for(String entry:choices.keySet()) {
-                String key=icons.get(entry.substring(0,entry.indexOf('/')));
-                if(key!=null && !export.sample.contains(key)) export.sample.add(key);
-                if(export.sample.size()==64) break;
+                String cls=entryClass(entry);
+                String key=!cls.isEmpty()?icons.get(cls):null;
+                if(key==null) key=icons.get(entryPackage(entry));
+                if(key!=null) sampleSet.add(key);
+                if(sampleSet.size()==64) break;
             }
             for(String key:icons.values()) {
-                if(export.sample.size()==64) break;
-                if(!export.sample.contains(key)) export.sample.add(key);
+                if(sampleSet.size()==64) break;
+                sampleSet.add(key);
             }
+            export.sample.addAll(sampleSet);
             String version=app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionName;
+            boolean customized=!choices.isEmpty() || !tone.isDefault();
+            String title=Product.NAME+" "+version+(customized?" · 自选":"");
+            String asciiTitle=asciiProduct(Product.PREFIX)+" "+version+(customized?" Custom":"");
+            ThemeArchive.Result stats;
             try(OutputStream file=new FileOutputStream(tmp)) {
-                ThemeArchive.write(file,format,MainActivity.CUSTOM_NAME,"Brhiza",version,icons,export);
+                stats=ThemeArchive.write(file,format,title,asciiTitle,"Brhiza",version,icons,export,app.getCacheDir());
             }
+            checkCancel(cancelled);
             progress.accept("正在保存 "+format.suffix.toUpperCase(Locale.ROOT));
             try(InputStream in=new FileInputStream(tmp);
                 OutputStream out=app.getContentResolver().openOutputStream(uri,"wt")) {
                 if(out==null) throw new IOException("无法写入，请重新选择保存位置");
                 byte[] buffer=new byte[131072];
                 int n;
-                while((n=in.read(buffer))!=-1) out.write(buffer,0,n);
+                while((n=in.read(buffer))!=-1) {
+                    checkCancel(cancelled);
+                    out.write(buffer,0,n);
+                }
             }
-            StringBuilder result=new StringBuilder("已写入 "+icons.size()+" 个包名 · ."+format.suffix);
+            saved=true;
+            String sizeText=String.format(Locale.ROOT,"%.1f MiB",stats.bytes/(1024.0*1024.0));
+            StringBuilder result=new StringBuilder("已写入 "+stats.written+" 个图标（"+sizeText+"）· ."+format.suffix);
+            if(stats.limitSkipped>0) {
+                result.append("\n已按厂商单包上限优先打包本机应用，省略了 ").append(stats.limitSkipped).append(" 枚未安装图标。");
+            }
+            if(stats.caseSkipped>0) {
+                result.append("\n跳过 ").append(stats.caseSkipped).append(" 个大小写重名项以防导入器拒收。");
+            }
             if(!conflicts.isEmpty()) {
                 result.append("\n跳过 ").append(conflicts.size()).append(" 个多图包名。可为同包入口统一选图后重试。\n");
                 int i=0;
@@ -72,11 +213,12 @@ final class ThemeExport implements ThemeArchive.Renderer {
                     result.append(pkg).append('\n');
                 }
             }
-            if(format==ThemeArchive.Format.ZIP) return result+"\n解压即可获取透明 PNG。";
-            result.append("\n导入后，在主题混搭中只选「图标」。");
-            if(format.vivo()) return result+"\n文件已保存。部分 i主题版本无法导入本地 ITZ，第三方工具能否应用取决于系统版本。";
-            return result+"\n能否导入取决于系统及主题应用版本。";
-        } finally { tmp.delete(); }
+            return result.append('\n').append(importGuide(format)).toString();
+        } finally {
+            if(export!=null) export.close();
+            tmp.delete();
+            if(!saved) CustomPack.deleteQuietly(app,uri);
+        }
     }
 
     private void draw(Canvas canvas,String key,Rect area) throws IOException {
@@ -85,8 +227,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             Bitmap bitmap=BitmapFactory.decodeStream(in);
             if(bitmap==null) throw new IOException("图标文件损坏，请重新选图");
             try {
-                Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
-                if(tone.applies(catalog.selectionKey(key))) paint.setColorFilter(tone.filter);
+                paint.setColorFilter(tone.applies(catalog.selectionKey(key))?tone.filter:null);
                 float scale=Math.min((float)area.width()/bitmap.getWidth(),(float)area.height()/bitmap.getHeight());
                 float x=bitmap.getWidth()*scale/2, y=bitmap.getHeight()*scale/2;
                 canvas.drawBitmap(bitmap,null,new RectF(area.centerX()-x,area.centerY()-y,
@@ -96,16 +237,33 @@ final class ThemeExport implements ThemeArchive.Renderer {
     }
 
     @Override public void icon(String key,OutputStream out) throws IOException {
+        checkCancel(cancelled);
         if(count%40==0) progress.accept("打包 "+count+" / "+total);
-        Bitmap image=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
-        try {
-            draw(new Canvas(image),key,new Rect(inset,inset,size-inset,size-inset));
-            if(!image.compress(Bitmap.CompressFormat.PNG,100,out)) throw new IOException("图标写入失败，请检查存储空间");
+        byte[] cached=encodedCache.get(key);
+        if(cached!=null) {
+            out.write(cached);
             count++;
-        } finally { image.recycle(); }
+            return;
+        }
+        reusable.eraseColor(Color.TRANSPARENT);
+        draw(reusableCanvas,key,iconArea);
+        if(sharedKeys.contains(key) && cachedBytes<PNG_CACHE_LIMIT) {
+            ByteArrayOutputStream buf=new ByteArrayOutputStream(32768);
+            if(!reusable.compress(Bitmap.CompressFormat.PNG,100,buf)) throw new IOException("图标写入失败，请检查存储空间");
+            byte[] png=buf.toByteArray();
+            if(cachedBytes+png.length<=PNG_CACHE_LIMIT) {
+                encodedCache.put(key,png);
+                cachedBytes+=png.length;
+            }
+            out.write(png);
+        } else {
+            if(!reusable.compress(Bitmap.CompressFormat.PNG,100,out)) throw new IOException("图标写入失败，请检查存储空间");
+        }
+        count++;
     }
 
     @Override public void preview(int offset,int cols,int rows,int w,int h,boolean png,OutputStream out) throws IOException {
+        checkCancel(cancelled);
         Bitmap page=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         try {
             Canvas canvas=new Canvas(page);
@@ -115,7 +273,25 @@ final class ThemeExport implements ThemeArchive.Renderer {
                 int x=(2*(i%cols)+1)*w/(2*cols), y=(2*(i/cols)+1)*h/(2*rows);
                 draw(canvas,sample.get((offset+i)%sample.size()),new Rect(x-half,y-half,x+half,y+half));
             }
-            if(!page.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,92,out)) throw new IOException("预览图写入失败");
+            if(!page.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,png?100:90,out))
+                throw new IOException("预览图写入失败");
+        } finally { page.recycle(); }
+    }
+
+    @Override public void wallpaper(int w,int h,boolean lock,boolean png,OutputStream out) throws IOException {
+        checkCancel(cancelled);
+        Bitmap page=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        try {
+            Canvas canvas=new Canvas(page);
+            int top=lock?0xff222731:0xfffcf8f2;
+            int mid=lock?0xff2d3442:0xfff4ece0;
+            int bottom=lock?0xff1d212a:0xffebe0d0;
+            Paint wallPaint=new Paint(Paint.DITHER_FLAG);
+            wallPaint.setShader(new LinearGradient(0,0,w,h,new int[]{top,mid,bottom},
+                    new float[]{0f,0.52f,1f},Shader.TileMode.CLAMP));
+            canvas.drawRect(0,0,w,h,wallPaint);
+            if(!page.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,png?100:86,out))
+                throw new IOException("壁纸写入失败");
         } finally { page.recycle(); }
     }
 }
