@@ -862,3 +862,28 @@ toast_mail_3e2544a6e6	com.kd.jx	com.kd.jx.ui.activity.MainActivity	用户反馈 
 toast_mail_6af5a14385	com.nw.cleansite.novel	com.nw.cleansite.SplashActivity	用户反馈 1.1.299 · 启动入口 · 图像 SHA-256 83f2e883c894802cb29876bf3634f3c1f9bd9754bdf2a7d3dd5f8b2f1e8fb830 · 待独立 APK 与真机复核
 toast_mail_5f33c43566	com.taomee.monster.seer	com.taomee.monster.seer.LauncherDefault	用户反馈 10.34.05 · 启动入口 · 图像 SHA-256 9c3be333a17368214785d4e65aa9932edf7be4c283ef3af07f6299a8e0207430 · 待独立 APK 与真机复核
 toast_mail_eb5598bc7f	xyz.akimlc.themetool	xyz.akimlc.themetool.MainActivity	用户反馈 2.2.0 · 启动入口 · 图像 SHA-256 c27a8f27e15bc3b59d5f87f9655e71de0745fbce00a6d8057c351a9c06c3d843 · 待独立 APK 与真机复核
+toast_mail_ef8c21c708	com.atk0.re5	com.atk0.re5.Atk0SplashActivity	反馈 1.0.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_6ed708481a	com.coffee.image.compress	com.gaocang.image.shit.ui.activity.SplashActivity	反馈 2.2.5，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_384ad29b75	com.hikistor.histor	com.hikistor.histor.ui.activities.HSWelcomeActivity	反馈 7.3.5，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_d38b7a7732	com.id221.camera	com.id221.camera.activity.WelcomeActivity	反馈 2.4.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_2101c490c9	com.kanjuai	com.aimovie.mobile.MainActivity	反馈 0.1.10，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_0770189df4	com.madmimic.markofthedeep	com.epicgames.unreal.GameActivity	反馈 2.2.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_feedback_rdr	com.rockstargames.rdr	com.rockstargames.rdr.LauncherActivity	反馈 1.58.63226194，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_7df97b0c2b	com.smartisan.iconhub	com.smartisan.iconhub.MainActivity	反馈 1.2.13，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_f244e38c91	com.song.iconadapt	com.song.iconadapt.MainActivity	反馈 1.0.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_ea4a9ac13c	com.wod.port	com.wod.port.MainActivity	反馈 1.0.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_14a07bc278	com.xunlei.tdmcloud	com.xunlei.downloadprovider.launch.LaunchActivity	反馈 25.2.3.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_5ee43c486d	com.xunmeng.ddjinbao	com.xunmeng.ddjinbao.ui.SplashActivity	反馈 2.40.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_913dbccfe0	d2750.d2d9728b.d79b64	com.video.IconDefault	反馈 1.5.9，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_da719b685f	org.nx2a.t010035f022078000	org.nx2a.DataImportActivity	反馈 2.0.76，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_dc4aa62132	vip.psou.pchat	com.p2p.ui.ActivityMain	反馈 8.2，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_df9905871f	cn.bolz.mobilebank.liuzhou	com.yitong.mobile.biz.launcher.app.splash.SplashActivity	反馈 6.0.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_306ea5a551	cn.wb.miui	cn.ommiao.iconpacktemplate.SplashActivity	反馈 1.0.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_cef4ec79e6	com.byd.flashcharge	com.byd.flashcharge.SplashActivity	反馈 1.9.5，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_4e42bd7358	com.eatos.oneglass.colors	com.eatos.oneglass.colors.MainActivity	反馈 1.0.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_1ff956cd8d	com.example.moshaboli	com.template.iconpack.MainActivity	反馈 1.261218.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_fc8c4b7d15	com.hkanC300000V260705.T155858	com.salmon.film.main.ui.SplashActivity	反馈 3.5.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_8f131deea6	com.huanxi.uplrxjy	cn.ommiao.iconpacktemplate.SplashActivity	反馈 1.0.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_0180b2f7e4	com.lc.miniwatt.minicharge	com.lc.miniwatt.minicharge.MainActivity	反馈 1.4.15，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_07fe30340d	com.ruoshui.jm	com.ruoshui.jm.splash.SplashActivity	反馈 1.1.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_574ab8371e	com.zdanjian.zdanjian	com.zdanjian.zdanjian.activities.start.StartActivity	反馈 26.5.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备

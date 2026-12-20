@@ -3,7 +3,7 @@
 Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。[官网下载](https://tusi.cc/download/toast-voxel) · [GitHub 发布记录](https://github.com/Brhiza/iconkit/releases/tag/voxel-v1.0.0)
 
 <!-- toast:begin -->
-1.0.2 · 3,713 / 3,713 枚图标 · 日期页 31 / 31 · 4,513 个目标包名
+1.0.3 · 3,736 / 3,736 枚图标 · 日期页 31 / 31 · 4,538 个目标包名
 <!-- toast:end -->
 
 记事本（`com.aueui.note`）与湘衡盐化（`com.android.ayplatform.qyhg`）为按用途独立补绘，逐项标记为「原标未核验」。[像素图标来源](design/voxel-sources.tsv)
