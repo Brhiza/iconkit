@@ -185,9 +185,11 @@ internal class ToastAppState(
                 BufferedReader(InputStreamReader(appContext.assets.open("no-launcher.tsv"), StandardCharsets.UTF_8)).use { r ->
                     var row = r.readLine()
                     while (row != null) {
-                        val f = row.split('\t', limit = -1)
-                        if (f.size != 4) throw IOException("no-launcher format")
-                        inactive[f[0]] = "${f[0]} · ${f[2]} · ${f[3]}"
+                        if (row.isNotEmpty()) {
+                            val f = row.split('\t')
+                            if (f.size != 4) throw IOException("no-launcher format")
+                            inactive[f[0]] = "${f[0]} · ${f[2]} · ${f[3]}"
+                        }
                         row = r.readLine()
                     }
                 }
@@ -204,7 +206,9 @@ internal class ToastAppState(
                 BufferedReader(InputStreamReader(appContext.assets.open("official-variants.tsv"), StandardCharsets.UTF_8)).use { r ->
                     var line = r.readLine()
                     while (line != null) {
-                        data.add(parseIconLine(resolveArchiveLabel(line), aliases, inactive, true))
+                        if (line.isNotEmpty()) {
+                            data.add(parseIconLine(resolveArchiveLabel(line), aliases, inactive, true))
+                        }
                         line = r.readLine()
                     }
                 }
@@ -229,7 +233,8 @@ internal class ToastAppState(
                     allSections = secs.toList()
                     libraryLoading = false
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                android.util.Log.e("ToastAppState", "loadLibraryAsync failed", e)
                 runOnMain {
                     libraryLoading = false
                     libraryError = "图标目录读取失败，请重新安装完整版本"
@@ -303,9 +308,9 @@ internal class ToastAppState(
         }
     }
 
-    fun filteredLibrary(): List<ToastIconEntry> {
+    fun filteredLibrary(sectionOverride: String = librarySection): List<ToastIconEntry> {
         val q = libraryQuery.trim().lowercase(Locale.ROOT)
-        val raw = library.filter { it.keywords.contains(q) && inLibraryMode(it) && it.matchesSection(librarySection) }
+        val raw = library.filter { it.keywords.contains(q) && inLibraryMode(it) && it.matchesSection(sectionOverride) }
         val sorted = if (q.isNotEmpty()) raw.sortedBy { it.searchRank(q) } else raw
         if (libraryMode != 2) return sorted
         val seen = HashSet<String>()
@@ -515,6 +520,18 @@ internal class ToastAppState(
                 runOnMain { toast("无法读取此图标包") }
             }
         }, "toast-pack-icons").start()
+    }
+
+    fun pickPackIcon(pack: IconSources.PackIcons, name: String, targetApp: CustomUiApps.Entry) {
+        browsingPackIcons = null
+        installedPacksForTarget = null
+        iconLoader.run {
+            val bmp = try { pack.bitmap(name, 384) } catch (_: Exception) { null }
+            runOnMain {
+                if (bmp == null) toast("无法读取这枚图标")
+                else localConfirm = LocalConfirmState(bmp, targetApp.id, targetApp.label)
+            }
+        }
     }
 
     fun readAppIconForChoice(entry: CustomUiApps.Entry) {
