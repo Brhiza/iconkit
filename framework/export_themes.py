@@ -18,7 +18,17 @@ from PIL import Image, ImageDraw
 
 MIB = 1024 * 1024
 ENGINE_VERSION = "12.0.0"
+DEFAULT_COLOR_EDITOR_VERSION = "16000"
+EDITOR_VERSION_RE = re.compile(r"[0-9]{4,6}")
 VALID_NAME = re.compile(r"[A-Za-z0-9_$]+(?:\.[A-Za-z0-9_$]+)*")
+MIUI_TRANSFORM_CONFIG = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    "<IconTransform>\n"
+    '  <Config name="SupportLayerIcon" value="false"/>\n'
+    '  <Config name="UseDynamicIcon" value="false"/>\n'
+    '  <Config name="ConfigIconMask" value="M100 63.2218C100 73.8128 100 79.1083 98.1974 84.809C95.9321 91.0327 91.0295 95.9353 84.8058 98.2006C79.7827 99.7891 75.0686 99.9776 66.7731 100H50H33.2269C24.9314 99.9776 20.2173 99.7891 15.1942 98.2006C8.97051 95.9353 4.06795 91.0327 1.80256 84.809C0 79.1083 0 73.8128 0 63.2218V50V36.7782C0 26.1872 0 20.8917 1.80256 15.191C4.06795 8.96731 8.97051 4.06474 15.1942 1.79936C20.2173 0.210897 24.9314 0.0224359 33.2269 0H50H66.7731C75.0686 0.0224359 79.7827 0.210897 84.8058 1.79936C91.0295 4.06474 95.9321 8.96731 98.1974 15.191C100 20.8917 100 26.1872 100 36.7782V50V63.2218Z"/>\n'
+    "</IconTransform>\n"
+).encode("utf-8")
 FORMATS = {
     "itz": {"prefix": "icons/", "size": 192, "max_bytes": 240 * MIB, "max_icons": 2000, "nested": False, "activity": True},
     "mtz": {"prefix": "res/drawable-xxhdpi/", "size": 192, "max_bytes": 240 * MIB, "max_icons": 18000, "nested": True, "activity": False},
@@ -58,7 +68,9 @@ MAGISK_CUSTOMIZE = (
     "clear_caches() {\n"
     "  rm -rf /data/system/package_cache/* \\\n"
     "         /data/system/theme_magic/customized_icons/* \\\n"
-    "         /data/system/customized_icons/* 2>/dev/null || true\n"
+    "         /data/system/customized_icons/* \\\n"
+    "         /data/user/0/com.xiaomi.market/files/download_icon/* \\\n"
+    "         /data/user/0/com.xiaomi.market/cache/icons/* 2>/dev/null || true\n"
     "}\n"
     "\n"
     "write_empty_zip() {\n"
@@ -157,12 +169,18 @@ MAGISK_POST_FS_DATA = (
     '    mount --bind "$SRC" "$TARGET" 2>/dev/null || true\n'
     "  fi\n"
     "fi\n"
+    "\n"
+    "for d in /data/user/0/com.xiaomi.market/files/download_icon /data/user/0/com.xiaomi.market/cache/icons; do\n"
+    '  [ -d "$d" ] && rm -rf "$d"/* 2>/dev/null || true\n'
+    "done\n"
 ).encode("utf-8")
 MAGISK_UNINSTALL = (
     "#!/system/bin/sh\n"
     "rm -rf /data/system/package_cache/* \\\n"
     "       /data/system/theme_magic/customized_icons/* \\\n"
-    "       /data/system/customized_icons/* 2>/dev/null || true\n"
+    "       /data/system/customized_icons/* \\\n"
+    "       /data/user/0/com.xiaomi.market/files/download_icon/* \\\n"
+    "       /data/user/0/com.xiaomi.market/cache/icons/* 2>/dev/null || true\n"
 ).encode("utf-8")
 HUAWEI_UNLOCK = (
     '<?xml version="1.0" encoding="utf-8"?>\n'
@@ -464,7 +482,7 @@ def description(fmt: str, args) -> bytes:
         ("Author", author),
         ("Summary", title),
         ("Description", title),
-        ("EditorVersion", "17000"),
+        ("EditorVersion", args.color_editor),
         ("LastModifyTime", time.strftime("%Y-%m-%d %H:%M:%S")),
         ("IsGlobalTheme", "0"),
         ("UUID", uid),
@@ -652,6 +670,9 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
         xml_bytes = ET.tostring(icon_info, encoding="utf-8", xml_declaration=True)
         if not archive.put_bytes("allApps.xml", xml_bytes, deflate=True):
             raise ValueError("ColorOS allApps.xml 写入失败，超出容量上限")
+    elif fmt in ("mtz", "magisk"):
+        if not archive.put_bytes("transform_config.xml", MIUI_TRANSFORM_CONFIG, deflate=True):
+            raise ValueError("transform_config.xml 写入失败，超出容量上限")
     return rows, written
 
 
@@ -710,12 +731,15 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
                 raw = outer.read(script)
                 assert not raw.startswith(b"\xef\xbb\xbf"), f"{script} 含 UTF-8 BOM"
                 assert b"\r" not in raw, f"{script} 含 CRLF"
+                assert b"chattr" not in raw, f"{script} 不应包含 chattr"
+            assert b"com.xiaomi.market" in outer.read("post-fs-data.sh"), "post-fs-data.sh 缺少应用商店图标缓存清理"
         else:
             meta_name = "themeInfo.xml" if fmt == "theme" else "description.xml"
             root = ET.fromstring(outer.read(meta_name))
             expected_root = {"itz": "theme", "mtz": "theme", "hwt": "HwTheme", "hnt": "HnTheme", "theme": "OplusSmartPhoneThemeInfo"}[fmt]
             assert root.tag == expected_root, f"根节点不符: {root.tag}"
             if fmt == "theme":
+                assert EDITOR_VERSION_RE.fullmatch(root.findtext("EditorVersion") or ""), f"ColorOS EditorVersion 异常: {root.findtext('EditorVersion')}"
                 assert root.find("./packageInfo/package[@name='icons']") is not None
             if fmt == "hnt":
                 assert json.loads(root.findtext("extra")).get("extraContentFlag") == "0"
@@ -724,7 +748,7 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
                 for req in ("wallpaper/home_wallpaper_0.jpg", "wallpaper/unlock_wallpaper_0.jpg", "unlock/theme.xml", "preview/cover.jpg", "preview/preview_land_icons_0.jpg"):
                     assert req in outer.namelist(), f"缺少 {req}"
             if fmt == "mtz":
-                for req in ("wallpaper/default_wallpaper.jpg", "wallpaper/default_lock_wallpaper.jpg", "preview/preview_icons_0.jpg", "preview/preview_launcher_0.jpg", "preview/preview_lockscreen_0.jpg"):
+                for req in ("wallpaper/default_wallpaper.jpg", "wallpaper/default_lock_wallpaper.jpg", "preview/preview_icons_0.jpg", "preview/preview_launcher_0.jpg", "preview/en_US_icons_0.jpg", "preview/en_US_launcher_0.jpg", "preview/preview_lockscreen_0.jpg"):
                     assert req in outer.namelist(), f"缺少 {req}"
             if fmt == "itz":
                 for req in ("wallpaper/default_wallpaper.jpg", "wallpaper/default_lock_wallpaper.jpg", "launcher/iconsize.xml", "preview/preview_launcher_0.jpg", "preview/preview_lockscreen_0.jpg", "preview/preview_launcher_1.png", "thumb/thumb_0.png", "thumbnail.png"):
@@ -735,6 +759,8 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
             with ZipFile(BytesIO(outer.read("wallpaper"))) as wz:
                 assert wz.testzip() is None
                 check_headers(wz, f"{path.name}:wallpaper")
+                for req in ("res/drawable-xxhdpi/oppo_default_wallpaper.jpg", "res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg"):
+                    assert req in wz.namelist(), f"ColorOS wallpaper 缺少 {req}"
 
     with ZipFile(BytesIO(nested_bytes) if nested_bytes is not None else path) as icons:
         assert icons.testzip() is None
@@ -749,6 +775,9 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
             idx = ET.fromstring(icons.read("allApps.xml"))
             assert idx.tag == "iconinfo"
             assert sorted(prefix + e.attrib["name"] for e in idx) == sorted(png_names)
+        elif fmt in ("mtz", "magisk"):
+            tc = ET.fromstring(icons.read("transform_config.xml"))
+            assert tc.tag == "IconTransform", f"transform_config.xml 根节点异常: {tc.tag}"
         for sample_name in (png_names[0], png_names[-1]):
             with Image.open(BytesIO(icons.read(sample_name))) as im:
                 assert im.format == "PNG" and im.size == (size, size) and im.mode == "RGBA"
@@ -768,6 +797,7 @@ def main():
     parser.add_argument("--ascii-title", help="英文/ASCII 标题，默认由 title 自动提取")
     parser.add_argument("--rom", help="指定 ITZ 的 sysromver，默认省略")
     parser.add_argument("--ui", default="15", help="指定 MTZ 的 uiVersion，默认 15")
+    parser.add_argument("--color-editor", default=DEFAULT_COLOR_EDITOR_VERSION, help="指定 ColorOS EditorVersion（对应 ro.oplus.theme.version），默认 16000")
     parser.add_argument("--max-icons", type=int, help="覆盖厂商默认图标上限")
     parser.add_argument("--magisk", action="store_true", help="输出 Magisk / KernelSU / APatch 模块（.zip）")
     vivo = parser.add_mutually_exclusive_group()
@@ -783,6 +813,8 @@ def main():
         fmt = "magisk"
     else:
         fmt = suffix
+    if not EDITOR_VERSION_RE.fullmatch(args.color_editor):
+        parser.error("--color-editor 须为 4~6 位数字（如 15000、16000、17000）")
     if args.vivo_style is not None and fmt not in ("itz", "magisk"):
         parser.error("vivo 尺寸选项仅适用 ITZ 或 Magisk 模块")
     if fmt == "magisk" and args.vivo_style is False:
@@ -834,8 +866,8 @@ def main():
                     outer.put_bytes("themeInfo.xml", meta, deflate=True)
                     wall_path = Path(folder) / "wallpaper"
                     with CompliantZip(wall_path) as wz:
-                        wz.put_bytes("res/drawable-xxhdpi/default_wallpaper.jpg", render_wallpaper(1080, 2400, False))
-                        wz.put_bytes("res/drawable-xxhdpi/default_lock_wallpaper.jpg", render_wallpaper(1080, 2400, True))
+                        wz.put_bytes("res/drawable-xxhdpi/oppo_default_wallpaper.jpg", render_wallpaper(1080, 2400, False))
+                        wz.put_bytes("res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg", render_wallpaper(1080, 2400, True))
                     outer.put_file("wallpaper", wall_path)
                     outer.put_bytes("picture/res/drawable-xxhdpi/preview_lock.png", render_wallpaper(1080, 2160, True, "PNG"))
                     outer.put_bytes("picture/res/drawable-xxhdpi/preview_menu.png", render_grid(samples, 0, 4, 8, 1080, 2160, "PNG"))
@@ -849,6 +881,8 @@ def main():
                     outer.put_bytes("wallpaper/default_lock_wallpaper.jpg", lock_wall)
                     outer.put_bytes("preview/preview_icons_0.jpg", preview0)
                     outer.put_bytes("preview/preview_launcher_0.jpg", preview0)
+                    outer.put_bytes("preview/en_US_icons_0.jpg", preview0)
+                    outer.put_bytes("preview/en_US_launcher_0.jpg", preview0)
                     outer.put_bytes("preview/preview_lockscreen_0.jpg", lock_wall)
                 else:
                     lock_wall = render_wallpaper(1080, 2376, True)
@@ -865,7 +899,7 @@ def main():
 
             if cfg["nested"]:
                 remaining = None if cfg["max_bytes"] is None else max(0, cfg["max_bytes"] - outer.estimated_size - 4096)
-                reserve = min(2 * MIB, 65536 + len(entries) * 128) if fmt == "theme" else 0
+                reserve = min(2 * MIB, 65536 + len(entries) * 128) if fmt == "theme" else 4096 if fmt == "mtz" else 0
                 module = Path(folder) / "icons"
                 with CompliantZip(module, max_bytes=remaining) as inner:
                     rows, written = write_icons(apk, entries, inner, fmt, args.vivo_style, max_icons, reserve)

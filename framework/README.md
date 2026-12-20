@@ -28,9 +28,9 @@ Android 图标包框架，提供启动组件映射、个性版 APK 签名及静�
 python3 framework/export_themes.py input.apk output.hwt --title 吐司拟物 --author Brhiza --version 1.9.8
 ```
 
-产物均写入完整 Local File Header（无 Data Descriptor）、DOS 属性与显式空目录项，并自动去重大小写冲突包名、读取 `assets/aliases.tsv` 归并渠道别名、按厂商上限控容（HNT ≤96 MiB、HWT ≤192 MiB、ITZ ≤2000 图 / ≤240 MiB、MTZ/THEME ≤240 MiB）。HWT、HNT、ITZ 额外按完整 Activity 类名救回同包多图应用。ITZ 默认 320 px（每边留 34 px），加 `--vivo-compat` 导出 192 px；可用 `--max-icons` 指定更小的图标数量上限。导出后导入系统并在「混搭」中只选「图标」。
+产物均写入完整 Local File Header（无 Data Descriptor）、DOS 属性与显式空目录项，并自动去重大小写冲突包名、读取 `assets/aliases.tsv` 归并渠道别名、按厂商上限控容（HNT ≤96 MiB、HWT ≤192 MiB、ITZ ≤2000 图 / ≤240 MiB、MTZ/THEME ≤240 MiB）。HWT、HNT、ITZ 额外按完整 Activity 类名救回同包多图应用；ColorOS 使用 `oppo_default_wallpaper.jpg`/`oppo_default_keyguard_wallpaper.jpg` 并支持 `--color-editor` 指定 `EditorVersion`（默认 `16000`，手机端自动读取 `ro.oplus.theme.version`）；MTZ 与 Magisk 内嵌 `transform_config.xml`，MTZ 补齐 `en_US_*` 预览图。ITZ 默认 320 px（每边留 34 px），加 `--vivo-compat` 导出 192 px；可用 `--max-icons` 指定更小的图标数量上限。导出后导入系统并在「混搭」中只选「图标」。
 
-输出文件名以 `magisk.zip` 结尾（或加 `--magisk`）可导出 Magisk / KernelSU / APatch 通用模块（自动识别 MIUI / HyperOS 与 OriginOS）；加 `--vivo-style` 输出 320 px 留边版本。
+输出文件名以 `magisk.zip` 结尾（或加 `--magisk`）可导出 Magisk / KernelSU / APatch 通用模块（自动识别 MIUI / HyperOS 与 OriginOS，安全清理小米应用商店云图标缓存而不锁目录）；加 `--vivo-style` 输出 320 px 留边版本。
 
 ## 清理构建产物
 
