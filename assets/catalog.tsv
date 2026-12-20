@@ -3075,7 +3075,7 @@ toast_feedback_fakelocation	Fake Location	玩机工具	com.yinshibai.location
 toast_feedback_ikunmusic	新洛雪音乐	音乐	com.ikunshare.music.mobile	
 toast_feedback_sankakublack	Sankaku Black	娱乐	com.sankakucomplex.channel.black	
 toast_feedback_wangxiang	妄想山海	游戏	com.tencent.tmgp.djsy	
-toast_feedback_rdr	RDR	游戏	com.netflix.NGP.Kamo	
+toast_feedback_rdr	RDR	游戏	com.netflix.NGP.Kamo com.rockstargames.rdr	
 toast_vivo17_stories	每天读点故事	阅读	com.dudiangushi.dudiangushi	
 toast_vivo17_korean	韩语U学院	教育	com.easysay.korean	
 toast_vivo17_huhule	胡胡乐	游戏	com.hnly.hhl	
@@ -3626,7 +3626,7 @@ toast_mail_36bd41a2f2	系统管家	系统	com.hihonor.devicemanager
 toast_mail_2b18067efe	软件更新	系统	com.hihonor.ouc	
 toast_mail_3f4448802c	未成年人模式	系统	com.hihonor.parentcontrol	
 toast_mail_9ae00a9324	远程协助	系统	com.hihonor.remoteassist	
-toast_mail_fc8c4b7d15	好好看	娱乐	com.hkanD8108260713.t203546	
+toast_mail_fc8c4b7d15	好好看	娱乐	com.hkanD8108260713.t203546 com.hkanC300000V260705.T155858	
 toast_mail_af14f6e772	光刻印记	摄影	com.hmphoto.mask	
 toast_mail_64d3ee62a3	异环	游戏	com.hottagames.nte com.hottagames.yh.laohu	
 toast_mail_19181aa65c	翎信	办公	com.htkx.wxwork	
@@ -3742,3 +3742,26 @@ toast_mail_3e2544a6e6	开端	娱乐	com.kd.jx
 toast_mail_6af5a14385	阅站	阅读	com.nw.cleansite.novel	
 toast_mail_5f33c43566	赛尔号	游戏	com.taomee.monster.seer	
 toast_mail_eb5598bc7f	ThemeTool	个性化	xyz.akimlc.themetool	
+toast_mail_ef8c21c708	生化危机5	游戏	com.atk0.re5	
+toast_mail_6ed708481a	图片压缩王	工具	com.coffee.image.compress	
+toast_mail_384ad29b75	海康智存	工具	com.hikistor.histor	
+toast_mail_d38b7a7732	idCam	工具	com.id221.camera	
+toast_mail_2101c490c9	看剧AI	娱乐	com.kanjuai	
+toast_mail_0770189df4	MarkOfTheDeep	游戏	com.madmimic.markofthedeep	
+toast_mail_7df97b0c2b	Smartisan Icon	个性化	com.smartisan.iconhub	
+toast_mail_f244e38c91	图标适配助手	工具	com.song.iconadapt	
+toast_mail_ea4a9ac13c	WoD	游戏	com.wod.port	
+toast_mail_14a07bc278	迅雷网盘	工具	com.xunlei.tdmcloud	
+toast_mail_5ee43c486d	多多进宝	购物	com.xunmeng.ddjinbao	
+toast_mail_913dbccfe0	麻豆传媒	娱乐	d2750.d2d9728b.d79b64	
+toast_mail_da719b685f	Sparking ZERO	游戏	org.nx2a.t010035f022078000	
+toast_mail_dc4aa62132	PChat	社交	vip.psou.pchat	
+toast_mail_df9905871f	柳州银行	金融	cn.bolz.mobilebank.liuzhou	
+toast_mail_306ea5a551	WB	个性化	cn.wb.miui	
+toast_mail_cef4ec79e6	比亚迪闪充	生活	com.byd.flashcharge	
+toast_mail_4e42bd7358	OneGlass Color	个性化	com.eatos.oneglass.colors	
+toast_mail_1ff956cd8d	磨砂玻璃	个性化	com.example.moshaboli	
+toast_mail_8f131deea6	iOS水晶鹅卵石第二版	个性化	com.huanxi.uplrxjy	
+toast_mail_0180b2f7e4	领+	工具	com.lc.miniwatt.minicharge	
+toast_mail_07fe30340d	集美壁纸	个性化	com.ruoshui.jm	
+toast_mail_574ab8371e	自动精灵	玩机工具	com.zdanjian.zdanjian	
