@@ -118,7 +118,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             case HWT:
                 return "将文件放入内部存储 Huawei/Themes/，打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。";
             case HNT:
-                return "将文件放入内部存储 Honor/Themes/，打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。";
+                return "将文件放入内部存储 Honor/Themes/（新版 MagicOS 若未识别可放入 Android/data/com.hihonor.android.thememanager/files/Download/Honor/Themes/），打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。";
             case COLOR:
                 return "ColorOS 12+ 桌面建议直接安装吐司 APK（无试用限制）。使用 .theme 文件时，请用兼容的本地主题工具导入并仅选「图标」。";
             case MTZ:
@@ -133,6 +133,17 @@ final class ThemeExport implements ThemeArchive.Renderer {
             default:
                 return "解压即可获取透明 PNG。";
         }
+    }
+
+    private static String colorEditorVersion() {
+        try {
+            Object val=Class.forName("android.os.SystemProperties")
+                    .getMethod("get",String.class,String.class)
+                    .invoke(null,"ro.oplus.theme.version","");
+            String s=val==null?"":val.toString().trim();
+            if(s.matches("[0-9]{4,6}")) return s;
+        } catch(Throwable ignored) {}
+        return ThemeArchive.DEFAULT_COLOR_EDITOR_VERSION;
     }
 
     private static boolean isVivoDevice() {
@@ -182,7 +193,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             String asciiTitle=asciiProduct(Product.PREFIX)+" "+version+(customized?" Custom":"");
             ThemeArchive.Result stats;
             try(OutputStream file=new FileOutputStream(tmp)) {
-                stats=ThemeArchive.write(file,format,title,asciiTitle,"Brhiza",version,icons,export,app.getCacheDir());
+                stats=ThemeArchive.write(file,format,title,asciiTitle,"Brhiza",version,colorEditorVersion(),icons,export,app.getCacheDir());
             }
             checkCancel(cancelled);
             progress.accept("正在保存 "+format.suffix.toUpperCase(Locale.ROOT));
