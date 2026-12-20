@@ -9,8 +9,17 @@ import java.util.regex.Pattern;
 /** Lightweight complete vendor theme shells containing static icons for reliable local import and mix-match. */
 public final class ThemeArchive {
     private static final long MIB = 1024L * 1024L;
+    public static final String DEFAULT_COLOR_EDITOR_VERSION = "16000";
     private static final Pattern VALID_NAME = Pattern.compile("[a-zA-Z0-9_$]+(\\.[a-zA-Z0-9_$]+)*");
+    private static final Pattern EDITOR_VERSION = Pattern.compile("[0-9]{4,6}");
     private static final String ENGINE_VERSION = "12.0.0";
+    private static final String MIUI_TRANSFORM_CONFIG =
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            + "<IconTransform>\n"
+            + "  <Config name=\"SupportLayerIcon\" value=\"false\"/>\n"
+            + "  <Config name=\"UseDynamicIcon\" value=\"false\"/>\n"
+            + "  <Config name=\"ConfigIconMask\" value=\"M100 63.2218C100 73.8128 100 79.1083 98.1974 84.809C95.9321 91.0327 91.0295 95.9353 84.8058 98.2006C79.7827 99.7891 75.0686 99.9776 66.7731 100H50H33.2269C24.9314 99.9776 20.2173 99.7891 15.1942 98.2006C8.97051 95.9353 4.06795 91.0327 1.80256 84.809C0 79.1083 0 73.8128 0 63.2218V50V36.7782C0 26.1872 0 20.8917 1.80256 15.191C4.06795 8.96731 8.97051 4.06474 15.1942 1.79936C20.2173 0.210897 24.9314 0.0224359 33.2269 0H50H66.7731C75.0686 0.0224359 79.7827 0.210897 84.8058 1.79936C91.0295 4.06474 95.9321 8.96731 98.1974 15.191C100 20.8917 100 26.1872 100 36.7782V50V63.2218Z\"/>\n"
+            + "</IconTransform>\n";
     private static final String HUAWEI_UNLOCK =
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
             + "<HWTheme>\n"
@@ -174,7 +183,9 @@ public final class ThemeArchive {
             + "clear_caches() {\n"
             + "  rm -rf /data/system/package_cache/* \\\n"
             + "         /data/system/theme_magic/customized_icons/* \\\n"
-            + "         /data/system/customized_icons/* 2>/dev/null || true\n"
+            + "         /data/system/customized_icons/* \\\n"
+            + "         /data/user/0/com.xiaomi.market/files/download_icon/* \\\n"
+            + "         /data/user/0/com.xiaomi.market/cache/icons/* 2>/dev/null || true\n"
             + "}\n"
             + "\n"
             + "write_empty_zip() {\n"
@@ -271,12 +282,18 @@ public final class ThemeArchive {
             + "  if [ -n \"$TARGET\" ] && [ -d \"$TARGET\" ] && [ -d \"$SRC\" ]; then\n"
             + "    mount --bind \"$SRC\" \"$TARGET\" 2>/dev/null || true\n"
             + "  fi\n"
-            + "fi\n";
+            + "fi\n"
+            + "\n"
+            + "for d in /data/user/0/com.xiaomi.market/files/download_icon /data/user/0/com.xiaomi.market/cache/icons; do\n"
+            + "  [ -d \"$d\" ] && rm -rf \"$d\"/* 2>/dev/null || true\n"
+            + "done\n";
     private static final String MAGISK_UNINSTALL =
             "#!/system/bin/sh\n"
             + "rm -rf /data/system/package_cache/* \\\n"
             + "       /data/system/theme_magic/customized_icons/* \\\n"
-            + "       /data/system/customized_icons/* 2>/dev/null || true\n";
+            + "       /data/system/customized_icons/* \\\n"
+            + "       /data/user/0/com.xiaomi.market/files/download_icon/* \\\n"
+            + "       /data/user/0/com.xiaomi.market/cache/icons/* 2>/dev/null || true\n";
 
     private static String propValue(String value) {
         return value.replace('\r', ' ').replace('\n', ' ').trim();
@@ -335,7 +352,14 @@ public final class ThemeArchive {
         return value;
     }
 
-    private static String metadata(Format f, String name, String asciiTitle, String author, String version) {
+    private static String normalizeEditorVersion(String raw) {
+        if (raw == null) return DEFAULT_COLOR_EDITOR_VERSION;
+        String trimmed = raw.trim();
+        return EDITOR_VERSION.matcher(trimmed).matches() ? trimmed : DEFAULT_COLOR_EDITOR_VERSION;
+    }
+
+    private static String metadata(Format f, String name, String asciiTitle, String author,
+                                   String version, String colorEditorVersion) {
         String title = xml(name);
         String enTitle = xml(asciiTitle);
         String by = xml(author);
@@ -435,7 +459,7 @@ public final class ThemeArchive {
                         + "  <Author>" + by + "</Author>\n"
                         + "  <Summary>" + title + "</Summary>\n"
                         + "  <Description>" + title + "</Description>\n"
-                        + "  <EditorVersion>17000</EditorVersion>\n"
+                        + "  <EditorVersion>" + xml(normalizeEditorVersion(colorEditorVersion)) + "</EditorVersion>\n"
                         + "  <LastModifyTime>" + modified + "</LastModifyTime>\n"
                         + "  <IsGlobalTheme>0</IsGlobalTheme>\n"
                         + "  <UUID>" + uuid + "</UUID>\n"
@@ -485,7 +509,7 @@ public final class ThemeArchive {
         int maxIcons = format.maxIcons();
         long xmlReserve = format == Format.COLOR
                 ? Math.min(2L * MIB, 65536L + icons.size() * 128L)
-                : 0L;
+                : format == Format.MTZ ? 4096L : 0L;
         long iconByteCap = maxArchiveBytes == Long.MAX_VALUE
                 ? Long.MAX_VALUE
                 : Math.max(0L, maxArchiveBytes - xmlReserve);
@@ -534,17 +558,27 @@ public final class ThemeArchive {
         }
         if (format == Format.COLOR) {
             z.putBytes("allApps.xml", index.append("</iconinfo>\n").toString().getBytes(StandardCharsets.UTF_8), true);
+        } else if (format == Format.MTZ || format.magisk()) {
+            z.putBytes("transform_config.xml", MIUI_TRANSFORM_CONFIG.getBytes(StandardCharsets.UTF_8), true);
         }
         return new int[]{written, caseSkipped, limitSkipped};
     }
 
     public static void write(OutputStream destination, Format format, String name, String author,
                              String version, Map<String, String> icons, Renderer renderer) throws IOException {
-        write(destination, format, name, defaultAscii(name, version), author, version, icons, renderer, null);
+        write(destination, format, name, defaultAscii(name, version), author, version,
+                DEFAULT_COLOR_EDITOR_VERSION, icons, renderer, null);
     }
 
     public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
                                String author, String version, Map<String, String> icons,
+                               Renderer renderer, File tempDir) throws IOException {
+        return write(destination, format, name, asciiTitle, author, version,
+                DEFAULT_COLOR_EDITOR_VERSION, icons, renderer, tempDir);
+    }
+
+    public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
+                               String author, String version, String colorEditorVersion, Map<String, String> icons,
                                Renderer renderer, File tempDir) throws IOException {
         if (icons.isEmpty()) {
             throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
@@ -571,16 +605,16 @@ public final class ThemeArchive {
                 outer.putBytes("preview/preview_widget_0.jpg", renderPreview(renderer, 0, 4, 6, 1080, 2160, false), false);
                 outer.putBytes("preview/preview_land_icons_0.jpg", renderPreview(renderer, 0, 6, 4, 2560, 1600, false), false);
                 outer.putBytes("description.xml",
-                        metadata(format, name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
+                        metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
             } else if (format == Format.COLOR) {
                 outer.putBytes("themeInfo.xml",
-                        metadata(format, name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
+                        metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
                 wallTmp = tempZip(tempDir, "wall");
                 ThemeZip wz = new ThemeZip(new FileOutputStream(wallTmp));
                 try {
-                    wz.putBytes("res/drawable-xxhdpi/default_wallpaper.jpg",
+                    wz.putBytes("res/drawable-xxhdpi/oppo_default_wallpaper.jpg",
                             renderWallpaper(renderer, 1080, 2400, false, false), false);
-                    wz.putBytes("res/drawable-xxhdpi/default_lock_wallpaper.jpg",
+                    wz.putBytes("res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg",
                             renderWallpaper(renderer, 1080, 2400, true, false), false);
                     wz.finish();
                 } catch (Throwable t) {
@@ -602,17 +636,19 @@ public final class ThemeArchive {
                 byte[] lockWall = renderWallpaper(renderer, 1080, 2160, true, false);
                 byte[] preview0 = renderPreview(renderer, 0, 4, 8, 1080, 2160, false);
                 outer.putBytes("description.xml",
-                        metadata(format, name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
+                        metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
                 outer.putBytes("wallpaper/default_wallpaper.jpg",
                         renderWallpaper(renderer, 1080, 2160, false, false), false);
                 outer.putBytes("wallpaper/default_lock_wallpaper.jpg", lockWall, false);
                 outer.putBytes("preview/preview_icons_0.jpg", preview0, false);
                 outer.putBytes("preview/preview_launcher_0.jpg", preview0, false);
+                outer.putBytes("preview/en_US_icons_0.jpg", preview0, false);
+                outer.putBytes("preview/en_US_launcher_0.jpg", preview0, false);
                 outer.putBytes("preview/preview_lockscreen_0.jpg", lockWall, false);
             } else if (format.vivo()) {
                 byte[] lockWall = renderWallpaper(renderer, 1080, 2376, true, false);
                 outer.putBytes("description.xml",
-                        metadata(format, name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
+                        metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
                 outer.putBytes("wallpaper/default_wallpaper.jpg",
                         renderWallpaper(renderer, 1080, 2376, false, false), false);
                 outer.putBytes("wallpaper/default_lock_wallpaper.jpg", lockWall, false);

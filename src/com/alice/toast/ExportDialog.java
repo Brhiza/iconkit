@@ -45,7 +45,7 @@ enum ExportDialog {
             case HUAWEI:
                 return "已打包为完整主题壳（自动兼容 Activity 级多图应用）。放入内部存储 Huawei/Themes/ 后，在「主题 → 我的」应用或混搭只选「图标」。";
             case HONOR:
-                return "已打包为完整主题壳并自动控容 ≤96 MB（优先本机应用，兼容多图应用）。放入 Honor/Themes/ 后在混搭中只选「图标」。";
+                return "已打包为完整主题壳并自动控容 ≤96 MB（优先本机应用，兼容多图应用）。放入 Honor/Themes/（新版 MagicOS 可放主题商店 Download/Honor/Themes/）后在混搭中只选「图标」。";
             case XIAOMI:
                 return "已打包为完整主题壳。大陆稳定版需通过设计师账号或第三方工具导入后，在「混搭 → 图标」中应用。";
             case OPPO:
