@@ -202,10 +202,14 @@ class CheckThemes {
             if (f == ThemeArchive.Format.COLOR) {
                 Element root = parseXml(outer.get("themeInfo.xml")).getDocumentElement();
                 check("OplusSmartPhoneThemeInfo".equals(root.getTagName()), "COLOR 根节点异常");
+                check("16000".equals(tagText(root, "EditorVersion")), "COLOR 默认 EditorVersion 异常: " + tagText(root, "EditorVersion"));
                 check(root.getElementsByTagName("packageInfo").getLength() == 1, "COLOR 缺少 packageInfo");
                 check(root.getElementsByTagName("PackageName").getLength() == 1, "COLOR 缺少 PackageName");
                 check(tagText(root, "LastModifyTime").matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"), "COLOR 时间格式异常");
-                entries(outer.get("wallpaper"), "COLOR:wallpaper");
+                Map<String, byte[]> wall = entries(outer.get("wallpaper"), "COLOR:wallpaper");
+                check(wall.containsKey("res/drawable-xxhdpi/oppo_default_wallpaper.jpg")
+                        && wall.containsKey("res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg"),
+                        "COLOR wallpaper 缺少 oppo_default 文件");
                 check(outer.containsKey("picture/res/drawable-xxhdpi/preview_menu.png"), "COLOR 缺少预览图");
                 String idx = new String(images.get("allApps.xml"), StandardCharsets.UTF_8);
                 check(idx.contains("package=\"a.b\"") && idx.contains("package=\"com.synology.DSfile\"") && !idx.contains("dsfile"), "COLOR allApps.xml 异常");
@@ -214,7 +218,14 @@ class CheckThemes {
                 Element root = parseXml(outer.get("description.xml")).getDocumentElement();
                 check("theme".equals(root.getTagName()), "MTZ 根节点应为 theme");
                 check("15".equals(tagText(root, "uiVersion")) && !tagText(root, "miuiAdapterVersion").isEmpty(), "MTZ 版本标记异常");
-                check(outer.containsKey("wallpaper/default_wallpaper.jpg") && outer.containsKey("preview/preview_launcher_0.jpg") && outer.containsKey("preview/preview_lockscreen_0.jpg"), "MTZ 缺少壁纸或预览");
+                check(outer.containsKey("wallpaper/default_wallpaper.jpg")
+                        && outer.containsKey("preview/preview_launcher_0.jpg")
+                        && outer.containsKey("preview/en_US_icons_0.jpg")
+                        && outer.containsKey("preview/en_US_launcher_0.jpg")
+                        && outer.containsKey("preview/preview_lockscreen_0.jpg"), "MTZ 缺少壁纸或预览");
+                check(images.containsKey("transform_config.xml"), "MTZ icons 缺少 transform_config.xml");
+                check("IconTransform".equals(parseXml(images.get("transform_config.xml")).getDocumentElement().getTagName()),
+                        "MTZ transform_config.xml 根节点异常");
             }
             if (f.vivo()) {
                 String desc = new String(outer.get("description.xml"), StandardCharsets.UTF_8);
@@ -243,7 +254,13 @@ class CheckThemes {
                             f + " 脚本含 BOM: " + script);
                     String text = new String(raw, StandardCharsets.UTF_8);
                     check(!text.contains("\r"), f + " 脚本含 CRLF: " + script);
+                    check(!text.contains("chattr"), f + " 脚本不应包含 chattr: " + script);
                 }
+                check(new String(outer.get("post-fs-data.sh"), StandardCharsets.UTF_8).contains("com.xiaomi.market"),
+                        f + " post-fs-data.sh 缺少应用商店图标缓存清理");
+                check(images.containsKey("transform_config.xml"), f + " 内嵌 icons 缺少 transform_config.xml");
+                check("IconTransform".equals(parseXml(images.get("transform_config.xml")).getDocumentElement().getTagName()),
+                        f + " transform_config.xml 根节点异常");
                 check(images.containsKey("res/drawable-xxhdpi/a.b.png")
                         && images.containsKey("res/drawable-xxhdpi/com.synology.DSfile.png")
                         && !images.containsKey("res/drawable-xxhdpi/com.synology.dsfile.png"),
@@ -267,6 +284,16 @@ class CheckThemes {
                 check(expected.getMessage().contains("包名"), "非法包名提示异常");
             }
         }
+
+        // Verify ColorOS EditorVersion override and invalid-value fallback.
+        ByteArrayOutputStream c15Bytes = new ByteArrayOutputStream();
+        ThemeArchive.write(c15Bytes, ThemeArchive.Format.COLOR, "C15", "C15", "Brhiza", "1.0", "15000", sampleIcons, renderer, null);
+        Element c15Root = parseXml(entries(c15Bytes.toByteArray(), "COLOR-15000").get("themeInfo.xml")).getDocumentElement();
+        check("15000".equals(tagText(c15Root, "EditorVersion")), "COLOR 自定义 EditorVersion 异常");
+        ByteArrayOutputStream badEdBytes = new ByteArrayOutputStream();
+        ThemeArchive.write(badEdBytes, ThemeArchive.Format.COLOR, "BadEd", "BadEd", "Brhiza", "1.0", "bad", sampleIcons, renderer, null);
+        Element badEdRoot = parseXml(entries(badEdBytes.toByteArray(), "COLOR-BAD").get("themeInfo.xml")).getDocumentElement();
+        check("16000".equals(tagText(badEdRoot, "EditorVersion")), "COLOR 非法 EditorVersion 应回退 16000");
 
         // Verify ITZ 2000-icon hard cap protection.
         Map<String, String> many = new LinkedHashMap<>();
