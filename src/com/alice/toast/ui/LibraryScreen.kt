@@ -53,13 +53,13 @@ import com.orange.ui.OrangeText
 private val LIBRARY_MODES = listOf("原创", "通用", "锤子原版", "收藏")
 
 @Composable
-fun LibraryScreen(
+internal fun LibraryScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
     onPickForLauncher: (ToastIconEntry) -> Unit,
 ) {
     val windowInfo = OrangeTheme.windowInfo
-    val isExpanded = windowInfo.useHorizontalTwoPane && !state.picking && state.choosingTarget == null
+    val isExpanded = windowInfo.useTwoPaneLayout && !state.picking && state.choosingTarget == null
 
     OrangeTwoPaneLayout(
         showDetailOnCompact = false,
@@ -135,7 +135,7 @@ private fun LibraryMasterPane(
             .padding(
                 top = contentPadding.calculateTopPadding(),
                 start = 16.dp,
-                end = if (OrangeTheme.windowInfo.useHorizontalTwoPane) 12.dp else 16.dp,
+                end = if (OrangeTheme.windowInfo.useTwoPaneLayout) 12.dp else 16.dp,
             ),
     ) {
         if (state.choosingTarget != null) {
@@ -259,7 +259,7 @@ private fun LibraryMasterPane(
                         val tone = state.toneProfile.resolve(key)
                         val hasOverride = state.toneProfile.hasOverride(key)
                         val markedRedraw = !isOrig && state.hasRedraw(icon.id)
-                        val isSelected = state.selectedIcon?.id == icon.id && OrangeTheme.windowInfo.useHorizontalTwoPane
+                        val isSelected = state.selectedIcon?.id == icon.id && OrangeTheme.windowInfo.useTwoPaneLayout
 
                         Column(
                             modifier = Modifier
@@ -305,7 +305,7 @@ private fun LibraryMasterPane(
 }
 
 @Composable
-fun IconDetailPanel(
+internal fun IconDetailPanel(
     state: ToastAppState,
     icon: ToastIconEntry,
     onDismiss: (() -> Unit)?,
