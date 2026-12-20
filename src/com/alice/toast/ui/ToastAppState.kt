@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets
 import java.text.Collator
 import java.util.Locale
 import java.util.TreeMap
+import java.util.TreeSet
 import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONObject
 
@@ -59,10 +60,10 @@ data class SingleToneTarget(val key: String, val label: String)
 data class RedrawTarget(val iconId: String, val iconName: String, val component: String, val appLabel: String)
 data class FeedbackSession(val redrawOnly: Boolean)
 data class LocalConfirmState(val bitmap: Bitmap, val entryId: String, val entryLabel: String)
-data class ExportConfirmState(val format: ExportDialog)
+internal data class ExportConfirmState(val format: ExportDialog)
 data class ExportResultState(val failed: Boolean, val message: String)
 
-class ToastAppState(
+internal class ToastAppState(
     context: Context,
     val picking: Boolean,
 ) {
@@ -209,7 +210,7 @@ class ToastAppState(
                 }
                 val ids = HashSet<String>()
                 val labels = HashMap<String, String>()
-                val secs = sortedSetOf(Collator.getInstance(Locale.CHINA))
+                val secs = TreeSet<String>(Collator.getInstance(Locale.CHINA))
                 for (icon in data) {
                     if (!icon.officialOnly) {
                         ids.add(icon.id)
@@ -653,7 +654,8 @@ class ToastAppState(
     }
 
     fun launchUpdateDownload(data: JSONObject, ctx: Context) {
-        UpdateActivity.start(ctx, data)
+        val activity = ctx as? android.app.Activity ?: return
+        UpdateActivity.start(activity, data)
     }
 
     fun shutdown() {
