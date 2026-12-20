@@ -8150,4 +8150,30 @@
     <item component="ComponentInfo{net.daylio/net.daylio.activities.OverviewActivity}" drawable="toast_mail_b361f029e0" />
     <item component="ComponentInfo{net.xmind.doughnut/net.xmind.doughnut.MainActivity}" drawable="toast_mail_47effb151f" />
     <item component="ComponentInfo{xyz.metiq/xyz.metiq.MainActivity}" drawable="toast_mail_900be11d57" />
+    <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.feature.main.MzRecorderActivity}" drawable="iconf77dd4e4" />
+    <item component="ComponentInfo{com.android.browser/com.android.browser.Shell}" drawable="icon8779236e" />
+    <item component="ComponentInfo{com.aiden.combinedstatus/com.aiden.combinedstatus.Launcher}" drawable="toast_mail_9836a8ae6c" />
+    <item component="ComponentInfo{com.android.packageinstaller/com.panl.installer.ui.LauncherAlias}" drawable="toast_mail_04a965c468" />
+    <item component="ComponentInfo{com.dahuatech.yunruilite/com.dahuatech.yunruilite.YLSplashActivity}" drawable="toast_mail_1e5346e62f" />
+    <item component="ComponentInfo{com.example.c001apk.compose/com.example.c001apk.compose.ui.main.MainActivity}" drawable="toast_mail_735db427fd" />
+    <item component="ComponentInfo{com.example.mybasic.mxhy/com.example.mybasic.mxhy.MainActivity}" drawable="toast_mail_d74c59bb13" />
+    <item component="ComponentInfo{com.example.pilinara/com.example.pilinara.MainActivity}" drawable="toast_mail_42d1e7609e" />
+    <item component="ComponentInfo{com.jin.freeze/com.jin.freeze.ui.LaunchActivity}" drawable="toast_mail_d076e1e316" />
+    <item component="ComponentInfo{com.karen.flymetool/com.karen.flymetool.LauncherAlias}" drawable="toast_mail_ab597630d8" />
+    <item component="ComponentInfo{com.kookong.app/com.kookong.app.MainActivity}" drawable="toast_mail_23db600689" />
+    <item component="ComponentInfo{com.lmspeed.clients.apex/com.lmspeed.clients.apex.MainActivity}" drawable="toast_mail_8e5555beb7" />
+    <item component="ComponentInfo{com.radolyn.ayugram/com.exteragram.messenger.DefaultIcon}" drawable="toast_mail_7c8b1b007f" />
+    <item component="ComponentInfo{com.rcmiku.payload.dumper.compose/com.rcmiku.payload.dumper.compose.MainActivity}" drawable="toast_mail_db403460f6" />
+    <item component="ComponentInfo{com.riseupgames.proshot2/com.riseupgames.proshot2.activities.PermissionsActivity}" drawable="toast_mail_41bdd95da8" />
+    <item component="ComponentInfo{com.stepos.weather/com.hy.weather.stepos.modules.home.WeatherMainActivity}" drawable="toast_mail_a2146c3606" />
+    <item component="ComponentInfo{dev.rikumi.flymemod/dev.rikumi.flymemod.MainActivityLauncher}" drawable="toast_mail_77dde79295" />
+    <item component="ComponentInfo{io.github.abdurazaaqmohammed.MPManager/io.github.abdurazaaqmohammed.MPManager.LauncherDefault}" drawable="toast_mail_9d20d1143c" />
+    <item component="ComponentInfo{io.github.mangi.eta.coexist/io.github.mangi.eta.ui.LauncherIconLiquidGlass}" drawable="toast_mail_c852982bbb" />
+    <item component="ComponentInfo{me.i38.gesture/me.i38.gesture.SettingActivity}" drawable="toast_mail_50b05b670f" />
+    <item component="ComponentInfo{me.yuki.fina/me.weishu.kernelsu.ui.MainActivityGeometry}" drawable="toast_mail_44ef60b020" />
+    <item component="ComponentInfo{one.only.player/one.only.player.MainActivity}" drawable="toast_mail_5982871a7a" />
+    <item component="ComponentInfo{tech.truestudio.tuner.guitartuner/tech.truestudio.tuner.tuner.activity.LA}" drawable="toast_mail_a09c573879" />
+    <item component="ComponentInfo{top.nkbe.appmarket/top.app.market.MainActivity}" drawable="toast_mail_e9f7506f44" />
+    <item component="ComponentInfo{uni.UNIAB1D001/io.dcloud.PandoraEntry}" drawable="toast_mail_feb20b86b8" />
+    <item component="ComponentInfo{uni.app.UNI055B7AD/io.dcloud.uniappxv.UniAppActivity}" drawable="toast_mail_86249c3ab9" />
 </resources>
