@@ -167,29 +167,84 @@ private fun AppsMasterPane(
                 .fillMaxWidth()
                 .height(54.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                OrangeText("本机应用", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary)
+                OrangeText(
+                    "本机应用",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 OrangeText(
                     text = when {
                         state.appsLoading -> "正在核对桌面启动入口…"
                         loaded != null -> "共 ${counts[0]} 个入口 · 待适配 ${counts[1]}"
                         else -> "打开后自动扫描"
                     },
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            val highlightFeedback = counts[1] > 0 || counts[2] > 0
+            Box(
+                modifier = Modifier
+                    .height(34.dp)
+                    .clip(G2RoundedCornerShape(10.dp))
+                    .background(if (highlightFeedback) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill)
+                    .clickable(enabled = !state.exportBusy) {
+                        state.feedbackSession = FeedbackSession(redrawOnly = false)
+                    }
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                OrangeText(
+                    text = "反馈",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (highlightFeedback) colors.primary else colors.textPrimary,
+                    maxLines = 1,
+                )
+            }
+            val highlightExport = choices.isNotEmpty()
+            Box(
+                modifier = Modifier
+                    .height(34.dp)
+                    .clip(G2RoundedCornerShape(10.dp))
+                    .background(if (highlightExport) colors.primary else colors.buttonGrayFill)
+                    .clickable(enabled = !state.exportBusy) {
+                        state.showQuickExportSheet = true
+                    }
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                OrangeText(
+                    text = if (state.exportBusy) "导出中" else "导出",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (highlightExport) colors.onPrimary else colors.textPrimary,
+                    maxLines = 1,
                 )
             }
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(G2RoundedCornerShape(12.dp))
+                    .size(34.dp)
+                    .clip(G2RoundedCornerShape(10.dp))
                     .background(colors.buttonGrayFill)
                     .clickable(enabled = !state.appsLoading) { state.ensureAppsLoaded(force = true) },
                 contentAlignment = Alignment.Center,
             ) {
-                ToastRefreshIcon(size = 18.dp, tint = colors.textPrimary)
+                ToastRefreshIcon(size = 17.dp, tint = colors.textPrimary)
             }
+        }
+
+        if (state.exportBusy) {
+            ExportProgressCard(state, horizontalPadding = 0.dp)
+            Spacer(Modifier.height(8.dp))
         }
 
         OrangeSearchBar(
@@ -414,6 +469,19 @@ internal fun AppDetailPanel(
                         onPickImageFile(app)
                     },
                 )
+                if (app.toast == null || app.auto) {
+                    OrangeDivider(startIndent = 52.dp)
+                    OrangeListItem(
+                        title = "提交适配反馈",
+                        subtitle = if (app.toast == null) "附带入口与原图标发给维护者" else "仅按包名匹配，可补充精确启动入口",
+                        leading = { ToastFeedbackIcon(size = 20.dp, tint = colors.primary) },
+                        showChevron = true,
+                        onClick = {
+                            onDismiss?.invoke()
+                            state.feedbackSession = FeedbackSession(redrawOnly = false, focusedAppId = app.id)
+                        },
+                    )
+                }
             }
 
             if (key != null && !isStale) {

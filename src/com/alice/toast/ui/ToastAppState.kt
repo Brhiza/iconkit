@@ -58,7 +58,7 @@ data class ToastIconEntry(
 
 data class SingleToneTarget(val key: String, val label: String)
 data class RedrawTarget(val iconId: String, val iconName: String, val component: String, val appLabel: String)
-data class FeedbackSession(val redrawOnly: Boolean)
+data class FeedbackSession(val redrawOnly: Boolean, val focusedAppId: String? = null)
 data class LocalConfirmState(val bitmap: Bitmap, val entryId: String, val entryLabel: String)
 internal data class ExportConfirmState(val format: ExportDialog)
 data class ExportResultState(val failed: Boolean, val message: String)
@@ -121,6 +121,7 @@ internal class ToastAppState(
     var redrawTarget by mutableStateOf<RedrawTarget?>(null)
     var feedbackSession by mutableStateOf<FeedbackSession?>(null)
     var exportConfirm by mutableStateOf<ExportConfirmState?>(null)
+    var showQuickExportSheet by mutableStateOf(false)
     var installedPacksForTarget by mutableStateOf<CustomUiApps.Entry?>(null)
     var installedPacksMap by mutableStateOf<Map<String, String>>(emptyMap())
     var browsingPackIcons by mutableStateOf<Pair<String, IconSources.PackIcons>?>(null)

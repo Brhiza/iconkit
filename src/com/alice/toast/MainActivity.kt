@@ -290,6 +290,7 @@ class MainActivity : ComponentActivity() {
                                         appState.toast("无法创建反馈文件，请检查系统文件管理")
                                     }
                                 }
+                                QuickExportSheet(appState)
                                 ExportConfirmSheet(appState) { fmt, devOnly ->
                                     appState.pendingExportFormat = fmt
                                     appState.pendingExportDeviceOnly = devOnly
