@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.orange.core.motion.orangeOverScroll
@@ -77,7 +78,7 @@ internal fun ExportScreen(
                 }
 
                 if (state.exportBusy) {
-                    BoxCardProgress(state)
+                    ExportProgressCard(state)
                     Spacer(Modifier.height(12.dp))
                 }
 
@@ -168,12 +169,15 @@ internal fun ExportScreen(
 }
 
 @Composable
-private fun BoxCardProgress(state: ToastAppState) {
+internal fun ExportProgressCard(
+    state: ToastAppState,
+    horizontalPadding: Dp = 16.dp,
+) {
     val colors = OrangeTheme.colors
     OrangeCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = horizontalPadding),
         containerColor = colors.primary.copy(alpha = 0.08f),
     ) {
         Row(
