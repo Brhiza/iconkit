@@ -19,15 +19,25 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.orange.core.motion.OrangeNoSystemOverscroll
 import com.orange.core.theme.OrangeTheme
@@ -144,12 +154,25 @@ class MainActivity : ComponentActivity() {
             ) {
                 CompositionLocalProvider(LocalOrangeGlassQuality provides OrangeGlassQuality.Balanced) {
                     OrangeNoSystemOverscroll {
+                        val layoutDir = LocalLayoutDirection.current
+                        val systemSafe = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
                         if (picking) {
-                            LibraryScreen(
-                                state = appState,
-                                contentPadding = PaddingValues(top = 8.dp, bottom = 12.dp),
-                                onPickForLauncher = onPickLauncherIcon,
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(OrangeTheme.colors.pageBackground),
+                            ) {
+                                LibraryScreen(
+                                    state = appState,
+                                    contentPadding = PaddingValues(
+                                        start = systemSafe.calculateStartPadding(layoutDir),
+                                        top = systemSafe.calculateTopPadding() + 4.dp,
+                                        end = systemSafe.calculateEndPadding(layoutDir),
+                                        bottom = systemSafe.calculateBottomPadding() + 12.dp,
+                                    ),
+                                    onPickForLauncher = onPickLauncherIcon,
+                                )
+                            }
                         } else {
                             LaunchedEffect(appState.selectedTab) {
                                 if (appState.selectedTab == 1 || appState.selectedTab == 3) {
@@ -184,7 +207,13 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize(),
                                 navStyle = OrangeNavStyle.Duo,
                                 navScrollBehavior = navScrollBehavior,
-                            ) { contentPadding ->
+                            ) { rawPadding ->
+                                val contentPadding = PaddingValues(
+                                    start = maxOf(rawPadding.calculateStartPadding(layoutDir), systemSafe.calculateStartPadding(layoutDir)),
+                                    top = maxOf(rawPadding.calculateTopPadding(), systemSafe.calculateTopPadding()),
+                                    end = maxOf(rawPadding.calculateEndPadding(layoutDir), systemSafe.calculateEndPadding(layoutDir)),
+                                    bottom = maxOf(rawPadding.calculateBottomPadding(), systemSafe.calculateBottomPadding()),
+                                )
                                 when (appState.selectedTab) {
                                     0 -> LibraryScreen(appState, contentPadding, onPickLauncherIcon)
                                     1 -> AppsScreen(appState, contentPadding) { entry ->
