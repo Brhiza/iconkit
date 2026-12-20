@@ -703,7 +703,7 @@ internal fun RedrawSheet(state: ToastAppState) {
             ) {
                 if (target.component.isNotEmpty()) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        LauncherDrawableImage(target.component, 60.dp)
+                        LauncherDrawableImage(target.component, 60.dp, loader = state.iconLoader)
                         Spacer(Modifier.height(6.dp))
                         OrangeText("本机原图标", fontSize = 11.sp, color = colors.textSecondary)
                     }
@@ -981,7 +981,12 @@ internal fun FeedbackSheet(
                                 onClick = { if (checked) selectedApps.remove(app.id) else selectedApps.add(app.id) },
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    ToastIconImage(state.iconLoader, app.key(state.preferOriginals), null, 36.dp)
+                                    val iconKey = state.choices[app.id] ?: app.key(state.preferOriginals)
+                                    if (iconKey != null) {
+                                        ToastIconImage(state.iconLoader, iconKey, null, 36.dp)
+                                    } else {
+                                        LauncherDrawableImage(app.id, 36.dp, loader = state.iconLoader)
+                                    }
                                     Spacer(Modifier.width(10.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         OrangeText(app.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
