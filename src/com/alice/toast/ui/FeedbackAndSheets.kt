@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,6 +87,7 @@ internal fun FeedbackScreen(
     contentPadding: PaddingValues,
 ) {
     val colors = OrangeTheme.colors
+    val layoutDir = LocalLayoutDirection.current
     val redraws = state.redrawItems
 
     Column(
@@ -92,7 +96,9 @@ internal fun FeedbackScreen(
             .orangeOverScroll()
             .verticalScroll(rememberScrollState())
             .padding(
+                start = contentPadding.calculateStartPadding(layoutDir),
                 top = contentPadding.calculateTopPadding() + 8.dp,
+                end = contentPadding.calculateEndPadding(layoutDir),
                 bottom = contentPadding.calculateBottomPadding() + 24.dp,
             ),
     ) {

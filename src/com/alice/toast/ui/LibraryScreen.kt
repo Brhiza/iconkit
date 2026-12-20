@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,10 +84,15 @@ internal fun LibraryScreen(
         },
         detailPane = {
             val selected = state.selectedIcon
+            val layoutDir = LocalLayoutDirection.current
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = contentPadding.calculateTopPadding(), end = 16.dp, bottom = contentPadding.calculateBottomPadding()),
+                    .padding(
+                        top = contentPadding.calculateTopPadding(),
+                        end = contentPadding.calculateEndPadding(layoutDir) + 16.dp,
+                        bottom = contentPadding.calculateBottomPadding(),
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 if (selected != null && !state.picking && state.choosingTarget == null) {
@@ -119,6 +127,7 @@ private fun LibraryMasterPane(
     onIconClick: (ToastIconEntry) -> Unit,
 ) {
     val colors = OrangeTheme.colors
+    val layoutDir = LocalLayoutDirection.current
     val categories = remember(state.library, state.libraryMode, state.favVersion) {
         state.availableCategories()
     }
@@ -138,8 +147,8 @@ private fun LibraryMasterPane(
             .fillMaxSize()
             .padding(
                 top = contentPadding.calculateTopPadding(),
-                start = 16.dp,
-                end = if (OrangeTheme.windowInfo.useTwoPaneLayout) 12.dp else 16.dp,
+                start = contentPadding.calculateStartPadding(layoutDir) + 16.dp,
+                end = if (OrangeTheme.windowInfo.useTwoPaneLayout) 12.dp else contentPadding.calculateEndPadding(layoutDir) + 16.dp,
             ),
     ) {
         if (state.choosingTarget != null) {
