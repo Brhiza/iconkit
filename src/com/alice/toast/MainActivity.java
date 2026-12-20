@@ -215,15 +215,15 @@ public final class MainActivity extends Activity {
     }
 
     private void buildLibraryPage() {
-        libraryPage = layout(this, true);
+        libraryPage = ToastUi.layout(this, true);
         libraryPage.setFocusableInTouchMode(true);
         libraryPage.setBackgroundColor(MILK);
 
         // Choosing-for-app banner (shown only when picking from Tab "本机").
-        choosingBanner = layout(this, false);
+        choosingBanner = ToastUi.layout(this, false);
         choosingBanner.setBackground(roundStroke(this, ToastUi.ACCENT_SOFT, 14, ACCENT, 1));
         choosingBanner.setPadding(dp(12), dp(8), dp(8), dp(8));
-        choosingLabel = text(this, "", 13, ACCENT, true);
+        choosingLabel = ToastUi.text(this, "", 13, ACCENT, true);
         choosingBanner.addView(choosingLabel, new LinearLayout.LayoutParams(0, -2, 1));
         TextView cancelPick = secondaryButton(this, "取消");
         cancelPick.setTextSize(12);
@@ -238,11 +238,11 @@ public final class MainActivity extends Activity {
         libraryPage.addView(choosingBanner, gapTop(this, -2, 4));
 
         // Compact header.
-        header = layout(this, false);
+        header = ToastUi.layout(this, false);
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.toast_self);
         header.addView(logo, dp(38), dp(38));
-        TextView title = text(this, PACK_NAME, 21, INK, true);
+        TextView title = ToastUi.text(this, PACK_NAME, 21, INK, true);
         title.setPadding(dp(10), 0, dp(8), 0);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         countBadge = badge(this, "读取中", CREAM, MUTED);
@@ -250,13 +250,13 @@ public final class MainActivity extends Activity {
         libraryPage.addView(header, -1, dp(52));
 
         // Fixed-height 4-way segmented capsule.
-        LinearLayout segment = layout(this, false);
+        LinearLayout segment = ToastUi.layout(this, false);
         segment.setBackground(round(this, CREAM, 14));
         int sp = dp(3);
         segment.setPadding(sp, sp, sp, sp);
         for (int i = 0; i < LIB_MODES.length; i++) {
             final int next = i;
-            TextView b = text(this, LIB_MODES[i], 13, MUTED, false);
+            TextView b = ToastUi.text(this, LIB_MODES[i], 13, MUTED, false);
             b.setGravity(Gravity.CENTER);
             b.setOnClickListener(v -> {
                 hideKeyboard();
@@ -272,7 +272,7 @@ public final class MainActivity extends Activity {
         libraryPage.addView(segment, gapTop(this, dp(38), 2));
 
         // Search bar.
-        LinearLayout bar = layout(this, false);
+        LinearLayout bar = ToastUi.layout(this, false);
         bar.setBackground(roundStroke(this, WHITE, 14, BORDER, 1));
         bar.setPadding(dp(12), 0, dp(4), 0);
         Drawable sIcon = ToastIcons.search(this, 18);
@@ -297,12 +297,12 @@ public final class MainActivity extends Activity {
         // Category chips.
         categoriesScroll = new HorizontalScrollView(this);
         categoriesScroll.setHorizontalScrollBarEnabled(false);
-        chips = layout(this, false);
+        chips = ToastUi.layout(this, false);
         categoriesScroll.addView(chips);
         libraryPage.addView(categoriesScroll, gapTop(this, dp(42), 4));
 
         // Smartisan copyright notice (visible on mode == 2 only).
-        notice = text(this, COPYRIGHT, 11, MUTED, false);
+        notice = ToastUi.text(this, COPYRIGHT, 11, MUTED, false);
         notice.setGravity(Gravity.CENTER);
         notice.setBackground(round(this, CREAM, 10));
         notice.setVisibility(View.GONE);
@@ -330,7 +330,7 @@ public final class MainActivity extends Activity {
     }
 
     private void buildShell() {
-        shell = layout(this, true);
+        shell = ToastUi.layout(this, true);
         shell.setBackgroundColor(MILK);
 
         pageHost = new FrameLayout(this);
@@ -342,11 +342,11 @@ public final class MainActivity extends Activity {
             pageHost.addView(feedbackPage.rootView(), new FrameLayout.LayoutParams(-1, -1));
         }
 
-        navChrome = layout(this, true);
+        navChrome = ToastUi.layout(this, true);
         navChrome.setBackgroundColor(MILK);
         navDivider = new View(this);
         navDivider.setBackgroundColor(BORDER);
-        navContainer = layout(this, false);
+        navContainer = ToastUi.layout(this, false);
 
         for (int i = 0; i < NAV_LABELS.length; i++) {
             final int next = i;
@@ -354,14 +354,14 @@ public final class MainActivity extends Activity {
             wrap.setBackground(ripple(this, Color.TRANSPARENT, 14, 0));
             wrap.setFocusable(true);
 
-            LinearLayout inner = layout(this, true);
+            LinearLayout inner = ToastUi.layout(this, true);
             inner.setGravity(Gravity.CENTER);
             ImageView iv = new ImageView(this);
             Drawable d = makeNavIcon(i);
             iv.setImageDrawable(d);
             navIcons[i] = iv;
             inner.addView(iv, dp(22), dp(22));
-            TextView lbl = text(this, NAV_LABELS[i], 11, MUTED, true);
+            TextView lbl = ToastUi.text(this, NAV_LABELS[i], 11, MUTED, true);
             lbl.setGravity(Gravity.CENTER);
             navTexts[i] = lbl;
             LinearLayout.LayoutParams lblLp = new LinearLayout.LayoutParams(-2, -2);
@@ -370,7 +370,7 @@ public final class MainActivity extends Activity {
 
             wrap.addView(inner, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
             if (i == 3) {
-                feedbackNavBadge = text(this, "", 10, Color.WHITE, true);
+                feedbackNavBadge = ToastUi.text(this, "", 10, Color.WHITE, true);
                 feedbackNavBadge.setGravity(Gravity.CENTER);
                 feedbackNavBadge.setBackground(round(this, DANGER, 9));
                 feedbackNavBadge.setPadding(dp(5), 0, dp(5), 0);
@@ -795,7 +795,7 @@ public final class MainActivity extends Activity {
             return;
         }
 
-        LinearLayout body = layout(this, true);
+        LinearLayout body = ToastUi.layout(this, true);
         body.setGravity(Gravity.CENTER_HORIZONTAL);
 
         FrameLayout stage = new FrameLayout(this);
@@ -810,11 +810,11 @@ public final class MainActivity extends Activity {
         stage.addView(picture, new FrameLayout.LayoutParams(imgPx, imgPx, Gravity.CENTER));
         body.addView(stage, new LinearLayout.LayoutParams(-1, dp(168)));
 
-        TextView name = text(this, icon.name, 19, INK, true);
+        TextView name = ToastUi.text(this, icon.name, 19, INK, true);
         name.setGravity(Gravity.CENTER);
         body.addView(name, gapTop(this, -2, 12));
 
-        LinearLayout tags = layout(this, false);
+        LinearLayout tags = ToastUi.layout(this, false);
         tags.setGravity(Gravity.CENTER);
         tags.addView(badge(this, icon.section, CREAM, MUTED));
         TextView srcBadge = badge(this, isOriginal ? "锤子原版" : "吐司原创",
@@ -844,7 +844,7 @@ public final class MainActivity extends Activity {
 
         Dialog[] ref = new Dialog[1];
         if (custom != null && custom.choosing()) {
-            LinearLayout actions = layout(this, false);
+            LinearLayout actions = ToastUi.layout(this, false);
             TextView cancel = secondaryButton(this, "再看看");
             TextView pickBtn = primaryButton(this, "设为图标");
             cancel.setOnClickListener(v -> { if (ref[0] != null) ref[0].dismiss(); });
@@ -957,7 +957,7 @@ public final class MainActivity extends Activity {
             LinearLayout tile = (LinearLayout) recycled;
             TileHolder holder;
             if (tile == null) {
-                tile = layout(MainActivity.this, true);
+                tile = ToastUi.layout(MainActivity.this, true);
                 tile.setGravity(Gravity.CENTER);
                 tile.setPadding(dp(3), dp(6), dp(3), dp(5));
 
@@ -972,7 +972,7 @@ public final class MainActivity extends Activity {
                 iconBox.addView(dot, dotLp);
 
                 tile.addView(iconBox, dp(64), dp(62));
-                TextView label = text(MainActivity.this, "", 12, INK, false);
+                TextView label = ToastUi.text(MainActivity.this, "", 12, INK, false);
                 label.setGravity(Gravity.CENTER);
                 label.setAutoSizeTextTypeUniformWithConfiguration(10, 12, 1, TypedValue.COMPLEX_UNIT_SP);
                 tile.addView(label, gapTop(MainActivity.this, dp(19), 3));
