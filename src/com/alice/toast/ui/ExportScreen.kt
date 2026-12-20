@@ -34,7 +34,7 @@ import com.orange.ui.OrangeTagTone
 import com.orange.ui.OrangeText
 
 @Composable
-fun ExportScreen(
+internal fun ExportScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
 ) {

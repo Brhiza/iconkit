@@ -79,7 +79,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun FeedbackScreen(
+internal fun FeedbackScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
 ) {
@@ -242,7 +242,7 @@ private val TONE_PRESETS = listOf(
 )
 
 @Composable
-fun GlobalToneSheet(state: ToastAppState) {
+internal fun GlobalToneSheet(state: ToastAppState) {
     if (!state.showGlobalToneSheet) return
     val colors = OrangeTheme.colors
     val initial = state.toneProfile.global
@@ -418,7 +418,7 @@ fun GlobalToneSheet(state: ToastAppState) {
 }
 
 @Composable
-fun SingleToneSheet(state: ToastAppState) {
+internal fun SingleToneSheet(state: ToastAppState) {
     val target = state.singleToneTarget ?: return
     val colors = OrangeTheme.colors
     val existing = state.toneProfile.overrides[target.key]
@@ -570,7 +570,7 @@ private fun ToneSliderRow(
 }
 
 @Composable
-fun OverrideListSheet(state: ToastAppState) {
+internal fun OverrideListSheet(state: ToastAppState) {
     if (!state.showOverrideListSheet) return
     val colors = OrangeTheme.colors
     val overrides = state.toneProfile.overrides.entries.toList()
@@ -657,7 +657,7 @@ fun OverrideListSheet(state: ToastAppState) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RedrawSheet(state: ToastAppState) {
+internal fun RedrawSheet(state: ToastAppState) {
     val target = state.redrawTarget ?: return
     val colors = OrangeTheme.colors
     val existing = remember(target.iconId, target.component) {
@@ -785,7 +785,7 @@ fun RedrawSheet(state: ToastAppState) {
 }
 
 @Composable
-fun FeedbackSheet(
+internal fun FeedbackSheet(
     state: ToastAppState,
     onRequestSaveZip: (File) -> Unit,
 ) {
@@ -1044,7 +1044,7 @@ fun FeedbackSheet(
 }
 
 @Composable
-fun ExportConfirmSheet(
+internal fun ExportConfirmSheet(
     state: ToastAppState,
     onRequestCreateFile: (ExportDialog, Boolean) -> Unit,
 ) {
@@ -1117,7 +1117,7 @@ fun ExportConfirmSheet(
 }
 
 @Composable
-fun InstalledPackPickerSheet(state: ToastAppState) {
+internal fun InstalledPackPickerSheet(state: ToastAppState) {
     val targetApp = state.installedPacksForTarget ?: return
     val browsing = state.browsingPackIcons
     val colors = OrangeTheme.colors
@@ -1199,7 +1199,7 @@ fun InstalledPackPickerSheet(state: ToastAppState) {
 }
 
 @Composable
-fun LocalIconConfirmSheet(state: ToastAppState) {
+internal fun LocalIconConfirmSheet(state: ToastAppState) {
     val confirm = state.localConfirm ?: return
     val colors = OrangeTheme.colors
     OrangeBottomSheet(
@@ -1245,7 +1245,7 @@ fun LocalIconConfirmSheet(state: ToastAppState) {
 }
 
 @Composable
-fun AppDialogs(state: ToastAppState) {
+internal fun AppDialogs(state: ToastAppState) {
     val ctx = LocalContext.current
     val exportRes = state.exportResult
     OrangeDialog(
