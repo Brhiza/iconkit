@@ -112,6 +112,38 @@ final class IconLoader {
         return key == null ? null : cache.get("f:" + key);
     }
 
+    Bitmap loadThumbnailSync(String key, int targetPx) {
+        if (key == null) return null;
+        String cacheKey = "t:" + targetPx + ":" + key;
+        Bitmap cached = cache.get(cacheKey);
+        if (cached != null) return cached;
+        Bitmap loaded = decodeSampled(key, targetPx);
+        if (loaded != null) cache.put(cacheKey, loaded);
+        return loaded;
+    }
+
+    Bitmap loadFullSync(String key) {
+        if (key == null) return null;
+        Bitmap cached = getCachedFull(key);
+        if (cached != null) return cached;
+        Bitmap loaded = decodeSampled(key, 0);
+        if (loaded != null) cache.put("f:" + key, loaded);
+        return loaded;
+    }
+
+    Bitmap loadPackPreviewSync(IconSources.PackIcons pack, String name, int targetPx) {
+        String cacheKey = pack.pkg + ":" + name + ":" + targetPx;
+        Bitmap cached = packCache.get(cacheKey);
+        if (cached != null) return cached;
+        try {
+            Bitmap loaded = pack.bitmap(name, targetPx);
+            if (loaded != null) packCache.put(cacheKey, loaded);
+            return loaded;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     void bindThumbnail(ImageView image, String key, int targetPx) {
         Object tag = image.getTag();
         if (tag instanceof Future<?>) ((Future<?>) tag).cancel(false);

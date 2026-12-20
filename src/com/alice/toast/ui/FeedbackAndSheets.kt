@@ -1,0 +1,1283 @@
+package com.alice.toast
+
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.orange.core.motion.orangeOverScroll
+import com.orange.core.shape.G2RoundedCornerShape
+import com.orange.core.theme.OrangeTheme
+import com.orange.navigation.OrangeCenteredContent
+import com.orange.preference.OrangeNavigationPreference
+import com.orange.preference.OrangePreferenceCategory
+import com.orange.preference.OrangePreferenceDivider
+import com.orange.preference.OrangeSwitchPreference
+import com.orange.preference.OrangeTextPreference
+import com.orange.ui.OrangeBottomSheet
+import com.orange.ui.OrangeButton
+import com.orange.ui.OrangeButtonStyle
+import com.orange.ui.OrangeCard
+import com.orange.ui.OrangeCheckbox
+import com.orange.ui.OrangeChip
+import com.orange.ui.OrangeDialog
+import com.orange.ui.OrangeDivider
+import com.orange.ui.OrangeFilterChip
+import com.orange.ui.OrangeListItem
+import com.orange.ui.OrangeScrollableTabRow
+import com.orange.ui.OrangeSearchBar
+import com.orange.ui.OrangeSlider
+import com.orange.ui.OrangeTag
+import com.orange.ui.OrangeTagTone
+import com.orange.ui.OrangeText
+import com.orange.ui.OrangeTextArea
+import java.io.File
+import java.util.Locale
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun FeedbackScreen(
+    state: ToastAppState,
+    contentPadding: PaddingValues,
+) {
+    val colors = OrangeTheme.colors
+    val redraws = state.redrawItems
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .orangeOverScroll()
+            .verticalScroll(rememberScrollState())
+            .padding(
+                top = contentPadding.calculateTopPadding() + 8.dp,
+                bottom = contentPadding.calculateBottomPadding() + 24.dp,
+            ),
+    ) {
+        OrangeCenteredContent(maxWidth = 680.dp) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                OrangeText(
+                    text = "反馈与关于",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+
+                OrangePreferenceCategory(title = "反馈中心") {
+                    OrangeNavigationPreference(
+                        title = "提交适配反馈",
+                        summary = "勾选未适配或按包名匹配的应用，打包发给维护者",
+                        leading = { ToastFeedbackIcon(size = 20.dp, tint = colors.primary) },
+                        onClick = { state.feedbackSession = FeedbackSession(redrawOnly = false) },
+                    )
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                OrangePreferenceCategory(
+                    title = if (redraws.isEmpty()) "图标重绘建议" else "图标重绘建议（${redraws.size} 枚）",
+                ) {
+                    if (redraws.isEmpty()) {
+                        OrangeText(
+                            text = "在「图库」或「本机」点开任意吐司原创图标，选择「不满意 · 建议重绘」即可加入。",
+                            fontSize = 13.sp,
+                            color = colors.textSecondary,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    } else {
+                        redraws.take(5).forEachIndexed { idx, item ->
+                            if (idx > 0) OrangePreferenceDivider()
+                            OrangeListItem(
+                                title = item.iconName + if (item.appLabel.isEmpty()) "" else " · ${item.appLabel}",
+                                subtitle = item.summaryText(),
+                                leading = {
+                                    ToastIconImage(
+                                        loader = state.iconLoader,
+                                        key = "t/${item.iconId}",
+                                        tone = null,
+                                        size = 38.dp,
+                                    )
+                                },
+                                trailing = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(G2RoundedCornerShape(10.dp))
+                                            .background(colors.destructive.copy(alpha = 0.12f))
+                                            .clickable { state.removeRedraw(item.key()) },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        ToastTrashIcon(size = 16.dp, tint = colors.destructive)
+                                    }
+                                },
+                            )
+                        }
+                        if (redraws.size > 5) {
+                            OrangeText(
+                                text = "还有 ${redraws.size - 5} 枚未展开，点击下方查看全部",
+                                fontSize = 11.sp,
+                                color = colors.textTertiary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 6.dp),
+                            )
+                        }
+                        Box(modifier = Modifier.padding(14.dp)) {
+                            OrangeButton(
+                                onClick = { state.feedbackSession = FeedbackSession(redrawOnly = true) },
+                                style = OrangeButtonStyle.Primary,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                OrangeText("查看并发送重绘建议", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                OrangePreferenceCategory(title = "版本更新") {
+                    OrangeTextPreference(
+                        title = Product.NAME,
+                        summary = "当前版本 ${state.versionName}",
+                        value = if (state.checkingUpdate) "检查中…" else "检查更新",
+                        enabled = !state.checkingUpdate,
+                        onClick = { state.checkUpdates(manual = true) },
+                    )
+                    OrangePreferenceDivider()
+                    OrangeSwitchPreference(
+                        title = "打开时自动检查更新",
+                        summary = "每 24 小时最多联网检查一次",
+                        checked = state.autoUpdate,
+                        onCheckedChange = { state.setAutoUpdateEnabled(it) },
+                    )
+                    if (state.hasPendingUpdateReminder) {
+                        OrangePreferenceDivider()
+                        OrangeSwitchPreference(
+                            title = "反馈后提醒新版一次",
+                            checked = true,
+                            onCheckedChange = { state.setPendingReminderEnabled(it) },
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                OrangePreferenceCategory(
+                    title = "使用说明",
+                    footer = TOAST_COPYRIGHT,
+                ) {
+                    OrangeTextPreference(
+                        title = "整套应用",
+                        summary = "在支持第三方图标包的桌面设置里选择「${Product.NAME}」。",
+                    )
+                    OrangePreferenceDivider()
+                    OrangeTextPreference(
+                        title = "单枚替换",
+                        summary = "长按桌面图标选择编辑，直接从吐司图库挑选（微调会同步生效）。",
+                    )
+                    OrangePreferenceDivider()
+                    OrangeTextPreference(
+                        title = "批量自选与主题",
+                        summary = "在「本机」替换图标，再去「导出」生成个性版 APK、厂商主题或 Magisk 模块。",
+                    )
+                }
+            }
+        }
+    }
+}
+
+private data class TonePreset(val name: String, val tone: IconTone)
+
+private val TONE_PRESETS = listOf(
+    TonePreset("默认", IconTone.DEFAULT),
+    TonePreset("明亮", IconTone(8, -7, 108, 3)),
+    TonePreset("冷白", IconTone(4, -18, 100, 2)),
+    TonePreset("暖调", IconTone(3, 14, 95, 0)),
+    TonePreset("黑白", IconTone(2, 0, 0, 8)),
+)
+
+@Composable
+fun GlobalToneSheet(state: ToastAppState) {
+    if (!state.showGlobalToneSheet) return
+    val colors = OrangeTheme.colors
+    val initial = state.toneProfile.global
+    var scale by remember(initial) { mutableIntStateOf(initial.scale) }
+    var brightness by remember(initial) { mutableIntStateOf(initial.brightness) }
+    var warmth by remember(initial) { mutableIntStateOf(initial.warmth) }
+    var saturation by remember(initial) { mutableIntStateOf(initial.saturation) }
+    var contrast by remember(initial) { mutableIntStateOf(initial.contrast) }
+    var official by remember(initial) { mutableStateOf(initial.official) }
+    var local by remember(initial) { mutableStateOf(initial.local) }
+    var darkBg by remember { mutableStateOf(true) }
+
+    val previewTone = remember(scale, brightness, warmth, saturation, contrast, official, local) {
+        IconTone(brightness, warmth, saturation, contrast, scale, official, local)
+    }
+    val localSample = remember(state.choices) {
+        state.choices.values.firstOrNull { it.startsWith("u/") }
+    }
+    val keys = remember(state.library, localSample) {
+        val preferred = listOf("iconbe3df197", "iconc0cc5517", "icon9b94ba82", "cn_red", "cn_meituan", "icon98e57426", "icon23c27238", "icon2613de68")
+        val fallback = state.sampleToastKeys(8)
+        var fb = 0
+        preferred.mapIndexed { i, id ->
+            when {
+                i == 6 -> {
+                    val defOrig = "s_7c5bef4db09e4f29884bbba9eb28469c"
+                    if (state.hasOriginalAsset(defOrig)) "s/$defOrig" else state.sampleOriginalKey()
+                }
+                i == 7 && localSample != null -> localSample
+                state.hasIcon(id) -> "t/$id"
+                fallback.isNotEmpty() -> fallback[(fb++) % fallback.size]
+                else -> null
+            }
+        }
+    }
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.showGlobalToneSheet = false },
+        title = "全局图标微调",
+        headerTrailing = {
+            OrangeChip(
+                label = if (darkBg) "浅色底" else "深色底",
+                onClick = { darkBg = !darkBg },
+                minHeight = 30.dp,
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 520.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(G2RoundedCornerShape(16.dp))
+                    .background(if (darkBg) Color(0xFF292C34) else Color(0xFFE6E9ED))
+                    .padding(vertical = 10.dp, horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (rowIdx in 0..1) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        for (colIdx in 0..3) {
+                            val k = keys[rowIdx * 4 + colIdx]
+                            ToastIconImage(
+                                loader = state.iconLoader,
+                                key = k,
+                                tone = if (previewTone.applies(k)) previewTone else null,
+                                size = 44.dp,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                TONE_PRESETS.forEachIndexed { idx, preset ->
+                    val chosen = if (idx == 0) previewTone.isDefault
+                    else brightness == preset.tone.brightness && warmth == preset.tone.warmth &&
+                        saturation == preset.tone.saturation && contrast == preset.tone.contrast
+                    OrangeChip(
+                        label = preset.name,
+                        selected = chosen,
+                        onClick = {
+                            if (idx == 0) scale = IconTone.DEFAULT_SCALE
+                            brightness = preset.tone.brightness
+                            warmth = preset.tone.warmth
+                            saturation = preset.tone.saturation
+                            contrast = preset.tone.contrast
+                        },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            ToneSliderRow("大小", "$scale%", scale.toFloat(), 70f..150f, 100f) { scale = it.roundToInt() }
+            ToneSliderRow("亮度", "${if (brightness > 0) "+" else ""}$brightness", brightness.toFloat(), -30f..30f, 0f) { brightness = it.roundToInt() }
+            ToneSliderRow("冷暖", if (warmth == 0) "0" else if (warmth < 0) "冷 ${-warmth}" else "暖 $warmth", warmth.toFloat(), -40f..40f, 0f) { warmth = it.roundToInt() }
+            ToneSliderRow("饱和度", "$saturation%", saturation.toFloat(), 0f..160f, 100f) { saturation = it.roundToInt() }
+            ToneSliderRow("对比度", "${if (contrast > 0) "+" else ""}$contrast", contrast.toFloat(), -30f..30f, 0f) { contrast = it.roundToInt() }
+
+            Spacer(Modifier.height(8.dp))
+            OrangeText("默认仅微调吐司原创，可按需勾选其他来源", fontSize = 12.sp, color = colors.textSecondary)
+            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.weight(1f).clickable { official = !official }.padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OrangeCheckbox(checked = official, onCheckedChange = { official = it })
+                    Spacer(Modifier.width(8.dp))
+                    OrangeText("锤子原版", fontSize = 13.sp, color = colors.textPrimary)
+                }
+                Row(
+                    modifier = Modifier.weight(1f).clickable { local = !local }.padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OrangeCheckbox(checked = local, onCheckedChange = { local = it })
+                    Spacer(Modifier.width(8.dp))
+                    OrangeText("本地图标", fontSize = 13.sp, color = colors.textPrimary)
+                }
+            }
+
+            if (state.toneProfile.overrideCount() > 0) {
+                Spacer(Modifier.height(6.dp))
+                OrangeCard(
+                    containerColor = colors.primary.copy(alpha = 0.08f),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    onClick = {
+                        state.showGlobalToneSheet = false
+                        state.showOverrideListSheet = true
+                    },
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        OrangeText(
+                            "另有 ${state.toneProfile.overrideCount()} 枚单枚微调优先于全局",
+                            fontSize = 12.sp,
+                            color = colors.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OrangeText("管理", fontSize = 12.sp, color = colors.primary, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OrangeButton(
+                    onClick = { state.showGlobalToneSheet = false },
+                    style = OrangeButtonStyle.Secondary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                }
+                OrangeButton(
+                    onClick = {
+                        state.showGlobalToneSheet = false
+                        state.saveGlobalTone(previewTone)
+                    },
+                    style = OrangeButtonStyle.Primary,
+                    modifier = Modifier.weight(1.3f),
+                ) {
+                    OrangeText("保存全局", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SingleToneSheet(state: ToastAppState) {
+    val target = state.singleToneTarget ?: return
+    val colors = OrangeTheme.colors
+    val existing = state.toneProfile.overrides[target.key]
+    val fallback = if (state.toneProfile.global.applies(target.key)) state.toneProfile.global else IconTone.DEFAULT
+    val initial = existing ?: fallback
+
+    var scale by remember(target.key) { mutableIntStateOf(initial.scale) }
+    var brightness by remember(target.key) { mutableIntStateOf(initial.brightness) }
+    var warmth by remember(target.key) { mutableIntStateOf(initial.warmth) }
+    var saturation by remember(target.key) { mutableIntStateOf(initial.saturation) }
+    var contrast by remember(target.key) { mutableIntStateOf(initial.contrast) }
+    var darkBg by remember { mutableStateOf(true) }
+
+    val previewTone = remember(scale, brightness, warmth, saturation, contrast) {
+        IconTone(brightness, warmth, saturation, contrast, scale, false, false)
+    }
+    val refKey = remember(state.library, target.key) {
+        state.sampleToastKeys(4).firstOrNull { it != target.key } ?: target.key
+    }
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.singleToneTarget = null },
+        title = "微调 · ${target.label}",
+        headerTrailing = {
+            OrangeChip(
+                label = if (darkBg) "浅色底" else "深色底",
+                onClick = { darkBg = !darkBg },
+                minHeight = 30.dp,
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 520.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(G2RoundedCornerShape(18.dp))
+                    .background(if (darkBg) Color(0xFF292C34) else Color(0xFFE6E9ED))
+                    .padding(vertical = 14.dp, horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ToastIconImage(state.iconLoader, refKey, state.toneProfile.resolve(refKey), 68.dp)
+                    Spacer(Modifier.height(6.dp))
+                    OrangeText("参考（全局）", fontSize = 11.sp, color = if (darkBg) Color(0xFFD7D9DF) else colors.textSecondary)
+                }
+                Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (darkBg) Color(0x33FFFFFF) else Color(0x22000000)))
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ToastIconImage(state.iconLoader, target.key, previewTone, 68.dp)
+                    Spacer(Modifier.height(6.dp))
+                    OrangeText("当前（实时）", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (darkBg) Color.White else colors.textPrimary)
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                TONE_PRESETS.forEachIndexed { idx, preset ->
+                    val chosen = if (idx == 0) previewTone.isDefault
+                    else brightness == preset.tone.brightness && warmth == preset.tone.warmth &&
+                        saturation == preset.tone.saturation && contrast == preset.tone.contrast
+                    OrangeChip(
+                        label = preset.name,
+                        selected = chosen,
+                        onClick = {
+                            if (idx == 0) scale = IconTone.DEFAULT_SCALE
+                            brightness = preset.tone.brightness
+                            warmth = preset.tone.warmth
+                            saturation = preset.tone.saturation
+                            contrast = preset.tone.contrast
+                        },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            ToneSliderRow("大小", "$scale%", scale.toFloat(), 70f..150f, 100f) { scale = it.roundToInt() }
+            ToneSliderRow("亮度", "${if (brightness > 0) "+" else ""}$brightness", brightness.toFloat(), -30f..30f, 0f) { brightness = it.roundToInt() }
+            ToneSliderRow("冷暖", if (warmth == 0) "0" else if (warmth < 0) "冷 ${-warmth}" else "暖 $warmth", warmth.toFloat(), -40f..40f, 0f) { warmth = it.roundToInt() }
+            ToneSliderRow("饱和度", "$saturation%", saturation.toFloat(), 0f..160f, 100f) { saturation = it.roundToInt() }
+            ToneSliderRow("对比度", "${if (contrast > 0) "+" else ""}$contrast", contrast.toFloat(), -30f..30f, 0f) { contrast = it.roundToInt() }
+
+            Spacer(Modifier.height(14.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OrangeButton(
+                    onClick = {
+                        state.singleToneTarget = null
+                        state.clearSingleTone(target.key)
+                    },
+                    style = OrangeButtonStyle.Secondary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    OrangeText("跟随全局", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                }
+                OrangeButton(
+                    onClick = {
+                        state.singleToneTarget = null
+                        state.saveSingleTone(target.key, previewTone)
+                    },
+                    style = OrangeButtonStyle.Primary,
+                    modifier = Modifier.weight(1.3f),
+                ) {
+                    OrangeText("保存此图标", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToneSliderRow(
+    label: String,
+    valueText: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    defaultValue: Float,
+    onChange: (Float) -> Unit,
+) {
+    val colors = OrangeTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(42.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OrangeText(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, modifier = Modifier.width(46.dp))
+        OrangeSlider(
+            value = value,
+            onValueChange = onChange,
+            valueRange = range,
+            bipolarCenter = defaultValue,
+            onDoubleTapReset = { onChange(defaultValue) },
+            modifier = Modifier.weight(1f),
+        )
+        OrangeText(
+            valueText,
+            fontSize = 12.sp,
+            color = colors.textSecondary,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(48.dp),
+        )
+    }
+}
+
+@Composable
+fun OverrideListSheet(state: ToastAppState) {
+    if (!state.showOverrideListSheet) return
+    val colors = OrangeTheme.colors
+    val overrides = state.toneProfile.overrides.entries.toList()
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.showOverrideListSheet = false },
+        title = "单枚微调列表（${overrides.size}）",
+        headerTrailing = if (overrides.isNotEmpty()) {
+            {
+                OrangeChip(
+                    label = "全部恢复",
+                    onClick = {
+                        state.showOverrideListSheet = false
+                        state.clearAllSingleTones()
+                    },
+                    minHeight = 30.dp,
+                )
+            }
+        } else null,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
+            if (overrides.isEmpty()) {
+                OrangeText(
+                    "还没有单独微调的图标。\n在「图库」或「本机」点开任意图标即可单独调整。",
+                    fontSize = 13.sp,
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false).orangeOverScroll(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(overrides, key = { it.key }) { (key, tone) ->
+                        val name = state.labelForKey(key)
+                        OrangeCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                ToastIconImage(state.iconLoader, key, tone, 42.dp)
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    OrangeText(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                                    OrangeText(tone.summary(), fontSize = 11.sp, color = colors.textSecondary)
+                                }
+                                OrangeButton(
+                                    onClick = {
+                                        state.showOverrideListSheet = false
+                                        state.singleToneTarget = SingleToneTarget(key, name)
+                                    },
+                                    style = OrangeButtonStyle.Secondary,
+                                    minHeight = 32.dp,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                ) {
+                                    OrangeText("编辑", fontSize = 12.sp, color = colors.buttonGrayText)
+                                }
+                                Spacer(Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(G2RoundedCornerShape(10.dp))
+                                        .background(colors.destructive.copy(alpha = 0.12f))
+                                        .clickable { state.clearSingleTone(key) },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    ToastTrashIcon(size = 16.dp, tint = colors.destructive)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            OrangeButton(
+                onClick = { state.showOverrideListSheet = false },
+                style = OrangeButtonStyle.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                OrangeText("关闭", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun RedrawSheet(state: ToastAppState) {
+    val target = state.redrawTarget ?: return
+    val colors = OrangeTheme.colors
+    val existing = remember(target.iconId, target.component) {
+        state.redrawStore.find(target.iconId, target.component)
+    }
+    val chosen = remember(target.iconId, target.component) {
+        mutableStateListOf<String>().apply { existing?.reasons?.let(::addAll) }
+    }
+    var note by remember(target.iconId, target.component) { mutableStateOf(existing?.note.orEmpty()) }
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.redrawTarget = null },
+        title = "不满意 · 建议重绘",
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 520.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            OrangeText(
+                (if (target.appLabel.isEmpty()) "" else "${target.appLabel} · ") + "${target.iconName}（${Product.NAME}）",
+                fontSize = 12.sp,
+                color = colors.textSecondary,
+            )
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(G2RoundedCornerShape(16.dp))
+                    .background(colors.buttonGrayFill)
+                    .padding(14.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (target.component.isNotEmpty()) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        LauncherDrawableImage(target.component, 60.dp)
+                        Spacer(Modifier.height(6.dp))
+                        OrangeText("本机原图标", fontSize = 11.sp, color = colors.textSecondary)
+                    }
+                    OrangeText("→", fontSize = 16.sp, color = colors.textTertiary)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    ToastIconImage(state.iconLoader, "t/${target.iconId}", null, 60.dp, fullRes = true)
+                    Spacer(Modifier.height(6.dp))
+                    OrangeText("当前吐司图", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+            OrangeText("选择原因（可多选）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+            Spacer(Modifier.height(8.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RedrawStore.REASONS.forEach { reason ->
+                    val active = reason in chosen
+                    OrangeFilterChip(
+                        label = reason,
+                        selected = active,
+                        onSelectedChange = { if (it) chosen.add(reason) else chosen.remove(reason) },
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+            OrangeTextArea(
+                value = note,
+                onValueChange = { if (it.length <= 120) note = it },
+                label = "补充说明（选填）",
+                placeholder = "例如哪里不像、希望怎么重绘",
+                minLines = 2,
+                maxLines = 4,
+                maxLength = 120,
+            )
+
+            Spacer(Modifier.height(14.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OrangeButton(
+                    onClick = {
+                        if (state.saveRedraw(target.iconId, target.iconName, target.component, target.appLabel, chosen.toList(), note)) {
+                            state.redrawTarget = null
+                            state.toast("已加入「反馈」的重绘建议清单")
+                        }
+                    },
+                    style = OrangeButtonStyle.Secondary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    OrangeText(if (existing != null) "更新标记" else "加入待反馈", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                }
+                OrangeButton(
+                    onClick = {
+                        if (state.saveRedraw(target.iconId, target.iconName, target.component, target.appLabel, chosen.toList(), note)) {
+                            state.redrawTarget = null
+                            state.feedbackSession = FeedbackSession(redrawOnly = true)
+                        }
+                    },
+                    style = OrangeButtonStyle.Primary,
+                    modifier = Modifier.weight(1.1f),
+                ) {
+                    OrangeText("直接发邮件", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            if (existing != null) {
+                Spacer(Modifier.height(8.dp))
+                OrangeButton(
+                    onClick = {
+                        state.removeRedraw(existing.key())
+                        state.redrawTarget = null
+                        state.toast("已移除重绘标记")
+                    },
+                    style = OrangeButtonStyle.Destructive,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    OrangeText("取消这条重绘标记", color = colors.destructive, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun FeedbackSheet(
+    state: ToastAppState,
+    onRequestSaveZip: (File) -> Unit,
+) {
+    val session = state.feedbackSession ?: return
+    val colors = OrangeTheme.colors
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(session) { state.ensureAppsLoaded() }
+
+    val allApps = remember(state.apps) {
+        state.apps?.entries?.filter { !state.apps!!.stale.contains(it.id) }.orEmpty()
+    }
+    val allRedraws = state.redrawItems
+
+    val selectedApps = remember(session, allApps) {
+        mutableStateListOf<String>().apply {
+            if (!session.redrawOnly) {
+                allApps.forEach { if (it.auto || it.toast == null) add(it.id) }
+            }
+        }
+    }
+    val selectedRedraws = remember(session, allRedraws) {
+        mutableStateListOf<String>().apply { allRedraws.forEach { add(it.key()) } }
+    }
+    var filter by remember(session) {
+        mutableIntStateOf(
+            when {
+                session.redrawOnly -> 2
+                allApps.any { it.toast == null } -> 0
+                allRedraws.isNotEmpty() -> 2
+                else -> 3
+            },
+        )
+    }
+    var query by remember { mutableStateOf("") }
+    var previewJson by remember { mutableStateOf<String?>(null) }
+    var previewDisplay by remember { mutableStateOf("") }
+    var previewAppCount by remember { mutableIntStateOf(0) }
+    var previewRedrawCount by remember { mutableIntStateOf(0) }
+    var busy by remember { mutableStateOf(false) }
+
+    val missingCount = remember(allApps) { allApps.count { it.toast == null } }
+    val autoCount = remember(allApps) { allApps.count { it.auto } }
+    val q = query.trim().lowercase(Locale.ROOT)
+    val tabs = listOf("待适配 $missingCount", "按包名 $autoCount", "重绘 ${allRedraws.size}", "全部 ${allApps.size}")
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { if (!busy) state.feedbackSession = null },
+        title = if (previewJson != null) "预览反馈" else if (session.redrawOnly) "重绘建议" else "反馈中心",
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().heightIn(max = 540.dp)) {
+            if (previewJson != null) {
+                OrangeText(
+                    "打包为离线 ZIP，仅包含你勾选的应用入口、重绘原因及对应原图标，不含账号或设备标识。",
+                    fontSize = 12.sp,
+                    color = colors.textSecondary,
+                )
+                Spacer(Modifier.height(10.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .heightIn(min = 140.dp, max = 340.dp)
+                        .clip(G2RoundedCornerShape(14.dp))
+                        .background(colors.buttonGrayFill)
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp),
+                ) {
+                    OrangeText(previewDisplay, fontSize = 11.sp, color = colors.textPrimary)
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OrangeButton(
+                        onClick = { previewJson = null },
+                        enabled = !busy,
+                        style = OrangeButtonStyle.Secondary,
+                        modifier = Modifier.weight(0.8f),
+                    ) {
+                        OrangeText("返回", color = colors.buttonGrayText)
+                    }
+                    OrangeButton(
+                        onClick = {
+                            val report = previewJson ?: return@OrangeButton
+                            busy = true
+                            scope.launch {
+                                try {
+                                    val packed = withContext(Dispatchers.IO) { Feedback.packZip(ctx, report) }
+                                    busy = false
+                                    if (packed.missingIcons > 0) state.toast("${packed.missingIcons} 个入口的原图标读取失败")
+                                    onRequestSaveZip(packed.file)
+                                } catch (_: Exception) {
+                                    busy = false
+                                    state.toast("反馈打包失败，请检查存储空间")
+                                }
+                            }
+                        },
+                        enabled = !busy,
+                        style = OrangeButtonStyle.Secondary,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        OrangeText("导出 ZIP", color = colors.buttonGrayText)
+                    }
+                    OrangeButton(
+                        onClick = {
+                            val report = previewJson ?: return@OrangeButton
+                            busy = true
+                            scope.launch {
+                                try {
+                                    val packed = withContext(Dispatchers.IO) { Feedback.packZip(ctx, report) }
+                                    busy = false
+                                    if (packed.missingIcons > 0) state.toast("${packed.missingIcons} 个入口的原图标读取失败")
+                                    val intent = Feedback.buildMailIntent(ctx, packed.file, previewAppCount, previewRedrawCount)
+                                    try { ctx.startActivity(intent) }
+                                    catch (_: Exception) {
+                                        state.toast("无法打开邮箱，改为导出 ZIP 文件")
+                                        onRequestSaveZip(packed.file)
+                                    }
+                                } catch (_: Exception) {
+                                    busy = false
+                                    state.toast("反馈打包失败，请检查存储空间")
+                                }
+                            }
+                        },
+                        enabled = !busy,
+                        style = OrangeButtonStyle.Primary,
+                        modifier = Modifier.weight(1.1f),
+                    ) {
+                        OrangeText(if (busy) "打包中…" else "邮件反馈", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            } else {
+                OrangeSearchBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "搜索应用、包名或图标名",
+                    useGlass = false,
+                )
+                Spacer(Modifier.height(8.dp))
+                OrangeScrollableTabRow(
+                    tabs = tabs,
+                    selectedIndex = filter,
+                    onTabSelected = { filter = it },
+                    contentPadding = PaddingValues(0.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(min = 120.dp, max = 330.dp).orangeOverScroll(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (filter == 2) {
+                        val shown = allRedraws.filter {
+                            ("${it.iconName} ${it.appLabel} ${it.iconId} ${it.component} ${it.summaryText()}").lowercase(Locale.ROOT).contains(q)
+                        }
+                        items(shown, key = { it.key() }) { item ->
+                            val checked = item.key() in selectedRedraws
+                            OrangeCard(
+                                containerColor = if (checked) colors.primary.copy(alpha = 0.08f) else colors.cardSurface,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                onClick = { if (checked) selectedRedraws.remove(item.key()) else selectedRedraws.add(item.key()) },
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ToastIconImage(state.iconLoader, "t/${item.iconId}", null, 36.dp)
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        OrangeText(item.iconName + if (item.appLabel.isEmpty()) "" else " · ${item.appLabel}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                                        OrangeText(item.summaryText(), fontSize = 11.sp, color = colors.primary)
+                                    }
+                                    OrangeCheckbox(checked = checked, onCheckedChange = {
+                                        if (it) selectedRedraws.add(item.key()) else selectedRedraws.remove(item.key())
+                                    })
+                                }
+                            }
+                        }
+                    } else {
+                        val shown = allApps.filter {
+                            val match = filter == 3 || (if (filter == 1) it.auto else it.toast == null)
+                            match && it.keywords.contains(q)
+                        }
+                        items(shown, key = { it.id }) { app ->
+                            val checked = app.id in selectedApps
+                            OrangeCard(
+                                containerColor = if (checked) colors.primary.copy(alpha = 0.08f) else colors.cardSurface,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                onClick = { if (checked) selectedApps.remove(app.id) else selectedApps.add(app.id) },
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ToastIconImage(state.iconLoader, app.key(state.preferOriginals), null, 36.dp)
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        OrangeText(app.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                                        OrangeText(
+                                            "${Feedback.entryStatus(app)} · ${app.id}",
+                                            fontSize = 11.sp,
+                                            color = if (app.toast == null) colors.destructive else colors.textSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    OrangeCheckbox(checked = checked, onCheckedChange = {
+                                        if (it) selectedApps.add(app.id) else selectedApps.remove(app.id)
+                                    })
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                val totalSelected = selectedApps.size + selectedRedraws.size
+                OrangeButton(
+                    onClick = {
+                        busy = true
+                        val appsSnap = allApps.filter { it.id in selectedApps }
+                        val redrawSnap = allRedraws.filter { it.key() in selectedRedraws }
+                        val choicesSnap = state.choices.toMap()
+                        val preferSnap = state.preferOriginals
+                        scope.launch {
+                            try {
+                                val report = withContext(Dispatchers.IO) {
+                                    Feedback.buildReportJson(ctx, appsSnap, redrawSnap, choicesSnap, preferSnap)
+                                }
+                                previewDisplay = withContext(Dispatchers.IO) { Feedback.buildPreviewText(report) }
+                                previewAppCount = appsSnap.size
+                                previewRedrawCount = redrawSnap.size
+                                previewJson = report
+                            } catch (_: Exception) {
+                                state.toast("生成反馈失败，请返回重试")
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    },
+                    enabled = totalSelected > 0 && !busy,
+                    style = OrangeButtonStyle.Primary,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    OrangeText(
+                        when {
+                            busy -> "正在整理…"
+                            totalSelected == 0 -> "请先勾选要反馈的条目"
+                            selectedApps.isNotEmpty() && selectedRedraws.isNotEmpty() ->
+                                "预览并发送 · ${selectedApps.size} 入口 + ${selectedRedraws.size} 重绘"
+                            selectedRedraws.isNotEmpty() -> "预览并发送 · ${selectedRedraws.size} 枚重绘建议"
+                            else -> "预览并发送 · ${selectedApps.size} 个入口"
+                        },
+                        color = colors.onPrimary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ExportConfirmSheet(
+    state: ToastAppState,
+    onRequestCreateFile: (ExportDialog, Boolean) -> Unit,
+) {
+    val confirm = state.exportConfirm ?: return
+    val target = confirm.format
+    val colors = OrangeTheme.colors
+    var compat192 by remember(target) { mutableStateOf(false) }
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.exportConfirm = null },
+        title = target.label,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            OrangeTag(text = state.exportSummary(), tone = OrangeTagTone.Primary)
+            Spacer(Modifier.height(10.dp))
+            OrangeText(target.formatNote(), fontSize = 13.sp, color = colors.textPrimary)
+            if (target == ExportDialog.VIVO) {
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { compat192 = !compat192 }.padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OrangeCheckbox(checked = compat192, onCheckedChange = { compat192 = it })
+                    Spacer(Modifier.width(8.dp))
+                    OrangeText("兼容模式 · 192 px（无额外留边）", fontSize = 13.sp, color = colors.textPrimary)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OrangeText(target.scopeHint(), fontSize = 12.sp, color = colors.textSecondary)
+            Spacer(Modifier.height(16.dp))
+            val resolved = if (target == ExportDialog.VIVO && compat192) ExportDialog.COMPAT else target
+            if (target == ExportDialog.APK) {
+                OrangeButton(
+                    onClick = {
+                        state.exportConfirm = null
+                        onRequestCreateFile(resolved, false)
+                    },
+                    style = OrangeButtonStyle.Primary,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    OrangeText("选择保存位置", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                }
+            } else {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OrangeButton(
+                        onClick = {
+                            state.exportConfirm = null
+                            onRequestCreateFile(resolved, false)
+                        },
+                        style = OrangeButtonStyle.Secondary,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        OrangeText("完整图库", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                    }
+                    OrangeButton(
+                        onClick = {
+                            state.exportConfirm = null
+                            onRequestCreateFile(resolved, true)
+                        },
+                        style = OrangeButtonStyle.Primary,
+                        modifier = Modifier.weight(1.3f),
+                    ) {
+                        OrangeText("仅本机应用", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun InstalledPackPickerSheet(state: ToastAppState) {
+    val targetApp = state.installedPacksForTarget ?: return
+    val browsing = state.browsingPackIcons
+    val colors = OrangeTheme.colors
+    var search by remember(browsing?.first) { mutableStateOf("") }
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = {
+            state.browsingPackIcons = null
+            state.installedPacksForTarget = null
+        },
+        title = browsing?.first ?: "已安装的图标包",
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
+            if (browsing == null) {
+                val sorted = remember(state.installedPacksMap) {
+                    state.installedPacksMap.entries.sortedBy { it.value }
+                }
+                if (sorted.isEmpty()) {
+                    OrangeText("正在读取已安装的图标包…", fontSize = 13.sp, color = colors.textSecondary, modifier = Modifier.padding(vertical = 24.dp))
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        items(sorted, key = { it.key }) { (pkg, title) ->
+                            OrangeCard(
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                                onClick = { state.openPackIcons(pkg, title, targetApp) },
+                            ) {
+                                OrangeText(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                                OrangeText(pkg, fontSize = 11.sp, color = colors.textSecondary)
+                            }
+                        }
+                    }
+                }
+            } else {
+                val (_, pack) = browsing
+                val names = remember(pack, search) {
+                    val q = search.trim().lowercase(Locale.ROOT)
+                    pack.names.filter { it.lowercase(Locale.ROOT).contains(q) }
+                }
+                OrangeSearchBar(query = search, onQueryChange = { search = it }, placeholder = "搜索图标资源名", useGlass = false)
+                Spacer(Modifier.height(8.dp))
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 72.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 340.dp).orangeOverScroll(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(names, key = { it }) { name ->
+                        Column(
+                            modifier = Modifier
+                                .clip(G2RoundedCornerShape(10.dp))
+                                .clickable {
+                                    state.browsingPackIcons = null
+                                    state.installedPacksForTarget = null
+                                    scope.launch {
+                                        val bmp = withContext(Dispatchers.IO) {
+                                            try { pack.bitmap(name, 384) } catch (_: Exception) { null }
+                                        }
+                                        if (bmp == null) state.toast("无法读取这枚图标")
+                                        else state.localConfirm = LocalConfirmState(bmp, targetApp.id, targetApp.label)
+                                    }
+                                }
+                                .padding(4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            PackPreviewImage(state.iconLoader, pack, name, 48.dp)
+                            OrangeText(name, fontSize = 10.sp, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LocalIconConfirmSheet(state: ToastAppState) {
+    val confirm = state.localConfirm ?: return
+    val colors = OrangeTheme.colors
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.localConfirm = null },
+        title = "设为「${confirm.entryLabel}」的图标",
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                modifier = Modifier
+                    .size(144.dp)
+                    .clip(G2RoundedCornerShape(20.dp))
+                    .background(colors.buttonGrayFill),
+                contentAlignment = Alignment.Center,
+            ) {
+                val tone = if (state.toneProfile.global.applies("u/")) state.toneProfile.global else null
+                androidx.compose.foundation.Image(
+                    bitmap = confirm.bitmap.asImageBitmap(),
+                    contentDescription = null,
+                    colorFilter = toastColorFilter(tone),
+                    modifier = Modifier.size(104.dp),
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OrangeButton(
+                    onClick = { state.localConfirm = null },
+                    style = OrangeButtonStyle.Secondary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                }
+                OrangeButton(
+                    onClick = { state.commitLocalBitmap(confirm) },
+                    style = OrangeButtonStyle.Primary,
+                    modifier = Modifier.weight(1.3f),
+                ) {
+                    OrangeText("保存图标", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AppDialogs(state: ToastAppState) {
+    val ctx = LocalContext.current
+    val exportRes = state.exportResult
+    OrangeDialog(
+        visible = exportRes != null,
+        onDismissRequest = { state.exportResult = null },
+        title = if (exportRes?.failed == true) "导出已停止" else "导出完成",
+        confirmText = "知道了",
+        onConfirm = { state.exportResult = null },
+        scrollable = true,
+    ) {
+        OrangeText(exportRes?.message.orEmpty(), fontSize = 14.sp, color = OrangeTheme.colors.textPrimary)
+    }
+
+    val updateData = state.updateDialogData
+    val sizeMb = remember(updateData) {
+        val bytes = updateData?.optLong("apkSize") ?: 0L
+        (bytes + 1048575L) / 1048576L
+    }
+    OrangeDialog(
+        visible = updateData != null,
+        onDismissRequest = { state.updateDialogData = null },
+        title = "发现新版本 ${updateData?.optString("version").orEmpty()}",
+        confirmText = "下载更新 · $sizeMb MB",
+        onConfirm = {
+            val d = updateData
+            state.updateDialogData = null
+            if (d != null) state.launchUpdateDownload(d, ctx)
+        },
+        dismissText = "稍后",
+        onDismiss = { state.updateDialogData = null },
+        scrollable = true,
+    ) {
+        OrangeText(updateData?.optString("releaseNotes", "").orEmpty(), fontSize = 14.sp, color = OrangeTheme.colors.textPrimary)
+    }
+}
