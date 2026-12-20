@@ -164,12 +164,16 @@ final class RedrawStore {
     }
 
     static Drawable loadLauncherDrawable(Context context, String component) {
+        ComponentName cn = ComponentName.unflattenFromString(component);
+        if (cn == null) return null;
         try {
-            ComponentName cn = ComponentName.unflattenFromString(component);
-            if (cn == null) return null;
             return context.getPackageManager().getActivityIcon(cn);
         } catch (Exception ignored) {
-            return null;
+            try {
+                return context.getPackageManager().getApplicationIcon(cn.getPackageName());
+            } catch (Exception ignored2) {
+                return null;
+            }
         }
     }
 }
