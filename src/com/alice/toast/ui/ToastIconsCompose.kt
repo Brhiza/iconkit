@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -71,7 +72,10 @@ internal fun ToastIconImage(
                 .size(size)
                 .clip(G2RoundedCornerShape(14.dp))
                 .background(OrangeTheme.colors.buttonGrayFill),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            ToastAppsIcon(size = size * 0.48f, tint = OrangeTheme.colors.textTertiary)
+        }
         return
     }
     val targetPx = with(LocalDensity.current) { size.roundToPx().coerceIn(96, 256) }
@@ -80,7 +84,11 @@ internal fun ToastIconImage(
         else loader.getCachedThumbnail(key, targetPx)
     }
     val bitmap by produceState<Bitmap?>(initialValue = cachedInitial, key, targetPx, fullRes) {
-        if (value == null || (fullRes && loader.getCachedFull(key) == null)) {
+        val exact = if (fullRes) loader.getCachedFull(key) else loader.getCachedThumbnail(key, targetPx)
+        if (exact != null) {
+            value = exact
+        } else {
+            value = cachedInitial
             value = withContext(Dispatchers.IO) {
                 if (fullRes) loader.loadFullSync(key) else loader.loadThumbnailSync(key, targetPx)
             }
@@ -119,6 +127,7 @@ internal fun PackPreviewImage(
 ) {
     val targetPx = with(LocalDensity.current) { size.roundToPx().coerceIn(96, 192) }
     val bitmap by produceState<Bitmap?>(initialValue = null, pack.pkg, name, targetPx) {
+        value = null
         value = withContext(Dispatchers.IO) { loader.loadPackPreviewSync(pack, name, targetPx) }
     }
     val current = bitmap
@@ -140,17 +149,31 @@ internal fun PackPreviewImage(
 }
 
 @Composable
-fun LauncherDrawableImage(
+internal fun LauncherDrawableImage(
     component: String,
     size: Dp,
     modifier: Modifier = Modifier,
+    loader: IconLoader? = null,
 ) {
     val ctx = LocalContext.current
     val px = with(LocalDensity.current) { size.roundToPx().coerceIn(96, 256) }
-    val bitmap by produceState<Bitmap?>(initialValue = null, component, px) {
-        value = withContext(Dispatchers.IO) {
-            val drawable = RedrawStore.loadLauncherDrawable(ctx, component)
-            drawable?.let { LocalIcons.render(it, px) }
+    val cachedInitial = remember(component, px, loader) {
+        loader?.getCachedLauncherIcon(component, px)
+    }
+    val bitmap by produceState<Bitmap?>(initialValue = cachedInitial, component, px, loader) {
+        val cached = loader?.getCachedLauncherIcon(component, px)
+        if (cached != null) {
+            value = cached
+        } else {
+            value = null
+            value = withContext(Dispatchers.IO) {
+                if (loader != null) {
+                    loader.loadLauncherIconSync(component, px)
+                } else {
+                    val drawable = RedrawStore.loadLauncherDrawable(ctx, component)
+                    drawable?.let { LocalIcons.render(it, px) }
+                }
+            }
         }
     }
     val current = bitmap
@@ -167,7 +190,10 @@ fun LauncherDrawableImage(
                 .size(size)
                 .clip(G2RoundedCornerShape(14.dp))
                 .background(OrangeTheme.colors.buttonGrayFill),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            ToastAppsIcon(size = size * 0.48f, tint = OrangeTheme.colors.textTertiary)
+        }
     }
 }
 

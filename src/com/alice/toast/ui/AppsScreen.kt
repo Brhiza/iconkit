@@ -260,12 +260,20 @@ private fun AppsMasterPane(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                ToastIconImage(
-                                    loader = state.iconLoader,
-                                    key = key,
-                                    tone = tone,
-                                    size = 46.dp,
-                                )
+                                if (key != null) {
+                                    ToastIconImage(
+                                        loader = state.iconLoader,
+                                        key = key,
+                                        tone = tone,
+                                        size = 46.dp,
+                                    )
+                                } else {
+                                    LauncherDrawableImage(
+                                        component = app.id,
+                                        size = 46.dp,
+                                        loader = state.iconLoader,
+                                    )
+                                }
                                 Spacer(Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     OrangeText(
@@ -325,12 +333,20 @@ internal fun AppDetailPanel(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ToastIconImage(
-                loader = state.iconLoader,
-                key = key,
-                tone = tone,
-                size = 56.dp,
-            )
+            if (key != null) {
+                ToastIconImage(
+                    loader = state.iconLoader,
+                    key = key,
+                    tone = tone,
+                    size = 56.dp,
+                )
+            } else {
+                LauncherDrawableImage(
+                    component = app.id,
+                    size = 56.dp,
+                    loader = state.iconLoader,
+                )
+            }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 OrangeText(app.label, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary)

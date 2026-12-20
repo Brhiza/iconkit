@@ -62,7 +62,8 @@ final class LocalIcons {
 
     static Bitmap render(Drawable icon,int edge) {
         Bitmap bitmap=Bitmap.createBitmap(edge,edge,Bitmap.Config.ARGB_8888);
-        int w=Math.max(1,icon.getIntrinsicWidth()),h=Math.max(1,icon.getIntrinsicHeight());
+        int rawW=icon.getIntrinsicWidth(),rawH=icon.getIntrinsicHeight();
+        int w=rawW>0 ? rawW : edge,h=rawH>0 ? rawH : edge;
         double scale=(double)edge/Math.max(w,h);
         int width=Math.max(1,(int)(w*scale)),height=Math.max(1,(int)(h*scale));
         int left=(edge-width)/2, top=(edge-height)/2;
