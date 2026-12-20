@@ -117,6 +117,20 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            val requestExportFile: (ExportDialog, Boolean) -> Unit = { fmt, devOnly ->
+                appState.pendingExportFormat = fmt
+                appState.pendingExportDeviceOnly = devOnly
+                val create = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(fmt.mimeType())
+                    .putExtra(Intent.EXTRA_TITLE, fmt.suggestedFileName())
+                try { exportCreator.launch(create) }
+                catch (_: Exception) {
+                    appState.pendingExportFormat = null
+                    appState.toast("找不到系统文件选择器，请启用系统文件管理")
+                }
+            }
+
             val onPickLauncherIcon: (ToastIconEntry) -> Unit = { icon ->
                 val key = icon.key(appState.isOriginal(icon))
                 appState.iconLoader.run {
@@ -175,7 +189,7 @@ class MainActivity : ComponentActivity() {
                             }
                         } else {
                             LaunchedEffect(appState.selectedTab) {
-                                if (appState.selectedTab == 1 || appState.selectedTab == 3) {
+                                if (appState.selectedTab == 1) {
                                     appState.ensureAppsLoaded()
                                 }
                             }
@@ -188,14 +202,13 @@ class MainActivity : ComponentActivity() {
                             val navItems = remember(appState.redrawItems.size) {
                                 listOf(
                                     OrangeNavItem("library", "图库", icon = { ToastGridIcon(size = 21.dp) }),
-                                    OrangeNavItem("apps", "本机", icon = { ToastAppsIcon(size = 21.dp) }),
-                                    OrangeNavItem("export", "导出", icon = { ToastExportIcon(size = 21.dp) }),
                                     OrangeNavItem(
-                                        "feedback",
-                                        "反馈",
+                                        "apps",
+                                        "本机",
                                         badgeCount = appState.redrawItems.size,
-                                        icon = { ToastFeedbackIcon(size = 21.dp) },
+                                        icon = { ToastAppsIcon(size = 21.dp) },
                                     ),
+                                    OrangeNavItem("export", "导出", icon = { ToastExportIcon(size = 21.dp) }),
                                 )
                             }
                             val navScrollBehavior = rememberOrangeNavScrollBehavior()
@@ -227,8 +240,7 @@ class MainActivity : ComponentActivity() {
                                             appState.toast("未找到系统文件选择器")
                                         }
                                     }
-                                    2 -> ExportScreen(appState, contentPadding)
-                                    else -> FeedbackScreen(appState, contentPadding)
+                                    else -> ExportScreen(appState, contentPadding, onRequestCreateFile = requestExportFile)
                                 }
 
                                 // Detail bottom sheets (phone / compact screens)
@@ -290,20 +302,8 @@ class MainActivity : ComponentActivity() {
                                         appState.toast("无法创建反馈文件，请检查系统文件管理")
                                     }
                                 }
-                                QuickExportSheet(appState)
-                                ExportConfirmSheet(appState) { fmt, devOnly ->
-                                    appState.pendingExportFormat = fmt
-                                    appState.pendingExportDeviceOnly = devOnly
-                                    val create = Intent(Intent.ACTION_CREATE_DOCUMENT)
-                                        .addCategory(Intent.CATEGORY_OPENABLE)
-                                        .setType(fmt.mimeType())
-                                        .putExtra(Intent.EXTRA_TITLE, fmt.suggestedFileName())
-                                    try { exportCreator.launch(create) }
-                                    catch (_: Exception) {
-                                        appState.pendingExportFormat = null
-                                        appState.toast("找不到系统文件选择器，请启用系统文件管理")
-                                    }
-                                }
+                                QuickExportSheet(appState, onRequestCreateFile = requestExportFile)
+                                ExportConfirmSheet(appState, onRequestCreateFile = requestExportFile)
                                 InstalledPackPickerSheet(appState)
                                 LocalIconConfirmSheet(appState)
                                 AppDialogs(appState)
