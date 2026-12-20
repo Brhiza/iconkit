@@ -23,14 +23,22 @@ final class IconSources {
 
     IconSources(MainActivity activity) { a=activity; }
 
+    void pickInstalledPack(String target,Consumer<Bitmap> use) {
+        load(()->installedPacks(),packs->choosePack(packs,target,use),"无法读取已安装的图标包");
+    }
+
+    void readAppIcon(String target,Consumer<Bitmap> use) {
+        load(()->LocalIcons.render(a.getPackageManager().getActivityIcon(
+                ComponentName.unflattenFromString(target)),384),use,"无法读取应用原图");
+    }
+
     void sources(String target,Runnable library,Runnable file,Consumer<Bitmap> use) {
         new AlertDialog.Builder(a).setTitle("选择图标来源")
                 .setItems(new String[]{"吐司图标库","已安装的图标包","应用原图","导入图片"},(d,i)->{
                     switch(i) {
                         case 0: library.run(); break;
-                        case 1: load(()->installedPacks(),packs->choosePack(packs,target,use),"无法读取已安装的图标包"); break;
-                        case 2: load(()->LocalIcons.render(a.getPackageManager().getActivityIcon(
-                                ComponentName.unflattenFromString(target)),384),use,"无法读取应用原图"); break;
+                        case 1: pickInstalledPack(target,use); break;
+                        case 2: readAppIcon(target,use); break;
                         case 3: file.run(); break;
                     }
                 }).show();
