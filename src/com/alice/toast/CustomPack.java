@@ -57,7 +57,7 @@ final class CustomPack {
     }
 
     static synchronized void export(Context context,Uri destination,boolean smartisanFirst,
-            Map<String,String> choices,IconTone tone,Consumer<String> onProgress,
+            Map<String,String> choices,IconTone.Profile tone,Consumer<String> onProgress,
             AtomicBoolean cancelled) throws Exception {
         Consumer<String> progress=onProgress!=null?onProgress:ignored->{};
         cleanupTempFiles(context.getCacheDir());
@@ -68,7 +68,7 @@ final class CustomPack {
             KeyStore store=signingStore();
             iconkit.PackMapping.Labels labels=CustomUiApps.launchers(context,false);
             new PackWriter(labels).build(context.getApplicationInfo().sourceDir,tmp,smartisanFirst,
-                    choices,labels.entries.keySet(),progress,tone.isDefault()?null:tone,
+                    choices,labels.entries.keySet(),progress,tone!=null && tone.hasAny()?tone:null,
                     LocalIcons.directory(context),cancelled);
             if(cancelled!=null && cancelled.get()) throw new InterruptedIOException("已取消导出");
             progress.accept("正在使用本机密钥签名并保存");
