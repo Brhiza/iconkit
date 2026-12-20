@@ -29,6 +29,7 @@ import com.orange.preference.OrangeNavigationPreference
 import com.orange.preference.OrangePreferenceCategory
 import com.orange.preference.OrangePreferenceDivider
 import com.orange.preference.OrangeSwitchPreference
+import com.orange.preference.OrangeTextPreference
 import com.orange.ui.OrangeButton
 import com.orange.ui.OrangeButtonStyle
 import com.orange.ui.OrangeCard
@@ -41,6 +42,7 @@ import com.orange.ui.OrangeText
 internal fun ExportScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
+    onRequestCreateFile: (ExportDialog, Boolean) -> Unit,
 ) {
     val colors = OrangeTheme.colors
     val layoutDir = LocalLayoutDirection.current
@@ -118,7 +120,7 @@ internal fun ExportScreen(
                         subtitle = "安装后在桌面选用，无试用限制",
                         recommended = rec == ExportDialog.APK,
                         enabled = !state.exportBusy,
-                        onClick = { state.exportConfirm = ExportConfirmState(ExportDialog.APK) },
+                        onClick = { onRequestCreateFile(ExportDialog.APK, false) },
                     )
                 }
 
@@ -162,6 +164,48 @@ internal fun ExportScreen(
                         enabled = !state.exportBusy,
                         onClick = { state.exportConfirm = ExportConfirmState(ExportDialog.PNG) },
                     )
+                }
+
+                if (state.redrawItems.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    OrangePreferenceCategory(title = "反馈") {
+                        OrangeNavigationPreference(
+                            title = "待发重绘建议",
+                            value = "${state.redrawItems.size} 枚",
+                            leading = { ToastRedrawIcon(size = 20.dp, tint = colors.destructive) },
+                            onClick = { state.feedbackSession = FeedbackSession(redrawOnly = true) },
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                OrangePreferenceCategory(
+                    title = "版本与更新",
+                    footer = TOAST_COPYRIGHT,
+                ) {
+                    OrangeTextPreference(
+                        title = Product.NAME,
+                        summary = "当前版本 ${state.versionName}",
+                        value = if (state.checkingUpdate) "检查中…" else "检查更新",
+                        enabled = !state.checkingUpdate,
+                        onClick = { state.checkUpdates(manual = true) },
+                    )
+                    OrangePreferenceDivider()
+                    OrangeSwitchPreference(
+                        title = "打开时自动检查更新",
+                        summary = "每 24 小时最多联网检查一次",
+                        checked = state.autoUpdate,
+                        onCheckedChange = { state.setAutoUpdateEnabled(it) },
+                    )
+                    if (state.hasPendingUpdateReminder) {
+                        OrangePreferenceDivider()
+                        OrangeSwitchPreference(
+                            title = "反馈后提醒新版一次",
+                            checked = true,
+                            onCheckedChange = { state.setPendingReminderEnabled(it) },
+                        )
+                    }
                 }
             }
         }

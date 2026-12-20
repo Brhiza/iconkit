@@ -183,6 +183,25 @@ private fun LibraryMasterPane(
                 color = colors.textPrimary,
                 modifier = Modifier.weight(1f),
             )
+            if (state.redrawItems.isNotEmpty() && !state.picking && state.choosingTarget == null) {
+                Box(
+                    modifier = Modifier
+                        .height(30.dp)
+                        .clip(G2RoundedCornerShape(10.dp))
+                        .background(colors.destructive.copy(alpha = 0.12f))
+                        .clickable { state.feedbackSession = FeedbackSession(redrawOnly = true) }
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    OrangeText(
+                        text = "重绘 ${state.redrawItems.size}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.destructive,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+            }
             OrangeTag(
                 text = if (state.libraryLoading) "读取中" else "${items.size} 枚",
                 tone = OrangeTagTone.Neutral,
@@ -338,7 +357,7 @@ internal fun IconDetailPanel(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(168.dp)
+                .height(148.dp)
                 .clip(G2RoundedCornerShape(20.dp))
                 .background(colors.buttonGrayFill),
             contentAlignment = Alignment.Center,
@@ -347,22 +366,24 @@ internal fun IconDetailPanel(
                 loader = state.iconLoader,
                 key = key,
                 tone = tone,
-                size = 128.dp,
+                size = 112.dp,
                 fullRes = true,
             )
         }
 
-        Spacer(Modifier.height(14.dp))
-        OrangeText(
-            text = icon.name,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold,
-            color = colors.textPrimary,
-            maxLines = 2,
-            textAlign = TextAlign.Center,
-        )
+        if (onDismiss == null) {
+            Spacer(Modifier.height(12.dp))
+            OrangeText(
+                text = icon.name,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Bold,
+                color = colors.textPrimary,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+            )
+        }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -412,7 +433,6 @@ internal fun IconDetailPanel(
             OrangeCard(contentPadding = PaddingValues(vertical = 4.dp)) {
                 OrangeListItem(
                     title = if (savedFav) "取消收藏" else "收藏图标",
-                    subtitle = "加入收藏方便查找与替换",
                     leading = {
                         ToastHeartIcon(
                             filled = savedFav,
@@ -428,8 +448,7 @@ internal fun IconDetailPanel(
                 )
                 OrangeDivider(startIndent = 52.dp)
                 OrangeListItem(
-                    title = if (hasOverride) "微调此图标（已单独调整）" else "微调此图标",
-                    subtitle = "独立调节大小、亮度、冷暖，导出与桌面选图均生效",
+                    title = if (hasOverride) "微调此图标 · 已单独调整" else "微调此图标",
                     leading = { ToastTuneIcon(size = 20.dp, tint = colors.primary) },
                     showChevron = true,
                     onClick = {
@@ -441,7 +460,6 @@ internal fun IconDetailPanel(
                     OrangeDivider(startIndent = 52.dp)
                     OrangeListItem(
                         title = if (markedRedraw) "不满意 · 已标记重绘" else "不满意 · 建议重绘",
-                        subtitle = "觉得不像或画得不好？反馈到邮箱按实际情况重绘",
                         leading = { ToastRedrawIcon(size = 20.dp, tint = colors.destructive) },
                         showChevron = true,
                         onClick = {
@@ -449,16 +467,6 @@ internal fun IconDetailPanel(
                             state.redrawTarget = RedrawTarget(icon.id, icon.name, "", "")
                         },
                     )
-                }
-            }
-            if (onDismiss != null) {
-                Spacer(Modifier.height(12.dp))
-                OrangeButton(
-                    onClick = onDismiss,
-                    style = OrangeButtonStyle.Secondary,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    OrangeText("关闭", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
