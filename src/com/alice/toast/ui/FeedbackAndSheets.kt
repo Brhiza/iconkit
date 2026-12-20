@@ -1122,8 +1122,6 @@ internal fun InstalledPackPickerSheet(state: ToastAppState) {
     val browsing = state.browsingPackIcons
     val colors = OrangeTheme.colors
     var search by remember(browsing?.first) { mutableStateOf("") }
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     OrangeBottomSheet(
         visible = true,
@@ -1175,15 +1173,7 @@ internal fun InstalledPackPickerSheet(state: ToastAppState) {
                             modifier = Modifier
                                 .clip(G2RoundedCornerShape(10.dp))
                                 .clickable {
-                                    state.browsingPackIcons = null
-                                    state.installedPacksForTarget = null
-                                    scope.launch {
-                                        val bmp = withContext(Dispatchers.IO) {
-                                            try { pack.bitmap(name, 384) } catch (_: Exception) { null }
-                                        }
-                                        if (bmp == null) state.toast("无法读取这枚图标")
-                                        else state.localConfirm = LocalConfirmState(bmp, targetApp.id, targetApp.label)
-                                    }
+                                    state.pickPackIcon(pack, name, targetApp)
                                 }
                                 .padding(4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
