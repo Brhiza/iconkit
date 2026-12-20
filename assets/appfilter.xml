@@ -8129,4 +8129,27 @@
     <item component="ComponentInfo{com.lc.miniwatt.minicharge/com.lc.miniwatt.minicharge.MainActivity}" drawable="toast_mail_0180b2f7e4" />
     <item component="ComponentInfo{com.ruoshui.jm/com.ruoshui.jm.splash.SplashActivity}" drawable="toast_mail_07fe30340d" />
     <item component="ComponentInfo{com.zdanjian.zdanjian/com.zdanjian.zdanjian.activities.start.StartActivity}" drawable="toast_mail_574ab8371e" />
+    <item component="ComponentInfo{cn.ninegame.gamemanager/cn.ninegame.gamemanager.modules.main.IconDefault}" drawable="icon858d9ed4" />
+    <item component="ComponentInfo{com.amazon.kindle/com.amazon.kindle.UpgradePage}" drawable="iconf486fab3_region" />
+    <item component="ComponentInfo{app.pachli/app.pachli.feature.intentrouter.IntentRouterActivity}" drawable="toast_mail_32e5c10031" />
+    <item component="ComponentInfo{cast.video.screenmirroring.casttotv/com.inshot.cast.xcast.SplashActivity}" drawable="toast_mail_9de6ee0449" />
+    <item component="ComponentInfo{com.Apinsky.SodoCool/com.unity3d.player.UnityPlayerActivity}" drawable="toast_mail_a065034bf8" />
+    <item component="ComponentInfo{com.arn.scrobble/com.arn.scrobble.main.MainActivity}" drawable="toast_mail_990d2602fc" />
+    <item component="ComponentInfo{com.bilingify.readest/com.bilingify.readest.MainActivity}" drawable="toast_mail_ca091bd075" />
+    <item component="ComponentInfo{com.bugenzhao.mnga/com.bugenzhao.mnga.LauncherNGA}" drawable="toast_mail_1a1c500571" />
+    <item component="ComponentInfo{com.guozhigq.vvex/com.guozhigq.vvex.MainActivity}" drawable="toast_mail_d240a043f9" />
+    <item component="ComponentInfo{com.naver.linewebtoon/com.naver.linewebtoon.splash.SplashActivity}" drawable="toast_mail_4037b0314b" />
+    <item component="ComponentInfo{com.netease.dfjs.aligames/com.netease.ntunisdk.external.protocol.ProtocolLauncher}" drawable="toast_mail_f6d9a1c860" />
+    <item component="ComponentInfo{com.pixelfed/com.pixelfed.MainActivityDefault}" drawable="toast_mail_ce5ebbbef5" />
+    <item component="ComponentInfo{com.resilio.sync/com.resilio.sync.ui.activity.StartActivity}" drawable="toast_mail_6927880ce9" />
+    <item component="ComponentInfo{com.stratumauth.app/com.stratumauth.app.MainActivity}" drawable="toast_mail_eb60efacb1" />
+    <item component="ComponentInfo{com.sxnx.mbank.android/com.yitong.mobile.biz.launcher.app.SplashActivity}" drawable="toast_mail_f0fc93f192" />
+    <item component="ComponentInfo{com.xt.retouchoversea/com.xt.retouch.uilauncher.LaunchActivity}" drawable="toast_mail_789bb15f46" />
+    <item component="ComponentInfo{com.yf.smart.coros.dist/com.yf.smart.weloopx.app.entry.SplashScreenActivity}" drawable="toast_mail_05897bfbe7" />
+    <item component="ComponentInfo{do_.linux.lindo/do_.linux.lindo.LauncherIcon_official_system}" drawable="toast_mail_93a2978e42" />
+    <item component="ComponentInfo{me.him188.ani/me.him188.ani.android.activity.MainActivity}" drawable="toast_mail_7f04b9a8bb" />
+    <item component="ComponentInfo{moe.huiguang.pixiv/moe.huiguang.pixiv.MainActivity}" drawable="toast_mail_02db26b43c" />
+    <item component="ComponentInfo{net.daylio/net.daylio.activities.OverviewActivity}" drawable="toast_mail_b361f029e0" />
+    <item component="ComponentInfo{net.xmind.doughnut/net.xmind.doughnut.MainActivity}" drawable="toast_mail_47effb151f" />
+    <item component="ComponentInfo{xyz.metiq/xyz.metiq.MainActivity}" drawable="toast_mail_900be11d57" />
 </resources>
