@@ -618,7 +618,7 @@ final class Feedback {
             } finally {
                 bitmap.recycle();
             }
-        } catch (PackageManager.NameNotFoundException | IOException | RuntimeException e) {
+        } catch (PackageManager.NameNotFoundException | JSONException | IOException | RuntimeException e) {
             return null;
         }
     }
