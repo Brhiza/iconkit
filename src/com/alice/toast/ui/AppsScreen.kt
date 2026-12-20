@@ -190,7 +190,7 @@ private fun AppsMasterPane(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            val highlightFeedback = counts[1] > 0 || counts[2] > 0
+            val highlightFeedback = counts[1] > 0 || counts[2] > 0 || state.redrawItems.isNotEmpty()
             Box(
                 modifier = Modifier
                     .height(34.dp)
@@ -404,7 +404,9 @@ internal fun AppDetailPanel(
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                OrangeText(app.label, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary)
+                if (onDismiss == null) {
+                    OrangeText(app.label, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary)
+                }
                 OrangeText(
                     app.id,
                     fontSize = 11.sp,
@@ -412,6 +414,23 @@ internal fun AppDetailPanel(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Spacer(Modifier.height(5.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    when {
+                        key == null -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
+                        saved -> OrangeTag(
+                            if (key.startsWith("u/")) "本地自选" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
+                            tone = OrangeTagTone.Primary,
+                        )
+                        app.byPackage(state.preferOriginals) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
+                        key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
+                        else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)
+                    }
+                    if (key != null && state.toneProfile.hasOverride(key)) OrangeTag("已微调", tone = OrangeTagTone.Primary)
+                    if (key != null && key.startsWith("t/") && state.hasRedraw(key.substring(2))) {
+                        OrangeTag("待重绘", tone = OrangeTagTone.Destructive)
+                    }
+                }
             }
         }
 
@@ -428,7 +447,6 @@ internal fun AppDetailPanel(
             } else {
                 OrangeListItem(
                     title = "从吐司图标库选图",
-                    subtitle = "挑选任意原创或锤子原版图标",
                     leading = { ToastGridIcon(size = 20.dp, tint = colors.primary) },
                     showChevron = true,
                     onClick = {
@@ -436,10 +454,61 @@ internal fun AppDetailPanel(
                         state.startChoosingForApp(app)
                     },
                 )
+                if (app.toast == null) {
+                    OrangeDivider(startIndent = 52.dp)
+                    OrangeListItem(
+                        title = "提交适配反馈",
+                        leading = { ToastFeedbackIcon(size = 20.dp, tint = colors.primary) },
+                        showChevron = true,
+                        onClick = {
+                            onDismiss?.invoke()
+                            state.feedbackSession = FeedbackSession(redrawOnly = false, focusedAppId = app.id)
+                        },
+                    )
+                }
+                if (key != null) {
+                    OrangeDivider(startIndent = 52.dp)
+                    val singleTuned = state.toneProfile.hasOverride(key)
+                    OrangeListItem(
+                        title = if (singleTuned) "微调此图标 · 已单独调整" else "微调此图标",
+                        leading = { ToastTuneIcon(size = 20.dp, tint = colors.primary) },
+                        showChevron = true,
+                        onClick = {
+                            onDismiss?.invoke()
+                            state.singleToneTarget = SingleToneTarget(key, app.label)
+                        },
+                    )
+                }
+                if (key != null && key.startsWith("t/")) {
+                    val toastId = key.substring(2)
+                    val marked = state.hasRedraw(toastId)
+                    OrangeDivider(startIndent = 52.dp)
+                    OrangeListItem(
+                        title = if (marked) "不满意 · 已标记重绘" else "不满意 · 建议重绘",
+                        leading = { ToastRedrawIcon(size = 20.dp, tint = colors.destructive) },
+                        showChevron = true,
+                        onClick = {
+                            onDismiss?.invoke()
+                            state.redrawTarget = RedrawTarget(toastId, state.labelForKey(key), app.id, app.label)
+                        },
+                    )
+                }
+                if (app.toast != null && app.auto) {
+                    OrangeDivider(startIndent = 52.dp)
+                    OrangeListItem(
+                        title = "提交适配反馈",
+                        subtitle = "仅按包名匹配，可补充精确入口",
+                        leading = { ToastFeedbackIcon(size = 20.dp, tint = colors.primary) },
+                        showChevron = true,
+                        onClick = {
+                            onDismiss?.invoke()
+                            state.feedbackSession = FeedbackSession(redrawOnly = false, focusedAppId = app.id)
+                        },
+                    )
+                }
                 OrangeDivider(startIndent = 52.dp)
                 OrangeListItem(
                     title = "从已安装图标包选图",
-                    subtitle = "借用手机上的其他图标包",
                     leading = { ToastAppsIcon(size = 20.dp, tint = colors.primary) },
                     showChevron = true,
                     onClick = {
@@ -450,7 +519,6 @@ internal fun AppDetailPanel(
                 OrangeDivider(startIndent = 52.dp)
                 OrangeListItem(
                     title = "使用应用原图",
-                    subtitle = "保留系统桌面原本的图标",
                     leading = { ToastRestoreIcon(size = 20.dp, tint = colors.primary) },
                     showChevron = true,
                     onClick = {
@@ -461,56 +529,11 @@ internal fun AppDetailPanel(
                 OrangeDivider(startIndent = 52.dp)
                 OrangeListItem(
                     title = "从相册导入图片",
-                    subtitle = "支持 PNG、JPEG 或 WebP",
                     leading = { ToastImageIcon(size = 20.dp, tint = colors.primary) },
                     showChevron = true,
                     onClick = {
                         onDismiss?.invoke()
                         onPickImageFile(app)
-                    },
-                )
-                if (app.toast == null || app.auto) {
-                    OrangeDivider(startIndent = 52.dp)
-                    OrangeListItem(
-                        title = "提交适配反馈",
-                        subtitle = if (app.toast == null) "附带入口与原图标发给维护者" else "仅按包名匹配，可补充精确启动入口",
-                        leading = { ToastFeedbackIcon(size = 20.dp, tint = colors.primary) },
-                        showChevron = true,
-                        onClick = {
-                            onDismiss?.invoke()
-                            state.feedbackSession = FeedbackSession(redrawOnly = false, focusedAppId = app.id)
-                        },
-                    )
-                }
-            }
-
-            if (key != null && !isStale) {
-                OrangeDivider(startIndent = 52.dp)
-                val singleTuned = state.toneProfile.hasOverride(key)
-                OrangeListItem(
-                    title = if (singleTuned) "微调此图标（已单独调整）" else "微调此图标",
-                    subtitle = "独立调节大小、亮度、冷暖，优先于全局",
-                    leading = { ToastTuneIcon(size = 20.dp, tint = colors.primary) },
-                    showChevron = true,
-                    onClick = {
-                        onDismiss?.invoke()
-                        state.singleToneTarget = SingleToneTarget(key, app.label)
-                    },
-                )
-            }
-
-            if (key != null && key.startsWith("t/") && !isStale) {
-                val toastId = key.substring(2)
-                val marked = state.hasRedraw(toastId)
-                OrangeDivider(startIndent = 52.dp)
-                OrangeListItem(
-                    title = if (marked) "不满意 · 已标记重绘" else "不满意 · 建议重绘",
-                    subtitle = "附带本机原图标对比发送到邮箱",
-                    leading = { ToastRedrawIcon(size = 20.dp, tint = colors.destructive) },
-                    showChevron = true,
-                    onClick = {
-                        onDismiss?.invoke()
-                        state.redrawTarget = RedrawTarget(toastId, state.labelForKey(key), app.id, app.label)
                     },
                 )
             }
@@ -519,7 +542,6 @@ internal fun AppDetailPanel(
                 OrangeDivider(startIndent = 52.dp)
                 OrangeListItem(
                     title = "恢复默认图标",
-                    subtitle = "移除此入口的自定义替换",
                     leading = { ToastTrashIcon(size = 20.dp, tint = colors.destructive) },
                     showChevron = true,
                     onClick = {
@@ -527,17 +549,6 @@ internal fun AppDetailPanel(
                         state.removeChoice(app)
                     },
                 )
-            }
-        }
-
-        if (onDismiss != null) {
-            Spacer(Modifier.height(12.dp))
-            OrangeButton(
-                onClick = onDismiss,
-                style = OrangeButtonStyle.Secondary,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                OrangeText("关闭", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
             }
         }
     }
