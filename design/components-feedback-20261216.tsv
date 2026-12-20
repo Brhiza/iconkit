@@ -887,3 +887,26 @@ toast_mail_8f131deea6	com.huanxi.uplrxjy	cn.ommiao.iconpacktemplate.SplashActivi
 toast_mail_0180b2f7e4	com.lc.miniwatt.minicharge	com.lc.miniwatt.minicharge.MainActivity	反馈 1.4.15，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_07fe30340d	com.ruoshui.jm	com.ruoshui.jm.splash.SplashActivity	反馈 1.1.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_574ab8371e	com.zdanjian.zdanjian	com.zdanjian.zdanjian.activities.start.StartActivity	反馈 26.5.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon858d9ed4	cn.ninegame.gamemanager	cn.ninegame.gamemanager.modules.main.IconDefault	用户反馈 8.5.3.0 · 启动入口 · 图像 SHA-256 239ac02eee4443d9bc2868d2e97f2edb3863014f2206a8b7e0637c220593fdfb · 待独立 APK 与真机复核
+iconf486fab3	com.amazon.kindle	com.amazon.kindle.UpgradePage	用户反馈 8.161.0.100(2.0.127636.0) · 启动入口 · 图像 SHA-256 18063b12e92d90107cb8bdd4a88b4249ca5f3f2b132ec76cbff2c54635d8a4b9 · 待独立 APK 与真机复核
+toast_mail_32e5c10031	app.pachli	app.pachli.feature.intentrouter.IntentRouterActivity	用户反馈 3.11.0 · 启动入口 · 图像 SHA-256 892a22e02f17461f344638bc02b7bc67b1e1b79482543e86febed376e15edf56 · 待独立 APK 与真机复核
+toast_mail_9de6ee0449	cast.video.screenmirroring.casttotv	com.inshot.cast.xcast.SplashActivity	用户反馈 2.4.7.2 · 启动入口 · 图像 SHA-256 717a52d2e5627f63c05c0a66b2ee8c2195e377136746737f45090f0e065bb8f0 · 待独立 APK 与真机复核
+toast_mail_a065034bf8	com.Apinsky.SodoCool	com.unity3d.player.UnityPlayerActivity	用户反馈 1.0.14 · 启动入口 · 图像 SHA-256 8e9433bb505cbc86db64d0eb8b9ce91e4cd8ec4e859c50a4ea4c2238dc6fc06c · 待独立 APK 与真机复核
+toast_mail_990d2602fc	com.arn.scrobble	com.arn.scrobble.main.MainActivity	用户反馈 4.48 · 启动入口 · 图像 SHA-256 b9a6b5a8ff94f72f3e5c2b458eae07473493735dc388e0ac2d1617d17008945d · 待独立 APK 与真机复核
+toast_mail_ca091bd075	com.bilingify.readest	com.bilingify.readest.MainActivity	用户反馈 0.12.26 · 启动入口 · 图像 SHA-256 ad36a39413bfa8f3238b56c6cec84d080c65ecc64f91defa32c29b994b135679 · 待独立 APK 与真机复核
+toast_mail_1a1c500571	com.bugenzhao.mnga	com.bugenzhao.mnga.LauncherNGA	用户反馈 1.1.22 · 启动入口 · 图像 SHA-256 d2dd42d9998390e432d6a4b3c067aac5a0c1b5670ed889ef2aba1236dfde0032 · 待独立 APK 与真机复核
+toast_mail_d240a043f9	com.guozhigq.vvex	com.guozhigq.vvex.MainActivity	用户反馈 1.3.3 · 启动入口 · 图像 SHA-256 cdd69354f294496bd9e5c89b63cec9214da72880a2f5dd4875160422c08df83d · 待独立 APK 与真机复核
+toast_mail_4037b0314b	com.naver.linewebtoon	com.naver.linewebtoon.splash.SplashActivity	用户反馈 2.8.0 · 启动入口 · 图像 SHA-256 10f6282b5a3c63214d4d113c93ec0a51e4bc02f6166c1dcdcb2f96bf4070254a · 待独立 APK 与真机复核
+toast_mail_f6d9a1c860	com.netease.dfjs.aligames	com.netease.ntunisdk.external.protocol.ProtocolLauncher	用户反馈 0.32.0 · 启动入口 · 图像 SHA-256 a8009bedea53cee51243400ad0270aba27b495b90eff3d5d98bfab08b2081144 · 待独立 APK 与真机复核
+toast_mail_ce5ebbbef5	com.pixelfed	com.pixelfed.MainActivityDefault	用户反馈 2.0.1 · 启动入口 · 图像 SHA-256 8a58c6ff9a1b8b0a264834683cfb2d0f0931bb8aed8de821ff0ea6cd1213dd3b · 待独立 APK 与真机复核
+toast_mail_6927880ce9	com.resilio.sync	com.resilio.sync.ui.activity.StartActivity	用户反馈 3.1.2 · 启动入口 · 图像 SHA-256 2713cb53879534ab52e4775360dc77c599faededea66d33819562c2a40b9afd2 · 待独立 APK 与真机复核
+toast_mail_eb60efacb1	com.stratumauth.app	com.stratumauth.app.MainActivity	用户反馈 1.7.0 · 启动入口 · 图像 SHA-256 ed1e1071c322b49cd76bf16bb66d19d196c40107556289b84e15c86abbe5c4f8 · 待独立 APK 与真机复核
+toast_mail_f0fc93f192	com.sxnx.mbank.android	com.yitong.mobile.biz.launcher.app.SplashActivity	用户反馈 4.0.16 · 启动入口 · 图像 SHA-256 c3e25ff59c744973bd2d1a576b24a34d40c92b82debecfdccdc812a36e7b86ba · 待独立 APK 与真机复核
+toast_mail_789bb15f46	com.xt.retouchoversea	com.xt.retouch.uilauncher.LaunchActivity	用户反馈 10.5.0 · 启动入口 · 图像 SHA-256 a42dee0d26fe3a1a54355f78346007e61c1f7f2a06ca4aa3f543b6fe353ff795 · 待独立 APK 与真机复核
+toast_mail_05897bfbe7	com.yf.smart.coros.dist	com.yf.smart.weloopx.app.entry.SplashScreenActivity	用户反馈 4.12.8 · 启动入口 · 图像 SHA-256 524e29984ec7ac105e0ac6594b6fc26b6ca26b95a29fea0ac6a4616d95b20ee1 · 待独立 APK 与真机复核
+toast_mail_93a2978e42	do_.linux.lindo	do_.linux.lindo.LauncherIcon_official_system	用户反馈 1.1.71 · 启动入口 · 图像 SHA-256 add017e46ec5ff18a2c79155f1225789f2d6d23ef953c1eddad38477d8a90d10 · 待独立 APK 与真机复核
+toast_mail_7f04b9a8bb	me.him188.ani	me.him188.ani.android.activity.MainActivity	用户反馈 6.4.1 · 启动入口 · 图像 SHA-256 2d0c28f42555e5048f8faa05a057e12f181a13848053e6a30a082608d2178273 · 待独立 APK 与真机复核
+toast_mail_02db26b43c	moe.huiguang.pixiv	moe.huiguang.pixiv.MainActivity	用户反馈 0.3.4 · 启动入口 · 图像 SHA-256 6dfd80318b672e42e7b67219b2dccbddefaddead57371f7e178861a1ab1f4cc9 · 待独立 APK 与真机复核
+toast_mail_b361f029e0	net.daylio	net.daylio.activities.OverviewActivity	用户反馈 1.65.1 · 启动入口 · 图像 SHA-256 1d0ec5dc0632721dad26b3b269a7e07246cded9fa58b1e5657f4d9a77de81f3b · 待独立 APK 与真机复核
+toast_mail_47effb151f	net.xmind.doughnut	net.xmind.doughnut.MainActivity	用户反馈 24.10.02296 · 启动入口 · 图像 SHA-256 f2578846f31fb40586f5e1b6c7a98942df6eca8943ad7f8f77143f9ad04dec08 · 待独立 APK 与真机复核
+toast_mail_900be11d57	xyz.metiq	xyz.metiq.MainActivity	用户反馈 1.0.0 · 启动入口 · 图像 SHA-256 02d195d63c103a1bc0d840f9df6dc8afbc38ae80ca77a0b110b0b3f82fe437bf · 待独立 APK 与真机复核
