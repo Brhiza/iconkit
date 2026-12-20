@@ -12,9 +12,9 @@ final class ToneDialog {
     private final MainActivity a;
     private final LinearLayout body, sample;
     private final ImageView[] images=new ImageView[8];
-    private final TextView[] values=new TextView[4];
-    private final SeekBar[] controls=new SeekBar[4];
-    private final int[] minima={-30,-40,0,-30};
+    private final TextView[] values=new TextView[5];
+    private final SeekBar[] controls=new SeekBar[5];
+    private final int[] minima={IconTone.MIN_SCALE,-30,-40,0,-30};
     private final IconTone[] presets={IconTone.DEFAULT,new IconTone(8,-7,108,3),
             new IconTone(4,-18,100,2),new IconTone(3,14,95,0),new IconTone(2,0,0,8)};
     private final TextView[] buttons=new TextView[presets.length];
@@ -28,7 +28,7 @@ final class ToneDialog {
         body=a.layout(true);
         body.setPadding(a.dp(18),a.dp(14),a.dp(18),a.dp(4));
         LinearLayout header=a.layout(false);
-        header.addView(a.text("图标滤镜",20,INK,true),a.stretch());
+        header.addView(a.text("图标微调",20,INK,true),a.stretch());
         TextView background=a.button("换浅色背景",false);
         header.addView(background,-2,a.dp(40));
         body.addView(header,-1,a.dp(44));
@@ -48,10 +48,10 @@ final class ToneDialog {
         for(int i=0;i<preferredIds.length;i++){
             if(i%4==0) {
                 row=a.layout(false);
-                sample.addView(row,-1,a.dp(58));
+                sample.addView(row,-1,a.dp(60));
             }
             ImageView image=images[i]=new ImageView(a);
-            int pad=a.dp(5);
+            int pad=a.dp(6);
             image.setPadding(pad,pad,pad,pad);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             row.addView(image,new LinearLayout.LayoutParams(0,-1,1));
@@ -76,14 +76,18 @@ final class ToneDialog {
             TextView b=buttons[i]=a.button(titles[i],false);
             b.setPadding(0,0,0,0);
             b.setTextSize(13);
-            b.setOnClickListener(v->set(presets[index]));
+            b.setOnClickListener(v->{
+                IconTone preset=presets[index];
+                set(index==0?IconTone.DEFAULT:new IconTone(preset.brightness,preset.warmth,
+                        preset.saturation,preset.contrast,current.scale,official.isChecked(),local.isChecked()));
+            });
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);
             if(i>0) lp.leftMargin=a.dp(4);
             options.addView(b,lp);
         }
         body.addView(options,a.spaced(40,12));
-        String[] labels={"亮度","冷暖","饱和度","对比度"};
-        int[] max={30,40,160,30};
+        String[] labels={"大小","亮度","冷暖","饱和度","对比度"};
+        int[] max={IconTone.MAX_SCALE,30,40,160,30};
         for(int i=0;i<labels.length;i++) {
             LinearLayout line=a.layout(false);
             line.addView(a.text(labels[i],14,INK,true),a.dp(50),-2);
@@ -96,16 +100,17 @@ final class ToneDialog {
             values[i]=a.text("",13,MUTED,false);
             values[i].setGravity(Gravity.END);
             line.addView(values[i],a.dp(49),-2);
-            body.addView(line,a.spaced(46,i==0?8:0));
+            body.addView(line,a.spaced(44,i==0?8:0));
             bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 public void onStartTrackingTouch(SeekBar s) {}
                 public void onStopTrackingTouch(SeekBar s) {}
                 public void onProgressChanged(SeekBar s,int value,boolean user) {
-                    if(!updating) update(new IconTone(get(0),get(1),get(2),get(3)));
+                    if(!updating) update(new IconTone(get(1),get(2),get(3),get(4),get(0),
+                            official.isChecked(),local.isChecked()));
                 }
             });
         }
-        body.addView(a.text("滤镜默认用于吐司原创，也可同时调整",13,MUTED,false),a.spaced(-2,5));
+        body.addView(a.text("微调默认用于吐司原创，也可同时调整",13,MUTED,false),a.spaced(-2,5));
         LinearLayout scope=a.layout(false);
         official=option(scope,"锤子原版",initial.official);
         local=option(scope,"本地图标",initial.local);
@@ -131,22 +136,28 @@ final class ToneDialog {
     private int get(int i) { return controls[i].getProgress()+minima[i]; }
     private void set(IconTone t) {
         updating=true;
-        int[] settings={t.brightness,t.warmth,t.saturation,t.contrast};
+        int[] settings={t.scale,t.brightness,t.warmth,t.saturation,t.contrast};
         for(int i=0;i<settings.length;i++) controls[i].setProgress(settings[i]-minima[i]);
         updating=false;
         update(t);
     }
     private void update(IconTone t) {
-        current=new IconTone(t.brightness,t.warmth,t.saturation,t.contrast,official.isChecked(),local.isChecked());
-        for(int i=0;i<images.length;i++) images[i].setColorFilter(current.applies(keys[i])?current.filter:null);
+        current=new IconTone(t.brightness,t.warmth,t.saturation,t.contrast,t.scale,official.isChecked(),local.isChecked());
+        for(int i=0;i<images.length;i++) {
+            boolean applied=current.applies(keys[i]);
+            images[i].setColorFilter(applied?current.filter:null);
+            float factor=applied?current.scaleFactor():1f;
+            images[i].setScaleX(factor);
+            images[i].setScaleY(factor);
+        }
         for(int i=0;i<values.length;i++) {
             int v=get(i);
-            values[i].setText(i==2?v+"%":i==1 && v!=0?(v<0?"冷 ":"暖 ")+Math.abs(v):(v>0?"+":"")+v);
+            values[i].setText((i==0 || i==3)?v+"%":i==2 && v!=0?(v<0?"冷 ":"暖 ")+Math.abs(v):(v>0?"+":"")+v);
         }
         for(int i=0;i<presets.length;i++) {
             IconTone p=presets[i];
-            boolean chosen=t.brightness==p.brightness && t.warmth==p.warmth
-                    && t.saturation==p.saturation && t.contrast==p.contrast;
+            boolean chosen=i==0?current.isDefault():(t.brightness==p.brightness && t.warmth==p.warmth
+                    && t.saturation==p.saturation && t.contrast==p.contrast);
             buttons[i].setBackground(a.round(chosen?INK:CREAM,15));
             buttons[i].setTextColor(chosen?WHITE:INK);
         }
