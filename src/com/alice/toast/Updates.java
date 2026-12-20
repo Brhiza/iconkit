@@ -59,6 +59,12 @@ public final class Updates extends BroadcastReceiver {
 
         private int pending() { return p.getInt("pending",0); }
         private boolean automatic() { return p.getBoolean("auto",false); }
+        String versionName() { return local.versionName==null?String.valueOf(versionCode(local)):local.versionName; }
+        boolean isAutomatic() { return automatic(); }
+        void setAutomatic(boolean on) { p.edit().putBoolean("auto",on).apply(); }
+        boolean hasPending() { return pending()>0; }
+        void setPending(boolean on) { p.edit().putInt("pending",on?versionCode(local):0).apply(); }
+        void checkManual() { check(true); }
 
         void resume(boolean library) {
             active=true;

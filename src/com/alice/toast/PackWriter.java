@@ -41,7 +41,7 @@ final class PackWriter {
     private static final String DRAWABLE="res/drawable-nodpi-v4/";
     private static final byte[] TEMPLATE_MAGIC={'T','P','L','1'};
     private final Map<String,String> images=new LinkedHashMap<>(), originals=new HashMap<>(),
-            aliasToBase=new HashMap<>();
+            aliasToBase=new HashMap<>(), localOriginKeys=new HashMap<>();
 
     private final PackMapping.Labels labels;
 
@@ -109,6 +109,7 @@ final class PackWriter {
                     throw new IOException("本地图标不可用，请重新选择");
                 String name="toast_local_"+local.size();
                 local.put(name,file);
+                localOriginKeys.put(name,key);
                 result.put(e.getKey(),name);
                 continue;
             }
@@ -145,6 +146,8 @@ final class PackWriter {
     }
 
     String selectionKey(String key) {
+        String localKey=localOriginKeys.get(key);
+        if(localKey!=null) return localKey;
         String path=resolvePath(key);
         return (path==null?"u/":path.startsWith(DRAWABLE)?"t/":"s/")+key;
     }
@@ -228,6 +231,9 @@ final class PackWriter {
     interface Transform {
         default boolean applies(String key) { return key.startsWith("t/"); }
         void write(InputStream in,OutputStream out) throws IOException;
+        default void write(String key,InputStream in,OutputStream out) throws IOException { write(in,out); }
+        default boolean supportsWebpLossless() { return false; }
+        default void writeWebp(String key,InputStream in,OutputStream out) throws IOException { write(key,in,out); }
     }
 
     void build(String apk,File unsigned,boolean useOriginals,Map<String,String> choices,
@@ -254,8 +260,9 @@ final class PackWriter {
             ZipOutputStream out=new ZipOutputStream(counter)) {
             checkCancel(cancelled);
             PackMapping mapping=prepare(source,useOriginals,choices,installed,localDirectory,local);
-            // Tone filters re-encode every pack drawable as PNG. Otherwise reuse the APK bytes.
-            boolean packed=transform==null && source.getEntry("assets/custom_webp.dat")!=null;
+            // Preserve WebP when no transform is applied or the transform supports lossless WebP output.
+            boolean hasWebpTemplate=source.getEntry("assets/custom_webp.dat")!=null;
+            boolean packed=hasWebpTemplate && (transform==null || transform.supportsWebpLossless());
             String templateName=packed?"assets/custom_webp.dat":"assets/custom_base.dat";
             byte[][] placeholderHolder=new byte[1][];
             int[] placeholderCount=new int[1];
@@ -281,9 +288,10 @@ final class PackWriter {
             for(Map.Entry<String,File> icon:local.entrySet()) {
                 checkCancel(cancelled);
                 String path=DRAWABLE+icon.getKey()+".png";
-                if(transform!=null && transform.applies(selectionKey(icon.getKey()))) {
+                String selKey=selectionKey(icon.getKey());
+                if(transform!=null && transform.applies(selKey)) {
                     out.putNextEntry(new ZipEntry(path));
-                    try(InputStream in=new java.io.FileInputStream(icon.getValue())) { transform.write(in,out); }
+                    try(InputStream in=new java.io.FileInputStream(icon.getValue())) { transform.write(selKey,in,out); }
                     out.closeEntry();
                 } else entry(out,counter,path,java.nio.file.Files.readAllBytes(icon.getValue().toPath()));
             }
@@ -313,25 +321,31 @@ final class PackWriter {
                         List<Future<byte[]>> pending=new ArrayList<>(end-start);
                         for(int i=start;i<end;i++) {
                             Map.Entry<String,String> icon=allIcons.get(i);
-                            boolean doFilter=transform.applies(selectionKey(icon.getKey()));
+                            final String selKey=selectionKey(icon.getKey());
+                            final boolean doFilter=transform.applies(selKey);
                             final String entryPath=icon.getValue();
+                            final boolean srcWebp=entryPath.endsWith(".webp");
                             pending.add(pool.submit(()->{
                                 byte[] rawData;
                                 synchronized(source) {
                                     try(InputStream in=open(source,entryPath)) { rawData=bytes(in); }
                                 }
-                                if(!doFilter) return rawData;
+                                if(!doFilter && (packed || !srcWebp)) return rawData;
                                 ByteArrayOutputStream encoded=new ByteArrayOutputStream(rawData.length);
                                 try(InputStream in=new java.io.ByteArrayInputStream(rawData)) {
-                                    transform.write(in,encoded);
+                                    if(!doFilter) transform.write(null,in,encoded);
+                                    else if(packed && srcWebp) transform.writeWebp(selKey,in,encoded);
+                                    else transform.write(selKey,in,encoded);
                                 }
                                 return encoded.toByteArray();
                             }));
                         }
                         for(int i=start;i<end;i++) {
                             checkCancel(cancelled);
+                            Map.Entry<String,String> icon=allIcons.get(i);
+                            String ext=(packed && icon.getValue().endsWith(".webp"))?".webp":".png";
                             byte[] data=pending.get(i-start).get();
-                            out.putNextEntry(new ZipEntry(DRAWABLE+allIcons.get(i).getKey()+".png"));
+                            out.putNextEntry(new ZipEntry(DRAWABLE+icon.getKey()+ext));
                             out.write(data);
                             out.closeEntry();
                         }
