@@ -8178,4 +8178,52 @@
     <item component="ComponentInfo{top.nkbe.appmarket/top.app.market.MainActivity}" drawable="toast_mail_e9f7506f44" />
     <item component="ComponentInfo{uni.UNIAB1D001/io.dcloud.PandoraEntry}" drawable="toast_mail_feb20b86b8" />
     <item component="ComponentInfo{uni.app.UNI055B7AD/io.dcloud.uniappxv.UniAppActivity}" drawable="toast_mail_86249c3ab9" />
+    <item component="ComponentInfo{com.commsource.beautyplus/com.commsource.beautyplus.start.StartUpAdvertActivity}" drawable="icona1859ecb" />
+    <item component="ComponentInfo{com.ganji.android.haoche_c/com.cars.guazi.app.home.MainActivity}" drawable="icon91a71a02" />
+    <item component="ComponentInfo{com.szzc/com.sz.ucar.rentcar.splash.activity.DefaultIcon}" drawable="icone4443ff1" />
+    <item component="ComponentInfo{com.tencent.token/com.tencent.token.KuiklyRenderActivity}" drawable="icon644e958e" />
+    <item component="ComponentInfo{io.legado.app.releaseS/io.legado.app.ui.welcome.Launcher2}" drawable="toast_mail_85fbead30d" />
+    <item component="ComponentInfo{tw.nekomimi.nekogram/org.telegram.messenger.SpaceIcon}" drawable="toast_mail_2333db1339" />
+    <item component="ComponentInfo{com.ncatD8741251228.t160525/com.salmon.film.main.ui.SplashActivity}" drawable="toast_feedback_ncat" />
+    <item component="ComponentInfo{app.fakesmail.com/com.tempmailg.temp_mail_app.MainActivity}" drawable="toast_mail_5fa880df0a" />
+    <item component="ComponentInfo{app.minireel.minireel/app.minireel.minireel.MainActivity}" drawable="toast_mail_423045f094" />
+    <item component="ComponentInfo{bludocs.iconpack.poppin/bludocs.iconpack.poppin.MainActivity}" drawable="toast_mail_dc05a6babe" />
+    <item component="ComponentInfo{cc.oogm/cc.oogm.MainActivity}" drawable="toast_mail_f930d2de0e" />
+    <item component="ComponentInfo{cc.vod.film/com.vod.dyttcc.ui.activity.CupSplashActivity}" drawable="toast_mail_2853a4e75d" />
+    <item component="ComponentInfo{chat.mural.android/chat.mural.MainActivity}" drawable="toast_mail_5885cabf23" />
+    <item component="ComponentInfo{cn.com.njxmxbank.mbank/com.boncfc.ui.MyLoadingActivity}" drawable="toast_mail_cee9377483" />
+    <item component="ComponentInfo{com.dd3boh.outertune/com.dd3boh.outertune.MainActivity}" drawable="toast_mail_ab4c34fad4" />
+    <item component="ComponentInfo{com.dsemu.drastic/com.dsemu.drastic.DraSticActivity}" drawable="toast_mail_308bdf1261" />
+    <item component="ComponentInfo{com.jiaohua_browser/com.jiaohua_browser.MainActivity}" drawable="toast_mail_5f898d026c" />
+    <item component="ComponentInfo{com.keyscafe.unlock/com.keyscafe.unlock.MainActivity}" drawable="toast_mail_d65037c7ea" />
+    <item component="ComponentInfo{com.kuaizhui.video/com.kuaizhui.video.MainActivity}" drawable="toast_mail_8863718779" />
+    <item component="ComponentInfo{com.miHoYo.cloudgames.ys/com.mihoyo.cloudgame.ui.SplashActivity}" drawable="toast_mail_0edfbd83c1" />
+    <item component="ComponentInfo{com.motorcycle.motorcycle/com.zhmyzl.motorcycle.activity.SplashActivity}" drawable="toast_mail_b4efff1c47" />
+    <item component="ComponentInfo{com.playerdeveloper.yuanshenget/com.playerdeveloper.HoYoGet.MainActivity}" drawable="toast_mail_574e11c7c2" />
+    <item component="ComponentInfo{com.pokemon.tools/com.pokemon.tools.activity.WelcomeActivity}" drawable="toast_mail_d6d2cce9f1" />
+    <item component="ComponentInfo{com.poketools.gba.emulator/com.poketools.gba.emulator.activity.WelcomeActivity}" drawable="toast_mail_1cf91bdae6" />
+    <item component="ComponentInfo{com.runsdata.socialsecurity.shanxi/com.runsdata.socialsecurity.sunshine.app.view.activity.main.SplashActivity}" drawable="toast_mail_8638cf37d1" />
+    <item component="ComponentInfo{com.samsung.android.app.spage/com.samsung.android.app.spage.main.LauncherActivity}" drawable="toast_mail_a71a8c59ef" />
+    <item component="ComponentInfo{com.samsung.android.lool/com.samsung.android.sm.ui.DefaultActivity}" drawable="toast_mail_535e1ca597" />
+    <item component="ComponentInfo{com.samsung.feature.extension/com.samsung.feature.extension.SettingsActivity}" drawable="toast_mail_ca883423ff" />
+    <item component="ComponentInfo{com.sec.penup/com.sec.penup.ui.SplashActivity}" drawable="toast_mail_3da1831c5e" />
+    <item component="ComponentInfo{com.shijiexiangxian.mola/com.shijiexiangxian.mola.MainActivity}" drawable="toast_mail_b53f458ff3" />
+    <item component="ComponentInfo{com.smamolot.mp4fix/com.smamolot.mp4fix.MainActivity}" drawable="toast_mail_ec50b9b386" />
+    <item component="ComponentInfo{com.snaptube.premium/com.snaptube.premium.activity.MainExploreAlias}" drawable="toast_mail_608578477b" />
+    <item component="ComponentInfo{com.snothin.ghostsam/com.snothin.ghostsam.MainActivity}" drawable="toast_mail_6703c46f83" />
+    <item component="ComponentInfo{com.vyrbe.music/com.melo.music.LauncherDark}" drawable="toast_mail_3a126e8636" />
+    <item component="ComponentInfo{com.wangxutech.picwish/com.wangxutech.picwish.module.main.ui.splash.SplashActivity}" drawable="toast_mail_d4b115ad6e" />
+    <item component="ComponentInfo{com.yuzebin.pokemon/com.pokemon.pokedex_flutter.MainActivity}" drawable="toast_mail_3e9b576bdd" />
+    <item component="ComponentInfo{df.root/df.root.MainActivity}" drawable="toast_mail_3556e66991" />
+    <item component="ComponentInfo{eweishenfen.app/com.jw.eweishenfen.MainActivity}" drawable="toast_mail_8127024e49" />
+    <item component="ComponentInfo{io.github.aureliomo.glassui/io.github.aureliomo.glassui.app.GlassUiActivity}" drawable="toast_mail_1aafa0c3d8" />
+    <item component="ComponentInfo{io.github.oneuicontrol.app/io.github.oneuicontrol.app.MainActivity}" drawable="toast_mail_1c5263a11c" />
+    <item component="ComponentInfo{io.github.s24u.popupscale/io.github.s24u.popupscale.MainActivityClassic}" drawable="toast_mail_ae6ac54985" />
+    <item component="ComponentInfo{io.github.soclear.oneuix/io.github.soclear.oneuix.MainActivity}" drawable="toast_mail_0b5b17d52c" />
+    <item component="ComponentInfo{moto.app.good/com.handsgo.jiakao.android.splash.Login}" drawable="toast_mail_5077844997" />
+    <item component="ComponentInfo{nep.timeline.cirno/nep.timeline.cirno.MainActivity}" drawable="toast_mail_72eee385f3" />
+    <item component="ComponentInfo{qyz.onedesign/qyz.onedesign.ui.MainActivity}" drawable="toast_mail_950a776c4e" />
+    <item component="ComponentInfo{uni.app.UNI405A741/io.dcloud.PandoraEntry}" drawable="toast_mail_fabcb94fd2" />
+    <item component="ComponentInfo{uz.unnarsx.cherrygram/uz.unnarsx.cherrygram.CG_Icon_Cherry}" drawable="toast_mail_f7a39e2fdc" />
+    <item component="ComponentInfo{com.legado.app.release/io.legado.app.ui.welcome.WelcomeActivity}" drawable="icon51cde75c" />
 </resources>

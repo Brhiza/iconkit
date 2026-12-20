@@ -314,7 +314,7 @@ icon26316a1a	亲宝宝	生活服务	com.dw.btime
 icon1aff5109	下厨房	生活服务	com.xiachufang	s_9c7f20bad91682fbd211c4a420e09125
 icon0127282f	丁香医生	运动健康	cn.dxy.android.aspirin	s_8e54ce0f747cfffe672fe662fa774854
 icona2781ef3	健康山西	运动健康	com.uh.rdsp	
-icon51cde75c	阅读	新闻阅读	io.legado.app.release io.legado.app.Archive	
+icon51cde75c	阅读	新闻阅读	io.legado.app.release io.legado.app.Archive com.legado.app.release	
 icon5daedcb8	作业帮	教育	com.baidu.homework	s_0654fdb58ff0cd7d867801824679fbab
 icon289f9089	快递100	生活服务	com.Kingdee.Express	s_bf65676294fe45c7f7e7d8b62775bc4e
 icondb4b3265	BOSS直聘	办公	com.hpbr.bosszhipin	
@@ -3097,7 +3097,7 @@ toast_feedback_duanju	全剧视界	娱乐	com.duanju.duanju_app
 toast_feedback_lmc	LMC8.4	摄影	com.gcamlinkon.lmc843	
 toast_feedback_gyro	陀螺仪修复器	玩机工具	com.gyrofix	
 toast_feedback_baibian	百变相机	摄影	com.kobbin.baibian.capture	
-toast_feedback_ncat	网飞猫	娱乐	com.ncatC200000V260818.T150254	
+toast_feedback_ncat	网飞猫	娱乐	com.ncatC200000V260818.T150254 com.ncatD8741251228.t160525	
 toast_feedback_dongman	动漫共和国	娱乐	com.sdmnfowa.soad.p1	
 toast_feedback_shenshi	绅士磁力	工具	com.shenshicili	
 toast_feedback_zhibogou	直播购	购物	com.startpineapple.zhibogou	
@@ -3830,3 +3830,43 @@ toast_mail_a09c573879	吉他调音器	影音	tech.truestudio.tuner.guitartuner
 toast_mail_e9f7506f44	应用商店	购物	top.nkbe.appmarket	
 toast_mail_feb20b86b8	北大法宝	阅读	uni.UNIAB1D001	
 toast_mail_86249c3ab9	橙宝助手	生活服务	uni.app.UNI055B7AD	
+toast_mail_5fa880df0a	Temp Mail	办公	app.fakesmail.com	
+toast_mail_423045f094	MiniReel	影音	app.minireel.minireel	
+toast_mail_dc05a6babe	Poppin	美化	bludocs.iconpack.poppin	
+toast_mail_f930d2de0e	OGM	影音	cc.oogm	
+toast_mail_2853a4e75d	电影天堂	影音	cc.vod.film	
+toast_mail_5885cabf23	Mural	社交	chat.mural.android	
+toast_mail_cee9377483	南银法巴消金	金融	cn.com.njxmxbank.mbank	
+toast_mail_ab4c34fad4	AnhePlayer	音乐	com.dd3boh.outertune	
+toast_mail_308bdf1261	DraStic	游戏	com.dsemu.drastic	
+toast_mail_5f898d026c	JMComic2	阅读	com.jiaohua_browser	
+toast_mail_d65037c7ea	汐语	工具	com.keyscafe.unlock	
+toast_mail_8863718779	快追影视	影音	com.kuaizhui.video	
+toast_mail_0edfbd83c1	云·原神	游戏	com.miHoYo.cloudgames.ys	
+toast_mail_b4efff1c47	摩托车驾考题库	出行	com.motorcycle.motorcycle	
+toast_mail_574e11c7c2	HoYoGet	工具	com.playerdeveloper.yuanshenget	
+toast_mail_d6d2cce9f1	口袋改版工具盒	工具	com.pokemon.tools	
+toast_mail_1cf91bdae6	悠GBA模拟器	游戏	com.poketools.gba.emulator	
+toast_mail_8638cf37d1	民生山西	生活服务	com.runsdata.socialsecurity.shanxi	
+toast_mail_a71a8c59ef	Samsung Free	新闻阅读	com.samsung.android.app.spage	
+toast_mail_535e1ca597	裝置維護	系统工具	com.samsung.android.lool	
+toast_mail_ca883423ff	三星功能扩展	系统工具	com.samsung.feature.extension	
+toast_mail_3da1831c5e	PENUP	绘画	com.sec.penup	
+toast_mail_b53f458ff3	Mola相机	摄影	com.shijiexiangxian.mola	
+toast_mail_ec50b9b386	MP4Fix	影音	com.smamolot.mp4fix	
+toast_mail_608578477b	Snaptube	下载	com.snaptube.premium	
+toast_mail_6703c46f83	GhostSam	工具	com.snothin.ghostsam	
+toast_mail_3a126e8636	Vyrbe	音乐	com.vyrbe.music	
+toast_mail_d4b115ad6e	佐糖	摄影	com.wangxutech.picwish	
+toast_mail_3e9b576bdd	神奇宝贝图鉴	工具	com.yuzebin.pokemon	
+toast_mail_3556e66991	DFRoot	工具	df.root	
+toast_mail_8127024e49	e维身份	生活服务	eweishenfen.app	
+toast_mail_1aafa0c3d8	Veilo	美化	io.github.aureliomo.glassui	
+toast_mail_1c5263a11c	星调	系统工具	io.github.oneuicontrol.app	
+toast_mail_ae6ac54985	One UI 小窗补全计划	系统工具	io.github.s24u.popupscale	
+toast_mail_0b5b17d52c	One UI X	系统工具	io.github.soclear.oneuix	
+toast_mail_5077844997	驾考宝典摩托车	出行	moto.app.good	
+toast_mail_72eee385f3	Cirno	工具	nep.timeline.cirno	
+toast_mail_950a776c4e	OneDesign	美化	qyz.onedesign	
+toast_mail_fabcb94fd2	网盘解析	工具	uni.app.UNI405A741	
+toast_mail_f7a39e2fdc	Cherrygram	社交	uz.unnarsx.cherrygram	
