@@ -11,6 +11,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import urlparse
+from xml.etree import ElementTree as ET
 from xml.etree.ElementTree import ParseError
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -137,23 +139,59 @@ def stage(product, work, cache, use_cache):
     return grade_state
 
 
+def stage_manifest(work):
+    ns_uri = 'http://schemas.android.com/apk/res/android'
+    ET.register_namespace('android', ns_uri)
+    tree = ET.parse(ROOT / 'AndroidManifest.xml')
+    root = tree.getroot()
+    root.attrib.pop('package', None)
+    root.attrib.pop(f'{{{ns_uri}}}versionCode', None)
+    root.attrib.pop(f'{{{ns_uri}}}versionName', None)
+    for node in list(root.findall('uses-sdk')):
+        root.remove(node)
+    out = work / 'AndroidManifest.xml'
+    tree.write(out, encoding='utf-8', xml_declaration=True)
+    return out
+
+
+def gradle_proxy_args():
+    args = []
+    for scheme, keys in (('http', ('http_proxy', 'HTTP_PROXY')), ('https', ('https_proxy', 'HTTPS_PROXY'))):
+        raw = next((os.environ.get(k) for k in keys if os.environ.get(k)), None)
+        if not raw:
+            continue
+        parsed = urlparse(raw if '://' in raw else f'{scheme}://{raw}')
+        if parsed.hostname and parsed.port:
+            args.append(f'-D{scheme}.proxyHost={parsed.hostname}')
+            args.append(f'-D{scheme}.proxyPort={parsed.port}')
+    if args:
+        args.append('-Dhttp.nonProxyHosts=localhost|127.0.0.1|*.aliyun.com')
+    return args
+
+
 def compile_app(product, work):
     gen = work / 'gen'
-    classes = work / 'classes'
-    dex = work / 'dex'
-    for folder in (gen, classes, dex):
-        folder.mkdir()
+    gen.mkdir(exist_ok=True)
     (gen / 'Product.java').write_text(product.java(), encoding='utf-8')
-    apk = work / 'app.apk'
-    run(BT / 'aapt2', 'compile', '--dir', work / 'res', '--no-crunch', '-o', work / 'res.zip')
-    run(BT / 'aapt2', 'link', '--custom-package', 'com.alice.toast', '-I', JAR, '-o', apk,
-        '--manifest', 'AndroidManifest.xml', '--java', gen, '-A', work / 'assets', work / 'res.zip')
-    run('javac', '--release', '11', '-encoding', 'UTF-8', '-classpath', JAR, '-d', classes,
-        *gen.rglob('*.java'), *CORE.glob('*.java'), *SOURCE.glob('*.java'))
-    run(BT / 'd8', '--release', '--min-api', '26', '--lib', JAR, '--output', dex, *sorted(classes.rglob('*.class')))
-    with ZipFile(apk, 'a', compression=ZIP_DEFLATED) as z:
-        z.write(dex / 'classes.dex', 'classes.dex')
-    run(BT / 'zipalign', '-f', '4', apk, work / 'aligned.apk')
+    stage_manifest(work)
+    out_dir = ROOT / 'build/outputs/apk/release'
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    cmd = [
+        str(ROOT / 'gradlew'),
+        'assembleRelease',
+        '--no-configuration-cache',
+        f'-PtoastStageDir={work.resolve()}',
+        f'-PtoastAppId={product.package}',
+        f'-PtoastVersionCode={product.code}',
+        f'-PtoastVersionName={product.version}',
+        *gradle_proxy_args(),
+    ]
+    run(*cmd)
+    apks = sorted(out_dir.glob('*-release-unsigned.apk'))
+    if not apks:
+        raise ValueError(f'Gradle 未生成未签名安装包：{out_dir}')
+    run(BT / 'zipalign', '-f', '4', apks[0], work / 'aligned.apk')
 
 
 def sign(product, work, release):

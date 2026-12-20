@@ -1,20 +1,10 @@
 package com.alice.toast;
 
-import android.app.Dialog;
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.os.Build;
-import android.widget.CheckBox;
-import android.widget.LinearLayout;
-import android.widget.Space;
-import android.widget.TextView;
 import iconkit.ThemeArchive.Format;
 import java.util.Locale;
 
-import static com.alice.toast.ToastUi.*;
-
-/** Encode the format and scope in the activity request so rotation cannot change the output. */
+/** Export format metadata and request-code encoding for SAF document creation. */
 enum ExportDialog {
     APK("个性版 APK · 桌面图标包", null),
     COMPAT("vivo / iQOO · ITZ 兼容", Format.ITZ_COMPAT),
@@ -42,6 +32,10 @@ enum ExportDialog {
 
     static boolean deviceOnly(int request) { return (request - BASE) % 2 == 1; }
 
+    int requestCode(boolean deviceOnly) {
+        return BASE + ordinal() * 2 + (deviceOnly ? 1 : 0);
+    }
+
     static ExportDialog recommendedForDevice() {
         String id = ((Build.BRAND == null ? "" : Build.BRAND) + " "
                 + (Build.MANUFACTURER == null ? "" : Build.MANUFACTURER)).toLowerCase(Locale.ROOT);
@@ -49,11 +43,10 @@ enum ExportDialog {
         if (id.contains("honor")) return HONOR;
         if (id.contains("huawei")) return HUAWEI;
         if (id.contains("xiaomi") || id.contains("redmi") || id.contains("poco")) return XIAOMI;
-        if (id.contains("oppo") || id.contains("oneplus") || id.contains("realme")) return APK;
         return APK;
     }
 
-    private String formatNote() {
+    String formatNote() {
         switch (this) {
             case APK:
                 return "包含自动补齐和自选的包名、启动类。保存到本机后手动安装，在桌面图标包设置中选用「" + Product.CUSTOM + "」。";
@@ -76,70 +69,20 @@ enum ExportDialog {
         }
     }
 
-    void confirmSheet(MainActivity a, String summary) {
-        LinearLayout body = layout(a, true);
-        body.addView(text(a, label, 19, INK, true));
-        body.addView(text(a, summary, 12, ACCENT, true), gapTop(a, -2, 4));
-        body.addView(multiline(a, formatNote(), 13, MUTED), gapTop(a, -2, 10));
-
-        CheckBox compat = this == VIVO ? new CheckBox(a) : null;
-        if (compat != null) {
-            compat.setText("兼容模式 · 192 px（无额外留边）");
-            compat.setTextColor(INK);
-            compat.setTextSize(13);
-            compat.setButtonTintList(ColorStateList.valueOf(ACCENT));
-            body.addView(compat, gapTop(a, -2, 10));
-        }
-
-        String scopeHint = this == APK
-                ? "导出期间请保持应用打开。"
-                : (this == PNG || this == MAGISK)
-                ? "「仅本机应用」只打包已安装应用，体积更小；导出期间请保持应用打开。"
-                : "推荐「仅本机应用」，体积更小、导入成功率更高；超出厂商上限时自动优先保留本机应用。";
-        body.addView(multiline(a, scopeHint, 12, MUTED), gapTop(a, -2, 8));
-
-        Dialog dialog = showSheet(a, body);
-        if (this == APK) {
-            TextView go = primaryButton(a, "选择保存位置");
-            go.setOnClickListener(v -> {
-                dialog.dismiss();
-                save(a, false);
-            });
-            body.addView(go, gapTop(a, dp(a, 46), 14));
-        } else {
-            LinearLayout actions = layout(a, false);
-            TextView fullBtn = secondaryButton(a, "完整图库");
-            TextView localBtn = primaryButton(a, "仅本机应用");
-            fullBtn.setOnClickListener(v -> {
-                dialog.dismiss();
-                selected(compat).save(a, false);
-            });
-            localBtn.setOnClickListener(v -> {
-                dialog.dismiss();
-                selected(compat).save(a, true);
-            });
-            actions.addView(fullBtn, new LinearLayout.LayoutParams(0, dp(a, 46), 1));
-            actions.addView(new Space(a), dp(a, 10), 1);
-            actions.addView(localBtn, new LinearLayout.LayoutParams(0, dp(a, 46), 1.4f));
-            body.addView(actions, gapTop(a, dp(a, 46), 14));
-        }
+    String scopeHint() {
+        if (this == APK) return "导出期间请保持应用打开。";
+        if (this == PNG || this == MAGISK) return "「仅本机应用」只打包已安装应用，体积更小；导出期间请保持应用打开。";
+        return "推荐「仅本机应用」，体积更小、导入成功率更高；超出厂商上限时自动优先保留本机应用。";
     }
 
-    private ExportDialog selected(CheckBox compat) {
-        return compat != null && compat.isChecked() ? COMPAT : this;
+    String mimeType() {
+        return this == APK ? "application/vnd.android.package-archive"
+                : (this == PNG || this == MAGISK) ? "application/zip" : "application/octet-stream";
     }
 
-    private void save(MainActivity a, boolean deviceOnly) {
-        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType(this == APK ? "application/vnd.android.package-archive"
-                        : (this == PNG || this == MAGISK) ? "application/zip" : "application/octet-stream")
-                .putExtra(Intent.EXTRA_TITLE, Product.PREFIX
-                        + (this == VIVO ? "-320." : this == COMPAT ? "-192." : this == MAGISK ? "-magisk." : "-custom.")
-                        + (this == APK ? "apk" : format.suffix));
-        try {
-            a.startActivityForResult(intent, BASE + ordinal() * 2 + (deviceOnly ? 1 : 0));
-        } catch (ActivityNotFoundException ex) {
-            a.message("找不到系统文件选择器，请启用系统文件管理");
-        }
+    String suggestedFileName() {
+        return Product.PREFIX
+                + (this == VIVO ? "-320." : this == COMPAT ? "-192." : this == MAGISK ? "-magisk." : "-custom.")
+                + (this == APK ? "apk" : format.suffix);
     }
 }
