@@ -647,7 +647,11 @@ public final class MainActivity extends Activity {
             tile.setContentDescription(icon.name+"，"+(original(icon)?ORIGINAL:"吐司原创"));
             bindImage(holder.image,key);
             if(custom!=null && custom.choosing()) custom.preview(holder.image,key);
-            else holder.image.clearColorFilter();
+            else {
+                holder.image.clearColorFilter();
+                holder.image.setScaleX(1f);
+                holder.image.setScaleY(1f);
+            }
             return tile;
         }
     }

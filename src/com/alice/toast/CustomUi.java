@@ -82,13 +82,13 @@ final class CustomUi {
             refresh();
         });
         tone=IconTone.load(prefs);
-        toneButton=a.button(tone.isDefault()?"滤镜":"滤镜 · 已调",false);
+        toneButton=a.button(tone.isDefault()?"微调":"微调 · 已调",false);
         toneButton.setOnClickListener(v->{
             hideKeyboard();
             new ToneDialog(a,tone,choices.values().stream().filter(k->k.startsWith("u/")).findFirst().orElse(null),selected->{
                 tone=selected;
                 tone.save(prefs);
-                toneButton.setText(tone.isDefault()?"滤镜":"滤镜 · 已调");
+                toneButton.setText(tone.isDefault()?"微调":"微调 · 已调");
                 refresh();
             });
         });
@@ -247,7 +247,11 @@ final class CustomUi {
     }
 
     void preview(ImageView image,String key) {
-        image.setColorFilter(tone.applies(key)?tone.filter:null);
+        boolean applied=tone.applies(key);
+        image.setColorFilter(applied?tone.filter:null);
+        float factor=applied?tone.scaleFactor():1f;
+        image.setScaleX(factor);
+        image.setScaleY(factor);
     }
 
     boolean choosing() { return target!=null; }
@@ -368,7 +372,7 @@ final class CustomUi {
 
     private void guide() {
         new AlertDialog.Builder(a).setTitle("自选适配")
-            .setMessage("图标未生效时，点「适配反馈」。按包名推断和待适配的入口会自动勾选，其他应用可在「全部」勾选。预览后可保存文件或发送邮件。\n\n只改一枚图标时，在支持的桌面长按应用并从吐司选图，只需安装主包。\n\n「按包名」列出已自动匹配图标的本机入口。无需手选，直接导出即可。重新进入此页可刷新列表。「待适配」列出仍未匹配的入口。点选后可使用图库、通用物件、锤子原版或收藏。自选图标优先于整套设置。锤子原版按已核对的应用和系统功能匹配，缺图时保留吐司原创。原版日历为静态图，关闭优先选项可恢复动态日期。\n\n主题和 PNG 按包名导出，一包一图。滤镜默认调整吐司原创，可勾选锤子原版和本地图标。厂商主题为实验功能，系统可能不支持本地导入。\n\n选择 APK 后手动安装个性版，再到桌面选择「"+CUSTOM_NAME+"」。修改后重新导出并覆盖安装。若曾卸载主包导致签名变化，请先卸载旧个性版。\n\n"+COPYRIGHT+"。")
+            .setMessage("图标未生效时，点「适配反馈」。按包名推断和待适配的入口会自动勾选，其他应用可在「全部」勾选。预览后可保存文件或发送邮件。\n\n只改一枚图标时，在支持的桌面长按应用并从吐司选图，只需安装主包。\n\n「按包名」列出已自动匹配图标的本机入口。无需手选，直接导出即可。重新进入此页可刷新列表。「待适配」列出仍未匹配的入口。点选后可使用图库、通用物件、锤子原版或收藏。自选图标优先于整套设置。锤子原版按已核对的应用和系统功能匹配，缺图时保留吐司原创。原版日历为静态图，关闭优先选项可恢复动态日期。\n\n主题和 PNG 按包名导出，一包一图。微调默认调整吐司原创，可勾选锤子原版和本地图标。厂商主题为实验功能，系统可能不支持本地导入。\n\n选择 APK 后手动安装个性版，再到桌面选择「"+CUSTOM_NAME+"」。修改后重新导出并覆盖安装。若曾卸载主包导致签名变化，请先卸载旧个性版。\n\n"+COPYRIGHT+"。")
             .setPositiveButton("知道了",null).show();
     }
 
@@ -449,7 +453,7 @@ final class CustomUi {
         hideKeyboard();
         if(job.busy) return;
         ExportDialog.show(a,(prefer.isChecked()?"锤子原版优先":"吐司原创")+" · 自选 "+choices.size()
-                +" 个入口"+(tone.isDefault()?"":" · 已调滤镜"));
+                +" 个入口"+(tone.isDefault()?"":" · 已微调"));
     }
 
     void onResult(int request,int result,Intent data) {
