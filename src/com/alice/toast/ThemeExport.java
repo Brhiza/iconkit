@@ -281,10 +281,13 @@ final class ThemeExport implements ThemeArchive.Renderer {
         try {
             Canvas canvas=new Canvas(page);
             canvas.drawColor(offset==0?0xfffaf5ee:0xff2c3039);
-            int cell=Math.min(w/cols,h/rows), half=cell*36/100;
+            int cell=Math.min(w/cols,h/rows), half=cell*36/100, clipHalf=cell/2;
             for(int i=0;i<cols*rows;i++) {
                 int x=(2*(i%cols)+1)*w/(2*cols), y=(2*(i/cols)+1)*h/(2*rows);
+                canvas.save();
+                canvas.clipRect(x-clipHalf,y-clipHalf,x+clipHalf,y+clipHalf);
                 draw(canvas,sample.get((offset+i)%sample.size()),new Rect(x-half,y-half,x+half,y+half));
+                canvas.restore();
             }
             if(!page.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,png?100:90,out))
                 throw new IOException("预览图写入失败");
