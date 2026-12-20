@@ -45,12 +45,12 @@ import com.orange.ui.OrangeText
 import java.util.Locale
 
 @Composable
-fun AppsScreen(
+internal fun AppsScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
     onPickImageFile: (CustomUiApps.Entry) -> Unit,
 ) {
-    val isExpanded = OrangeTheme.windowInfo.useHorizontalTwoPane
+    val isExpanded = OrangeTheme.windowInfo.useTwoPaneLayout
 
     OrangeTwoPaneLayout(
         showDetailOnCompact = false,
@@ -150,7 +150,7 @@ private fun AppsMasterPane(
             .padding(
                 top = contentPadding.calculateTopPadding(),
                 start = 16.dp,
-                end = if (OrangeTheme.windowInfo.useHorizontalTwoPane) 12.dp else 16.dp,
+                end = if (OrangeTheme.windowInfo.useTwoPaneLayout) 12.dp else 16.dp,
             ),
     ) {
         Row(
@@ -240,7 +240,7 @@ private fun AppsMasterPane(
                         val tone = state.toneProfile.resolve(key)
                         val hasOverride = state.toneProfile.hasOverride(key)
                         val markedRedraw = key != null && key.startsWith("t/") && state.hasRedraw(key.substring(2))
-                        val isSelected = state.selectedApp?.id == app.id && OrangeTheme.windowInfo.useHorizontalTwoPane
+                        val isSelected = state.selectedApp?.id == app.id && OrangeTheme.windowInfo.useTwoPaneLayout
 
                         OrangeCard(
                             containerColor = if (isSelected) colors.primary.copy(alpha = 0.08f) else colors.cardSurface,
@@ -299,7 +299,7 @@ private fun AppsMasterPane(
 }
 
 @Composable
-fun AppDetailPanel(
+internal fun AppDetailPanel(
     state: ToastAppState,
     app: CustomUiApps.Entry,
     onPickImageFile: (CustomUiApps.Entry) -> Unit,
