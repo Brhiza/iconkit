@@ -302,7 +302,7 @@ final class RedrawStore {
             body.addView(removeBtn, gapTop(a, dp(a, 40), 8));
         }
 
-        Dialog dialog = ref[0] = showSheet(a, body);
+        Dialog dialog = ref[0] = ToastUi.showSheet(a, body);
         View.OnClickListener handler = v -> {
             String note = noteInput.getText().toString().trim();
             if (chosen.isEmpty() && note.isEmpty()) {
