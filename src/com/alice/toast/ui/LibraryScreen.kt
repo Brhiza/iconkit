@@ -1,0 +1,453 @@
+package com.alice.toast
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.orange.core.motion.orangeOverScroll
+import com.orange.core.shape.G2RoundedCornerShape
+import com.orange.core.theme.OrangeTheme
+import com.orange.navigation.OrangeTwoPaneLayout
+import com.orange.ui.OrangeBannerTip
+import com.orange.ui.OrangeBannerTone
+import com.orange.ui.OrangeButton
+import com.orange.ui.OrangeButtonStyle
+import com.orange.ui.OrangeCard
+import com.orange.ui.OrangeDivider
+import com.orange.ui.OrangeEmptyState
+import com.orange.ui.OrangeListItem
+import com.orange.ui.OrangeScrollableTabRow
+import com.orange.ui.OrangeSearchBar
+import com.orange.ui.OrangeSegmentedTabRow
+import com.orange.ui.OrangeTag
+import com.orange.ui.OrangeTagTone
+import com.orange.ui.OrangeText
+
+private val LIBRARY_MODES = listOf("原创", "通用", "锤子原版", "收藏")
+
+@Composable
+fun LibraryScreen(
+    state: ToastAppState,
+    contentPadding: PaddingValues,
+    onPickForLauncher: (ToastIconEntry) -> Unit,
+) {
+    val windowInfo = OrangeTheme.windowInfo
+    val isExpanded = windowInfo.useHorizontalTwoPane && !state.picking && state.choosingTarget == null
+
+    OrangeTwoPaneLayout(
+        showDetailOnCompact = false,
+        maxMasterWidth = 480.dp,
+        masterPane = {
+            LibraryMasterPane(
+                state = state,
+                contentPadding = contentPadding,
+                onIconClick = { icon ->
+                    if (state.picking) {
+                        onPickForLauncher(icon)
+                    } else {
+                        state.selectedIcon = icon
+                        if (!isExpanded) state.showIconDetailSheet = true
+                    }
+                },
+            )
+        },
+        detailPane = {
+            val selected = state.selectedIcon
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = contentPadding.calculateTopPadding(), end = 16.dp, bottom = contentPadding.calculateBottomPadding()),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (selected != null && !state.picking && state.choosingTarget == null) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                    ) {
+                        IconDetailPanel(
+                            state = state,
+                            icon = selected,
+                            onDismiss = null,
+                        )
+                    }
+                } else {
+                    OrangeEmptyState(
+                        title = "选择一枚图标查看详情",
+                        description = "可在右侧直接收藏、单枚微调或标记不满意重绘。",
+                        icon = { ToastGridIcon(size = 32.dp, tint = OrangeTheme.colors.textTertiary) },
+                    )
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun LibraryMasterPane(
+    state: ToastAppState,
+    contentPadding: PaddingValues,
+    onIconClick: (ToastIconEntry) -> Unit,
+) {
+    val colors = OrangeTheme.colors
+    val categories = remember(state.library, state.libraryMode, state.favVersion) {
+        state.availableCategories()
+    }
+    val safeCatIndex = categories.indexOf(state.librarySection).coerceAtLeast(0)
+    if (categories.isNotEmpty() && categories[safeCatIndex] != state.librarySection) {
+        state.librarySection = categories[safeCatIndex]
+    }
+    val items = remember(state.library, state.libraryMode, state.librarySection, state.libraryQuery, state.favVersion) {
+        state.filteredLibrary()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(
+                top = contentPadding.calculateTopPadding(),
+                start = 16.dp,
+                end = if (OrangeTheme.windowInfo.useHorizontalTwoPane) 12.dp else 16.dp,
+            ),
+    ) {
+        if (state.choosingTarget != null) {
+            Spacer(Modifier.height(6.dp))
+            OrangeBannerTip(
+                message = "正在为「${state.choosingLabel.orEmpty()}」选图",
+                tone = OrangeBannerTone.Warning,
+                actionText = "取消",
+                onAction = { state.cancelChoosing() },
+            )
+            Spacer(Modifier.height(6.dp))
+        }
+
+        // Compact header
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ToastIconImage(
+                loader = state.iconLoader,
+                key = "t/toast_self",
+                tone = null,
+                size = 34.dp,
+            )
+            Spacer(Modifier.width(10.dp))
+            OrangeText(
+                text = Product.NAME,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = colors.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            OrangeTag(
+                text = if (state.libraryLoading) "读取中" else "${items.size} 枚",
+                tone = OrangeTagTone.Neutral,
+            )
+        }
+
+        OrangeSegmentedTabRow(
+            tabs = LIBRARY_MODES,
+            selectedIndex = state.libraryMode,
+            onTabSelected = { next ->
+                state.libraryMode = next
+                state.librarySection = TOAST_ALL
+            },
+            accentSelected = true,
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        OrangeSearchBar(
+            query = state.libraryQuery,
+            onQueryChange = { state.libraryQuery = it },
+            placeholder = "搜索应用、分类或包名",
+            useGlass = true,
+        )
+
+        if (categories.size > 1) {
+            Spacer(Modifier.height(8.dp))
+            OrangeScrollableTabRow(
+                tabs = categories,
+                selectedIndex = safeCatIndex,
+                onTabSelected = { idx -> state.librarySection = categories[idx] },
+                contentPadding = PaddingValues(horizontal = 0.dp),
+            )
+        }
+
+        if (state.libraryMode == 2) {
+            Spacer(Modifier.height(8.dp))
+            OrangeBannerTip(
+                message = TOAST_COPYRIGHT,
+                tone = OrangeBannerTone.Info,
+            )
+        }
+
+        Spacer(Modifier.height(6.dp))
+
+        when {
+            state.libraryLoading -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    OrangeText("正在读取图标…", color = colors.textSecondary, fontSize = 14.sp)
+                }
+            }
+            state.libraryError != null -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    OrangeEmptyState(
+                        title = "图标读取失败",
+                        description = state.libraryError,
+                        actionText = "重试",
+                        onAction = { state.loadLibraryAsync() },
+                    )
+                }
+            }
+            items.isEmpty() -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    OrangeEmptyState(
+                        title = if (state.libraryMode == 3) "还没有收藏图标" else "没有找到图标",
+                        description = if (state.libraryMode == 3) "点开任意图标即可收藏到这里。" else "试试切换分类或更换关键词。",
+                        icon = { ToastGridIcon(size = 28.dp, tint = colors.textTertiary) },
+                    )
+                }
+            }
+            else -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 78.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .orangeOverScroll(),
+                    contentPadding = PaddingValues(
+                        top = 6.dp,
+                        bottom = contentPadding.calculateBottomPadding() + 18.dp,
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(items, key = { "${state.libraryMode}:${it.id}:${it.original}" }) { icon ->
+                        val isOrig = state.isOriginal(icon)
+                        val key = icon.key(isOrig)
+                        val tone = state.toneProfile.resolve(key)
+                        val hasOverride = state.toneProfile.hasOverride(key)
+                        val markedRedraw = !isOrig && state.hasRedraw(icon.id)
+                        val isSelected = state.selectedIcon?.id == icon.id && OrangeTheme.windowInfo.useHorizontalTwoPane
+
+                        Column(
+                            modifier = Modifier
+                                .clip(G2RoundedCornerShape(14.dp))
+                                .background(if (isSelected) colors.primary.copy(alpha = 0.12f) else Color.Transparent)
+                                .clickable { onIconClick(icon) }
+                                .padding(horizontal = 4.dp, vertical = 7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(modifier = Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+                                ToastIconImage(
+                                    loader = state.iconLoader,
+                                    key = key,
+                                    tone = tone,
+                                    size = 54.dp,
+                                )
+                                if (markedRedraw || hasOverride) {
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(if (markedRedraw) colors.destructive else colors.primary),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            OrangeText(
+                                text = icon.shortLabel,
+                                fontSize = 11.sp,
+                                color = colors.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun IconDetailPanel(
+    state: ToastAppState,
+    icon: ToastIconEntry,
+    onDismiss: (() -> Unit)?,
+) {
+    val colors = OrangeTheme.colors
+    val isOrig = state.isOriginal(icon)
+    val key = icon.key(isOrig)
+    val tone = state.toneProfile.resolve(key)
+    val hasOverride = state.toneProfile.hasOverride(key)
+    val markedRedraw = !isOrig && state.hasRedraw(icon.id)
+    val savedFav = state.isFavorite(icon.id)
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(168.dp)
+                .clip(G2RoundedCornerShape(20.dp))
+                .background(colors.buttonGrayFill),
+            contentAlignment = Alignment.Center,
+        ) {
+            ToastIconImage(
+                loader = state.iconLoader,
+                key = key,
+                tone = tone,
+                size = 128.dp,
+                fullRes = true,
+            )
+        }
+
+        Spacer(Modifier.height(14.dp))
+        OrangeText(
+            text = icon.name,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            color = colors.textPrimary,
+            maxLines = 2,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(Modifier.height(8.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OrangeTag(text = icon.section, tone = OrangeTagTone.Neutral)
+            OrangeTag(
+                text = if (isOrig) "锤子原版" else "吐司原创",
+                tone = if (isOrig) OrangeTagTone.Neutral else OrangeTagTone.Success,
+            )
+            if (hasOverride) OrangeTag(text = "已微调", tone = OrangeTagTone.Primary)
+            if (markedRedraw) OrangeTag(text = "待重绘", tone = OrangeTagTone.Destructive)
+        }
+
+        if (icon.launcherNote.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            OrangeText(
+                text = "以下版本无独立桌面入口\n${icon.launcherNote}",
+                fontSize = 12.sp,
+                color = colors.textSecondary,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        if (state.choosingTarget != null) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OrangeButton(
+                    onClick = { onDismiss?.invoke() },
+                    style = OrangeButtonStyle.Secondary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    OrangeText("再看看", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                }
+                OrangeButton(
+                    onClick = {
+                        onDismiss?.invoke()
+                        state.saveChoice(key)
+                    },
+                    style = OrangeButtonStyle.Primary,
+                    modifier = Modifier.weight(1.3f),
+                ) {
+                    OrangeText("设为图标", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        } else {
+            OrangeCard(contentPadding = PaddingValues(vertical = 4.dp)) {
+                OrangeListItem(
+                    title = if (savedFav) "取消收藏" else "收藏图标",
+                    subtitle = "加入收藏方便查找与替换",
+                    leading = {
+                        ToastHeartIcon(
+                            filled = savedFav,
+                            size = 20.dp,
+                            tint = if (savedFav) colors.destructive else colors.primary,
+                        )
+                    },
+                    showChevron = true,
+                    onClick = {
+                        state.toggleFavorite(icon)
+                        if (state.libraryMode == 3) onDismiss?.invoke()
+                    },
+                )
+                OrangeDivider(startIndent = 52.dp)
+                OrangeListItem(
+                    title = if (hasOverride) "微调此图标（已单独调整）" else "微调此图标",
+                    subtitle = "独立调节大小、亮度、冷暖，导出与桌面选图均生效",
+                    leading = { ToastTuneIcon(size = 20.dp, tint = colors.primary) },
+                    showChevron = true,
+                    onClick = {
+                        onDismiss?.invoke()
+                        state.singleToneTarget = SingleToneTarget(key, icon.name)
+                    },
+                )
+                if (!isOrig && !icon.officialOnly) {
+                    OrangeDivider(startIndent = 52.dp)
+                    OrangeListItem(
+                        title = if (markedRedraw) "不满意 · 已标记重绘" else "不满意 · 建议重绘",
+                        subtitle = "觉得不像或画得不好？反馈到邮箱按实际情况重绘",
+                        leading = { ToastRedrawIcon(size = 20.dp, tint = colors.destructive) },
+                        showChevron = true,
+                        onClick = {
+                            onDismiss?.invoke()
+                            state.redrawTarget = RedrawTarget(icon.id, icon.name, "", "")
+                        },
+                    )
+                }
+            }
+            if (onDismiss != null) {
+                Spacer(Modifier.height(12.dp))
+                OrangeButton(
+                    onClick = onDismiss,
+                    style = OrangeButtonStyle.Secondary,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    OrangeText("关闭", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}

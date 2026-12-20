@@ -1,0 +1,666 @@
+package com.alice.toast
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import java.io.BufferedReader
+import java.io.File
+import java.io.IOException
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
+import java.text.Collator
+import java.util.Locale
+import java.util.TreeMap
+import java.util.concurrent.atomic.AtomicBoolean
+import org.json.JSONObject
+
+const val TOAST_ALL = "全部"
+const val TOAST_NO_LAUNCHER = "无独立入口"
+const val TOAST_COPYRIGHT = "锤子原版图标版权归锤子科技所有"
+
+private val SHORT_LABELS = mapOf(
+    "Google Play 游戏" to "Play 游戏",
+    "Google 云端硬盘" to "Google 云盘",
+)
+
+@Immutable
+data class ToastIconEntry(
+    val id: String,
+    val name: String,
+    val nameLower: String,
+    val section: String,
+    val packages: String,
+    val original: String,
+    val keywords: String,
+    val launcherNote: String,
+    val officialOnly: Boolean,
+) {
+    val shortLabel: String get() = SHORT_LABELS[name] ?: name
+    fun matchesSection(type: String): Boolean =
+        type == TOAST_ALL || section == type || (type == TOAST_NO_LAUNCHER && launcherNote.isNotEmpty())
+    fun searchRank(q: String): Int = when {
+        nameLower == q -> 0
+        nameLower.startsWith(q) -> 1
+        nameLower.contains(q) -> 2
+        else -> 3
+    }
+    fun replaced(enabled: Boolean): Boolean = enabled && original.isNotEmpty()
+    fun key(enabled: Boolean): String = if (replaced(enabled)) "s/$original" else "t/$id"
+}
+
+data class SingleToneTarget(val key: String, val label: String)
+data class RedrawTarget(val iconId: String, val iconName: String, val component: String, val appLabel: String)
+data class FeedbackSession(val redrawOnly: Boolean)
+data class LocalConfirmState(val bitmap: Bitmap, val entryId: String, val entryLabel: String)
+data class ExportConfirmState(val format: ExportDialog)
+data class ExportResultState(val failed: Boolean, val message: String)
+
+class ToastAppState(
+    context: Context,
+    val picking: Boolean,
+) {
+    private val appContext = context.applicationContext
+    private val packPrefs = appContext.getSharedPreferences("personal_pack", Context.MODE_PRIVATE)
+    private val favPrefs = appContext.getSharedPreferences("favorites", Context.MODE_PRIVATE)
+    val iconLoader = IconLoader(appContext).also { it.preloadResIds() }
+    val redrawStore = RedrawStore(appContext)
+
+    var selectedTab by mutableIntStateOf(0)
+    var libraryMode by mutableIntStateOf(0)
+    var librarySection by mutableStateOf(TOAST_ALL)
+    var libraryQuery by mutableStateOf("")
+    var libraryLoading by mutableStateOf(true)
+    var libraryError by mutableStateOf<String?>(null)
+    var library by mutableStateOf<List<ToastIconEntry>>(emptyList())
+        private set
+    private var libraryIds: Set<String> = emptySet()
+    private var keyLabels: Map<String, String> = emptyMap()
+    private var allSections: List<String> = emptyList()
+    var favVersion by mutableIntStateOf(0)
+        private set
+
+    var apps by mutableStateOf<CustomUiApps?>(null)
+        private set
+    var appsLoading by mutableStateOf(false)
+    var appsError by mutableStateOf<String?>(null)
+    var appsFilter by mutableIntStateOf(0)
+    var appsQuery by mutableStateOf("")
+
+    var choices by mutableStateOf<Map<String, String>>(loadInitialChoices())
+        private set
+    var preferOriginals by mutableStateOf(packPrefs.getBoolean("prefer_original", false))
+        private set
+    var toneProfile by mutableStateOf(IconTone.Profile.load(packPrefs))
+        private set
+    var redrawItems by mutableStateOf<List<RedrawStore.Item>>(redrawStore.list())
+        private set
+
+    var choosingTarget by mutableStateOf<String?>(null)
+        private set
+    var choosingLabel by mutableStateOf<String?>(null)
+        private set
+
+    // Active detail selections (used by both TwoPane on foldable/tablet and BottomSheet on phone)
+    var selectedIcon by mutableStateOf<ToastIconEntry?>(null)
+    var selectedApp by mutableStateOf<CustomUiApps.Entry?>(null)
+
+    // Modal sheets & dialogs
+    var showIconDetailSheet by mutableStateOf(false)
+    var showAppDetailSheet by mutableStateOf(false)
+    var showGlobalToneSheet by mutableStateOf(false)
+    var showOverrideListSheet by mutableStateOf(false)
+    var singleToneTarget by mutableStateOf<SingleToneTarget?>(null)
+    var redrawTarget by mutableStateOf<RedrawTarget?>(null)
+    var feedbackSession by mutableStateOf<FeedbackSession?>(null)
+    var exportConfirm by mutableStateOf<ExportConfirmState?>(null)
+    var installedPacksForTarget by mutableStateOf<CustomUiApps.Entry?>(null)
+    var installedPacksMap by mutableStateOf<Map<String, String>>(emptyMap())
+    var browsingPackIcons by mutableStateOf<Pair<String, IconSources.PackIcons>?>(null)
+    var localConfirm by mutableStateOf<LocalConfirmState?>(null)
+    var exportResult by mutableStateOf<ExportResultState?>(null)
+    var updateDialogData by mutableStateOf<JSONObject?>(null)
+
+    // Export background job state
+    var exportBusy by mutableStateOf(false)
+        private set
+    var exportStatus by mutableStateOf("正在准备图标…")
+        private set
+    private var exportCancelToken = AtomicBoolean(false)
+
+    // Feedback pending SAF file
+    var pendingFeedbackFile: File? = null
+    var pendingImportTarget: CustomUiApps.Entry? = null
+    var pendingExportFormat: ExportDialog? = null
+    var pendingExportDeviceOnly: Boolean = false
+
+    // Updates state
+    val versionName: String = Updates.versionName(appContext)
+    var autoUpdate by mutableStateOf(Updates.isAutomatic(appContext))
+        private set
+    var hasPendingUpdateReminder by mutableStateOf(Updates.hasPending(appContext))
+        private set
+    var checkingUpdate by mutableStateOf(false)
+        private set
+
+    private fun loadInitialChoices(): Map<String, String> {
+        val map = TreeMap<String, String>()
+        packPrefs.all.forEach { (k, v) ->
+            if (v is String && k.contains("/")) map[k] = v
+        }
+        return map
+    }
+
+    fun toast(msg: String) {
+        Toast.makeText(appContext, msg, Toast.LENGTH_LONG).show()
+    }
+
+    fun loadLibraryAsync() {
+        if (library.isNotEmpty()) return
+        libraryLoading = true
+        libraryError = null
+        iconLoader.run {
+            val data = ArrayList<ToastIconEntry>()
+            val aliases = HashMap<String, String>()
+            try {
+                BufferedReader(InputStreamReader(appContext.assets.open("search-aliases.tsv"), StandardCharsets.UTF_8)).use { r ->
+                    var line = r.readLine()
+                    while (line != null) {
+                        val pair = line.split('\t', limit = 2)
+                        if (pair.size == 2) aliases[pair[0]] = pair[1]
+                        line = r.readLine()
+                    }
+                }
+            } catch (_: IOException) {}
+
+            val inactive = HashMap<String, String>()
+            try {
+                BufferedReader(InputStreamReader(appContext.assets.open("no-launcher.tsv"), StandardCharsets.UTF_8)).use { r ->
+                    var row = r.readLine()
+                    while (row != null) {
+                        val f = row.split('\t', limit = -1)
+                        if (f.size != 4) throw IOException("no-launcher format")
+                        inactive[f[0]] = "${f[0]} · ${f[2]} · ${f[3]}"
+                        row = r.readLine()
+                    }
+                }
+                BufferedReader(InputStreamReader(appContext.assets.open("catalog.tsv"), StandardCharsets.UTF_8)).use { r ->
+                    var line = r.readLine()
+                    while (line != null) {
+                        if (line.isNotEmpty() && !line.startsWith("calendar_d")) {
+                            data.add(parseIconLine(line, aliases, inactive, false))
+                        }
+                        line = r.readLine()
+                    }
+                }
+                if (data.isEmpty()) throw IOException("empty catalog")
+                BufferedReader(InputStreamReader(appContext.assets.open("official-variants.tsv"), StandardCharsets.UTF_8)).use { r ->
+                    var line = r.readLine()
+                    while (line != null) {
+                        data.add(parseIconLine(resolveArchiveLabel(line), aliases, inactive, true))
+                        line = r.readLine()
+                    }
+                }
+                val ids = HashSet<String>()
+                val labels = HashMap<String, String>()
+                val secs = sortedSetOf(Collator.getInstance(Locale.CHINA))
+                for (icon in data) {
+                    if (!icon.officialOnly) {
+                        ids.add(icon.id)
+                        labels.putIfAbsent("t/${icon.id}", icon.name)
+                    }
+                    if (icon.original.isNotEmpty()) {
+                        labels.putIfAbsent("s/${icon.original}", icon.name)
+                    }
+                    secs.add(icon.section)
+                }
+                secs.add(TOAST_NO_LAUNCHER)
+                runOnMain {
+                    library = data
+                    libraryIds = ids
+                    keyLabels = labels
+                    allSections = secs.toList()
+                    libraryLoading = false
+                }
+            } catch (_: Exception) {
+                runOnMain {
+                    libraryLoading = false
+                    libraryError = "图标目录读取失败，请重新安装完整版本"
+                }
+            }
+        }
+    }
+
+    private fun parseIconLine(
+        line: String,
+        aliases: Map<String, String>,
+        inactive: Map<String, String>,
+        officialOnly: Boolean,
+    ): ToastIconEntry {
+        val fields = line.split('\t')
+        val id = fields[0]
+        val name = fields[1]
+        val section = fields[2]
+        val packages = fields[3]
+        val original = if (fields.size > 4) fields[4] else ""
+        val notes = packages.split(' ').mapNotNull { inactive[it] }
+        val launcherNote = notes.joinToString("\n")
+        val extra = if (fields.size > 5) fields[5] else ""
+        val kw = "$extra ${if (launcherNote.isEmpty()) "" else "$TOAST_NO_LAUNCHER "}$name $packages $section $id ${aliases[id].orEmpty()}".lowercase(Locale.ROOT)
+        return ToastIconEntry(id, name, name.lowercase(Locale.ROOT), section, packages, original, kw, launcherNote, officialOnly)
+    }
+
+    private fun resolveArchiveLabel(line: String): String {
+        if (!line.endsWith("\tpending")) return line
+        val row = line.split('\t').toMutableList()
+        if (row.size != 7) return line
+        val titleText = row[1]
+        try {
+            val pm = appContext.packageManager
+            val local = pm.getApplicationLabel(pm.getApplicationInfo(row[3], 0))
+                ?.toString()?.replace(Regex("[\\p{Cntrl}]"), " ")?.trim().orEmpty()
+            if (local.isNotEmpty() && local.length <= 100 && local != row[3]) {
+                val suffix = titleText.indexOf(" · ")
+                row[1] = local + if (suffix < 0) "" else titleText.substring(suffix)
+                row[5] = "$titleText ${row[5]}"
+                return row.joinToString("\t")
+            }
+        } catch (_: Exception) {}
+        row[1] = "$titleText（待核验）"
+        return row.joinToString("\t")
+    }
+
+    fun isOriginal(icon: ToastIconEntry): Boolean {
+        val useFavOrig = libraryMode == 3 && favPrefs.getBoolean("original_${icon.id}", false)
+        return icon.replaced(icon.officialOnly || libraryMode == 2 || useFavOrig)
+    }
+
+    fun inLibraryMode(icon: ToastIconEntry): Boolean = when (libraryMode) {
+        1 -> icon.id.startsWith("generic_")
+        2 -> icon.original.isNotEmpty()
+        3 -> favPrefs.getBoolean(icon.id, false)
+        else -> !icon.officialOnly
+    }
+
+    fun availableCategories(): List<String> {
+        val present = HashSet<String>()
+        for (icon in library) {
+            if (inLibraryMode(icon)) {
+                present.add(icon.section)
+                if (icon.launcherNote.isNotEmpty()) present.add(TOAST_NO_LAUNCHER)
+            }
+        }
+        return buildList {
+            add(TOAST_ALL)
+            allSections.forEach { if (it in present) add(it) }
+        }
+    }
+
+    fun filteredLibrary(): List<ToastIconEntry> {
+        val q = libraryQuery.trim().lowercase(Locale.ROOT)
+        val raw = library.filter { it.keywords.contains(q) && inLibraryMode(it) && it.matchesSection(librarySection) }
+        val sorted = if (q.isNotEmpty()) raw.sortedBy { it.searchRank(q) } else raw
+        if (libraryMode != 2) return sorted
+        val seen = HashSet<String>()
+        return sorted.filter { seen.add(it.original) }
+    }
+
+    fun isFavorite(iconId: String): Boolean {
+        favVersion // subscribe to updates
+        return favPrefs.getBoolean(iconId, false)
+    }
+
+    fun toggleFavorite(icon: ToastIconEntry) {
+        val isOrig = isOriginal(icon)
+        val saved = favPrefs.getBoolean(icon.id, false)
+        if (saved) {
+            favPrefs.edit().remove(icon.id).remove("original_${icon.id}").apply()
+            toast("已取消收藏")
+        } else {
+            favPrefs.edit().putBoolean(icon.id, true).putBoolean("original_${icon.id}", isOrig).apply()
+            toast("已收藏")
+        }
+        favVersion++
+    }
+
+    fun hasIcon(id: String): Boolean = id in libraryIds
+    fun hasOriginalAsset(id: String): Boolean = iconLoader.hasOriginalAsset(id)
+
+    fun sampleToastKeys(count: Int): List<String> =
+        library.asSequence().filter { !it.officialOnly }.take(count).map { "t/${it.id}" }.toList()
+
+    fun sampleOriginalKey(): String? =
+        library.firstOrNull { it.original.isNotEmpty() }?.let { "s/${it.original}" }
+
+    fun labelForKey(key: String?): String {
+        if (key == null) return "未知图标"
+        if (key.startsWith("u/")) {
+            val match = apps?.entries?.firstOrNull { choices[it.id] == key }
+            return if (match != null) "${match.label}（本地）" else "本地图标"
+        }
+        return keyLabels[key] ?: key.removePrefix("t/").removePrefix("s/")
+    }
+
+    fun ensureAppsLoaded(force: Boolean = false) {
+        if (appsLoading || (!force && apps != null)) return
+        appsLoading = true
+        appsError = null
+        val ids = HashSet(choices.keys)
+        Thread({
+            try {
+                val loaded = CustomUiApps(appContext, ids)
+                runOnMain {
+                    apps = loaded
+                    appsLoading = false
+                }
+            } catch (_: Exception) {
+                runOnMain {
+                    appsLoading = false
+                    appsError = "应用列表读取失败，请点击刷新重试"
+                }
+            }
+        }, "toast-launchers").start()
+    }
+
+    fun setPreferOriginalsValue(on: Boolean) {
+        preferOriginals = on
+        packPrefs.edit().putBoolean("prefer_original", on).apply()
+    }
+
+    fun saveGlobalTone(next: IconTone) {
+        next.save(packPrefs)
+        toneProfile = IconTone.Profile.load(packPrefs)
+        toast("全局微调已保存")
+    }
+
+    fun saveSingleTone(key: String, next: IconTone) {
+        IconTone.Profile.saveOverride(packPrefs, key, next)
+        toneProfile = IconTone.Profile.load(packPrefs)
+        toast("已保存此图标的单独微调")
+    }
+
+    fun clearSingleTone(key: String) {
+        IconTone.Profile.saveOverride(packPrefs, key, null)
+        toneProfile = IconTone.Profile.load(packPrefs)
+        toast("已恢复跟随全局")
+    }
+
+    fun clearAllSingleTones() {
+        IconTone.Profile.clearAllOverrides(packPrefs)
+        toneProfile = IconTone.Profile.load(packPrefs)
+        toast("已全部恢复跟随全局")
+    }
+
+    fun exportSummary(): String = buildString {
+        append(if (preferOriginals) "锤子原版优先" else "吐司原创")
+        if (choices.isNotEmpty()) append(" · 自选 ${choices.size}")
+        if (!toneProfile.global.isDefault) append(" · 已调色")
+        if (toneProfile.overrideCount() > 0) append(" · 单调 ${toneProfile.overrideCount()}")
+    }
+
+    fun hasRedraw(iconId: String): Boolean = redrawItems.any { it.iconId == iconId }
+
+    fun saveRedraw(iconId: String, iconName: String, component: String, appLabel: String, reasons: List<String>, note: String): Boolean {
+        if (reasons.isEmpty() && note.isBlank()) {
+            toast("请至少选择一项原因或填写简短说明")
+            return false
+        }
+        val item = RedrawStore.Item(iconId, iconName, reasons, note, component, appLabel, System.currentTimeMillis())
+        redrawStore.put(item)
+        redrawItems = redrawStore.list()
+        return true
+    }
+
+    fun removeRedraw(key: String) {
+        redrawStore.remove(key)
+        redrawItems = redrawStore.list()
+    }
+
+    fun startChoosingForApp(entry: CustomUiApps.Entry) {
+        choosingTarget = entry.id
+        choosingLabel = entry.label
+        showAppDetailSheet = false
+        libraryMode = 0
+        librarySection = TOAST_ALL
+        libraryQuery = ""
+        selectedTab = 0
+    }
+
+    fun cancelChoosing() {
+        choosingTarget = null
+        choosingLabel = null
+        selectedTab = 1
+    }
+
+    fun saveChoice(key: String, targetOverride: String? = null) {
+        val entry = targetOverride ?: choosingTarget ?: return
+        if (exportBusy) return
+        val previous = choices[entry]
+        Thread({
+            val ok = packPrefs.edit().putString(entry, key).commit()
+            if (!ok) LocalIcons.remove(appContext, key)
+            else if (key != previous) LocalIcons.remove(appContext, previous)
+            runOnMain {
+                if (!ok) {
+                    toast("无法保存自选图标，请检查存储空间")
+                    return@runOnMain
+                }
+                choices = TreeMap(choices).apply { put(entry, key) }
+                if (targetOverride == null) {
+                    choosingTarget = null
+                    choosingLabel = null
+                    selectedTab = 1
+                }
+                toast("已保存，前往「导出」生成新图标包或主题即可生效")
+            }
+        }, "toast-save-choice").start()
+    }
+
+    fun removeChoice(entry: CustomUiApps.Entry) {
+        if (exportBusy) return
+        val oldKey = choices[entry.id]
+        Thread({
+            val ok = packPrefs.edit().remove(entry.id).commit()
+            if (ok) LocalIcons.remove(appContext, oldKey)
+            runOnMain {
+                if (!ok) {
+                    toast("移除失败，请检查存储空间")
+                    return@runOnMain
+                }
+                choices = TreeMap(choices).apply { remove(entry.id) }
+                apps?.let {
+                    if (it.stale.remove(entry.id)) it.entries.remove(entry)
+                }
+                if (selectedApp?.id == entry.id) {
+                    selectedApp = null
+                    showAppDetailSheet = false
+                }
+                toast("已恢复默认图标")
+            }
+        }, "toast-remove-choice").start()
+    }
+
+    fun loadInstalledPacks(entry: CustomUiApps.Entry) {
+        installedPacksForTarget = entry
+        browsingPackIcons = null
+        Thread({
+            val packs = IconSources.installedPacks(appContext)
+            runOnMain {
+                if (packs.isEmpty()) {
+                    installedPacksForTarget = null
+                    toast("没有找到可读取的已安装图标包")
+                } else {
+                    installedPacksMap = packs
+                }
+            }
+        }, "toast-packs").start()
+    }
+
+    fun openPackIcons(pkg: String, title: String, entry: CustomUiApps.Entry) {
+        Thread({
+            try {
+                val icons = IconSources.PackIcons(appContext, pkg, entry.id)
+                runOnMain {
+                    if (icons.names.isEmpty()) toast("此图标包没有可读取的图标目录")
+                    else browsingPackIcons = title to icons
+                }
+            } catch (_: Exception) {
+                runOnMain { toast("无法读取此图标包") }
+            }
+        }, "toast-pack-icons").start()
+    }
+
+    fun readAppIconForChoice(entry: CustomUiApps.Entry) {
+        Thread({
+            try {
+                val bmp = IconSources.readAppIcon(appContext, entry.id)
+                runOnMain {
+                    if (bmp == null) toast("无法读取应用原图")
+                    else localConfirm = LocalConfirmState(bmp, entry.id, entry.label)
+                }
+            } catch (_: Exception) {
+                runOnMain { toast("无法读取应用原图") }
+            }
+        }, "toast-app-orig").start()
+    }
+
+    fun handlePickedLocalUri(uri: Uri, entry: CustomUiApps.Entry) {
+        Thread({
+            val bmp = try { LocalIcons.read(appContext, uri) } catch (_: Exception) { null }
+            runOnMain {
+                if (bmp == null) toast("无法读取图片，请选择 PNG、JPEG 或 WebP 文件")
+                else localConfirm = LocalConfirmState(bmp, entry.id, entry.label)
+            }
+        }, "toast-read-local").start()
+    }
+
+    fun commitLocalBitmap(state: LocalConfirmState) {
+        val localCount = choices.values.count { it.startsWith("u/") }
+        val cur = choices[state.entryId]
+        if (localCount >= PackWriter.LOCAL_ICON_LIMIT && (cur == null || !cur.startsWith("u/"))) {
+            toast("个性版最多使用 ${PackWriter.LOCAL_ICON_LIMIT} 枚本地图标，请先移除一枚")
+            return
+        }
+        localConfirm = null
+        Thread({
+            try {
+                val storedKey = LocalIcons.store(appContext, state.bitmap)
+                runOnMain { saveChoice(storedKey, targetOverride = state.entryId) }
+            } catch (_: IOException) {
+                runOnMain { toast("保存图标失败，请检查存储空间") }
+            }
+        }, "toast-store-local").start()
+    }
+
+    fun startExport(uri: Uri, format: ExportDialog, deviceOnly: Boolean) {
+        if (exportBusy) return
+        exportBusy = true
+        val token = AtomicBoolean(false)
+        exportCancelToken = token
+        exportStatus = "正在准备图标…"
+        val choiceSnap = TreeMap(choices)
+        val smartisanSnap = preferOriginals
+        val toneSnap = toneProfile
+        Thread({
+            try {
+                val onProgress = java.util.function.Consumer<String> { msg ->
+                    runOnMain { if (exportBusy) exportStatus = msg }
+                }
+                if (format != ExportDialog.APK) {
+                    val msg = ThemeExport.save(
+                        appContext, uri, format.format, deviceOnly,
+                        smartisanSnap, choiceSnap, toneSnap, onProgress, token,
+                    )
+                    runOnMain {
+                        exportBusy = false
+                        exportResult = ExportResultState(false, msg)
+                    }
+                } else {
+                    CustomPack.export(
+                        appContext, uri, smartisanSnap, choiceSnap,
+                        toneSnap, onProgress, token,
+                    )
+                    runOnMain {
+                        exportBusy = false
+                        exportResult = ExportResultState(
+                            false,
+                            "请在文件管理中打开刚保存的 APK，安装后在桌面图标包设置中选择「${Product.CUSTOM}」。下次更改请重新导出并覆盖安装。",
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                val detail = e.message
+                val msg = when {
+                    token.get() -> "已取消导出，未完成的临时文件已清理。"
+                    detail != null && detail.any { it in '\u4e00'..'\u9fff' } -> detail
+                    else -> "导出失败，请确认本机存储空间充足，重新选择可写入的文件夹。"
+                }
+                runOnMain {
+                    exportBusy = false
+                    exportResult = ExportResultState(true, msg)
+                }
+            }
+        }, "toast-export").start()
+    }
+
+    fun cancelExport() {
+        exportCancelToken.set(true)
+        exportStatus = "正在取消…"
+    }
+
+    fun setAutoUpdateEnabled(on: Boolean) {
+        autoUpdate = on
+        Updates.setAutomatic(appContext, on)
+    }
+
+    fun setPendingReminderEnabled(on: Boolean) {
+        hasPendingUpdateReminder = on
+        Updates.setPending(appContext, on)
+    }
+
+    fun checkUpdates(manual: Boolean) {
+        if (checkingUpdate) return
+        if (manual) toast("正在检查更新…")
+        checkingUpdate = true
+        Updates.checkAsync(appContext, Product.UPDATES, manual) { res ->
+            checkingUpdate = false
+            hasPendingUpdateReminder = Updates.hasPending(appContext)
+            if (res.updateData != null) updateDialogData = res.updateData
+            else if (res.message != null) toast(res.message)
+        }
+    }
+
+    fun openFeedbackZipToUri(uri: Uri) {
+        val file = pendingFeedbackFile ?: return
+        pendingFeedbackFile = null
+        Thread({
+            try {
+                Feedback.copyZipToUri(appContext, file, uri)
+                runOnMain {
+                    hasPendingUpdateReminder = Updates.hasPending(appContext)
+                    toast("反馈文件已保存，可以分享给维护者")
+                }
+            } catch (_: IOException) {
+                runOnMain { toast("反馈保存失败，请检查空间或改存到本机") }
+            }
+        }, "toast-feedback-save").start()
+    }
+
+    fun launchUpdateDownload(data: JSONObject, ctx: Context) {
+        UpdateActivity.start(ctx, data)
+    }
+
+    fun shutdown() {
+        iconLoader.shutdown()
+    }
+
+    private fun runOnMain(block: () -> Unit) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post(block)
+    }
+}
