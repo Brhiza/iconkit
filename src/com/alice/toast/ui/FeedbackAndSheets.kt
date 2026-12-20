@@ -809,7 +809,10 @@ internal fun FeedbackSheet(
 
     val selectedApps = remember(session, allApps) {
         mutableStateListOf<String>().apply {
-            if (!session.redrawOnly) {
+            val focused = session.focusedAppId
+            if (focused != null) {
+                if (allApps.any { it.id == focused }) add(focused)
+            } else if (!session.redrawOnly) {
                 allApps.forEach { if (it.auto || it.toast == null) add(it.id) }
             }
         }
@@ -818,9 +821,15 @@ internal fun FeedbackSheet(
         mutableStateListOf<String>().apply { allRedraws.forEach { add(it.key()) } }
     }
     var filter by remember(session) {
+        val focusedApp = session.focusedAppId?.let { id -> allApps.firstOrNull { it.id == id } }
         mutableIntStateOf(
             when {
                 session.redrawOnly -> 2
+                focusedApp != null -> when {
+                    focusedApp.toast == null -> 0
+                    focusedApp.auto -> 1
+                    else -> 3
+                }
                 allApps.any { it.toast == null } -> 0
                 allRedraws.isNotEmpty() -> 2
                 else -> 3
@@ -1049,6 +1058,60 @@ internal fun FeedbackSheet(
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun QuickExportSheet(state: ToastAppState) {
+    if (!state.showQuickExportSheet) return
+    val colors = OrangeTheme.colors
+    val rec = ExportDialog.recommendedForDevice()
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.showQuickExportSheet = false },
+        title = "导出本机图标",
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            OrangeTag(text = state.exportSummary(), tone = OrangeTagTone.Primary)
+            Spacer(Modifier.height(12.dp))
+            OrangeCard(contentPadding = PaddingValues(vertical = 4.dp)) {
+                OrangeListItem(
+                    title = "${rec.label}（推荐）",
+                    subtitle = rec.formatNote(),
+                    leading = { ToastExportIcon(size = 20.dp, tint = colors.primary) },
+                    showChevron = true,
+                    onClick = {
+                        state.showQuickExportSheet = false
+                        state.exportConfirm = ExportConfirmState(rec)
+                    },
+                )
+                if (rec != ExportDialog.APK) {
+                    OrangeDivider(startIndent = 52.dp)
+                    OrangeListItem(
+                        title = "个性版 APK",
+                        subtitle = "安装后在桌面选用，无试用限制",
+                        leading = { ToastExportIcon(size = 20.dp, tint = colors.primary) },
+                        showChevron = true,
+                        onClick = {
+                            state.showQuickExportSheet = false
+                            state.exportConfirm = ExportConfirmState(ExportDialog.APK)
+                        },
+                    )
+                }
+                OrangeDivider(startIndent = 52.dp)
+                OrangeListItem(
+                    title = "更多导出格式与全局微调",
+                    subtitle = "其他厂商主题、Magisk、PNG 与全局调色",
+                    leading = { ToastTuneIcon(size = 20.dp, tint = colors.textSecondary) },
+                    showChevron = true,
+                    onClick = {
+                        state.showQuickExportSheet = false
+                        state.selectedTab = 2
+                    },
+                )
             }
         }
     }
