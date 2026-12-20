@@ -1,4 +1,7 @@
 .build/
+build/
+.gradle/
+.gradle-stage/
 dist/
 *.keystore
 *.jks

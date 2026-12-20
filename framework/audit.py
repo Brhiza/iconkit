@@ -8,9 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def common(root):
-    patterns = ('build.sh', '.github/workflows/toast-build.yml', 'framework/README.md',
+    patterns = ('build.sh', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
+                'gradlew', 'gradle/wrapper/*', '.github/workflows/toast-build.yml', 'framework/README.md',
                 'framework/*.py', 'framework/Check*.java', 'framework/src/**/*.java',
-                'src/**/*.java')
+                'src/**/*.java', 'src/**/*.kt')
     paths = {p.relative_to(root) for pattern in patterns for p in root.glob(pattern)}
     for folder, names in (
         ('tools', 'Grade.java PackInfo.java manifest_launchers.py catalog.py check_pack_sources.py check_sugar_sources.py '

@@ -40,12 +40,22 @@ jobs:
           path: |
             ${{ env.ANDROID_HOME || '~/.android/sdk' }}
             /usr/local/lib/android/sdk/platforms/android-35
+            /usr/local/lib/android/sdk/platforms/android-36
             /usr/local/lib/android/sdk/build-tools/37.0.0
-          key: android-sdk-${{ runner.os }}-35-37.0.0
+          key: android-sdk-${{ runner.os }}-35-36-37.0.0
+      - name: 缓存 Gradle 依赖
+        if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build.gradle.kts', 'settings.gradle.kts') }}
+          restore-keys: gradle-${{ runner.os }}-
       - uses: android-actions/setup-android@v3
         if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;37.0.0'
+          packages: 'platform-tools platforms;android-35 platforms;android-36 build-tools;37.0.0'
       - name: 创建临时调试签名
         if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         run: |
