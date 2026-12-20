@@ -3734,3 +3734,44 @@ toast_mail_4e42bd7358	maildec20d_redo_voxel_r3_01-v1	青绿到蓝紫再到玫红
 toast_mail_df9905871f	maildec20d_redo_voxel_r3_01-v1	朱红台阶堆成近圆的钱库，门位用几列奶白方块错开形成弯折竖槽，暖橙台阶稳住底缘。；返修重点：红砖圆库和橙槛可读，中央奶白凸条仍浮在槽前，缩小后只剩折角白线。下版加宽折向深槽，奶白退到内侧壁，橙槛压进最低一层红砖。
 toast_mail_dc4aa62132	maildec20d_clear_voxel_r1_01-v1	一枚天蓝厚方环围住占主体近半的透明方孔，右上外角退一格，左壁底端斜退一格，顺势折成指向左下的深蓝短尾，孔底只露一块奶白内壁，让方环和短尾一体读成 P。
 toast_mail_913dbccfe0	maildec20d_clear_voxel_r3_01-v1	正面是一枚奶白厚片门，外轮廓由两层大圆角方块错叠出四个退角，中央贯穿一个占门面大半的黑白反差窗口：窗口左肩窄、右肩宽，两肩之间压出偏左的宽深圆谷，下沿斜升后在右侧直落，保留原标的偏心 M 轮廓；窗口最窄处也留一整块宽的透空，炭黑只留在孔壁和下侧厚边。
+toast_mail_32e5c10031	maildec20e_01-v1	两段深青台阶叠成信息流，橙色方块从上层伸出右侧方环，再沿左侧双列垂到下缘。
+toast_mail_990d2602fc	maildec20e_01-v1	三列深莓红音量方柱从低到高再落下，横穿柱身的浅粉台阶围出窄眼形空隙。
+toast_mail_ca091bd075	maildec20e_01-v1	蜜黄方砖搭成两扇错层书翼，书脊下端伸出一颗棕色书签方块。
+toast_mail_6927880ce9	maildec20e_01-v1	两摞蓝色文件砖一高一低，白色单向台阶从前堆跨向后堆，底下留出一格通道。
+toast_mail_eb60efacb1	maildec20e_01-v1	三级蓝色锁盒自下而上减宽，顶部错位露出奶白方栓和一个方形锁喉。
+toast_mail_f0fc93f192	maildec20e_01-v1	青绿方砖搭成交叉的两列矮柱，红砖钱轮嵌在上方，中央留一个白色方格孔。
+toast_mail_05897bfbe7	maildec20e_01-v1	用红砖错层搭一块近六角的山形轮廓，炭黑方口刻进山腰，红色步道沿右侧上升。
+toast_mail_7f04b9a8bb	maildec20e_01-v1	天蓝砖块叠成下宽上窄的迷你电视，白色萤幕内用近黑色方块拼出「あ」。
+toast_mail_02db26b43c	maildec20e_01-v1	白砖刘海与深蓝方块帽帽檐错开，半眯的深色眼睛在正脸居中，天青画板从左侧露出。
+toast_mail_900be11d57	maildec20e_02-v1	奶绿色矮阶方块堆成两高一低的云，黑绿砖勾出底部和左侧，右下留方孔透出浅绿。
+generic_shield	maildec20e_generic_01-v1	钴蓝错层方块拼出弧顶盾牌，正面中线嵌一条奶白阶梯脊
+generic_module	maildec20e_generic_01-v1	翠绿圆角像素积木块顶部错层凸起，右上咬合一块奶白小方块
+generic_tunnel	maildec20e_generic_01-v1	深蓝方块堆出阶梯拱门，门洞底部铺出青色错阶通道
+generic_clipboard	maildec20e_generic_01-v1	暖棕方块底板叠一页偏右白块纸，顶中嵌一枚银灰小块夹
+generic_browser	maildec20e_generic_01-v1	晴蓝错层圆球块正面斜架红白像素双头指针
+generic_download	maildec20e_generic_01-v1	奶白方块U形底座上方错层悬停一枚海蓝阶梯下箭头
+generic_cassette	maildec20e_generic_01-v1	炭黑方块卡带正面嵌亮橙顶条与两枚奶白像素卷带圆孔
+generic_tv	maildec20e_generic_01-v1	暖棕像素电视盒嵌青灰圆角方屏，顶插两根错阶短天线
+generic_news	maildec20e_generic_01-v1	奶白错层方块叠出折叠报纸，左上嵌朱红块与三道浅灰短块
+generic_bankcard	maildec20e_generic_01-v1	深蓝斜错方块卡片左中嵌暖金像素芯片，背侧错出一角奶白边
+generic_stock	maildec20e_generic_01-v1	墨绿阶梯方屏正面浮雕一道亮红错阶上升折线，末端向上翘起
+generic_weather	maildec20e_generic_01-v1	奶白圆角像素云朵堆叠，右后方错层探出暖黄方块小太阳
+generic_schedule	maildec20e_generic_01-v1	奶白像素记事本顶配朱红阶梯书脊与三颗白环，正面嵌两枚浅蓝块
+generic_printer	maildec20e_generic_01-v1	浅灰方块机身配深灰出纸槽，前下方错层伸出一页奶白像素纸
+generic_drone	maildec20e_generic_01-v1	奶白方块十字机架四角搭深灰像素环桨，中央嵌一枚亮橙方镜头
+generic_trophy	maildec20e_generic_01-v1	暖金阶梯方块堆出双耳奖杯，下方承托一块深棕圆角像素底座
+generic_badge	maildec20e_redo_voxel_r1_01-v1	晴青阶梯卡牌顶带奶白方扣环，卡面嵌两道错层白色感应弧块；返修重点：横卡和圆滑无线弧像 Wi-Fi 设备 → 改成竖向阶梯卡和小顶扣，将感应符号移到卡侧并改成阶梯弧。
+generic_comic	maildec20e_redo_voxel_r1_01-v1	明黄阶梯封面叠合奶白错层书页，正面留两处深灰分格凹块；返修重点：两块深灰凹面缩小像空窗 → 保留黄封面和错层书页，在一格安排大块动作剪影。
+toast_mail_ce5ebbbef5	maildec20e_redo_voxel_r1_01-v1	五道彩色短台阶围住奶白方形快门，白色快门下伸出一列方块使轮廓读成 P。；返修重点：彩色轮廓可见，黑方镜头占据焦点，48 px 像通用彩色相机且 P 不连贯 → 将白色快门做成贯通的方形 P，环状色阶随开合方向错进。
+toast_mail_d240a043f9	maildec20e_redo_voxel_r1_01-v1	浅青消息方块从左上错层下行，与右下深蓝回帖方块咬合，交界处空出一道直角槽。；返修重点：与方糖同为左上浅青气泡压住右下深蓝气泡，连点位也相同，48 px 读不出原标折角 → 把两条回帖做成在中间对插的折臂，去掉四个通用点。
+toast_mail_f6d9a1c860	maildec20e_redo_voxel_r1_01-v1	银灰方块按低鼻、高肩、低鼻搭成正面超跑，深蓝挡风嵌在高处，深色进气格压在斜切车灯下。；返修重点：可读作跑车，但 48 px 的平直灰鼻和通用黄灯缺少车型识别，整体又与方糖近似 → 用砖阶做原标的银灰 V 形锐鼻、分开的深色进气口和斜切灯，压低车鼻。
+generic_scanner	maildec20e_redo_voxel_r2_01-v1	奶白阶梯方框上下留宽缺口，中腰横嵌一条朱红像素光条；返修重点：红光两端有竖向红桥把上下奶白角连成框，48 px 像架子 → 去掉两段竖桥，四角分开，只留一道细横扫光穿过中央。
+toast_mail_1a1c500571	maildec20e_redo_voxel_r2_01-v1	棕色方块堆成三段错层看台，浅金旗从后排伸出一组尖芒，正面留一枚嵌入砖面的 NGA 短标。；返修重点：正面奶白 NGA 铭牌独立外凸且占主体大半，48 px 先读字牌 → 去掉奶白牌，把短标浅凹进一块棕色承重砖，让旗尖和看台主导轮廓。
+toast_mail_a065034bf8	maildec20e_redo_voxel_r2_01-v1	粉色方块搭成三阶阶梯，每阶嵌入三格白色凹位，中排正中装一颗灰边粉心方块。；返修重点：八颗奶白键凸出统一粉色壳，48 px 像计算器 → 改为三道错阶粉梁上的九个下凹格，保留正中的灰环和粉点。
+toast_mail_93a2978e42	maildec20e_redo_voxel_r3_01-v1	黑色粗阶搭成矮五面门洞，奶白门芯被两段金砖抬高，留下深色上缘。；返修重点：黑色两侧立柱把奶白和金色堵在门洞里，48 px 仍像投入口 → 去掉立柱，以横贯轮廓的黑、奶白、金三层构成阶梯圆盘，底部留连续金弦。
+toast_mail_9de6ee0449	maildec20e_redo_voxel_r3_01-v1	橙色方块铺成三段展开的信号扇，底下金黄发送器嵌在深色错层底座中。；返修重点：深框、橙屏、白 Wi-Fi 弧和黄发送器仍按原标正中叠放 → 给橙屏做明显的偏侧接收开口，发送器错位对准开口，用一组连续短阶信号连过去。
+toast_mail_b361f029e0	maildec20e_redo_voxel_r3_01-v1	明绿方砖错层堆成圆胖笑脸，两个深色眼窝和三颗深色嘴砖嵌在正前方，一颗奶白块从底下伸出。；返修重点：48 px 首先看见独立的绿色笑脸，下缘奶白页只是附着垫片 → 让两道错开的奶白页参与整个下缘，用页间深色折缝做出台阶笑口。
+toast_mail_4037b0314b	maildec20e_clear_voxel_r1_01-v1	一张正面微斜的奶白漫画气泡纸，宽顶边向右抬高，左右腰各错一级，下缘偏右伸出粗短阶梯尾，纸中央只压出一格宽大的品牌亮绿横向漫画格。
+toast_mail_47effb151f	maildec20e_clear_voxel_r1_01-v1	两片宽厚的奶白弯折页分别占住左下和右上，左下页朝左下敞口、右上页朝右上敞口，各只折一次并在折窝露出一块橙红内面，两片之间留出从左上贯通到右下的宽斜缝。
+toast_mail_789bb15f46	maildec20e_clear_voxel_r1_01-v1	一枚由三四级方块收成近圆外缘的荧光黄绿光斑，亮面偏右并完整露出右侧和底部台阶，左缘直接从同一圆面过渡成深炭色的宽阶梯暗部，明暗交界自左上向左下弯成一弧。
+generic_scissors	maildec20e_clear_voxel_r2_01-v1	一把朝右微张的像素裁缝剪，左上是朱红小圆指环、左下是朱红长圆指环，两孔清晰透空；银白上刃平伸、下刃斜向右下，两刃从宽根沿外缘两级收成单格尖头，平直的内切边夹出向右渐宽的三角空隙。
