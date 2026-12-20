@@ -17,7 +17,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
     private final PackWriter catalog;
     private final Map<String,File> local=new HashMap<>();
     private final ZipFile source;
-    private final IconTone tone;
+    private final IconTone.Profile tone;
     private final Consumer<String> progress;
     private final AtomicBoolean cancelled;
     private final List<String> sample=new ArrayList<>();
@@ -30,7 +30,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
     private final Rect iconArea;
     private int cachedBytes,count,total;
 
-    private ThemeExport(PackMapping.Labels labels,ZipFile source,IconTone tone,
+    private ThemeExport(PackMapping.Labels labels,ZipFile source,IconTone.Profile tone,
                         Consumer<String> progress,ThemeArchive.Format format,AtomicBoolean cancelled) {
         catalog=new PackWriter(labels);
         this.source=source;
@@ -153,7 +153,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
     }
 
     static String save(Context app,Uri uri,ThemeArchive.Format format,boolean deviceOnly,
-                       boolean originals,Map<String,String> choices,IconTone tone,
+                       boolean originals,Map<String,String> choices,IconTone.Profile tone,
                        Consumer<String> progress,AtomicBoolean cancelled) throws Exception {
         if(format==ThemeArchive.Format.MAGISK && isVivoDevice()) format=ThemeArchive.Format.MAGISK_VIVO;
         PackMapping.Labels labels=CustomUiApps.launchers(app,true);
@@ -188,7 +188,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             }
             export.sample.addAll(sampleSet);
             String version=app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionName;
-            boolean customized=!choices.isEmpty() || !tone.isDefault();
+            boolean customized=!choices.isEmpty() || (tone!=null && tone.hasAny());
             String title=Product.NAME+" "+version+(customized?" · 自选":"");
             String asciiTitle=asciiProduct(Product.PREFIX)+" "+version+(customized?" Custom":"");
             ThemeArchive.Result stats;
@@ -238,10 +238,10 @@ final class ThemeExport implements ThemeArchive.Renderer {
             Bitmap bitmap=BitmapFactory.decodeStream(in);
             if(bitmap==null) throw new IOException("图标文件损坏，请重新选图");
             try {
-                boolean applied=tone.applies(catalog.selectionKey(key));
-                paint.setColorFilter(applied?tone.filter:null);
+                IconTone active=tone==null?null:tone.resolve(catalog.selectionKey(key));
+                paint.setColorFilter(active==null?null:active.filter);
                 float scale=Math.min((float)area.width()/bitmap.getWidth(),(float)area.height()/bitmap.getHeight());
-                if(applied) scale*=tone.scaleFactor();
+                if(active!=null) scale*=active.scaleFactor();
                 float x=bitmap.getWidth()*scale/2, y=bitmap.getHeight()*scale/2;
                 canvas.drawBitmap(bitmap,null,new RectF(area.centerX()-x,area.centerY()-y,
                         area.centerX()+x,area.centerY()+y),paint);
