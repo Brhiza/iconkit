@@ -48,10 +48,10 @@ final class ToneDialog {
         for(int i=0;i<preferredIds.length;i++){
             if(i%4==0) {
                 row=a.layout(false);
-                sample.addView(row,-1,a.dp(60));
+                sample.addView(row,-1,a.dp(64));
             }
             ImageView image=images[i]=new ImageView(a);
-            int pad=a.dp(6);
+            int pad=a.dp(11);
             image.setPadding(pad,pad,pad,pad);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             row.addView(image,new LinearLayout.LayoutParams(0,-1,1));

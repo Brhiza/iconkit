@@ -6,7 +6,7 @@ import java.io.*;
 
 /** Immutable snapshot shared by the preview and the background APK writer. */
 final class IconTone implements PackWriter.Transform {
-    static final int MIN_SCALE=70, MAX_SCALE=120, DEFAULT_SCALE=100;
+    static final int MIN_SCALE=70, MAX_SCALE=150, DEFAULT_SCALE=100;
     static final IconTone DEFAULT=new IconTone(0,0,100,0);
     final int brightness, warmth, saturation, contrast, scale;
     final ColorMatrixColorFilter filter;
