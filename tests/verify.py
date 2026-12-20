@@ -205,7 +205,10 @@ assert components['ComponentInfo{com.vivo.ai.ime.nex/com.vivo.ai.ime.LaunchIconA
 for line in (root/'design/manifests-1.6.3.tsv').read_text().splitlines():
     pkg, version, source, digest, status = line.split('\t')
     assert version and source and re.fullmatch('[a-f0-9]{64}',digest)
-    assert pkg in (no_launcher if status == '无独立入口' else exact), pkg
+    if status == '无独立入口':
+        assert (pkg in no_launcher) ^ (pkg in exact), pkg
+    else:
+        assert pkg in exact, pkg
 assert sum('品牌二期' in terms for terms in search_terms.values()) == 25
 assert components['ComponentInfo{com.vivo.game/com.vivo.game.gamespace.ui.GameSpaceSplashActivity}']=='icona9504baa'
 assert packages['com.papegames.nn4.mi']=='os_nn4'

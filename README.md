@@ -3,7 +3,7 @@
 Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。
 
 <!-- toast:begin -->
-[下载 1.9.8](https://github.com/Brhiza/iconkit/releases/tag/toast-v1.9.8) · 3,519 枚图标 · 4,316 个包名
+[下载 1.9.9](https://github.com/Brhiza/iconkit/releases/tag/toast-v1.9.9) · 3,713 枚图标 · 4,514 个包名
 <!-- toast:end -->
 
 ## 使用
