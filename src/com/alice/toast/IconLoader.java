@@ -144,6 +144,26 @@ final class IconLoader {
         }
     }
 
+    Bitmap getCachedLauncherIcon(String component, int targetPx) {
+        return component == null ? null : packCache.get("app:" + targetPx + ":" + component);
+    }
+
+    Bitmap loadLauncherIconSync(String component, int targetPx) {
+        if (component == null) return null;
+        String cacheKey = "app:" + targetPx + ":" + component;
+        Bitmap cached = packCache.get(cacheKey);
+        if (cached != null) return cached;
+        android.graphics.drawable.Drawable drawable = RedrawStore.loadLauncherDrawable(app, component);
+        if (drawable == null) return null;
+        try {
+            Bitmap loaded = LocalIcons.render(drawable, targetPx);
+            if (loaded != null) packCache.put(cacheKey, loaded);
+            return loaded;
+        } catch (RuntimeException | OutOfMemoryError e) {
+            return null;
+        }
+    }
+
     void bindThumbnail(ImageView image, String key, int targetPx) {
         Object tag = image.getTag();
         if (tag instanceof Future<?>) ((Future<?>) tag).cancel(false);
