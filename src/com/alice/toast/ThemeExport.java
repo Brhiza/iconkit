@@ -26,7 +26,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
     private final int size,inset;
     private final Bitmap reusable;
     private final Canvas reusableCanvas;
-    private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Rect iconArea;
     private int cachedBytes,count,total;
 
@@ -238,8 +238,10 @@ final class ThemeExport implements ThemeArchive.Renderer {
             Bitmap bitmap=BitmapFactory.decodeStream(in);
             if(bitmap==null) throw new IOException("图标文件损坏，请重新选图");
             try {
-                paint.setColorFilter(tone.applies(catalog.selectionKey(key))?tone.filter:null);
+                boolean applied=tone.applies(catalog.selectionKey(key));
+                paint.setColorFilter(applied?tone.filter:null);
                 float scale=Math.min((float)area.width()/bitmap.getWidth(),(float)area.height()/bitmap.getHeight());
+                if(applied) scale*=tone.scaleFactor();
                 float x=bitmap.getWidth()*scale/2, y=bitmap.getHeight()*scale/2;
                 canvas.drawBitmap(bitmap,null,new RectF(area.centerX()-x,area.centerY()-y,
                         area.centerX()+x,area.centerY()+y),paint);

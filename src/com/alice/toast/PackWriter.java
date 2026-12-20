@@ -308,7 +308,7 @@ final class PackWriter {
                 try {
                     for(int start=0;start<allIcons.size();start+=batchSize) {
                         checkCancel(cancelled);
-                        progress.accept("正在调色并打包 "+start+" / "+allIcons.size());
+                        progress.accept("正在微调并打包 "+start+" / "+allIcons.size());
                         int end=Math.min(allIcons.size(),start+batchSize);
                         List<Future<byte[]>> pending=new ArrayList<>(end-start);
                         for(int i=start;i<end;i++) {
