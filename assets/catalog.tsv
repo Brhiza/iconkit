@@ -14,7 +14,7 @@ icona348903a	网易云音乐	娱乐	com.netease.cloudmusic com.hihonor.cloudmusi
 icon23c27238	QQ音乐	娱乐	com.tencent.qqmusic	s_c4b60b01a71a5deed69d1fbe8b1add2e
 icon7e584c12	百度	工具	com.baidu.searchbox com.baidu.searchbox_AndroidM com.baidu.searchbox_samsung com.baidu.searchbox_htc com.baidu.searchbox_huawei	s_ad5baee759b81b5ce773e328b447d3d8
 icone350847b	高德地图	出行	com.autonavi.minimap	s_8c12e5cdcf44931eca191ef636fa8674
-icon98e57426	YouTube	娱乐	com.google.android.youtube com.lara.android.youtube com.paraphron.youtube com.google.android.youtube.tv	
+icon98e57426	YouTube	娱乐	com.google.android.youtube com.lara.android.youtube com.paraphron.youtube com.google.android.youtube.tv app.yumo.android.youtube	
 icondb9e40aa	Google Play 游戏	游戏	com.google.android.play.games	
 icon4d061049	YouTube Music	娱乐	com.google.android.music com.google.android.apps.youtube.music	
 iconb2e2fc08	Play 商店	应用商店	com.android.vending	s_60942f1c73a5dfb37778b229764abbc7
@@ -478,7 +478,7 @@ iconbddf86dd	百度翻译	办公	com.baidu.baidutranslate	s_6f0f49b002785fd7d1ca
 icon3e310084	腾讯手游加速器	游戏	com.tencent.cmocmna	
 icon868580f2	小鸡模拟器	游戏	com.xiaoji.emulator	
 iconbd5783a3	狂野飙车9：竞速传奇	游戏	com.aligames.kuang.kybc.aligames com.gameloft.android.ANMP.GloftA9HM com.tencent.tmgp.aligames.kybc com.aligames.kuang.kybc com.aligames.kuang.kybc.bilibili com.aligames.kuang.kybc.huawei com.aligames.kuang.kybc.m4399 com.aligames.kuang.kybc.nearme.gamecenter com.aligames.kuang.kybc.vivo com.aligames.kuang.kybc.baidu com.aligames.kuang.kybc.lenovo com.aligames.kuang.kybc.qihoo com.aligames.kuang.kybc.mi	
-iconb3c082c4	炉石传说	游戏	com.blizzard.wtcg.hearthstone com.blizzard.wtcg.hearthstone.cn.huawei	
+iconb3c082c4	炉石传说	游戏	com.blizzard.wtcg.hearthstone com.blizzard.wtcg.hearthstone.cn.huawei com.blizzard.wtcg.hearthstone.cn.dashen	
 icon858d9ed4	九游	游戏	cn.ninegame.gamemanager	
 icon24727171	荒野乱斗	游戏	com.tencent.tmgp.supercell.brawlstars com.youzu.bs com.supercell.brawlstars	
 icon736048c4	掌上wegame	游戏	com.tencent.tgp	
@@ -3548,3 +3548,197 @@ toast_mail_2333db1339	Nekogram	社交	tw.nekomimi.nekogram
 toast_mail_7bda251085	弟子归	阅读	uni.UNI8B56641	
 toast_mail_4e86451dc2	宁师文书	办公	uni.app.UNI18819B3	
 toast_mail_eaad76adb6	Nagram	社交	xyz.nextalone.nagram	
+toast_mail_349d53855c	CyIME	工具	com.cyletix.cyime	
+toast_mail_af80d85884	森空岛	社交	com.hypergryph.skland	
+toast_mail_4eff47b1e0	养基宝	金融	yangjibao.app	
+toast_mail_271732a3e0	microG 设置	系统	app.reseam.android.gms	
+toast_mail_15a112cc9e	SpektraLens	摄影	app.spektrafilm	
+toast_mail_6c6fdf41e0	成都地铁	出行	cderg.cocc.cocc_cdids	
+toast_mail_0a94e9e6a6	照片比较	摄影	ch.want.imagecompare	
+toast_mail_25dc692c8c	民生银行	金融	cn.com.cmbc.newmbank	
+toast_mail_82fbc55748	杭州银行	金融	cn.com.hzb.mobilebank.per	
+toast_mail_68fdbc5078	湖北银行	金融	cn.com.yusys.app.HuBeiBank	
+toast_mail_9310e2236e	金助理	办公	cn.cpsoft.kinglex	
+toast_mail_9be463087e	鄂汇办	生活服务	cn.cty.hbzw	
+toast_mail_dcc69e61a2	RoseLink	工具	cn.ikaile.ruoshui.client	
+toast_mail_0f50ac241e	红杏视频	娱乐	cn.kk.bike	
+toast_mail_f407fa80ca	草莓视频	娱乐	cn.map.tiger	
+toast_mail_09bafb2afe	澎湃OS3	个性化	cn.ommiao.iconpack.ppos3	
+toast_mail_65403a7094	作业帮喵喵机	教育	cn.paperang.mm	
+toast_mail_cc6b6ded98	开发助手专业版	玩机工具	cn.trinea.android.developertools.pro	
+toast_mail_2876162a85	沃尔玛	购物	cn.walmart.app	
+toast_mail_9fb09f1a81	Weconds	工具	cn.wt3.weconds	
+toast_mail_e321b1ae9c	NBA 2K HQ	游戏	com.VisualConcepts.MyNBASherpa	
+toast_mail_57369c8f0a	JMComic3	新闻阅读	com.a7m3p9xv.t6qk2z8.app	
+toast_mail_e9b91eedb3	永旺	购物	com.aeonbuy.app.aeonclient	
+toast_mail_5fb6f2a3c3	爱酱手绘图标包	个性化	com.aijiangicon.cc	
+toast_mail_24cd5c9456	Flycc	智能设备	com.airoha.twshelper	
+toast_mail_b84d97be98	MaaMeow	工具	com.aliothmoon.maameow	
+toast_mail_f73163218a	APK Signer Pro	玩机工具	com.ameermuawiya.apksigner	
+toast_mail_95597f4353	XAPK Manager	玩机工具	com.apkfab.installer	
+toast_mail_1b34d16332	片多多	娱乐	com.app.pde	
+toast_mail_05b27dccc2	小虎软件库	应用商店	com.app.xhugv36eh1h	
+toast_mail_d0fa9422e5	猪猪软件库	应用商店	com.app.zhueb36ng5ae	
+toast_mail_a97c3fb342	亚朵	生活服务	com.atour.atourlife	
+toast_mail_de4270b397	Avast Cleanup	工具	com.avast.android.cleaner	
+toast_mail_0c28cc2e45	宝宝树小时光	生活服务	com.babytree.apps.lama	
+toast_mail_2c4ab5741e	百度网盘	办公	com.baidu.drive.app	
+toast_mail_cc60a9eee7	一九八零	教育	com.baijiayun.wenchaoedu	
+toast_mail_1210251f48	搜剧AI	娱乐	com.baipiaozhe	
+toast_mail_fd3bec97c8	百川超级学霸	教育	com.bc.edu2	
+toast_mail_f9f1b373e3	DJ串烧集	音乐	com.blueocean.extensionfour	
+toast_mail_0f1d8adbf4	半月谈	新闻阅读	com.bytxmt.banyuetan	
+toast_mail_820f3abea0	彩云小译	工具	com.caiyuninterpreter.activity	
+toast_mail_becab82934	基金E账户	金融	com.chinaclear.fund	
+toast_mail_04435e88af	Stardew Valley	游戏	com.chucklefish.stardewvalley	
+toast_mail_f4dc9dfb15	小草	社交	com.cl.newt66y	
+toast_mail_ead9f475f7	移动钱包	金融	com.cmcc.hebao	
+toast_mail_ee6f9aa4c4	风味相机接入版	摄影	com.codex.fengwei.bridge	
+toast_mail_8da32c39b7	太平洋保险	金融	com.cpic.sxbxxe	
+toast_mail_663abaf199	南网强安	办公	com.csg.xxqa	
+toast_mail_c5386f8ca5	众邦银行	金融	com.csii.zbdirect	
+toast_mail_2027e5702b	eCASC	办公	com.ctripcorp.htkjtrip	
+toast_mail_d3b4e922dd	存根	办公	com.cungen.cungen	
+toast_mail_84ceaa7635	光影边框	摄影	com.dengziwl.bk	
+toast_mail_1d3bd322b3	ThemeKit	个性化	com.drealab.themekit	
+toast_mail_42356b461f	DeepSeek	AI助手	com.dsmod.deepseek	
+toast_mail_59980d2ea2	AcFan	娱乐	com.duqvqg.rztibhif	
+toast_mail_19ed8138ae	E-Mobile6	办公	com.ecology.view	
+toast_mail_adc4faaebc	白银之城	游戏	com.elementagames.silverpalace.google com.happyelements.silverpalace	
+toast_mail_124486bb09	Entryway	娱乐	com.entryway.app	
+toast_mail_e0f8cdee28	电子社保卡	生活服务	com.esscard.esscardapp	
+toast_mail_d629b739ca	主题工具	个性化	com.example.originos6	
+toast_mail_4ea3f1352f	AGC9.6 v5	摄影	com.fintech.life	
+toast_mail_4f986c16fa	5EPlay	游戏	com.fiveplay	
+toast_mail_8091824d61	我的排班表	办公	com.fl.mycalendar	
+toast_mail_43c616c404	HyperExtreme	个性化	com.frederic22.hyperextreme	
+toast_mail_cd6a9e2145	狂野飙车8	游戏	com.gameloft.android.ANMP.GloftA8HM	
+toast_mail_8ccd3331d6	GhostLock	工具	com.ghostlock.app	
+toast_mail_d847c0036d	Clash Neo	工具	com.github.clash.neo	
+toast_mail_74cb8e641f	TVBox	娱乐	com.github.tvbox.osc.jun	
+toast_mail_e442d3692e	MosHome	智能设备	com.gongniu.smart	
+toast_mail_26ac0406a1	汉王扫描王	办公	com.hanvonscanner.app	
+toast_mail_e53fff886b	4K壁纸HD	个性化	com.hdqwalls.hdqwalls1	
+toast_mail_41b8188b27	乐球直播	娱乐	com.hho.zwnazszjn.ufodnkpd	
+toast_mail_53ed17f737	荣耀车联	出行	com.hihonor.auto	
+toast_mail_f0077b42d7	查找设备	系统	com.hihonor.devicefinder	
+toast_mail_36bd41a2f2	系统管家	系统	com.hihonor.devicemanager	
+toast_mail_2b18067efe	软件更新	系统	com.hihonor.ouc	
+toast_mail_3f4448802c	未成年人模式	系统	com.hihonor.parentcontrol	
+toast_mail_9ae00a9324	远程协助	系统	com.hihonor.remoteassist	
+toast_mail_fc8c4b7d15	好好看	娱乐	com.hkanD8108260713.t203546	
+toast_mail_af14f6e772	光刻印记	摄影	com.hmphoto.mask	
+toast_mail_64d3ee62a3	异环	游戏	com.hottagames.nte com.hottagames.yh.laohu	
+toast_mail_19181aa65c	翎信	办公	com.htkx.wxwork	
+toast_mail_065c9f2a15	华为智慧音频	智能设备	com.huawei.smartaudio	
+toast_mail_33d241dc89	混合盘	工具	com.hunhepan.search	
+toast_mail_4d4c8c0a3c	华宝智投	金融	com.hwabao.hbstockwarning	
+toast_mail_1fd7d1e95e	华夏银行	金融	com.hxb.mobile.client	
+toast_mail_d16a3e3583	恐怖鬼魂模拟器	游戏	com.hy.kbghmnq.nearme.gamecenter	
+toast_mail_4349d0fa25	FotoLUT	摄影	com.james905.lumen	
+toast_mail_1541c48ec3	建果	办公	com.jgy	
+toast_mail_c1986ddeac	上海交通卡	出行	com.jiuyu.sptcc.cordova	
+toast_mail_655f01c20d	最美电子证件照	摄影	com.jk.photo.application	
+toast_mail_9053136d29	乔安智联	智能设备	com.jooan.qiaoanzhilian	
+toast_mail_a21ba779cc	咔皮记账	金融	com.kapinote.ai	
+toast_mail_bc93be9355	SKG健康	运动健康	com.king.skg	
+toast_mail_7dc570affc	Leaf VPN	工具	com.leaf.and.aleaf	
+toast_mail_eb7f330b24	老司机软件库	应用商店	com.lsj.Sof4j	
+toast_mail_f3388c787a	螺丝消除大师	游戏	com.lsxcds.exe	
+toast_mail_2321291c35	奇妙搜索	工具	com.magicalstory.search	
+toast_mail_00615b10d8	9.2-V14	摄影	com.mediatek.expert.mtkcamhelper	
+toast_mail_2473609a87	游戏空间	游戏	com.miui.securityadd	
+toast_mail_2d7da5df00	超级小爱	AI助手	com.miui.voiceassistProxy	
+toast_mail_6ec0051b44	安装狮	玩机工具	com.modosa.apkinstaller	
+toast_mail_4e9429bcf3	Zalith Launcher	游戏	com.movtery.zalithlauncher.v2	
+toast_mail_c0b3be151d	蜜桃视频	娱乐	com.mtD4712250929.t213752	
+toast_mail_7bc2647d45	差旅壹号	出行	com.na517.businesstravel	
+toast_mail_9a8d6abe28	南山对讲	工具	com.nawensoft.nsptt	
+toast_mail_92f5166a63	漫威终极逆转	游戏	com.netease.ms	
+toast_mail_ecb6387f22	Mifare读卡器	工具	com.nfc.mifarereader	
+toast_mail_8c104efb48	公式 Free	教育	com.nsc.mathformulas.lite	
+toast_mail_364c26121f	胖哒主题工具	个性化	com.panpandada.icontools	
+toast_mail_139b6f8901	泡泡输入法	工具	com.paopaoime.aikeyboard	
+toast_mail_d7223da8ed	PD2324 一键SukiSU	玩机工具	com.pd2324.sukisu	
+toast_mail_6bad59b479	PicACG	新闻阅读	com.picacg.picacomic	
+toast_mail_c2118a24be	PICOOC	运动健康	com.picooc	
+toast_mail_fa248d0c0c	谜题发烧友	游戏	com.puzzlegame.puzzledom	
+toast_mail_1ca6e75807	云·异环	游戏	com.pwrd.cloud.yh.laohu	
+toast_mail_f6912a5685	塔吉多	游戏	com.pwrd.htassistant	
+toast_mail_20b2c75e4e	巧虎官方	教育	com.qh.tesla	
+toast_mail_8857785374	知铸	教育	com.qianzuchong.client	
+toast_mail_c6efcdb18f	XRunning	运动健康	com.qixiang.xrunning	
+toast_mail_3cc7c2f216	TunNet	工具	com.qksyih.fuo	
+toast_mail_ea543703fd	暮光视频	娱乐	com.quanmai.meiyu.mg.gm	
+toast_mail_1faff3509c	Readify AI	新闻阅读	com.readin.app	
+toast_mail_9f86775688	Perfect Viewer	新闻阅读	com.rookiestudio.perfectviewer	
+toast_mail_ebf7f3c1d6	万能工具箱Pro	工具	com.ruoshui.tools.pan	
+toast_mail_ea2088857b	SaveGo	工具	com.savego.app	
+toast_mail_f26646bd5e	PS App	游戏	com.scee.psxandroid	
+toast_mail_0feea1856b	润汇采	购物	com.searun.rhcapp	
+toast_mail_609fe3ae8c	希沃白板	教育	com.seewo.en	
+toast_mail_b9e41baeff	极影相机	摄影	com.shenzhenfotor.fotor	
+toast_mail_76acfa5af4	简助手	工具	com.shidai.ybs.jzs.szj	
+toast_mail_fde7858f04	全民水印相机	摄影	com.shuiyin.quanmin	
+toast_mail_44958c97e3	默影视	娱乐	com.silent.android.webhtv	
+toast_mail_833455668d	金事通	金融	com.sinosoft.csplatform	
+toast_mail_06a1f4cba8	硅基轻享	运动健康	com.sisensing.eco	
+toast_mail_b982f23af6	小羽 Pro	工具	com.smallwings.xiaoyupro	
+toast_mail_8f74a2ca28	Tabbit	AI助手	com.tabbit.ai	
+toast_mail_d26133b8ae	学而思亲子	教育	com.tal.bixin.family	
+toast_mail_56df3a2f5a	牵手	社交	com.tantan.x	
+toast_mail_adf9dc1a26	AG Auto Clicker	工具	com.tapassistant.autoclicker	
+toast_mail_f8e855ff33	天啊音乐	音乐	com.tiana.music	
+toast_mail_e8b4e813f6	遥控精灵	智能设备	com.tiqiaa.icontrol	
+toast_mail_e0c21e69e6	小红盒	工具	com.tools.redbox	
+toast_mail_c2462d7381	囧次元	娱乐	com.tudou.tool	
+toast_mail_f22c8c0f5a	智能生活	智能设备	com.tuya.smartlifeiot	
+toast_mail_93e12d7c51	暮光工具箱	工具	com.twilight.toolsapp	
+toast_mail_111e181a43	粤通卡	出行	com.uroad.unitoll	
+toast_mail_b2deeb0a9e	悠悠有品	购物	com.uu898.uuhavequality	
+toast_mail_7569de1f50	住这儿	生活服务	com.vanke.activity	
+toast_mail_af32171e61	保速捷	智能设备	com.vidure.pasens	
+toast_mail_3cd2dff693	光速虚拟机	玩机工具	com.vphonegaga.titan	
+toast_mail_281aa7a729	资源猫	工具	com.walixiwa.flash.player	
+toast_mail_65aaf992b8	随身听书	新闻阅读	com.wang.ssts	
+toast_mail_e3211dd81d	蓝白搜索	工具	com.wen.lanbaisousuo	
+toast_mail_722d6bea3e	风鸟	办公	com.xinshucredit.riskbird	
+toast_mail_d35a376c30	皇帝成长计划2	游戏	com.xm4399.hdczjh2.huawei	
+toast_mail_15e53e2680	X？相机	摄影	com.xpanmode.coexist	
+toast_mail_f8b8615a39	玄戒工具箱	玩机工具	com.xuanjiecjd.app	
+toast_mail_94c40c215b	雅迪智行	出行	com.yadea.smartmoto	
+toast_mail_091b4d38bd	易云搜	工具	com.yiyunsou.apk	
+toast_mail_60262bab88	友空间私有版	办公	com.yongyou.youpu.exclusive	
+toast_mail_022e4b98f8	鱼泡水印相机	摄影	com.yupao.gcdkxj	
+toast_mail_e12defba47	300个工具箱	工具	com.yyai8.toolbox300	
+toast_mail_369d670752	真果鉴	生活服务	com.zhenguojian.app	
+toast_mail_5d5d0b28fc	系统界面调谐器	玩机工具	com.zixi.systemuimode	
+toast_mail_2334c168f4	吾爱破解	社交	console.wuaipojie	
+toast_mail_0c1a880455	MIFARE Classic Tool	工具	de.syss.MifareClassicTool	
+toast_mail_ca2da2ee9f	Nagram XF	社交	fork.risin42.nagramx	
+toast_mail_cb14eece6e	Rare VPN	工具	free.vpn.unblock.proxy.rarevpn	
+toast_mail_790adbab30	蜘蛛直播	娱乐	ijsr6.fjk4jj90.b01	
+toast_mail_238a3f3c30	红果资源	娱乐	intldm.i6zgr.ds2a.mlum6.d1781163226151153346	
+toast_mail_b1849f8a53	阅读·R	新闻阅读	io.legato.kazusa.debug	
+toast_mail_c4ae5a7a46	HyperTheme	个性化	io.vi.hypertheme	
+toast_mail_9f9576021d	音理音理!	音乐	moe.ouom.neriplayer	
+toast_mail_fbd72317b5	昔映	娱乐	net.onething.nast	
+toast_mail_5ab3b3d284	Quetta	工具	net.quetta.browser.official	
+toast_mail_1bd07704b7	人人通空间	教育	net.whty.app.eyu	
+toast_mail_5e44134778	蚂蚁加速器	工具	org.drkae.drshxx	
+toast_mail_25b8f361e4	Photo All	摄影	org.photoall.film	
+toast_mail_fe3f39c6fa	电工考试	教育	org.yy.electrician	
+toast_mail_2977c419f0	TapScanner	办公	pdf.tap.scanner	
+toast_mail_a043710c05	表盘自定义工具	个性化	tech.pingx.watchface	
+toast_mail_d738eafc86	MP3 Converter	音乐	videotoaudio.mp3converter.videotomp3.mp3extractor	
+toast_mail_2c11be8b6b	老王论坛	社交	vip.laowang.app2_0_6	
+toast_mail_2ece0def5a	Flamingo	音乐	yos.music.player	
+toast_mail_323c7b0f70	一个	工具	com.hihanhan.one.rt45	
+toast_mail_05f4b0e771	Feeling	工具	feeling.xp.com	
+toast_mail_c7e57b6670	易术7.9	工具	me.yidui	
+toast_mail_3fd9dabdce	IconEditor	工具	com.bocchi.iconeditor	
+toast_mail_3828014de5	HyperMTZ	个性化	com.chayedan.hyperthemetool	
+toast_mail_3e2544a6e6	开端	娱乐	com.kd.jx	
+toast_mail_6af5a14385	阅站	阅读	com.nw.cleansite.novel	
+toast_mail_5f33c43566	赛尔号	游戏	com.taomee.monster.seer	
+toast_mail_eb5598bc7f	ThemeTool	个性化	xyz.akimlc.themetool	
