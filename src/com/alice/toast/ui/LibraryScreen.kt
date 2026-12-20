@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,11 +123,14 @@ private fun LibraryMasterPane(
         state.availableCategories()
     }
     val safeCatIndex = categories.indexOf(state.librarySection).coerceAtLeast(0)
-    if (categories.isNotEmpty() && categories[safeCatIndex] != state.librarySection) {
-        state.librarySection = categories[safeCatIndex]
+    val effectiveSection = categories.getOrElse(safeCatIndex) { TOAST_ALL }
+    LaunchedEffect(effectiveSection, state.librarySection) {
+        if (effectiveSection != state.librarySection) {
+            state.librarySection = effectiveSection
+        }
     }
-    val items = remember(state.library, state.libraryMode, state.librarySection, state.libraryQuery, state.favVersion) {
-        state.filteredLibrary()
+    val items = remember(state.library, state.libraryMode, effectiveSection, state.libraryQuery, state.favVersion) {
+        state.filteredLibrary(effectiveSection)
     }
 
     Column(
@@ -253,7 +257,7 @@ private fun LibraryMasterPane(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    items(items, key = { "${state.libraryMode}:${it.id}:${it.original}" }) { icon ->
+                    items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
                         val isOrig = state.isOriginal(icon)
                         val key = icon.key(isOrig)
                         val tone = state.toneProfile.resolve(key)
