@@ -63,6 +63,7 @@ REQUIRED_OUTER = {
         'description.xml', 'icons',
         'wallpaper/default_wallpaper.jpg', 'wallpaper/default_lock_wallpaper.jpg',
         'preview/preview_icons_0.jpg', 'preview/preview_launcher_0.jpg',
+        'preview/en_US_icons_0.jpg', 'preview/en_US_launcher_0.jpg',
         'preview/preview_lockscreen_0.jpg',
     },
     '.itz': {
@@ -136,10 +137,12 @@ def verify(path, gray):
                 raw = archive.read(script)
                 assert not raw.startswith(b'\xef\xbb\xbf'), f'{script} has UTF-8 BOM'
                 assert b'\r' not in raw, f'{script} has CRLF'
+                assert b'chattr' not in raw, f'{script} must not contain chattr'
                 with tempfile.NamedTemporaryFile(suffix='.sh') as tmp:
                     tmp.write(raw)
                     tmp.flush()
                     assert subprocess.run(['sh', '-n', tmp.name]).returncode == 0, f'sh -n failed: {script}'
+            assert b'com.xiaomi.market' in archive.read('post-fs-data.sh'), 'post-fs-data.sh missing market icon cache cleanup'
         if fmt in REQUIRED_OUTER:
             missing = REQUIRED_OUTER[fmt] - names_set
             assert not missing, f'{path} missing shell entries: {sorted(missing)}'
@@ -153,6 +156,7 @@ def verify(path, gray):
                 extra = json.loads(root.findtext('extra'))
                 assert extra.get('extraContentFlag') == '0' and 'zh' in extra and 'en' in extra
             if fmt == '.theme':
+                assert re.fullmatch(r'[0-9]{4,6}', root.findtext('EditorVersion') or ''), root.findtext('EditorVersion')
                 assert root.find("./packageInfo/package[@name='icons']") is not None
                 assert root.find("./packageInfo/package[@name='wallpaper']") is not None
                 assert root.find("./packageInfo/package[@name='picture']") is not None
@@ -173,14 +177,16 @@ def verify(path, gray):
             with ZipFile(BytesIO(archive.read('wallpaper'))) as wz:
                 assert wz.testzip() is None
                 check_zip_compliance(wz, f'{path.name}:wallpaper')
-                verify_image(wz.read('res/drawable-xxhdpi/default_wallpaper.jpg'), 'JPEG', (1080, 2400))
-                verify_image(wz.read('res/drawable-xxhdpi/default_lock_wallpaper.jpg'), 'JPEG', (1080, 2400))
+                verify_image(wz.read('res/drawable-xxhdpi/oppo_default_wallpaper.jpg'), 'JPEG', (1080, 2400))
+                verify_image(wz.read('res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg'), 'JPEG', (1080, 2400))
             verify_image(archive.read('picture/res/drawable-xxhdpi/preview_menu.png'), 'PNG', (1080, 2160))
             verify_image(archive.read('picture/res/drawable-xxhdpi/thumbnail.png'), 'PNG', (540, 720))
         elif fmt == '.mtz':
             verify_image(archive.read('wallpaper/default_wallpaper.jpg'), 'JPEG', (1080, 2160))
             verify_image(archive.read('preview/preview_icons_0.jpg'), 'JPEG', (1080, 2160))
             verify_image(archive.read('preview/preview_launcher_0.jpg'), 'JPEG', (1080, 2160))
+            verify_image(archive.read('preview/en_US_icons_0.jpg'), 'JPEG', (1080, 2160))
+            verify_image(archive.read('preview/en_US_launcher_0.jpg'), 'JPEG', (1080, 2160))
         elif fmt == '.itz':
             verify_image(archive.read('wallpaper/default_wallpaper.jpg'), 'JPEG', (1080, 2376))
             verify_image(archive.read('preview/preview_launcher_0.jpg'), 'JPEG', (1080, 2376))
@@ -211,6 +217,9 @@ def verify(path, gray):
             assert index.tag == 'iconinfo'
             assert sorted(prefix + e.attrib['name'] for e in index) == sorted(names)
             assert len(set(e.attrib['package'] for e in index)) == len(names)
+        elif fmt == '.mtz' or is_magisk:
+            tc = ET.fromstring(icons.read('transform_config.xml'))
+            assert tc.tag == 'IconTransform', tc.tag
         side = 192
         if fmt == '.itz' or is_magisk:
             with Image.open(BytesIO(icons.read(names[0]))) as first:
