@@ -79,7 +79,7 @@ final class ToneDialog {
             b.setOnClickListener(v->{
                 IconTone preset=presets[index];
                 set(index==0?IconTone.DEFAULT:new IconTone(preset.brightness,preset.warmth,
-                        preset.saturation,preset.contrast,current.scale,official.isChecked(),local.isChecked()));
+                        preset.saturation,preset.contrast,current.scale,current.official,current.local));
             });
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);
             if(i>0) lp.leftMargin=a.dp(4);
@@ -106,7 +106,7 @@ final class ToneDialog {
                 public void onStopTrackingTouch(SeekBar s) {}
                 public void onProgressChanged(SeekBar s,int value,boolean user) {
                     if(!updating) update(new IconTone(get(1),get(2),get(3),get(4),get(0),
-                            official.isChecked(),local.isChecked()));
+                            current.official,current.local));
                 }
             });
         }
