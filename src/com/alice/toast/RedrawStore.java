@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -119,15 +118,6 @@ final class RedrawStore {
     }
 
     List<Item> list() { return new ArrayList<>(items.values()); }
-    int count() { return items.size(); }
-
-    boolean hasIcon(String iconId) {
-        if (iconId == null || iconId.isEmpty()) return false;
-        for (Item item : items.values()) {
-            if (iconId.equals(item.iconId)) return true;
-        }
-        return false;
-    }
 
     Item find(String iconId, String component) {
         String comp = component == null ? "" : component.trim();
@@ -147,20 +137,6 @@ final class RedrawStore {
 
     void remove(String key) {
         if (items.remove(key) != null) persist();
-    }
-
-    void removeKeys(Set<String> keys) {
-        boolean changed = false;
-        for (String k : keys) {
-            if (items.remove(k) != null) changed = true;
-        }
-        if (changed) persist();
-    }
-
-    void clear() {
-        if (items.isEmpty()) return;
-        items.clear();
-        persist();
     }
 
     static Drawable loadLauncherDrawable(Context context, String component) {
