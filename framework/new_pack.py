@@ -1,5 +1,6 @@
 """Scaffold a clean, sparse product icon-pack branch & worktree without duplicating placeholders."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -150,7 +151,17 @@ def _default_smartisan_source(repo_root):
     return None
 
 
-def _register_studio(repo_root, style, name, description, sample=None, guide=None):
+def _register_studio(
+    repo_root,
+    style,
+    name,
+    description,
+    sample=None,
+    guide=None,
+    smartisan=False,
+    worktree_path=None,
+    placeholder_sha=None,
+):
     studio_candidates = [
         Path(os.environ.get('TUSI_STUDIO', repo_root.parent / 'tusi-studio')) / 'studio/styles.json',
     ]
@@ -174,7 +185,12 @@ def _register_studio(repo_root, style, name, description, sample=None, guide=Non
         if guide:
             entry['guide'] = guide
         entry['prompt'] = description or f'{name}风格基础提示词（请在正式送绘前补充完整材质、光向与禁用项）'
+        entry['tier'] = 'developing'
+        entry['smartisan'] = bool(smartisan)
+        entry['series'] = False
         entry['branch'] = f'pack/{style}'
+        if worktree_path is not None:
+            entry['worktree'] = str(worktree_path)
         entry['sync_launcher'] = True
         cfg[style] = entry
         styles_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -188,6 +204,10 @@ def _register_studio(repo_root, style, name, description, sample=None, guide=Non
         redo_path = pack_dir / 'redo.tsv'
         if not redo_path.exists():
             redo_path.write_text('id\tname\treason\treview\n', encoding='utf-8')
+        if placeholder_sha:
+            placeholders_path = pack_dir / 'placeholders.tsv'
+            if not placeholders_path.exists():
+                placeholders_path.write_text(f'toast_self\t{placeholder_sha}\n', encoding='utf-8')
         return styles_path
     raise ValueError('未找到 tusi-studio 或 pack/toast 工作区的 styles.json，无法登记')
 
@@ -274,7 +294,18 @@ def create_pack(
         ):
             subprocess.run(cmd, cwd=target, check=True)
         if register_studio:
-            _register_studio(repo_root, style, name, description, sample=sample, guide=guide)
+            placeholder_sha = hashlib.sha256((target / 'res/drawable-nodpi/toast_self.png').read_bytes()).hexdigest()
+            _register_studio(
+                repo_root,
+                style,
+                name,
+                description,
+                sample=sample,
+                guide=guide,
+                smartisan=use_smartisan,
+                worktree_path=target,
+                placeholder_sha=placeholder_sha,
+            )
         if commit:
             subprocess.run(['git', '-C', str(target), 'add', '-A'], check=True)
             subprocess.run(['git', '-C', str(target), 'commit', '-m', f'初始化{name}稀疏产品分支'], check=True)
