@@ -185,9 +185,28 @@ def materialize(root, product, require_complete=False):
     series_path = assets / 'series-icons.tsv'
     series_dir = assets / 'series'
     if series_path.is_file():
+        series_seen = set()
+        series_targets = set()
         for row in read_tsv(series_path):
-            if len(row) == 4 and row[0] in available and (series_dir / f'{row[3]}.png').is_file():
+            if len(row) != 4:
+                raise ValueError(f'series-icons.tsv 列数无效: {row}')
+            sid_icon, series_id, series_name, target_id = row
+            if sid_icon not in master_names or sid_icon in series_seen:
+                raise ValueError(f'series-icons.tsv 图标无效或重复: {sid_icon}')
+            if not series_id or not series_name or target_id != f'series_{sid_icon}':
+                raise ValueError(f'series-icons.tsv 系列定义无效: {row}')
+            series_seen.add(sid_icon)
+            series_targets.add(target_id)
+            if sid_icon in available and (series_dir / f'{target_id}.png').is_file():
                 series_rows.append(row)
+        if series_dir.is_dir():
+            actual_series = {p.stem for p in series_dir.glob('*.png')}
+            extra_series = sorted(actual_series - series_targets)
+            if extra_series:
+                raise ValueError(f'assets/series 存在未登记 PNG：{extra_series[:5]}')
+            if (product.base or require_complete) and actual_series != series_targets:
+                missing_series = sorted(series_targets - actual_series)
+                raise ValueError(f'正式构建/主包缺少系列图标 PNG：{missing_series[:5]}')
 
     # Generate drawable.xml (exclude dynamic calendar pages)
     drawable_xml = ET.Element('resources')

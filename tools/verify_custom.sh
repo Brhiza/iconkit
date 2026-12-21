@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: bash tools/verify-custom.sh dist/toast-icon-pack-<version>.apk
+# Usage: bash tools/verify_custom.sh dist/toast-icon-pack-<version>.apk
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source_apk="${1:?请提供吐司主包 APK}"
@@ -69,8 +69,9 @@ public class Check {
                 if(!mapping.autoMatched().equals(probes.keySet())) throw new AssertionError("仅包名自动匹配不完整");
             }
             Map<String,String> reported=new LinkedHashMap<>();
-            for(String row:java.nio.file.Files.readAllLines(new File("design/components-1.7.1.tsv").toPath())) {
+            for(String row:java.nio.file.Files.readAllLines(new File("design/evidence/components-historical.tsv").toPath())) {
                 String[] fields=row.split("\t");
+                if(fields.length<5 || !"1.7.1".equals(fields[4])) continue;
                 reported.put(fields[1]+"/"+fields[2],fields[0]);
             }
             try(java.util.zip.ZipFile apk=new java.util.zip.ZipFile(args[0]);
