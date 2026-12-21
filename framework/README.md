@@ -8,17 +8,17 @@ Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘�
 
 ## 统一构建
 
-在 macOS 或 Linux 准备 JDK 17、Python 3.9+ 和支持 WebP 的 Pillow 11+。在 main 运行 `./build.sh check` 检查映射、主题和构建逻辑。打包另需 Android SDK 36（compileSdk 36 / minSdk 26 / targetSdk 34）、Gradle 8.14.3（内置 wrapper）及调试密钥，可用 ANDROID_HOME 指定 SDK。
+在 macOS 或 Linux 准备 JDK 17、Python 3.9+ 和支持 WebP 的 Pillow 11+。在 main 统一使用 `./tusi check`（等价 `./build.sh check`）检查映射、主题、新 ID 规范和构建逻辑。打包另需 Android SDK 36（compileSdk 36 / minSdk 26 / targetSdk 34）、Gradle 8.14.3（内置 wrapper）及调试密钥，可用 ANDROID_HOME 指定 SDK。
 
 产品分支运行 `./build.sh debug`。构建共用 `dist/.images-cache.json` 复用内容未变的 WebP 与 PNG 判定结果（按包名隔离），并通过 `dist/.grade-cache.json` 对校色产物增量复用，仍对最终包逐张比对像素、抽样重算校色并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
 
 渠道别名通过 `res/values/alias_icons.xml` 声明单跳资源引用，避免在主包与自选包重复存放相同图像。自选模板（`TPL1`）仅保留差异资源表、清单与 `classes.dex`，启动图标与 `res/xml/drawable.xml` 导出时直接复用主包字节以保持校色一致。
 
-公共工具函数（TSV 读取、`appfilter.xml` 解析、SDK 定位、按需写盘与硬链接）收口在 `framework/common.py`，各产品来源完整性统一使用 `tools/check_pack_sources.py <style>` 核验（`check_sugar_sources.py` 为兼容转发入口）。
+公共工具函数（TSV 读取、`appfilter.xml` 解析、SDK 定位、按需写盘与硬链接）收口在 `framework/common.py`，各产品来源完整性统一使用 `tools/check_pack_sources.py <style>` 核验。日常调度入口收口在 `./tusi`（`check` / `audit` / `sync` / `build` / `new-pack` / `adapt`），所有测试统一放在 `tests/`，适配证据统一收口到 `design/evidence/`（`components-historical.tsv`、`components-oem.tsv`、`components-feedback.tsv`、`manifests.tsv`、`vivo-review.tsv`）。新图标 ID 须为 `app_<slug>` 或 `generic_<slug>`（小写字母、数字与下划线，历史 ID 保持不变）。
 
-新增风格直接运行 `python3 framework/new_pack.py <风格键> --name <吐司名称>`（可加 `--grade`、`--smartisan`、`--register-studio`、`--dry-run`），自动从 `main` 创建稀疏产品分支与 worktree，无需再整份复制占位图或拟物历史表。公共适配数据（`assets/catalog.tsv`、`assets/appfilter.xml`、`assets/aliases.tsv`、`assets/launcher-labels.tsv`、`assets/no-launcher.tsv`、`assets/search-aliases.tsv`、`design/oem-packages.tsv`、`design/components-*.tsv` 等）统一在 `main` 维护一份，衍生 XML 与 `toast_self` 自身包名在构建时通过 `framework/pack_data.py` 动态生成，不提交进分支。根目录 `pack.json` 配置风格键、更新服务标识、是否校色和可选布尔字段 `smartisan`（默认仅 `toast`、`light` 为 `true`，其余风格为 `false` 且自动剥离 `assets/smartisan/`、`official-*.tsv`、相关界面与原图列）。开发构建允许 `res/drawable-nodpi/` 只收录已画好的定稿（稀疏模式），正式构建（`./build.sh release`）与 `toast` 主包仍强制全目录定稿与对应来源记录。拟物保留历史包名和文件名。
+新增风格直接运行 `./tusi new-pack <风格键> --name <吐司名称>`（可加 `--grade`、`--smartisan`、`--register-studio`、`--dry-run`），自动从 `main` 创建稀疏产品分支与 worktree，无需再整份复制占位图或拟物历史表。公共适配数据（`assets/catalog.tsv`、`assets/appfilter.xml`、`assets/aliases.tsv`、`assets/launcher-labels.tsv`、`assets/no-launcher.tsv`、`assets/search-aliases.tsv`、`assets/series-icons.tsv`、`design/oem-packages.tsv`、`design/evidence/*.tsv`）统一在 `main` 维护一份，衍生 XML 与 `toast_self` 自身包名在构建时通过 `framework/pack_data.py` 动态生成，不提交进分支。根目录 `pack.json` 配置风格键、更新服务标识、是否校色和可选布尔字段 `smartisan`（默认仅 `toast`、`light` 为 `true`，其余风格为 `false` 且自动剥离 `assets/smartisan/`、`official-*.tsv`、相关界面与原图列）。开发构建允许 `res/drawable-nodpi/` 只收录已画好的定稿（稀疏模式），正式构建（`./build.sh release`）与 `toast` 主包仍强制全目录定稿与对应来源记录。拟物保留历史包名和文件名。
 
-公共修改从 main 合入各产品分支。在 main 运行 `python3 framework/audit.py 拟物目录 方糖目录 像素目录` 检查代码一致性及身份冲突。在产品目录运行 `python3 tools/compare_packs.py 另一产品目录` 核对适配范围。
+公共修改通过 `./tusi sync [all|release|developing|<风格键>]` 从 `main` 合入各产品分支，运行 `./tusi audit` 检查全部产品代码一致性及身份冲突。在产品目录运行 `python3 tools/compare_packs.py 另一产品目录` 核对适配范围。
 
 ## 电脑端导出
 

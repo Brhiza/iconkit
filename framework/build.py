@@ -38,11 +38,11 @@ def file_sha256(path):
 def checks(work):
     out = work / 'checks'
     out.mkdir()
-    run('javac', '--release', '11', '-encoding', 'UTF-8', '-d', out, *CORE.glob('*.java'), *Path('framework').glob('Check*.java'))
+    run('javac', '--release', '11', '-encoding', 'UTF-8', '-d', out,
+        *CORE.glob('*.java'), *(Path('tests') / n for n in ('Check.java', 'CheckApk.java', 'CheckThemes.java')))
     for name in ['Check', 'CheckThemes', 'iconkit.CheckApk']:
         run('java', '-ea', '-cp', out, name)
-    run(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'framework', '-p', 'test_*.py')
-    run(sys.executable, 'tests/test_compare_packs.py')
+    run(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py')
 
 
 def validate(product, release):
@@ -314,7 +314,7 @@ def build(args, work):
     if product.grade:
         verify_cmd.extend(['--graded-dir', work / 'graded'])
     run(*verify_cmd)
-    run('bash', 'tools/verify-custom.sh', output)
+    run('bash', 'tools/verify_custom.sh', output)
     publish_local(product, work, args.mode, output, cache, grade_state)
 
 

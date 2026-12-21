@@ -34,8 +34,9 @@ def main():
         catalog[row[0]] = row
 
     feedback_pairs = set()
-    for evidence in sorted((ROOT / 'design').glob('components-feedback-*.tsv')):
-        for row in read_tsv(evidence):
+    ev_feedback = ROOT / 'design/evidence/components-feedback.tsv'
+    if ev_feedback.is_file():
+        for row in read_tsv(ev_feedback):
             if len(row) >= 3 and row[2]:
                 feedback_pairs.add((row[0], row[1]))
 
