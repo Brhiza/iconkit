@@ -56,24 +56,35 @@ final class PackWriter {
 
     private void readCatalog(ZipFile source,String table) throws IOException {
         boolean isAliases=table.endsWith("aliases.tsv");
-        try(BufferedReader rows=new BufferedReader(new InputStreamReader(open(source,table), StandardCharsets.UTF_8))) {
+        boolean isVariants=table.endsWith("official-variants.tsv");
+        boolean isPreferred=table.endsWith("official-preferred.tsv");
+        ZipEntry entry=source.getEntry(table);
+        if(entry==null) {
+            if(isVariants || isPreferred) return;
+            throw new IOException("图标库不完整，请重新安装吐司");
+        }
+        try(BufferedReader rows=new BufferedReader(new InputStreamReader(source.getInputStream(entry), StandardCharsets.UTF_8))) {
             String line;
             while((line=rows.readLine())!=null) {
                 String[] fields=line.split("\t",-1);
                 if(fields.length==2) {
-                    originals.put(fields[0],fields[1]);
+                    if(source.getEntry("assets/smartisan/"+fields[1]+".png")!=null) {
+                        originals.put(fields[0],fields[1]);
+                    }
                     continue;
                 }
-                if(table.endsWith("official-variants.tsv")) {
+                if(isVariants) {
                     String ref=fields[4];
-                    images.put(ref,"assets/smartisan/"+ref+".png");
+                    if(source.getEntry("assets/smartisan/"+ref+".png")!=null) {
+                        images.put(ref,"assets/smartisan/"+ref+".png");
+                    }
                     continue;
                 }
                 labels.readRow(fields);
                 String id=fields[0], original=fields[fields.length-1];
                 if(isAliases && fields.length==3) {
                     aliasToBase.put(id,fields[1]);
-                    if(!original.isEmpty()) {
+                    if(!original.isEmpty() && source.getEntry("assets/smartisan/"+original+".png")!=null) {
                         images.put(original,"assets/smartisan/"+original+".png");
                         originals.put(id,original);
                     }
@@ -81,7 +92,7 @@ final class PackWriter {
                 }
                 String webp=DRAWABLE+id+".webp";
                 images.put(id,source.getEntry(webp)!=null?webp:DRAWABLE+id+".png");
-                if(!original.isEmpty()) {
+                if(!original.isEmpty() && source.getEntry("assets/smartisan/"+original+".png")!=null) {
                     images.put(original,"assets/smartisan/"+original+".png");
                     originals.put(id,original);
                 }
@@ -103,10 +114,10 @@ final class PackWriter {
             String key=e.getValue();
             if(key!=null && key.matches("u/[0-9a-f-]{36}")) {
                 if(localDirectory==null || local.size()>=LOCAL_ICON_LIMIT)
-                    throw new IOException("无法导出本地图标，请检查图标数量");
+                    throw new IOException("无法导出自选导入图，请检查导入数量");
                 File file=new File(localDirectory,key.substring(2)+".png");
                 if(!file.isFile() || file.length()<1 || file.length()>1024*1024)
-                    throw new IOException("本地图标不可用，请重新选择");
+                    throw new IOException("自选导入图不可用，请重新选择");
                 String name="toast_local_"+local.size();
                 local.put(name,file);
                 localOriginKeys.put(name,key);
@@ -115,9 +126,12 @@ final class PackWriter {
             }
             String id=key==null?null:key.substring(2);
             String path=id==null?null:resolvePath(id);
-            if(key==null || !(key.startsWith("s/") || key.startsWith("t/"))
-                    || path==null
-                    || key.startsWith("s/")!=path.startsWith("assets/"))
+            boolean validPrefix=key!=null && (key.startsWith("s/") || key.startsWith("t/") || key.startsWith("r/"));
+            boolean prefixMatches=path!=null && (
+                    (key.startsWith("s/") && path.startsWith("assets/smartisan/"))
+                    || (key.startsWith("r/") && path.startsWith("assets/series/"))
+                    || (key.startsWith("t/") && path.startsWith(DRAWABLE)));
+            if(!validPrefix || !prefixMatches)
                 throw new IOException("自选图标已移除，请重新选择");
             result.put(e.getKey(),id);
         }
@@ -138,6 +152,23 @@ final class PackWriter {
         readCatalog(source,"assets/official-preferred.tsv");
         try(InputStream in=open(source,"assets/launcher-labels.tsv")) {
             labels.readAlternates(in);
+        }
+        ZipEntry seriesEntry=source.getEntry("assets/series-icons.tsv");
+        if(seriesEntry!=null) {
+            try(BufferedReader rows=new BufferedReader(new InputStreamReader(source.getInputStream(seriesEntry), StandardCharsets.UTF_8))) {
+                String line;
+                while((line=rows.readLine())!=null) {
+                    if(line.isEmpty() || line.startsWith("#")) continue;
+                    String[] fields=line.split("\t",-1);
+                    if(fields.length!=4) continue;
+                    String targetId=fields[3].trim();
+                    if(targetId.isEmpty() || images.containsKey(targetId)) continue;
+                    String webp="assets/series/"+targetId+".webp";
+                    String png="assets/series/"+targetId+".png";
+                    if(source.getEntry(webp)!=null) images.put(targetId,webp);
+                    else if(source.getEntry(png)!=null) images.put(targetId,png);
+                }
+            }
         }
         Map<String,String> preferred=new HashMap<>();
         if(useOriginals) preferred.putAll(originals);
@@ -173,7 +204,10 @@ final class PackWriter {
         String localKey=localOriginKeys.get(key);
         if(localKey!=null) return localKey;
         String path=resolvePath(key);
-        return (path==null?"u/":path.startsWith(DRAWABLE)?"t/":"s/")+key;
+        if(path==null) return "u/"+key;
+        if(path.startsWith(DRAWABLE)) return "t/"+key;
+        if(path.startsWith("assets/series/")) return "r/"+key;
+        return "s/"+key;
     }
 
     private static final class CountingOutputStream extends FilterOutputStream {
