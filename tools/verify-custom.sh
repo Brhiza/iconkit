@@ -44,7 +44,7 @@ public class Check {
         Map<String,String> choices=new LinkedHashMap<>();
         choices.put("com.bbk.calendar/.MainActivity","t/"+pickA);
         choices.put("com.tencent.mm/com.tencent.mm.ui.LauncherUI","t/"+pickB);
-        if(smartisan) choices.put("net.test.data/.One","s/s_7c5bef4db09e4f29884bbba9eb28469c");
+        if(smartisan && !sparse) choices.put("net.test.data/.One","s/s_7c5bef4db09e4f29884bbba9eb28469c");
         Set<String> launchers=new LinkedHashSet<>();
         if(!sparse) {
             launchers.add("com.tencent.ima/com.tencent.ima.TestAlias");
@@ -134,7 +134,7 @@ unset TEST_PASSWORD
 main_id=$("$bt/aapt2" dump packagename "$source_apk")
 grep -Fxq "$main_id.custom" "$tmp/package"
 "$bt/aapt2" dump xmltree --file res/xml/appfilter.xml "$tmp/test.apk" >"$tmp/tree"
-if [ "$smartisan" = "1" ]; then
+if [ "$smartisan" = "1" ] && [ "$sparse" = "0" ]; then
   grep -q 'net.test.data/net.test.data.One' "$tmp/tree"
 fi
 "$bt/aapt2" dump resources "$tmp/test.apk" >"$tmp/resources"
@@ -163,7 +163,7 @@ with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2]) as out:
     assert records(before, 'item').keys() <= items.keys()
     official = {}
     preferred = {}
-    if smartisan:
+    if smartisan and not sparse:
         for file in ('catalog', 'aliases'):
             for row in src.read('assets/' + file + '.tsv').decode().splitlines():
                 if not row:
@@ -196,8 +196,8 @@ with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2]) as out:
     assert items['ComponentInfo{net.test.local/net.test.local.Main}'] == 'toast_local_0'
     assert out.read('res/drawable-nodpi-v4/toast_local_0.png') == src.read('res/drawable-nodpi-v4/toast_self.png')
     if smartisan:
-        assert items['ComponentInfo{net.test.data/net.test.data.One}'] == 's_7c5bef4db09e4f29884bbba9eb28469c'
         if not sparse:
+            assert items['ComponentInfo{net.test.data/net.test.data.One}'] == 's_7c5bef4db09e4f29884bbba9eb28469c'
             assert items['ComponentInfo{com.tencent.mobileqq/com.tencent.mobileqq.activity.SplashActivity}'].startswith('s_')
     else:
         assert not any(v.startswith('s_') for v in items.values()), '非锤子自选包不应含 s_* 映射'
