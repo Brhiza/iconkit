@@ -126,6 +126,12 @@ final class PackWriter {
 
     PackMapping prepare(ZipFile source,boolean useOriginals,Map<String,String> choices,
                         Set<String> installed,File localDirectory,Map<String,File> local) throws Exception {
+        return prepare(source,useOriginals,java.util.Collections.emptyMap(),choices,installed,localDirectory,local);
+    }
+
+    PackMapping prepare(ZipFile source,boolean useOriginals,Map<String,String> seriesOverrides,
+                        Map<String,String> choices,Set<String> installed,File localDirectory,
+                        Map<String,File> local) throws Exception {
         readCatalog(source,"assets/catalog.tsv");
         readCatalog(source,"assets/aliases.tsv");
         readCatalog(source,"assets/official-variants.tsv");
@@ -133,8 +139,26 @@ final class PackWriter {
         try(InputStream in=open(source,"assets/launcher-labels.tsv")) {
             labels.readAlternates(in);
         }
+        Map<String,String> preferred=new HashMap<>();
+        if(useOriginals) preferred.putAll(originals);
+        if(seriesOverrides!=null && !seriesOverrides.isEmpty()) {
+            for(Map.Entry<String,String> e:seriesOverrides.entrySet()) {
+                String iconId=e.getKey(), targetId=e.getValue();
+                if(iconId==null || targetId==null || resolvePath(targetId)==null) continue;
+                preferred.keySet().removeIf(k->k.equals(iconId) || k.endsWith("/"+iconId));
+                preferred.put(iconId,targetId);
+            }
+            for(Map.Entry<String,String> a:aliasToBase.entrySet()) {
+                String targetId=seriesOverrides.get(a.getValue());
+                if(targetId!=null && resolvePath(targetId)!=null) {
+                    String aliasId=a.getKey();
+                    preferred.keySet().removeIf(k->k.equals(aliasId) || k.endsWith("/"+aliasId));
+                    preferred.put(aliasId,targetId);
+                }
+            }
+        }
         try(InputStream stream=open(source,"assets/appfilter.xml")) {
-            return new PackMapping(stream,useOriginals?originals:java.util.Collections.emptyMap(),
+            return new PackMapping(stream,preferred,
                     resolve(choices,localDirectory,local),installed,labels);
         }
     }
@@ -254,12 +278,18 @@ final class PackWriter {
     void build(String apk,File unsigned,boolean useOriginals,Map<String,String> choices,
                Set<String> installed,Consumer<String> progress,Transform transform,File localDirectory,
                AtomicBoolean cancelled) throws Exception {
+        build(apk,unsigned,useOriginals,java.util.Collections.emptyMap(),choices,installed,progress,transform,localDirectory,cancelled);
+    }
+
+    void build(String apk,File unsigned,boolean useOriginals,Map<String,String> seriesOverrides,
+               Map<String,String> choices,Set<String> installed,Consumer<String> progress,
+               Transform transform,File localDirectory,AtomicBoolean cancelled) throws Exception {
         Map<String,File> local=new LinkedHashMap<>();
         try(ZipFile source=new ZipFile(apk);
             CountingOutputStream counter=new CountingOutputStream(new BufferedOutputStream(new FileOutputStream(unsigned),65536));
             ZipOutputStream out=new ZipOutputStream(counter)) {
             checkCancel(cancelled);
-            PackMapping mapping=prepare(source,useOriginals,choices,installed,localDirectory,local);
+            PackMapping mapping=prepare(source,useOriginals,seriesOverrides,choices,installed,localDirectory,local);
             // Preserve WebP when no transform is applied or the transform supports lossless WebP output.
             boolean hasWebpTemplate=source.getEntry("assets/custom_webp.dat")!=null;
             boolean packed=hasWebpTemplate && (transform==null || transform.supportsWebpLossless());
