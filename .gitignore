@@ -19,3 +19,21 @@ __pycache__/
 *.class
 local.properties
 toast-feedback*.json
+toast-feedback*.zip
+.wrangler/
+*.itz
+*.mtz
+*.hnt
+*.hwt
+*.theme
+*.aab
+*.apks
+*.idsig
+
+# Generated build files
+/assets/drawable.xml
+/res/xml/appfilter.xml
+/res/xml/drawable.xml
+/res/values/package_icons.xml
+/res/values/alias_icons.xml
+/res/drawable-nodpi/toast_self.png
