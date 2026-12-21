@@ -540,7 +540,13 @@ internal fun GlobalToneSheet(state: ToastAppState) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(G2RoundedCornerShape(16.dp))
-                    .background(if (darkBg) Color(0xFF292C34) else Color(0xFFE6E9ED))
+                    .background(
+                        when {
+                            darkBg -> SolidColor(Color(0xFF292C34))
+                            state.toneProfile.backdrop.useGlassShowcase() -> GlassShowcaseBrush
+                            else -> SolidColor(Color(0xFFE6E9ED))
+                        },
+                    )
                     .padding(vertical = 10.dp, horizontal = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -697,11 +703,19 @@ internal fun SingleToneSheet(state: ToastAppState) {
                 .heightIn(max = 520.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
+            val singleGlassWall = !darkBg && state.toneProfile.backdrop.useGlassShowcase()
+            val singleDarkText = darkBg || singleGlassWall
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(G2RoundedCornerShape(18.dp))
-                    .background(if (darkBg) Color(0xFF292C34) else Color(0xFFE6E9ED))
+                    .background(
+                        when {
+                            darkBg -> SolidColor(Color(0xFF292C34))
+                            singleGlassWall -> GlassShowcaseBrush
+                            else -> SolidColor(Color(0xFFE6E9ED))
+                        },
+                    )
                     .padding(vertical = 14.dp, horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -714,9 +728,9 @@ internal fun SingleToneSheet(state: ToastAppState) {
                         backdrop = state.toneProfile.resolveBackdrop(refKey),
                     )
                     Spacer(Modifier.height(6.dp))
-                    OrangeText("参考（全局）", fontSize = 11.sp, color = if (darkBg) Color(0xFFD7D9DF) else colors.textSecondary)
+                    OrangeText("参考（全局）", fontSize = 11.sp, color = if (singleDarkText) Color(0xFFD7D9DF) else colors.textSecondary)
                 }
-                Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (darkBg) Color(0x33FFFFFF) else Color(0x22000000)))
+                Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (singleDarkText) Color(0x33FFFFFF) else Color(0x22000000)))
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     ToastIconImage(
                         state.iconLoader,
@@ -726,7 +740,7 @@ internal fun SingleToneSheet(state: ToastAppState) {
                         backdrop = state.toneProfile.resolveBackdrop(target.key),
                     )
                     Spacer(Modifier.height(6.dp))
-                    OrangeText("当前（实时）", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (darkBg) Color.White else colors.textPrimary)
+                    OrangeText("当前（实时）", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (singleDarkText) Color.White else colors.textPrimary)
                 }
             }
 

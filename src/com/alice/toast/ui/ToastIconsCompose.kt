@@ -145,6 +145,12 @@ private val backdropPreviews = object : LruCache<BackdropPreviewKey, Bitmap>(8 *
         key.source.allocationByteCount + value.allocationByteCount
 }
 
+internal val GlassShowcaseBrush = Brush.linearGradient(
+    listOf(Color(0xFF0E2356), Color(0xFF144C72), Color(0xFF156E7F), Color(0xFF0E224F)),
+)
+
+internal fun IconBackdrop?.useGlassShowcase(): Boolean = this != null && needsDarkPreview()
+
 @Composable
 private fun BackdropIconImage(
     key: String,
@@ -165,22 +171,15 @@ private fun BackdropIconImage(
         }
     }
     val rendered = composite
-    val finalModifier = if (backdrop.needsDarkPreview()) {
-        modifier
-            .clip(G2RoundedCornerShape(14.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF102454), Color(0xFF155778))))
-    } else {
-        modifier
-    }
     if (rendered != null) {
         Image(
             bitmap = rendered.asImageBitmap(),
             contentDescription = null,
             contentScale = ContentScale.Fit,
-            modifier = finalModifier,
+            modifier = modifier,
         )
     } else {
-        Box(modifier = finalModifier)
+        Box(modifier = modifier)
     }
 }
 

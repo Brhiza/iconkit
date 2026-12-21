@@ -298,14 +298,27 @@ private fun LibraryMasterPane(
                     state.libraryMode == 0 &&
                     effectiveSection == TOAST_ALL &&
                     state.libraryQuery.isBlank()
+                val useGlassWall = state.toneProfile.backdrop.useGlassShowcase() &&
+                    !(state.libraryMode == 2 && !state.toneProfile.backdrop.official)
 
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 78.dp),
                     modifier = Modifier
                         .fillMaxSize()
+                        .then(
+                            if (useGlassWall) {
+                                Modifier
+                                    .clip(G2RoundedCornerShape(22.dp))
+                                    .background(GlassShowcaseBrush)
+                            } else {
+                                Modifier
+                            },
+                        )
                         .orangeOverScroll(),
                     contentPadding = PaddingValues(
-                        top = 6.dp,
+                        start = if (useGlassWall) 8.dp else 0.dp,
+                        end = if (useGlassWall) 8.dp else 0.dp,
+                        top = if (useGlassWall) 10.dp else 6.dp,
                         bottom = contentPadding.calculateBottomPadding() + 18.dp,
                     ),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -327,7 +340,13 @@ private fun LibraryMasterPane(
                         Column(
                             modifier = Modifier
                                 .clip(G2RoundedCornerShape(14.dp))
-                                .background(if (isSelected) colors.primary.copy(alpha = 0.12f) else Color.Transparent)
+                                .background(
+                                    if (isSelected) {
+                                        if (useGlassWall) Color.White.copy(alpha = 0.16f) else colors.primary.copy(alpha = 0.12f)
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                )
                                 .clickable { onIconClick(icon) }
                                 .padding(horizontal = 4.dp, vertical = 7.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -354,7 +373,7 @@ private fun LibraryMasterPane(
                             OrangeText(
                                 text = icon.shortLabel,
                                 fontSize = 11.sp,
-                                color = colors.textPrimary,
+                                color = if (useGlassWall) Color.White else colors.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center,
@@ -551,12 +570,17 @@ internal fun IconDetailPanel(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val detailBackdrop = state.toneProfile.resolveBackdrop(key)
+        val detailGlass = detailBackdrop.useGlassShowcase()
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(148.dp)
                 .clip(G2RoundedCornerShape(20.dp))
-                .background(colors.buttonGrayFill),
+                .then(
+                    if (detailGlass) Modifier.background(GlassShowcaseBrush)
+                    else Modifier.background(colors.buttonGrayFill),
+                ),
             contentAlignment = Alignment.Center,
         ) {
             ToastIconImage(
@@ -565,7 +589,7 @@ internal fun IconDetailPanel(
                 tone = tone,
                 size = 112.dp,
                 fullRes = true,
-                backdrop = state.toneProfile.resolveBackdrop(key),
+                backdrop = detailBackdrop,
             )
         }
 
