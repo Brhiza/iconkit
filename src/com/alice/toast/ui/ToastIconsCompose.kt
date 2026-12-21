@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -164,15 +165,22 @@ private fun BackdropIconImage(
         }
     }
     val rendered = composite
+    val finalModifier = if (backdrop.needsDarkPreview()) {
+        modifier
+            .clip(G2RoundedCornerShape(14.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF102454), Color(0xFF155778))))
+    } else {
+        modifier
+    }
     if (rendered != null) {
         Image(
             bitmap = rendered.asImageBitmap(),
             contentDescription = null,
             contentScale = ContentScale.Fit,
-            modifier = modifier,
+            modifier = finalModifier,
         )
     } else {
-        Box(modifier = modifier)
+        Box(modifier = finalModifier)
     }
 }
 

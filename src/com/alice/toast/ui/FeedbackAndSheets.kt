@@ -200,6 +200,7 @@ private fun IconBackdrop.copy(
     glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun IconBackdropSheet(state: ToastAppState) {
     if (!state.showBackdropSheet) return
@@ -274,9 +275,10 @@ internal fun IconBackdropSheet(state: ToastAppState) {
 
             if (backdrop.isEnabled) {
                 BackdropSectionTitle("形状")
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     CORNER_PRESETS.forEach { shape ->
                         OrangeChip(
@@ -287,8 +289,7 @@ internal fun IconBackdropSheet(state: ToastAppState) {
                                 backdrop.corner == shape.corner && backdrop.squircle == shape.squircle
                             },
                             onClick = { backdrop = backdrop.copy(corner = shape.corner, squircle = shape.squircle) },
-                            minHeight = 30.dp,
-                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                            minHeight = 32.dp,
                         )
                     }
                 }
@@ -412,19 +413,20 @@ private fun BackdropSectionTitle(label: String) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BackdropChoiceRow(options: List<Pair<String, Int>>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         options.forEach { (label, value) ->
             OrangeChip(
                 label = label,
                 selected = selected == value,
                 onClick = { onSelect(value) },
-                minHeight = 30.dp,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                minHeight = 32.dp,
             )
         }
     }
