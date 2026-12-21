@@ -12,6 +12,7 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'framework'))
 from common import component_package, parse_appfilter, read_tsv, write_if_changed
 from official import library
+from product import Product
 
 assets = root / 'assets'
 png = root / 'res/drawable-nodpi'
@@ -56,60 +57,64 @@ def main():
         if series_dir.is_dir():
             actual_series = {p.stem for p in series_dir.glob('*.png')}
             require(actual_series == series_targets, f'assets/series 存在孤立或缺失 PNG: 多余 {sorted(actual_series - series_targets)[:5]} 缺失 {sorted(series_targets - actual_series)[:5]}')
+    use_smartisan = Product(root).smartisan if (root / 'pack.json').is_file() else True
     sources = {k: source for k, name, category, source in read_tsv(root / 'design/sources.tsv')}
     require(names == sources.keys(), 'design/sources.tsv 与 catalog.tsv ID 不一致')
 
-    official_rows = read_tsv(root / 'design/smartisan.tsv')
-    official = {p: key for p, key, *_ in official_rows}
-    require(official and len(official) == len(official_rows), '原包名依据为空或重复')
-
-    firmware = {}
-    firmware_rows = read_tsv(root / 'design/smartisan-firmware.tsv')
-    for path, pkg, entry, apk, cert, image in firmware_rows:
-        model, filename, resource = path.split('/', 2)
-        require(re.fullmatch('[a-zA-Z0-9_-]+', model) and re.fullmatch(r'[\w.-]+[.]apk', filename), path)
-        require(re.fullmatch(r'res/(?:drawable|mipmap)[-a-z0-9]*/[a-z0-9_]+[.]png', resource), path)
-        require(entry.endswith('/' + filename) and pkg and path not in firmware, path)
-        require(all(re.fullmatch('[0-9a-f]{64}', value) for value in (apk, cert, image)), path)
-        firmware[path] = image
-
-    supplement, _, pinned = library(root, verify=True)
-    for path, pkg, *_ in firmware_rows:
-        if path in pinned:
-            require(pinned[path] == (pkg, firmware[path]), path)
-    require(pinned.keys() <= firmware.keys(), '存在未登记的固件来源')
-    used_firmware = set(pinned)
-
-    # Each reviewed alternative targets a drawable, never a whole package.
-    alternatives = {}
     bases = {}
-    for k, base, ref in aliases:
+    for k, base, _ in aliases:
         require(k not in names and k not in bases and base in names, f'别名无效或重复: {k} -> {base}')
         bases[k] = base
 
-    primary = {key: ref for key, _, _, _, ref in icons}
-    for key, ref, source, sha in read_tsv(root / 'design/smartisan-preferences.tsv'):
-        require(key not in alternatives and key in (names | bases.keys()), key)
-        require(re.fullmatch('s_[a-f0-9]{32}', ref), key)
-        if sha:
-            if source in firmware:
-                require(sha == firmware[source], key)
-                used_firmware.add(source)
-            else:
-                require(re.fullmatch(r'res/drawable(?:-xxhdpi-v4)?/[a-z_]+[.]png', source), source)
-            actual_sha = hashlib.sha256((assets / 'smartisan' / (ref + '.png')).read_bytes()).hexdigest()
-            require(actual_sha == sha, key)
-        else:
-            require(bases[key] == source and primary[source] == ref and ref in official.values(), key)
-        alternatives[key] = ref
-    require(used_firmware == firmware.keys(), '存在未使用的固件来源')
+    official = {}
+    alternatives = {}
+    all_originals = set()
+    if use_smartisan:
+        official_rows = read_tsv(root / 'design/smartisan.tsv')
+        official = {p: key for p, key, *_ in official_rows}
+        require(official and len(official) == len(official_rows), '原包名依据为空或重复')
 
-    all_originals = set(official.values()) | set(alternatives.values())
-    for key in all_originals:
-        data = (assets / 'smartisan' / (key + '.png')).read_bytes()
-        require(key == 's_' + hashlib.md5(data).hexdigest(), f'原图 MD5 不匹配: {key}')
-    smartisan_files = {f.stem for f in (assets / 'smartisan').glob('*.png')}
-    require(all_originals | {row[4] for row in supplement} == smartisan_files, 'assets/smartisan 含多余或缺失原图')
+        firmware = {}
+        firmware_rows = read_tsv(root / 'design/smartisan-firmware.tsv')
+        for path, pkg, entry, apk, cert, image in firmware_rows:
+            model, filename, resource = path.split('/', 2)
+            require(re.fullmatch('[a-zA-Z0-9_-]+', model) and re.fullmatch(r'[\w.-]+[.]apk', filename), path)
+            require(re.fullmatch(r'res/(?:drawable|mipmap)[-a-z0-9]*/[a-z0-9_]+[.]png', resource), path)
+            require(entry.endswith('/' + filename) and pkg and path not in firmware, path)
+            require(all(re.fullmatch('[0-9a-f]{64}', value) for value in (apk, cert, image)), path)
+            firmware[path] = image
+
+        supplement, _, pinned = library(root, verify=True)
+        for path, pkg, *_ in firmware_rows:
+            if path in pinned:
+                require(pinned[path] == (pkg, firmware[path]), path)
+        require(pinned.keys() <= firmware.keys(), '存在未登记的固件来源')
+        used_firmware = set(pinned)
+
+        # Each reviewed alternative targets a drawable, never a whole package.
+        primary = {key: ref for key, _, _, _, ref in icons}
+        for key, ref, source, sha in read_tsv(root / 'design/smartisan-preferences.tsv'):
+            require(key not in alternatives and key in (names | bases.keys()), key)
+            require(re.fullmatch('s_[a-f0-9]{32}', ref), key)
+            if sha:
+                if source in firmware:
+                    require(sha == firmware[source], key)
+                    used_firmware.add(source)
+                else:
+                    require(re.fullmatch(r'res/drawable(?:-xxhdpi-v4)?/[a-z_]+[.]png', source), source)
+                actual_sha = hashlib.sha256((assets / 'smartisan' / (ref + '.png')).read_bytes()).hexdigest()
+                require(actual_sha == sha, key)
+            else:
+                require(bases[key] == source and primary[source] == ref and ref in official.values(), key)
+            alternatives[key] = ref
+        require(used_firmware == firmware.keys(), '存在未使用的固件来源')
+
+        all_originals = set(official.values()) | set(alternatives.values())
+        for key in all_originals:
+            data = (assets / 'smartisan' / (key + '.png')).read_bytes()
+            require(key == 's_' + hashlib.md5(data).hexdigest(), f'原图 MD5 不匹配: {key}')
+        smartisan_files = {f.stem for f in (assets / 'smartisan').glob('*.png')}
+        require(all_originals | {row[4] for row in supplement} == smartisan_files, 'assets/smartisan 含多余或缺失原图')
 
     # Clean up legacy duplicated alias PNGs; Android resolves aliases via res/values/alias_icons.xml.
     for k in bases:
@@ -117,17 +122,18 @@ def main():
         if stale.exists() or stale.is_symlink():
             stale.unlink()
 
-    refs = {k: r for k, n, s, p, r in icons}
+    refs = {k: (r if use_smartisan else '') for k, n, s, p, r in icons}
     for k, base, ref in aliases:
-        refs[k] = ref
+        refs[k] = ref if use_smartisan else ''
     actual_pngs = {f.stem for f in png.glob('*.png')}
     require(actual_pngs == names, f'res/drawable-nodpi 与 catalog.tsv 不一致: 多余 {sorted(actual_pngs - names)[:5]} 缺失 {sorted(names - actual_pngs)[:5]}')
-    require({key for key in refs.values() if key} == all_originals, '原图引用集合不一致')
-    require(all(refs[key] == ref for key, ref in alternatives.items()), '原版扩展映射不一致')
+    if use_smartisan:
+        require({key for key in refs.values() if key} == all_originals, '原图引用集合不一致')
+        require(all(refs[key] == ref for key, ref in alternatives.items()), '原版扩展映射不一致')
 
     # Check appfilter.xml and smartisan exclusions.
     excluded = {(f'ComponentInfo{{{pkg}/{activity}}}', key)
-                for pkg, activity, key in read_tsv(root / 'design/smartisan-exclusions.tsv')}
+                for pkg, activity, key in read_tsv(root / 'design/smartisan-exclusions.tsv')} if use_smartisan else set()
     items, packages, _ = parse_appfilter(assets / 'appfilter.xml')
     official_mapped = set()
     mapped = set()
@@ -135,18 +141,20 @@ def main():
     for is_item, target, key in [(True, c, k) for c, k in items.items()] + [(False, p, k) for p, k in packages.items()]:
         pkg = component_package(target) if is_item else target
         require(key in refs and not key.startswith('generic_'), key)
-        comp = (target if is_item else None, key)
-        if comp in excluded:
-            require(is_item and pkg in official and not refs[key], str(comp))
-            excluded.remove(comp)
-        else:
-            require(refs[key] == official.get(pkg, alternatives.get(key, '')), f'{pkg} -> {key}')
-            if pkg in official:
-                official_mapped.add(pkg)
+        if use_smartisan:
+            comp = (target if is_item else None, key)
+            if comp in excluded:
+                require(is_item and pkg in official and not refs[key], str(comp))
+                excluded.remove(comp)
+            else:
+                require(refs[key] == official.get(pkg, alternatives.get(key, '')), f'{pkg} -> {key}')
+                if pkg in official:
+                    official_mapped.add(pkg)
         mapped.add(pkg)
         package_icons[pkg].add(key)
-    require(not excluded, f'存在未命中的排除项: {excluded}')
-    require(official.keys() == official_mapped, '存在未适配的锤子官方包名')
+    if use_smartisan:
+        require(not excluded, f'存在未命中的排除项: {excluded}')
+        require(official.keys() == official_mapped, '存在未适配的锤子官方包名')
 
     # Generate res/values/alias_icons.xml (single-hop resource aliases instead of duplicate PNG/WebP).
     alias_xml = ET.Element('resources')
@@ -185,7 +193,10 @@ def main():
     (root / 'res/xml').mkdir(exist_ok=True)
     write_if_changed(root / 'res/xml/appfilter.xml', (assets / 'appfilter.xml').read_bytes())
     write_if_changed(root / 'res/xml/drawable.xml', drawable_bytes)
-    print(f'校验通过，{len(icons)} 枚自制，{len(mapped)} 个包名，{len(official)} 个原包名适配，{len(alternatives)} 个原版扩展映射')
+    if use_smartisan:
+        print(f'校验通过，{len(icons)} 枚自制，{len(mapped)} 个包名，{len(official)} 个原包名适配，{len(alternatives)} 个原版扩展映射')
+    else:
+        print(f'校验通过，{len(icons)} 枚自制，{len(mapped)} 个包名')
 
     # Refresh package-only.tsv.
     components = {component_package(c) for c in items}
@@ -213,7 +224,7 @@ def main():
         data = (png / (key + '.png')).read_bytes()
         if not data.startswith(b'\x89PNG'):
             raise ValueError(f'非 PNG 文件: {key}')
-        if 's_' + hashlib.md5(data).hexdigest() in official_values:
+        if use_smartisan and 's_' + hashlib.md5(data).hexdigest() in official_values:
             raise ValueError(f'吐司图与官方原图 MD5 重复: {key}')
         return key, hashlib.sha256(data).hexdigest()
 

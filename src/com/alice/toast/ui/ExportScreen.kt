@@ -85,14 +85,16 @@ internal fun ExportScreen(
                 }
 
                 OrangePreferenceCategory(title = "外观与微调") {
-                    OrangeSwitchPreference(
-                        title = "优先使用锤子原版",
-                        summary = "按已核对的官方原图匹配，缺图保留吐司原创",
-                        checked = state.preferOriginals,
-                        enabled = !state.exportBusy,
-                        onCheckedChange = { state.setPreferOriginalsValue(it) },
-                    )
-                    OrangePreferenceDivider()
+                    if (Product.SMARTISAN) {
+                        OrangeSwitchPreference(
+                            title = "优先使用锤子原版",
+                            summary = "按已核对的官方原图匹配，缺图保留吐司原创",
+                            checked = state.preferOriginals,
+                            enabled = !state.exportBusy,
+                            onCheckedChange = { state.setPreferOriginalsValue(it) },
+                        )
+                        OrangePreferenceDivider()
+                    }
                     val activeSeriesCount = state.enabledSeries.size
                     val deviceSeriesHits = state.apps?.entries?.count {
                         it.id !in state.choices && it.isSeriesReplaced(state.enabledSeries)
@@ -208,7 +210,7 @@ internal fun ExportScreen(
 
                 OrangePreferenceCategory(
                     title = "版本与更新",
-                    footer = TOAST_COPYRIGHT,
+                    footer = if (Product.SMARTISAN) TOAST_COPYRIGHT else null,
                 ) {
                     OrangeTextPreference(
                         title = Product.NAME,

@@ -101,6 +101,36 @@ public class CheckSeries {
             eq(selKey.invoke(pw, "series_icond79aaee0"), "r/series_icond79aaee0", "selectionKey uses r/ prefix");
             eq(selKey.invoke(pw, "series_icon7168d3b6"), "r/series_icon7168d3b6", "selectionKey png uses r/ prefix");
         }
+        // 3. Verify PackWriter works without Smartisan tables/assets even when useOriginals=true
+        File noSmZip = new File(args[0] + ".nosm.zip");
+        try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(noSmZip))) {
+            String catalog = "icond79aaee0\t中国工商银行\t金融\tcom.icbc\t\n";
+            String appfilter = "<resources><item component=\"ComponentInfo{com.icbc/com.icbc.Main}\" drawable=\"icond79aaee0\"/></resources>";
+            String[][] files = {
+                {"assets/catalog.tsv", catalog},
+                {"assets/aliases.tsv", ""},
+                {"assets/launcher-labels.tsv", ""},
+                {"assets/appfilter.xml", appfilter},
+                {"res/drawable-nodpi-v4/icond79aaee0.png", "x"},
+            };
+            for (String[] f : files) {
+                out.putNextEntry(new ZipEntry(f[0]));
+                out.write(f[1].getBytes(StandardCharsets.UTF_8));
+                out.closeEntry();
+            }
+        }
+        try (ZipFile zf = new ZipFile(noSmZip)) {
+            Class<?> pwCls = Class.forName("com.alice.toast.PackWriter");
+            java.lang.reflect.Constructor<?> ctor = pwCls.getDeclaredConstructor();
+            ctor.setAccessible(true);
+            Object pw = ctor.newInstance();
+            java.lang.reflect.Method prep = pwCls.getDeclaredMethod(
+                "prepare", ZipFile.class, boolean.class, Map.class, Map.class, Set.class, File.class, Map.class);
+            prep.setAccessible(true);
+            PackMapping map = (PackMapping) prep.invoke(pw, zf, true, Collections.emptyMap(),
+                Collections.emptyMap(), Collections.singleton("com.icbc/com.icbc.Main"), null, new HashMap<>());
+            eq(map.drawableFor("com.icbc/com.icbc.Main"), "icond79aaee0", "non-smartisan keeps default icon");
+        }
         System.out.println("SeriesIcons & PackWriter r/ priority OK");
     }
 }

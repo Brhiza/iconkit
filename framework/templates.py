@@ -60,9 +60,17 @@ def build_templates(product, work, assets, packed, tools, jar):
     ET.ElementTree(manifest).write(work / 'AndroidManifest.xml', encoding='utf-8')
 
     source = product.root / 'tools/PackInfo.java'
-    subprocess.run(['javac', '--release', '11', '-encoding', 'UTF-8', '-classpath', jar, '-d', work, source], check=True)
-    subprocess.run([tools / 'd8', '--release', '--min-api', '26', '--lib', jar, '--output', work,
-                    work / 'com/alice/toast/custom/PackInfo.class'], check=True)
+    config = work / 'PackInfoConfig.java'
+    config.write_text(
+        'package com.alice.toast.custom;\n'
+        'final class PackInfoConfig {\n'
+        f'    static final boolean SMARTISAN = {str(product.smartisan).lower()};\n'
+        '}\n',
+        encoding='utf-8',
+    )
+    subprocess.run(['javac', '--release', '11', '-encoding', 'UTF-8', '-classpath', jar, '-d', work, source, config], check=True)
+    classes = sorted((work / 'com/alice/toast/custom').glob('*.class'))
+    subprocess.run([tools / 'd8', '--release', '--min-api', '26', '--lib', jar, '--output', work, *classes], check=True)
 
     tiny = work / 'tiny.png'
     tiny.write_bytes(TINY)
@@ -83,8 +91,9 @@ def build_templates(product, work, assets, packed, tools, jar):
         shutil.copyfile(alias_xml, res_common / 'values/alias_icons.xml')
     for i in range(limit):
         link_or_copy(tiny, common_drawables / f'toast_local_{i}.png')
-    for icon in (assets / 'smartisan').glob('*.png'):
-        link_or_copy(tiny, common_drawables / icon.name)
+    if product.smartisan and (assets / 'smartisan').is_dir():
+        for icon in (assets / 'smartisan').glob('*.png'):
+            link_or_copy(tiny, common_drawables / icon.name)
 
     # Split packed icons and series icons into invariant PNGs (compiled once) and WebP-eligible icons (compiled per table).
     res_base = work / 'res_base'
@@ -148,14 +157,17 @@ if __name__ == '__main__':
     import tempfile
     from product import Product
     root = Path(__file__).resolve().parents[1]
+    product = Product(root)
     _, bt, jar = sdk_tools()
     with tempfile.TemporaryDirectory(dir=root, prefix='.template.') as tmp:
         folder = Path(tmp)
         assets = folder / 'assets'
         assets.mkdir()
-        for item in ['smartisan', 'appfilter.xml', 'drawable.xml']:
+        for item in ['appfilter.xml', 'drawable.xml']:
             (assets / item).symlink_to(root / 'assets' / item)
-        build_templates(Product(root), folder / 'templates', assets,
+        if product.smartisan and (root / 'assets/smartisan').is_dir():
+            (assets / 'smartisan').symlink_to(root / 'assets/smartisan')
+        build_templates(product, folder / 'templates', assets,
                         Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'res/drawable-nodpi',
                         bt, jar)
         name = 'custom_webp.dat' if len(sys.argv) > 1 else 'custom_base.dat'

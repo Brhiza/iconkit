@@ -341,7 +341,8 @@ class MainActivity : ComponentActivity() {
 
         private fun validKey(uri: Uri): String {
             val path = uri.path ?: throw FileNotFoundException()
-            if (!path.matches(Regex("/[tsr]/[a-zA-Z0-9_]+"))) throw FileNotFoundException()
+            val pattern = if (Product.SMARTISAN) Regex("/[tsr]/[a-zA-Z0-9_]+") else Regex("/[tr]/[a-zA-Z0-9_]+")
+            if (!path.matches(pattern)) throw FileNotFoundException()
             return path.substring(1)
         }
 

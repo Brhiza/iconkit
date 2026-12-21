@@ -119,7 +119,7 @@ final class IconTone implements PackWriter.Transform {
 
     @Override public boolean applies(String key) {
         return !isDefault() && key != null && (key.startsWith("t/") || key.startsWith("r/")
-                || (official && key.startsWith("s/"))
+                || (Product.SMARTISAN && official && key.startsWith("s/"))
                 || (local && key.startsWith("u/")));
     }
 
@@ -215,8 +215,10 @@ final class IconTone implements PackWriter.Transform {
             for (Map.Entry<String, ?> entry : p.getAll().entrySet()) {
                 String k = entry.getKey();
                 if (k.startsWith(OVERRIDE_PREFIX) && entry.getValue() instanceof String) {
+                    String targetKey = k.substring(OVERRIDE_PREFIX.length());
+                    if (!Product.SMARTISAN && targetKey.startsWith("s/")) continue;
                     IconTone t = decode((String) entry.getValue());
-                    if (t != null) map.put(k.substring(OVERRIDE_PREFIX.length()), t);
+                    if (t != null) map.put(targetKey, t);
                 }
             }
             return new Profile(g, b, map);

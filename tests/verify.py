@@ -65,7 +65,8 @@ for path in cli.apks:
         assert 'res/mipmap-anydpi-v26/ic_launcher.xml' in names
         assert z.read('res/mipmap-xxhdpi-v4/ic_launcher.png') == z.read('res/drawable-nodpi-v4/toast_self.png')
         for name in ('catalog.tsv', 'aliases.tsv', 'launcher-labels.tsv'):
-            assert z.read('assets/' + name) == (assets / name).read_bytes(), name
+            if product.smartisan or name == 'launcher-labels.tsv':
+                assert z.read('assets/' + name) == (assets / name).read_bytes(), name
         if (assets / 'series-icons.tsv').is_file():
             series_bytes = (assets / 'series-icons.tsv').read_bytes()
             assert z.read('assets/series-icons.tsv') == series_bytes, 'series-icons.tsv'
@@ -74,24 +75,42 @@ for path in cli.apks:
                     continue
                 target_id = line.split('\t')[3]
                 assert (f'assets/series/{target_id}.webp' in names) or (f'assets/series/{target_id}.png' in names), f'APK 缺少系列图标 {target_id}'
-        from oem import inventory
-        variants = [tuple(row.split('\t')) for row in z.read('assets/official-variants.tsv').decode('utf-8').splitlines()]
-        assert variants == inventory(root)[2]
-        searchable = {r[4] for r in rows if r[4]} | {r[4] for r in variants}
-        from official import library
-        assert dict(line.split('\t') for line in z.read('assets/official-preferred.tsv').decode('utf-8').splitlines()) == library(root)[1]
-        assert searchable == {p.stem for p in (assets / 'smartisan').glob('*.png')}, '锤子原版存在手选不可见的资源'
+        if product.smartisan:
+            from oem import inventory
+            variants = [tuple(row.split('\t')) for row in z.read('assets/official-variants.tsv').decode('utf-8').splitlines()]
+            assert variants == inventory(root)[2]
+            searchable = {r[4] for r in rows if r[4]} | {r[4] for r in variants}
+            from official import library
+            assert dict(line.split('\t') for line in z.read('assets/official-preferred.tsv').decode('utf-8').splitlines()) == library(root)[1]
+            assert searchable == {p.stem for p in (assets / 'smartisan').glob('*.png')}, '锤子原版存在手选不可见的资源'
+            assert '锤子原版图标版权归锤子科技所有' in z.read('assets/NOTICE.txt').decode('utf-8')
+            for ref in searchable:
+                assert z.read('assets/smartisan/' + ref + '.png') == (assets / 'smartisan' / (ref + '.png')).read_bytes()
+        else:
+            def strip_last_col(src_path, expected_cols):
+                out_lines = []
+                for line in src_path.read_text(encoding='utf-8').splitlines():
+                    if not line:
+                        continue
+                    fields = line.split('\t')
+                    assert len(fields) == expected_cols, src_path
+                    out_lines.append('\t'.join((*fields[:-1], '')))
+                return ('\n'.join(out_lines) + ('\n' if out_lines else '')).encode('utf-8')
+
+            assert z.read('assets/catalog.tsv') == strip_last_col(assets / 'catalog.tsv', 5), 'catalog.tsv 未剥离原图列'
+            assert z.read('assets/aliases.tsv') == strip_last_col(assets / 'aliases.tsv', 3), 'aliases.tsv 未剥离原图列'
+            assert 'assets/official-variants.tsv' not in names
+            assert 'assets/official-preferred.tsv' not in names
+            assert not any(n.startswith('assets/smartisan/') for n in names), '非锤子产品不应包含 assets/smartisan/'
+            assert '可选锤子原版图标版权归锤子科技所有' not in z.read('assets/NOTICE.txt').decode('utf-8')
         assert z.read('assets/no-launcher.tsv') == (assets / 'no-launcher.tsv').read_bytes()
         assert z.read('assets/drawable.xml') == (assets / 'drawable.xml').read_bytes()
-        assert '锤子原版图标版权归锤子科技所有' in z.read('assets/NOTICE.txt').decode('utf-8')
         assert {'assets/custom_base.dat', 'assets/custom_webp.dat'} <= names
         for tpl in ('assets/custom_base.dat', 'assets/custom_webp.dat'):
             raw = z.read(tpl)
             assert raw.startswith(b'TPL1'), tpl
             assert b'PK\x03\x04' not in raw and b'dex\n' not in raw, tpl
         assert 'classes.dex' in names
-        for ref in searchable:
-            assert z.read('assets/smartisan/' + ref + '.png') == (assets / 'smartisan' / (ref + '.png')).read_bytes()
         assert not any(n.endswith(('.apk', '.pk8', '.jks', '.keystore')) for n in names)
         if not product.grade:
             subprocess.run([sys.executable, 'framework/icon_resources.py', 'verify', Path(path).resolve(),
@@ -133,7 +152,8 @@ with tempfile.TemporaryDirectory() as tmp:
 pages={'calendar_d'+str(i) for i in range(1,32)}
 displayed={node.get('drawable') for node in ET.parse(assets/'drawable.xml').iter('item')}
 assert displayed == {r[0] for r in rows} - pages
-assert all(r[0] not in pages for r in rows if r[4])
+if product.smartisan:
+    assert all(r[0] not in pages for r in rows if r[4])
 assert any(i.get('prefix')=='calendar_d' for i in doc.iter('calendar'))
 
 # 同一包可同时提供拨号和通讯录入口，不能仅按包名选择图标。

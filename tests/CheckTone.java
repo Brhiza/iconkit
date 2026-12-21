@@ -8,6 +8,7 @@ class CheckTone {
   int filtered=0,unchanged=0;
   boolean all=args.length>2 && args[2].equals("--all");
   try(var apk=new ZipFile(args[0]);var custom=new ZipFile(args[1])) {
+   boolean hasSmartisan=apk.stream().anyMatch(e->e.getName().startsWith("assets/smartisan/"));
    // ImageIO cannot read WebP. Validate the graded PNGs before using them as references.
    File graded=new File("dist/graded");
    if(apk.stream().anyMatch(e->e.getName().endsWith(".webp")) &&
@@ -37,7 +38,7 @@ class CheckTone {
     }
    }
   }
-  if(filtered==0||(!all && unchanged==0))throw new IOException("请提供主包和对应的黑白自选包");
+  if(filtered==0||(hasSmartisan && !all && unchanged==0))throw new IOException("请提供主包和对应的黑白自选包");
   System.out.println(filtered+" black and white, same alpha, "+unchanged+" originals intact");
  }
 }

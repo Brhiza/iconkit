@@ -56,24 +56,35 @@ final class PackWriter {
 
     private void readCatalog(ZipFile source,String table) throws IOException {
         boolean isAliases=table.endsWith("aliases.tsv");
-        try(BufferedReader rows=new BufferedReader(new InputStreamReader(open(source,table), StandardCharsets.UTF_8))) {
+        boolean isVariants=table.endsWith("official-variants.tsv");
+        boolean isPreferred=table.endsWith("official-preferred.tsv");
+        ZipEntry entry=source.getEntry(table);
+        if(entry==null) {
+            if(isVariants || isPreferred) return;
+            throw new IOException("图标库不完整，请重新安装吐司");
+        }
+        try(BufferedReader rows=new BufferedReader(new InputStreamReader(source.getInputStream(entry), StandardCharsets.UTF_8))) {
             String line;
             while((line=rows.readLine())!=null) {
                 String[] fields=line.split("\t",-1);
                 if(fields.length==2) {
-                    originals.put(fields[0],fields[1]);
+                    if(source.getEntry("assets/smartisan/"+fields[1]+".png")!=null) {
+                        originals.put(fields[0],fields[1]);
+                    }
                     continue;
                 }
-                if(table.endsWith("official-variants.tsv")) {
+                if(isVariants) {
                     String ref=fields[4];
-                    images.put(ref,"assets/smartisan/"+ref+".png");
+                    if(source.getEntry("assets/smartisan/"+ref+".png")!=null) {
+                        images.put(ref,"assets/smartisan/"+ref+".png");
+                    }
                     continue;
                 }
                 labels.readRow(fields);
                 String id=fields[0], original=fields[fields.length-1];
                 if(isAliases && fields.length==3) {
                     aliasToBase.put(id,fields[1]);
-                    if(!original.isEmpty()) {
+                    if(!original.isEmpty() && source.getEntry("assets/smartisan/"+original+".png")!=null) {
                         images.put(original,"assets/smartisan/"+original+".png");
                         originals.put(id,original);
                     }
@@ -81,7 +92,7 @@ final class PackWriter {
                 }
                 String webp=DRAWABLE+id+".webp";
                 images.put(id,source.getEntry(webp)!=null?webp:DRAWABLE+id+".png");
-                if(!original.isEmpty()) {
+                if(!original.isEmpty() && source.getEntry("assets/smartisan/"+original+".png")!=null) {
                     images.put(original,"assets/smartisan/"+original+".png");
                     originals.put(id,original);
                 }
