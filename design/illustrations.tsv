@@ -1785,7 +1785,7 @@ toast_oneanime	voxel231-v1	砖珊橘和湛蓝片夹斜靠在偏左实际短口�
 toast_anx_reader	voxel208-v1	主体七成以上用奶白双扇外翻页，不用深蓝壳。正面两扇厚页像展开的桥，两端各有三阶纸边，中央真实留一条交叉方缝；只有左下浅天蓝短调节轮和墨蓝两级窄承座，中央一点浅青页签，禁盒状后罩、仓口和橙黄小夹。
 toast_venera	voxel210-v1	用深钴蓝上下不等高的 V 形机械导梁支起一张长条奶白竖画卷，右下真凹口托浅蓝卡件，左边段撞落真实台阶，不放角色、屏幕眼点、任何题头。
 toast_openlist	voxel23-v1	开口朝左下的厚薄荷绿倒钩围住半边光滑空腔，中心是一根明确的独立深蓝斜短杆，从左下指向右上，底部露一张浅青窄文件片，勿连成字母 A 或三角以及闭合环。
-toast_flclash	voxel237-v1	粉橙至藕紫的三段立体斜折导件销连接一块奶白节点短页，较紫的后段高两阶，左侧留真槽，取消完整 F 文字。
+toast_flclash	maildec21c_redo_voxel_r1_rep_01-v1	把橙紫过渡的两段错层拨轨搭成由左下通往右上的流向，末端独留一颗紫色圆角方块。；返修重点：48 px只见紫色档案柜和文档，无法从形状识别FlClash的两条斜带与圆点。 下版：把橙紫过渡的两段错层拨轨搭成由左下通往右上的流向，末端独留一颗紫色圆角方块。
 toast_binaryeye	voxel144-v1	浅草绿扫描镜托以米白短圆阶圈住三道宽窄炭黑条码，条码居中并留出真实细缝，侧边留短光槽。
 toast_phyphox	voxel188-v1	暖橙物理实验手机托的一条奶白短波从上下两角穿入蓝灰测量挡板，露较大方形在后边，底槽插一根细棒。
 toast_openkeychain	voxel144-v1	浅灰短钥匙以可见的开口环悬在鲜绿立式收纳扣内，钥匙尾的两阶齿条向右下伸出。
@@ -1849,7 +1849,7 @@ toast_lenovo_cloud	voxel157-v1	薄荷青云盘短座上三个卷云叶异向卡�
 toast_moto_connect	voxel157-v1	石墨小型互联台里，一根暖紫转赤橙轨和一根浅蓝转荧青轨上下互锁绕成两个透空方孔。
 toast_redmagic_bbs	voxel161-v1	深红短游戏社区印章的三枚奶白长槽实际镂空，外壳两侧以银灰阶片夹紧，压在窄红印台上。
 toast_shark_forum	voxel163-v1	把黑鲨背鳍做成斜上一阶的墨黑抓扣，压在翻开的青绿帖子页右侧；左下做短实心海浪尾和镂空槽，不出现三点对话泡。
-toast_zte_home	voxel134-v1	藕蓝叠形外片扣住短米白框，蓝色两道互锁关节从中间挤出，清楚区别三组相邻蓝家居图。
+toast_zte_home	maildec21c_redo_voxel_r2_rep_01-v1	蓝紫方块叠成两个咬合的错层折臂，中央用奶白方孔表现双钩的断口和联动。；返修重点：中央奶白块填满了内圈，深浅 48 px 下只剩封闭的双色链环，原标两段双钩的断口和联动关系难辨。下版错开上下折臂，内缘各做一处清楚的方形断口，留出透底空隙，奶白只用在凹口内侧。
 toast_nothing_x	voxel134-v1	哑黑与灰白两条胶囊控制件交叠向下，左斜短黑杆末端插入一颗招牌朱红像素圆钮，取消白方底。
 toast_sam_pentastic	voxel223-v1	紫罗兰触笔架一根奶白笔芯探前，台面凹进两层深紫试划档，真实方口，去闪片与装饰星。
 toast_vivo_ime	voxel28-v1	天蓝水滴式三键触控台，三个奶白方点及粗 J 形回车凹槽延续原标，小但可读的 Pro 嵌进前键梁，仅这一处字标。
@@ -2406,7 +2406,7 @@ cn_alipan	voxel10-v1	把暖白色开口环做成云盘仓正视滑门，左段�
 cn_xingtu	voxel11-v1	画一枚低矮炭黑像素调色推杆，柠檬青半透光片从左下推进中心，黑框右侧沿小轨道拉开变成开口。光片有亮暗两层、轮廓仍显露原标绿光团，去掉镜头圆壳。
 cn_flash	voxel11-v1	一台青蓝像素闪送柜台正面只用奶白向右的闪电形出件洞，转折做成宽阶；短青蓝柜台脚和上侧开口塑造独立小邮局形状，右下留一截奶白包裹从洞中伸出，无手提，无文字。
 icon3b4ed28f	voxel12-v2	蓝色像素鲸正面微微偏转，尾鳍从一侧阶梯抬起，奶白腹面与一枚深色方眼保留识别。
-icon6c6f3039	voxel12-v2	钴蓝像素问答孔由三个奶白宽阶梯折臂互扣而成，中央留深蓝贯通负形，外形靠三臂撑开。
+icon6c6f3039	maildec21c_redo_voxel_r2_rep_01-v1	奶白积木在钴蓝短楔上错位搭成三段向右的折臂，各臂之间保留一格通透间隙。；返修重点：浅底 48 px 下奶白左臂和下臂像直角拼块，蓝楔遮窄了三段之间的间隙，原标的斜向折面关系难辨。下版缩小蓝楔，围绕中心错层摆放三段折臂，恢复左臂与右下臂的斜向阶梯和通透间隙。
 icon0b5b5de5	voxel12-v2	奶白短耳狗从绯红像素存钱柜窗口探头，以金奶油色旧钱币做柜内方形槽，去掉所有促销字。
 icon77690ba0	voxel12-v2	深红像素报摊用三段台阶托起薄奶白新闻卡，页面只留一枚显眼的红色回折开口。
 iconbfc1cb81	voxel12-v2	红黄绿蓝四片厚阶梯书页从同一书脊错落打开向上，奶白最短页脚卡住前侧折角。
@@ -2420,7 +2420,7 @@ iconf6f00f21	voxel12-v2	亮黄色像素配送车正面，顶部有两处短方�
 icona28c69ec	voxel12-v2	暖朱红像素验价戳的正面奶白值字由一个完整宽笔画窗镂成，深一阶握把自然从边缘延伸。
 iconfbf419c6	voxel12-v2	绯红像素半开书盒的奶白三道阶梯书脊向右上汇合托起一枚固定方阶星尖，保留原标红白星路。
 icon5fb722f8	voxel12-v2	朱红互联结由四段有厚度的方块编织，前后的台阶露出白色交叉空口。
-icon51f29e09	voxel12-v2	蓝红双色通信台的转接大孔分成两段台阶，左蓝右红，整合一处清楚奶白5G短标，不加hello字。
+icon51f29e09	maildec21c_rep_voxel_01-v1	钴蓝阶梯架从左上向中央咬合成电信回旋钩，两处奶白方口分出标志的上下转折。
 iconec37fc1d	voxel12-v2	深炭与薄荷青像素运动架，正面大K折角本身形成跑带的折弯，底部有不对称短脚。
 icon6f7cb843	voxel13-v2	靛蓝湖蓝交替的正视像素地球，由外缘四段有短阶的云层包拢，冷蓝色块剪影保留。
 icon82131de8	voxel13-v2	奶白像素键盘露蓝色方键阵列，正面一枚小彩色 G 嵌进斜出的空格键边角。
@@ -2614,7 +2614,7 @@ generic_camera	voxel38-v1	暖奶油像素折叠即时相机的小望远梯台，
 z_coze_v1	voxel41-v1	把奶白扣子做成前视的小翻盖工作台，顶部两枚深蓝眼睛镶在带笑奶白方扣上，紫粉短带只在右下两个透孔中穿出，右下布边有两阶真实空隙，脸上绝不走线。不写字。
 icon6dc620f3	voxel39-v1	黑色立式阶梯短视频小转盘，中央只有一枚大奶白抖音四分音符，明确左边青色和右边红色两片同轮廓半步错位紧贴音符，中间看见白面和单孔，机身无红蓝边、无金币与标记。
 icon5fc79114	voxel42-v1	Vermilion stepped ancient coin with a square open central hole and ivory ring acting as the actual twist gate in a tiny cream currency dock. No version digits.
-icon6058bc00	voxel42-v1	Cobalt staircase crescent and one lower cobalt circular rod form an incomplete clockwork gate around a porcelain wrap, one ivory coin holds its inner axle.
+icon6058bc00	maildec21c_rep_voxel_01-v1	用蓝色错层砖砌出左高右低的钱柜门，圆角方孔下侧伸出短块，形成b标志内卷与圆点结构。
 icond48f654d	voxel42-v1	Scarlet stepped crate with a large open white ring serving as the handle on top, inset capital YH made of white bent struts in the front ventilation notch, no promo.
 iconeeda8887	voxel43-v2	Azure cloud storage terminal with white broad stepped cloud cover and one cerise upload-shaped lever passing through its center, open triangular slot under it, no 5G or AI labels.
 icon4fa65500	voxel43-v2	Cobalt blue pixel storage vault with a white three-step cloud opening and one short visible cream 123 pressed into the cobalt lower release rail, no ads.
@@ -3272,7 +3272,7 @@ os_tunefree	voxel353-v1	把原标高瘦的中央音柱改成正面站立的四�
 toast_mail_bc5b2c007b	maildec18_01-v1	红黄两道错层圆环向内收成蓝色方井
 toast_mail_e2072dd3d0	maildec18_01-v1	黑色桌麦从青柠方块声浪中立起，正中留白色方孔
 toast_mail_da818ac324	maildec18_01-v1	蓝屏中央做方井，左右台阶上错开布黄粉方滑块
-toast_mail_c7ccabeb9d	maildec18_01-v1	五束红色错阶瓣围绕奶白方菱核，瓣间留透底方缝
+toast_mail_c7ccabeb9d	maildec21c_rep_voxel_01-v1	用错开的红色短瓣砖围出斜折的奶白N形空槽，左右各留两级轮廓台阶。
 toast_mail_f1fc1784e4	maildec18_01-v1	焦糖短蒂和交错阶壳包住浅金方粒，壳口做两级斜台阶
 toast_mail_d3d8f5d221	maildec18_01-v1	青蓝阶面球擎白色弧形短阶，底端做明显方缺
 toast_mail_de23410969	maildec18_01-v1	红色屋脊压住两层象牙色方块，右下抽走一格露暗层
@@ -3839,3 +3839,44 @@ toast_mail_3e9b576bdd	maildec21b_clear_voxel_r1_01-v1	奶白阶梯半球的左�
 toast_mail_608578477b	maildec21b_clear_voxel_r1_01-v1	亮黄阶梯块围成向右上敞口的奶白接收槽，槽中一整枚橙色粗阶梯箭从右上斜向左下，宽箭肩收成清楚的尖头并嵌入槽底方口，箭尖两侧各留一块奶白空面。
 toast_mail_1c5263a11c	maildec21b_clear_voxel_r2_01-v1	一根短钴蓝阶梯拨杆从奶白滑块的左腰伸出，滑块占右侧约三分之二，正面镂穿一颗大四芒星，星孔四角向内深收，四个尖端各用两级斜阶收成尖点。
 toast_mail_8638cf37d1	maildec21b_clear_voxel_r2_01-v1	把原标的「山」刻成一整块朱红方印的外轮廓，从顶边向下贯穿两道宽直槽，露出高在中央、低在两侧的三座平顶方峰，三峰共用一条厚实的方形印足。
+toast_mail_ab1ffc1985	maildec21c_02-v1	石墨灰错层块围成厚圆环，内圈展开四格深浅不同的蓝灰图标样块。
+toast_mail_113f28941a	maildec21c_01-v1	黑白阶梯块垒出向上探头的海雀，橙色两级喙伸出，方眼窝藏一粒镜头。
+toast_mail_9d70f03f0a	maildec21c_01-v1	墨绿方块堆成折开的跨境闸门，白色方孔银行币从中央穿过。
+toast_mail_cff9fdce17	maildec21c_01-v1	棕色梯形块垒出猴头，浅桃色双颊围住两格眼和宽笑口。
+toast_mail_58493bbf9b	maildec21c_01-v1	炭黑方块垒出开口场记夹，亮灰拍板错开两级，在左轴处接合。
+toast_mail_9b79107fca	maildec21c_01-v1	黄黑路面拼成正面 S 弯，低矮的黄车占住最前一级，留两格黑轮廓。
+toast_mail_381cf391d0	maildec21c_01-v1	咖棕积木垒成短柜，四组奶白阶梯朝中央围出菱形窗。
+toast_mail_5a5448a9ee	maildec21c_01-v1	银灰砖块堆成正面赛车格栅，红块切出斜向头灯，黑色路肩在两侧形成台阶。
+toast_mail_c4e74de320	maildec21c_01-v1	橙黄砖块堆出正面猴脸柜台，左眼凹成方孔，右眼用一层斜阶闭合。
+toast_mail_46470e4f77	maildec21c_01-v1	青色台阶块堆成上下夹轮，大方格胶片从中央贯穿并向右折出。
+toast_mail_70f458d500	maildec21c_01-v1	蓝紫块拼成两级跳台，白色脚印卡在上一级，黄色短折线从右侧升起。
+toast_mail_9a8fdd6741	maildec21c_01-v1	蓝紫错层块垒出带一格天线的机器人，胸前横向推出三块色带幻灯片。
+toast_mail_03d70d47f3	maildec21c_01-v1	靛蓝砖块围成开盖手机，白块形成扳手形凹槽，三段阶梯电路向两侧引出。
+generic_bank_red	maildec21c_generic_01-v1	正面微露顶面的体素绯红阶梯银行卡，左中嵌暖金小圆角方块芯片，背侧错出一角浅米白边
+generic_bank_blue	maildec21c_generic_01-v1	正面微露顶面的体素钴蓝阶梯银行卡，左中嵌银白小圆角方块芯片，背侧错出一角冰白边
+generic_bank_green	maildec21c_generic_01-v1	正面微露顶面的体素翠绿阶梯银行卡，左中嵌暖金小圆角方块芯片，背侧错出一角浅绿白边
+generic_bank_gold	maildec21c_generic_01-v1	正面微露顶面的体素香槟金阶梯银行卡，左中嵌古铜小圆角方块芯片，背侧错出一角奶白边
+generic_bank_black	maildec21c_generic_01-v1	正面微露顶面的体素炭黑阶梯银行卡，左中嵌暖金小圆角方块芯片，背侧错出一角暖金薄边
+generic_drive_blue	maildec21c_generic_01-v1	正面微露顶面的天蓝小圆角方块云盘机，顶面咬合凸起一团奶白体素白云，前缘嵌一枚青白亮格
+generic_drive_indigo	maildec21c_generic_01-v1	正面微露顶面的靛蓝小圆角方块云盘机，顶面咬合凸起一团奶白体素白云，前缘嵌一枚淡紫亮格
+generic_drive_teal	maildec21c_generic_01-v1	正面微露顶面的青绿小圆角方块云盘机，顶面咬合凸起一团奶白体素白云，前缘嵌一枚青绿亮格
+generic_drive_orange	maildec21c_generic_01-v1	正面微露顶面的暖橙小圆角方块云盘机，顶面咬合凸起一团奶白体素白云，前缘嵌一枚暖黄亮格
+generic_drive_slate	maildec21c_generic_01-v1	正面微露顶面的钛灰小圆角方块云盘机，顶面咬合凸起一团奶白体素白云，前缘嵌一枚纯白亮格
+generic_music_amber	maildec21c_redo_voxel_r1_01-v1	正面微露顶面的暖黄体素唱片封套，右侧错层探出黑灰阶梯黑胶半圆盘与暖黄像素圆芯；返修重点：暖黄封套、奶白音符与右露黑胶复用方糖构图 → 去掉音符，做出封套阶梯凹口，预留暖黄盘芯。
+generic_music_blue	maildec21c_redo_voxel_r1_01-v1	正面微露顶面的钴蓝体素唱片封套，右侧错层探出黑灰阶梯黑胶半圆盘与钴蓝像素圆芯；返修重点：钴蓝唱套沿用方糖的白音符及右侧半露圆盘 → 取消贴片，改用宽阶梯开口与两层可见唱片槽。
+generic_music_green	maildec21c_redo_voxel_r1_01-v1	正面微露顶面的翠绿体素唱片封套，右侧错层探出黑灰阶梯黑胶半圆盘与翠绿像素圆芯；返修重点：翠绿封套叠白音符、右探黑胶，与方糖构图一致 → 去掉音符，做高低错层的封套夹口，扩大露出的绿圆芯。
+generic_music_purple	maildec21c_redo_voxel_r1_01-v1	正面微露顶面的靛紫体素唱片封套，右侧错层探出黑灰阶梯黑胶半圆盘与靛紫像素圆芯；返修重点：紫封套沿用方糖的音符贴片与右露盘，圆芯受挤压 → 去掉贴片，重排封套开口的台阶，为盘芯留出可辨面积。
+generic_music_red	maildec21c_redo_voxel_r1_01-v1	正面微露顶面的绯红体素唱片封套，右侧错层探出黑灰阶梯黑胶半圆盘与正红像素圆芯；返修重点：红封套正面的独立音符、右露黑胶与方糖同构 → 去掉音符，在右缘开粗台阶，让黑胶从缺口滑出。
+toast_mail_17abfb06eb	maildec21c_redo_voxel_r1_01-v1	珊瑚粉砖搭成相扣的双弧，奶白小方球排在左翼三级凹槽。；返修重点：双弧和三枚浅球在48 px像通用链环，漏了原标右上角色的双眼。下版将右弧上缘做成有两粒深色方眼的奶白角色脸，左翼三级凹槽仍托住浅色小球。
+toast_mail_22de64bf3c	maildec21c_redo_voxel_r1_01-v1	金黄阶梯块搭出前倾的三角寻片器，黑色方形景窗在中心锁住橘色亮块。；返修重点：黑色中心削成普通播放三角，橘方块像按钮，原标眼形景窗无法辨认。下版把暗窗拉宽成有方阶眼角的横向眼形，以橘色方瞳为焦点。
+toast_mail_bb0b92a542	maildec21c_redo_voxel_r1_01-v1	砖红方块搭成双向译词槽，两条白色阶梯在内侧相接成宽 U。；返修重点：白色笔画分成两支横向箭头，48 px时丢失有道原标宽U和翻书线索。下版保留红色双槽，让两条奶白折阶在底部连贯成U，槽间用书脊负形交代翻译。
+toast_mail_c547ef95c0	maildec21c_redo_voxel_r1_01-v1	青蓝格块叠成两级托框，顶层奶白方块上嵌一段醒目红色勾形台阶。；返修重点：厚蓝托座与正面红勾看起来像通用任务确认，原标双层学习卡的轮廓不清。下版用一前一后错开的青蓝轮廓托起奶白作业卡，红色批改勾直接嵌进卡面，收薄底座。
+toast_mail_048038f766	maildec21c_redo_voxel_r2_01-v1	青绿和天蓝积木错层咬出开口六角，中央露出悬浮的小青色方晶。；返修重点：青绿与天蓝及悬浮方晶准确，但右下夹口被底部蓝块接近封合，48 px 仍像普通六角框 → 降低右夹臂并拆开右下两块，留出明确的方形缺口。
+toast_mail_8f0f49074d	maildec21c_redo_voxel_r2_01-v1	两条奶白错层路径穿过棕绿黄三段砖面，在腰部向相反方向折弯。；返修重点：棕绿黄三分区和双 S 已能看清，但两条奶白凸带在 48 px 抢去主体 → 把白带改成沿两道色界的窄阶梯缝，露出更宽的绿色中带。
+toast_mail_fb9fdc82ed	maildec21c_redo_voxel_r2_01-v1	梅红阶梯块搭成双天线电视口，浅粉方格在屏心压成下箭头。；返修重点：深梅红双天线已还原，浅粉下载符号在深浅 48 px 都读成十字 → 拉长单列竖柄，下部做三阶逐级收尖，上下长度明确不对称。
+generic_video_amber	maildec21c_redo_voxel_r3_01-v1	正面微露顶面的琥珀金体素放映机，顶置两只小圆角方块胶片轮，正面凹嵌奶白像素播放三角；返修重点：侧镜筒已收起，但琥珀凹腔内仍凸出奶白三角，48 px 先读到白色贴件。取掉内件，保留右指的深琥珀台阶开口。
+generic_video_blue	maildec21c_redo_voxel_r3_01-v1	正面微露顶面的钴蓝体素放映机，顶置两只小圆角方块胶片轮，正面凹嵌奶白像素播放三角；返修重点：钴蓝镜窗已内嵌，但上缘两块奶白卷轴在 48 px 读成双眼，播放口又有第二层奶白三角。压低轴头进同色台阶，留单一开口。
+generic_video_green	maildec21c_redo_voxel_r3_01-v1	正面微露顶面的翠绿体素放映机，顶置两只小圆角方块胶片轮，正面凹嵌奶白像素播放三角；返修重点：翠绿右侧已收平，但前壁浅色三角仍是独立凸件，两只白轴肩在小图上像眼镜。上舱仅露深色方轴，由绿壳切出播放负形。
+generic_video_purple	maildec21c_redo_voxel_r3_01-v1	正面微露顶面的靛紫体素放映机，顶置两只小圆角方块胶片轮，正面凹嵌奶白像素播放三角；返修重点：靛紫侧筒已移除，但可见两只浅色卷顶和内外两重播放三角。沿统一错阶轮舱半埋卷缘，取掉奶白内件，保留单层开口。
+generic_video_red	maildec21c_redo_voxel_r3_01-v1	正面微露顶面的绯红体素放映机，顶置两只小圆角方块胶片轮，正面凹嵌奶白像素播放三角；返修重点：绯红机身左侧鼓边比例与同系列略有漂移，腔内仍有独立白三角。以同一机身几何出五色，让三角只由红色前壁切出。
+toast_mail_b07a46a324	maildec21c_redo_voxel_r3_01-v1	黄块叠出象形口框，黑块在框内扣出两颗齿和方折舌尖。；返修重点：保留黄黑与吐舌，但两块白眼加嘴横杠在 48 px 读成通用吐舌表情。让黑檐与黄色下颌直接围出一道白口，用两颗内扣齿和嵌入下缘的方折舌收尾。

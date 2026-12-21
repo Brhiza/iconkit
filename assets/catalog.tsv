@@ -3097,7 +3097,7 @@ toast_feedback_duanju	全剧视界	娱乐	com.duanju.duanju_app
 toast_feedback_lmc	LMC8.4	摄影	com.gcamlinkon.lmc843	
 toast_feedback_gyro	陀螺仪修复器	玩机工具	com.gyrofix	
 toast_feedback_baibian	百变相机	摄影	com.kobbin.baibian.capture	
-toast_feedback_ncat	网飞猫	娱乐	com.ncatC200000V260818.T150254 com.ncatD8741251228.t160525	
+toast_feedback_ncat	网飞猫	娱乐	com.ncatC200000V260818.T150254 com.ncatD8741251228.t160525 com.ncatD13099260525.t201155	
 toast_feedback_dongman	动漫共和国	娱乐	com.sdmnfowa.soad.p1	
 toast_feedback_shenshi	绅士磁力	工具	com.shenshicili	
 toast_feedback_zhibogou	直播购	购物	com.startpineapple.zhibogou	
@@ -3206,7 +3206,7 @@ toast_mail_857e083675	堆叠信号	玩机工具	com.sdmnx.signalstyle
 toast_mail_b886b35092	方特旅游	旅行	com.hytch.ftthemepark	
 toast_mail_be295f6e06	粉象生活	购物	com.n_add.android	
 toast_mail_899fd9b3f8	高德NEO	出行	com.autonavi.amapair	
-toast_mail_fe31d293ef	咕噜咕噜	娱乐	com.himrsc.viz com.jymqfh.xee	
+toast_mail_fe31d293ef	咕噜咕噜	娱乐	com.himrsc.viz com.jymqfh.xee com.asjdhjhd.mgd.p5	
 toast_mail_97f7b82633	怪物联萌	游戏	com.kyruanjian.gwlm.vivo	
 toast_mail_bfec9877ab	国家网络身份认证	工具	cn.cyberIdentity.certification	
 toast_mail_2119700e36	国盛通	金融	com.hundsun.stockwinner.gszq	
@@ -3373,7 +3373,7 @@ toast_mail_ceae103a6a	库街区	社交	com.kurogame.kjq
 toast_mail_037b3d3fb9	时光轮图标包	个性化	com.kyrin.timegear.iconpack	
 toast_mail_1b76b2052a	三星天气壁纸	个性化	com.laobai.samsungweather	
 toast_mail_b06fc6e63f	OK影视Pro	娱乐	com.layaboxhmhz.gamehmhz.okys	
-toast_mail_c0a9d064d8	大师兄影视	娱乐	com.ld.mcy.dk1 com.suishenji.cdscc.zaaf	
+toast_mail_c0a9d064d8	大师兄影视	娱乐	com.ld.mcy.dk1 com.suishenji.cdscc.zaaf com.suishenji.cdscc.zaae	
 toast_mail_047d72eb76	魔法小组件	个性化	com.liangze.magicwidget	
 toast_mail_9b72bf7bf4	虫虫助手	应用商店	com.lion.market	
 toast_mail_a4143fd9e9	流舟文件	工具	com.liuzho.file.explorer	
@@ -3691,7 +3691,7 @@ toast_mail_adf9dc1a26	AG Auto Clicker	工具	com.tapassistant.autoclicker
 toast_mail_f8e855ff33	天啊音乐	音乐	com.tiana.music	
 toast_mail_e8b4e813f6	遥控精灵	智能设备	com.tiqiaa.icontrol	
 toast_mail_e0c21e69e6	小红盒	工具	com.tools.redbox	
-toast_mail_c2462d7381	囧次元	娱乐	com.tudou.tool	
+toast_mail_c2462d7381	囧次元	娱乐	com.tudou.tool com.dskiow.cjsq.p1	
 toast_mail_f22c8c0f5a	智能生活	智能设备	com.tuya.smartlifeiot	
 toast_mail_93e12d7c51	暮光工具箱	工具	com.twilight.toolsapp	
 toast_mail_111e181a43	粤通卡	出行	com.uroad.unitoll	
@@ -3870,3 +3870,44 @@ toast_mail_72eee385f3	Cirno	工具	nep.timeline.cirno
 toast_mail_950a776c4e	OneDesign	美化	qyz.onedesign	
 toast_mail_fabcb94fd2	网盘解析	工具	uni.app.UNI405A741	
 toast_mail_f7a39e2fdc	Cherrygram	社交	uz.unnarsx.cherrygram	
+toast_mail_113f28941a	海雀	智能设备	com.alcidae.smarthome	
+toast_mail_9d70f03f0a	中银跨境GO	金融	com.bocop.cbsp	
+toast_mail_cff9fdce17	大马猴	娱乐	com.damahou.tv	
+toast_mail_58493bbf9b	畅片	摄影	com.dji.light	
+toast_mail_9b79107fca	兜风	出行	com.dofun.travel	
+toast_mail_b07a46a324	91毒舌电影	娱乐	com.ds91C150000V260818.T150253	
+toast_mail_381cf391d0	达州银行	金融	com.dzccb.mbank	
+toast_mail_5a5448a9ee	极品飞车：最高通缉	游戏	com.ea.games.nfs13_row	
+toast_mail_048038f766	华为创新研究	健康	com.huawei.study.hiresearch	
+toast_mail_fb9fdc82ed	BILIBILIAS	娱乐	com.imcys.bilibilias	
+toast_mail_8f0f49074d	川骨通	健康	com.medicloud.gkyyclient	
+toast_mail_c4e74de320	通联好老板	金融	com.merservice.client.release	
+toast_mail_46470e4f77	视频转换器	摄影	com.xvideostudio.videocompress	
+toast_mail_70f458d500	in动	工具	com.yichang.indong	
+toast_mail_c547ef95c0	风云学习宝	教育	com.yk.fystudy	
+toast_mail_bb0b92a542	有道词典	教育	com.youdao.hindict	
+toast_mail_9a8fdd6741	AiPPT制作师VIP版	办公	com.ysg.ai.pptmaker	
+toast_mail_03d70d47f3	Device Info	玩机工具	com.ytheekshana.deviceinfo	
+toast_mail_17abfb06eb	聚合彩种	工具	linyp.app.UNI406A036	
+toast_mail_22de64bf3c	电影猎手	娱乐	m20260324212218.h1af9d2	
+toast_mail_ab1ffc1985	Sense2图标包	美化	com.fungus.iconpack.sense2	
+generic_bank_red	银行卡 · 红	金融		
+generic_bank_blue	银行卡 · 蓝	金融		
+generic_bank_green	银行卡 · 绿	金融		
+generic_bank_gold	银行卡 · 金	金融		
+generic_bank_black	银行卡 · 黑金	金融		
+generic_drive_blue	云盘 · 蓝	工具		
+generic_drive_indigo	云盘 · 靛蓝	工具		
+generic_drive_teal	云盘 · 青绿	工具		
+generic_drive_orange	云盘 · 暖橙	工具		
+generic_drive_slate	云盘 · 钛灰	工具		
+generic_video_red	影视 · 红	娱乐		
+generic_video_blue	影视 · 蓝	娱乐		
+generic_video_green	影视 · 绿	娱乐		
+generic_video_purple	影视 · 紫	娱乐		
+generic_video_amber	影视 · 琥珀	娱乐		
+generic_music_red	音乐 · 红	娱乐		
+generic_music_green	音乐 · 绿	娱乐		
+generic_music_blue	音乐 · 蓝	娱乐		
+generic_music_purple	音乐 · 紫	娱乐		
+generic_music_amber	音乐 · 暖黄	娱乐		
