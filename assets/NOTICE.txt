@@ -744,3 +744,5 @@ arc、delta、mist、lawn 同前述组件来源。组件表不能证明用户设
 apk 对应 design/smartisan-apks.tsv 中的 25PP、360、APKPure、应用汇、candies.monster、Aptoide、九游、Internet Archive 与国内软件档案站 历史 APK 清单。xml_ 开头的组件表和 qii 四次元源码清单见 design/smartisan-tables.tsv。只提取入口信息，不分发第三方 APK 或图标包素材。
 
 吐司像素手选「锤子」的原创绘制以锤子科技公开商标图为形态参考。商标与标志归各自权利人所有，来源见 design/voxel-sources.tsv。
+
+本包专绘图标的原标参考与校验信息见 design/glass-sources.tsv，商标及标志归各自权利人所有。

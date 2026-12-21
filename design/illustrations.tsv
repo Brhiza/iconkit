@@ -226,7 +226,7 @@ icon02ad5b50	voxel52-v1	奶白手提袋的正面镂出彩虹阶梯笑弧，袋�
 icona23cb69e	voxel19-v2	Cyan stepped fold-out news stand, ivory C-shaped circular opening around a small stack of plain blue papers, C is part of the hinge.
 icon61fadfa8	voxel60-v1	正面红色椭圆体素眼分出白色眼球与单独黑色方瞳，红色眼缘右上有两条橙色短阶梯信号弧，底边离开白虚拟拨台，避免使用圆镜头和相机壳。
 icone24f54fe	voxel67-v1	朱橙文件仓的半开侧门由奶白梁拼成 Office 原标的有厚度缺角，中央能见橙色进深。
-icondedac5a0	voxel67-v1	深蓝 G 与淡蓝「文」两扇互相卡接的奶白凸纹翻译页，从正面显示清楚的两个符号。
+icondedac5a0	glass_core_05-v1	宝蓝与冷白错层叠放的两枚圆角方卡对话页，前卡配简洁线条符号象征互译，无杂字无底板。
 icon2d1ef46c	voxel69-v1	正面亮蓝钥匙槽由奶白长斜环折成 D 形，左边双短斜孔透明相连，识别租车。
 iconb34ebf01	voxel85-v1	朱红横开词汇书外缘用奶白翻页卡压住唯一大「词」，其他两层纸露出浅橙阶，不贴红条或字牌。
 icon71adb497	voxel99-v1	粉珊瑚方圆透镜和天蓝短方镜座错开并压成两瓣，紫蓝相叠处开浅凹检索口，底部接浅色短柄。
@@ -520,7 +520,7 @@ icon9e8e7378	voxel131-v1	明亮蓝色阶轮中有透空的播放三角，三角�
 icon8ceed7f2	voxel193-v1	做横向炭黑错层价签校对尺，两枚奶白长条价格签由同一青蓝粗夹斜扣，左短右长；下方伸一格黑色物品报价轨，无围合边框、无显示器、无字。
 iconf447cbf1	voxel131-v1	宝蓝 C 形取景框扣住中央青绿播放页，一小块金黄冠形实际锁在框外顶，无角标圈。
 icon884cdfcf	voxel238-v1	暖砂橘户外地形测位台里一段深蓝气候轨围住浅米半圆坡件，右后方绿色小叶呈实夹口，保证开放轮廓，无军服和武器。
-icon56643433	voxel19-v2	Vermilion stepped front-view desktop letter sorter, a raised ivory Chinese 邮 forms the latch on a deep red top flap.
+icon56643433	glass_core_redo_r1_01-v1	钴蓝优雅飞翔的折纸燕形信封，双翼展开略带柔和透叠高光，无底板。 返修重点：runs/glass_core_04/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 icon167f29fc	voxel113-v1	红白像素令牌上半层挖一个深灰令字形凹槽，底部用两枚凹入的暗红空窗表示动态令牌，无数字。
 icon61bf5cd4	voxel86-v1	橘红剪辑机的奶白圆形旋钮从外沿露五格红凹点，中心粗红 K 是旋钮连接键，左右机身边退成几级。
 icon4ac40272	voxel115-v1	做一个主体矮宽、有透空的草绿查询闸口，让奶白实体 N 成为可操作的左柱和折轨，放大镜环嵌入右柱形成一个真孔，取消外贴放大镜标牌。
@@ -571,7 +571,7 @@ iconea8b7b2f	voxel100-v1	奶白便民公告夹从上缘排列四色小半圆插�
 iconc4c3d963	voxel86-v1	墨黑剪辑三叉夹的两个刀环分别带亮青与珊瑚双色接缝，右侧折刃向右下推出一级，无年份。
 icon277330f6	voxel131-v1	橙红录像剪辑窗的白色星形剪接齿轮并入一条播放轨，机身左边的浅黄播放钮为小斜块。
 icon1a18c4f6	voxel340-v1	一把横向展开的正面奶白像素折叠钥匙，左端的键柄是一只不对称蓝色方阶转轴，保留拇指大的透明方孔，转轴的左侧和左上缘镂出两道天蓝的阶梯信号槽，奶白钥匙齿沿正面水平向右伸出去并逐级下咬成两个方齿。全图是同一件折叠钥匙，重心偏左，无整块方底、圆环拱架、外飘波纹或文字。
-icon1d297775	voxel13-v2	暖橙色小像素机器人头从烧橙型对话口中探出，奶白圆脸配两处深橙瞳孔和短天线顶端。
+icon1d297775	glass_core_04-v1	珊瑚橙饱满圆润可爱外星机器人头像，弯折短天线球顶与亮白双圆眼微笑，无底板。
 icone798cb69	voxel131-v1	淡金黄小鸭仰头唱歌，侧前视只有一只可见深色眼和水亮橘红大嘴，胸前垫一块短奶白话筒托。
 icondc21af21	voxel200-v1	做珊瑚红前置张力指示器，乳白 U 形拉力臂支起两阶圆球弹射托，深靛后盖有一级偏左观赛刻度，两颗米白计数球明显分离；球面无五官与鸟冠，不画任何游戏角色或关卡。
 icon10951c52	voxel86-v1	湖蓝录屏机把奶白粗 C 形取景环与右侧两层凸出摄像取景罩咬合，中心是深一点的天蓝圆镜，无字。
@@ -732,12 +732,12 @@ iconc5f6be4a	voxel167-v1	海蓝下载坞用阶梯导轨接住暖橙厚云，由�
 icon6894e171	voxel167-v1	墨绿色桌面基座穿出一枚粗暖白折箭，箭尖朝右上探出两阶，尾部接一块摆位卡。
 icon7e3ca3c0	voxel117-v1	红色天津地铁检票窗采用横竖奶白开口组成大 T，左右红壳略突出，前面薄纸以水平方式滑出。
 icon3d41fc61	voxel93-v1	栗棕小猿双眼戴独立深棕验码镜作护目，浅米脸下挂一片短代码窗口卡槽，省去所有字母角标。
-icon1273366c	voxel93-v1	正面明蓝社交收件匣由奶白单条 f 形翻转卡钩贯穿开口，翻盖退两阶露出内侧浅蓝，白钩下部短直。
+icon1273366c	glass_core_04-v1	深海蓝平滑立体圆环配优雅偏移的简洁弧钩竖柱造型，层次利落，无底板。
 iconddc5a827	voxel193-v1	做前短后高的深靛直播调音舱，正面由两根暖白可按短滑杆竖起，右上紫粉阶臂由内向外插一节直播片，外轮廓呈左高右低的收放台，不画完整气泡或徽章。
 icon19679acb	voxel130-v1	做架空的墨黑短测速桥，米白外环朝下留大方形缺口，深灰短接头夹住立即伸出的白针，左下留测速线插口，取消仪表底脚和矩形背板。
 icon4b9de174	voxel309-v1	一本正面摊开的莓粉翻页漫画，左页奶白窄边内只有两个莓色方形分镜窗口，右页的奶白页角沿三阶向上翻折并围出一个小小的空对白框，底边有两级夹紧的粉色书脊。无人物、耳朵、文字、底板。
 icon292155bc	voxel127-v1	奶白追踪托盘接住红、青蓝、草绿三枚粗下箭，绿箭最大在中，左红和右蓝向外错开。
-icon57daa948	voxel194-v1	珊瑚红放映盒前两根深红竖梁和中央一条偏斜短轨实际拉出一个有透空的 N 形，右前夹奶白片头卡，炭黑短底，去全名。
+icon57daa948	glass_core_rescue_01-v1	正红与暗绛红三段叠层丝带折成修长N形，中间斜带浮起带微暗折痕，无底板。
 icon0943983b	voxel174-v1	姜黄音乐架托住炭黑三节螺旋古贝，从左下递阶绕到中轴的小金旋件，弱化重复线条。
 iconbd864817	voxel70-v1	奶白航空信封的蓝红双色短斜条压入左右折页接缝，正前留大折口和薄白夹舌。
 iconb883229c	voxel170-v1	黄色轻阶鱼缸前沿不画信封，用白色原创胖鱼从正面露出短黄扁嘴，两只清楚黑眼和左右奶白鳍均显露，黑灰小三角尾露在上沿一角。
@@ -1442,7 +1442,7 @@ toast_new47	voxel147-v1	亮品红双阶接人桩与奶白低矮车尾横向扣�
 toast_new48	voxel141-v1	画一件正面蓝色理货分拣轮，恰好六枚相互独立的暖黄方阶短卡从圆心均匀向外伸，卡之间保留真实暗蓝阶槽，单写实心中轴无文字。
 toast_new49	voxel159-v1	亮绿收付终端的一枚奶白曲形扣穿过一张薄奶白数字票的两个相邻槽，构成必要的单一 S 式识别，去掉其他文字。
 toast_new50	voxel173-v1	改朱红两阶向右开的 D 形滑运轨，圆弧从右侧收回来，左边让米白餐包顺着水平细轨进入真实的长条透空，底部只露一枚暗红短导轮，不画常规门窗。
-toast13_1_01	voxel14-v2	奶白云色短柜托住由青蓝、紫、暖红三块弧形台阶扣成的粗U形提环，柜体两侧阶梯错开，短扣口可见，不加字。
+toast13_1_01	glass_core_05-v1	宝石蓝圆润手提购物袋轮廓，袋面一道亮白弧形微笑提手与右下微光折角，无底板。
 toast13_1_02	voxel07-v1	做一间紧凑向前的暖橙应用小店，左右像素店柱启合，奶白色 U 折成深橙店口造型，小写 mi 切在正面内收横梁，禁止购物袋、手提和字牌。
 toast13_1_03	voxel55-v1	蓝色方块悬挂式取件架，正脸的大号奶白 U 从开口朝上的两柱向下汇入底部接件槽，让镂空明确朝上。左下右下各留一粒蓝凸台，禁止拱形上提把。
 toast13_1_04	voxel14-v2	翡翠绿阶梯店架有四枚奶白和浅绿叶形入口，互相错阶构成四瓣，最上弧形槽压在架体内。
@@ -2127,46 +2127,46 @@ toast_vivo18_crazyword	voxel35-v1	Sunflower yellow stepped book open upward with
 toast_vivo18_abcbooks	voxel35-v1	Front-facing cobalt phonics playhouse, cream panda head with black ears, open eyes above golden stepped book, one small ABC mark engraved on its cover, no extra text.
 toast_vivo18_yuketang	voxel35-v1	Cobalt stepped classroom projector with ivory open two-part page/door to right and four ivory raindrops built into a left column, solid press key on lower edge.
 toast_vivo18_diandu	voxel35-v1	Honey-tan front-facing stepped storybook with a pair of carved rectilinear spiral cutouts in its page planes, gold binding below and tiny squared peg holding pages apart.
-iconbe3df197	voxel01-v3	用错位的翡翠色矩形块拼出三层气泡肩部和直角尾，奶白后泡留下方形咬口。
-cn_douyin	voxel01-v3	用独立石墨音符机身，块状音符头盘露出小扬声器方孔，青与珊瑚双色尾旗错开一整格。
-icon2613de68	voxel01-v3	粉色电视双天线为短对角阶梯，机身边缘保留大方阶，奶白屏和方砖小脚。
-cn_meituan	voxel01-v3	黄色袋口用三层方块叠成通向内腔的缺口，黑袋鼠侧影像素化做成门扣。
-icon1d00e1bf	voxel01-v3	白狗头以两层方块脸颊堆出肉感，垂耳和磨圆像素爪扣住红快递盒的方形折口。
-icon3bc1d6f1	voxel01-v3	用红白三角块斜向咬合成阶梯心形，左下保留方缺口，取消十字绑带。
-icon9748b760	voxel01-v3	以红色阶梯拼成眼形收音机，奶白眼眶横向内缩，金色无线电信号为两组清楚的短方阶。
-icon23c27238	voxel01-v3	柠黄耳机头梁用七块大台阶架起，叶绿音符纵杆直折并咬进左耳罩方孔。
-icone350847b	voxel01-v3	蓝箭有直角阶梯形后翼，翼尖扣住两段奶白折地图，地图折痕处露出大块空隙。
-icon0dee6e89	voxel01-v3	让奶白云边有三处大阶，三只蓝环改成方形环孔像三瓣云，左下两块短珊瑚连接。
-cn_dingtalk	voxel01-v3	三段大块白色方羽从蓝色斜槽中伸出形成飞翼，末端直接折成奶白阶梯闪电，去黄。
-iconccd2fdf0	voxel01-v3	正视蓝白列车头三段台阶搭出车顶，深蓝方阶窗极简，车底保留红色工字和两个块状蓝轨。
-iconc0cc5517	voxel351-v1	保留现有正面黑灰小企鹅的圆阶头壳、红围巾和一对橙脚，只把画面右侧白眼内的眨眼折线改成清楚睁开的深黑方瞳，与左边瞳孔同高且面积接近。两只白眼不互相连起来，橙色方嘴仍居中。维持原稿的正面角度、姿态、短围巾尾和粗阶轮廓，不增配件。
-icon9b94ba82	voxel02-v1	让蓝色像素收款机从正面吐出一张带两道蓝印的奶白小票。上方伸起一枚由两级蓝方块组成的扫描头，保留明显蓝白，屏面留一个居中的白色收款码轮廓，用方孔和粗短块表现。
-cn_red	voxel02-v1	朱红色像素口袋册背后露出奶白第二本，封面一体嵌准确白色「小红书」三字短标，朱红台阶书脊完整露出，字形清楚无边框。
-icona992a3d6	voxel02-v1	像素暖橙购物袋有错级提手和向内折返的袋口，正面只嵌一个笔形完整的象牙白「淘」，用有台阶的粗笔，不把笔画连成块。
-icona348903a	voxel02-v1	砖红圆形唱片用粗台阶做出盘缘，凹槽中嵌一枚连续奶白方块旋涡，中心像音符尾，短暗红唱机壳托住底部，不用黑色盘面。
-icon98e57426	voxel02-v1	绯红双层像素掌上电视，屏幕向内挖一个大台阶口，深绯红屏中是透亮的奶白阶梯三角，机身下缘用一只短踏脚露开口。
-iconb2e2fc08	voxel02-v1	让四色厚方块折出有实际开口和把手的立起三角购物袋，绿蓝占左上，红黄占下角和尖角，色块像四块可拼装玩具。
-icone9df6b9c	voxel02-v1	牛油果绿像素工具箱，只有一枚贯通的奶白立体提把，其左侧咬成方环、右侧上折出尖山，再插入箱盖，前面留一枚普通深绿方扣。
-cn_quark	voxel03-v3	一颗深紫色微缩浏览器视窗，由两层同心方阶围出偏心奶白大孔，孔的右下留半阶紫色楔口，周围不加底牌。
-cn_kuaishou	voxel03-v3	橙色迷你双卷盘摄像机，两个方阶卷盘立在机身上，奶白中心孔一大一小，右侧镜头是短短的橙色梯形。
-cn_tencentvideo	voxel03-v3	一只靛青视频放映机，青蓝、嫩绿与橙黄三块厚积木合成前屏播放三角，右下留一道错层空口。
-icon9f630d27	voxel03-v3	亮橙色小投影器由两段坡度不同的台阶咬合成近似芒果形，内嵌奶白的 M 形开口，去掉原标的节目名和其他小字。
-iconb9b8465e	voxel03-v3	钴蓝厚翻页问答册，一张奶白答题卡只露宽大的「知」字，卡片的下角从蓝色台阶卡槽伸出。
+iconbe3df197	glass_core_rescue_01-v1	两个前后错层叠放的对话气泡，后泡翠绿、前泡奶白薄荷，各有两颗深绿椭圆小眼，无底板。
+cn_douyin	glass_core_rescue_01-v1	纯黑双层立体音符主干，青蓝与洋红微错位重影描出锋利边缘，竖直干脆无底板。
+icon2613de68	glass_core_rescue_01-v1	玫粉圆角小电视轮廓框，顶部两根短 V 形天线，底部两只短脚，屏幕镂空内有两道玫粉斜杠眼睛，无文字无底板。
+cn_meituan	glass_core_02-v1	明黄可爱简化圆脸袋鼠剪影，两只竖起短耳与柔和微笑线条简洁居中，无文字无底板。
+icon1d00e1bf	glass_core_02-v1	正红背景元素转为纯净奶白微笑小狗圆润头像轮廓，配珊瑚红项圈折痕与亮黑椭圆鼻，无底板。
+icon3bc1d6f1	glass_core_02-v1	朱红圆润交织的爱心蝴蝶结双环结扣，左右对称环瓣留有清晰负形，去广告文字与底板。
+icon9748b760	glass_core_01-v1	奶白圆润单眼气泡主体，外侧两道橘红渐层信号弧线向右上方散开，大黑瞳点睛，无底板。
+icon23c27238	glass_core_rescue_01-v1	金黄与翠绿平滑渐变的立体圆润双八分音符，长斜梁饱满微光，无底板。
+icone350847b	glass_core_02-v1	天蓝双翼折纸纸飞机箭头朝右上昂起，左翼浅冰蓝右翼深湖蓝分明立体，无底板。
+icon0dee6e89	glass_core_03-v1	钴蓝与正红拼合出圆润双圆熊掌云朵轮廓，左下与右下托出饱满云瓣负形，无底板。
+cn_dingtalk	glass_core_03-v1	天蓝灵动飞鸟侧影展开双翼，尾羽化作流畅闪电折尾向上收尖，无底板。
+iconccd2fdf0	glass_core_02-v1	深海蓝流线型高速列车头正面轮廓，前灯亮青条纹与弯弧车窗对称简洁，去红标文字无底板。
+iconc0cc5517	glass_core_rescue_01-v1	正面简化黑灰企鹅，大面积象牙白肚皮，一只白眼配黑瞳和一只眨眼，橙黄小嘴小脚配红围巾，无底板。
+icon9b94ba82	glass_core_02-v1	天蓝干净圆角几何十字拱门折线图形，粗细匀称带有现代微渐变光泽，去掉底板与多余边框。
+cn_red	glass_core_redo_r1_01-v1	正红折角丝带状小书本轮廓，简洁几何对称缺口呈现翻开页脊，去掉杂乱小字与底板。 返修重点：runs/glass_core_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
+icona992a3d6	glass_core_02-v1	亮橙饱满圆润购物袋轮廓，顶部U形白色提手弧线与左下柔和折光构成主标，无小字无底板。
+icona348903a	glass_core_rescue_01-v1	正红流畅螺旋高音音符盘绕在半开黑胶弧圈内，轮廓利落居中，无底板。
+icon98e57426	glass_core_rescue_01-v1	珊瑚红横置圆角胶囊徽标，正中一枚干净利落的纯白右向三角播放符号，无底板。
+iconb2e2fc08	glass_core_05-v1	蓝绿黄红四色平滑拼合的圆角右向播放三角形，色彩边界干净通透，无底板。
+icone9df6b9c	glass_core_01-v1	鲜绿丝带一笔折成紧扣的圆环与斜向折角尖峰，正视简洁张力强，无底板。
+cn_quark	glass_core_03-v1	极光蓝紫顺滑渐变正圆光环，左下角柔和收窄并留有一颗悬浮高亮白球核，无底板。
+cn_kuaishou	glass_core_01-v1	亮橙简约双圆镜头复古摄像机轮廓，顶部两只不等大圆圈如胶片盘，干净无底板。
+cn_tencentvideo	glass_core_rescue_01-v1	红蓝绿三色柔光三角羽片叠成圆润右向播放键，中心叠出清晰白三角缺口，无底板。
+icon9f630d27	glass_core_02-v1	橘红与亮黄渐变芒果形饱满水滴轮廓，左侧斜切白色播放三角缺口，无底板。
+iconb9b8465e	glass_core_redo_r1_01-v1	宝蓝简洁几何书写笔尖与开口圆弧交叠成流畅的知性徽记，线条厚实易辨，无多余文字底板。 返修重点：runs/glass_core_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 icone4eb4985	voxel03-v3	蓝框论坛贴条架托起一张奶白消息卡，卡边呈少量方阶，卡中固定一枚清晰的蓝色「贴」，底下两只短脚像气泡尾。
-cn_douban	voxel03-v3	一扇豆绿放映窗从一本竖立书脊里向外翻开，窗棂拼成单枚奶白「豆」，下角保留两个透空小台阶。
-icondea89031	voxel03-v3	湖蓝书页从正面打开，翻起处露出奶白纸芯；左书与右书各有三层错开的短台阶，右上奶白短页签做成两点小气泡。
-icona8c3af5e	voxel03-v3	绯红文件夹夹住一张奶白文档，夹口三级方阶咬合成宽大 W，文件右上角有单处方折角。
-icone89c6a71	voxel03-v3	一枚深蓝轮廓气泡以台阶形粗边围住奶白内腔和左下短尾；右下绿、蓝、橙、黄四枚块夹共同扣出正中央的方形负形。
-icon0e585423	voxel03-v3	奶白像素信使鸟咬住一枚小包裹，鸟身内嵌在钴蓝包裹柜的出件口，凸出的阶梯鸟尾与门框相连，去掉原标的 1212 角标。
-icond6dc66e3	voxel03-v3	一只蓝白海豚从旅行箱的窄开口跃起，海豚吻和尾巴用短直角阶梯表现，箱体留奶白搭扣。
+cn_douban	glass_core_redo_r1_01-v1	鲜绿双层圆角拱门与底部笑脸弧线构成简化图形，中央一横开口对称平衡，无底板。 返修重点：runs/glass_core_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
+icondea89031	glass_core_04-v1	冰蓝微摊的圆润对称书页，中间书脊凹折处柔和阴影过渡，简约纯净无底板。
+icona8c3af5e	glass_core_03-v1	朱红与珊瑚红折层丝带一笔折成饱满对称W形彩带，交叠处有克制暗过渡，无底板。
+icone89c6a71	glass_core_03-v1	宝蓝与翠绿双层错位立体折翼气泡环抱中央亮黄小光点，通透几何感无底板。
+icon0e585423	glass_core_redo_r1_01-v1	海蓝顺滑立体折叠纸箱顶部与向右折出的白色飞箭结合，轻盈饱满，无底板。 返修重点：runs/glass_core_05/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
+icond6dc66e3	glass_core_02-v1	湖蓝圆润微笑海豚仰泳弧线，背鳍与微弯尾翼清晰柔和，奶白腹弧呼应，无底板。
 cn_mijia	voxel03-v3	一枚湖绿家居盾形中控像素盒，白色 M 由两根折回的面板结构形成，盾底两层方块往内收拢。
 icon71dd7d19	voxel03-v3	正视小头像，黑褐色短波波头保留偏分和一边较长的台阶刘海，奶油色脸有一双清楚的大深色眼瞳和少量淡暖色双颊。
-icon7e584c12	voxel04-v1	重组为立起来的蓝色熊爪搜索窗，外轮廓直接由四枚阶梯肉垫和宽厚掌根形成，掌垫内是深蓝凹窗和一处奶白高光。不要镜柄。
-cn_iqiyi	voxel04-v1	用鲜绿像素影院立式票夹，两侧有对称的矩形插槽，奶白iQIYI短标镶在向内的绿色门楣，下方露一格浅色电影票。保持正面前后分层，不画屏幕或天线。
-iconb800c572	voxel04-v1	做成三枚错开的浏览器标签：红色上页向上伸、绿色左页向左下伸、黄色右页向右下伸，共同卡紧蓝色方阶视窗。三个轮廓缺口要明显，禁止完整圆环。
-icon776e9063	voxel04-v1	做一只胖黄像素鱼，鱼身是叠合的两扇跳蚤市场小抽屉，一扇掀开露奶白内腔；保留一枚鲜明黑方眼和方阶鱼尾，不加独立纸箱。
-cn_sf	voxel04-v1	以正面的炭黑像素分拣门夹住一件奶白小包裹；门楣只嵌清楚白色SF短标，传送台下面两块明显的阶梯。不要独立红点或角标。
-cn_didi	voxel05-v1	严格正视一辆橙色迷你网约车，左右浅奶白灯和两块深炭前胎对称，正面白窗微凹，下面橙色厚保险杠弯成有缺口的 D 形槽，最外侧车肩各缩两级，车顶只露薄薄一阶。
+icon7e584c12	glass_core_04-v1	宝石蓝与暖红拼出饱满小熊掌印，四颗圆润脚趾垫环绕下方爱心大肉垫，无底板。
+cn_iqiyi	glass_core_redo_r1_01-v1	翠绿柔和圆角三角播放壳，正中透出干净右向白色或镂空播放小三角，无文字无底板。 返修重点：runs/glass_core_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
+iconb800c572	glass_core_rescue_01-v1	红黄绿三片平滑扇环拼成圆形风轮，细白圆环隔开中心宝石蓝圆核，无底板。
+icon776e9063	glass_core_02-v1	明黄饱满圆角折角小鱼剪影，圆尾轻翘并带一处干净白色弧形鳃裂负形，无文字无底板。
+cn_sf	glass_core_redo_r3_01-v1	炭黑与正红双层极速弧形环带，右侧斜向收束并带一颗朱红灵动圆点，无文字无底板。 返修重点：runs/glass_core_05/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。 返修重点：runs/glass_core_redo_r1_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。 返修重点：runs/glass_core_redo_r2_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
+cn_didi	glass_core_02-v1	亮橙饱满圆润的开口U形微笑车头轮廓，右下留出标志性圆润缺口，无底板。
 toast_mail_afc7883bbe	maildec17_1_1-v1	黑白小方块搭出开口的放映盒，粉红台阶西瓜从前端探出
 toast_mail_e492422ce0	maildec17_1_1-v1	深蓝阶梯轨道上扣住青色斜向积木横梁，缺口朝右
 toast_mail_c8a18dd520	maildec17_1_1-v1	蓝色方块堆出敞口提篮，白色阶梯鸟翼向左伸
@@ -2233,7 +2233,7 @@ icona93f6dd3	maildec17_extra-v1	深蓝台阶音符的双瓣向上合成嫩芽，
 cn_hello	maildec17_extra-v1	蓝色像素自行车正面露出车篮，奶白短车把向两边展开
 icone5742871	maildec17_extra-v1	蓝色阶梯旋涡环抱一颗白色眼球，中央深蓝方瞳
 icon4f441870	maildec17_extra-v1	红色积木行情柱从左到右升高，白色折线穿过柱身向右上扬
-icon5de87b5e	maildec17_extra-v1	松绿色阶梯圆环里生出一根分叉麦穗，白色谷粒左右错层
+icon5de87b5e	glass_core_03-v1	翡翠绿饱满双麦穗弧形环抱中央圆孔方钱，两段麦芒上下交错呼应，无底板。
 toast_mail_6ce65a1c41	maildec17_68_1-v1	蓝色阶梯长发围住方脸和亮眼，白色花边围裙下踩一颗蓝水滴
 toast_mail_60bcd49545	maildec17_68_1-v1	亮绿色阶梯环抱住炭黑转盘，白色积木播放箭头向右穿出轮缘
 toast_mail_7466ed3b0c	maildec17_68_1-v1	翠绿积木卡带盒弹出黄橙色游戏手柄，凸起红色方键
@@ -2349,63 +2349,63 @@ toast_mail_16df04fdca	maildec17_fixvoxel-v1	正面朱红色台阶圆形金库门
 toast_mail_2492d521bd	maildec17_fixvoxel-v1	黑灰台阶厚盾牌，正中嵌一枚绿色的大对勾，左短右长两段交于正下方，仅一次折角
 toast_mail_602dbd5c5d	maildec17_fixvoxel-v1	栗红鬃毛的马头，竖起两只尖耳，浅棕色长马鼻向前凸起，两颗黑色方鼻孔下咧嘴露白牙
 toast_mail_8534ed07ca	maildec17_fixvoxel-v1	两根白色像素大楼从底部竖直到顶端，之间仅隔一道深红窄长槽，红色台阶圆环从两侧环抱双楼。不要表情，不要横梁
-icona6cf8449	voxel06-v2	四片红绿黄蓝方阶叶片互相扣住，风车中心夹一枚奶白相片的短折角，保留俯视四叶风车轮廓。
-icon1eeb8756	voxel06-v2	正面奶白阶梯信封两侧撑开，鲜红左右折肩搭成 M，右侧另露接合在边缘的黄绿蓝三块窄折纸，信件从凹口探出。
-icon5bda38a0	voxel06-v2	奶白递信纸飞机略露双翼，短蓝色尾流直接从机腹接入后沿，三阶回折形成负形。
-icon264fe589	voxel06-v2	绿色唱片接收机卷起三个炭黑阶梯声槽，逐层贴合变短，外沿错一格露厚度。
+icona6cf8449	glass_core_05-v1	红黄绿蓝四片半圆花瓣顺时针拼成圆润风车，中心留出细小四芒星缝隙，无底板。
+icon1eeb8756	glass_core_rescue_01-v1	红蓝绿黄四色顺滑折带组成简洁M形信封轮廓，顶谷折痕清晰现代，无底板。
+icon5bda38a0	glass_core_04-v1	冰蓝渐变立体折纸飞机向右上方掠飞，机翼折面明暗清晰锐利，无底板。
+icon264fe589	glass_core_rescue_01-v1	鲜绿正圆唱片盘面，三条由长渐短的微弧深翠绿镂空声波横切盘中，无底板。
 icon4104a097	voxel06-v2	奶白色像素点唱机两侧下沉一格，正面两只炭黑阶梯音符脚用一条黑色横梁接在一起，音符嵌在按键槽里。
-icon2c8a8970	voxel06-v2	六段炭黑微缩编织带沿白色窄内边层层穿过，厚带错级形成清楚轮廓，中间保留一枚深色转折的透明孔。
-iconeeaf469f	voxel06-v2	橙紫像素狐狸用粗阶梯尾巴绕住一枚深紫玻璃球，尾尖渐成奶黄，狐狸只留两只俏皮尖耳。
-icon4782d543	voxel06-v2	珊瑚到紫色的微缩拍立得机，方阶壳围住奶白镜环，右上只有一枚嵌入小亮块，底部插进短方形相纸。
-z_whatsapp	voxel06-v2	叶绿阶梯气泡张开深凹口，一块奶白电话听筒托住气泡右缘，话筒两端有厚而拙的握持台阶。
-z_discord	voxel06-v2	蓝紫像素游戏手柄在正面像一张宽脸，奶白前板下沿留中间方缺口，两只深靛蓝方瞳清楚可见。
+icon2c8a8970	glass_core_03-v1	翠青与薄荷绿六瓣平滑交织螺旋花结，每条丝带粗细匀称中心留出正六边孔，无底板。
+iconeeaf469f	glass_core_rescue_01-v1	暖橙火狐盘绕抱住紫蓝渐变光滑地球，尾尖火焰卷曲层次生动清晰，无底板。
+icon4782d543	glass_core_rescue_01-v1	粉紫橙暖金多段渐变圆角线框相机，正中一枚圆润白环镜头配右上小闪光点，无底板。
+z_whatsapp	glass_core_rescue_01-v1	鲜翠绿圆润对话气泡轮廓，内侧稳稳嵌一枚倾斜纯净白电话听筒，无底板。
+z_discord	glass_core_rescue_01-v1	靛蓝紫圆润手柄状可爱机器人笑脸轮廓，底部双耳缺口配两颗纯白椭圆眼睛，无底板。
 z_obsidian	voxel06-v2	深紫像素晶簇由三个高低不同的陡脊连成，从底环到中间宽面逐阶亮成淡紫，顶缘保留不对称的尖缺口。
-cn_ximalaya	voxel06-v2	朱红色便携听书机用阶梯切角缩成短身，主控件是奶白像素「听」字的镂槽，口字旁中间挖出方孔。
-cn_qqmail	voxel06-v2	暖黄和亮橙像素收件槽向上撑起奶白信封的三角襟，折襟形成两段行进的台阶，去掉人物和字样。
-icon0d90c1fe	voxel06-v2	红蓝绿三张方阶支付卡从浅色卡槽错开叠入，中部形成一个奶白连续的感应波折口。
-icon373394cf	voxel07-v1	用红黄绿蓝阶梯拼出站立的定位针式寻路器，中央方孔内是一条穿过孔的奶白短路径块。针身自己下收成尖，不加地图或公共平台。
-icon4d69d827	voxel07-v1	画一个奶白书签从红色像素半切番茄里竖起，番茄半边有三枚奶白种子形小凹口，红色切缘保持三层阶梯，下方露厚奶白页，禁止正面展开的双页书。
-iconb9456567	voxel07-v1	做成可正面看到的蓝青像素路标，奶白指针贯穿蓝色环形框，从右上阶梯出口伸出红色箭头，绿色路线像两枚块把它向下扣住，去掉整张折叠地图。
-icon1b207903	voxel08-v2	奶白八角台阶闹钟立在两块青蓝方脚上，深蓝钟针落在斜下和正上方向，顶部只有一枚层叠的机械按钮。
-icon55084832	voxel08-v2	正面叶绿八位像素电话机，翡翠听筒架在短而宽的奶白方拨号盘上，拨号盘四角各少一格。
+cn_ximalaya	glass_core_redo_r1_01-v1	暖橙与朱红双层起伏山峰曲线，峰顶化作顺滑声波圆弧，无文字无底板。 返修重点：runs/glass_core_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
+cn_qqmail	glass_core_04-v1	天蓝饱满打开一半的折纸信封，内部露出一角暖黄折叠信笺与柔和封口三角，无底板。
+icon0d90c1fe	glass_core_03-v1	红蓝绿三色斜倾平滑交错的卡片折翼徽记，中心呈利落阶梯重叠感，去字无底板。
+icon373394cf	glass_core_05-v1	绿红黄蓝四色平滑分段组成的饱满定位水滴图钉，中心大圆孔透明镂空，无底板。
+icon4d69d827	glass_core_04-v1	朱红饱满圆润小番茄果实主体，顶部一片翠绿对称五尖果蒂叶微微翘起，无底板。
+iconb9456567	glass_core_redo_r1_01-v1	翠绿与宝蓝交错折叠的简洁指北菱形针，中轴明暗分明方向清晰，无文字无底板。 返修重点：runs/glass_core_02/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
+icon1b207903	glass_core_05-v1	深海蓝与浅银极简圆形表盘，十二根短刻度与利落时针分针配暖橙秒针，无底板。
+icon55084832	glass_core_05-v1	鲜翠绿圆润顺滑微弧电话听筒，两端饱满微倾角度平衡，无底板。
 icon051c2cc1	voxel08-v2	蓝边像素通讯录上下有两枚厚夹扣，奶白页嵌一枚蓝脸与双阶肩线，左页边错伸一格索引。
-iconf68411cf	voxel08-v2	蓝色双卡扣包住奶白像素日历页，底部短翻角露第二张纸，内嵌六个等大的深蓝预约格形成两行。无日期数字，保留蓝色静态入口与红色动态日期页的区分。
-icon3c302a2d	voxel08-v2	鲜绿色小计算器由三层阶梯搭起，四枚奶白按键做成−、×、+、=的粗像素形，最下两级实体台阶。
-icon4bd10688	voxel08-v2	正面琥珀文件框上缘两列短阶，一张奶白折角目录从中层槽向外抽出，露两段蓝色索引。
-cn_dianping	voxel08-v2	朱橙像素小餐桌上扣起一枚厚奶白小人座椅，座椅用并拢的曲柄台阶和一个方圆头表现举手的小人。
-icon64be0cfc	voxel08-v2	红蓝两块阶梯片咬出一个向右播放的贯穿凹口，后方只有一道奶白高亮边抬出影槽。
-icon34c816c3	voxel08-v2	暖橙像素松鼠卷尾围住奶白小视窗，一根短翘耳与黑色方眼从台阶转折处探出。
-cn_wemeet	voxel08-v2	两片蓝白阶梯折页向上会合成有分岔的菱形会合标，折页边有独立深蓝厚度和横向空口，整体钴蓝。
+iconf68411cf	glass_core_05-v1	蓝黄绿红四色平滑拼合的圆角翻页框，顶部两枚对称短环留白居中，无具体小字无底板。
+icon3c302a2d	glass_core_05-v1	石墨灰与暖橙四象限圆润拼接方盘，四格内分别呈现加减乘除简洁镂空符号，无底板。
+icon4bd10688	glass_core_05-v1	天蓝饱满双层文件夹轮廓，前页微翻与柔和折光交叠呈现清晰层次，无底板。
+cn_dianping	glass_core_02-v1	暖橙圆润笑脸人形剪影，左右张开短弧双臂配饱满圆头，简洁对称无底板。
+icon64be0cfc	glass_core_02-v1	红蓝渐变粗圆弧交织成圆环，右侧缺口处稳稳扣住一枚圆润粉橙播放圆球，无底板。
+icon34c816c3	glass_core_04-v1	暖橙与明黄灵动松鼠昂首剪影，蓬松弧形大尾顺滑向前卷出速度感，无底板。
+cn_wemeet	glass_core_03-v1	天蓝饱满圆角长方形镜头与右侧梯形投射锥柔和拼合，中心透出圆润光孔，无底板。
 cn_qqbrowser	voxel08-v2	钴蓝像素 Q 观察窗用两段粗台阶推进圆形空腔，奶白小云由三块立方体扣在右下角形成 Q 形收尾。
 icon55edc2c1	voxel08-v2	朱红像素报纸从红投递槽探出，奶白主版与两道红线在同一层，右下三格翻角形成实体小缺口。
 icon1651c3b1	voxel08-v2	蓝白车检门的方块横梁围出开口，两边台阶灯罩夹住奶白小车前脸，车底通行道横过门洞，不写标语和数字。
-icon60932335	voxel08-v2	一枚立起的绯红阶梯银行印章，内置奶白 M 形透空窗，右缘三道短整齐阶格，前缘稍凹。
+icon60932335	glass_core_03-v1	正红优雅双层羽翼展翅托起中间一枚平滑折环心形结，曲线干净对称，无文字无底板。
 icondb9e40aa	voxel09-v2	翡翠绿像素游戏手柄用厚阶梯握柄围住奶白三角播放切口，两颗短方键与壳体咬合。
 icon4d061049	voxel09-v2	红色阶梯唱片从右侧收进深红袖口，奶白播放三角镶在唱片凹槽内，整片保留层叠轮廓。
 iconbadb3ea6	voxel09-v2	蓝绿黄三段像素轨道折叠成三角收纳架，中间留贯通三角夹槽，底角一抹品牌红作为实体联接。
 icon7eaca9fc	voxel09-v2	蓝色发件盒正面掀开成两级阶梯，奶白方形消息条从上层抽出，底端留一格气泡尾。
-icon10af872e	voxel09-v2	深翡翠色正面像素便签夹下缘卷起露浅纸，奶白两条短笔划嵌在暗绿便签，一枚奶白短铅笔扣在左侧方槽。
+icon10af872e	glass_core_05-v1	明黄圆角厚实便签纸页，左上轻折微卷并带三条柔和浅灰短横线，无底板。
 icon2bedef5f	voxel09-v2	莓粉阶梯修图框两侧拉开，奶白手柄在框中自然形成宽 M 波形，两端嵌入像素缺口。
-cn_jianying	voxel09-v2	黑白阶梯剪辑框的两根短片带交错成剪切接点，中部镂一个纤窄菱形，上下两端方块错层。
+cn_jianying	glass_core_redo_r2_01-v1	深炭黑与冷银上下对称交叠的流畅剪切刀口双翼，锐利干净居中，无底板。 返修重点：runs/glass_core_04/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。 返修重点：runs/glass_core_redo_r1_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 icon8adb1731	voxel09-v2	一枚像素绿叶斜立，被奶白修图夹夹住低端，主脉挖成深绿短阶，叶尖为浅黄绿方尖。
-cn_dewu	voxel09-v2	墨黑像素鉴别架张开两级对称短门，一只奶白极简球鞋鞋头从方槽伸出，保持黑白对比和鉴别功能，不加字牌。
+cn_dewu	glass_core_redo_r3_01-v1	冰青与极光蓝对角折层棱镜菱形，中心切出干净对称的斜向镂空切槽，无文字无底板。 返修重点：runs/glass_core_02/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。 返修重点：runs/glass_core_redo_r1_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。 返修重点：runs/glass_core_redo_r2_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 cn_maoyan	voxel09-v2	朱红电影取票机顶端两只粗阶梯猫耳，奶白猫脸的两枚红色眼睛居中有深色窄瞳，底部短方槽只伸一片奶白票。
 cn_damai	voxel09-v2	彩虹短阶七瓣花扇围合成奶白票券的缺口，彩色瓣由紫、蓝、绿、黄、橙、红向外分开，不加字牌。
 cn_fliggy	voxel09-v2	亮黄像素猪旅行箱两只短阶耳在提手外，鼻子为浅橙双孔扣，眼睛为两颗深色方粒。
 icon772f00fa	voxel09-v2	朱红的像素分拣滚筒与白色 JDL 识别短标嵌在同一段弧形发件槽，奶白快递盒从槽内露半格。
 cn_fcbox	voxel09-v2	蜂蜜黄色六边阶梯快递柜正面有三条短黑色门缝，奶白微缩快递从中央深色方口探出。
 cn_xiaoxiang	voxel09-v2	清新绿色像素象拱出的短象鼻是篮子的提把，两个方耳抬起，单只清楚深色方眼，前筐两暗格。
-icon3e617b7c	voxel09-v2	钴蓝和湖绿两个方阶互扣成穿孔的连接结，侧边一枚短奶白信号块由中间穿过。
-iconf7872952	voxel10-v1	做成阶梯银灰迷你相机：前景紧靠一侧的宽深蓝镜头和上方左侧翻起一层的方形取景窗，共用灰色机身的错层边缘。镜头偏置且肉眼可见内凹、外轮廓异形。
-icon34b2a969	voxel10-v1	将一枚蓝灰阶梯大齿轮嵌在不对称的小透明深蓝调节匣，左下短拨杆与齿轮内孔真正互相咬合，外廓有独立深灰档位缺口。
+icon3e617b7c	glass_core_05-v1	翠绿与天蓝两条粗圆弧互相缠绕成饱满双心无穷环，曲线通透利落，无底板。
+iconf7872952	glass_core_05-v1	石墨银精密圆润光学镜头模块，外圈金属斜角环抱深海蓝多层玻璃镀膜镜片与一点星光，无底板。
+icon34b2a969	glass_core_05-v1	拉丝银灰与冷白双环精密齿轮，外圈匀称齿牙与三根简洁辐条托住内环轴承，无底板。
 icone913221f	voxel10-v1	奶白阶梯云开一个宽方阶缺角，金黄太阳从内孔的偏左上位置透过去，云体形成不对称的蓝色回形下层，将日头和云的穿套关系作为识别重点。
-icon7168d3b6	voxel10-v1	一台开着门的前视深蓝像素金库，中央奶白菱口内缩，右上两块蓝方片掀开成为短的 C 缺口装置，下方有清楚的小承接台。
-icond79aaee0	voxel10-v1	朱红台阶圆形像素银行压印机，将奶白的银行币形识别窗按四段回弯的折角搭出来，中间留工字形负空间，不要只用一个光滑的工字。
-iconcaf18e47	voxel10-v1	红色台阶形车载导航图板的中央内凹出奶白反折小路，下方短钴蓝和朱红两段底部路线；顶层嵌准确 du 短标，整件图板自然形成下窄上宽的定位形，不附单独地图。
-cn_alipan	voxel10-v1	把暖白色开口环做成云盘仓正视滑门，左段旋开露一枚奶白文件从深紫盘槽探出，三段可见台阶形成独立下沿，保留蓝紫和偏右开口，不画通用圆圈牌。
-cn_xingtu	voxel11-v1	画一枚低矮炭黑像素调色推杆，柠檬青半透光片从左下推进中心，黑框右侧沿小轨道拉开变成开口。光片有亮暗两层、轮廓仍显露原标绿光团，去掉镜头圆壳。
-cn_flash	voxel11-v1	一台青蓝像素闪送柜台正面只用奶白向右的闪电形出件洞，转折做成宽阶；短青蓝柜台脚和上侧开口塑造独立小邮局形状，右下留一截奶白包裹从洞中伸出，无手提，无文字。
-icon3b4ed28f	voxel12-v2	蓝色像素鲸正面微微偏转，尾鳍从一侧阶梯抬起，奶白腹面与一枚深色方眼保留识别。
+icon7168d3b6	glass_core_03-v1	宝石蓝平滑圆环与内部菱形方孔错位叠合，右上角切出利落三角形折角缺口，无底板。
+icond79aaee0	glass_core_03-v1	朱红圆润正圆环内嵌一枚对称镂空方孔古钱币变形结构，左右两侧水平开口断开，无底板。
+iconcaf18e47	glass_core_02-v1	朱红饱满定位水滴图钉，中心圆孔切出蓝白分明的内圈指示核，底部带一小抹阴影感弧面无底板。
+cn_alipan	glass_core_03-v1	宝蓝与冰青双层旋转折带云朵三角形，中央留出柔和三角光孔，无底板。
+cn_xingtu	glass_core_redo_r1_01-v1	荧光青与电光紫交叉叠层的流光菱形星芒，边缘柔和通透如棱镜，无底板。 返修重点：runs/glass_core_04/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
+cn_flash	glass_core_02-v1	鲜亮橘蓝双色动感闪电圆弧与简洁折角弧线叠合，斜向张力明显，去小字去底板。
+icon3b4ed28f	glass_core_03-v1	海蓝圆润小鲸鱼向右游弋，翘起分叉尾鳍与头顶小水珠柔和一体，无底板。
 icon6c6f3039	voxel12-v2	钴蓝像素问答孔由三个奶白宽阶梯折臂互扣而成，中央留深蓝贯通负形，外形靠三臂撑开。
 icon0b5b5de5	voxel12-v2	奶白短耳狗从绯红像素存钱柜窗口探头，以金奶油色旧钱币做柜内方形槽，去掉所有促销字。
 icon77690ba0	voxel12-v2	深红像素报摊用三段台阶托起薄奶白新闻卡，页面只留一枚显眼的红色回折开口。
@@ -2419,18 +2419,18 @@ icon18a2dcc0	voxel12-v2	三段红黄绿厚像素订档立于奶白青蓝新闻�
 iconf6f00f21	voxel12-v2	亮黄色像素配送车正面，顶部有两处短方阶的送餐盒，深色袋鼠轮廓化为提手切口。
 icona28c69ec	voxel12-v2	暖朱红像素验价戳的正面奶白值字由一个完整宽笔画窗镂成，深一阶握把自然从边缘延伸。
 iconfbf419c6	voxel12-v2	绯红像素半开书盒的奶白三道阶梯书脊向右上汇合托起一枚固定方阶星尖，保留原标红白星路。
-icon5fb722f8	voxel12-v2	朱红互联结由四段有厚度的方块编织，前后的台阶露出白色交叉空口。
-icon51f29e09	voxel12-v2	蓝红双色通信台的转接大孔分成两段台阶，左蓝右红，整合一处清楚奶白5G短标，不加hello字。
-iconec37fc1d	voxel12-v2	深炭与薄荷青像素运动架，正面大K折角本身形成跑带的折弯，底部有不对称短脚。
+icon5fb722f8	glass_core_05-v1	朱红平滑一笔盘绕的立体中国结菱形绳扣，结瓣对称饱满带微渐变，无底板。
+icon51f29e09	glass_core_05-v1	天蓝与亮红两条飘逸斜交圆弧如双翼托起圆润地球曲线，光感简洁，无底板。
+iconec37fc1d	glass_core_redo_r1_01-v1	深梅紫与亮粉交叠折带形成轻盈向右跃动字母轮廓，转折饱满利落，无底板。 返修重点：runs/glass_core_04/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 icon6f7cb843	voxel13-v2	靛蓝湖蓝交替的正视像素地球，由外缘四段有短阶的云层包拢，冷蓝色块剪影保留。
 icon82131de8	voxel13-v2	奶白像素键盘露蓝色方键阵列，正面一枚小彩色 G 嵌进斜出的空格键边角。
-icond9692392	voxel13-v2	钴蓝与翡翠像素浪头向中间打卷，台阶形成开口，左下仅一枚奶白海沫块和主浪相扣。
+icond9692392	glass_core_rescue_01-v1	翠青到宝石蓝顺滑螺旋海浪折带，向内卷抱留出一处圆润深蓝中心空洞，无底板。
 icon0de60207	voxel13-v2	深蓝和浅蓝两朵像素云咬成一个完整的云储存仓，向下打开一处短插槽，无字。
-icon686d7b9d	voxel13-v2	石墨色的正面像素代码小盒，奶白猫头的双尖耳从深槽沿缘探出，留空耳间和短尾。
+icon686d7b9d	glass_core_redo_r2_01-v1	深石墨黑简化圆脸小猫耳剪影，柔和饱满猫耳与向上轻翘卷尾，无底板。 返修重点：runs/glass_core_03/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。 返修重点：runs/glass_core_redo_r1_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 z_copilot	voxel13-v2	蓝绿橙紫四段像素织带在中心互扣，形成一枚转折短框和一处有方向的方孔，无字。
 z_signal	voxel13-v2	钴蓝像素对话盒的奶白气泡缘由分开的四段短阶接起，后侧露一段见缝的厚蓝轮廓。
 z_duckduckgo	voxel13-v2	奶白像素小鸭头正面微偏，橘色宽嘴与深色方眼嵌进脸部，颈部绿色领结由两段方阶围成。
-icon0f9efefb	voxel14-v2	两条蓝青厚像素折带一左一右穿越一处空隙，上部蓝折向右、下部青短翼向下，正面形成一只轻折飞鸟。
+icon0f9efefb	glass_core_03-v1	薄荷青与天蓝两片折纸翼羽交叠向上飞掠，羽面柔和渐变利落清晰，无底板。
 iconbcf8f934	voxel14-v2	蓝色阶梯计时环围住短页，下半窗镶进一枚亮黄的宽阶勾，两处孔将夹框和勾头连起来。
 icon1858fed2	voxel14-v2	一只由珊瑚红、青蓝和橙黄多面厚积木拼出的小鹦鹉正面微侧，深色方眼带一处奶白高光，左侧短喙像两片交叠的翻译页。
 icon65160541	voxel14-v2	朱红像素字典扒出一扇奶白折角页，红壳与页边扣住一枚准确的短标「有道」，不加出版社字。
@@ -2444,12 +2444,12 @@ os_scan	voxel14-v2	暖黄像素扫描视窗由四枚厚浅米色短臂合拢，�
 iconee43f5cf	voxel15-v1	改成红心与短绿皮构成的独立竖直像素放映器，用下面能转动的小阶梯旋钮托住上半空的奶白播放孔，取掉散籽，只留两颗深色籽形控制件。
 icon0a9bfd3b	voxel15-v1	做成鲜红像素资讯显示终端，上方厚奶白台阶把架子扣成两处嵌槽，正面屏窗留下干净的 IT 单短标，机脚与台阶自然扣合，不画气泡。
 icon1aff5109	voxel15-v1	换成朱红和奶白的正面像素灶台，左侧炭黑锅圈和右侧短阶把手是大面构造。正面的奶白厨字嵌在真正内陷的烤箱门，顶面只露极少一层，不画整口炖锅。
-iconee382298	voxel15-v1	用两根前景奶白和炭黑的粗像素对话短带互相交穿成完整斜叉 X，白色和奶白边沿在两臂全段可辨，中心保留透口，下面不垫任何圆形或方形徽章。
+iconee382298	glass_core_redo_r2_01-v1	深炭黑与冷银极简双笔画斜向交叉X形标志，一条厚实一条轻细透出锋利现代感，无底板。 返修重点：runs/glass_core_04/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。 返修重点：runs/glass_core_redo_r1_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 z_gemini	voxel15-v1	用红黄绿蓝四块顺阶的独立色板像书页一样交扣，中央掏出向四角延伸的尖形星光负形，外轮廓是四方向有宽窄变化的展开折页，保留原标四色、不画平面渐变。
 z_slack	voxel15-v1	设计四块不同厚度的短阶抽屉，青绿黄红分别从中心空洞的四边向外滑开，每块末端和侧边小块都露一阶，整体仍读回 Slack 四色风车，不做平面井字。
-cn_docs	voxel15-v1	画一枚处于展开中的蓝色共享文档簿，白色“T”形双片折页从中间向上撑出一处箭头尖，右上只露薄青绿色折角，原标箭形由页片自身组成。
+cn_docs	glass_core_03-v1	天蓝圆角竖向折叠纸页，右上角翻折微翘，正面三条简洁粗横线留白，无底板。
 iconbfaf3ffc	voxel15-v1	橙色像素虎牙双短耳连接一台横向直播箱，虎面只作为开口上沿，真正内凹的灰橙屏幕下方仅露两枚厚奶白虎牙，奶白播放键切在阴影中。
-icond11cee4c	voxel15-v1	做成头朝前的小蓝黑开口音响，奶白K形鼓架是面板两侧实体斜梁，中央下沉深蓝方扬声孔，顶部略露一条窄钴蓝台阶，不加耳机。
+icond11cee4c	glass_core_redo_r1_01-v1	天蓝圆环缺口中嵌入一枚向右微倾的纯白大写折角字母形状，饱满几何感无底板。 返修重点：runs/glass_core_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 os_manager	voxel15-v1	一台可掀开的钴蓝防护检查匣，右侧门板退两阶露出浅米白盾夹和一枚实际蓝色短勾，门槛形成方槽，用方形机体区别常规盾底。
 z_threads	voxel16-v1	用炭黑像素绕线轮正视，奶白标志线自右上收进中心短横，内部像单层小 a，从右下绕向左下和正上形成同一根线，尾端保持圆弧向上回钩。留清晰内外双环开口，不画放大镜斜杆或孤立字牌。
 icon2f3b55bc	voxel18-v1	Front-facing red pixel 3D glasses, thick dark stepped bridge, red left and blue right lenses on an ivory frame.
@@ -2468,15 +2468,15 @@ os_docs	voxel20-v1	Cobalt stepped paper scroll with two ivory horizontal strokes
 icon5333e404	voxel20-v1	Two-layer azure stepped file folder and ivory cloud latch, small azure ES recessed into the latch, square file tab cleanly visible.
 icon289f9089	voxel19-v2	Azure shipping box with a cream address band and a single white 100 inset along its stepped lid, square pull slot on front.
 iconeec1d0f5	voxel19-v2	A mostly front-facing ivory pixel conversation character with two royal blue oval eyes and a low squared chat tail, a side fold in violet and cobalt.
-icon4807296f	voxel19-v2	Turquoise stepped baggage trolley with ivory camel head and hump forming the upright handle, two tiny wheels tucked under front ledge.
+icon4807296f	glass_core_02-v1	青碧双翼简笔飞骆驼仰首剪影，圆润驼峰与前伸颈部轮廓辨识度极高，无底板。
 icon58e5150d	voxel19-v2	An ivory stepped envelope with a vermilion raised letter closure shaped as Chinese 邮, use red only on closure and slot.
-icon14175855	voxel19-v2	Jade stepped upright airport gate shaped as a chunky ivory lowercase U, a narrow ivory orbital strip threading through both uprights and around the front.
+icon14175855	glass_core_02-v1	天蓝向上攀升的极简客机尾翼与弧形航迹环交叠，曲率顺滑干净，无底板。
 icondd7cdd81	voxel19-v2	Warm grey and silver chunky stepped electric-car charging dock in almost exact front view, inset single vermilion BYD mark across the wide center panel.
 rank_2a2733e79e	voxel19-v2	Mint and ivory stepped insurance document holder, its main snap is a jade green C-shaped segmented ring with a pearl gray ball locking in the top-right gap.
 iconb3978f8a	voxel17-v2	Blue stepped globe standing on a low blue foot, a thick ivory orbit wraps diagonally through its equator.
 icon8af3ce61	voxel17-v2	Azure blue pocket wallet with chunky corners, ivory front pocket and gold-over-ivory bank cards peeking above.
 icon8bc45f6f	voxel17-v2	Front-facing ivory stepped compass dial with dark square pivot and wide chunky needle tipped red northeast and grey southwest.
-iconf77dd4e4	voxel17-v2	Warm ivory stepped little recorder with black and gray front bars and one tall red waveform bar, square vent on top edge.
+iconf77dd4e4	glass_core_05-v1	朱红与珊瑚橙圆润简约话筒胶囊，顶部细横栅槽与下方轻巧U形支架清晰易辨，无底板。
 icon5fe0b167	voxel17-v2	Two overlapping stairstep phone ends, cyan on left and violet on right, dark blue interlocking plug between them.
 icon56a529ba	voxel17-v2	Mint shield formed from broad pixel terraces and held together by an emerald lightning-bolt latch.
 icon9722ce79	voxel17-v2	Two interlocking broad periwinkle-blue and coral heart halves, pointed navy pixel tip and tiny integrated blue sensor tab.
@@ -2488,7 +2488,7 @@ iconb8d56861	voxel17-v2	Blue and ivory pixel voice keyboard with three cobalt ke
 iconcd9b3e0d	voxel17-v2	Beige stationery clipboard with wooden stepped border, three faint pressed lines and an orange-red short pencil tucked diagonally down its right edge.
 icon447e351a	voxel22-v1	橘红像素键盘将三枚短方键沿一条清楚的奶白大 S 形蛇形轨道整合，S 连续两次转弯，短键只保留底部三枚。
 icone658a024	voxel21-v1	正面红白阶梯快餐点餐窗口，白发眼镜和黑领结构成窗口左右的活动扣片，窗口下方露一块金黄鸡腿，不画桶、文字或广告。
-iconf67861eb	voxel21-v1	正面亮橙像素 ATM，小体积奶白银行卡横插在台阶凹槽，暗橙下方开存取钱方孔，面板仅保留准确的平安两字。
+iconf67861eb	glass_core_redo_r2_01-v1	亮橙平滑折纸状小口袋轮廓，袋口微弧带白色高光翻边与温暖渐变，去小字无底板。 返修重点：runs/glass_core_03/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。 返修重点：runs/glass_core_redo_r1_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 iconbb2b51a9	voxel21-v1	小型金黄像素点唱机，正面有外露深橙像素唱片的半圆槽，左上青蓝播杆咬合，右下只留压印 K。
 iconb43cd39f	voxel21-v1	正面奶白像素搜索窗，上方四段品牌色台阶贯通成 G 形查找轨道，钴蓝短滑块从 G 右侧伸出，不画放大镜或手柄。
 icon46ffef4e	voxel21-v1	橙鱼、绿鱼折成两个锁扣，共同咬住一张青白台阶旅行卡的拱形缺口，保留两条不同颜色的鱼头和两只眼睛，卡片露一角即可。
@@ -2524,7 +2524,7 @@ icon79c6ccc2	voxel28-v1	深蓝阶梯登机牌夹以红色木棉花为绕轴扣�
 icon19d62212	voxel28-v1	钴蓝行李航班牌做成宽矮阶梯底槽，奶白纸飞机用大三角折面从右上滑进槽，尾部有清楚的对折尖角，不要圆盘或钟面。
 cn_iflyrec	voxel28-v1	深海军蓝宽阶耳型听筒积木，左侧把两级白色声波收入口中，中央暖白一个小三角嵌为真正播放键，底端露出清楚的一小段已转写蓝白条纹。
 icon0bc0728c	voxel28-v1	朱红像素书台从左下朝右上翻起一张奶白斜页，单处朱红起点短标融入斜页边，左侧凹口可见已读页厚，靠托架体现阅读。
-icon9963183e	voxel28-v1	玫红像素拆盒器有两片斜开的纸翼，奶白纸盒在下方被展开，凹陷的玫红封口用一处白色 VIP、两级厚红阶固定，整体无手提袋把手。
+icon9963183e	glass_core_02-v1	洋红丝滑折带弯成优雅斜向V形绸结，转折处带柔和粉红渐变过渡，去小字与底板。
 iconcafbfaaf	voxel28-v1	从正前方略见顶的奶白子弹列车装进青蓝站台门槽，列车鼻子下端尖长前伸，窄长深蓝整片前窗、一双小短灯、底下两根青色像素平行轨，勿出现汽车轮胎。
 iconb2fe6cf7	voxel28-v1	正面蓝色阶梯机械倒数计数器，奶白两枚独立翻牌在中央显示 2 和 3，从青蓝右侧摇柄往下露一段待翻牌，取消台历双环。
 cn_scanking	voxel27-v1	Cobalt document scanner with square folded cover corners and a round blue Q optic embedded into the scanning hinge; one ivory paper protrudes.
@@ -2613,8 +2613,8 @@ generic_clapper	voxel38-v1	青蓝像素折叠场记夹，奶白条纹场记杆�
 generic_camera	voxel38-v1	暖奶油像素折叠即时相机的小望远梯台，青绿可收缩镜筒向前滑出，左下接一张半吐出的深青相纸，正面红短拨钮卡在实际台阶中，去通用平背盒。
 z_coze_v1	voxel41-v1	把奶白扣子做成前视的小翻盖工作台，顶部两枚深蓝眼睛镶在带笑奶白方扣上，紫粉短带只在右下两个透孔中穿出，右下布边有两阶真实空隙，脸上绝不走线。不写字。
 icon6dc620f3	voxel39-v1	黑色立式阶梯短视频小转盘，中央只有一枚大奶白抖音四分音符，明确左边青色和右边红色两片同轮廓半步错位紧贴音符，中间看见白面和单孔，机身无红蓝边、无金币与标记。
-icon5fc79114	voxel42-v1	Vermilion stepped ancient coin with a square open central hole and ivory ring acting as the actual twist gate in a tiny cream currency dock. No version digits.
-icon6058bc00	voxel42-v1	Cobalt staircase crescent and one lower cobalt circular rod form an incomplete clockwork gate around a porcelain wrap, one ivory coin holds its inner axle.
+icon5fc79114	glass_core_03-v1	绛红圆厚环内上下两根竖柱夹住居中方孔，结构端庄如简化玉璧，无底板。
+icon6058bc00	glass_core_03-v1	深海蓝交叠错落的立体折带菱形环，左右折角对称透出中央亮白菱孔，无底板。
 icond48f654d	voxel42-v1	Scarlet stepped crate with a large open white ring serving as the handle on top, inset capital YH made of white bent struts in the front ventilation notch, no promo.
 iconeeda8887	voxel43-v2	Azure cloud storage terminal with white broad stepped cloud cover and one cerise upload-shaped lever passing through its center, open triangular slot under it, no 5G or AI labels.
 icon4fa65500	voxel43-v2	Cobalt blue pixel storage vault with a white three-step cloud opening and one short visible cream 123 pressed into the cobalt lower release rail, no ads.
@@ -2790,7 +2790,7 @@ cn_kouyu	voxel85-v1	钴蓝对话录音器的奶白气泡内部以黄色粗 100 �
 cn_xueersi	voxel85-v1	由两层浅蓝正方题板与一条米白提问形短梁咬合成抽拉学习器，问号末端两级，与原标的淡蓝马赛克关联。
 icond1a8044b	voxel85-v1	橙红词汇抽认盒正面上下两片独立圆阶卡，上片奶白「不」是托扣，下片只露一颗奶白短记忆签，取消小字。
 iconf0d3dc7b	voxel83-v1	橙色顺乘客台车顶是一枚清楚的奶白宽弧，两颗方灯左右呼应，下部用两颗浅橙座椅区分拼车。
-icona9faa1cb	voxel87-v1	让四色四段变为搜索仪的环形镜筒，中心嵌一枚少量冷蓝反光的透镜，右边嵌一个兼为 G 短横部的大蓝阶梯握柄，右上两段保持明显开口，识别为搜索。
+icona9faa1cb	glass_core_05-v1	红黄绿蓝四段顺滑渐变正圆开口字母G轮廓，横杠利落饱满光学居中，无底板。
 icon9b5d3195	voxel87-v1	画一件正面的三层青绿工具树匣，三件宽度递减的阶梯抽屉留清楚奶白拨片和缝，顶桩偏浅薄荷；最下层抽屉拉出一级以露浅色实物凹槽，奶白短柄底留空。
 icon7a6c8ee9	voxel87-v1	做一件双槽视频磁片架，用两条朱红短抽屉右进右出，上短下长；左侧折角夹与中层抽屉拼出原标红 L 台阶，奶白外边只出现在两个窄锁口，不画白牌。
 cn_gaotu	voxel87-v1	画一册朱红偏橙的在线课程竖书从中央展开一阶，奶白练习页沿正面书脊折入，书页上有作为榫扣的一处完整清楚「高」，去掉写实课桌和其他字。
@@ -3013,7 +3013,7 @@ rank_6e986eb318	voxel164-v1	粉紫课程转盘由两段渐变阶环围成，中�
 icon59333be8	voxel166-v1	亮蓝阶口中的奶白 S 型折纸从顶端抽出并穿回下层，中央空槽保留，像一段可折叠的办事路线。
 iconcf62607b	voxel166-v1	亮蓝选车短台的左侧托一枚奶白环表，朱红小指针从下缘短阶转入，前右小车白色风挡真实突出，去掉促销字。
 iconaea2b6c6	voxel171-v1	朱橙出租房的柜窗由两段米白折柱自然推出一把钥匙，红墙和窗孔略高低错落，删全名。
-icon1d726ef7	voxel174-v1	炭黑播放器以内嵌青绿短阶气泡槽托一枚亮黄绿音符形按键，底槽与短把互相错开，保留黄绿双色。
+icon1d726ef7	glass_core_redo_r1_01-v1	荧光青绿与亮紫斜切错层的圆润单音符，顶部气泡缺口呼应汽水律动，无底板。 返修重点：runs/glass_core_01/v1/review.tsv。请严格保持纯净透明无底板、清晰负形、光学居中，48 px 锐利易辨。
 icond5b869ea	voxel174-v1	朱橙听书台的奶白五根振幅块压住右下浅杏书脊，左槽露出米白短页，保持原声纹斜向。
 rank_559fa19081	voxel174-v1	钴蓝大键有四瓣圆阶按帽，围住奶白大开书的一角，不写百度字样和宣传词，用大键和书的结构区分。
 rank_6329e13c13	voxel178-v1	暖黄票据匣的左前暖白短币夹中央保留绿色短钱符一次，右侧前移朱橙折票边，去时长和营销数字。
