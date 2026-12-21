@@ -534,6 +534,62 @@ final class IconBackdrop {
         return result;
     }
 
+    /**
+     * Shifts asymmetric silhouettes toward their visual center of mass while keeping safe rim clearance.
+     * Always computed on the untransformed source so icons stay aligned across foreground material modes.
+     */
+    private static float[] opticalOffset(Bitmap source, RectF card, float fgWidth, float fgHeight) {
+        int width = source.getWidth(), height = source.getHeight();
+        if (width < 2 || height < 2 || fgWidth <= 0f || fgHeight <= 0f) return new float[]{0f, 0f};
+        int grid = 32;
+        float minX = 1f, maxX = 0f, minY = 1f, maxY = 0f;
+        double sumAlpha = 0d, sumX = 0d, sumY = 0d;
+        for (int row = 0; row < grid; row++) {
+            int y = Math.min(height - 1, sampleCoordinate(row, height, grid));
+            float ny = (y + 0.5f) / height;
+            for (int col = 0; col < grid; col++) {
+                int x = Math.min(width - 1, sampleCoordinate(col, width, grid));
+                int alpha = Color.alpha(source.getPixel(x, y));
+                if (alpha < 24) continue;
+                float nx = (x + 0.5f) / width;
+                if (nx < minX) minX = nx;
+                if (nx > maxX) maxX = nx;
+                if (ny < minY) minY = ny;
+                if (ny > maxY) maxY = ny;
+                sumAlpha += alpha;
+                sumX += nx * alpha;
+                sumY += ny * alpha;
+            }
+        }
+        if (sumAlpha <= 0d || minX > maxX || minY > maxY) return new float[]{0f, 0f};
+        float bboxX = 0.5f * (minX + maxX);
+        float bboxY = 0.5f * (minY + maxY);
+        float comX = (float) (sumX / sumAlpha);
+        float comY = (float) (sumY / sumAlpha);
+        float optX = bboxX + 0.72f * (comX - bboxX);
+        float optY = bboxY + 0.55f * (comY - bboxY);
+        float dxNorm = Math.max(-0.085f, Math.min(0.085f, 0.5f - optX));
+        float dyNorm = Math.max(-0.075f, Math.min(0.075f, 0.5f - optY));
+        float shiftX = dxNorm * fgWidth;
+        float shiftY = dyNorm * fgHeight;
+        float safeMargin = Math.min(card.width(), card.height()) * 0.08f;
+        float visLeft = card.centerX() + (minX - 0.5f) * fgWidth;
+        float visRight = card.centerX() + (maxX - 0.5f) * fgWidth;
+        float visTop = card.centerY() + (minY - 0.5f) * fgHeight;
+        float visBottom = card.centerY() + (maxY - 0.5f) * fgHeight;
+        if (shiftX > 0f) {
+            shiftX = Math.min(shiftX, Math.max(0f, (card.right - safeMargin) - visRight));
+        } else {
+            shiftX = -Math.min(-shiftX, Math.max(0f, visLeft - (card.left + safeMargin)));
+        }
+        if (shiftY > 0f) {
+            shiftY = Math.min(shiftY, Math.max(0f, (card.bottom - safeMargin) - visBottom));
+        } else {
+            shiftY = -Math.min(-shiftY, Math.max(0f, visTop - (card.top + safeMargin)));
+        }
+        return new float[]{shiftX, shiftY};
+    }
+
     static void drawForegroundOnBackdrop(Canvas canvas, RectF bounds, Bitmap source, IconTone tone,
                                          IconBackdrop b, Paint fgPaint) {
         if (source == null || source.isRecycled() || bounds.isEmpty()) return;
@@ -569,7 +625,12 @@ final class IconBackdrop {
             float fit = Math.min(card.width() / source.getWidth(), card.height() / source.getHeight());
             float scale = fit * b.iconScaleFactor() * (tone == null ? 1f : tone.scaleFactor());
             float hw = source.getWidth() * scale / 2f, hh = source.getHeight() * scale / 2f;
-            RectF dest = new RectF(card.centerX() - hw, card.centerY() - hh, card.centerX() + hw, card.centerY() + hh);
+            float[] offset = b.isEnabled() ? opticalOffset(source, card, hw * 2f, hh * 2f) : new float[]{0f, 0f};
+            RectF dest = new RectF(
+                    card.centerX() - hw + offset[0],
+                    card.centerY() - hh + offset[1],
+                    card.centerX() + hw + offset[0],
+                    card.centerY() + hh + offset[1]);
             if (dest.width() >= 16f && foreground.getWidth() > dest.width() * 2.1f && foreground.getHeight() > dest.height() * 2.1f) {
                 drawn = Bitmap.createScaledBitmap(foreground, Math.max(1, foreground.getWidth() / 2),
                         Math.max(1, foreground.getHeight() / 2), true);
