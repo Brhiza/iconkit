@@ -3,10 +3,10 @@
 Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。吐司玻璃采用纯净透明异形前景，默认启用统一「图标底板」引擎中的「液态玻璃」预设，可在客户端自由切换「曜石暗 / 浅混搭 / 液态玻璃 / 清透原彩」4 套预设及「纯白 / 柔灰 / 柔彩」兼容卡片，并调节圆角、超椭圆连续曲率、玻璃染色/浓度/色散、品牌配色/自选色、底面明度反差、高光柔光落影、前景材质与边距缩放，导出与预览一致。可与吐司拟物、吐司方糖、吐司像素、吐司流光、吐司轻拟物、吐司方物同时安装。
 
 <!-- toast:begin -->
-0.1.0-dev · 100 / 3,882 枚图标 · 日期页 0 / 31 · 4,651 个目标包名
+0.1.0-dev · 已适配 100 枚图标（常用 T1 100/160） · 覆盖 388 个包名 · 邮件按需适配
 <!-- toast:end -->
 
-采用稀疏开发起步：仅收录本套已完成定稿（当前已就绪 100 枚），开发包按已就绪子集构建，正式构建要求全目录定稿及相应来源记录。[玻璃图标来源](design/glass-sources.tsv)
+采用常用核心先行 + 邮件按需适配模式：完成常用 T1 核心定稿及来源核验即可正式发布，其余应用按用户邮件反馈持续增补。[玻璃图标来源](design/glass-sources.tsv)
 
 ## 使用
 
@@ -18,7 +18,7 @@ Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需
 
 ## 构建
 
-检出 `pack/glass`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。可用 `python3 tools/check_pack_sources.py glass` 核验来源完整性，详见[构建说明](framework/README.md)。开发构建用于本机验证，正式构建要求全目录定稿及相应来源记录。
+检出 `pack/glass`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。可用 `python3 tools/check_pack_sources.py glass` 核验来源完整性，详见[构建说明](framework/README.md)。开发构建用于本机验证，正式构建要求全部现存图标均通过来源核验且常用 T1 核心定稿就绪。
 
 [公共框架](framework/README.md) · [橘子 UI](https://github.com/Brhiza/orange-ui) · [图标来源](design/glass-sources.tsv) · [第三方声明](assets/NOTICE.txt)
 
