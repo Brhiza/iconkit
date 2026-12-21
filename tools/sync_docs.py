@@ -39,7 +39,7 @@ def summary():
         finished_dates = sum(k.startswith('calendar_d') for k in finished)
         return version, (f'{version} · {len(finished)-finished_dates:,} / {len(icons)-dates:,} 枚图标'
                          f' · 日期页 {finished_dates} / {dates} · {len(exact | fallback):,} 个目标包名')
-    url = f'https://github.com/Brhiza/iconkit/releases/tag/toast-v{version}'
+    url = f'https://github.com/Brhiza/tusi-icons/releases/tag/toast-v{version}'
     return version, f'[下载 {version}]({url}) · {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名'
 
 

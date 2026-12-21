@@ -1,6 +1,6 @@
-# IconKit
+# 吐司图标包框架
 
-Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + 橘子 UI（`orange-ui`），提供启动组件映射、个性版 APK 签名及静态主题导出。完整应用见 [吐司拟物](https://github.com/Brhiza/iconkit/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/iconkit/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/iconkit/tree/pack/voxel)。
+Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + 橘子 UI（`orange-ui`），提供启动组件映射、个性版 APK 签名及静态主题导出。完整应用见 [吐司拟物](https://github.com/Brhiza/tusi-icons/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/tusi-icons/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/tusi-icons/tree/pack/voxel)。
 
 ## Java
 

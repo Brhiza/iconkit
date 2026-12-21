@@ -1,6 +1,6 @@
 # 吐司方糖图标包
 
-Android 8.0 及以上，图标与导出可离线使用，无需 Root。吐司方糖采用柔软的立体造型和独立轮廓，可与吐司拟物、吐司像素同时安装。[官网下载](https://tusi.cc/download/toast-sugar) · [全部发布](https://github.com/Brhiza/iconkit/releases)
+Android 8.0 及以上，图标与导出可离线使用，无需 Root。吐司方糖采用柔软的立体造型和独立轮廓，可与吐司拟物、吐司像素同时安装。[官网下载](https://tusi.cc/download/toast-sugar) · [全部发布](https://github.com/Brhiza/tusi-icons/releases)
 
 <!-- toast:begin -->
 1.1.1 · 3,841 枚图标 · 4,626 个包名
