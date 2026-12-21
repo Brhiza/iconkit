@@ -2987,7 +2987,7 @@ toast_feedback_walkie	vivo对讲机	工具	com.vivo.walkietalkie
 toast_feedback_superimage	SuperImage Pro	摄影	com.zhenxiang.superimage.pro	
 toast_feedback_tyranor	Tyranor	游戏	com.akira.tyranoemu	
 toast_feedback_shaft	Shaft	社交	ceui.lisa.pixiv ceui.pixiv.shaft	
-toast_feedback_ctrip_business	携程商旅	旅行	com.ctrip.ct	
+toast_feedback_ctrip_business	携程商旅	出行	com.ctrip.ct	
 toast_feedback_moepal	MoePal	工具	com.moecloud.helper	
 toast_feedback_watermarkcam	修改水印相机	摄影	com.hcn.mm	
 toast_feedback_gxrs	广西人社	生活服务	com.example.gxcs_app	
@@ -3002,10 +3002,10 @@ toast_feedback_notistar	NotiStar	工具	com.samsung.systemui.notilus
 toast_feedback_vivoclub	vivo社区	社交	com.vivo.club	
 toast_feedback_legado	阅读	阅读	io.legato.kazusa	
 toast_feedback_astrobox	AstroBox	工具	moe.astralsight.astrobox	
-toast_feedback_ciaywall	次元壁纸	壁纸	me.alzz.awsl	
+toast_feedback_ciaywall	次元壁纸	个性化	me.alzz.awsl	
 toast_feedback_photoncamera	光子相机	摄影	com.hinnka.mycamera	
 toast_feedback_memory	日子	工具	com.chenupt.memory	
-toast_feedback_healthresearch	运动健康研究	健康	com.vivo.health.healthresearch	
+toast_feedback_healthresearch	运动健康研究	运动健康	com.vivo.health.healthresearch	
 toast_feedback_haylousound	Haylou Sound	工具	com.yingsheng.haylousound	
 toast_feedback_vivogames	vivo小游戏	游戏	com.vivo.minigamecenter	
 toast_feedback_ppcat	皮皮喵	阅读	com.gentle.ppcat	
@@ -3014,7 +3014,7 @@ toast_feedback_magictools	奇妙工具箱	工具	com.magicalstory.toolbox
 toast_feedback_ciyuanji	次元姬小说	阅读	com.xunyou.rb	
 toast_feedback_moeli	Moeli 阅读	阅读	top.moeli.reader.moeli_bookreader	
 toast_feedback_shizukurunner	ShizukuRunner	玩机工具	com.shizuku.uninstaller	
-toast_feedback_wallhaven	WallHaven	壁纸	wallhaven.top	
+toast_feedback_wallhaven	WallHaven	个性化	wallhaven.top	
 toast_feedback_bangumi	Bangumi	社交	com.czy0729.bangumi	
 toast_feedback_tiebafrosted	TiebaFrosted	社交	com.tiebafrosted.app	
 toast_feedback_dllibrary	DL Library	阅读	jp.co.eisys.dlsitebook.prod	
@@ -3041,13 +3041,13 @@ toast_feedback_yuanluobo	元萝卜	工具	top.bienvenido.saas.i18n
 toast_feedback_fpa	FPA	工具	fun.fpa	
 toast_feedback_shanxinongxin	山西农信	金融	cn.com.nxy.mbank.shanxi	
 toast_feedback_paperforge	PaperForge	工具	cn.paperforge.app	
-toast_feedback_chinatax	电子税务局	生活	cn.gov.chinatax.gt4.app	
+toast_feedback_chinatax	电子税务局	生活服务	cn.gov.chinatax.gt4.app	
 toast_feedback_qrpro	QR二维码&条形码扫描仪PRO	工具	com.gamma.scan2	
 toast_feedback_startravel	StarTravel	工具	com.startravel.app	
 toast_feedback_stellar	Stellar	工具	roro.stellar.manager	
 toast_feedback_agc88	AGC 8.8 相机	摄影	com.samsung.agc.gcam88	
 toast_feedback_agc84	AGC 8.4 相机	摄影	com.agc.gcam84	
-toast_feedback_minzhengtong	民政通	生活	com.neusoft.jmggfw	
+toast_feedback_minzhengtong	民政通	生活服务	com.neusoft.jmggfw	
 toast_feedback_ehviewerxjs	EhViewer 绿色版	阅读	com.xjs.ehviewer	
 toast_feedback_hipercalc	HiPER Calc Pro	工具	cz.hipercalc.pro	
 toast_feedback_deemo2	花雨旋律	游戏	com.hasu.deemo2	
@@ -3063,7 +3063,7 @@ toast_feedback_winlator	Winlator 11.0 CN	工具	com.winlator
 toast_feedback_liantongzhijia	联通智家	智能设备	com.woapp.hebei	
 toast_feedback_guangya	光鸭云盘	工具	com.guangshanyun.pan	
 toast_feedback_bcr	BCR	工具	com.chiller3.bcr	
-toast_feedback_weathermaster	WeatherMaster	生活	com.pranshulgg.weather_master_app	
+toast_feedback_weathermaster	WeatherMaster	生活服务	com.pranshulgg.weather_master_app	
 toast_feedback_xiaodou	小豆	工具	com.larus.doubaom	
 toast_feedback_safetyhub	安全	系统	com.google.android.apps.safetyhub	
 toast_feedback_googlewellbeing	数字健康	系统	com.google.android.apps.wellbeing	
@@ -3132,7 +3132,7 @@ toast_mail_70ce830374	杀戮尖塔	游戏	com.humble.SlayTheSpire
 toast_mail_d7d8075e82	水智星2.0 天天一泉 商家端	生活服务	com.example.ttyqadmin_szx	
 toast_mail_e5b8d775a1	万兴脑图	办公	com.edrawsoft.mindmaster	
 toast_mail_b18b6a213c	新日出行	出行	com.lixfz.center.app	
-toast_mail_237d8b4003	血压记录	健康	com.bp.app	
+toast_mail_237d8b4003	血压记录	运动健康	com.bp.app	
 toast_mail_4c31b0e69d	羊跳跳	工具	com.sheepskip.app	
 toast_mail_5565a2c7df	AIR-Look	摄影	com.air.airlook	
 toast_mail_483a1ce524	jmtt2mic	阅读	opensource.jmtt2mic	
@@ -3168,7 +3168,7 @@ toast_mail_96da31ca2b	CraftEcho Icons	个性化	com.bytemyth.craftecho.icons
 toast_mail_4bdff3978e	Cross Profile Test App	玩机工具	com.android.cts.crossprofilepermissioncontrol	
 toast_mail_ee57e9332b	Filmix	摄影	com.jason.filmlut_mobile	
 toast_mail_1531a40984	FrameMark	摄影	com.framemark.native.qa20261106uiv2	
-toast_mail_12f9aef53c	Glass 光栅壁纸	壁纸	studio.glassraster	
+toast_mail_12f9aef53c	Glass 光栅壁纸	个性化	studio.glassraster	
 toast_mail_98d8900b7d	HXAudio Pro	音乐	com.lab.hxaudio	
 toast_mail_ad1aa535e2	INSIDE	游戏	com.inside.port	
 toast_mail_e0815682e0	iOS26	个性化	com.light.AE26	
@@ -3203,7 +3203,7 @@ toast_mail_9d066518f9	到到	工具	com.jdxd
 toast_mail_27dfef3311	电子书	阅读	com.chaozh.iReader	
 toast_mail_95f38c4c2b	东方赢家	金融	com.dfzq.winner	
 toast_mail_857e083675	堆叠信号	玩机工具	com.sdmnx.signalstyle	
-toast_mail_b886b35092	方特旅游	旅行	com.hytch.ftthemepark	
+toast_mail_b886b35092	方特旅游	出行	com.hytch.ftthemepark	
 toast_mail_be295f6e06	粉象生活	购物	com.n_add.android	
 toast_mail_899fd9b3f8	高德NEO	出行	com.autonavi.amapair	
 toast_mail_fe31d293ef	咕噜咕噜	娱乐	com.himrsc.viz com.jymqfh.xee com.asjdhjhd.mgd.p5	
@@ -3501,7 +3501,7 @@ toast_mail_17787044d8	TalkAI练口语	教育	com.app.chatspeak2023
 toast_mail_004385fb31	SDGun社区	社交	com.appbyme.app283982	
 toast_mail_5da6c8a468	Aria	影音	com.aria.music	
 toast_mail_2d97ee2129	AiCloud	工具	com.asustek.aicloud	
-toast_mail_9808b3d7c4	宝贝云	生活	com.bby.client	
+toast_mail_9808b3d7c4	宝贝云	生活服务	com.bby.client	
 toast_mail_731b577d64	小X分身	工具	com.bly.dkplat	
 toast_mail_66314440cf	夜间护眼	工具	com.chenai.ieyes	
 toast_mail_e50ac5e40d	移动云手机	工具	com.chinamobile.hycloudphone	
@@ -3511,7 +3511,7 @@ toast_mail_cf2baee511	小福家	社交	com.coocaa.familychat
 toast_mail_3ceb311b41	当贝家	工具	com.dangbei.remotecontroller	
 toast_mail_4077c1efc7	小当竞拍	购物	com.dh.auction	
 toast_mail_81955f78f5	加加电池	工具	com.dijia1124.plusplusbattery	
-toast_mail_a3e03450c3	归否	生活	com.dyz.myas	
+toast_mail_a3e03450c3	归否	生活服务	com.dyz.myas	
 toast_mail_a2161e5e8b	EDIFIER Connect	工具	com.edifier.edifierconnect	
 toast_mail_fa85133633	艾莫音乐	影音	com.example.mycompose.ammusic	
 toast_mail_767e59bd86	小猿智能设备	教育	com.fenbi.megrez.parent	
@@ -3521,9 +3521,9 @@ toast_mail_b36e372372	云之家	办公	com.kdweibo.client
 toast_mail_6572966ebb	欢心乐学	教育	com.lily.stu	
 toast_mail_787189c960	RD Client	办公	com.microsoft.rdc.android	
 toast_mail_6a13a01d3c	泰剧兔	影音	com.miku.tool	
-toast_mail_18f242ee92	宁路	生活	com.ningway.app	
-toast_mail_4231c6e409	宁路	生活	com.ningway.me	
-toast_mail_34205bbf2d	我的宁夏	生活	com.nx.nxapp	
+toast_mail_18f242ee92	宁路	生活服务	com.ningway.app	
+toast_mail_4231c6e409	宁路	生活服务	com.ningway.me	
+toast_mail_34205bbf2d	我的宁夏	生活服务	com.nx.nxapp	
 toast_mail_c93caeab4b	汉印错题	教育	com.poooli.printer	
 toast_mail_e104d49d73	Z-Lib	阅读	com.positron_it.zlib	
 toast_mail_2c9459195d	BBPlayer	影音	com.roitium.bbplayer	
@@ -3531,7 +3531,7 @@ toast_mail_205241c453	极梦匠	教育	com.sanyuehuakai.blueRobot
 toast_mail_1316228d18	Scandit Demo	工具	com.scandit.demoapp	
 toast_mail_872174d3ce	热血足球联盟HD	游戏	com.spriteStage.soccer	
 toast_mail_c45b40d3be	千聊	教育	com.thinkwu.live	
-toast_mail_f3b4126389	笑容加	健康	com.usmile.health	
+toast_mail_f3b4126389	笑容加	运动健康	com.usmile.health	
 toast_mail_8ebd204b6f	新东方乐词	教育	com.xdf.recite	
 toast_mail_2607614043	小鸡游戏世界	游戏	com.xiaoji.xtouch	
 toast_mail_ddd0849e93	黔农云	金融	csii.com.qny	
@@ -3541,8 +3541,8 @@ toast_mail_1a1f14d3d6	mcpro24fps	摄影	lv.mcprotector.mcpro24fps.red
 toast_mail_2b750884b0	KiotViet 管理	办公	net.citigo.kiotviet.manager	
 toast_mail_f55bfb6c33	易上网	工具	rwy.baoan.netsupervisor	
 toast_mail_8a38ce4978	连连控	工具	ry.asklink.mobile	
-toast_mail_13183f7dae	nian	生活	sa.nian.so	
-toast_mail_4924646f75	30天内练出六块腹肌	健康	sixpack.sixpackabs.absworkout	
+toast_mail_13183f7dae	nian	生活服务	sa.nian.so	
+toast_mail_4924646f75	30天内练出六块腹肌	运动健康	sixpack.sixpackabs.absworkout	
 toast_mail_951f5e6105	无痛单词	教育	tech.xiangzi.painless	
 toast_mail_2333db1339	Nekogram	社交	tw.nekomimi.nekogram	
 toast_mail_7bda251085	弟子归	阅读	uni.UNI8B56641	
@@ -3758,7 +3758,7 @@ toast_mail_da719b685f	Sparking ZERO	游戏	org.nx2a.t010035f022078000
 toast_mail_dc4aa62132	PChat	社交	vip.psou.pchat	
 toast_mail_df9905871f	柳州银行	金融	cn.bolz.mobilebank.liuzhou	
 toast_mail_306ea5a551	WB	个性化	cn.wb.miui	
-toast_mail_cef4ec79e6	比亚迪闪充	生活	com.byd.flashcharge	
+toast_mail_cef4ec79e6	比亚迪闪充	生活服务	com.byd.flashcharge	
 toast_mail_4e42bd7358	OneGlass Color	个性化	com.eatos.oneglass.colors	
 toast_mail_1ff956cd8d	磨砂玻璃	个性化	com.example.moshaboli	
 toast_mail_8f131deea6	iOS水晶鹅卵石第二版	个性化	com.huanxi.uplrxjy	
@@ -3832,7 +3832,7 @@ toast_mail_feb20b86b8	北大法宝	阅读	uni.UNIAB1D001
 toast_mail_86249c3ab9	橙宝助手	生活服务	uni.app.UNI055B7AD	
 toast_mail_5fa880df0a	Temp Mail	办公	app.fakesmail.com	
 toast_mail_423045f094	MiniReel	影音	app.minireel.minireel	
-toast_mail_dc05a6babe	Poppin	美化	bludocs.iconpack.poppin	
+toast_mail_dc05a6babe	Poppin	个性化	bludocs.iconpack.poppin	
 toast_mail_f930d2de0e	OGM	影音	cc.oogm	
 toast_mail_2853a4e75d	电影天堂	影音	cc.vod.film	
 toast_mail_5885cabf23	Mural	社交	chat.mural.android	
@@ -3849,25 +3849,25 @@ toast_mail_d6d2cce9f1	口袋改版工具盒	工具	com.pokemon.tools
 toast_mail_1cf91bdae6	悠GBA模拟器	游戏	com.poketools.gba.emulator	
 toast_mail_8638cf37d1	民生山西	生活服务	com.runsdata.socialsecurity.shanxi	
 toast_mail_a71a8c59ef	Samsung Free	新闻阅读	com.samsung.android.app.spage	
-toast_mail_535e1ca597	裝置維護	系统工具	com.samsung.android.lool	
-toast_mail_ca883423ff	三星功能扩展	系统工具	com.samsung.feature.extension	
-toast_mail_3da1831c5e	PENUP	绘画	com.sec.penup	
+toast_mail_535e1ca597	裝置維護	系统	com.samsung.android.lool	
+toast_mail_ca883423ff	三星功能扩展	玩机工具	com.samsung.feature.extension	
+toast_mail_3da1831c5e	PENUP	摄影	com.sec.penup	
 toast_mail_b53f458ff3	Mola相机	摄影	com.shijiexiangxian.mola	
 toast_mail_ec50b9b386	MP4Fix	影音	com.smamolot.mp4fix	
-toast_mail_608578477b	Snaptube	下载	com.snaptube.premium	
+toast_mail_608578477b	Snaptube	工具	com.snaptube.premium	
 toast_mail_6703c46f83	GhostSam	工具	com.snothin.ghostsam	
 toast_mail_3a126e8636	Vyrbe	音乐	com.vyrbe.music	
 toast_mail_d4b115ad6e	佐糖	摄影	com.wangxutech.picwish	
 toast_mail_3e9b576bdd	神奇宝贝图鉴	工具	com.yuzebin.pokemon	
 toast_mail_3556e66991	DFRoot	工具	df.root	
 toast_mail_8127024e49	e维身份	生活服务	eweishenfen.app	
-toast_mail_1aafa0c3d8	Veilo	美化	io.github.aureliomo.glassui	
-toast_mail_1c5263a11c	星调	系统工具	io.github.oneuicontrol.app	
-toast_mail_ae6ac54985	One UI 小窗补全计划	系统工具	io.github.s24u.popupscale	
-toast_mail_0b5b17d52c	One UI X	系统工具	io.github.soclear.oneuix	
+toast_mail_1aafa0c3d8	Veilo	个性化	io.github.aureliomo.glassui	
+toast_mail_1c5263a11c	星调	玩机工具	io.github.oneuicontrol.app	
+toast_mail_ae6ac54985	One UI 小窗补全计划	玩机工具	io.github.s24u.popupscale	
+toast_mail_0b5b17d52c	One UI X	玩机工具	io.github.soclear.oneuix	
 toast_mail_5077844997	驾考宝典摩托车	出行	moto.app.good	
 toast_mail_72eee385f3	Cirno	工具	nep.timeline.cirno	
-toast_mail_950a776c4e	OneDesign	美化	qyz.onedesign	
+toast_mail_950a776c4e	OneDesign	个性化	qyz.onedesign	
 toast_mail_fabcb94fd2	网盘解析	工具	uni.app.UNI405A741	
 toast_mail_f7a39e2fdc	Cherrygram	社交	uz.unnarsx.cherrygram	
 toast_mail_113f28941a	海雀	智能设备	com.alcidae.smarthome	
@@ -3878,9 +3878,9 @@ toast_mail_9b79107fca	兜风	出行	com.dofun.travel
 toast_mail_b07a46a324	91毒舌电影	娱乐	com.ds91C150000V260818.T150253	
 toast_mail_381cf391d0	达州银行	金融	com.dzccb.mbank	
 toast_mail_5a5448a9ee	极品飞车：最高通缉	游戏	com.ea.games.nfs13_row	
-toast_mail_048038f766	华为创新研究	健康	com.huawei.study.hiresearch	
+toast_mail_048038f766	华为创新研究	运动健康	com.huawei.study.hiresearch	
 toast_mail_fb9fdc82ed	BILIBILIAS	娱乐	com.imcys.bilibilias	
-toast_mail_8f0f49074d	川骨通	健康	com.medicloud.gkyyclient	
+toast_mail_8f0f49074d	川骨通	运动健康	com.medicloud.gkyyclient	
 toast_mail_c4e74de320	通联好老板	金融	com.merservice.client.release	
 toast_mail_46470e4f77	视频转换器	摄影	com.xvideostudio.videocompress	
 toast_mail_70f458d500	in动	工具	com.yichang.indong	
@@ -3890,7 +3890,7 @@ toast_mail_9a8fdd6741	AiPPT制作师VIP版	办公	com.ysg.ai.pptmaker
 toast_mail_03d70d47f3	Device Info	玩机工具	com.ytheekshana.deviceinfo	
 toast_mail_17abfb06eb	聚合彩种	工具	linyp.app.UNI406A036	
 toast_mail_22de64bf3c	电影猎手	娱乐	m20260324212218.h1af9d2	
-toast_mail_ab1ffc1985	Sense2图标包	美化	com.fungus.iconpack.sense2	
+toast_mail_ab1ffc1985	Sense2图标包	个性化	com.fungus.iconpack.sense2	
 generic_bank_red	银行卡 · 红	金融		
 generic_bank_blue	银行卡 · 蓝	金融		
 generic_bank_green	银行卡 · 绿	金融		
