@@ -9,3 +9,5 @@ Android launcher component names checked against:
 - mistiness-iconpack (https://github.com/cjycsm/mistiness-iconpack)
 Shared component metadata and OEM package records are maintained in design/evidence/components-oem.tsv and design/evidence/components-historical.tsv. No third-party icon images are included.
 All trademarks belong to their respective owners.
+
+本包专绘图标的原标参考与校验信息见 design/light-sources.tsv，商标及标志归各自权利人所有。
