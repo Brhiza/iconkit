@@ -141,8 +141,25 @@ class BuildTests(unittest.TestCase):
         path.write_text(json.dumps(dict(style='flow',updates='toast-flow',grade=False,smartisan='yes')))
         with self.assertRaises(ValueError):
             Product(self.root)
+        path.write_text(json.dumps(dict(style='flow',updates='toast-flow',grade=False,release_mode='on_demand')))
+        p_od = Product(self.root)
+        self.assertEqual(p_od.release_mode, 'on_demand')
+        self.assertTrue(p_od.on_demand)
+        path.write_text(json.dumps(dict(style='flow',updates='toast-flow',grade=False,release_mode='invalid')))
+        with self.assertRaises(ValueError):
+            Product(self.root)
         (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{pkg}" android:versionCode="2" android:versionName="1.2.3"><application android:label="吐司测试图标包">{providers}</application></manifest>')
         path.write_text(json.dumps(dict(style='toast',updates='toast-demo',grade=True)))
+        with self.assertRaises(ValueError):
+            Product(self.root)
+        toast_pkg = 'com.alice.toast'
+        toast_prov = ''.join(f'<provider android:authorities="{toast_pkg}.{s}"/>' for s in ('updates', 'feedback', 'icons'))
+        (self.root/'AndroidManifest.xml').write_text(
+            f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{toast_pkg}" '
+            f'android:versionCode="1" android:versionName="1.0.0">'
+            f'<application android:label="吐司拟物图标包">{toast_prov}</application></manifest>'
+        )
+        path.write_text(json.dumps(dict(style='toast',updates='toast-skeuomorphic',grade=True,release_mode='on_demand')))
         with self.assertRaises(ValueError):
             Product(self.root)
 
