@@ -6,6 +6,8 @@ import zlib
 from pathlib import Path
 from zipfile import ZipFile
 from PIL import Image
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'framework'))
 import templates
 from cache import ImageCache
 from icon_resources import pack, verify, PREFIX
@@ -88,7 +90,33 @@ class BuildTests(unittest.TestCase):
         product=Product(self.root)
         self.assertEqual(product.filename('debug'),'toast-demo-icon-pack-1.2.3-debug.apk')
         self.assertEqual(product.custom,'吐司测试 · 自选')
+        self.assertIn('STYLE="demo"',product.java())
         self.assertIn('UPDATES="toast-demo"',product.java())
+        self.assertFalse(product.smartisan)
+        self.assertIn('SMARTISAN=false;',product.java())
+        for style, expected in [('sugar', False), ('voxel', False), ('flow', False), ('glass', False), ('light', True)]:
+            pkg_s = 'com.alice.toast.' + style
+            prov_s = ''.join(f'<provider android:authorities="{pkg_s}.{suffix}"/>' for suffix in ['updates','feedback','icons'])
+            (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{pkg_s}" android:versionCode="1" android:versionName="0.1.0-dev"><application android:label="吐司测试图标包">{prov_s}</application></manifest>')
+            path.write_text(json.dumps(dict(style=style,updates='toast-'+style,grade=False)))
+            p = Product(self.root)
+            self.assertEqual(p.smartisan, expected)
+            self.assertIn(f'SMARTISAN={str(expected).lower()};', p.java())
+        path.write_text(json.dumps(dict(style='light',updates='toast-light',grade=False,smartisan=False)))
+        self.assertFalse(Product(self.root).smartisan)
+        flow_pkg = 'com.alice.toast.flow'
+        flow_prov = ''.join(f'<provider android:authorities="{flow_pkg}.{s}"/>' for s in ('updates', 'feedback', 'icons'))
+        (self.root/'AndroidManifest.xml').write_text(
+            f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{flow_pkg}" '
+            f'android:versionCode="1" android:versionName="0.1.0-dev">'
+            f'<application android:label="吐司测试图标包">{flow_prov}</application></manifest>'
+        )
+        path.write_text(json.dumps(dict(style='flow',updates='toast-flow',grade=False,smartisan=True)))
+        self.assertTrue(Product(self.root).smartisan)
+        path.write_text(json.dumps(dict(style='flow',updates='toast-flow',grade=False,smartisan='yes')))
+        with self.assertRaises(ValueError):
+            Product(self.root)
+        (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{pkg}" android:versionCode="2" android:versionName="1.2.3"><application android:label="吐司测试图标包">{providers}</application></manifest>')
         path.write_text(json.dumps(dict(style='toast',updates='toast-demo',grade=True)))
         with self.assertRaises(ValueError):
             Product(self.root)

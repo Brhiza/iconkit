@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 
 /** Shared thumbnail/full icon decoder with cached R.drawable IDs and isolated pack pool. */
 final class IconLoader {
-    private static final Pattern STRICT_KEY = Pattern.compile("[ts]/[a-zA-Z0-9_]+");
+    private static final Pattern STRICT_KEY = Pattern.compile("[tsr]/[a-zA-Z0-9_]+");
     private final Context app;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final LruCache<String, Bitmap> cache;
@@ -79,7 +79,14 @@ final class IconLoader {
         if (key != null && key.startsWith("u/")) return new FileInputStream(LocalIcons.file(app, key));
         if (!isValidKey(key)) throw new FileNotFoundException();
         String id = key.substring(2);
-        if (key.startsWith("s/")) return app.getAssets().open("smartisan/" + id + ".png");
+        if (key.startsWith("s/")) {
+            if (!Product.SMARTISAN) throw new FileNotFoundException();
+            return app.getAssets().open("smartisan/" + id + ".png");
+        }
+        if (key.startsWith("r/")) {
+            try { return app.getAssets().open("series/" + id + ".webp"); }
+            catch (IOException ignored) { return app.getAssets().open("series/" + id + ".png"); }
+        }
         int res = drawableId(id);
         if (res == 0) throw new FileNotFoundException();
         return app.getResources().openRawResource(res);
@@ -89,14 +96,21 @@ final class IconLoader {
         if (key != null && key.startsWith("u/")) return new FileInputStream(LocalIcons.file(context, key));
         if (!isValidKey(key)) throw new FileNotFoundException();
         String id = key.substring(2);
-        if (key.startsWith("s/")) return context.getAssets().open("smartisan/" + id + ".png");
+        if (key.startsWith("s/")) {
+            if (!Product.SMARTISAN) throw new FileNotFoundException();
+            return context.getAssets().open("smartisan/" + id + ".png");
+        }
+        if (key.startsWith("r/")) {
+            try { return context.getAssets().open("series/" + id + ".webp"); }
+            catch (IOException ignored) { return context.getAssets().open("series/" + id + ".png"); }
+        }
         int res = context.getResources().getIdentifier(id, "drawable", context.getPackageName());
         if (res == 0) throw new FileNotFoundException();
         return context.getResources().openRawResource(res);
     }
 
     boolean hasOriginalAsset(String id) {
-        if (id == null || !id.matches("[a-zA-Z0-9_]+")) return false;
+        if (!Product.SMARTISAN || id == null || !id.matches("[a-zA-Z0-9_]+")) return false;
         try (InputStream ignored = app.getAssets().open("smartisan/" + id + ".png")) {
             return true;
         } catch (IOException e) {

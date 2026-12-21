@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'framework'))
 from oem import audit, rows, write_variants
 
 
@@ -40,3 +42,22 @@ class OemInventoryTest(unittest.TestCase):
             self.packages.write_text('测试\tcom.test.files\n其他\t'+pkg+'\n')
             with self.assertRaises(ValueError):
                 audit(self.root)
+
+    def test_without_smartisan(self):
+        (self.root/'design/smartisan-preferences.tsv').unlink()
+        (self.root/'pack.json').write_text('{"style":"flow","updates":"toast-flow","grade":false}')
+        providers=''.join(f'<provider android:authorities="com.alice.toast.flow.{suffix}"/>' for suffix in ['updates','feedback','icons'])
+        (self.root/'AndroidManifest.xml').write_text(
+            f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.alice.toast.flow" '
+            f'android:versionCode="1" android:versionName="0.1.0-dev">'
+            f'<application android:label="吐司流光图标包">{providers}</application></manifest>'
+        )
+        dest = self.root/'variants.tsv'
+        write_variants(self.root, dest)
+        self.assertEqual(rows(dest), [])
+        report = self.root/'report.csv'
+        audit(self.root, report)
+        with report.open(encoding='utf-8-sig') as f:
+            _, tracked, candidate = csv.reader(f)
+        self.assertEqual(tracked[4:6], ['1', '未收录'])
+        self.assertEqual(candidate[:2], ['待核对', 'com.test.other'])

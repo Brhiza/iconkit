@@ -1,7 +1,11 @@
 package com.alice.toast
 
 import android.graphics.Bitmap
+import android.graphics.Canvas as AndroidCanvas
 import android.graphics.ColorMatrix as AndroidColorMatrix
+import android.graphics.Paint
+import android.graphics.RectF
+import android.util.LruCache
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -9,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key as compositionKey
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -17,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -65,6 +71,7 @@ internal fun ToastIconImage(
     size: Dp,
     modifier: Modifier = Modifier,
     fullRes: Boolean = false,
+    backdrop: IconBackdrop? = null,
 ) {
     if (key == null) {
         Box(
@@ -79,27 +86,34 @@ internal fun ToastIconImage(
         return
     }
     val targetPx = with(LocalDensity.current) { size.roundToPx().coerceIn(96, 256) }
-    val cachedInitial = remember(key, targetPx, fullRes) {
-        if (fullRes) loader.getCachedFull(key) ?: loader.getCachedThumbnail(key, targetPx)
-        else loader.getCachedThumbnail(key, targetPx)
-    }
-    val bitmap by produceState<Bitmap?>(initialValue = cachedInitial, key, targetPx, fullRes) {
-        val exact = if (fullRes) loader.getCachedFull(key) else loader.getCachedThumbnail(key, targetPx)
-        if (exact != null) {
-            value = exact
-        } else {
-            value = cachedInitial
-            value = withContext(Dispatchers.IO) {
-                if (fullRes) loader.loadFullSync(key) else loader.loadThumbnailSync(key, targetPx)
+    val bitmap = compositionKey(loader, key, targetPx, fullRes) {
+        val cachedInitial = remember(loader, key, targetPx, fullRes) {
+            if (fullRes) loader.getCachedFull(key) ?: loader.getCachedThumbnail(key, targetPx)
+            else loader.getCachedThumbnail(key, targetPx)
+        }
+        val bitmap by produceState<Bitmap?>(initialValue = cachedInitial, loader, key, targetPx, fullRes) {
+            val exact = if (fullRes) loader.getCachedFull(key) else loader.getCachedThumbnail(key, targetPx)
+            if (exact != null) {
+                value = exact
+            } else {
+                value = cachedInitial
+                value = withContext(Dispatchers.IO) {
+                    if (fullRes) loader.loadFullSync(key) else loader.loadThumbnailSync(key, targetPx)
+                }
             }
         }
+        bitmap
     }
-    val filter = remember(tone?.brightness, tone?.warmth, tone?.saturation, tone?.contrast) {
-        toastColorFilter(tone)
-    }
-    val scale = tone?.scaleFactor() ?: 1f
-    val current = bitmap
-    if (current != null) {
+    val current = bitmap?.takeUnless { it.isRecycled }
+    if (backdrop != null && backdrop.isEnabled) {
+        compositionKey(key, current, targetPx) {
+            BackdropIconImage(key, current, targetPx, tone, backdrop, modifier.size(size))
+        }
+    } else if (current != null) {
+        val filter = remember(tone?.brightness, tone?.warmth, tone?.saturation, tone?.contrast) {
+            toastColorFilter(tone)
+        }
+        val scale = tone?.scaleFactor() ?: 1f
         Image(
             bitmap = current.asImageBitmap(),
             contentDescription = null,
@@ -115,6 +129,78 @@ internal fun ToastIconImage(
     } else {
         Box(modifier = modifier.size(size))
     }
+}
+
+private data class BackdropPreviewKey(
+    val iconKey: String,
+    val source: Bitmap,
+    val targetPx: Int,
+    val toneKey: String?,
+    val backdropKey: String,
+)
+
+// Eviction only drops the cache reference. A Compose Image can still hold the bitmap.
+private val backdropPreviews = object : LruCache<BackdropPreviewKey, Bitmap>(8 * 1024 * 1024) {
+    override fun sizeOf(key: BackdropPreviewKey, value: Bitmap): Int =
+        key.source.allocationByteCount + value.allocationByteCount
+}
+
+internal val GlassShowcaseBrush = Brush.linearGradient(
+    listOf(Color(0xFF0E2356), Color(0xFF144C72), Color(0xFF156E7F), Color(0xFF0E224F)),
+)
+
+internal fun IconBackdrop?.useGlassShowcase(): Boolean = this != null && needsDarkPreview()
+
+@Composable
+private fun BackdropIconImage(
+    key: String,
+    current: Bitmap?,
+    targetPx: Int,
+    tone: IconTone?,
+    backdrop: IconBackdrop,
+    modifier: Modifier,
+) {
+    val toneKey = tone?.encode()
+    val backdropKey = backdrop.cacheKey()
+    val composite by produceState<Bitmap?>(null, key, current, targetPx, toneKey, backdropKey) {
+        value = if (current == null || current.isRecycled) null else withContext(Dispatchers.Default) {
+            val cacheKey = BackdropPreviewKey(key, current, targetPx, toneKey, backdropKey)
+            backdropPreviews.get(cacheKey) ?: renderBackdropPreview(current, targetPx, tone, backdrop)?.also {
+                backdropPreviews.put(cacheKey, it)
+            }
+        }
+    }
+    val rendered = composite
+    if (rendered != null) {
+        Image(
+            bitmap = rendered.asImageBitmap(),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = modifier,
+        )
+    } else {
+        Box(modifier = modifier)
+    }
+}
+
+private fun renderBackdropPreview(source: Bitmap, targetPx: Int, tone: IconTone?, backdrop: IconBackdrop): Bitmap? {
+    if (source.isRecycled) return null
+    val result = Bitmap.createBitmap(targetPx, targetPx, Bitmap.Config.ARGB_8888)
+    try {
+        IconBackdrop.drawForegroundOnBackdrop(
+            AndroidCanvas(result), RectF(0f, 0f, targetPx.toFloat(), targetPx.toFloat()),
+            source, tone, backdrop, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG),
+        )
+    } catch (e: RuntimeException) {
+        result.recycle()
+        if (source.isRecycled) return null
+        throw e
+    }
+    if (source.isRecycled) {
+        result.recycle()
+        return null
+    }
+    return result
 }
 
 @Composable
@@ -389,4 +475,47 @@ fun ToastImageIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimar
             lineTo(19.5f * u, 17f * u)
         }
         drawPath(p, color, style = st)
+    }
+
+@Composable
+fun ToastBackdropIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        drawRoundRect(color, Offset(3.6f * u, 3.6f * u), Size(16.8f * u, 16.8f * u), CornerRadius(4.6f * u), st)
+        drawCircle(color, 3.8f * u, Offset(12f * u, 12f * u), style = st)
+    }
+
+@Composable
+fun ToastSearchIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        drawCircle(color, 6.2f * u, Offset(10.8f * u, 10.8f * u), style = st)
+        drawLine(color, Offset(15.4f * u, 15.4f * u), Offset(19.8f * u, 19.8f * u), st.width, StrokeCap.Round)
+    }
+
+@Composable
+fun ToastBackIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        val p = Path().apply {
+            moveTo(14.5f * u, 5.2f * u)
+            lineTo(7.7f * u, 12f * u)
+            lineTo(14.5f * u, 18.8f * u)
+        }
+        drawPath(p, color, style = st)
+    }
+
+@Composable
+fun ToastCheckIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        val p = Path().apply {
+            moveTo(4.8f * u, 12.4f * u)
+            lineTo(9.8f * u, 17.4f * u)
+            lineTo(19.2f * u, 7f * u)
+        }
+        drawPath(p, color, style = st)
+    }
+
+@Composable
+fun ToastCloseIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        drawLine(color, Offset(6f * u, 6f * u), Offset(18f * u, 18f * u), st.width, StrokeCap.Round)
+        drawLine(color, Offset(18f * u, 6f * u), Offset(6f * u, 18f * u), st.width, StrokeCap.Round)
     }

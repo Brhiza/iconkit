@@ -38,15 +38,18 @@ def file_sha256(path):
 def checks(work):
     out = work / 'checks'
     out.mkdir()
-    run('javac', '--release', '11', '-encoding', 'UTF-8', '-d', out, *CORE.glob('*.java'), *Path('framework').glob('Check*.java'))
+    run('javac', '--release', '11', '-encoding', 'UTF-8', '-d', out,
+        *CORE.glob('*.java'), *(Path('tests') / n for n in ('Check.java', 'CheckApk.java', 'CheckThemes.java')))
     for name in ['Check', 'CheckThemes', 'iconkit.CheckApk']:
         run('java', '-ea', '-cp', out, name)
-    run(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'framework', '-p', 'test_*.py')
-    run(sys.executable, 'tests/test_compare_packs.py')
+    run(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py')
 
 
 def validate(product, release):
-    run(sys.executable, 'tools/catalog.py')
+    cmd = [sys.executable, 'tools/catalog.py']
+    if release:
+        cmd.append('--require-complete')
+    run(*cmd)
     from oem import audit
     audit(ROOT)
     if not product.base:
@@ -110,23 +113,38 @@ def stage_graded(product, work, use_cache):
     return {'version': grade_ver, 'entries': entries}
 
 
-def stage(product, work, cache, use_cache):
+def stage(product, work, cache, use_cache, release=False):
     from icon_resources import pack
+    from pack_data import materialize, write_staged_assets
     from templates import build_templates
     assets = work / 'assets'
     assets.mkdir()
-    for name in ('NOTICE.txt', 'aliases.tsv', 'appfilter.xml', 'catalog.tsv', 'drawable.xml',
-                 'launcher-labels.tsv', 'no-launcher.tsv', 'search-aliases.tsv'):
-        shutil.copyfile(Path('assets') / name, assets / name)
-    if (Path('assets') / 'series-icons.tsv').is_file():
-        shutil.copyfile(Path('assets') / 'series-icons.tsv', assets / 'series-icons.tsv')
-    from official import write_preferences
-    write_preferences(ROOT, assets / 'official-preferred.tsv')
-    from oem import write_variants
-    write_variants(ROOT, assets / 'official-variants.tsv')
-    shutil.copytree('assets/smartisan', assets / 'smartisan', copy_function=link_or_copy)
+    shutil.copyfile(Path('assets/NOTICE.txt'), assets / 'NOTICE.txt')
+    mat = materialize(ROOT, product, require_complete=release)
+    write_staged_assets(mat, assets)
+    if mat.is_sparse:
+        print(f'稀疏开发模式：打包 {len(mat.available_ids)} / {mat.master_count} 枚图标', flush=True)
+    if product.smartisan and mat.smartisan_refs:
+        sm_dst = assets / 'smartisan'
+        sm_dst.mkdir()
+        for ref in sorted(mat.smartisan_refs):
+            link_or_copy(ROOT / 'assets/smartisan' / f'{ref}.png', sm_dst / f'{ref}.png')
     res = work / 'res'
-    shutil.copytree('res', res, ignore=shutil.ignore_patterns('drawable-nodpi'), copy_function=link_or_copy)
+    def _ignore_res(directory, names):
+        rel = Path(directory).resolve().relative_to((ROOT / 'res').resolve())
+        ignored = set()
+        if rel == Path('.'):
+            ignored.update({'drawable-nodpi', 'xml'} & set(names))
+        elif rel == Path('values'):
+            ignored.update({'alias_icons.xml', 'package_icons.xml'} & set(names))
+        return ignored
+    shutil.copytree('res', res, ignore=_ignore_res, copy_function=link_or_copy)
+    (res / 'xml').mkdir(parents=True, exist_ok=True)
+    (res / 'xml/appfilter.xml').write_bytes(mat.appfilter_bytes)
+    (res / 'xml/drawable.xml').write_bytes(mat.drawable_xml_bytes)
+    (res / 'values').mkdir(parents=True, exist_ok=True)
+    (res / 'values/alias_icons.xml').write_bytes(mat.alias_icons_xml_bytes)
+    (res / 'values/package_icons.xml').write_bytes(mat.package_icons_xml_bytes)
     grade_state = stage_graded(product, work, use_cache)
     graded = work / 'graded'
     launcher = res / 'mipmap-xxhdpi/ic_launcher.png'
@@ -135,9 +153,30 @@ def stage(product, work, cache, use_cache):
     shutil.copyfile(graded / 'toast_self.png', launcher)
     try:
         pack(graded, res / 'drawable-nodpi', cache)
+        series_src = ROOT / 'assets/series'
+        active_series_files = [
+            series_src / f'{row[3]}.png' for row in mat.series_rows
+            if (series_src / f'{row[3]}.png').is_file()
+        ]
+        if active_series_files:
+            if product.grade:
+                series_graded = work / 'series_graded'
+                series_graded.mkdir()
+                series_list = work / 'series-grade-list.txt'
+                series_list.write_text(
+                    '\n'.join(str(p.resolve()) for p in sorted(active_series_files)) + '\n',
+                    encoding='utf-8',
+                )
+                run(*JAVA, 'build', series_graded, '@' + str(series_list))
+            else:
+                series_graded = work / 'series_src_active'
+                series_graded.mkdir()
+                for p in active_series_files:
+                    link_or_copy(p, series_graded / p.name)
+            pack(series_graded, assets / 'series', cache)
     finally:
         cache.close()
-    build_templates(product, work / 'templates', assets, res / 'drawable-nodpi', BT, JAR)
+    build_templates(product, work / 'templates', assets, res / 'drawable-nodpi', BT, JAR, res_dir=res)
     return grade_state
 
 
@@ -268,14 +307,14 @@ def build(args, work):
     DIST.mkdir(exist_ok=True)
     use_cache = not args.no_cache
     cache = ImageCache(DIST / '.images-cache.json', product.package, use_cache)
-    grade_state = stage(product, work, cache, use_cache)
+    grade_state = stage(product, work, cache, use_cache, release=release)
     compile_app(product, work)
     output = sign(product, work, release)
     verify_cmd = [sys.executable, 'tests/verify.py', output]
     if product.grade:
         verify_cmd.extend(['--graded-dir', work / 'graded'])
     run(*verify_cmd)
-    run('bash', 'tools/verify-custom.sh', output)
+    run('bash', 'tools/verify_custom.sh', output)
     publish_local(product, work, args.mode, output, cache, grade_state)
 
 

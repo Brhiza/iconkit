@@ -73,8 +73,16 @@ final class CustomPack {
         try {
             KeyStore store=signingStore();
             iconkit.PackMapping.Labels labels=CustomUiApps.launchers(context,false);
-            new PackWriter(labels).build(context.getApplicationInfo().sourceDir,tmp,smartisanFirst,
-                    seriesOverrides,choices,labels.entries.keySet(),progress,tone!=null && tone.hasAny()?tone:null,
+            boolean useOriginals=Product.SMARTISAN && smartisanFirst;
+            Map<String,String> safeChoices=choices;
+            if(!Product.SMARTISAN && choices!=null) {
+                safeChoices=new java.util.LinkedHashMap<>();
+                for(Map.Entry<String,String> e:choices.entrySet()) {
+                    if(e.getValue()!=null && !e.getValue().startsWith("s/")) safeChoices.put(e.getKey(),e.getValue());
+                }
+            }
+            new PackWriter(labels).build(context.getApplicationInfo().sourceDir,tmp,useOriginals,
+                    seriesOverrides,safeChoices,labels.entries.keySet(),progress,tone!=null && tone.hasAny()?tone:null,
                     LocalIcons.directory(context),cancelled);
             if(cancelled!=null && cancelled.get()) throw new InterruptedIOException("已取消导出");
             progress.accept("正在使用本机密钥签名并保存");

@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -46,8 +50,7 @@ internal fun ExportScreen(
 ) {
     val colors = OrangeTheme.colors
     val layoutDir = LocalLayoutDirection.current
-    val rec = ExportDialog.recommendedForDevice()
-    val profile = state.toneProfile
+    var showAllFormats by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -84,103 +87,132 @@ internal fun ExportScreen(
                     Spacer(Modifier.height(12.dp))
                 }
 
-                OrangePreferenceCategory(title = "外观与微调") {
-                    OrangeSwitchPreference(
-                        title = "优先使用锤子原版",
-                        summary = "按已核对的官方原图匹配，缺图保留吐司原创",
-                        checked = state.preferOriginals,
-                        enabled = !state.exportBusy,
-                        onCheckedChange = { state.setPreferOriginalsValue(it) },
-                    )
-                    OrangePreferenceDivider()
-                    val activeSeriesCount = state.enabledSeries.size
-                    val deviceSeriesHits = state.apps?.entries?.count {
-                        it.id !in state.choices && it.isSeriesReplaced(state.enabledSeries)
-                    }
-                    OrangeNavigationPreference(
-                        title = "优先使用系列图标",
-                        summary = "银行、网盘、影视、音乐等同类统一外形，点击勾选并预览替换",
-                        value = when {
-                            activeSeriesCount == 0 -> "关闭"
-                            deviceSeriesHits != null -> "已选 $activeSeriesCount 类 · $deviceSeriesHits 款"
-                            else -> "已选 $activeSeriesCount 类"
-                        },
-                        enabled = !state.exportBusy,
-                        leading = { ToastGridIcon(size = 20.dp, tint = colors.primary) },
-                        onClick = { state.showSeriesSheet = true },
-                    )
-                    OrangePreferenceDivider()
-                    OrangeNavigationPreference(
-                        title = "全局图标微调",
-                        summary = "调整整套吐司原创大小、亮度与冷暖",
-                        value = if (profile.global.isDefault) "默认" else profile.global.summary(),
-                        enabled = !state.exportBusy,
-                        leading = { ToastTuneIcon(size = 20.dp, tint = colors.primary) },
-                        onClick = { state.showGlobalToneSheet = true },
-                    )
-                    OrangePreferenceDivider()
-                    OrangeNavigationPreference(
-                        title = "单枚图标微调",
-                        summary = "单枚参数优先于全局",
-                        value = if (profile.overrideCount() == 0) "0 枚" else "${profile.overrideCount()} 枚",
-                        enabled = !state.exportBusy,
-                        leading = { ToastRedrawIcon(size = 20.dp, tint = colors.primary) },
-                        onClick = { state.showOverrideListSheet = true },
-                    )
-                }
-
-                Spacer(Modifier.height(14.dp))
-
-                OrangePreferenceCategory(title = "桌面图标包") {
-                    ExportFormatRow(
-                        target = ExportDialog.APK,
-                        subtitle = "安装后在桌面选用，无试用限制",
-                        recommended = rec == ExportDialog.APK,
-                        enabled = !state.exportBusy,
-                        onClick = { onRequestCreateFile(ExportDialog.APK, false) },
-                    )
-                }
-
-                Spacer(Modifier.height(14.dp))
-
-                OrangePreferenceCategory(title = "厂商主题") {
-                    val themes = listOf(
-                        Triple(ExportDialog.VIVO, "320 px（可选 192 px 兼容），≤2000 图", rec == ExportDialog.VIVO),
-                        Triple(ExportDialog.HUAWEI, "完整主题壳，混搭只选「图标」", rec == ExportDialog.HUAWEI),
-                        Triple(ExportDialog.HONOR, "完整主题壳，自动控容 ≤96 MB", rec == ExportDialog.HONOR),
-                        Triple(ExportDialog.XIAOMI, "完整主题壳，需设计师或工具导入", rec == ExportDialog.XIAOMI),
-                        Triple(ExportDialog.OPPO, "ColorOS 12+ 建议直接用 APK", rec == ExportDialog.OPPO),
-                    )
-                    themes.forEachIndexed { idx, (fmt, sub, isRec) ->
-                        if (idx > 0) OrangePreferenceDivider()
-                        ExportFormatRow(
-                            target = fmt,
-                            subtitle = sub,
-                            recommended = isRec,
+                OrangeCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    contentPadding = PaddingValues(14.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            OrangeText(
+                                text = "个性版 APK（推荐）",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.textPrimary,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            OrangeText(
+                                text = state.exportSummary(),
+                                fontSize = 12.sp,
+                                color = colors.textSecondary,
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        OrangeButton(
+                            onClick = { state.openAppearance(AppearanceTab.BACKDROP) },
                             enabled = !state.exportBusy,
-                            onClick = { state.exportConfirm = ExportConfirmState(fmt) },
+                            style = OrangeButtonStyle.Secondary,
+                            minHeight = 32.dp,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                        ) {
+                            OrangeText("微调", fontSize = 12.sp, color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    OrangeText(
+                        text = "安装后在桌面图标包设置中选择「${Product.CUSTOM}」，无试用限制。",
+                        fontSize = 12.sp,
+                        color = colors.textSecondary,
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+                    OrangeButton(
+                        onClick = { onRequestCreateFile(ExportDialog.APK, false) },
+                        enabled = !state.exportBusy,
+                        style = OrangeButtonStyle.Primary,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        OrangeText("导出个性版 APK", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                OrangeCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                    onClick = { showAllFormats = !showAllFormats },
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        OrangeText(
+                            text = "更多导出格式（厂商主题 / Magisk / PNG）",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.textPrimary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        OrangeText(
+                            text = if (showAllFormats) "收起" else "展开",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.primary,
                         )
                     }
                 }
 
-                Spacer(Modifier.height(14.dp))
+                if (showAllFormats) {
+                    Spacer(Modifier.height(10.dp))
+                    OrangePreferenceCategory(title = "厂商主题") {
+                        val themes = listOf(
+                            ExportDialog.VIVO to "320 px（可选 192 px 兼容），≤2000 图",
+                            ExportDialog.HUAWEI to "完整主题壳，混搭只选「图标」",
+                            ExportDialog.HONOR to "完整主题壳，自动控容 ≤96 MB",
+                            ExportDialog.XIAOMI to "完整主题壳，需设计师或工具导入",
+                            ExportDialog.OPPO to "ColorOS 12+ 建议直接用 APK",
+                        )
+                        themes.forEachIndexed { idx, (fmt, sub) ->
+                            if (idx > 0) OrangePreferenceDivider()
+                            ExportFormatRow(
+                                target = fmt,
+                                subtitle = sub,
+                                recommended = false,
+                                enabled = !state.exportBusy,
+                                onClick = { state.exportConfirm = ExportConfirmState(fmt) },
+                            )
+                        }
+                    }
 
-                OrangePreferenceCategory(title = "其他导出") {
-                    ExportFormatRow(
-                        target = ExportDialog.MAGISK,
-                        subtitle = "KernelSU / APatch / Magisk 通用",
-                        recommended = false,
-                        enabled = !state.exportBusy,
-                        onClick = { state.exportConfirm = ExportConfirmState(ExportDialog.MAGISK) },
-                    )
-                    OrangePreferenceDivider()
-                    ExportFormatRow(
-                        target = ExportDialog.PNG,
-                        subtitle = "192 px 透明 PNG 压缩包",
-                        recommended = false,
-                        enabled = !state.exportBusy,
-                        onClick = { state.exportConfirm = ExportConfirmState(ExportDialog.PNG) },
-                    )
+                    Spacer(Modifier.height(12.dp))
+
+                    OrangePreferenceCategory(title = "其他导出") {
+                        ExportFormatRow(
+                            target = ExportDialog.MAGISK,
+                            subtitle = "KernelSU / APatch / Magisk 通用",
+                            recommended = false,
+                            enabled = !state.exportBusy,
+                            onClick = { state.exportConfirm = ExportConfirmState(ExportDialog.MAGISK) },
+                        )
+                        OrangePreferenceDivider()
+                        ExportFormatRow(
+                            target = ExportDialog.PNG,
+                            subtitle = "192 px 透明 PNG 压缩包",
+                            recommended = false,
+                            enabled = !state.exportBusy,
+                            onClick = { state.exportConfirm = ExportConfirmState(ExportDialog.PNG) },
+                        )
+                    }
                 }
 
                 if (state.redrawItems.isNotEmpty()) {
@@ -190,7 +222,7 @@ internal fun ExportScreen(
                             title = "待发重绘建议",
                             value = "${state.redrawItems.size} 枚",
                             leading = { ToastRedrawIcon(size = 20.dp, tint = colors.destructive) },
-                            onClick = { state.feedbackSession = FeedbackSession(redrawOnly = true) },
+                            onClick = { state.openFeedback(redrawOnly = true) },
                         )
                     }
                 }
@@ -199,7 +231,7 @@ internal fun ExportScreen(
 
                 OrangePreferenceCategory(
                     title = "版本与更新",
-                    footer = TOAST_COPYRIGHT,
+                    footer = if (Product.SMARTISAN) TOAST_COPYRIGHT else null,
                 ) {
                     OrangeTextPreference(
                         title = Product.NAME,
