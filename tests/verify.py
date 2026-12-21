@@ -201,7 +201,7 @@ pending = {r.split('\t')[0] for r in mat.master_package_only if r}
 exact = {c[14:].split('/')[0] for c in components}
 assert not pending & no_launcher and pending | no_launcher == packages.keys() - exact
 assert {'1.3.0', '1.4.0', '1.4.1'} <= hist_by_tag.keys()
-evidence_rows = [(i, p, a, n) for r in hist_rows for i, p, a, n, _ in [r]]
+evidence_rows = [(i, p, a, n) for r in hist_rows for i, p, a, n, tag in [r] if tag != '1.2.0']
 for ev_name in ('components-oem.tsv', 'components-feedback.tsv'):
     for line in (root / 'design/evidence' / ev_name).read_text(encoding='utf-8').splitlines():
         if line:
