@@ -26,6 +26,6 @@ Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需
 
 检出 `pack/toast`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。重复构建自动复用未变的图标，可用 `python3 tools/check_pack_sources.py toast` 核验来源完整性，详见[构建说明](framework/README.md)。产物在 `dist/`，调试版无法覆盖正式版。
 
-[公共框架](framework/README.md) · [图标来源](design/sources.tsv) · [第三方声明](assets/NOTICE.txt)
+[公共框架](framework/README.md) · [橘子 UI](https://github.com/Brhiza/orange-ui) · [图标来源](design/sources.tsv) · [第三方声明](assets/NOTICE.txt)
 
 自有代码采用 [MIT](LICENSE) 许可。图标、商标和第三方素材除外，锤子原版图标版权归锤子科技所有。
