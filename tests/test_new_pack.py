@@ -50,3 +50,39 @@ class NewPackTest(unittest.TestCase):
             self.assertIn('org.adw.launcher.THEMES', manifest)
             self.assertIn('android:windowSoftInputMode="adjustResize|stateHidden"', manifest)
             self.assertEqual(subprocess.check_output(['git', '-C', str(target), 'status', '--short'], text=True).strip(), '')
+
+    def test_register_studio_writes_metadata_and_placeholder(self):
+        import hashlib
+        import json
+        import os
+        from new_pack import _register_studio
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / 'main'
+            repo.mkdir()
+            subprocess.run(['git', '-C', str(repo), 'init', '-b', 'main'], check=True, stdout=subprocess.DEVNULL)
+            studio_root = base / 'tusi-studio' / 'studio'
+            studio_root.mkdir(parents=True)
+            styles_file = studio_root / 'styles.json'
+            styles_file.write_text('{}\n', encoding='utf-8')
+            old = os.environ.get('TUSI_STUDIO')
+            os.environ['TUSI_STUDIO'] = str(base / 'tusi-studio')
+            try:
+                sha = hashlib.sha256(b'fake').hexdigest()
+                _register_studio(
+                    repo, 'neon', '吐司霓虹', '测试描述',
+                    smartisan=False, worktree_path=base / 'neon', placeholder_sha=sha,
+                )
+            finally:
+                if old is None:
+                    os.environ.pop('TUSI_STUDIO', None)
+                else:
+                    os.environ['TUSI_STUDIO'] = old
+            cfg = json.loads(styles_file.read_text(encoding='utf-8'))
+            self.assertEqual(cfg['neon']['tier'], 'developing')
+            self.assertIs(cfg['neon']['smartisan'], False)
+            self.assertIs(cfg['neon']['series'], False)
+            self.assertEqual(cfg['neon']['worktree'], str(base / 'neon'))
+            ph = studio_root / 'packs' / 'neon' / 'placeholders.tsv'
+            self.assertEqual(ph.read_text(encoding='utf-8'), f'toast_self\t{sha}\n')
