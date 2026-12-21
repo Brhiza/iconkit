@@ -56,7 +56,7 @@ internal fun SeriesIconsSheet(state: ToastAppState) {
 
     val loadedApps = state.apps
     val choices = state.choices
-    val prefer = state.preferOriginals
+    val prefer = Product.SMARTISAN && state.preferOriginals
 
     val deviceCounts = remember(loadedApps) {
         val map = HashMap<String, Int>()

@@ -299,7 +299,7 @@ private fun LibraryMasterPane(
                     effectiveSection == TOAST_ALL &&
                     state.libraryQuery.isBlank()
                 val useGlassWall = state.toneProfile.backdrop.useGlassShowcase() &&
-                    !(state.libraryMode == 2 && !state.toneProfile.backdrop.official)
+                    !(state.libraryMode == LibraryMode.SMARTISAN && !state.toneProfile.backdrop.official)
 
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 78.dp),

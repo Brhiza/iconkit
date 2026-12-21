@@ -403,7 +403,7 @@ internal fun AppDetailPanel(
     val saved = app.id in state.choices
     val isStale = state.apps?.stale?.contains(app.id) == true
     val seriesHit = !saved && app.isSeriesReplaced(state.enabledSeries)
-    val key = if (saved) state.choices[app.id] else app.key(state.preferOriginals, state.enabledSeries)
+    val key = if (saved) state.choices[app.id] else app.key(Product.SMARTISAN && state.preferOriginals, state.enabledSeries)
     val tone = state.toneProfile.resolve(key)
 
     Column(modifier = Modifier.fillMaxWidth()) {

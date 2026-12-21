@@ -1253,7 +1253,7 @@ internal fun FeedbackSheet(
                                 onClick = { if (checked) selectedApps.remove(app.id) else selectedApps.add(app.id) },
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    val iconKey = state.choices[app.id] ?: app.key(state.preferOriginals)
+                                    val iconKey = state.choices[app.id] ?: app.key(Product.SMARTISAN && state.preferOriginals)
                                     if (iconKey != null) {
                                         ToastIconImage(state.iconLoader, iconKey, null, 36.dp)
                                     } else {
