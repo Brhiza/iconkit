@@ -2,10 +2,8 @@ package com.alice.toast
 
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
-import android.graphics.ColorMatrix as AndroidColorMatrix
 import android.graphics.Paint
 import android.graphics.RectF
-import android.util.LruCache
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -45,22 +44,7 @@ import kotlinx.coroutines.withContext
 /** Convert IconTone parameters into the exact same Compose ColorFilter as IconTone.java. */
 internal fun toastColorFilter(tone: IconTone?): ColorFilter? {
     if (tone == null || tone.isColorDefault) return null
-    val matrix = AndroidColorMatrix()
-    matrix.setSaturation(tone.saturation / 100f)
-    val gain = 1f + tone.contrast / 100f
-    val offset = tone.brightness * 1.5f + 128f * (1f - gain)
-    val temp = tone.warmth * 0.8f
-    matrix.postConcat(
-        AndroidColorMatrix(
-            floatArrayOf(
-                gain, 0f, 0f, 0f, offset + temp,
-                0f, gain, 0f, 0f, offset,
-                0f, 0f, gain, 0f, offset - temp,
-                0f, 0f, 0f, 1f, 0f,
-            ),
-        ),
-    )
-    return ColorFilter.colorMatrix(ColorMatrix(matrix.array))
+    return ColorFilter.colorMatrix(ColorMatrix(tone.matrixArray()))
 }
 
 @Composable
@@ -107,7 +91,7 @@ internal fun ToastIconImage(
     val current = bitmap?.takeUnless { it.isRecycled }
     if (backdrop != null && backdrop.isEnabled) {
         compositionKey(key, current, targetPx) {
-            BackdropIconImage(key, current, targetPx, tone, backdrop, modifier.size(size))
+            BackdropIconImage(loader, key, current, targetPx, tone, backdrop, modifier.size(size))
         }
     } else if (current != null) {
         val filter = remember(tone?.brightness, tone?.warmth, tone?.saturation, tone?.contrast) {
@@ -121,6 +105,7 @@ internal fun ToastIconImage(
             colorFilter = filter,
             modifier = modifier
                 .size(size)
+                .then(if (scale > 1f) Modifier.clipToBounds() else Modifier)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -131,20 +116,6 @@ internal fun ToastIconImage(
     }
 }
 
-private data class BackdropPreviewKey(
-    val iconKey: String,
-    val source: Bitmap,
-    val targetPx: Int,
-    val toneKey: String?,
-    val backdropKey: String,
-)
-
-// Eviction only drops the cache reference. A Compose Image can still hold the bitmap.
-private val backdropPreviews = object : LruCache<BackdropPreviewKey, Bitmap>(8 * 1024 * 1024) {
-    override fun sizeOf(key: BackdropPreviewKey, value: Bitmap): Int =
-        key.source.allocationByteCount + value.allocationByteCount
-}
-
 internal val GlassShowcaseBrush = Brush.linearGradient(
     listOf(Color(0xFF0E2356), Color(0xFF144C72), Color(0xFF156E7F), Color(0xFF0E224F)),
 )
@@ -153,6 +124,7 @@ internal fun IconBackdrop?.useGlassShowcase(): Boolean = this != null && needsDa
 
 @Composable
 private fun BackdropIconImage(
+    loader: IconLoader,
     key: String,
     current: Bitmap?,
     targetPx: Int,
@@ -162,11 +134,15 @@ private fun BackdropIconImage(
 ) {
     val toneKey = tone?.encode()
     val backdropKey = backdrop.cacheKey()
-    val composite by produceState<Bitmap?>(null, key, current, targetPx, toneKey, backdropKey) {
-        value = if (current == null || current.isRecycled) null else withContext(Dispatchers.Default) {
-            val cacheKey = BackdropPreviewKey(key, current, targetPx, toneKey, backdropKey)
-            backdropPreviews.get(cacheKey) ?: renderBackdropPreview(current, targetPx, tone, backdrop)?.also {
-                backdropPreviews.put(cacheKey, it)
+    val cacheKey = remember(key, targetPx, toneKey, backdropKey) {
+        "bp:$targetPx:$key|${toneKey.orEmpty()}|$backdropKey"
+    }
+    val composite by produceState<Bitmap?>(loader.getBackdropPreview(cacheKey), current, cacheKey) {
+        value = if (current == null || current.isRecycled) null else {
+            loader.getBackdropPreview(cacheKey) ?: withContext(Dispatchers.Default) {
+                renderBackdropPreview(current, targetPx, tone, backdrop)?.also {
+                    loader.putBackdropPreview(cacheKey, it)
+                }
             }
         }
     }

@@ -1,10 +1,8 @@
 package com.alice.toast;
 
-import android.os.Build;
 import iconkit.ThemeArchive.Format;
-import java.util.Locale;
 
-/** Export format metadata and request-code encoding for SAF document creation. */
+/** Export format metadata for SAF document creation. */
 enum ExportDialog {
     APK("个性版 APK · 桌面图标包", null),
     COMPAT("vivo / iQOO · ITZ 兼容", Format.ITZ_COMPAT),
@@ -16,34 +14,12 @@ enum ExportDialog {
     VIVO("vivo / iQOO · ITZ", Format.ITZ),
     MAGISK("Magisk 模块 · ZIP", Format.MAGISK);
 
-    private static final int BASE = 8100;
     final String label;
     final Format format;
 
     ExportDialog(String label, Format format) {
         this.label = label;
         this.format = format;
-    }
-
-    static ExportDialog from(int request) {
-        int i = request - BASE;
-        return i >= 0 && i < values().length * 2 ? values()[i / 2] : null;
-    }
-
-    static boolean deviceOnly(int request) { return (request - BASE) % 2 == 1; }
-
-    int requestCode(boolean deviceOnly) {
-        return BASE + ordinal() * 2 + (deviceOnly ? 1 : 0);
-    }
-
-    static ExportDialog recommendedForDevice() {
-        String id = ((Build.BRAND == null ? "" : Build.BRAND) + " "
-                + (Build.MANUFACTURER == null ? "" : Build.MANUFACTURER)).toLowerCase(Locale.ROOT);
-        if (id.contains("vivo") || id.contains("iqoo")) return VIVO;
-        if (id.contains("honor")) return HONOR;
-        if (id.contains("huawei")) return HUAWEI;
-        if (id.contains("xiaomi") || id.contains("redmi") || id.contains("poco")) return XIAOMI;
-        return APK;
     }
 
     String formatNote() {

@@ -179,6 +179,7 @@ def main():
     # Validate legacy toast tables only when present (required for base pack).
     sources_path = root / 'design/sources.tsv'
     art_path = root / 'design/illustrations.tsv'
+    sources = None
     drawn = set()
     dates = {'calendar_d' + str(d) for d in range(1, 32)}
     style_sources = root / 'design' / f'{product.style}-sources.tsv'
@@ -192,7 +193,7 @@ def main():
         drawn = {k for k, sheet, subject in illustrations if subject.strip()}
         require(len(drawn) == len(illustrations) and len(drawn) >= 1394, 'illustrations.tsv 无效')
         require(drawn <= names, f'illustrations.tsv 含目录外 ID: {sorted(drawn - names)[:5]}')
-        if sources_path.is_file():
+        if sources is not None:
             require(all(sources[k] == '吐司专绘' for k in drawn), '专绘来源标注不一致')
 
     # Single-pass parallel scan of all present PNGs (header + MD5 + SHA-256).

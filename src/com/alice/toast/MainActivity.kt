@@ -1,5 +1,6 @@
 package com.alice.toast
 
+import android.content.ComponentCallbacks2
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Intent
@@ -7,20 +8,16 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -31,20 +28,12 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
-import com.orange.core.motion.OrangeNoSystemOverscroll
 import com.orange.core.theme.OrangeTheme
-import com.orange.core.theme.readSystemTexturedTier
-import com.orange.core.theme.readSystemTouchLightEnabled
-import com.orange.glass.LocalOrangeGlassQuality
-import com.orange.glass.OrangeGlassQuality
 import com.orange.navigation.OrangeAdaptiveScaffold
 import com.orange.navigation.OrangeNavItem
 import com.orange.navigation.OrangeNavStyle
@@ -67,34 +56,18 @@ class MainActivity : ComponentActivity() {
             "com.phonemetra.turbo.launcher.icons.ACTION_PICK_ICON" == action
 
         appState = ToastAppState(this, picking)
+        savedInstanceState?.let { appState.restorePendingState(it) }
         appState.loadLibraryAsync()
         if (!picking) appState.ensureAppsLoaded()
 
-        val initialTier = readSystemTexturedTier(this)
-        val initialTouchLight = readSystemTouchLightEnabled(this)
-
         setContent {
-            val darkTheme = isSystemInDarkTheme()
-            DisposableEffect(darkTheme) {
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(
-                        AndroidColor.TRANSPARENT,
-                        AndroidColor.TRANSPARENT,
-                    ) { darkTheme },
-                    navigationBarStyle = SystemBarStyle.auto(
-                        AndroidColor.TRANSPARENT,
-                        AndroidColor.TRANSPARENT,
-                    ) { darkTheme },
-                )
-                onDispose {}
-            }
-
             val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
                 val uri = res.data?.data
-                val target = appState.pendingImportTarget
-                appState.pendingImportTarget = null
-                if (res.resultCode == RESULT_OK && uri != null && uri.scheme == "content" && target != null) {
-                    appState.handlePickedLocalUri(uri, target)
+                val targetId = appState.pendingImportTargetId
+                val targetLabel = appState.pendingImportTargetLabel
+                appState.setPendingImportTarget(null)
+                if (res.resultCode == RESULT_OK && uri != null && uri.scheme == "content" && targetId != null) {
+                    appState.handlePickedLocalUri(uri, targetId, targetLabel.orEmpty())
                 }
             }
 
@@ -134,7 +107,7 @@ class MainActivity : ComponentActivity() {
 
             val onPickLauncherIcon: (ToastIconEntry) -> Unit = { icon ->
                 val key = appState.libraryPreviewKey(icon)
-                appState.iconLoader.run {
+                appState.iconLoader.execute {
                     val bmp = appState.iconLoader.loadFullSync(key)
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
@@ -146,8 +119,9 @@ class MainActivity : ComponentActivity() {
                         val active = profile.resolve(key)
                         val bg = profile.resolveBackdrop(key)
                         val processed = if (active != null || bg != null) IconTone.applyBitmap(bmp, active, bg) else null
+                        var scaled: Bitmap? = null
                         try {
-                            val scaled = Bitmap.createScaledBitmap(processed ?: bmp, 192, 192, true)
+                            scaled = Bitmap.createScaledBitmap(processed ?: bmp, 192, 192, true)
                             val uri = Uri.parse("content://$packageName.icons/$key")
                             setResult(
                                 RESULT_OK,
@@ -157,45 +131,45 @@ class MainActivity : ComponentActivity() {
                             )
                             finish()
                         } finally {
-                            processed?.recycle()
+                            if (processed != null && processed !== scaled) processed.recycle()
                         }
                     }
                 }
             }
 
-            OrangeTheme(
-                darkTheme = darkTheme,
-                seedColor = Color(0xFFB04518),
-                texturedTier = initialTier,
-                touchLightEnabled = initialTouchLight,
-            ) {
-                CompositionLocalProvider(LocalOrangeGlassQuality provides OrangeGlassQuality.Balanced) {
-                    OrangeNoSystemOverscroll {
-                        val layoutDir = LocalLayoutDirection.current
-                        val systemSafe = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
-                        if (picking) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(OrangeTheme.colors.pageBackground),
-                            ) {
-                                LibraryScreen(
-                                    state = appState,
-                                    contentPadding = PaddingValues(
-                                        start = systemSafe.calculateStartPadding(layoutDir),
-                                        top = systemSafe.calculateTopPadding() + 4.dp,
-                                        end = systemSafe.calculateEndPadding(layoutDir),
-                                        bottom = systemSafe.calculateBottomPadding() + 12.dp,
-                                    ),
-                                    onPickForLauncher = onPickLauncherIcon,
-                                )
-                            }
-                        } else {
-                            LaunchedEffect(appState.selectedTab) {
-                                if (appState.selectedTab == 1) {
-                                    appState.ensureAppsLoaded()
-                                }
-                            }
+            ToastThemeShell(this) {
+                val layoutDir = LocalLayoutDirection.current
+                val systemSafe = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
+                if (picking) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(OrangeTheme.colors.pageBackground),
+                    ) {
+                        LibraryScreen(
+                            state = appState,
+                            contentPadding = PaddingValues(
+                                start = systemSafe.calculateStartPadding(layoutDir),
+                                top = systemSafe.calculateTopPadding() + 4.dp,
+                                end = systemSafe.calculateEndPadding(layoutDir),
+                                bottom = systemSafe.calculateBottomPadding() + 12.dp,
+                            ),
+                            onPickForLauncher = onPickLauncherIcon,
+                        )
+                    }
+                } else {
+                    val useTwoPane = OrangeTheme.windowInfo.useTwoPaneLayout
+                    LaunchedEffect(useTwoPane) {
+                        if (useTwoPane) {
+                            appState.showIconDetailSheet = false
+                            appState.showAppDetailSheet = false
+                        }
+                    }
+                    LaunchedEffect(appState.selectedTab) {
+                        if (appState.selectedTab == 1) {
+                            appState.ensureAppsLoaded()
+                        }
+                    }
 
                             BackHandler(
                                 enabled = appState.inlineAppearanceTab != null ||
@@ -292,30 +266,37 @@ class MainActivity : ComponentActivity() {
                                             contentPadding = contentPadding,
                                             onPickForLauncher = onPickLauncherIcon,
                                             onRequestExportApk = { requestExportFile(ExportDialog.APK, false) },
+                                            nestedScrollConnection = navScrollBehavior.nestedScrollConnection,
                                         )
                                         1 -> AppsScreen(
                                             state = appState,
                                             contentPadding = contentPadding,
                                             onRequestExportApk = { requestExportFile(ExportDialog.APK, false) },
+                                            nestedScrollConnection = navScrollBehavior.nestedScrollConnection,
                                         ) { entry ->
-                                            appState.pendingImportTarget = entry
+                                            appState.setPendingImportTarget(entry)
                                             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
                                                 .addCategory(Intent.CATEGORY_OPENABLE)
                                                 .setType("image/*")
                                             try { imagePicker.launch(intent) }
                                             catch (_: Exception) {
-                                                appState.pendingImportTarget = null
+                                                appState.setPendingImportTarget(null)
                                                 appState.toast("未找到系统文件选择器")
                                             }
                                         }
-                                        else -> ExportScreen(appState, contentPadding, onRequestCreateFile = requestExportFile)
+                                        else -> ExportScreen(
+                                            state = appState,
+                                            contentPadding = contentPadding,
+                                            onRequestCreateFile = requestExportFile,
+                                            nestedScrollConnection = navScrollBehavior.nestedScrollConnection,
+                                        )
                                     }
                                 }
 
                                 // Detail bottom sheets (phone / compact screens)
                                 val activeIcon = appState.selectedIcon
                                 OrangeBottomSheet(
-                                    visible = appState.showIconDetailSheet && activeIcon != null,
+                                    visible = appState.showIconDetailSheet && activeIcon != null && !useTwoPane,
                                     onDismissRequest = { appState.showIconDetailSheet = false },
                                     title = activeIcon?.name,
                                 ) {
@@ -330,7 +311,7 @@ class MainActivity : ComponentActivity() {
 
                                 val activeApp = appState.selectedApp
                                 OrangeBottomSheet(
-                                    visible = appState.showAppDetailSheet && activeApp != null,
+                                    visible = appState.showAppDetailSheet && activeApp != null && !useTwoPane,
                                     onDismissRequest = { appState.showAppDetailSheet = false },
                                     title = activeApp?.label,
                                 ) {
@@ -339,13 +320,13 @@ class MainActivity : ComponentActivity() {
                                             state = appState,
                                             app = activeApp,
                                             onPickImageFile = { entry ->
-                                                appState.pendingImportTarget = entry
+                                                appState.setPendingImportTarget(entry)
                                                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
                                                     .addCategory(Intent.CATEGORY_OPENABLE)
                                                     .setType("image/*")
                                                 try { imagePicker.launch(intent) }
                                                 catch (_: Exception) {
-                                                    appState.pendingImportTarget = null
+                                                    appState.setPendingImportTarget(null)
                                                     appState.toast("未找到系统文件选择器")
                                                 }
                                             },
@@ -362,9 +343,19 @@ class MainActivity : ComponentActivity() {
                                 AppDialogs(appState)
                             }
                         }
-                    }
-                }
             }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::appState.isInitialized) appState.savePendingState(outState)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (::appState.isInitialized && level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            appState.trimMemory(level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
         }
     }
 

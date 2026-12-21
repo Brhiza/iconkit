@@ -3,48 +3,42 @@ package com.alice.toast;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.LruCache;
-import android.widget.ImageView;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.FutureTask;
-import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
-/** Shared thumbnail/full icon decoder with cached R.drawable IDs and isolated pack pool. */
+/** Shared thumbnail/full icon decoder with cached R.drawable IDs and backdrop preview cache. */
 final class IconLoader {
     private static final Pattern STRICT_KEY = Pattern.compile("[tsr]/[a-zA-Z0-9_]+");
     private final Context app;
-    private final Handler main = new Handler(Looper.getMainLooper());
     private final LruCache<String, Bitmap> cache;
     private final LruCache<String, Bitmap> packCache;
+    private final LruCache<String, Bitmap> backdropCache;
     private final ConcurrentHashMap<String, Integer> resIds = new ConcurrentHashMap<>();
     private final ExecutorService executor;
-    private final ExecutorService packExecutor;
     private volatile boolean preloaded;
 
     IconLoader(Context context) {
         app = context.getApplicationContext();
         int maxMem = (int) Math.min(48L * 1024 * 1024, Math.max(20L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 8));
         cache = new LruCache<String, Bitmap>(maxMem) {
-            @Override protected int sizeOf(String key, Bitmap value) { return value.getByteCount(); }
+            @Override protected int sizeOf(String key, Bitmap value) { return value.getAllocationByteCount(); }
         };
         packCache = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
-            @Override protected int sizeOf(String key, Bitmap value) { return value.getByteCount(); }
+            @Override protected int sizeOf(String key, Bitmap value) { return value.getAllocationByteCount(); }
+        };
+        backdropCache = new LruCache<String, Bitmap>(12 * 1024 * 1024) {
+            @Override protected int sizeOf(String key, Bitmap value) { return value.getAllocationByteCount(); }
         };
         int threads = Math.min(4, Math.max(2, Runtime.getRuntime().availableProcessors() / 2));
         executor = Executors.newFixedThreadPool(threads);
-        packExecutor = Executors.newFixedThreadPool(2);
     }
 
     static boolean isValidKey(String key) {
@@ -67,32 +61,16 @@ final class IconLoader {
         });
     }
 
-    private int drawableId(String id) {
-        Integer cached = resIds.get(id);
-        if (cached != null) return cached;
-        int res = app.getResources().getIdentifier(id, "drawable", app.getPackageName());
-        resIds.put(id, res);
-        return res;
-    }
-
     InputStream openIcon(String key) throws IOException {
-        if (key != null && key.startsWith("u/")) return new FileInputStream(LocalIcons.file(app, key));
-        if (!isValidKey(key)) throw new FileNotFoundException();
-        String id = key.substring(2);
-        if (key.startsWith("s/")) {
-            if (!Product.SMARTISAN) throw new FileNotFoundException();
-            return app.getAssets().open("smartisan/" + id + ".png");
-        }
-        if (key.startsWith("r/")) {
-            try { return app.getAssets().open("series/" + id + ".webp"); }
-            catch (IOException ignored) { return app.getAssets().open("series/" + id + ".png"); }
-        }
-        int res = drawableId(id);
-        if (res == 0) throw new FileNotFoundException();
-        return app.getResources().openRawResource(res);
+        return openIconStatic(app, key, resIds);
     }
 
     static InputStream openIconStatic(Context context, String key) throws IOException {
+        return openIconStatic(context, key, null);
+    }
+
+    private static InputStream openIconStatic(Context context, String key, ConcurrentHashMap<String, Integer> resCache)
+            throws IOException {
         if (key != null && key.startsWith("u/")) return new FileInputStream(LocalIcons.file(context, key));
         if (!isValidKey(key)) throw new FileNotFoundException();
         String id = key.substring(2);
@@ -104,7 +82,14 @@ final class IconLoader {
             try { return context.getAssets().open("series/" + id + ".webp"); }
             catch (IOException ignored) { return context.getAssets().open("series/" + id + ".png"); }
         }
-        int res = context.getResources().getIdentifier(id, "drawable", context.getPackageName());
+        Integer cached = resCache == null ? null : resCache.get(id);
+        int res;
+        if (cached != null) {
+            res = cached;
+        } else {
+            res = context.getResources().getIdentifier(id, "drawable", context.getPackageName());
+            if (resCache != null) resCache.put(id, res);
+        }
         if (res == 0) throw new FileNotFoundException();
         return context.getResources().openRawResource(res);
     }
@@ -178,80 +163,27 @@ final class IconLoader {
         }
     }
 
-    void bindThumbnail(ImageView image, String key, int targetPx) {
-        Object tag = image.getTag();
-        if (tag instanceof Future<?>) ((Future<?>) tag).cancel(false);
-        image.setTag(null);
-        if (key == null) {
-            image.setImageBitmap(null);
-            return;
+    Bitmap getBackdropPreview(String cacheKey) {
+        Bitmap bmp = backdropCache.get(cacheKey);
+        return (bmp != null && !bmp.isRecycled()) ? bmp : null;
+    }
+
+    void putBackdropPreview(String cacheKey, Bitmap bmp) {
+        if (bmp != null && !bmp.isRecycled()) backdropCache.put(cacheKey, bmp);
+    }
+
+    void trimMemory(boolean aggressive) {
+        backdropCache.evictAll();
+        if (aggressive) {
+            cache.evictAll();
+            packCache.evictAll();
+        } else {
+            cache.trimToSize(cache.maxSize() / 2);
+            packCache.trimToSize(packCache.maxSize() / 2);
         }
-        String cacheKey = "t:" + targetPx + ":" + key;
-        Bitmap cached = cache.get(cacheKey);
-        image.setImageBitmap(cached);
-        if (cached != null || executor.isShutdown()) return;
-        FutureTask<Bitmap> task = new FutureTask<Bitmap>(() -> decodeSampled(key, targetPx)) {
-            @Override protected void done() {
-                if (isCancelled()) return;
-                Bitmap loaded;
-                try { loaded = get(); }
-                catch (ExecutionException e) { return; }
-                catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
-                if (loaded == null) return;
-                cache.put(cacheKey, loaded);
-                main.post(() -> {
-                    if (image.getTag() == this) image.setImageBitmap(loaded);
-                });
-            }
-        };
-        image.setTag(task);
-        executor.execute(task);
     }
 
-    void loadFull(String key, Consumer<Bitmap> callback) {
-        Bitmap cached = getCachedFull(key);
-        if (cached != null) {
-            callback.accept(cached);
-            return;
-        }
-        if (executor.isShutdown()) return;
-        executor.execute(() -> {
-            Bitmap loaded = decodeSampled(key, 0);
-            if (loaded != null) cache.put("f:" + key, loaded);
-            main.post(() -> callback.accept(loaded));
-        });
-    }
-
-    void bindPackPreview(ImageView image, IconSources.PackIcons pack, String name, int targetPx) {
-        Object tag = image.getTag();
-        if (tag instanceof Future<?>) ((Future<?>) tag).cancel(false);
-        image.setTag(null);
-        String cacheKey = pack.pkg + ":" + name + ":" + targetPx;
-        Bitmap cached = packCache.get(cacheKey);
-        image.setImageBitmap(cached);
-        if (cached != null || packExecutor.isShutdown()) return;
-        FutureTask<Bitmap> task = new FutureTask<Bitmap>(() -> {
-            try { return pack.bitmap(name, targetPx); }
-            catch (RuntimeException e) { return null; }
-        }) {
-            @Override protected void done() {
-                if (isCancelled()) return;
-                Bitmap loaded;
-                try { loaded = get(); }
-                catch (ExecutionException e) { return; }
-                catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
-                if (loaded == null) return;
-                packCache.put(cacheKey, loaded);
-                main.post(() -> {
-                    if (image.getTag() == this) image.setImageBitmap(loaded);
-                });
-            }
-        };
-        image.setTag(task);
-        packExecutor.execute(task);
-    }
-
-    void run(Runnable task) {
+    void execute(Runnable task) {
         if (!executor.isShutdown()) executor.execute(task);
     }
 
@@ -298,6 +230,6 @@ final class IconLoader {
 
     void shutdown() {
         executor.shutdownNow();
-        packExecutor.shutdownNow();
+        backdropCache.evictAll();
     }
 }
