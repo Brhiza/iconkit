@@ -6,6 +6,8 @@ import zlib
 from pathlib import Path
 from zipfile import ZipFile
 from PIL import Image
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'framework'))
 import templates
 from cache import ImageCache
 from icon_resources import pack, verify, PREFIX

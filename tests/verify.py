@@ -176,8 +176,12 @@ for component, key in components.items():
 assert components['ComponentInfo{com.google.android.GoogleCamera/com.android.camera.CameraLauncher}'] == 'icon0f7ec9a9'
 assert manifest.find('queries/intent/category').get(ns + 'name') == 'android.intent.category.LAUNCHER'
 assert components['ComponentInfo{com.zhiliaoapp.musically/com.ss.android.ugc.aweme.splash.SplashActivity}'] == 'iconb24fea5f'
-for row in (root / 'design/components-1.2.0.tsv').read_text(encoding='utf-8').splitlines():
-    package, activity, icon, _ = row.split('\t')
+hist_rows = [row.split('\t') for row in (root / 'design/evidence/components-historical.tsv').read_text(encoding='utf-8').splitlines() if row]
+hist_by_tag = {}
+for row in hist_rows:
+    icon, package, activity, note, tag = row
+    hist_by_tag.setdefault(tag, []).append((icon, package, activity, note))
+for icon, package, activity, _ in hist_by_tag['1.2.0']:
     assert components[f'ComponentInfo{{{package}/{activity}}}'] == icon
 
 bases = {r[0]: r[1] for r in master_alias_rows}
@@ -196,33 +200,34 @@ no_launcher = {r.split('\t')[0] for r in (assets / 'no-launcher.tsv').read_text(
 pending = {r.split('\t')[0] for r in mat.master_package_only if r}
 exact = {c[14:].split('/')[0] for c in components}
 assert not pending & no_launcher and pending | no_launcher == packages.keys() - exact
-evidence = sorted((root / 'design').glob('components-*.tsv'))
-assert {'components-1.3.0.tsv', 'components-1.4.0.tsv', 'components-1.4.1.tsv'} <= {p.name for p in evidence}
-for path in evidence:
-    if path.name == 'components-1.2.0.tsv':
-        continue
-    for row in path.read_text(encoding='utf-8').splitlines():
-        icon, package, activity, _ = row.split('\t')
-        if (icon, package, activity) == ('toast_self', 'com.alice.toast', 'com.alice.toast.MainActivity'):
-            if f'ComponentInfo{{{package}/{activity}}}' not in components:
-                package = app_id
-        if activity:
-            actual = components[f'ComponentInfo{{{package}/{activity}}}']
-            assert bases.get(actual, actual) == icon, row
-        else:
-            actual = packages.get(package)
-            assert bases.get(actual, actual) == icon or any(
-                c.startswith('ComponentInfo{' + package + '/') and bases.get(v, v) == icon for c, v in components.items()), row
+assert {'1.3.0', '1.4.0', '1.4.1'} <= hist_by_tag.keys()
+evidence_rows = [(i, p, a, n) for r in hist_rows for i, p, a, n, _ in [r]]
+for ev_name in ('components-oem.tsv', 'components-feedback.tsv'):
+    for line in (root / 'design/evidence' / ev_name).read_text(encoding='utf-8').splitlines():
+        if line:
+            parts = line.split('\t')
+            evidence_rows.append((parts[0], parts[1], parts[2], parts[3]))
+for icon, package, activity, note in evidence_rows:
+    if (icon, package, activity) == ('toast_self', 'com.alice.toast', 'com.alice.toast.MainActivity'):
+        if f'ComponentInfo{{{package}/{activity}}}' not in components:
+            package = app_id
+    if activity:
+        actual = components[f'ComponentInfo{{{package}/{activity}}}']
+        assert bases.get(actual, actual) == icon, (icon, package, activity, note)
+    else:
+        actual = packages.get(package)
+        assert bases.get(actual, actual) == icon or any(
+            c.startswith('ComponentInfo{' + package + '/') and bases.get(v, v) == icon for c, v in components.items()), (icon, package, activity, note)
 search_terms = dict(row.split('\t', 1) for row in (root / 'assets/search-aliases.tsv').read_text(encoding='utf-8').splitlines() if row)
 for release, count in [('1.6.0', 50), ('1.6.1', 25)]:
-    foss = [row.split('\t') for row in (root / f'design/components-{release}.tsv').read_text(encoding='utf-8').splitlines()]
+    foss = hist_by_tag[release]
     assert len({p for _, p, _, _ in foss}) == len({k for k, _, _, _ in foss}) == count
     for key, pkg, activity, source in foss:
         assert packages[pkg] == components[f'ComponentInfo{{{pkg}/{activity}}}'] == key
         assert {'开源应用', source.split()[0]} <= set(search_terms[key].split())
         if release == '1.6.1':
             assert '开源二期' in search_terms[key] and source.startswith('F-Droid ')
-brand_rows = [line.split('\t') for line in (root / 'design/components-1.6.2.tsv').read_text(encoding='utf-8').splitlines()]
+brand_rows = hist_by_tag['1.6.2']
 assert len({p for _, p, _, _ in brand_rows}) == 129
 assert len({key for key, _, _, _ in brand_rows if '品牌专绘' in search_terms.get(key, '')}) == 25
 calendar_entries = {node.get('component') for node in master_doc.iter('calendar')}
@@ -231,11 +236,11 @@ for key, pkg, activity, evidence_txt in brand_rows:
     assert bases.get(target, target) == key and evidence_txt
     if key == 'iconf68411cf':
         assert f'ComponentInfo{{{pkg}/{activity}}}' in calendar_entries
-reviewed_vivo = {r.split('\t')[1] for r in (root / 'design/brands-1.6.2/vivo-review.tsv').read_text(encoding='utf-8').splitlines()}
+reviewed_vivo = {r.split('\t')[1] for r in (root / 'design/evidence/vivo-review.tsv').read_text(encoding='utf-8').splitlines() if r}
 vivo_ime = 'com.vivo.ai.ime.nex'
 assert len(reviewed_vivo) == 14 and reviewed_vivo - {vivo_ime} <= no_launcher
 assert components['ComponentInfo{com.vivo.ai.ime.nex/com.vivo.ai.ime.LaunchIconActivity}'] == 'toast_vivo_ime'
-for line in (root / 'design/manifests-1.6.3.tsv').read_text(encoding='utf-8').splitlines():
+for line in (root / 'design/evidence/manifests.tsv').read_text(encoding='utf-8').splitlines():
     pkg, version, source, digest, status = line.split('\t')
     assert version and source and re.fullmatch('[a-f0-9]{64}', digest)
     if status == '无独立入口':

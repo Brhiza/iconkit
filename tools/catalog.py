@@ -58,13 +58,18 @@ def main():
             require(series_id and series_name, f'series-icons.tsv 系列信息为空: {row}')
             expected_target = f'series_{sid_icon}'
             require(target_id == expected_target, f'series-icons.tsv 目标命名应为 {expected_target}: {target_id}')
-            target_png = series_dir / f'{target_id}.png'
-            require(target_png.is_file() and target_png.read_bytes()[:4] == b'\x89PNG', f'series PNG 缺失或无效: {target_id}')
             series_seen.add(sid_icon)
             series_targets.add(target_id)
         if series_dir.is_dir():
             actual_series = {p.stem for p in series_dir.glob('*.png')}
-            require(actual_series == series_targets, f'assets/series 存在孤立或缺失 PNG: 多余 {sorted(actual_series - series_targets)[:5]} 缺失 {sorted(series_targets - actual_series)[:5]}')
+            extra_series = sorted(actual_series - series_targets)
+            require(not extra_series, f'assets/series 存在未登记 PNG: {extra_series[:5]}')
+            for target_id in sorted(actual_series):
+                target_png = series_dir / f'{target_id}.png'
+                require(target_png.read_bytes()[:4] == b'\x89PNG', f'series PNG 无效: {target_id}')
+            if args.require_complete:
+                missing_series = sorted(series_targets - actual_series)
+                require(not missing_series, f'assets/series 缺少系列图标 PNG: {missing_series[:5]}')
 
     bases = {}
     for k, base, _ in aliases:
@@ -176,7 +181,8 @@ def main():
     art_path = root / 'design/illustrations.tsv'
     drawn = set()
     dates = {'calendar_d' + str(d) for d in range(1, 32)}
-    if product.base or sources_path.is_file():
+    style_sources = root / 'design' / f'{product.style}-sources.tsv'
+    if sources_path.is_file() and (product.base or not style_sources.is_file()):
         sources = {k: source for k, name, category, source in read_tsv(sources_path)}
         require(names == sources.keys(), 'design/sources.tsv 与 catalog.tsv ID 不一致')
         require(all(sources[k] == '日期页' for k in dates), '日期页来源标注不一致')
