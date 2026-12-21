@@ -80,6 +80,202 @@ private val TONE_PRESETS = listOf(
     TonePreset("黑白", IconTone(2, 0, 0, 8)),
 )
 
+private data class BackdropStyleOption(val style: Int, val label: String)
+
+private val BACKDROP_STYLES = listOf(
+    BackdropStyleOption(IconBackdrop.STYLE_NONE, "无底板"),
+    BackdropStyleOption(IconBackdrop.STYLE_WHITE, "纯白"),
+    BackdropStyleOption(IconBackdrop.STYLE_SOFT, "柔灰"),
+    BackdropStyleOption(IconBackdrop.STYLE_DARK, "暗黑"),
+    BackdropStyleOption(IconBackdrop.STYLE_TINT, "柔彩"),
+)
+
+private val CORNER_PRESETS = listOf(
+    "微圆角" to 18,
+    "方卡" to 26,
+    "正圆" to 50,
+)
+
+@Composable
+private fun rememberSampleKeys(state: ToastAppState): List<String?> {
+    val localSample = remember(state.choices) {
+        state.choices.values.firstOrNull { it.startsWith("u/") }
+    }
+    return remember(state.library, localSample) {
+        val preferred = listOf("iconbe3df197", "iconc0cc5517", "icon9b94ba82", "cn_red", "cn_meituan", "icon98e57426", "icon23c27238", "icon2613de68")
+        val fallback = state.sampleToastKeys(8)
+        var fb = 0
+        preferred.mapIndexed { i, id ->
+            when {
+                i == 6 -> {
+                    val defOrig = "s_7c5bef4db09e4f29884bbba9eb28469c"
+                    if (state.hasOriginalAsset(defOrig)) "s/$defOrig" else state.sampleOriginalKey()
+                }
+                i == 7 && localSample != null -> localSample
+                state.hasIcon(id) -> "t/$id"
+                fallback.isNotEmpty() -> fallback[(fb++) % fallback.size]
+                else -> null
+            }
+        }
+    }
+}
+
+@Composable
+internal fun IconBackdropSheet(state: ToastAppState) {
+    if (!state.showBackdropSheet) return
+    val colors = OrangeTheme.colors
+    val initial = state.toneProfile.backdrop
+    var style by remember(initial) { mutableIntStateOf(initial.style) }
+    var corner by remember(initial) { mutableIntStateOf(initial.corner) }
+    var iconScale by remember(initial) { mutableIntStateOf(initial.iconScale) }
+    var outerInset by remember(initial) { mutableIntStateOf(initial.outerInset) }
+    var official by remember(initial) { mutableStateOf(initial.official) }
+    var local by remember(initial) { mutableStateOf(initial.local) }
+    var darkBg by remember { mutableStateOf(false) }
+
+    val previewBackdrop = remember(style, corner, iconScale, outerInset, official, local) {
+        IconBackdrop(style, corner, iconScale, outerInset, official, local)
+    }
+    val keys = rememberSampleKeys(state)
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.showBackdropSheet = false },
+        title = "图标底板",
+        headerTrailing = {
+            OrangeChip(
+                label = if (darkBg) "浅色底" else "深色底",
+                onClick = { darkBg = !darkBg },
+                minHeight = 30.dp,
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 540.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(G2RoundedCornerShape(16.dp))
+                    .background(if (darkBg) Color(0xFF1E242E) else Color(0xFFECF0F5))
+                    .padding(vertical = 12.dp, horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                for (rowIdx in 0..1) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        for (colIdx in 0..3) {
+                            val k = keys[rowIdx * 4 + colIdx]
+                            ToastIconImage(
+                                loader = state.iconLoader,
+                                key = k,
+                                tone = state.toneProfile.resolve(k),
+                                size = 48.dp,
+                                backdrop = if (previewBackdrop.applies(k)) previewBackdrop else null,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                BACKDROP_STYLES.forEach { option ->
+                    OrangeChip(
+                        label = option.label,
+                        selected = style == option.style,
+                        onClick = { style = option.style },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                    )
+                }
+            }
+
+            if (style != IconBackdrop.STYLE_NONE) {
+                Spacer(Modifier.height(10.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CORNER_PRESETS.forEach { (label, value) ->
+                        OrangeChip(
+                            label = label,
+                            selected = corner == value,
+                            onClick = { corner = value },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+                ToneSliderRow(
+                    label = "圆角",
+                    valueText = if (corner >= 48) "正圆" else "$corner%",
+                    value = corner.toFloat(),
+                    range = IconBackdrop.MIN_CORNER.toFloat()..IconBackdrop.MAX_CORNER.toFloat(),
+                    defaultValue = IconBackdrop.DEFAULT_CORNER.toFloat(),
+                ) { corner = it.roundToInt() }
+                ToneSliderRow(
+                    label = "图标大小",
+                    valueText = "$iconScale%",
+                    value = iconScale.toFloat(),
+                    range = IconBackdrop.MIN_ICON_SCALE.toFloat()..IconBackdrop.MAX_ICON_SCALE.toFloat(),
+                    defaultValue = IconBackdrop.DEFAULT_ICON_SCALE.toFloat(),
+                ) { iconScale = it.roundToInt() }
+                ToneSliderRow(
+                    label = "底板边距",
+                    valueText = "$outerInset%",
+                    value = outerInset.toFloat(),
+                    range = IconBackdrop.MIN_INSET.toFloat()..IconBackdrop.MAX_INSET.toFloat(),
+                    defaultValue = IconBackdrop.DEFAULT_INSET.toFloat(),
+                ) { outerInset = it.roundToInt() }
+
+                Spacer(Modifier.height(6.dp))
+                OrangeText("同时应用于其他来源（默认仅吐司原创）", fontSize = 12.sp, color = colors.textSecondary)
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f).clickable { official = !official }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OrangeCheckbox(checked = official, onCheckedChange = { official = it })
+                        Spacer(Modifier.width(8.dp))
+                        OrangeText("锤子原版", fontSize = 13.sp, color = colors.textPrimary)
+                    }
+                    Row(
+                        modifier = Modifier.weight(1f).clickable { local = !local }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OrangeCheckbox(checked = local, onCheckedChange = { local = it })
+                        Spacer(Modifier.width(8.dp))
+                        OrangeText("本地图标", fontSize = 13.sp, color = colors.textPrimary)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OrangeButton(
+                    onClick = { state.showBackdropSheet = false },
+                    style = OrangeButtonStyle.Secondary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                }
+                OrangeButton(
+                    onClick = {
+                        state.showBackdropSheet = false
+                        state.saveBackdrop(previewBackdrop)
+                    },
+                    style = OrangeButtonStyle.Primary,
+                    modifier = Modifier.weight(1.3f),
+                ) {
+                    OrangeText("保存底板", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun GlobalToneSheet(state: ToastAppState) {
     if (!state.showGlobalToneSheet) return
@@ -97,26 +293,7 @@ internal fun GlobalToneSheet(state: ToastAppState) {
     val previewTone = remember(scale, brightness, warmth, saturation, contrast, official, local) {
         IconTone(brightness, warmth, saturation, contrast, scale, official, local)
     }
-    val localSample = remember(state.choices) {
-        state.choices.values.firstOrNull { it.startsWith("u/") }
-    }
-    val keys = remember(state.library, localSample) {
-        val preferred = listOf("iconbe3df197", "iconc0cc5517", "icon9b94ba82", "cn_red", "cn_meituan", "icon98e57426", "icon23c27238", "icon2613de68")
-        val fallback = state.sampleToastKeys(8)
-        var fb = 0
-        preferred.mapIndexed { i, id ->
-            when {
-                i == 6 -> {
-                    val defOrig = "s_7c5bef4db09e4f29884bbba9eb28469c"
-                    if (state.hasOriginalAsset(defOrig)) "s/$defOrig" else state.sampleOriginalKey()
-                }
-                i == 7 && localSample != null -> localSample
-                state.hasIcon(id) -> "t/$id"
-                fallback.isNotEmpty() -> fallback[(fb++) % fallback.size]
-                else -> null
-            }
-        }
-    }
+    val keys = rememberSampleKeys(state)
 
     OrangeBottomSheet(
         visible = true,
@@ -153,6 +330,7 @@ internal fun GlobalToneSheet(state: ToastAppState) {
                                 key = k,
                                 tone = if (previewTone.applies(k)) previewTone else null,
                                 size = 44.dp,
+                                backdrop = state.toneProfile.resolveBackdrop(k),
                             )
                         }
                     }
@@ -305,13 +483,25 @@ internal fun SingleToneSheet(state: ToastAppState) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    ToastIconImage(state.iconLoader, refKey, state.toneProfile.resolve(refKey), 68.dp)
+                    ToastIconImage(
+                        state.iconLoader,
+                        refKey,
+                        state.toneProfile.resolve(refKey),
+                        68.dp,
+                        backdrop = state.toneProfile.resolveBackdrop(refKey),
+                    )
                     Spacer(Modifier.height(6.dp))
                     OrangeText("参考（全局）", fontSize = 11.sp, color = if (darkBg) Color(0xFFD7D9DF) else colors.textSecondary)
                 }
                 Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (darkBg) Color(0x33FFFFFF) else Color(0x22000000)))
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    ToastIconImage(state.iconLoader, target.key, previewTone, 68.dp)
+                    ToastIconImage(
+                        state.iconLoader,
+                        target.key,
+                        previewTone,
+                        68.dp,
+                        backdrop = state.toneProfile.resolveBackdrop(target.key),
+                    )
                     Spacer(Modifier.height(6.dp))
                     OrangeText("当前（实时）", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (darkBg) Color.White else colors.textPrimary)
                 }
@@ -389,7 +579,7 @@ private fun ToneSliderRow(
             .height(42.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OrangeText(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, modifier = Modifier.width(46.dp))
+        OrangeText(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, modifier = Modifier.width(56.dp))
         OrangeSlider(
             value = value,
             onValueChange = onChange,
@@ -449,7 +639,13 @@ internal fun OverrideListSheet(state: ToastAppState) {
                         val name = state.labelForKey(key)
                         OrangeCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                ToastIconImage(state.iconLoader, key, tone, 42.dp)
+                                ToastIconImage(
+                                    state.iconLoader,
+                                    key,
+                                    tone,
+                                    42.dp,
+                                    backdrop = state.toneProfile.resolveBackdrop(key),
+                                )
                                 Spacer(Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     OrangeText(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)

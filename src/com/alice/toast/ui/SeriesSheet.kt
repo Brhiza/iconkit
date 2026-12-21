@@ -177,6 +177,7 @@ internal fun SeriesIconsSheet(state: ToastAppState) {
                                             key = "r/$targetId",
                                             tone = null,
                                             size = 24.dp,
+                                            backdrop = state.toneProfile.resolveBackdrop("r/$targetId"),
                                         )
                                     }
                                 }
@@ -296,6 +297,7 @@ private fun SeriesPreviewRow(
                 key = beforeKey,
                 tone = state.toneProfile.resolve(beforeKey),
                 size = 38.dp,
+                backdrop = state.toneProfile.resolveBackdrop(beforeKey),
             )
             OrangeText(
                 text = "→",
@@ -309,6 +311,7 @@ private fun SeriesPreviewRow(
                 key = afterKey,
                 tone = state.toneProfile.resolve(afterKey),
                 size = 38.dp,
+                backdrop = state.toneProfile.resolveBackdrop(afterKey),
             )
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {

@@ -338,6 +338,7 @@ private fun LibraryMasterPane(
                                     key = key,
                                     tone = tone,
                                     size = 54.dp,
+                                    backdrop = state.toneProfile.resolveBackdrop(key),
                                 )
                                 if (markedRedraw || hasOverride) {
                                     Box(
@@ -564,6 +565,7 @@ internal fun IconDetailPanel(
                 tone = tone,
                 size = 112.dp,
                 fullRes = true,
+                backdrop = state.toneProfile.resolveBackdrop(key),
             )
         }
 
