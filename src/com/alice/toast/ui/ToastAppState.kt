@@ -70,7 +70,18 @@ data class ToastIconEntry(
 
 data class SingleToneTarget(val key: String, val label: String)
 data class RedrawTarget(val iconId: String, val iconName: String, val component: String, val appLabel: String)
-data class FeedbackSession(val redrawOnly: Boolean, val focusedAppId: String? = null)
+data class FeedbackSession(
+    val redrawOnly: Boolean,
+    val focusedAppId: String? = null,
+    val preselectedAppIds: Set<String> = emptySet(),
+)
+
+internal sealed class AppSubPage {
+    data class Feedback(val session: FeedbackSession) : AppSubPage()
+    data object Series : AppSubPage()
+    data class InstalledPackPicker(val target: CustomUiApps.Entry) : AppSubPage()
+    data object Overrides : AppSubPage()
+}
 data class LocalConfirmState(val bitmap: Bitmap, val entryId: String, val entryLabel: String)
 internal data class ExportConfirmState(val format: ExportDialog)
 data class ExportResultState(val failed: Boolean, val message: String)
@@ -138,14 +149,16 @@ internal class ToastAppState(
     var showIconDetailSheet by mutableStateOf(false)
     var showAppDetailSheet by mutableStateOf(false)
     var appearanceSheetTab by mutableStateOf<AppearanceTab?>(null)
-    var showSeriesSheet by mutableStateOf(false)
-    var showOverrideListSheet by mutableStateOf(false)
+    var inlineAppearanceTab by mutableStateOf<AppearanceTab?>(null)
+    var liveBackdropDraft by mutableStateOf<IconBackdrop?>(null)
+    var liveToneDraft by mutableStateOf<IconTone?>(null)
+    var activeSubPage by mutableStateOf<AppSubPage?>(null)
+    var hasPendingChanges by mutableStateOf(packPrefs.getBoolean("pending_export_changes", false))
+        private set
     var singleToneTarget by mutableStateOf<SingleToneTarget?>(null)
     var redrawTarget by mutableStateOf<RedrawTarget?>(null)
-    var feedbackSession by mutableStateOf<FeedbackSession?>(null)
     var exportConfirm by mutableStateOf<ExportConfirmState?>(null)
     var showQuickExportSheet by mutableStateOf(false)
-    var installedPacksForTarget by mutableStateOf<CustomUiApps.Entry?>(null)
     var installedPacksMap by mutableStateOf<Map<String, String>>(emptyMap())
     var browsingPackIcons by mutableStateOf<Pair<String, IconSources.PackIcons>?>(null)
     var localConfirm by mutableStateOf<LocalConfirmState?>(null)
@@ -417,6 +430,7 @@ internal class ToastAppState(
         if (!Product.SMARTISAN) return
         preferOriginals = on
         packPrefs.edit().putBoolean("prefer_original", on).apply()
+        markPendingChanges()
     }
 
     fun toggleSeries(seriesId: String, on: Boolean) {
@@ -425,16 +439,106 @@ internal class ToastAppState(
         }
         enabledSeries = next
         packPrefs.edit().putStringSet("enabled_series", HashSet(next)).apply()
+        markPendingChanges()
     }
 
     fun toggleAllSeries(on: Boolean) {
         val next = if (on) TreeSet(seriesIcons.groups().map { it.id }) else TreeSet()
         enabledSeries = next
         packPrefs.edit().putStringSet("enabled_series", HashSet(next)).apply()
+        markPendingChanges()
+    }
+
+    fun openFeedback(redrawOnly: Boolean = false, focusedAppId: String? = null, preselectedAppIds: Set<String> = emptySet()) {
+        activeSubPage = AppSubPage.Feedback(FeedbackSession(redrawOnly, focusedAppId, preselectedAppIds))
+    }
+
+    fun openSeries() {
+        activeSubPage = AppSubPage.Series
+    }
+
+    fun openOverrides() {
+        activeSubPage = AppSubPage.Overrides
+    }
+
+    fun closeSubPage() {
+        browsingPackIcons = null
+        activeSubPage = null
+    }
+
+    private fun markPendingChanges() {
+        if (!hasPendingChanges) hasPendingChanges = true
+        packPrefs.edit().putBoolean("pending_export_changes", true).apply()
+    }
+
+    private fun clearPendingChanges() {
+        if (hasPendingChanges) hasPendingChanges = false
+        packPrefs.edit().putBoolean("pending_export_changes", false).apply()
     }
 
     fun openAppearance(tab: AppearanceTab = AppearanceTab.BACKDROP) {
+        inlineAppearanceTab = null
         appearanceSheetTab = tab
+    }
+
+    fun openInlineAppearance(tab: AppearanceTab) {
+        if (inlineAppearanceTab == tab) {
+            cancelInlineAppearance()
+            return
+        }
+        if (liveBackdropDraft == null) liveBackdropDraft = toneProfile.backdrop
+        if (liveToneDraft == null) liveToneDraft = toneProfile.global
+        inlineAppearanceTab = tab
+    }
+
+    fun updateBackdropDraft(next: IconBackdrop) {
+        liveBackdropDraft = next
+    }
+
+    fun updateToneDraft(next: IconTone) {
+        liveToneDraft = next
+    }
+
+    fun commitInlineAppearance() {
+        val nextBackdrop = liveBackdropDraft ?: toneProfile.backdrop
+        val nextTone = liveToneDraft ?: toneProfile.global
+        val changed = nextBackdrop.cacheKey() != toneProfile.backdrop.cacheKey() ||
+            nextTone.encode() != toneProfile.global.encode()
+        inlineAppearanceTab = null
+        liveBackdropDraft = null
+        liveToneDraft = null
+        if (changed) {
+            saveAppearance(nextBackdrop, nextTone)
+        }
+    }
+
+    fun cancelInlineAppearance() {
+        inlineAppearanceTab = null
+        liveBackdropDraft = null
+        liveToneDraft = null
+    }
+
+    fun promoteInlineToFineSheet() {
+        val tab = inlineAppearanceTab ?: AppearanceTab.BACKDROP
+        inlineAppearanceTab = null
+        appearanceSheetTab = tab
+    }
+
+    fun effectiveBackdrop(): IconBackdrop = liveBackdropDraft ?: toneProfile.backdrop
+
+    fun effectiveGlobalTone(): IconTone = liveToneDraft ?: toneProfile.global
+
+    fun effectiveToneFor(key: String?): IconTone? {
+        if (key == null) return null
+        val override = toneProfile.overrides[key]
+        if (override != null && (Product.SMARTISAN || !key.startsWith("s/"))) return override
+        val g = effectiveGlobalTone()
+        return g.takeIf { it.applies(key) }
+    }
+
+    fun effectiveBackdropFor(key: String?): IconBackdrop? {
+        val b = effectiveBackdrop()
+        return b.takeIf { it.applies(key) }
     }
 
     fun librarySeriesEntry(icon: ToastIconEntry): SeriesIcons.Entry? {
@@ -452,6 +556,8 @@ internal class ToastAppState(
     fun saveBackdrop(next: IconBackdrop, message: String = "图标底板已保存") {
         next.save(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
+        liveBackdropDraft = null
+        markPendingChanges()
         toast(message)
     }
 
@@ -459,30 +565,30 @@ internal class ToastAppState(
         nextBackdrop.save(packPrefs)
         nextTone.save(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
+        liveBackdropDraft = null
+        liveToneDraft = null
+        markPendingChanges()
         toast("外观微调已保存")
-    }
-
-    fun saveGlobalTone(next: IconTone) {
-        next.save(packPrefs)
-        toneProfile = IconTone.Profile.load(packPrefs)
-        toast("全局微调已保存")
     }
 
     fun saveSingleTone(key: String, next: IconTone) {
         IconTone.Profile.saveOverride(packPrefs, key, next)
         toneProfile = IconTone.Profile.load(packPrefs)
+        markPendingChanges()
         toast("已保存此图标的单独微调")
     }
 
     fun clearSingleTone(key: String) {
         IconTone.Profile.saveOverride(packPrefs, key, null)
         toneProfile = IconTone.Profile.load(packPrefs)
+        markPendingChanges()
         toast("已恢复跟随全局")
     }
 
     fun clearAllSingleTones() {
         IconTone.Profile.clearAllOverrides(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
+        markPendingChanges()
         toast("已全部恢复跟随全局")
     }
 
@@ -548,6 +654,7 @@ internal class ToastAppState(
                     return@runOnMain
                 }
                 choices = TreeMap(choices).apply { put(entry, key) }
+                markPendingChanges()
                 if (targetOverride == null) {
                     choosingTarget = null
                     choosingLabel = null
@@ -570,6 +677,7 @@ internal class ToastAppState(
                     return@runOnMain
                 }
                 choices = TreeMap(choices).apply { remove(entry.id) }
+                markPendingChanges()
                 apps?.let {
                     if (it.stale.remove(entry.id)) it.entries.remove(entry)
                 }
@@ -583,13 +691,13 @@ internal class ToastAppState(
     }
 
     fun loadInstalledPacks(entry: CustomUiApps.Entry) {
-        installedPacksForTarget = entry
+        activeSubPage = AppSubPage.InstalledPackPicker(entry)
         browsingPackIcons = null
         Thread({
             val packs = IconSources.installedPacks(appContext)
             runOnMain {
                 if (packs.isEmpty()) {
-                    installedPacksForTarget = null
+                    if (activeSubPage is AppSubPage.InstalledPackPicker) activeSubPage = null
                     toast("没有找到可读取的已安装图标包")
                 } else {
                     installedPacksMap = packs
@@ -614,7 +722,7 @@ internal class ToastAppState(
 
     fun pickPackIcon(pack: IconSources.PackIcons, name: String, targetApp: CustomUiApps.Entry) {
         browsingPackIcons = null
-        installedPacksForTarget = null
+        activeSubPage = null
         iconLoader.run {
             val bmp = try { pack.bitmap(name, 384) } catch (_: Exception) { null }
             runOnMain {
@@ -688,6 +796,7 @@ internal class ToastAppState(
                     )
                     runOnMain {
                         exportBusy = false
+                        clearPendingChanges()
                         exportResult = ExportResultState(false, msg)
                     }
                 } else {
@@ -697,6 +806,7 @@ internal class ToastAppState(
                     )
                     runOnMain {
                         exportBusy = false
+                        clearPendingChanges()
                         exportResult = ExportResultState(
                             false,
                             "请在文件管理中打开刚保存的 APK，安装后在桌面图标包设置中选择「${Product.CUSTOM}」。下次更改请重新导出并覆盖安装。",

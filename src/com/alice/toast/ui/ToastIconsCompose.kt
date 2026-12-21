@@ -483,3 +483,39 @@ fun ToastBackdropIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPri
         drawRoundRect(color, Offset(3.6f * u, 3.6f * u), Size(16.8f * u, 16.8f * u), CornerRadius(4.6f * u), st)
         drawCircle(color, 3.8f * u, Offset(12f * u, 12f * u), style = st)
     }
+
+@Composable
+fun ToastSearchIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        drawCircle(color, 6.2f * u, Offset(10.8f * u, 10.8f * u), style = st)
+        drawLine(color, Offset(15.4f * u, 15.4f * u), Offset(19.8f * u, 19.8f * u), st.width, StrokeCap.Round)
+    }
+
+@Composable
+fun ToastBackIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        val p = Path().apply {
+            moveTo(14.5f * u, 5.2f * u)
+            lineTo(7.7f * u, 12f * u)
+            lineTo(14.5f * u, 18.8f * u)
+        }
+        drawPath(p, color, style = st)
+    }
+
+@Composable
+fun ToastCheckIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        val p = Path().apply {
+            moveTo(4.8f * u, 12.4f * u)
+            lineTo(9.8f * u, 17.4f * u)
+            lineTo(19.2f * u, 7f * u)
+        }
+        drawPath(p, color, style = st)
+    }
+
+@Composable
+fun ToastCloseIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        drawLine(color, Offset(6f * u, 6f * u), Offset(18f * u, 18f * u), st.width, StrokeCap.Round)
+        drawLine(color, Offset(18f * u, 6f * u), Offset(6f * u, 18f * u), st.width, StrokeCap.Round)
+    }
