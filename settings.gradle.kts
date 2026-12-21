@@ -26,4 +26,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "toast-icon-pack"
+rootProject.name = "tusi-icons"
