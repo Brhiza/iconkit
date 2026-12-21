@@ -34,6 +34,21 @@ def summary():
         if not pending:
             return version, f'{version} · {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名'
         finished_dates = sum(k.startswith('calendar_d') for k in finished)
+        if product.on_demand:
+            alias_map = {}
+            for line in (ROOT / 'assets/aliases.tsv').read_text(encoding='utf-8').splitlines():
+                if line:
+                    parts = line.split('\t')
+                    if len(parts) >= 2:
+                        alias_map[parts[0]] = parts[1]
+            active_drawables = finished | {a for a, base in alias_map.items() if base in finished}
+            active_exact = {e.attrib['component'].split('{')[1].split('/')[0] for e in mapping.iter('item') if e.attrib.get('drawable') in active_drawables}
+            active_fallback = {e.attrib['name'] for e in mapping.iter('package') if e.attrib.get('drawable') in active_drawables}
+            core_path = ROOT / 'design/core-apps.tsv'
+            t1_ids = [line.split('\t')[0] for line in core_path.read_text(encoding='utf-8').splitlines() if line and line.split('\t')[1] == 'T1'] if core_path.is_file() else []
+            t1_part = f'（常用 T1 {sum(1 for cid in t1_ids if cid in finished)}/{len(t1_ids)}）' if t1_ids else ''
+            return version, (f'{version} · 已适配 {len(finished)-finished_dates:,} 枚图标{t1_part}'
+                             f' · 覆盖 {len(active_exact | active_fallback):,} 个包名 · 邮件按需适配')
         return version, (f'{version} · {len(finished)-finished_dates:,} / {len(icons)-dates:,} 枚图标'
                          f' · 日期页 {finished_dates} / {dates} · {len(exact | fallback):,} 个目标包名')
     url = f'https://github.com/Brhiza/tusi-icons/releases/tag/toast-v{version}'

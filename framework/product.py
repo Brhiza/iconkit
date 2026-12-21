@@ -6,6 +6,7 @@ from xml.etree import ElementTree as ET
 
 NS = '{http://schemas.android.com/apk/res/android}'
 SMARTISAN_DEFAULT_STYLES = frozenset({'toast', 'light'})
+RELEASE_MODES = frozenset({'full', 'on_demand'})
 
 
 class Product:
@@ -13,15 +14,23 @@ class Product:
         self.root = Path(root).resolve()
         config = json.loads((self.root/'pack.json').read_text(encoding='utf-8'))
         required = {'style', 'updates', 'grade'}
+        optional = {'smartisan', 'release_mode'}
         keys = set(config)
-        if not required <= keys or not keys <= (required | {'smartisan'}) or type(config['grade']) is not bool:
-            raise ValueError('pack.json 必须指定 style、updates 和布尔值 grade（可选布尔值 smartisan）')
+        if not required <= keys or not keys <= (required | optional) or type(config['grade']) is not bool:
+            raise ValueError('pack.json 必须指定 style、updates 和布尔值 grade（可选 smartisan、release_mode）')
         if 'smartisan' in config and type(config['smartisan']) is not bool:
             raise ValueError('pack.json 中 smartisan 必须为布尔值')
+        release_mode = config.get('release_mode', 'full')
+        if release_mode not in RELEASE_MODES:
+            raise ValueError('pack.json 中 release_mode 仅允许 full 或 on_demand')
         self.style = config['style']
         self.updates = config['updates']
         self.grade = config['grade']
         self.smartisan = config.get('smartisan', self.style in SMARTISAN_DEFAULT_STYLES)
+        self.release_mode = release_mode
+        self.on_demand = release_mode == 'on_demand'
+        if self.style == 'toast' and self.on_demand:
+            raise ValueError('基础主包 toast 不能设置为 on_demand 模式')
         if not re.fullmatch('[a-z][a-z0-9_]*', self.style) or not re.fullmatch('[a-z0-9][a-z0-9-]*', self.updates):
             raise ValueError('风格键或更新标识无效')
         self.base = self.style == 'toast'

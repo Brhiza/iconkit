@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -25,9 +26,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('style')
     parser.add_argument('--require-complete', action='store_true')
+    parser.add_argument('--require-release', action='store_true')
+    parser.add_argument('--allow-partial-core', action='store_true')
     args = parser.parse_args()
     if not re.fullmatch('[a-z][a-z0-9_]*', args.style):
         parser.error('风格键无效')
+
+    pack_json = ROOT / 'pack.json'
+    release_mode = 'full'
+    if pack_json.is_file():
+        cfg = json.loads(pack_json.read_text(encoding='utf-8'))
+        release_mode = cfg.get('release_mode', 'full')
+        if release_mode not in ('full', 'on_demand'):
+            raise SystemExit(f'pack.json release_mode 无效：{release_mode}')
 
     catalog = {}
     for row in read_tsv(ROOT / 'assets/catalog.tsv'):
@@ -111,9 +122,25 @@ def main():
                 raise SystemExit(err)
 
     remaining = len(catalog) - len(seen)
-    print(f'{args.style} 已核验 {len(seen)} 枚定稿（其中独立设计未核原标 {legacy_count} 枚），待制作 {remaining} 枚')
+    core_path = ROOT / 'design/core-apps.tsv'
+    t1_ids = [r[0] for r in read_tsv(core_path) if len(r) >= 2 and r[1] == 'T1'] if core_path.is_file() else []
+    t1_done = sum(1 for cid in t1_ids if cid in seen)
+    core_msg = f' · 常用 T1 {t1_done}/{len(t1_ids)}' if t1_ids else ''
+    print(f'{args.style} 已核验 {len(seen)} 枚定稿（其中独立设计未核原标 {legacy_count} 枚），待制作 {remaining} 枚{core_msg}')
     if args.require_complete and remaining:
         raise SystemExit('正式构建要求全目录定稿，请先补齐缺图及来源。')
+    if args.require_release:
+        if release_mode == 'on_demand':
+            present_ids = {p.stem for p in artwork.glob('*.png')} if artwork.is_dir() else set()
+            unverified = sorted(present_ids - seen)
+            if unverified:
+                raise SystemExit(f'按需发版禁止包含未核验/占位图标：{", ".join(unverified[:10])}')
+            if t1_ids and not args.allow_partial_core:
+                missing_t1 = [cid for cid in t1_ids if cid not in seen]
+                if missing_t1:
+                    raise SystemExit(f'按需发版要求完成全部常用 T1（当前 {t1_done}/{len(t1_ids)}，仍缺 {len(missing_t1)} 枚）：{", ".join(missing_t1[:10])}')
+        elif remaining:
+            raise SystemExit('正式构建要求全目录定稿，请先补齐缺图及来源。')
 
 
 if __name__ == '__main__':
