@@ -2749,7 +2749,7 @@ toast_root_folksu	FolkSU	玩机工具	me.yuki.folk
 toast_root_cygisk	Cygisk	玩机工具	com.thehitman7.cygisk	
 toast_root_superuser	Superuser	玩机工具	com.koushikdutta.superuser	
 toast_root_phh	phh’s SuperUser	玩机工具	me.phh.superuser	
-toast_self	吐司流光图标包	个性化	com.alice.toast.flow com.alice.toast.voxel com.alice.toast.sugar	
+toast_self	吐司轻拟物图标包	个性化	com.alice.toast.light com.alice.toast.flow com.alice.toast.voxel com.alice.toast.sugar	
 toast_newpipe	NewPipe	娱乐	org.schabi.newpipe	
 toast_libretube	LibreTube	娱乐	com.github.libretube	
 toast_auxio	Auxio	娱乐	org.oxycblt.auxio	
