@@ -21,7 +21,7 @@ def common(root):
     paths = {p.relative_to(root) for pattern in patterns for p in root.glob(pattern)}
     paths.update(Path('tools') / name for name in (
         'Grade.java PackInfo.java manifest_launchers.py catalog.py check_pack_sources.py '
-        'clean_dist.py compare_packs.py custom_template.sh gallery.py sync_docs.py verify_custom.sh'
+        'clean_dist.py compare_packs.py gallery.py sync_docs.py verify_custom.sh'
     ).split())
     return paths
 
