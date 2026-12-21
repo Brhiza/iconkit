@@ -43,6 +43,9 @@ def checks(work):
     for name in ['Check', 'CheckThemes', 'iconkit.CheckApk']:
         run('java', '-ea', '-cp', out, name)
     run(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py')
+    run('javac', '--release', '11', '-encoding', 'UTF-8', '-d', out,
+        'src/com/alice/toast/UpdatePolicy.java', 'src/com/alice/toast/UpdateFile.java', 'tests/CheckUpdates.java')
+    run('java', '-ea', '-cp', out, 'com.alice.toast.CheckUpdates')
 
 
 def validate(product, release):
@@ -59,15 +62,8 @@ def validate(product, release):
         raise ValueError('开发版本不能直接正式签名，请先设置正式版本号')
 
 
-def stage_graded(product, work, use_cache):
-    graded = work / 'graded'
-    if not product.grade:
-        shutil.copytree('res/drawable-nodpi', graded, copy_function=link_or_copy)
-        return None
-    graded.mkdir()
-    src_dir = ROOT / 'res/drawable-nodpi'
-    prev_dir = DIST / 'graded'
-    cache_path = DIST / '.grade-cache.json'
+def stage_graded_dir(sources, prev_dir, cache_path, out_dir, work, use_cache, list_name, label='', absolute=False):
+    out_dir.mkdir(parents=True, exist_ok=True)
     grade_ver = file_sha256(ROOT / 'tools/Grade.java')
     previous = {}
     if use_cache and prev_dir.is_dir() and not cache_path.is_symlink() and cache_path.is_file():
@@ -78,7 +74,6 @@ def stage_graded(product, work, use_cache):
         except (OSError, ValueError, TypeError):
             previous = {}
 
-    sources = sorted(src_dir.glob('*.png'))
     workers = min(os.cpu_count() or 4, 12)
 
     def inspect(path):
@@ -88,29 +83,40 @@ def stage_graded(product, work, use_cache):
         cached_path = prev_dir / name
         if (isinstance(record, list) and len(record) == 2 and record[0] == src_hash
                 and cached_path.is_file() and file_sha256(cached_path) == record[1]):
-            link_or_copy(cached_path, graded / name)
-            return name, src_hash, record[1], False
-        return name, src_hash, None, True
+            link_or_copy(cached_path, out_dir / name)
+            return name, src_hash, record[1], False, path
+        return name, src_hash, None, True, path
 
     with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(inspect, sources))
 
-    todo = [name for name, _, _, need in results if need]
+    todo = [str(path.resolve()) if absolute else name for name, _, _, need, path in results if need]
     if todo:
-        list_file = work / 'grade-list.txt'
+        list_file = work / list_name
         list_file.write_text('\n'.join(todo) + '\n', encoding='utf-8')
-        run(*JAVA, 'build', graded, '@' + str(list_file))
+        run(*JAVA, 'build', out_dir, '@' + str(list_file))
 
     def finish_entry(item):
-        name, src_hash, graded_hash, need = item
+        name, src_hash, graded_hash, need, _ = item
         if need:
-            graded_hash = file_sha256(graded / name)
+            graded_hash = file_sha256(out_dir / name)
         return name, [src_hash, graded_hash]
 
     with ThreadPoolExecutor(workers) as pool:
         entries = dict(pool.map(finish_entry, results))
-    print(f'增量校色 {len(todo)} 枚，复用 {len(results) - len(todo)} 枚', flush=True)
+    print(f'增量校色{label} {len(todo)} 枚，复用 {len(results) - len(todo)} 枚', flush=True)
     return {'version': grade_ver, 'entries': entries}
+
+
+def stage_graded(product, work, use_cache):
+    graded = work / 'graded'
+    if not product.grade:
+        shutil.copytree('res/drawable-nodpi', graded, copy_function=link_or_copy)
+        return None
+    sources = sorted((ROOT / 'res/drawable-nodpi').glob('*.png'))
+    return stage_graded_dir(
+        sources, DIST / 'graded', DIST / '.grade-cache.json', graded, work, use_cache, 'grade-list.txt'
+    )
 
 
 def stage(product, work, cache, use_cache, release=False):
@@ -151,33 +157,31 @@ def stage(product, work, cache, use_cache, release=False):
     if launcher.exists():
         launcher.unlink()
     shutil.copyfile(graded / 'toast_self.png', launcher)
+    series_grade_state = None
     try:
-        pack(graded, res / 'drawable-nodpi', cache)
+        pack(graded, res / 'drawable-nodpi', cache, apk_prefix='res/drawable-nodpi-v4/')
         series_src = ROOT / 'assets/series'
-        active_series_files = [
+        active_series_files = sorted(
             series_src / f'{row[3]}.png' for row in mat.series_rows
             if (series_src / f'{row[3]}.png').is_file()
-        ]
+        )
         if active_series_files:
             if product.grade:
                 series_graded = work / 'series_graded'
-                series_graded.mkdir()
-                series_list = work / 'series-grade-list.txt'
-                series_list.write_text(
-                    '\n'.join(str(p.resolve()) for p in sorted(active_series_files)) + '\n',
-                    encoding='utf-8',
+                series_grade_state = stage_graded_dir(
+                    active_series_files, DIST / 'series-graded', DIST / '.series-grade-cache.json',
+                    series_graded, work, use_cache, 'series-grade-list.txt', label='系列', absolute=True,
                 )
-                run(*JAVA, 'build', series_graded, '@' + str(series_list))
             else:
                 series_graded = work / 'series_src_active'
                 series_graded.mkdir()
                 for p in active_series_files:
                     link_or_copy(p, series_graded / p.name)
-            pack(series_graded, assets / 'series', cache)
+            pack(series_graded, assets / 'series', cache, apk_prefix='assets/series/')
     finally:
         cache.close()
     build_templates(product, work / 'templates', assets, res / 'drawable-nodpi', BT, JAR, res_dir=res)
-    return grade_state
+    return grade_state, series_grade_state
 
 
 def stage_manifest(work):
@@ -258,7 +262,7 @@ def sign(product, work, release):
     return output
 
 
-def publish_local(product, work, mode, apk, cache, grade_state):
+def publish_local(product, work, mode, apk, cache, grade_state, series_grade_state=None):
     target = DIST / product.filename(mode)
     graded = DIST / 'graded'
     if graded.exists():
@@ -275,6 +279,14 @@ def publish_local(product, work, mode, apk, cache, grade_state):
         if (work / 'old-graded').exists():
             (work / 'old-graded').rename(graded)
         raise
+    if series_grade_state is not None and (work / 'series_graded').is_dir():
+        s_graded = DIST / 'series-graded'
+        if s_graded.exists():
+            s_graded.rename(work / 'old-series-graded')
+        (work / 'series_graded').rename(s_graded)
+        tmp_sg = work / 'series-grade-cache.json'
+        tmp_sg.write_text(json.dumps(series_grade_state, sort_keys=True), encoding='utf-8')
+        tmp_sg.replace(DIST / '.series-grade-cache.json')
     if mode == 'release':
         digest = hashlib.sha256()
         with apk.open('rb') as stream:
@@ -302,12 +314,12 @@ def build(args, work):
     product = Product(ROOT)
     release = args.mode == 'release'
     if not JAR.is_file() or not (BT / 'aapt2').is_file():
-        raise ValueError('缺少 Android SDK 35 或 Build Tools 37.0.0，请核对 ANDROID_HOME / ANDROID_SDK_ROOT')
+        raise ValueError('缺少 Android SDK 36 或 Build Tools 37.0.0，请核对 ANDROID_HOME / ANDROID_SDK_ROOT')
     validate(product, release)
     DIST.mkdir(exist_ok=True)
     use_cache = not args.no_cache
     cache = ImageCache(DIST / '.images-cache.json', product.package, use_cache)
-    grade_state = stage(product, work, cache, use_cache, release=release)
+    grade_state, series_grade_state = stage(product, work, cache, use_cache, release=release)
     compile_app(product, work)
     output = sign(product, work, release)
     verify_cmd = [sys.executable, 'tests/verify.py', output]
@@ -315,7 +327,7 @@ def build(args, work):
         verify_cmd.extend(['--graded-dir', work / 'graded'])
     run(*verify_cmd)
     run('bash', 'tools/verify_custom.sh', output)
-    publish_local(product, work, args.mode, output, cache, grade_state)
+    publish_local(product, work, args.mode, output, cache, grade_state, series_grade_state)
 
 
 if __name__ == '__main__':

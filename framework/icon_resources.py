@@ -24,7 +24,7 @@ def pixels(image):
     return rgba.size, rgba.tobytes()
 
 
-def pack(source, output, cache=None):
+def pack(source, output, cache=None, apk_prefix=PREFIX):
     if not features.check('webp'):
         raise RuntimeError('请安装支持 WebP 的 Pillow')
     output.mkdir()
@@ -34,7 +34,7 @@ def pack(source, output, cache=None):
             raw = path.read_bytes()
             fingerprint = hashlib.sha256(raw).hexdigest()
             name = path.stem + '.webp'
-            cached = cache.lookup(fingerprint) if cache else None
+            cached = cache.lookup(fingerprint, apk_prefix) if cache else None
             if cached is PNG_SKIP:
                 copyfile(path, output / path.name)
                 if cache:
@@ -54,7 +54,7 @@ def pack(source, output, cache=None):
             if data is not None:
                 (output / name).write_bytes(data)
                 if cache:
-                    cache.remember(fingerprint, name, data)
+                    cache.remember(fingerprint, name, data, apk_prefix)
                 return 2 if hit else 1
             if cache:
                 cache.remember_png(fingerprint)

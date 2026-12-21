@@ -58,7 +58,23 @@ public class Grade {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         String font=pickFont();
         List<String> rows=Files.readAllLines(Path.of("assets/catalog.tsv"),StandardCharsets.UTF_8);
-        int[] sample={0,1,2,3,4,5,6,8,9,12,13,16,17,24,42,50};
+        int[] preferred={0,1,2,3,4,5,6,8,9,12,13,16,17,24,42,50};
+        List<String[]> picks=new ArrayList<>();
+        Set<String> seen=new HashSet<>();
+        for(int idx:preferred) {
+            if(idx<rows.size()) {
+                String[] r=rows.get(idx).split("\t");
+                if(Files.isRegularFile(SOURCE.resolve(r[0]+".png")) && seen.add(r[0])) picks.add(r);
+            }
+        }
+        if(picks.size()<16) {
+            for(String line:rows) {
+                if(picks.size()>=16) break;
+                String[] r=line.split("\t");
+                if(Files.isRegularFile(SOURCE.resolve(r[0]+".png")) && seen.add(r[0])) picks.add(r);
+            }
+        }
+        if(picks.size()<2) {g.dispose();return;}
         for(int half=0;half<2;half++) {
             int top=half*h/2;
             g.setColor(new Color(half==0?0xedeff2:0x25272c));
@@ -71,7 +87,9 @@ public class Grade {
                 g.setFont(new Font(font,Font.PLAIN,21));
                 g.drawString(j==0?"原图":"校色后",36,y+47);
                 for(int i=0;i<8;i++) {
-                    String[] row=rows.get(sample[i+half*8]).split("\t");
+                    int pos=i+half*8;
+                    if(pos>=picks.size()) break;
+                    String[] row=picks.get(pos);
                     BufferedImage img=ImageIO.read(SOURCE.resolve(row[0]+".png").toFile());
                     int x=186+i*128;
                     g.drawImage(j==0?img:apply(img),x-40,y,80,80,null);
