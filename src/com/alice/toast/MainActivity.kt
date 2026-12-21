@@ -133,7 +133,7 @@ class MainActivity : ComponentActivity() {
             }
 
             val onPickLauncherIcon: (ToastIconEntry) -> Unit = { icon ->
-                val key = icon.key(appState.isOriginal(icon))
+                val key = appState.libraryPreviewKey(icon)
                 appState.iconLoader.run {
                     val bmp = appState.iconLoader.loadFullSync(key)
                     runOnUiThread {
@@ -288,8 +288,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                IconBackdropSheet(appState)
-                                GlobalToneSheet(appState)
+                                AppearanceSheet(appState)
                                 SeriesIconsSheet(appState)
                                 SingleToneSheet(appState)
                                 OverrideListSheet(appState)
