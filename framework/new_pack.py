@@ -75,7 +75,7 @@ def _manifest_xml(package, name):
 
 def _readme_md(style, name, description, smartisan):
     priority = '`手选 > 启用系列 > 锤子原版 > 吐司默认`' if smartisan else '`手选 > 启用系列 > 吐司默认`'
-    replace_src = '本套图标、锤子原版或本地图标' if smartisan else '本套图标或本地图标'
+    replace_src = '本套图标、锤子原版或自选导入图' if smartisan else '本套图标或自选导入图'
     copyright_tail = '，锤子原版图标版权归锤子科技所有' if smartisan else ''
     return (
         f'# {name}图标包\n\n'

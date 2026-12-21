@@ -111,7 +111,7 @@ internal fun AppsScreen(
                 } else {
                     OrangeEmptyState(
                         title = "选择一个本机应用",
-                        description = "查看当前图标、替换图库或本地图片、单枚微调及提交重绘建议。",
+                        description = "查看当前图标、替换为图库或导入图片、单枚微调及提交重绘建议。",
                         icon = { ToastAppsIcon(size = 32.dp, tint = OrangeTheme.colors.textTertiary) },
                     )
                 }
@@ -426,7 +426,7 @@ private fun AppsMasterPane(
                                             when {
                                                 key == null -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
                                                 saved -> OrangeTag(
-                                                    if (key.startsWith("u/")) "本地自选" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
+                                                    if (key.startsWith("u/")) "导入图标" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
                                                     tone = OrangeTagTone.Primary,
                                                 )
                                                 seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
@@ -578,7 +578,7 @@ internal fun AppDetailPanel(
                     when {
                         key == null -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
                         saved -> OrangeTag(
-                            if (key.startsWith("u/")) "本地自选" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
+                            if (key.startsWith("u/")) "导入图标" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
                             tone = OrangeTagTone.Primary,
                         )
                         seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
