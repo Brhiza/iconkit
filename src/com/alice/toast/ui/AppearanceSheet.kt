@@ -208,7 +208,6 @@ internal fun AppearanceSheet(state: ToastAppState) {
     var previewBackground by remember {
         mutableStateOf(if (initialBackdrop.needsDarkPreview()) BackdropPreviewBackground.Ocean else BackdropPreviewBackground.Dark)
     }
-    var showAdvanced by remember { mutableStateOf(false) }
 
     val preset = IconBackdrop.defaultPresetFor(backdrop.style)
     val previewTone = remember(scale, brightness, warmth, saturation, contrast, toneOfficial, toneLocal) {
@@ -256,44 +255,48 @@ internal fun AppearanceSheet(state: ToastAppState) {
             null
         },
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+        ) {
+            BackdropPreviewBackground.entries.forEach { option ->
+                OrangeChip(
+                    label = option.label,
+                    selected = previewBackground == option,
+                    onClick = { previewBackground = option },
+                    minHeight = 28.dp,
+                )
+            }
+        }
+
+        PreviewStageGrid(
+            loader = state.iconLoader,
+            keys = keys,
+            brush = previewBackground.brush,
+            toneFor = { k -> previewTone.takeIf { it.applies(k) } },
+            backdropFor = { k -> backdrop.takeIf { it.applies(k) } },
+            iconSize = 44.dp,
+        )
+
+        Spacer(Modifier.height(10.dp))
+        OrangeSegmentedTabRow(
+            tabs = AppearanceTab.entries.map { it.label },
+            selectedIndex = activeTab.ordinal,
+            onTabSelected = { activeTab = AppearanceTab.entries[it] },
+            accentSelected = true,
+        )
+
+        Spacer(Modifier.height(8.dp))
+        OrangeDivider()
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 580.dp)
-                .verticalScroll(rememberScrollState()),
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .orangeOverScroll()
+                .padding(top = 10.dp, bottom = 12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
-            ) {
-                BackdropPreviewBackground.entries.forEach { option ->
-                    OrangeChip(
-                        label = option.label,
-                        selected = previewBackground == option,
-                        onClick = { previewBackground = option },
-                        minHeight = 30.dp,
-                    )
-                }
-            }
-
-            PreviewStageGrid(
-                loader = state.iconLoader,
-                keys = keys,
-                brush = previewBackground.brush,
-                toneFor = { k -> previewTone.takeIf { it.applies(k) } },
-                backdropFor = { k -> backdrop.takeIf { it.applies(k) } },
-                iconSize = 46.dp,
-            )
-
-            Spacer(Modifier.height(12.dp))
-            OrangeSegmentedTabRow(
-                tabs = AppearanceTab.entries.map { it.label },
-                selectedIndex = activeTab.ordinal,
-                onTabSelected = { activeTab = AppearanceTab.entries[it] },
-                accentSelected = true,
-            )
-
-            Spacer(Modifier.height(12.dp))
             if (activeTab == AppearanceTab.BACKDROP) {
                 BackdropChoiceRow(BACKDROP_PRESETS, backdrop.style, ::selectPreset)
 
@@ -343,72 +346,44 @@ internal fun AppearanceSheet(state: ToastAppState) {
                         backdrop = backdrop.copy(outerInset = it)
                     }
 
-                    Spacer(Modifier.height(8.dp))
-                    OrangeCard(
-                        containerColor = colors.buttonGrayFill.copy(alpha = 0.72f),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                        onClick = { showAdvanced = !showAdvanced },
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                    if (backdrop.corner in 1..47) {
+                        Spacer(Modifier.height(4.dp))
+                        BackdropCheckbox("连续曲率（超椭圆）", backdrop.squircle) { backdrop = backdrop.copy(squircle = it) }
+                    }
+
+                    if (backdrop.isGlass()) {
+                        BackdropSectionTitle("玻璃光学")
+                        BackdropSlider("染色浓度", backdrop.fillOpacity, preset.fillOpacity, IconBackdrop.MIN_FILL..IconBackdrop.MAX_FILL) {
+                            backdrop = backdrop.copy(fillOpacity = it)
+                        }
+                        BackdropSlider("棱边色散", backdrop.chromatic, preset.chromatic) { backdrop = backdrop.copy(chromatic = it) }
+                    }
+
+                    if (!backdrop.isGlass()) {
+                        BackdropSectionTitle("实体底面")
+                        if (backdrop.style == IconBackdrop.STYLE_DARK ||
+                            (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_WHITE)
                         ) {
-                            OrangeText(
-                                text = "细节微调",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.textPrimary,
-                            )
-                            OrangeText(
-                                text = if (showAdvanced) "收起" else "展开",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.primary,
-                            )
+                            BackdropSlider("底色明度", backdrop.plateLightness, preset.plateLightness) {
+                                backdrop = backdrop.copy(plateLightness = it)
+                            }
+                        }
+                        BackdropSlider("渐变反差", backdrop.plateGradient, preset.plateGradient) {
+                            backdrop = backdrop.copy(plateGradient = it)
                         }
                     }
 
-                    if (showAdvanced) {
-                        if (backdrop.corner in 1..47) {
-                            Spacer(Modifier.height(4.dp))
-                            BackdropCheckbox("连续曲率（超椭圆）", backdrop.squircle) { backdrop = backdrop.copy(squircle = it) }
-                        }
+                    BackdropSectionTitle("高光与立体")
+                    BackdropSlider("高光棱边", backdrop.rim, preset.rim) { backdrop = backdrop.copy(rim = it) }
+                    BackdropSlider("内侧柔光", backdrop.innerGlow, preset.innerGlow) { backdrop = backdrop.copy(innerGlow = it) }
+                    BackdropSlider("底部落影", backdrop.shadow, preset.shadow) { backdrop = backdrop.copy(shadow = it) }
 
-                        if (backdrop.isGlass()) {
-                            BackdropSectionTitle("玻璃光学")
-                            BackdropSlider("染色浓度", backdrop.fillOpacity, preset.fillOpacity, IconBackdrop.MIN_FILL..IconBackdrop.MAX_FILL) {
-                                backdrop = backdrop.copy(fillOpacity = it)
-                            }
-                            BackdropSlider("棱边色散", backdrop.chromatic, preset.chromatic) { backdrop = backdrop.copy(chromatic = it) }
+                    OrangeText("适用来源", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        if (Product.SMARTISAN) {
+                            BackdropCheckbox("锤子原版", backdrop.official, Modifier.weight(1f)) { backdrop = backdrop.copy(official = it) }
                         }
-
-                        if (!backdrop.isGlass()) {
-                            BackdropSectionTitle("实体底面")
-                            if (backdrop.style == IconBackdrop.STYLE_DARK ||
-                                (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_WHITE)
-                            ) {
-                                BackdropSlider("底色明度", backdrop.plateLightness, preset.plateLightness) {
-                                    backdrop = backdrop.copy(plateLightness = it)
-                                }
-                            }
-                            BackdropSlider("渐变反差", backdrop.plateGradient, preset.plateGradient) {
-                                backdrop = backdrop.copy(plateGradient = it)
-                            }
-                        }
-
-                        BackdropSectionTitle("高光与立体")
-                        BackdropSlider("高光棱边", backdrop.rim, preset.rim) { backdrop = backdrop.copy(rim = it) }
-                        BackdropSlider("内侧柔光", backdrop.innerGlow, preset.innerGlow) { backdrop = backdrop.copy(innerGlow = it) }
-                        BackdropSlider("底部落影", backdrop.shadow, preset.shadow) { backdrop = backdrop.copy(shadow = it) }
-
-                        OrangeText("适用来源", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
-                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            if (Product.SMARTISAN) {
-                                BackdropCheckbox("锤子原版", backdrop.official, Modifier.weight(1f)) { backdrop = backdrop.copy(official = it) }
-                            }
-                            BackdropCheckbox("本地图标", backdrop.local, Modifier.weight(1f)) { backdrop = backdrop.copy(local = it) }
-                        }
+                        BackdropCheckbox("本地图标", backdrop.local, Modifier.weight(1f)) { backdrop = backdrop.copy(local = it) }
                     }
                 }
             } else {
@@ -473,29 +448,30 @@ internal fun AppearanceSheet(state: ToastAppState) {
                     }
                 }
             }
+        }
 
-            Spacer(Modifier.height(14.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OrangeButton(
-                    onClick = {
-                        state.appearanceSheetTab = null
-                        state.cancelInlineAppearance()
-                    },
-                    style = OrangeButtonStyle.Secondary,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
-                }
-                OrangeButton(
-                    onClick = {
-                        state.appearanceSheetTab = null
-                        state.saveAppearance(backdrop, previewTone)
-                    },
-                    style = OrangeButtonStyle.Primary,
-                    modifier = Modifier.weight(1.3f),
-                ) {
-                    OrangeText("保存外观", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
-                }
+        OrangeDivider()
+        Spacer(Modifier.height(10.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OrangeButton(
+                onClick = {
+                    state.appearanceSheetTab = null
+                    state.cancelInlineAppearance()
+                },
+                style = OrangeButtonStyle.Secondary,
+                modifier = Modifier.weight(1f),
+            ) {
+                OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+            }
+            OrangeButton(
+                onClick = {
+                    state.appearanceSheetTab = null
+                    state.saveAppearance(backdrop, previewTone)
+                },
+                style = OrangeButtonStyle.Primary,
+                modifier = Modifier.weight(1.3f),
+            ) {
+                OrangeText("保存外观", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -636,8 +612,8 @@ private fun PreviewStageGrid(
             .fillMaxWidth()
             .clip(G2RoundedCornerShape(16.dp))
             .background(brush)
-            .padding(vertical = 12.dp, horizontal = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(vertical = 10.dp, horizontal = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (rowIdx in 0..1) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -818,54 +794,58 @@ internal fun SingleToneSheet(state: ToastAppState) {
             )
         },
     ) {
+        val singleGlassWall = !darkBg && state.toneProfile.backdrop.useGlassShowcase()
+        val singleDarkText = darkBg || singleGlassWall
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(G2RoundedCornerShape(18.dp))
+                .background(
+                    when {
+                        darkBg -> SolidColor(Color(0xFF292C34))
+                        singleGlassWall -> GlassShowcaseBrush
+                        else -> SolidColor(Color(0xFFE6E9ED))
+                    },
+                )
+                .padding(vertical = 14.dp, horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                ToastIconImage(
+                    state.iconLoader,
+                    refKey,
+                    state.toneProfile.resolve(refKey),
+                    68.dp,
+                    backdrop = state.toneProfile.resolveBackdrop(refKey),
+                )
+                Spacer(Modifier.height(6.dp))
+                OrangeText("参考（全局）", fontSize = 11.sp, color = if (singleDarkText) Color(0xFFD7D9DF) else colors.textSecondary)
+            }
+            Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (singleDarkText) Color(0x33FFFFFF) else Color(0x22000000)))
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                ToastIconImage(
+                    state.iconLoader,
+                    target.key,
+                    previewTone,
+                    68.dp,
+                    backdrop = state.toneProfile.resolveBackdrop(target.key),
+                )
+                Spacer(Modifier.height(6.dp))
+                OrangeText("当前（实时）", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (singleDarkText) Color.White else colors.textPrimary)
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        OrangeDivider()
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 520.dp)
-                .verticalScroll(rememberScrollState()),
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .orangeOverScroll()
+                .padding(top = 10.dp, bottom = 12.dp),
         ) {
-            val singleGlassWall = !darkBg && state.toneProfile.backdrop.useGlassShowcase()
-            val singleDarkText = darkBg || singleGlassWall
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(G2RoundedCornerShape(18.dp))
-                    .background(
-                        when {
-                            darkBg -> SolidColor(Color(0xFF292C34))
-                            singleGlassWall -> GlassShowcaseBrush
-                            else -> SolidColor(Color(0xFFE6E9ED))
-                        },
-                    )
-                    .padding(vertical = 14.dp, horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    ToastIconImage(
-                        state.iconLoader,
-                        refKey,
-                        state.toneProfile.resolve(refKey),
-                        68.dp,
-                        backdrop = state.toneProfile.resolveBackdrop(refKey),
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    OrangeText("参考（全局）", fontSize = 11.sp, color = if (singleDarkText) Color(0xFFD7D9DF) else colors.textSecondary)
-                }
-                Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (singleDarkText) Color(0x33FFFFFF) else Color(0x22000000)))
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    ToastIconImage(
-                        state.iconLoader,
-                        target.key,
-                        previewTone,
-                        68.dp,
-                        backdrop = state.toneProfile.resolveBackdrop(target.key),
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    OrangeText("当前（实时）", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (singleDarkText) Color.White else colors.textPrimary)
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TONE_PRESETS.forEachIndexed { idx, preset ->
                     val chosen = if (idx == 0) previewTone.isDefault
@@ -893,29 +873,30 @@ internal fun SingleToneSheet(state: ToastAppState) {
             ToneSliderRow("冷暖", if (warmth == 0) "0" else if (warmth < 0) "冷 ${-warmth}" else "暖 $warmth", warmth.toFloat(), -40f..40f, 0f) { warmth = it.roundToInt() }
             ToneSliderRow("饱和度", "$saturation%", saturation.toFloat(), 0f..160f, 100f) { saturation = it.roundToInt() }
             ToneSliderRow("对比度", "${if (contrast > 0) "+" else ""}$contrast", contrast.toFloat(), -30f..30f, 0f) { contrast = it.roundToInt() }
+        }
 
-            Spacer(Modifier.height(14.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OrangeButton(
-                    onClick = {
-                        state.singleToneTarget = null
-                        state.clearSingleTone(target.key)
-                    },
-                    style = OrangeButtonStyle.Secondary,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    OrangeText("跟随全局", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
-                }
-                OrangeButton(
-                    onClick = {
-                        state.singleToneTarget = null
-                        state.saveSingleTone(target.key, previewTone)
-                    },
-                    style = OrangeButtonStyle.Primary,
-                    modifier = Modifier.weight(1.3f),
-                ) {
-                    OrangeText("保存此图标", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
-                }
+        OrangeDivider()
+        Spacer(Modifier.height(10.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OrangeButton(
+                onClick = {
+                    state.singleToneTarget = null
+                    state.clearSingleTone(target.key)
+                },
+                style = OrangeButtonStyle.Secondary,
+                modifier = Modifier.weight(1f),
+            ) {
+                OrangeText("跟随全局", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+            }
+            OrangeButton(
+                onClick = {
+                    state.singleToneTarget = null
+                    state.saveSingleTone(target.key, previewTone)
+                },
+                style = OrangeButtonStyle.Primary,
+                modifier = Modifier.weight(1.3f),
+            ) {
+                OrangeText("保存此图标", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
             }
         }
     }
