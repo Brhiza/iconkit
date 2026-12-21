@@ -98,6 +98,10 @@ internal class ToastAppState(
         private set
     var preferOriginals by mutableStateOf(packPrefs.getBoolean("prefer_original", false))
         private set
+    var seriesIcons by mutableStateOf(SeriesIcons.EMPTY)
+        private set
+    var enabledSeries by mutableStateOf(loadEnabledSeries())
+        private set
     var toneProfile by mutableStateOf(IconTone.Profile.load(packPrefs))
         private set
     var redrawItems by mutableStateOf<List<RedrawStore.Item>>(redrawStore.list())
@@ -116,6 +120,7 @@ internal class ToastAppState(
     var showIconDetailSheet by mutableStateOf(false)
     var showAppDetailSheet by mutableStateOf(false)
     var showGlobalToneSheet by mutableStateOf(false)
+    var showSeriesSheet by mutableStateOf(false)
     var showOverrideListSheet by mutableStateOf(false)
     var singleToneTarget by mutableStateOf<SingleToneTarget?>(null)
     var redrawTarget by mutableStateOf<RedrawTarget?>(null)
@@ -157,6 +162,11 @@ internal class ToastAppState(
             if (v is String && k.contains("/")) map[k] = v
         }
         return map
+    }
+
+    private fun loadEnabledSeries(): Set<String> {
+        val raw = packPrefs.getStringSet("enabled_series", null) ?: return emptySet()
+        return TreeSet(raw)
     }
 
     fun toast(msg: String) {
@@ -227,11 +237,17 @@ internal class ToastAppState(
                     secs.add(icon.section)
                 }
                 secs.add(TOAST_NO_LAUNCHER)
+                val loadedSeries = try {
+                    appContext.assets.open(SeriesIcons.ASSET_NAME).use { SeriesIcons.parse(it) }
+                } catch (_: IOException) {
+                    SeriesIcons.EMPTY
+                }
                 runOnMain {
                     library = data
                     libraryIds = ids
                     keyLabels = labels
                     allSections = secs.toList()
+                    seriesIcons = loadedSeries
                     libraryLoading = false
                 }
             } catch (e: Exception) {
@@ -380,6 +396,20 @@ internal class ToastAppState(
         packPrefs.edit().putBoolean("prefer_original", on).apply()
     }
 
+    fun toggleSeries(seriesId: String, on: Boolean) {
+        val next = TreeSet(enabledSeries).apply {
+            if (on) add(seriesId) else remove(seriesId)
+        }
+        enabledSeries = next
+        packPrefs.edit().putStringSet("enabled_series", HashSet(next)).apply()
+    }
+
+    fun toggleAllSeries(on: Boolean) {
+        val next = if (on) TreeSet(seriesIcons.groups().map { it.id }) else TreeSet()
+        enabledSeries = next
+        packPrefs.edit().putStringSet("enabled_series", HashSet(next)).apply()
+    }
+
     fun saveGlobalTone(next: IconTone) {
         next.save(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
@@ -406,6 +436,7 @@ internal class ToastAppState(
 
     fun exportSummary(): String = buildString {
         append(if (preferOriginals) "锤子原版优先" else "吐司原创")
+        if (enabledSeries.isNotEmpty()) append(" · 系列 ${enabledSeries.size} 类")
         if (choices.isNotEmpty()) append(" · 自选 ${choices.size}")
         if (!toneProfile.global.isDefault) append(" · 已调色")
         if (toneProfile.overrideCount() > 0) append(" · 单调 ${toneProfile.overrideCount()}")
@@ -585,6 +616,7 @@ internal class ToastAppState(
         exportStatus = "正在准备图标…"
         val choiceSnap = TreeMap(choices)
         val smartisanSnap = preferOriginals
+        val seriesSnap = seriesIcons.overridesFor(enabledSeries)
         val toneSnap = toneProfile
         Thread({
             try {
@@ -594,7 +626,7 @@ internal class ToastAppState(
                 if (format != ExportDialog.APK) {
                     val msg = ThemeExport.save(
                         appContext, uri, format.format, deviceOnly,
-                        smartisanSnap, choiceSnap, toneSnap, onProgress, token,
+                        smartisanSnap, seriesSnap, choiceSnap, toneSnap, onProgress, token,
                     )
                     runOnMain {
                         exportBusy = false
@@ -602,7 +634,7 @@ internal class ToastAppState(
                     }
                 } else {
                     CustomPack.export(
-                        appContext, uri, smartisanSnap, choiceSnap,
+                        appContext, uri, smartisanSnap, seriesSnap, choiceSnap,
                         toneSnap, onProgress, token,
                     )
                     runOnMain {

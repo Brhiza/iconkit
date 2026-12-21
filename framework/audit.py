@@ -16,7 +16,7 @@ def common(root):
     for folder, names in (
         ('tools', 'Grade.java PackInfo.java manifest_launchers.py catalog.py check_pack_sources.py check_sugar_sources.py '
                   'clean_dist.py compare_packs.py custom-template.sh gallery.py sync_docs.py verify-custom.sh'),
-        ('tests', 'CheckTone.java CheckUpdates.java verify.py test_compare_packs.py')
+        ('tests', 'CheckTone.java CheckUpdates.java verify.py test_compare_packs.py test_series_icons.py')
     ):
         paths.update(Path(folder)/name for name in names.split())
     return paths

@@ -286,6 +286,7 @@ class MainActivity : ComponentActivity() {
                                 }
 
                                 GlobalToneSheet(appState)
+                                SeriesIconsSheet(appState)
                                 SingleToneSheet(appState)
                                 OverrideListSheet(appState)
                                 RedrawSheet(appState)

@@ -155,6 +155,12 @@ final class ThemeExport implements ThemeArchive.Renderer {
     static String save(Context app,Uri uri,ThemeArchive.Format format,boolean deviceOnly,
                        boolean originals,Map<String,String> choices,IconTone.Profile tone,
                        Consumer<String> progress,AtomicBoolean cancelled) throws Exception {
+        return save(app,uri,format,deviceOnly,originals,Collections.emptyMap(),choices,tone,progress,cancelled);
+    }
+
+    static String save(Context app,Uri uri,ThemeArchive.Format format,boolean deviceOnly,
+                       boolean originals,Map<String,String> seriesOverrides,Map<String,String> choices,
+                       IconTone.Profile tone,Consumer<String> progress,AtomicBoolean cancelled) throws Exception {
         if(format==ThemeArchive.Format.MAGISK && isVivoDevice()) format=ThemeArchive.Format.MAGISK_VIVO;
         PackMapping.Labels labels=CustomUiApps.launchers(app,true);
         Set<String> visible=labels.entries.keySet();
@@ -166,7 +172,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
         ThemeExport export=null;
         try(ZipFile source=new ZipFile(app.getApplicationInfo().sourceDir)) {
             export=new ThemeExport(labels,source,tone,progress,format,cancelled);
-            PackMapping rules=export.catalog.prepare(source,originals,choices,visible,LocalIcons.directory(app),export.local);
+            PackMapping rules=export.catalog.prepare(source,originals,seriesOverrides,choices,visible,LocalIcons.directory(app),export.local);
             Map<String,String> resolved=rules.themeEntries(deviceOnly?visible:null,format.supportsActivityNames(),conflicts);
             LinkedHashMap<String,String> icons=prioritize(resolved,choices,visible);
             if(icons.isEmpty()) throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
