@@ -19,7 +19,7 @@ def use_smartisan(root):
         else:
             from product import Product
         return Product(root).smartisan
-    return True
+    return (root / 'design/smartisan-preferences.tsv').is_file()
 
 
 def inventory(root):
