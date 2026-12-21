@@ -119,6 +119,7 @@ internal class ToastAppState(
     // Modal sheets & dialogs
     var showIconDetailSheet by mutableStateOf(false)
     var showAppDetailSheet by mutableStateOf(false)
+    var showBackdropSheet by mutableStateOf(false)
     var showGlobalToneSheet by mutableStateOf(false)
     var showSeriesSheet by mutableStateOf(false)
     var showOverrideListSheet by mutableStateOf(false)
@@ -410,6 +411,12 @@ internal class ToastAppState(
         packPrefs.edit().putStringSet("enabled_series", HashSet(next)).apply()
     }
 
+    fun saveBackdrop(next: IconBackdrop) {
+        next.save(packPrefs)
+        toneProfile = IconTone.Profile.load(packPrefs)
+        toast("图标底板已保存")
+    }
+
     fun saveGlobalTone(next: IconTone) {
         next.save(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
@@ -438,6 +445,7 @@ internal class ToastAppState(
         append(if (preferOriginals) "锤子原版优先" else "吐司原创")
         if (enabledSeries.isNotEmpty()) append(" · 系列 ${enabledSeries.size} 类")
         if (choices.isNotEmpty()) append(" · 自选 ${choices.size}")
+        if (toneProfile.backdrop.isEnabled) append(" · ${toneProfile.backdrop.shortTag()}")
         if (!toneProfile.global.isDefault) append(" · 已调色")
         if (toneProfile.overrideCount() > 0) append(" · 单调 ${toneProfile.overrideCount()}")
     }

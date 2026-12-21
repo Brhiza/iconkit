@@ -135,6 +135,20 @@ def stage(product, work, cache, use_cache):
     shutil.copyfile(graded / 'toast_self.png', launcher)
     try:
         pack(graded, res / 'drawable-nodpi', cache)
+        series_src = ROOT / 'assets/series'
+        if series_src.is_dir() and any(series_src.glob('*.png')):
+            if product.grade:
+                series_graded = work / 'series_graded'
+                series_graded.mkdir()
+                series_list = work / 'series-grade-list.txt'
+                series_list.write_text(
+                    '\n'.join(str(p.resolve()) for p in sorted(series_src.glob('*.png'))) + '\n',
+                    encoding='utf-8',
+                )
+                run(*JAVA, 'build', series_graded, '@' + str(series_list))
+            else:
+                series_graded = series_src
+            pack(series_graded, assets / 'series', cache)
     finally:
         cache.close()
     build_templates(product, work / 'templates', assets, res / 'drawable-nodpi', BT, JAR)

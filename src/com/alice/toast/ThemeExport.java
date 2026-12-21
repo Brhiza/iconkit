@@ -244,13 +244,19 @@ final class ThemeExport implements ThemeArchive.Renderer {
             Bitmap bitmap=BitmapFactory.decodeStream(in);
             if(bitmap==null) throw new IOException("图标文件损坏，请重新选图");
             try {
-                IconTone active=tone==null?null:tone.resolve(catalog.selectionKey(key));
-                paint.setColorFilter(active==null?null:active.filter);
-                float scale=Math.min((float)area.width()/bitmap.getWidth(),(float)area.height()/bitmap.getHeight());
-                if(active!=null) scale*=active.scaleFactor();
-                float x=bitmap.getWidth()*scale/2, y=bitmap.getHeight()*scale/2;
-                canvas.drawBitmap(bitmap,null,new RectF(area.centerX()-x,area.centerY()-y,
-                        area.centerX()+x,area.centerY()+y),paint);
+                String selKey=catalog.selectionKey(key);
+                IconTone active=tone==null?null:tone.resolve(selKey);
+                IconBackdrop bg=tone==null?null:tone.resolveBackdrop(selKey);
+                if(bg!=null) {
+                    IconBackdrop.drawForegroundOnBackdrop(canvas,new RectF(area),bitmap,active,bg,paint);
+                } else {
+                    paint.setColorFilter(active==null?null:active.filter);
+                    float scale=Math.min((float)area.width()/bitmap.getWidth(),(float)area.height()/bitmap.getHeight());
+                    if(active!=null) scale*=active.scaleFactor();
+                    float x=bitmap.getWidth()*scale/2, y=bitmap.getHeight()*scale/2;
+                    canvas.drawBitmap(bitmap,null,new RectF(area.centerX()-x,area.centerY()-y,
+                            area.centerX()+x,area.centerY()+y),paint);
+                }
             } finally { bitmap.recycle(); }
         }
     }

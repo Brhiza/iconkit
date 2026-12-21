@@ -5,8 +5,10 @@ import android.graphics.ColorMatrix as AndroidColorMatrix
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -17,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -65,6 +68,7 @@ internal fun ToastIconImage(
     size: Dp,
     modifier: Modifier = Modifier,
     fullRes: Boolean = false,
+    backdrop: IconBackdrop? = null,
 ) {
     if (key == null) {
         Box(
@@ -100,18 +104,57 @@ internal fun ToastIconImage(
     val scale = tone?.scaleFactor() ?: 1f
     val current = bitmap
     if (current != null) {
-        Image(
-            bitmap = current.asImageBitmap(),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            colorFilter = filter,
-            modifier = modifier
-                .size(size)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                },
-        )
+        if (backdrop != null && backdrop.isEnabled) {
+            val tint = remember(current, backdrop.style) {
+                if (backdrop.style == IconBackdrop.STYLE_TINT) IconBackdrop.extractTintColor(current) else 0
+            }
+            val pal = remember(backdrop.style, tint) {
+                IconBackdrop.paletteColors(backdrop.style, tint)
+            }
+            val cardSize = size * (1f - 2f * backdrop.outerInset / 100f)
+            val cardShape = RoundedCornerShape(cardSize * (backdrop.corner / 100f))
+            val borderWidth = (cardSize / 160f).coerceAtLeast(0.75.dp)
+            val fgScale = backdrop.iconScaleFactor() * scale
+            Box(
+                modifier = modifier.size(size),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(cardSize)
+                        .clip(cardShape)
+                        .background(Brush.verticalGradient(listOf(Color(pal[0]), Color(pal[1]))))
+                        .border(borderWidth, Color(pal[2]), cardShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        bitmap = current.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        colorFilter = filter,
+                        modifier = Modifier
+                            .size(cardSize)
+                            .graphicsLayer {
+                                scaleX = fgScale
+                                scaleY = fgScale
+                            },
+                    )
+                }
+            }
+        } else {
+            Image(
+                bitmap = current.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                colorFilter = filter,
+                modifier = modifier
+                    .size(size)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    },
+            )
+        }
     } else {
         Box(modifier = modifier.size(size))
     }
@@ -389,4 +432,11 @@ fun ToastImageIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimar
             lineTo(19.5f * u, 17f * u)
         }
         drawPath(p, color, style = st)
+    }
+
+@Composable
+fun ToastBackdropIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        drawRoundRect(color, Offset(3.6f * u, 3.6f * u), Size(16.8f * u, 16.8f * u), CornerRadius(4.6f * u), st)
+        drawCircle(color, 3.8f * u, Offset(12f * u, 12f * u), style = st)
     }

@@ -39,14 +39,23 @@ def main():
 
     series_path = assets / 'series-icons.tsv'
     if series_path.is_file():
+        series_dir = assets / 'series'
         series_seen = set()
+        series_targets = set()
         for row in read_tsv(series_path):
             require(len(row) == 4, f'series-icons.tsv 列数无效: {row}')
             sid_icon, series_id, series_name, target_id = row
             require(sid_icon in names and sid_icon not in series_seen, f'series-icons.tsv 图标无效或重复: {sid_icon}')
             require(series_id and series_name, f'series-icons.tsv 系列信息为空: {row}')
-            require(target_id.startswith('generic_') and target_id in names, f'series-icons.tsv 目标无效: {target_id}')
+            expected_target = f'series_{sid_icon}'
+            require(target_id == expected_target, f'series-icons.tsv 目标命名应为 {expected_target}: {target_id}')
+            target_png = series_dir / f'{target_id}.png'
+            require(target_png.is_file() and target_png.read_bytes()[:4] == b'\x89PNG', f'series PNG 缺失或无效: {target_id}')
             series_seen.add(sid_icon)
+            series_targets.add(target_id)
+        if series_dir.is_dir():
+            actual_series = {p.stem for p in series_dir.glob('*.png')}
+            require(actual_series == series_targets, f'assets/series 存在孤立或缺失 PNG: 多余 {sorted(actual_series - series_targets)[:5]} 缺失 {sorted(series_targets - actual_series)[:5]}')
     sources = {k: source for k, name, category, source in read_tsv(root / 'design/sources.tsv')}
     require(names == sources.keys(), 'design/sources.tsv 与 catalog.tsv ID 不一致')
 

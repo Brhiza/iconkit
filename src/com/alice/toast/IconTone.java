@@ -118,13 +118,18 @@ final class IconTone implements PackWriter.Transform {
     }
 
     @Override public boolean applies(String key) {
-        return !isDefault() && key != null && (key.startsWith("t/") || (official && key.startsWith("s/"))
+        return !isDefault() && key != null && (key.startsWith("t/") || key.startsWith("r/")
+                || (official && key.startsWith("s/"))
                 || (local && key.startsWith("u/")));
     }
 
     private static final ThreadLocal<Paint> THREAD_PAINT = ThreadLocal.withInitial(Paint::new);
 
     static Bitmap applyBitmap(Bitmap source, IconTone t) {
+        return applyBitmap(source, t, null);
+    }
+
+    static Bitmap applyBitmap(Bitmap source, IconTone t, IconBackdrop b) {
         int w = source.getWidth(), h = source.getHeight();
         Bitmap result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         result.setDensity(source.getDensity());
@@ -132,8 +137,12 @@ final class IconTone implements PackWriter.Transform {
         paint.reset();
         paint.setFilterBitmap(true);
         paint.setAntiAlias(true);
-        paint.setColorFilter(t == null ? null : t.filter);
         Canvas canvas = new Canvas(result);
+        if (b != null && b.isEnabled()) {
+            IconBackdrop.drawForegroundOnBackdrop(canvas, new RectF(0, 0, w, h), source, t, b, paint);
+            return result;
+        }
+        paint.setColorFilter(t == null ? null : t.filter);
         if (t == null || t.scale == DEFAULT_SCALE) {
             canvas.drawBitmap(source, 0, 0, paint);
         } else {
@@ -143,15 +152,15 @@ final class IconTone implements PackWriter.Transform {
         return result;
     }
 
-    private static void encodeStream(InputStream in, OutputStream out, IconTone active, boolean webpLossless)
+    private static void encodeStream(InputStream in, OutputStream out, IconTone active, IconBackdrop backdrop, boolean webpLossless)
             throws IOException {
         Bitmap source = BitmapFactory.decodeStream(in);
         if (source == null) throw new IOException("读取图标失败，请重新安装完整图标包");
         Bitmap result = null;
         try {
             Bitmap target = source;
-            if (active != null && !active.isDefault()) {
-                result = applyBitmap(source, active);
+            if ((active != null && !active.isDefault()) || (backdrop != null && backdrop.isEnabled())) {
+                result = applyBitmap(source, active, backdrop);
                 target = result;
             }
             Bitmap.CompressFormat format = (webpLossless && Build.VERSION.SDK_INT >= 30)
@@ -167,17 +176,23 @@ final class IconTone implements PackWriter.Transform {
     }
 
     @Override public void write(InputStream in, OutputStream out) throws IOException {
-        encodeStream(in, out, this, false);
+        encodeStream(in, out, this, null, false);
     }
 
-    /** Combined global tone + per-icon overrides. Single-icon overrides take precedence over global. */
+    /** Combined global tone, adjustable backdrop, and per-icon overrides. Single-icon overrides take precedence over global. */
     static final class Profile implements PackWriter.Transform {
         static final String OVERRIDE_PREFIX = "tone_item:";
         final IconTone global;
+        final IconBackdrop backdrop;
         final Map<String, IconTone> overrides;
 
         Profile(IconTone global, Map<String, IconTone> overrides) {
+            this(global, IconBackdrop.NONE, overrides);
+        }
+
+        Profile(IconTone global, IconBackdrop backdrop, Map<String, IconTone> overrides) {
             this.global = global == null ? DEFAULT : global;
+            this.backdrop = backdrop == null ? IconBackdrop.NONE : backdrop;
             Map<String, IconTone> copy = new LinkedHashMap<>();
             if (overrides != null) {
                 for (Map.Entry<String, IconTone> e : overrides.entrySet()) {
@@ -195,6 +210,7 @@ final class IconTone implements PackWriter.Transform {
 
         static Profile load(SharedPreferences p) {
             IconTone g = IconTone.load(p);
+            IconBackdrop b = IconBackdrop.load(p);
             Map<String, IconTone> map = new LinkedHashMap<>();
             for (Map.Entry<String, ?> entry : p.getAll().entrySet()) {
                 String k = entry.getKey();
@@ -203,7 +219,7 @@ final class IconTone implements PackWriter.Transform {
                     if (t != null) map.put(k.substring(OVERRIDE_PREFIX.length()), t);
                 }
             }
-            return new Profile(g, map);
+            return new Profile(g, b, map);
         }
 
         static void saveOverride(SharedPreferences p, String key, IconTone t) {
@@ -229,16 +245,20 @@ final class IconTone implements PackWriter.Transform {
             return global.applies(key) ? global : null;
         }
 
+        IconBackdrop resolveBackdrop(String key) {
+            return backdrop.applies(key) ? backdrop : null;
+        }
+
         boolean hasOverride(String key) {
             return key != null && overrides.containsKey(key);
         }
 
         int overrideCount() { return overrides.size(); }
         Set<String> overrideKeys() { return overrides.keySet(); }
-        boolean hasAny() { return !global.isDefault() || !overrides.isEmpty(); }
+        boolean hasAny() { return !global.isDefault() || backdrop.isEnabled() || !overrides.isEmpty(); }
 
         @Override public boolean applies(String key) {
-            return resolve(key) != null;
+            return resolve(key) != null || resolveBackdrop(key) != null;
         }
 
         @Override public boolean supportsWebpLossless() {
@@ -250,11 +270,11 @@ final class IconTone implements PackWriter.Transform {
         }
 
         @Override public void write(String key, InputStream in, OutputStream out) throws IOException {
-            encodeStream(in, out, resolve(key), false);
+            encodeStream(in, out, resolve(key), resolveBackdrop(key), false);
         }
 
         @Override public void writeWebp(String key, InputStream in, OutputStream out) throws IOException {
-            encodeStream(in, out, resolve(key), true);
+            encodeStream(in, out, resolve(key), resolveBackdrop(key), true);
         }
     }
 }

@@ -43,7 +43,7 @@ class Product:
         return f'{self.prefix}-icon-pack-{self.version}{"-debug" if mode=="debug" else ""}.apk'
 
     def java(self):
-        fields = {'NAME':self.name,'CUSTOM':self.custom,'UPDATES':self.updates,'PREFIX':self.prefix}
+        fields = {'STYLE':self.style,'NAME':self.name,'CUSTOM':self.custom,'UPDATES':self.updates,'PREFIX':self.prefix}
         constants = [f'    static final String {k}={json.dumps(v,ensure_ascii=False)};' for k,v in fields.items()]
         constants.append('    static final boolean DEVELOPMENT='+str('-dev' in self.version).lower()+';')
         return 'package com.alice.toast;\nfinal class Product {\n'+'\n'.join(constants)+'\n}\n'

@@ -88,6 +88,7 @@ class BuildTests(unittest.TestCase):
         product=Product(self.root)
         self.assertEqual(product.filename('debug'),'toast-demo-icon-pack-1.2.3-debug.apk')
         self.assertEqual(product.custom,'吐司测试 · 自选')
+        self.assertIn('STYLE="demo"',product.java())
         self.assertIn('UPDATES="toast-demo"',product.java())
         path.write_text(json.dumps(dict(style='toast',updates='toast-demo',grade=True)))
         with self.assertRaises(ValueError):

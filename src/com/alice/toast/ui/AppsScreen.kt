@@ -322,6 +322,7 @@ private fun AppsMasterPane(
                                         key = key,
                                         tone = tone,
                                         size = 46.dp,
+                                        backdrop = state.toneProfile.resolveBackdrop(key),
                                     )
                                 } else {
                                     LauncherDrawableImage(
@@ -397,6 +398,7 @@ internal fun AppDetailPanel(
                     key = key,
                     tone = tone,
                     size = 56.dp,
+                    backdrop = state.toneProfile.resolveBackdrop(key),
                 )
             } else {
                 LauncherDrawableImage(
