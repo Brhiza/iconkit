@@ -1,9 +1,9 @@
 # 吐司拟物图标包
 
-Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。[官网下载](https://tusi.cc/download/toast-skeuomorphic) · [全部发布](https://github.com/Brhiza/iconkit/releases)
+Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。[官网下载](https://tusi.cc/download/toast-skeuomorphic) · [全部发布](https://github.com/Brhiza/tusi-icons/releases)
 
 <!-- toast:begin -->
-[下载 1.11.1](https://github.com/Brhiza/iconkit/releases/tag/toast-v1.11.1) · 3,841 枚图标 · 4,626 个包名
+[下载 1.11.1](https://github.com/Brhiza/tusi-icons/releases/tag/toast-v1.11.1) · 3,841 枚图标 · 4,626 个包名
 <!-- toast:end -->
 
 ## 使用
