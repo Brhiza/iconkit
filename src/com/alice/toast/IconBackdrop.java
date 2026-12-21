@@ -506,7 +506,7 @@ final class IconBackdrop {
                 float tone = smoothStep(35f, 230f, lightness);
                 if (hasTonalLayers) {
                     float rel = Math.max(0f, Math.min(1f, (lightness - p10) / span));
-                    opacity = .30f + .70f * smoothStep(0f, 1f, rel);
+                    opacity = .42f + .58f * smoothStep(0f, 1f, rel);
                     tone = rel;
                 }
                 if (recessDark) {
@@ -534,28 +534,33 @@ final class IconBackdrop {
         return result;
     }
 
-    /** Lifts low-luminance foregrounds on dark obsidian plates while keeping bright brand colors untouched. */
+    /** Lifts dark foregrounds (including mixed dark-body + bright-accent marks) on obsidian plates. */
     private static Bitmap liftDarkForeground(Bitmap source) {
         if (source == null || source.isRecycled()) return source;
         int width = source.getWidth(), height = source.getHeight();
         int[] pixels = new int[width * height];
         source.getPixels(pixels, 0, width, 0, 0, width, height);
         int grid = 24;
-        int lumCount = 0;
+        int lumCount = 0, darkCount = 0;
         float[] lums = new float[grid * grid];
         for (int row = 0; row < grid; row++) {
             int offset = sampleCoordinate(row, height, grid) * width;
             for (int col = 0; col < grid; col++) {
                 int pixel = pixels[offset + sampleCoordinate(col, width, grid)];
                 if (Color.alpha(pixel) < 96) continue;
-                lums[lumCount++] = luminance(pixel);
+                float lum = luminance(pixel);
+                lums[lumCount++] = lum;
+                if (lum < 60f) darkCount++;
             }
         }
         if (lumCount == 0) return source;
         Arrays.sort(lums, 0, lumCount);
         float p50 = lums[lumCount / 2];
         float p85 = lums[(int) (lumCount * .85f)];
-        if (p50 >= 116f || p85 >= 142f) return source;
+        float darkFrac = darkCount / (float) lumCount;
+        boolean uniformDark = p50 < 116f && p85 < 142f;
+        boolean mixedDark = !uniformDark && p50 < 88f && darkFrac >= 0.42f;
+        if (!uniformDark && !mixedDark) return source;
         float lift = Math.max(.26f, Math.min(.78f, (168f - p50) / Math.max(1f, 255f - p50)));
         float silverLift = Math.min(.88f, lift + .22f);
         float[] hsv = new float[3];
@@ -563,14 +568,71 @@ final class IconBackdrop {
             int pixel = pixels[i];
             int alpha = Color.alpha(pixel);
             if (alpha == 0) continue;
+            float w = mixedDark ? (1f - smoothStep(48f, 132f, luminance(pixel))) : 1f;
+            if (w <= .01f) continue;
             Color.colorToHSV(pixel, hsv);
             if (hsv[1] < .36f) {
-                pixels[i] = mixRgb(pixel, 0xFFE2ECF8, silverLift, alpha);
+                pixels[i] = mixRgb(pixel, 0xFFE2ECF8, silverLift * w, alpha);
             } else {
-                hsv[2] = Math.min(.96f, hsv[2] + (1f - hsv[2]) * lift);
-                hsv[1] = Math.min(1f, hsv[1] * .90f);
+                hsv[2] = Math.min(.96f, hsv[2] + (1f - hsv[2]) * lift * w);
+                hsv[1] = Math.min(1f, hsv[1] * (1f - .10f * w));
                 pixels[i] = withAlpha(Color.HSVToColor(hsv), alpha);
             }
+        }
+        Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        result.setPixels(pixels, 0, width, 0, 0, width, height);
+        return result;
+    }
+
+    /** Returns {needsTone, needsShadow} for light ceramic/white plates to prevent pale foregrounds disappearing. */
+    private static boolean[] analyzeLightPlateGuard(Bitmap source) {
+        if (source == null || source.isRecycled()) return new boolean[]{false, false};
+        int width = source.getWidth(), height = source.getHeight();
+        int grid = 24;
+        int count = 0;
+        float[] lums = new float[grid * grid];
+        float[] sats = new float[grid * grid];
+        float[] hsv = new float[3];
+        for (int row = 0; row < grid; row++) {
+            int y = Math.min(height - 1, sampleCoordinate(row, height, grid));
+            for (int col = 0; col < grid; col++) {
+                int x = Math.min(width - 1, sampleCoordinate(col, width, grid));
+                int pixel = source.getPixel(x, y);
+                if (Color.alpha(pixel) < 96) continue;
+                lums[count] = luminance(pixel);
+                Color.colorToHSV(pixel, hsv);
+                sats[count] = hsv[1];
+                count++;
+            }
+        }
+        if (count == 0) return new boolean[]{false, false};
+        Arrays.sort(lums, 0, count);
+        Arrays.sort(sats, 0, count);
+        float p25 = lums[(int) (count * .25f)];
+        float p50 = lums[count / 2];
+        float p75 = lums[(int) (count * .75f)];
+        float sat50 = sats[count / 2];
+        boolean needsTone = p50 >= 200f && p25 >= 170f && sat50 < .24f;
+        boolean needsShadow = needsTone || p50 >= 190f || (p75 >= 225f && sat50 < .30f);
+        return new boolean[]{needsTone, needsShadow};
+    }
+
+    /** Smoothly tones pale low-saturation marks toward cool slate gray on light plates while preserving color accents. */
+    private static Bitmap toneLightForeground(Bitmap source) {
+        int width = source.getWidth(), height = source.getHeight();
+        int[] pixels = new int[width * height];
+        source.getPixels(pixels, 0, width, 0, 0, width, height);
+        float[] hsv = new float[3];
+        for (int i = 0; i < pixels.length; i++) {
+            int pixel = pixels[i];
+            int alpha = Color.alpha(pixel);
+            if (alpha == 0) continue;
+            float lum = luminance(pixel);
+            if (lum <= 150f) continue;
+            Color.colorToHSV(pixel, hsv);
+            if (hsv[1] >= .30f) continue;
+            float toneRatio = Math.max(.35f, Math.min(.72f, (lum - 140f) / 115f));
+            pixels[i] = mixRgb(pixel, 0xFF3E4C63, toneRatio, alpha);
         }
         Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         result.setPixels(pixels, 0, width, 0, 0, width, height);
@@ -660,9 +722,20 @@ final class IconBackdrop {
             }
             drawInnerGlow(canvas, card, plate, platePaint, b, brandColor);
         }
-        Bitmap foreground = (b.style == STYLE_DARK && (fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO))
-                ? liftDarkForeground(source)
-                : transformForeground(source, fgStyle);
+        boolean lightTone = false, lightShadow = false;
+        if (b.style == STYLE_BRAND && !brandColor && (fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO)) {
+            boolean[] lightGuard = analyzeLightPlateGuard(source);
+            lightTone = lightGuard[0];
+            lightShadow = lightGuard[1];
+        }
+        Bitmap foreground;
+        if (b.style == STYLE_DARK && (fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO)) {
+            foreground = liftDarkForeground(source);
+        } else if (lightTone) {
+            foreground = toneLightForeground(source);
+        } else {
+            foreground = transformForeground(source, fgStyle);
+        }
         Bitmap drawn = foreground;
         int checkpoint = canvas.save();
         try {
@@ -685,6 +758,8 @@ final class IconBackdrop {
             if (glass || brandColor || (b.style == STYLE_BRAND && b.brandMode == BRAND_MODE_TINT)) {
                 paint.setShadowLayer(card.width() * (glass ? .028f : .018f), 0, card.width() * (glass ? .018f : .012f),
                         glass ? 0x6E04122B : 0x260B1727);
+            } else if (lightShadow) {
+                paint.setShadowLayer(card.width() * .022f, 0, card.width() * .011f, 0x380B1729);
             }
             canvas.drawBitmap(drawn, null, dest, paint);
         } finally {
