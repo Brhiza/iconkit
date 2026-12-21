@@ -97,7 +97,7 @@ private val BACKDROP_PRESETS = listOf(
     "无底板" to IconBackdrop.STYLE_NONE,
     "曜石暗" to IconBackdrop.STYLE_DARK,
     "浅混搭" to IconBackdrop.STYLE_BRAND,
-    "澎湃玻璃" to IconBackdrop.STYLE_LIQUID_GLASS,
+    "液态玻璃" to IconBackdrop.STYLE_LIQUID_GLASS,
     "清透原彩" to IconBackdrop.STYLE_CLEAR_GLASS,
 )
 
