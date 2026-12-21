@@ -21,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -47,6 +49,7 @@ internal fun ExportScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
     onRequestCreateFile: (ExportDialog, Boolean) -> Unit,
+    nestedScrollConnection: NestedScrollConnection? = null,
 ) {
     val colors = OrangeTheme.colors
     val layoutDir = LocalLayoutDirection.current
@@ -55,6 +58,7 @@ internal fun ExportScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .then(if (nestedScrollConnection != null) Modifier.nestedScroll(nestedScrollConnection) else Modifier)
             .orangeOverScroll()
             .verticalScroll(rememberScrollState())
             .padding(

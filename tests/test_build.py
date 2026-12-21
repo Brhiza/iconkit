@@ -75,6 +75,31 @@ class BuildTests(unittest.TestCase):
         self.assertIn(['PNG', ''], data['entries'].values())
         self.assertEqual(self.build('neg2'), 2)
 
+    def test_series_prefix_cache(self):
+        series_src = self.root / 'series_png'
+        series_src.mkdir()
+        img = Image.new('RGBA', (128, 128), (20, 120, 200, 220))
+        img.putpixel((0, 0), (1, 2, 3, 0))
+        img.save(series_src / 'series_demo.png')
+        cache1 = ImageCache(self.index, 'test.series')
+        out1 = self.root / 'series_out1'
+        try:
+            hits1 = pack(series_src, out1, cache1, apk_prefix='assets/series/')
+        finally:
+            cache1.close()
+        self.assertEqual(hits1, 0)
+        with ZipFile(self.apk, 'w') as zf:
+            for icon in out1.iterdir():
+                zf.write(icon, 'assets/series/' + icon.name)
+        cache1.publish(self.apk, self.root / 'temp_series.json')
+        cache2 = ImageCache(self.index, 'test.series')
+        out2 = self.root / 'series_out2'
+        try:
+            hits2 = pack(series_src, out2, cache2, apk_prefix='assets/series/')
+        finally:
+            cache2.close()
+        self.assertEqual(hits2, 1)
+
     def test_verify_rejects_wrong_pixels(self):
         self.build('initial')
         self.paint('one',(99,12,47,20))

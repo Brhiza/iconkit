@@ -1,7 +1,7 @@
 package com.alice.toast
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,9 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -71,40 +68,50 @@ internal fun FeedbackPage(
     }
     val allRedraws = state.redrawItems
 
-    val selectedApps = remember(session, allApps) {
-        mutableStateListOf<String>().apply {
-            val preselected = session.preselectedAppIds
-            val focused = session.focusedAppId
-            when {
-                preselected.isNotEmpty() -> allApps.forEach { if (it.id in preselected) add(it.id) }
-                focused != null -> if (allApps.any { it.id == focused }) add(focused)
-                !session.redrawOnly -> allApps.forEach { if (it.auto || it.toast == null) add(it.id) }
-            }
-        }
-    }
-    val selectedRedraws = remember(session, allRedraws) {
+    val selectedApps = remember(session) { mutableStateListOf<String>() }
+    val selectedRedraws = remember(session) {
         mutableStateListOf<String>().apply { allRedraws.forEach { add(it.key()) } }
     }
+    var initialized by remember(session) { mutableStateOf(false) }
     var filter by remember(session) {
-        val focusedApp = session.focusedAppId?.let { id -> allApps.firstOrNull { it.id == id } }
         mutableIntStateOf(
             when {
                 session.redrawOnly -> 2
                 session.preselectedAppIds.isNotEmpty() -> 3
-                focusedApp != null -> when {
-                    focusedApp.toast == null -> 0
-                    focusedApp.auto -> 1
-                    else -> 3
-                }
-                allApps.any { it.toast == null } -> 0
-                allRedraws.isNotEmpty() -> 2
-                else -> 3
+                else -> 0
             },
         )
+    }
+    LaunchedEffect(session, state.apps) {
+        if (initialized || state.apps == null) return@LaunchedEffect
+        initialized = true
+        val preselected = session.preselectedAppIds
+        val focused = session.focusedAppId
+        selectedApps.clear()
+        when {
+            preselected.isNotEmpty() -> allApps.forEach { if (it.id in preselected) selectedApps.add(it.id) }
+            focused != null -> if (allApps.any { it.id == focused }) selectedApps.add(focused)
+            !session.redrawOnly -> allApps.forEach { if (it.auto || it.toast == null) selectedApps.add(it.id) }
+        }
+        val focusedApp = focused?.let { id -> allApps.firstOrNull { it.id == id } }
+        filter = when {
+            session.redrawOnly -> 2
+            preselected.isNotEmpty() -> 3
+            focusedApp != null -> when {
+                focusedApp.toast == null -> 0
+                focusedApp.auto -> 1
+                else -> 3
+            }
+            allApps.any { it.toast == null } -> 0
+            allRedraws.isNotEmpty() -> 2
+            else -> 3
+        }
     }
     var query by remember { mutableStateOf("") }
     var previewDisplay by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = previewDisplay != null) { previewDisplay = null }
 
     val missingCount = remember(allApps) { allApps.count { it.toast == null } }
     val autoCount = remember(allApps) { allApps.count { it.auto } }
@@ -119,10 +126,11 @@ internal fun FeedbackPage(
         val redrawSnap = allRedraws.filter { it.key() in selectedRedraws }
         val choicesSnap = state.choices.toMap()
         val preferSnap = Product.SMARTISAN && state.preferOriginals
+        val enabledSeriesSnap = state.enabledSeries.toSet()
         scope.launch {
             try {
                 val packed = withContext(Dispatchers.IO) {
-                    val report = Feedback.buildReportJson(ctx, appsSnap, redrawSnap, choicesSnap, preferSnap)
+                    val report = Feedback.buildReportJson(ctx, appsSnap, redrawSnap, choicesSnap, preferSnap, enabledSeriesSnap)
                     Feedback.packZip(ctx, report)
                 }
                 busy = false
@@ -165,10 +173,11 @@ internal fun FeedbackPage(
                         val redrawSnap = allRedraws.filter { it.key() in selectedRedraws }
                         val choicesSnap = state.choices.toMap()
                         val preferSnap = Product.SMARTISAN && state.preferOriginals
+                        val enabledSeriesSnap = state.enabledSeries.toSet()
                         scope.launch {
                             try {
                                 previewDisplay = withContext(Dispatchers.IO) {
-                                    val report = Feedback.buildReportJson(ctx, appsSnap, redrawSnap, choicesSnap, preferSnap)
+                                    val report = Feedback.buildReportJson(ctx, appsSnap, redrawSnap, choicesSnap, preferSnap, enabledSeriesSnap)
                                     Feedback.buildPreviewText(report)
                                 }
                             } catch (_: Exception) {
@@ -258,7 +267,7 @@ internal fun FeedbackPage(
                                 onClick = { if (checked) selectedApps.remove(app.id) else selectedApps.add(app.id) },
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    val iconKey = state.choices[app.id] ?: app.key(Product.SMARTISAN && state.preferOriginals)
+                                    val iconKey = state.choices[app.id] ?: app.key(Product.SMARTISAN && state.preferOriginals, state.enabledSeries)
                                     if (iconKey != null) {
                                         ToastIconImage(state.iconLoader, iconKey, null, 36.dp)
                                     } else {
@@ -317,79 +326,3 @@ internal fun FeedbackPage(
             }
         }
     }
-
-@Composable
-internal fun InstalledPackPickerPage(
-    state: ToastAppState,
-    targetApp: CustomUiApps.Entry,
-    contentPadding: PaddingValues,
-    onBack: () -> Unit,
-) {
-    val browsing = state.browsingPackIcons
-    val colors = OrangeTheme.colors
-    var search by remember(browsing?.first) { mutableStateOf("") }
-
-    SubPageScaffold(
-        title = browsing?.first ?: "已安装的图标包",
-        contentPadding = contentPadding,
-        onBack = {
-            if (browsing != null) state.browsingPackIcons = null
-            else onBack()
-        },
-    ) {
-        if (browsing == null) {
-            val sorted = remember(state.installedPacksMap) {
-                state.installedPacksMap.entries.sortedBy { it.value }
-            }
-            if (sorted.isEmpty()) {
-                OrangeText("正在读取已安装的图标包…", fontSize = 13.sp, color = colors.textSecondary, modifier = Modifier.padding(vertical = 24.dp))
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp),
-                ) {
-                    items(sorted, key = { it.key }) { (pkg, title) ->
-                        OrangeCard(
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-                            onClick = { state.openPackIcons(pkg, title, targetApp) },
-                        ) {
-                            OrangeText(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
-                            OrangeText(pkg, fontSize = 11.sp, color = colors.textSecondary)
-                        }
-                    }
-                }
-            }
-        } else {
-            val (_, pack) = browsing
-            val names = remember(pack, search) {
-                val q = search.trim().lowercase(Locale.ROOT)
-                pack.names.filter { it.lowercase(Locale.ROOT).contains(q) }
-            }
-            OrangeSearchBar(query = search, onQueryChange = { search = it }, placeholder = "搜索图标资源名", useGlass = false)
-            Spacer(Modifier.height(8.dp))
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 72.dp),
-                modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(bottom = 16.dp),
-            ) {
-                items(names, key = { it }) { name ->
-                    Column(
-                        modifier = Modifier
-                            .clip(G2RoundedCornerShape(10.dp))
-                            .clickable {
-                                state.pickPackIcon(pack, name, targetApp)
-                            }
-                            .padding(4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        PackPreviewImage(state.iconLoader, pack, name, 48.dp)
-                        OrangeText(name, fontSize = 10.sp, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-        }
-    }
-}

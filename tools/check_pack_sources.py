@@ -1,6 +1,8 @@
 """统一核对产品定稿、来源依据及覆盖完整性，正式构建拒绝未完成的目录。"""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import os
 from pathlib import Path
 import re
 import sys
@@ -34,11 +36,12 @@ def main():
         catalog[row[0]] = row
 
     feedback_pairs = set()
-    ev_feedback = ROOT / 'design/evidence/components-feedback.tsv'
-    if ev_feedback.is_file():
-        for row in read_tsv(ev_feedback):
-            if len(row) >= 3 and row[2]:
-                feedback_pairs.add((row[0], row[1]))
+    for ev_name in ('components-feedback.tsv', 'components-historical.tsv'):
+        ev_path = ROOT / 'design/evidence' / ev_name
+        if ev_path.is_file():
+            for row in read_tsv(ev_path):
+                if len(row) >= 3 and row[2]:
+                    feedback_pairs.add((row[0], row[1]))
 
     legacy_file = ROOT / 'design/legacy-designs.tsv'
     legacy_hashes = dict(read_tsv(legacy_file)) if legacy_file.is_file() else None
@@ -49,6 +52,7 @@ def main():
     launcher_path = ROOT / 'res/mipmap-xxhdpi/ic_launcher.png'
     launcher_bytes = launcher_path.read_bytes() if launcher_path.is_file() else None
 
+    pending_hashes = []
     for row in read_tsv(ROOT / 'design' / f'{args.style}-sources.tsv'):
         if len(row) != 8:
             raise SystemExit('图标来源字段数量不正确')
@@ -86,11 +90,22 @@ def main():
         image = artwork / f'{ident}.png'
         if not image.is_file():
             raise SystemExit(f'缺少图标资源：{ident}')
+        pending_hashes.append((ident, image, image_hash))
+
+    def check_image(item):
+        ident, image, expected = item
         data = image.read_bytes()
-        if hashlib.sha256(data).hexdigest() != image_hash:
-            raise SystemExit(f'图标资源与定稿摘要不一致：{ident}')
+        if hashlib.sha256(data).hexdigest() != expected:
+            return f'图标资源与定稿摘要不一致：{ident}'
         if ident == 'toast_self' and launcher_bytes is not None and data != launcher_bytes:
-            raise SystemExit('桌面启动图与库内吐司图标不一致')
+            return '桌面启动图与库内吐司图标不一致'
+        return None
+
+    workers = min(os.cpu_count() or 4, 12)
+    with ThreadPoolExecutor(workers) as pool:
+        for err in pool.map(check_image, pending_hashes):
+            if err:
+                raise SystemExit(err)
 
     remaining = len(catalog) - len(seen)
     print(f'{args.style} 已核验 {len(seen)} 枚定稿（其中独立设计未核原标 {legacy_count} 枚），待制作 {remaining} 枚')

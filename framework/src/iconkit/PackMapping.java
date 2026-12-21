@@ -293,19 +293,7 @@ public final class PackMapping {
 
     /** A theme can hold one icon per package. A single explicit choice overrides defaults. */
     public Map<String,String> themeIcons(Set<String> visible, Set<String> conflicts) throws IOException {
-        Map<String,String> result=new java.util.TreeMap<>(unique);
-        result.putAll(manual);
-        if(visible!=null) {
-            Set<String> allowed=new HashSet<>();
-            for(String entry:visible) allowed.add(pkg(normalize(entry)));
-            result.keySet().retainAll(allowed);
-        }
-        result.entrySet().removeIf(e->{
-            if(!e.getValue().isEmpty()) return false;
-            conflicts.add(e.getKey());
-            return true;
-        });
-        return result;
+        return themeEntries(visible,false,conflicts);
     }
 
     /**

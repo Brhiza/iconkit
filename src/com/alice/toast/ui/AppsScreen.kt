@@ -1,8 +1,8 @@
 package com.alice.toast
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,9 +31,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.orange.core.motion.orangeOverScroll
@@ -46,6 +49,7 @@ import com.orange.ui.OrangeCard
 import com.orange.ui.OrangeCheckbox
 import com.orange.ui.OrangeDivider
 import com.orange.ui.OrangeEmptyState
+import com.orange.ui.OrangeIconButton
 import com.orange.ui.OrangeListItem
 import com.orange.ui.OrangeScrollableTabRow
 import com.orange.ui.OrangeSearchBar
@@ -59,6 +63,7 @@ internal fun AppsScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
     onRequestExportApk: () -> Unit,
+    nestedScrollConnection: NestedScrollConnection? = null,
     onPickImageFile: (CustomUiApps.Entry) -> Unit,
 ) {
     val isExpanded = OrangeTheme.windowInfo.useTwoPaneLayout
@@ -70,6 +75,7 @@ internal fun AppsScreen(
             AppsMasterPane(
                 state = state,
                 contentPadding = contentPadding,
+                nestedScrollConnection = nestedScrollConnection,
                 onRequestExportApk = onRequestExportApk,
                 onSelectApp = { app ->
                     if (state.exportBusy) {
@@ -125,6 +131,7 @@ internal fun AppsScreen(
 private fun AppsMasterPane(
     state: ToastAppState,
     contentPadding: PaddingValues,
+    nestedScrollConnection: NestedScrollConnection?,
     onRequestExportApk: () -> Unit,
     onSelectApp: (CustomUiApps.Entry) -> Unit,
 ) {
@@ -136,6 +143,10 @@ private fun AppsMasterPane(
     val q = state.appsQuery.trim().lowercase(Locale.ROOT)
     var multiSelect by remember { mutableStateOf(false) }
     val selectedIds = remember { mutableStateListOf<String>() }
+    BackHandler(enabled = multiSelect) {
+        multiSelect = false
+        selectedIds.clear()
+    }
 
     val (visible, counts) = remember(loaded, prefer, choices, state.appsFilter, q) {
         if (loaded == null) return@remember emptyList<CustomUiApps.Entry>() to intArrayOf(0, 0, 0, choices.size)
@@ -144,7 +155,7 @@ private fun AppsMasterPane(
         val out = ArrayList<CustomUiApps.Entry>()
         for (app in loaded.entries) {
             val saved = app.id in choices
-            val needs = !saved && app.toast == null && !(prefer && app.original != null)
+            val needs = app.needsAdaptation(saved, prefer)
             if (needs) pending++
             val byPkg = app.byPackage(prefer) && !saved
             if (byPkg) automatic++
@@ -206,17 +217,16 @@ private fun AppsMasterPane(
             val highlightFeedback = counts[1] > 0 || counts[2] > 0 || state.redrawItems.isNotEmpty()
             val highlightExport = state.hasPendingChanges || choices.isNotEmpty()
             if (multiSelect) {
-                Box(
-                    modifier = Modifier
-                        .height(34.dp)
-                        .clip(G2RoundedCornerShape(10.dp))
-                        .background(colors.primary.copy(alpha = 0.14f))
-                        .clickable {
-                            multiSelect = false
-                            selectedIds.clear()
-                        }
-                        .padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.Center,
+                OrangeButton(
+                    onClick = {
+                        multiSelect = false
+                        selectedIds.clear()
+                    },
+                    style = OrangeButtonStyle.Secondary,
+                    minHeight = 34.dp,
+                    cornerRadius = 10.dp,
+                    containerColor = colors.primary.copy(alpha = 0.14f),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     OrangeText(
                         text = "取消",
@@ -227,16 +237,14 @@ private fun AppsMasterPane(
                     )
                 }
             } else {
-                Box(
-                    modifier = Modifier
-                        .height(34.dp)
-                        .clip(G2RoundedCornerShape(10.dp))
-                        .background(if (highlightFeedback) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill)
-                        .clickable(enabled = !state.exportBusy) {
-                            state.openFeedback(redrawOnly = false)
-                        }
-                        .padding(horizontal = 10.dp),
-                    contentAlignment = Alignment.Center,
+                OrangeButton(
+                    onClick = { state.openFeedback(redrawOnly = false) },
+                    enabled = !state.exportBusy,
+                    style = OrangeButtonStyle.Secondary,
+                    minHeight = 34.dp,
+                    cornerRadius = 10.dp,
+                    containerColor = if (highlightFeedback) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                 ) {
                     OrangeText(
                         text = "反馈",
@@ -246,14 +254,13 @@ private fun AppsMasterPane(
                         maxLines = 1,
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .height(34.dp)
-                        .clip(G2RoundedCornerShape(10.dp))
-                        .background(if (highlightExport) colors.primary else colors.buttonGrayFill)
-                        .clickable(enabled = !state.exportBusy, onClick = onRequestExportApk)
-                        .padding(horizontal = 10.dp),
-                    contentAlignment = Alignment.Center,
+                OrangeButton(
+                    onClick = onRequestExportApk,
+                    enabled = !state.exportBusy,
+                    style = if (highlightExport) OrangeButtonStyle.Primary else OrangeButtonStyle.Secondary,
+                    minHeight = 34.dp,
+                    cornerRadius = 10.dp,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                 ) {
                     OrangeText(
                         text = if (state.exportBusy) "导出中" else "导出",
@@ -263,13 +270,11 @@ private fun AppsMasterPane(
                         maxLines = 1,
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(G2RoundedCornerShape(10.dp))
-                        .background(colors.buttonGrayFill)
-                        .clickable(enabled = !state.appsLoading) { state.ensureAppsLoaded(force = true) },
-                    contentAlignment = Alignment.Center,
+                OrangeIconButton(
+                    onClick = { state.ensureAppsLoaded(force = true) },
+                    enabled = !state.appsLoading,
+                    size = 34.dp,
+                    useGlass = false,
                 ) {
                     ToastRefreshIcon(size = 17.dp, tint = colors.textPrimary)
                 }
@@ -329,6 +334,7 @@ private fun AppsMasterPane(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
+                            .then(if (nestedScrollConnection != null) Modifier.nestedScroll(nestedScrollConnection) else Modifier)
                             .orangeOverScroll(),
                         contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + (if (multiSelect) 76.dp else 18.dp)),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -371,40 +377,16 @@ private fun AppsMasterPane(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    if (key != null) {
-                                        val appBackdrop = state.toneProfile.resolveBackdrop(key)
-                                        if (appBackdrop.useGlassShowcase()) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(50.dp)
-                                                    .clip(G2RoundedCornerShape(14.dp))
-                                                    .background(GlassShowcaseBrush),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                ToastIconImage(
-                                                    loader = state.iconLoader,
-                                                    key = key,
-                                                    tone = tone,
-                                                    size = 42.dp,
-                                                    backdrop = appBackdrop,
-                                                )
-                                            }
-                                        } else {
-                                            ToastIconImage(
-                                                loader = state.iconLoader,
-                                                key = key,
-                                                tone = tone,
-                                                size = 46.dp,
-                                                backdrop = appBackdrop,
-                                            )
-                                        }
-                                    } else {
-                                        LauncherDrawableImage(
-                                            component = app.id,
-                                            size = 46.dp,
-                                            loader = state.iconLoader,
-                                        )
-                                    }
+                                    AppEntryIcon(
+                                        state = state,
+                                        app = app,
+                                        key = key,
+                                        tone = tone,
+                                        plainSize = 46.dp,
+                                        showcaseSize = 50.dp,
+                                        showcaseCorner = 14.dp,
+                                        showcaseIconSize = 42.dp,
+                                    )
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         OrangeText(
@@ -422,21 +404,15 @@ private fun AppsMasterPane(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Spacer(Modifier.height(5.dp))
-                                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                            when {
-                                                key == null -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
-                                                saved -> OrangeTag(
-                                                    if (key.startsWith("u/")) "导入图标" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
-                                                    tone = OrangeTagTone.Primary,
-                                                )
-                                                seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
-                                                app.byPackage(prefer) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
-                                                key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
-                                                else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)
-                                            }
-                                            if (hasOverride) OrangeTag("已微调", tone = OrangeTagTone.Primary)
-                                            if (markedRedraw) OrangeTag("待重绘", tone = OrangeTagTone.Destructive)
-                                        }
+                                        AppStatusTags(
+                                            app = app,
+                                            key = key,
+                                            saved = saved,
+                                            seriesHit = seriesHit,
+                                            prefer = prefer,
+                                            hasOverride = hasOverride,
+                                            markedRedraw = markedRedraw,
+                                        )
                                     }
                                     if (multiSelect) {
                                         Spacer(Modifier.width(8.dp))
@@ -477,7 +453,9 @@ private fun AppsMasterPane(
                                 OrangeButton(
                                     onClick = {
                                         selectedIds.clear()
-                                        visible.forEach { if (it.toast == null) selectedIds.add(it.id) }
+                                        visible.forEach {
+                                            if (it.needsAdaptation(it.id in choices, prefer)) selectedIds.add(it.id)
+                                        }
                                     },
                                     style = OrangeButtonStyle.Secondary,
                                     minHeight = 34.dp,
@@ -516,51 +494,30 @@ internal fun AppDetailPanel(
     onDismiss: (() -> Unit)?,
 ) {
     val colors = OrangeTheme.colors
+    val prefer = Product.SMARTISAN && state.preferOriginals
     val saved = app.id in state.choices
     val isStale = state.apps?.stale?.contains(app.id) == true
     val seriesHit = !saved && app.isSeriesReplaced(state.enabledSeries)
-    val key = if (saved) state.choices[app.id] else app.key(Product.SMARTISAN && state.preferOriginals, state.enabledSeries)
+    val key = if (saved) state.choices[app.id] else app.key(prefer, state.enabledSeries)
     val tone = state.toneProfile.resolve(key)
+    val hasOverride = key != null && state.toneProfile.hasOverride(key)
+    val markedRedraw = key != null && key.startsWith("t/") && state.hasRedraw(key.substring(2))
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (key != null) {
-                val appDetailBackdrop = state.toneProfile.resolveBackdrop(key)
-                if (appDetailBackdrop.useGlassShowcase()) {
-                    Box(
-                        modifier = Modifier
-                            .size(62.dp)
-                            .clip(G2RoundedCornerShape(16.dp))
-                            .background(GlassShowcaseBrush),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ToastIconImage(
-                            loader = state.iconLoader,
-                            key = key,
-                            tone = tone,
-                            size = 52.dp,
-                            backdrop = appDetailBackdrop,
-                        )
-                    }
-                } else {
-                    ToastIconImage(
-                        loader = state.iconLoader,
-                        key = key,
-                        tone = tone,
-                        size = 56.dp,
-                        backdrop = appDetailBackdrop,
-                    )
-                }
-            } else {
-                LauncherDrawableImage(
-                    component = app.id,
-                    size = 56.dp,
-                    loader = state.iconLoader,
-                )
-            }
+            AppEntryIcon(
+                state = state,
+                app = app,
+                key = key,
+                tone = tone,
+                plainSize = 56.dp,
+                showcaseSize = 62.dp,
+                showcaseCorner = 16.dp,
+                showcaseIconSize = 52.dp,
+            )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 if (onDismiss == null) {
@@ -574,23 +531,15 @@ internal fun AppDetailPanel(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(5.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    when {
-                        key == null -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
-                        saved -> OrangeTag(
-                            if (key.startsWith("u/")) "导入图标" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
-                            tone = OrangeTagTone.Primary,
-                        )
-                        seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
-                        app.byPackage(Product.SMARTISAN && state.preferOriginals) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
-                        key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
-                        else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)
-                    }
-                    if (key != null && state.toneProfile.hasOverride(key)) OrangeTag("已微调", tone = OrangeTagTone.Primary)
-                    if (key != null && key.startsWith("t/") && state.hasRedraw(key.substring(2))) {
-                        OrangeTag("待重绘", tone = OrangeTagTone.Destructive)
-                    }
-                }
+                AppStatusTags(
+                    app = app,
+                    key = key,
+                    saved = saved,
+                    seriesHit = seriesHit,
+                    prefer = prefer,
+                    hasOverride = hasOverride,
+                    markedRedraw = markedRedraw,
+                )
             }
         }
 
@@ -701,6 +650,80 @@ internal fun AppDetailPanel(
 }
 
 @Composable
+private fun AppEntryIcon(
+    state: ToastAppState,
+    app: CustomUiApps.Entry,
+    key: String?,
+    tone: IconTone?,
+    plainSize: Dp,
+    showcaseSize: Dp,
+    showcaseCorner: Dp,
+    showcaseIconSize: Dp,
+) {
+    if (key != null) {
+        val backdrop = state.toneProfile.resolveBackdrop(key)
+        if (backdrop.useGlassShowcase()) {
+            Box(
+                modifier = Modifier
+                    .size(showcaseSize)
+                    .clip(G2RoundedCornerShape(showcaseCorner))
+                    .background(GlassShowcaseBrush),
+                contentAlignment = Alignment.Center,
+            ) {
+                ToastIconImage(
+                    loader = state.iconLoader,
+                    key = key,
+                    tone = tone,
+                    size = showcaseIconSize,
+                    backdrop = backdrop,
+                )
+            }
+        } else {
+            ToastIconImage(
+                loader = state.iconLoader,
+                key = key,
+                tone = tone,
+                size = plainSize,
+                backdrop = backdrop,
+            )
+        }
+    } else {
+        LauncherDrawableImage(
+            component = app.id,
+            size = plainSize,
+            loader = state.iconLoader,
+        )
+    }
+}
+
+@Composable
+private fun AppStatusTags(
+    app: CustomUiApps.Entry,
+    key: String?,
+    saved: Boolean,
+    seriesHit: Boolean,
+    prefer: Boolean,
+    hasOverride: Boolean,
+    markedRedraw: Boolean,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        when {
+            key == null -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
+            saved -> OrangeTag(
+                if (key.startsWith("u/")) "导入图标" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
+                tone = OrangeTagTone.Primary,
+            )
+            seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
+            app.byPackage(prefer) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
+            key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
+            else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)
+        }
+        if (hasOverride) OrangeTag("已微调", tone = OrangeTagTone.Primary)
+        if (markedRedraw) OrangeTag("待重绘", tone = OrangeTagTone.Destructive)
+    }
+}
+
+@Composable
 private fun ReplaceSourceTile(
     label: String,
     modifier: Modifier = Modifier,
@@ -708,22 +731,26 @@ private fun ReplaceSourceTile(
     onClick: () -> Unit,
 ) {
     val colors = OrangeTheme.colors
-    Column(
-        modifier = modifier
-            .clip(G2RoundedCornerShape(14.dp))
-            .background(colors.buttonGrayFill)
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    OrangeCard(
+        modifier = modifier,
+        cornerRadius = 14.dp,
+        containerColor = colors.buttonGrayFill,
+        contentPadding = PaddingValues(vertical = 10.dp),
+        onClick = onClick,
     ) {
-        icon()
-        Spacer(Modifier.height(4.dp))
-        OrangeText(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.textPrimary,
-            maxLines = 1,
-        )
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            icon()
+            Spacer(Modifier.height(4.dp))
+            OrangeText(
+                text = label,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.textPrimary,
+                maxLines = 1,
+            )
+        }
     }
 }
