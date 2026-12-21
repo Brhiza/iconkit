@@ -200,13 +200,18 @@ def _cmd_build(args):
 
 
 def _cmd_status(args):
+    import json as _json
     targets = _resolve_targets(ROOT, args.targets)
     master_count = len(read_tsv(ROOT / 'assets/catalog.tsv'))
-    print(f'{"风格":<8} {"版本":<12} {"领先/落后":<9} {"脏":<4} {"定稿/目录":<13} {"系列":<6} {"README":<6}')
-    print('-' * 66)
+    core_path = ROOT / 'design/core-apps.tsv'
+    t1_ids = [r[0] for r in read_tsv(core_path) if len(r) >= 2 and r[1] == 'T1'] if core_path.is_file() else []
+    print(f'{"风格":<8} {"版本":<12} {"模式":<5} {"领先/落后":<9} {"脏":<4} {"定稿/目录":<13} {"常用T1":<9} {"系列":<6} {"README":<6}')
+    print('-' * 82)
     for style, path in targets:
         mf = ET.parse(path / 'AndroidManifest.xml').getroot()
         ver = mf.get(NS + 'versionName', '?')
+        pack_cfg = _json.loads((path / 'pack.json').read_text(encoding='utf-8')) if (path / 'pack.json').is_file() else {}
+        mode_txt = '按需' if pack_cfg.get('release_mode') == 'on_demand' else '全量'
         ab = subprocess.check_output(
             ['git', '-C', str(path), 'rev-list', '--left-right', '--count', 'HEAD...main'],
             text=True,
@@ -214,7 +219,14 @@ def _cmd_status(args):
         ab_txt = f'+{ab[0]}/-{ab[1]}' if len(ab) == 2 else '?'
         dirty = len(subprocess.check_output(['git', '-C', str(path), 'status', '--short'], text=True).splitlines())
         png_dir = path / 'res/drawable-nodpi'
-        png_count = len(list(png_dir.glob('*.png'))) if png_dir.is_dir() else 0
+        png_ids = {p.stem for p in png_dir.glob('*.png')} if png_dir.is_dir() else set()
+        png_count = len(png_ids)
+        src_path = path / 'design' / f'{style}-sources.tsv'
+        if pack_cfg.get('release_mode') == 'on_demand' and src_path.is_file():
+            done_ids = {r[0] for r in read_tsv(src_path) if r}
+        else:
+            done_ids = png_ids
+        t1_txt = f'{sum(1 for cid in t1_ids if cid in done_ids)}/{len(t1_ids)}' if t1_ids else '-'
         ser_dir = path / 'assets/series'
         ser_count = len(list(ser_dir.glob('*.png'))) if ser_dir.is_dir() else 0
         doc_rc = subprocess.run(
@@ -222,7 +234,7 @@ def _cmd_status(args):
             cwd=path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         ).returncode
         doc_txt = '一致' if doc_rc == 0 else '过期'
-        print(f'{style:<8} {ver:<12} {ab_txt:<9} {dirty:<4} {f"{png_count}/{master_count}":<13} {ser_count:<6} {doc_txt:<6}')
+        print(f'{style:<8} {ver:<12} {mode_txt:<5} {ab_txt:<9} {dirty:<4} {f"{png_count}/{master_count}":<13} {t1_txt:<9} {ser_count:<6} {doc_txt:<6}')
 
 
 def _cmd_verify(args):
@@ -236,6 +248,8 @@ def _cmd_verify(args):
             cmd = [sys.executable, 'tools/check_pack_sources.py', style]
             if args.require_complete:
                 cmd.append('--require-complete')
+            elif args.require_release:
+                cmd.append('--require-release')
             subprocess.run(cmd, cwd=path, check=True)
         subprocess.run([sys.executable, 'tools/sync_docs.py'], cwd=path, check=True)
         if toast_ws and path != toast_ws:
@@ -441,6 +455,7 @@ def build_parser():
     pv = sub.add_parser('verify', help='跨包运行目录/来源/文档/映射全检')
     pv.add_argument('targets', nargs='*', default=['all'])
     pv.add_argument('--require-complete', action='store_true')
+    pv.add_argument('--require-release', action='store_true')
     pv.set_defaults(func=_cmd_verify)
 
     ps = sub.add_parser('sync', help='将 main 公共改动同步到产品分支')
