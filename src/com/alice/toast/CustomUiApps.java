@@ -46,7 +46,7 @@ final class CustomUiApps {
             return prefer && original!=null ? "s/"+original : toast==null ? null : "t/"+toast;
         }
         String key(boolean prefer,Set<String> enabledSeries) {
-            if(isSeriesReplaced(enabledSeries)) return "t/"+seriesTarget;
+            if(isSeriesReplaced(enabledSeries)) return "r/"+seriesTarget;
             return key(prefer);
         }
     }

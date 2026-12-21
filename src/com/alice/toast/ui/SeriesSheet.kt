@@ -174,7 +174,7 @@ internal fun SeriesIconsSheet(state: ToastAppState) {
                                     group.previewTargets.take(5).forEach { targetId ->
                                         ToastIconImage(
                                             loader = state.iconLoader,
-                                            key = "t/$targetId",
+                                            key = "r/$targetId",
                                             tone = null,
                                             size = 24.dp,
                                         )
@@ -234,7 +234,7 @@ internal fun SeriesIconsSheet(state: ToastAppState) {
                         items(devicePreview, key = { "dp_${it.id}" }) { app ->
                             val isManual = app.id in choices
                             val origKey = app.key(prefer)
-                            val targetKey = "t/${app.seriesTarget}"
+                            val targetKey = "r/${app.seriesTarget}"
                             SeriesPreviewRow(
                                 state = state,
                                 title = app.label,
@@ -264,7 +264,7 @@ internal fun SeriesIconsSheet(state: ToastAppState) {
                                 subtitle = entry.iconId,
                                 seriesName = entry.seriesName,
                                 beforeKey = "t/${entry.iconId}",
-                                afterKey = "t/${entry.targetId}",
+                                afterKey = "r/${entry.targetId}",
                                 manualKept = false,
                             )
                         }

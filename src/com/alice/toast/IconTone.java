@@ -118,7 +118,8 @@ final class IconTone implements PackWriter.Transform {
     }
 
     @Override public boolean applies(String key) {
-        return !isDefault() && key != null && (key.startsWith("t/") || (official && key.startsWith("s/"))
+        return !isDefault() && key != null && (key.startsWith("t/") || key.startsWith("r/")
+                || (official && key.startsWith("s/"))
                 || (local && key.startsWith("u/")));
     }
 

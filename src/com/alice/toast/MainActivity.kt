@@ -338,7 +338,7 @@ class MainActivity : ComponentActivity() {
 
         private fun validKey(uri: Uri): String {
             val path = uri.path ?: throw FileNotFoundException()
-            if (!path.matches(Regex("/[ts]/[a-zA-Z0-9_]+"))) throw FileNotFoundException()
+            if (!path.matches(Regex("/[tsr]/[a-zA-Z0-9_]+"))) throw FileNotFoundException()
             return path.substring(1)
         }
 

@@ -86,7 +86,7 @@ def build_templates(product, work, assets, packed, tools, jar):
     for icon in (assets / 'smartisan').glob('*.png'):
         link_or_copy(tiny, common_drawables / icon.name)
 
-    # Split packed icons into invariant PNGs (compiled once) and WebP-eligible icons (compiled per table).
+    # Split packed icons and series icons into invariant PNGs (compiled once) and WebP-eligible icons (compiled per table).
     res_base = work / 'res_base'
     res_webp = work / 'res_webp'
     base_drawables = _prepare_dir(res_base)
@@ -94,7 +94,11 @@ def build_templates(product, work, assets, packed, tools, jar):
     expected_base = {p.name for p in common_drawables.iterdir()}
     expected_webp = set(expected_base)
     has_webp_diff = False
-    for icon in packed.iterdir():
+    icon_sources = list(packed.iterdir())
+    series_dir = assets / 'series'
+    if series_dir.is_dir():
+        icon_sources.extend(p for p in series_dir.iterdir() if p.suffix in ('.png', '.webp'))
+    for icon in icon_sources:
         if icon.suffix == '.webp':
             has_webp_diff = True
             link_or_copy(tiny, base_drawables / (icon.stem + '.png'))
