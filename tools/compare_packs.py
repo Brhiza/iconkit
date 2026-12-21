@@ -59,6 +59,10 @@ def main():
     for file in shared_tables:
         if read_tsv(root / file) != read_tsv(args.peer / file):
             raise ValueError('产品依据不一致 ' + file)
+    left_series = (root / 'assets/series-icons.tsv').exists()
+    right_series = (args.peer / 'assets/series-icons.tsv').exists()
+    if left_series != right_series or (left_series and read_tsv(root / 'assets/series-icons.tsv') != read_tsv(args.peer / 'assets/series-icons.tsv')):
+        raise ValueError('产品依据不一致 assets/series-icons.tsv')
 
     def originals(path):
         return {key: ref for key, _, _, _, ref in read_tsv(path / 'assets/catalog.tsv') if ref}

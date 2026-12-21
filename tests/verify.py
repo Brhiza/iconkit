@@ -66,6 +66,8 @@ for path in cli.apks:
         assert z.read('res/mipmap-xxhdpi-v4/ic_launcher.png') == z.read('res/drawable-nodpi-v4/toast_self.png')
         for name in ('catalog.tsv', 'aliases.tsv', 'launcher-labels.tsv'):
             assert z.read('assets/' + name) == (assets / name).read_bytes(), name
+        if (assets / 'series-icons.tsv').is_file():
+            assert z.read('assets/series-icons.tsv') == (assets / 'series-icons.tsv').read_bytes(), 'series-icons.tsv'
         from oem import inventory
         variants = [tuple(row.split('\t')) for row in z.read('assets/official-variants.tsv').decode('utf-8').splitlines()]
         assert variants == inventory(root)[2]

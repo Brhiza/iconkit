@@ -93,6 +93,23 @@ internal fun ExportScreen(
                         onCheckedChange = { state.setPreferOriginalsValue(it) },
                     )
                     OrangePreferenceDivider()
+                    val activeSeriesCount = state.enabledSeries.size
+                    val deviceSeriesHits = state.apps?.entries?.count {
+                        it.id !in state.choices && it.isSeriesReplaced(state.enabledSeries)
+                    }
+                    OrangeNavigationPreference(
+                        title = "优先使用系列图标",
+                        summary = "银行、网盘、影视、音乐等同类统一外形，点击勾选并预览替换",
+                        value = when {
+                            activeSeriesCount == 0 -> "关闭"
+                            deviceSeriesHits != null -> "已选 $activeSeriesCount 类 · $deviceSeriesHits 款"
+                            else -> "已选 $activeSeriesCount 类"
+                        },
+                        enabled = !state.exportBusy,
+                        leading = { ToastGridIcon(size = 20.dp, tint = colors.primary) },
+                        onClick = { state.showSeriesSheet = true },
+                    )
+                    OrangePreferenceDivider()
                     OrangeNavigationPreference(
                         title = "全局图标微调",
                         summary = "调整整套吐司原创大小、亮度与冷暖",

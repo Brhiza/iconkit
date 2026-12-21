@@ -68,6 +68,7 @@ class MainActivity : ComponentActivity() {
 
         appState = ToastAppState(this, picking)
         appState.loadLibraryAsync()
+        if (!picking) appState.ensureAppsLoaded()
 
         val initialTier = readSystemTexturedTier(this)
         val initialTouchLight = readSystemTouchLightEnabled(this)
@@ -286,6 +287,7 @@ class MainActivity : ComponentActivity() {
                                 }
 
                                 GlobalToneSheet(appState)
+                                SeriesIconsSheet(appState)
                                 SingleToneSheet(appState)
                                 OverrideListSheet(appState)
                                 RedrawSheet(appState)

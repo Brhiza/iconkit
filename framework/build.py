@@ -118,6 +118,8 @@ def stage(product, work, cache, use_cache):
     for name in ('NOTICE.txt', 'aliases.tsv', 'appfilter.xml', 'catalog.tsv', 'drawable.xml',
                  'launcher-labels.tsv', 'no-launcher.tsv', 'search-aliases.tsv'):
         shutil.copyfile(Path('assets') / name, assets / name)
+    if (Path('assets') / 'series-icons.tsv').is_file():
+        shutil.copyfile(Path('assets') / 'series-icons.tsv', assets / 'series-icons.tsv')
     from official import write_preferences
     write_preferences(ROOT, assets / 'official-preferred.tsv')
     from oem import write_variants
