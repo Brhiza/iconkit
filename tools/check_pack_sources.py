@@ -89,7 +89,10 @@ def main():
 
         image = artwork / f'{ident}.png'
         if not image.is_file():
-            raise SystemExit(f'缺少图标资源：{ident}')
+            if ident == 'toast_self' and launcher_path.is_file():
+                image = launcher_path
+            else:
+                raise SystemExit(f'缺少图标资源：{ident}')
         pending_hashes.append((ident, image, image_hash))
 
     def check_image(item):

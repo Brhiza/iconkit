@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def common(root):
-    patterns = ('.gitignore', 'tusi', 'build.sh', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
+    patterns = ('.gitignore', 'LICENSE', 'tusi', 'build.sh', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
                 'gradlew', 'gradle/wrapper/*', '.github/workflows/toast-build.yml', 'framework/README.md',
                 'framework/*.py', 'framework/src/**/*.java',
                 'src/**/*.java', 'src/**/*.kt',
