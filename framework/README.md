@@ -16,7 +16,7 @@ Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘�
 
 公共工具函数（TSV 读取、`appfilter.xml` 解析、SDK 定位、按需写盘与硬链接）收口在 `framework/common.py`，各产品来源完整性统一使用 `tools/check_pack_sources.py <style>` 核验（`check_sugar_sources.py` 为兼容转发入口）。
 
-新增风格沿用产品分支的资源结构，在根目录 pack.json 配置风格键、更新服务标识和是否校色，例如 `{"style":"demo","updates":"toast-demo","grade":false}`。可选布尔字段 `smartisan` 控制是否打包与启用锤子原版图标（默认仅 `toast`、`light` 为 `true`，其余风格为 `false`，且构建时会剥离 `assets/smartisan/`、`official-*.tsv`、相关界面与原图列）。清单填写完整名称、版本和包名 com.alice.toast.demo，三个 provider 的前缀与包名一致。准备独立图稿与 design/demo-sources.tsv，正式构建要求覆盖完整。拟物保留历史包名和文件名。
+新增风格直接运行 `python3 framework/new_pack.py <风格键> --name <吐司名称>`（可加 `--grade`、`--smartisan`、`--register-studio`、`--dry-run`），自动从 `main` 创建稀疏产品分支与 worktree，无需再整份复制占位图或拟物历史表。公共适配数据（`assets/catalog.tsv`、`assets/appfilter.xml`、`assets/aliases.tsv`、`assets/launcher-labels.tsv`、`assets/no-launcher.tsv`、`assets/search-aliases.tsv`、`design/oem-packages.tsv`、`design/components-*.tsv` 等）统一在 `main` 维护一份，衍生 XML 与 `toast_self` 自身包名在构建时通过 `framework/pack_data.py` 动态生成，不提交进分支。根目录 `pack.json` 配置风格键、更新服务标识、是否校色和可选布尔字段 `smartisan`（默认仅 `toast`、`light` 为 `true`，其余风格为 `false` 且自动剥离 `assets/smartisan/`、`official-*.tsv`、相关界面与原图列）。开发构建允许 `res/drawable-nodpi/` 只收录已画好的定稿（稀疏模式），正式构建（`./build.sh release`）与 `toast` 主包仍强制全目录定稿与对应来源记录。拟物保留历史包名和文件名。
 
 公共修改从 main 合入各产品分支。在 main 运行 `python3 framework/audit.py 拟物目录 方糖目录 像素目录` 检查代码一致性及身份冲突。在产品目录运行 `python3 tools/compare_packs.py 另一产品目录` 核对适配范围。
 

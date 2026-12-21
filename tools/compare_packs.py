@@ -54,7 +54,7 @@ def main():
         'assets/search-aliases.tsv',
     ]
     if both_smartisan:
-        shared_tables.extend((
+        for file in (
             'design/smartisan.tsv',
             'design/smartisan-exclusions.tsv',
             'design/smartisan-preferences.tsv',
@@ -65,9 +65,11 @@ def main():
             'design/smartisan-labels.tsv',
             'design/smartisan-apks.tsv',
             'design/smartisan-tables.tsv',
-        ))
+        ):
+            if (root / file).is_file() or (args.peer / file).is_file():
+                shared_tables.append(file)
     for file in shared_tables:
-        if read_tsv(root / file) != read_tsv(args.peer / file):
+        if not (root / file).is_file() or not (args.peer / file).is_file() or read_tsv(root / file) != read_tsv(args.peer / file):
             raise ValueError('产品依据不一致 ' + file)
     left_series = (root / 'assets/series-icons.tsv').exists()
     right_series = (args.peer / 'assets/series-icons.tsv').exists()
