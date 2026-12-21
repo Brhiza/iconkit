@@ -348,10 +348,6 @@ ABC Reading（com.tal.abctimelibrary）由吐司参考vivo 应用商店展示图
 
 典读（top.cloudfun.read）由吐司参考vivo 应用商店展示图重新绘制，相关商标及角色权利归其权利人所有。
 
-本包专绘图标的原标参考与校验信息见 design/toast-sources.tsv，商标及标志归各自权利人所有。
-
-本包专绘图标的原标参考与校验信息见 design/voxel-sources.tsv，商标及标志归各自权利人所有。
-
 考拉 FM 电台（com.itings.myradio）和 BBC 英语（com.iyuba.bbcinone）图标由吐司参考对应第三方目录展示图重新绘制，相关商标与角色归各自权利人所有。
 
 360 免费 WiFi（com.qihoo.freewifi）图标由吐司参考 360 应用分发的 8.2.0 发行 APK 启动图重新绘制，相关商标及标志归其权利人所有。
