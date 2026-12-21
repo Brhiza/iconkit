@@ -99,6 +99,7 @@ internal fun SubPageScaffold(
 @Composable
 internal fun PendingChangesBanner(
     state: ToastAppState,
+    onExportApk: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (!state.hasPendingChanges || state.exportBusy) return
@@ -108,12 +109,12 @@ internal fun PendingChangesBanner(
             .fillMaxWidth()
             .clip(G2RoundedCornerShape(12.dp))
             .background(colors.primary.copy(alpha = 0.11f))
-            .clickable { state.showQuickExportSheet = true }
+            .clickable(onClick = onExportApk)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OrangeText(
-            text = "外观或自选已更新 · 去生成生效",
+            text = "外观或自选已更新 · 导出 APK 生效",
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = colors.primary,

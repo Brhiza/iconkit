@@ -1,6 +1,5 @@
 package com.alice.toast
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,7 +37,6 @@ import com.orange.preference.OrangeTextPreference
 import com.orange.ui.OrangeButton
 import com.orange.ui.OrangeButtonStyle
 import com.orange.ui.OrangeCard
-import com.orange.ui.OrangeCheckbox
 import com.orange.ui.OrangeLinearProgressIndicator
 import com.orange.ui.OrangeTag
 import com.orange.ui.OrangeTagTone
@@ -52,10 +50,7 @@ internal fun ExportScreen(
 ) {
     val colors = OrangeTheme.colors
     val layoutDir = LocalLayoutDirection.current
-    val rec = ExportDialog.recommendedForDevice()
-    var compat192 by remember { mutableStateOf(false) }
     var showAllFormats by remember { mutableStateOf(false) }
-    val resolvedRec = if (rec == ExportDialog.VIVO && compat192) ExportDialog.COMPAT else rec
 
     Column(
         modifier = Modifier
@@ -104,7 +99,7 @@ internal fun ExportScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             OrangeText(
-                                text = "推荐 · ${rec.label}",
+                                text = "个性版 APK（推荐）",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.textPrimary,
@@ -130,52 +125,19 @@ internal fun ExportScreen(
 
                     Spacer(Modifier.height(8.dp))
                     OrangeText(
-                        text = rec.formatNote(),
+                        text = "安装后在桌面图标包设置中选择「${Product.CUSTOM}」，无试用限制。",
                         fontSize = 12.sp,
                         color = colors.textSecondary,
                     )
 
-                    if (rec == ExportDialog.VIVO) {
-                        Spacer(Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { compat192 = !compat192 }.padding(vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            OrangeCheckbox(checked = compat192, onCheckedChange = { compat192 = it })
-                            Spacer(Modifier.width(8.dp))
-                            OrangeText("兼容模式 · 192 px（无额外留边）", fontSize = 13.sp, color = colors.textPrimary)
-                        }
-                    }
-
                     Spacer(Modifier.height(12.dp))
-                    if (rec == ExportDialog.APK) {
-                        OrangeButton(
-                            onClick = { onRequestCreateFile(ExportDialog.APK, false) },
-                            enabled = !state.exportBusy,
-                            style = OrangeButtonStyle.Primary,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            OrangeText("导出个性版 APK", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
-                        }
-                    } else {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OrangeButton(
-                                onClick = { onRequestCreateFile(resolvedRec, false) },
-                                enabled = !state.exportBusy,
-                                style = OrangeButtonStyle.Secondary,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                OrangeText("完整图库", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
-                            }
-                            OrangeButton(
-                                onClick = { onRequestCreateFile(resolvedRec, true) },
-                                enabled = !state.exportBusy,
-                                style = OrangeButtonStyle.Primary,
-                                modifier = Modifier.weight(1.3f),
-                            ) {
-                                OrangeText("仅本机应用", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
+                    OrangeButton(
+                        onClick = { onRequestCreateFile(ExportDialog.APK, false) },
+                        enabled = !state.exportBusy,
+                        style = OrangeButtonStyle.Primary,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        OrangeText("导出个性版 APK", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -194,11 +156,13 @@ internal fun ExportScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         OrangeText(
-                            text = "更多导出格式",
-                            fontSize = 14.sp,
+                            text = "更多导出格式（厂商主题 / Magisk / PNG）",
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary,
+                            modifier = Modifier.weight(1f),
                         )
+                        Spacer(Modifier.width(8.dp))
                         OrangeText(
                             text = if (showAllFormats) "收起" else "展开",
                             fontSize = 12.sp,
@@ -210,32 +174,20 @@ internal fun ExportScreen(
 
                 if (showAllFormats) {
                     Spacer(Modifier.height(10.dp))
-                    OrangePreferenceCategory(title = "桌面图标包") {
-                        ExportFormatRow(
-                            target = ExportDialog.APK,
-                            subtitle = "安装后在桌面选用，无试用限制",
-                            recommended = rec == ExportDialog.APK,
-                            enabled = !state.exportBusy,
-                            onClick = { onRequestCreateFile(ExportDialog.APK, false) },
-                        )
-                    }
-
-                    Spacer(Modifier.height(12.dp))
-
                     OrangePreferenceCategory(title = "厂商主题") {
                         val themes = listOf(
-                            Triple(ExportDialog.VIVO, "320 px（可选 192 px 兼容），≤2000 图", rec == ExportDialog.VIVO),
-                            Triple(ExportDialog.HUAWEI, "完整主题壳，混搭只选「图标」", rec == ExportDialog.HUAWEI),
-                            Triple(ExportDialog.HONOR, "完整主题壳，自动控容 ≤96 MB", rec == ExportDialog.HONOR),
-                            Triple(ExportDialog.XIAOMI, "完整主题壳，需设计师或工具导入", rec == ExportDialog.XIAOMI),
-                            Triple(ExportDialog.OPPO, "ColorOS 12+ 建议直接用 APK", rec == ExportDialog.OPPO),
-                        ).sortedByDescending { it.third }
-                        themes.forEachIndexed { idx, (fmt, sub, isRec) ->
+                            ExportDialog.VIVO to "320 px（可选 192 px 兼容），≤2000 图",
+                            ExportDialog.HUAWEI to "完整主题壳，混搭只选「图标」",
+                            ExportDialog.HONOR to "完整主题壳，自动控容 ≤96 MB",
+                            ExportDialog.XIAOMI to "完整主题壳，需设计师或工具导入",
+                            ExportDialog.OPPO to "ColorOS 12+ 建议直接用 APK",
+                        )
+                        themes.forEachIndexed { idx, (fmt, sub) ->
                             if (idx > 0) OrangePreferenceDivider()
                             ExportFormatRow(
                                 target = fmt,
                                 subtitle = sub,
-                                recommended = isRec,
+                                recommended = false,
                                 enabled = !state.exportBusy,
                                 onClick = { state.exportConfirm = ExportConfirmState(fmt) },
                             )
