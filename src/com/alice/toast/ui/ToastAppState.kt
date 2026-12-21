@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -20,6 +21,15 @@ import java.util.Locale
 import java.util.TreeMap
 import java.util.TreeSet
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 const val TOAST_ALL = "全部"
@@ -93,6 +103,10 @@ internal class ToastAppState(
     private val appContext = context.applicationContext
     private val packPrefs = appContext.getSharedPreferences("personal_pack", Context.MODE_PRIVATE)
     private val favPrefs = appContext.getSharedPreferences("favorites", Context.MODE_PRIVATE)
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val prefsMutex = Mutex()
+    private val isShutdown = AtomicBoolean(false)
+    private var openPackIconsJob: Job? = null
     val iconLoader = IconLoader(appContext).also { it.preloadResIds() }
     val redrawStore = RedrawStore(appContext)
 
@@ -112,7 +126,8 @@ internal class ToastAppState(
         private set
     private var libraryIds: Set<String> = emptySet()
     private var keyLabels: Map<String, String> = emptyMap()
-    private var allSections: List<String> = emptyList()
+    var defaultOriginalReady by mutableStateOf(false)
+        private set
     var favVersion by mutableIntStateOf(0)
         private set
 
@@ -134,6 +149,10 @@ internal class ToastAppState(
     var toneProfile by mutableStateOf(IconTone.Profile.load(packPrefs))
         private set
     var redrawItems by mutableStateOf<List<RedrawStore.Item>>(redrawStore.list())
+        private set
+    var redrawIconIds by mutableStateOf<Set<String>>(redrawItems.mapTo(HashSet()) { it.iconId })
+        private set
+    var vivoCompat192 by mutableStateOf(packPrefs.getBoolean("vivo_compat_192", false))
         private set
 
     var choosingTarget by mutableStateOf<String?>(null)
@@ -159,6 +178,8 @@ internal class ToastAppState(
     var redrawTarget by mutableStateOf<RedrawTarget?>(null)
     var exportConfirm by mutableStateOf<ExportConfirmState?>(null)
     var installedPacksMap by mutableStateOf<Map<String, String>>(emptyMap())
+    var openingPackTitle by mutableStateOf<String?>(null)
+        private set
     var browsingPackIcons by mutableStateOf<Pair<String, IconSources.PackIcons>?>(null)
     var localConfirm by mutableStateOf<LocalConfirmState?>(null)
     var exportResult by mutableStateOf<ExportResultState?>(null)
@@ -171,11 +192,37 @@ internal class ToastAppState(
         private set
     private var exportCancelToken = AtomicBoolean(false)
 
-    // Feedback pending SAF file
+    // Feedback & SAF pending targets (persisted across Activity recreation)
     var pendingFeedbackFile: File? = null
-    var pendingImportTarget: CustomUiApps.Entry? = null
+    var pendingImportTargetId: String? = null
+    var pendingImportTargetLabel: String? = null
     var pendingExportFormat: ExportDialog? = null
     var pendingExportDeviceOnly: Boolean = false
+
+    fun setPendingImportTarget(entry: CustomUiApps.Entry?) {
+        pendingImportTargetId = entry?.id
+        pendingImportTargetLabel = entry?.label
+    }
+
+    fun savePendingState(outState: Bundle) {
+        pendingExportFormat?.let { outState.putString("pending_export_fmt", it.name) }
+        outState.putBoolean("pending_export_dev_only", pendingExportDeviceOnly)
+        pendingImportTargetId?.let { outState.putString("pending_import_id", it) }
+        pendingImportTargetLabel?.let { outState.putString("pending_import_label", it) }
+        pendingFeedbackFile?.takeIf { it.isFile }?.let { outState.putString("pending_feedback_path", it.absolutePath) }
+    }
+
+    fun restorePendingState(inState: Bundle) {
+        pendingExportFormat = inState.getString("pending_export_fmt")?.let { name ->
+            runCatching { ExportDialog.valueOf(name) }.getOrNull()
+        }
+        pendingExportDeviceOnly = inState.getBoolean("pending_export_dev_only", false)
+        pendingImportTargetId = inState.getString("pending_import_id")
+        pendingImportTargetLabel = inState.getString("pending_import_label")
+        pendingFeedbackFile = inState.getString("pending_feedback_path")
+            ?.let(::File)
+            ?.takeIf { it.isFile }
+    }
 
     // Updates state
     val versionName: String = Updates.versionName(appContext)
@@ -207,7 +254,7 @@ internal class ToastAppState(
         if (library.isNotEmpty()) return
         libraryLoading = true
         libraryError = null
-        iconLoader.run {
+        iconLoader.execute {
             val data = ArrayList<ToastIconEntry>()
             val aliases = HashMap<String, String>()
             try {
@@ -274,12 +321,13 @@ internal class ToastAppState(
                 } catch (_: IOException) {
                     SeriesIcons.EMPTY
                 }
+                val defOrigReady = Product.SMARTISAN && iconLoader.hasOriginalAsset("s_7c5bef4db09e4f29884bbba9eb28469c")
                 runOnMain {
                     library = data
                     libraryIds = ids
                     keyLabels = labels
-                    allSections = secs.toList()
                     seriesIcons = loadedSeries
+                    defaultOriginalReady = defOrigReady
                     libraryLoading = false
                 }
             } catch (e: Exception) {
@@ -345,20 +393,6 @@ internal class ToastAppState(
         LibraryMode.ORIGINAL -> !icon.officialOnly
     }
 
-    fun availableCategories(): List<String> {
-        val present = HashSet<String>()
-        for (icon in library) {
-            if (inLibraryMode(icon)) {
-                present.add(icon.section)
-                if (icon.launcherNote.isNotEmpty()) present.add(TOAST_NO_LAUNCHER)
-            }
-        }
-        return buildList {
-            add(TOAST_ALL)
-            allSections.forEach { if (it in present) add(it) }
-        }
-    }
-
     fun filteredLibrary(sectionOverride: String = librarySection): List<ToastIconEntry> {
         val q = libraryQuery.trim().lowercase(Locale.ROOT)
         val raw = library.filter { it.keywords.contains(q) && inLibraryMode(it) && it.matchesSection(sectionOverride) }
@@ -387,7 +421,6 @@ internal class ToastAppState(
     }
 
     fun hasIcon(id: String): Boolean = id in libraryIds
-    fun hasOriginalAsset(id: String): Boolean = iconLoader.hasOriginalAsset(id)
 
     fun sampleToastKeys(count: Int): List<String> =
         library.asSequence().filter { !it.officialOnly }.take(count).map { "t/${it.id}" }.toList()
@@ -409,20 +442,25 @@ internal class ToastAppState(
         appsLoading = true
         appsError = null
         val ids = HashSet(choices.keys)
-        Thread({
+        appScope.launch {
             try {
-                val loaded = CustomUiApps(appContext, ids)
-                runOnMain {
-                    apps = loaded
-                    appsLoading = false
-                }
+                val loaded = withContext(Dispatchers.IO) { CustomUiApps(appContext, ids) }
+                apps = loaded
+                appsLoading = false
             } catch (_: Exception) {
-                runOnMain {
-                    appsLoading = false
-                    appsError = "应用列表读取失败，请点击刷新重试"
-                }
+                appsLoading = false
+                appsError = "应用列表读取失败，请点击刷新重试"
             }
-        }, "toast-launchers").start()
+        }
+    }
+
+    fun setVivoCompat192Value(on: Boolean) {
+        vivoCompat192 = on
+        packPrefs.edit().putBoolean("vivo_compat_192", on).apply()
+    }
+
+    fun trimMemory(aggressive: Boolean) {
+        iconLoader.trimMemory(aggressive)
     }
 
     fun setPreferOriginalsValue(on: Boolean) {
@@ -461,6 +499,9 @@ internal class ToastAppState(
     }
 
     fun closeSubPage() {
+        openPackIconsJob?.cancel()
+        openPackIconsJob = null
+        openingPackTitle = null
         browsingPackIcons = null
         activeSubPage = null
     }
@@ -600,7 +641,7 @@ internal class ToastAppState(
         if (toneProfile.overrideCount() > 0) append(" · 单调 ${toneProfile.overrideCount()}")
     }
 
-    fun hasRedraw(iconId: String): Boolean = redrawItems.any { it.iconId == iconId }
+    fun hasRedraw(iconId: String): Boolean = iconId in redrawIconIds
 
     fun saveRedraw(iconId: String, iconName: String, component: String, appLabel: String, reasons: List<String>, note: String): Boolean {
         if (reasons.isEmpty() && note.isBlank()) {
@@ -609,13 +650,17 @@ internal class ToastAppState(
         }
         val item = RedrawStore.Item(iconId, iconName, reasons, note, component, appLabel, System.currentTimeMillis())
         redrawStore.put(item)
-        redrawItems = redrawStore.list()
+        val next = redrawStore.list()
+        redrawItems = next
+        redrawIconIds = next.mapTo(HashSet()) { it.iconId }
         return true
     }
 
     fun removeRedraw(key: String) {
         redrawStore.remove(key)
-        redrawItems = redrawStore.list()
+        val next = redrawStore.list()
+        redrawItems = next
+        redrawIconIds = next.mapTo(HashSet()) { it.iconId }
     }
 
     fun startChoosingForApp(entry: CustomUiApps.Entry) {
@@ -643,86 +688,98 @@ internal class ToastAppState(
         val entry = targetOverride ?: choosingTarget ?: return
         if (exportBusy) return
         val previous = choices[entry]
-        Thread({
-            val ok = packPrefs.edit().putString(entry, key).commit()
-            if (!ok) LocalIcons.remove(appContext, key)
-            else if (key != previous) LocalIcons.remove(appContext, previous)
-            runOnMain {
-                if (!ok) {
-                    toast("无法保存自选图标，请检查存储空间")
-                    return@runOnMain
+        appScope.launch {
+            val ok = prefsMutex.withLock {
+                withContext(Dispatchers.IO) {
+                    val saved = packPrefs.edit().putString(entry, key).commit()
+                    if (!saved) LocalIcons.remove(appContext, key)
+                    else if (key != previous) LocalIcons.remove(appContext, previous)
+                    saved
                 }
-                choices = TreeMap(choices).apply { put(entry, key) }
-                markPendingChanges()
-                if (targetOverride == null) {
-                    choosingTarget = null
-                    choosingLabel = null
-                    selectedTab = 1
-                }
-                toast("已保存，前往「导出」生成新图标包或主题即可生效")
             }
-        }, "toast-save-choice").start()
+            if (!ok) {
+                toast("无法保存自选图标，请检查存储空间")
+                return@launch
+            }
+            choices = TreeMap(choices).apply { put(entry, key) }
+            markPendingChanges()
+            if (targetOverride == null) {
+                choosingTarget = null
+                choosingLabel = null
+                selectedTab = 1
+            }
+            toast("已保存，前往「导出」生成新图标包或主题即可生效")
+        }
     }
 
     fun removeChoice(entry: CustomUiApps.Entry) {
         if (exportBusy) return
         val oldKey = choices[entry.id]
-        Thread({
-            val ok = packPrefs.edit().remove(entry.id).commit()
-            if (ok) LocalIcons.remove(appContext, oldKey)
-            runOnMain {
-                if (!ok) {
-                    toast("移除失败，请检查存储空间")
-                    return@runOnMain
+        appScope.launch {
+            val ok = prefsMutex.withLock {
+                withContext(Dispatchers.IO) {
+                    val removed = packPrefs.edit().remove(entry.id).commit()
+                    if (removed) LocalIcons.remove(appContext, oldKey)
+                    removed
                 }
-                choices = TreeMap(choices).apply { remove(entry.id) }
-                markPendingChanges()
-                apps?.let {
-                    if (it.stale.remove(entry.id)) it.entries.remove(entry)
-                }
-                if (selectedApp?.id == entry.id) {
-                    selectedApp = null
-                    showAppDetailSheet = false
-                }
-                toast("已恢复默认图标")
             }
-        }, "toast-remove-choice").start()
+            if (!ok) {
+                toast("移除失败，请检查存储空间")
+                return@launch
+            }
+            choices = TreeMap(choices).apply { remove(entry.id) }
+            markPendingChanges()
+            apps = apps?.withoutStale(entry.id)
+            if (selectedApp?.id == entry.id) {
+                selectedApp = null
+                showAppDetailSheet = false
+            }
+            toast("已恢复默认图标")
+        }
     }
 
     fun loadInstalledPacks(entry: CustomUiApps.Entry) {
+        openPackIconsJob?.cancel()
+        openPackIconsJob = null
+        openingPackTitle = null
         activeSubPage = AppSubPage.InstalledPackPicker(entry)
         browsingPackIcons = null
-        Thread({
-            val packs = IconSources.installedPacks(appContext)
-            runOnMain {
-                if (packs.isEmpty()) {
-                    if (activeSubPage is AppSubPage.InstalledPackPicker) activeSubPage = null
-                    toast("没有找到可读取的已安装图标包")
-                } else {
-                    installedPacksMap = packs
-                }
+        appScope.launch {
+            val packs = withContext(Dispatchers.IO) { IconSources.installedPacks(appContext) }
+            if (packs.isEmpty()) {
+                if (activeSubPage is AppSubPage.InstalledPackPicker) activeSubPage = null
+                toast("没有找到可读取的已安装图标包")
+            } else {
+                installedPacksMap = packs
             }
-        }, "toast-packs").start()
+        }
     }
 
     fun openPackIcons(pkg: String, title: String, entry: CustomUiApps.Entry) {
-        Thread({
+        openPackIconsJob?.cancel()
+        openingPackTitle = title
+        var job: Job? = null
+        job = appScope.launch {
             try {
-                val icons = IconSources.PackIcons(appContext, pkg, entry.id)
-                runOnMain {
-                    if (icons.names.isEmpty()) toast("此图标包没有可读取的图标目录")
-                    else browsingPackIcons = title to icons
-                }
+                val icons = withContext(Dispatchers.IO) { IconSources.PackIcons(appContext, pkg, entry.id) }
+                if (icons.names.isEmpty()) toast("此图标包没有可读取的图标目录")
+                else browsingPackIcons = title to icons
             } catch (_: Exception) {
-                runOnMain { toast("无法读取此图标包") }
+                toast("无法读取此图标包")
+            } finally {
+                if (openPackIconsJob === job) openingPackTitle = null
             }
-        }, "toast-pack-icons").start()
+        }
+        openPackIconsJob = job
     }
 
     fun pickPackIcon(pack: IconSources.PackIcons, name: String, targetApp: CustomUiApps.Entry) {
+        openPackIconsJob?.cancel()
+        openPackIconsJob = null
+        openingPackTitle = null
         browsingPackIcons = null
         activeSubPage = null
-        iconLoader.run {
+        iconLoader.execute {
             val bmp = try { pack.bitmap(name, 384) } catch (_: Exception) { null }
             runOnMain {
                 if (bmp == null) toast("无法读取这枚图标")
@@ -732,27 +789,25 @@ internal class ToastAppState(
     }
 
     fun readAppIconForChoice(entry: CustomUiApps.Entry) {
-        Thread({
+        appScope.launch {
             try {
-                val bmp = IconSources.readAppIcon(appContext, entry.id)
-                runOnMain {
-                    if (bmp == null) toast("无法读取应用原图")
-                    else localConfirm = LocalConfirmState(bmp, entry.id, entry.label)
-                }
+                val bmp = withContext(Dispatchers.IO) { IconSources.readAppIcon(appContext, entry.id) }
+                if (bmp == null) toast("无法读取应用原图")
+                else localConfirm = LocalConfirmState(bmp, entry.id, entry.label)
             } catch (_: Exception) {
-                runOnMain { toast("无法读取应用原图") }
+                toast("无法读取应用原图")
             }
-        }, "toast-app-orig").start()
+        }
     }
 
-    fun handlePickedLocalUri(uri: Uri, entry: CustomUiApps.Entry) {
-        Thread({
-            val bmp = try { LocalIcons.read(appContext, uri) } catch (_: Exception) { null }
-            runOnMain {
-                if (bmp == null) toast("无法读取图片，请选择 PNG、JPEG 或 WebP 文件")
-                else localConfirm = LocalConfirmState(bmp, entry.id, entry.label)
+    fun handlePickedLocalUri(uri: Uri, entryId: String, entryLabel: String) {
+        appScope.launch {
+            val bmp = withContext(Dispatchers.IO) {
+                try { LocalIcons.read(appContext, uri) } catch (_: Exception) { null }
             }
-        }, "toast-read-local").start()
+            if (bmp == null) toast("无法读取图片，请选择 PNG、JPEG 或 WebP 文件")
+            else localConfirm = LocalConfirmState(bmp, entryId, entryLabel)
+        }
     }
 
     fun commitLocalBitmap(state: LocalConfirmState) {
@@ -763,14 +818,14 @@ internal class ToastAppState(
             return
         }
         localConfirm = null
-        Thread({
+        appScope.launch {
             try {
-                val storedKey = LocalIcons.store(appContext, state.bitmap)
-                runOnMain { saveChoice(storedKey, targetOverride = state.entryId) }
+                val storedKey = withContext(Dispatchers.IO) { LocalIcons.store(appContext, state.bitmap) }
+                saveChoice(storedKey, targetOverride = state.entryId)
             } catch (_: IOException) {
-                runOnMain { toast("保存图标失败，请检查存储空间") }
+                toast("保存图标失败，请检查存储空间")
             }
-        }, "toast-store-local").start()
+        }
     }
 
     fun startExport(uri: Uri, format: ExportDialog, deviceOnly: Boolean) {
@@ -783,34 +838,34 @@ internal class ToastAppState(
         val smartisanSnap = Product.SMARTISAN && preferOriginals
         val seriesSnap = seriesIcons.overridesFor(enabledSeries)
         val toneSnap = toneProfile
-        Thread({
+        appScope.launch {
             try {
                 val onProgress = java.util.function.Consumer<String> { msg ->
                     runOnMain { if (exportBusy) exportStatus = msg }
                 }
                 if (format != ExportDialog.APK) {
-                    val msg = ThemeExport.save(
-                        appContext, uri, format.format, deviceOnly,
-                        smartisanSnap, seriesSnap, choiceSnap, toneSnap, onProgress, token,
-                    )
-                    runOnMain {
-                        exportBusy = false
-                        clearPendingChanges()
-                        exportResult = ExportResultState(false, msg)
-                    }
-                } else {
-                    CustomPack.export(
-                        appContext, uri, smartisanSnap, seriesSnap, choiceSnap,
-                        toneSnap, onProgress, token,
-                    )
-                    runOnMain {
-                        exportBusy = false
-                        clearPendingChanges()
-                        exportResult = ExportResultState(
-                            false,
-                            "请在文件管理中打开刚保存的 APK，安装后在桌面图标包设置中选择「${Product.CUSTOM}」。下次更改请重新导出并覆盖安装。",
+                    val msg = withContext(Dispatchers.IO) {
+                        ThemeExport.save(
+                            appContext, uri, format.format, deviceOnly,
+                            smartisanSnap, seriesSnap, choiceSnap, toneSnap, onProgress, token,
                         )
                     }
+                    exportBusy = false
+                    clearPendingChanges()
+                    exportResult = ExportResultState(false, msg)
+                } else {
+                    withContext(Dispatchers.IO) {
+                        CustomPack.export(
+                            appContext, uri, smartisanSnap, seriesSnap, choiceSnap,
+                            toneSnap, onProgress, token,
+                        )
+                    }
+                    exportBusy = false
+                    clearPendingChanges()
+                    exportResult = ExportResultState(
+                        false,
+                        "请在文件管理中打开刚保存的 APK，安装后在桌面图标包设置中选择「${Product.CUSTOM}」。下次更改请重新导出并覆盖安装。",
+                    )
                 }
             } catch (e: Exception) {
                 val detail = e.message
@@ -819,12 +874,10 @@ internal class ToastAppState(
                     detail != null && detail.any { it in '\u4e00'..'\u9fff' } -> detail
                     else -> "导出失败，请确认本机存储空间充足，重新选择可写入的文件夹。"
                 }
-                runOnMain {
-                    exportBusy = false
-                    exportResult = ExportResultState(true, msg)
-                }
+                exportBusy = false
+                exportResult = ExportResultState(true, msg)
             }
-        }, "toast-export").start()
+        }
     }
 
     fun cancelExport() {
@@ -857,17 +910,15 @@ internal class ToastAppState(
     fun openFeedbackZipToUri(uri: Uri) {
         val file = pendingFeedbackFile ?: return
         pendingFeedbackFile = null
-        Thread({
+        appScope.launch {
             try {
-                Feedback.copyZipToUri(appContext, file, uri)
-                runOnMain {
-                    hasPendingUpdateReminder = Updates.hasPending(appContext)
-                    toast("反馈文件已保存，可以分享给维护者")
-                }
+                withContext(Dispatchers.IO) { Feedback.copyZipToUri(appContext, file, uri) }
+                hasPendingUpdateReminder = Updates.hasPending(appContext)
+                toast("反馈文件已保存，可以分享给维护者")
             } catch (_: IOException) {
-                runOnMain { toast("反馈保存失败，请检查空间或改存到本机") }
+                toast("反馈保存失败，请检查空间或改存到本机")
             }
-        }, "toast-feedback-save").start()
+        }
     }
 
     fun launchUpdateDownload(data: JSONObject, ctx: Context) {
@@ -876,10 +927,20 @@ internal class ToastAppState(
     }
 
     fun shutdown() {
+        isShutdown.set(true)
+        exportCancelToken.set(true)
+        openPackIconsJob?.cancel()
+        openPackIconsJob = null
+        appScope.cancel()
+        pendingFeedbackFile?.delete()
+        pendingFeedbackFile = null
         iconLoader.shutdown()
     }
 
     private fun runOnMain(block: () -> Unit) {
-        android.os.Handler(android.os.Looper.getMainLooper()).post(block)
+        if (isShutdown.get()) return
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            if (!isShutdown.get()) block()
+        }
     }
 }

@@ -21,16 +21,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.orange.core.shape.G2RoundedCornerShape
 import com.orange.core.theme.OrangeTheme
 import com.orange.ui.OrangeBottomSheet
@@ -180,7 +184,7 @@ internal fun ExportConfirmSheet(
     val confirm = state.exportConfirm ?: return
     val target = confirm.format
     val colors = OrangeTheme.colors
-    var compat192 by remember(target) { mutableStateOf(false) }
+    val compat192 = state.vivoCompat192
 
     OrangeBottomSheet(
         visible = true,
@@ -194,10 +198,10 @@ internal fun ExportConfirmSheet(
             if (target == ExportDialog.VIVO) {
                 Spacer(Modifier.height(10.dp))
                 Row(
-                    modifier = Modifier.fillMaxWidth().clickable { compat192 = !compat192 }.padding(vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth().clickable { state.setVivoCompat192Value(!compat192) }.padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    OrangeCheckbox(checked = compat192, onCheckedChange = { compat192 = it })
+                    OrangeCheckbox(checked = compat192, onCheckedChange = { state.setVivoCompat192Value(it) })
                     Spacer(Modifier.width(8.dp))
                     OrangeText("兼容模式 · 192 px（无额外留边）", fontSize = 13.sp, color = colors.textPrimary)
                 }
@@ -249,6 +253,26 @@ internal fun ExportConfirmSheet(
 internal fun LocalIconConfirmSheet(state: ToastAppState) {
     val confirm = state.localConfirm ?: return
     val colors = OrangeTheme.colors
+    val tone = remember(state.toneProfile) {
+        if (state.toneProfile.global.applies("u/")) state.toneProfile.global else null
+    }
+    val backdrop = remember(state.toneProfile) {
+        state.toneProfile.resolveBackdrop("u/")
+    }
+    val preview by produceState<android.graphics.Bitmap?>(
+        initialValue = if (tone == null && backdrop == null) confirm.bitmap else null,
+        confirm.bitmap,
+        tone?.encode(),
+        backdrop?.cacheKey(),
+    ) {
+        value = if (tone == null && backdrop == null) {
+            confirm.bitmap
+        } else {
+            withContext(Dispatchers.Default) {
+                IconTone.applyBitmap(confirm.bitmap, tone, backdrop)
+            }
+        }
+    }
     OrangeBottomSheet(
         visible = true,
         onDismissRequest = { state.localConfirm = null },
@@ -259,16 +283,21 @@ internal fun LocalIconConfirmSheet(state: ToastAppState) {
                 modifier = Modifier
                     .size(144.dp)
                     .clip(G2RoundedCornerShape(20.dp))
-                    .background(colors.buttonGrayFill),
+                    .then(
+                        if (backdrop.useGlassShowcase()) Modifier.background(GlassShowcaseBrush)
+                        else Modifier.background(colors.buttonGrayFill),
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
-                val tone = if (state.toneProfile.global.applies("u/")) state.toneProfile.global else null
-                androidx.compose.foundation.Image(
-                    bitmap = confirm.bitmap.asImageBitmap(),
-                    contentDescription = null,
-                    colorFilter = toastColorFilter(tone),
-                    modifier = Modifier.size(104.dp),
-                )
+                val bmp = preview
+                if (bmp != null && !bmp.isRecycled) {
+                    androidx.compose.foundation.Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(104.dp),
+                    )
+                }
             }
             Spacer(Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

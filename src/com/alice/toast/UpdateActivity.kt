@@ -6,54 +6,39 @@ import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
-import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.orange.core.motion.OrangeNoSystemOverscroll
 import com.orange.core.theme.OrangeTheme
-import com.orange.core.theme.readSystemTexturedTier
-import com.orange.core.theme.readSystemTouchLightEnabled
 import com.orange.navigation.OrangeCenteredContent
 import com.orange.ui.OrangeButton
 import com.orange.ui.OrangeButtonStyle
 import com.orange.ui.OrangeCard
+import com.orange.ui.OrangeLinearProgressIndicator
 import com.orange.ui.OrangeText
 import java.io.File
 import java.io.IOException
@@ -104,92 +89,65 @@ class UpdateActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val version = intent.getStringExtra("version").orEmpty()
-        val initialTier = readSystemTexturedTier(this)
-        val initialTouchLight = readSystemTouchLightEnabled(this)
 
         setContent {
-            val darkTheme = isSystemInDarkTheme()
-            DisposableEffect(darkTheme) {
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { darkTheme },
-                    navigationBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { darkTheme },
-                )
-                onDispose {}
-            }
-            OrangeTheme(
-                darkTheme = darkTheme,
-                seedColor = Color(0xFFB04518),
-                texturedTier = initialTier,
-                touchLightEnabled = initialTouchLight,
-            ) {
-                OrangeNoSystemOverscroll {
-                    val colors = OrangeTheme.colors
-                    val safe = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
-                    SubPageScaffold(
-                        title = "更新到 $version",
-                        contentPadding = safe,
-                        onBack = { finish() },
+            ToastThemeShell(this) {
+                val colors = OrangeTheme.colors
+                val safe = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
+                SubPageScaffold(
+                    title = "更新到 $version",
+                    contentPadding = safe,
+                    onBack = { finish() },
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            OrangeCenteredContent(maxWidth = 460.dp) {
-                                OrangeCard(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = PaddingValues(18.dp),
-                                ) {
-                                    OrangeText(
-                                        text = "${Product.NAME} $version",
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = colors.textPrimary,
-                                    )
-                                    Spacer(Modifier.height(8.dp))
-                                    OrangeText(
-                                        text = statusText,
-                                        fontSize = 14.sp,
-                                        color = colors.textSecondary,
-                                    )
-                                    if (showProgress) {
-                                        Spacer(Modifier.height(14.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(8.dp)
-                                                .clip(CircleShape)
-                                                .background(colors.buttonGrayFill),
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxHeight()
-                                                    .fillMaxWidth((progressPercent.coerceIn(0, 100)) / 100f)
-                                                    .clip(CircleShape)
-                                                    .background(colors.primary),
-                                            )
-                                        }
-                                    }
-                                    Spacer(Modifier.height(18.dp))
-                                    Row(
+                        OrangeCenteredContent(maxWidth = 460.dp) {
+                            OrangeCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(18.dp),
+                            ) {
+                                OrangeText(
+                                    text = "${Product.NAME} $version",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.textPrimary,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                OrangeText(
+                                    text = statusText,
+                                    fontSize = 14.sp,
+                                    color = colors.textSecondary,
+                                )
+                                if (showProgress) {
+                                    Spacer(Modifier.height(14.dp))
+                                    OrangeLinearProgressIndicator(
+                                        progress = progressPercent / 100f,
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        height = 8.dp,
+                                    )
+                                }
+                                Spacer(Modifier.height(18.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    OrangeButton(
+                                        onClick = { finish() },
+                                        style = OrangeButtonStyle.Secondary,
+                                        modifier = Modifier.weight(1f),
                                     ) {
+                                        OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    val act = actionLabel
+                                    if (act != null && actionHandler != null) {
                                         OrangeButton(
-                                            onClick = { finish() },
-                                            style = OrangeButtonStyle.Secondary,
-                                            modifier = Modifier.weight(1f),
+                                            onClick = { actionHandler?.invoke() },
+                                            style = OrangeButtonStyle.Primary,
+                                            modifier = Modifier.weight(1.2f),
                                         ) {
-                                            OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
-                                        }
-                                        val act = actionLabel
-                                        if (act != null && actionHandler != null) {
-                                            OrangeButton(
-                                                onClick = { actionHandler?.invoke() },
-                                                style = OrangeButtonStyle.Primary,
-                                                modifier = Modifier.weight(1.2f),
-                                            ) {
-                                                OrangeText(act, color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
-                                            }
+                                            OrangeText(act, color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
                                         }
                                     }
                                 }

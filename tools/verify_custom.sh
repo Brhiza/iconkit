@@ -164,7 +164,7 @@ with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2]) as out:
     assert records(before, 'item').keys() <= items.keys()
     official = {}
     preferred = {}
-    if smartisan and not sparse:
+    if smartisan:
         for file in ('catalog', 'aliases'):
             for row in src.read('assets/' + file + '.tsv').decode().splitlines():
                 if not row:
@@ -173,13 +173,14 @@ with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2]) as out:
                 if fields[-1]:
                     official[fields[0]] = fields[-1]
         preferred = dict(row.split('\t') for row in src.read('assets/official-preferred.tsv').decode().splitlines() if row)
-        entries = [line.split('\t') for line in open('design/smartisan-components.tsv').read().splitlines()]
-        archive = {p: r for p, r, _, _, mode, *_ in (line.split('\t') for line in open('design/smartisan-library.tsv')) if mode in ('*', '=')}
-        base_items = records(before, 'item')
-        for p, activity, _ in entries:
-            component = 'ComponentInfo{' + p + '/' + activity + '}'
-            assert component not in base_items and items[component] == archive[p], component
-        print('锤子补充库精确入口核对通过', len(entries))
+        if not sparse:
+            entries = [line.split('\t') for line in open('design/smartisan-components.tsv').read().splitlines()]
+            archive = {p: r for p, r, _, _, mode, *_ in (line.split('\t') for line in open('design/smartisan-library.tsv')) if mode in ('*', '=')}
+            base_items = records(before, 'item')
+            for p, activity, _ in entries:
+                component = 'ComponentInfo{' + p + '/' + activity + '}'
+                assert component not in base_items and items[component] == archive[p], component
+            print('锤子补充库精确入口核对通过', len(entries))
     def resolve(pkg, key):
         return preferred.get(pkg + '/' + key, preferred.get(key, official.get(key, key))) if smartisan else key
     pkg_icons = records(before, 'package', 'name')
@@ -225,7 +226,7 @@ with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2]) as out:
     checked = 0
     for info in src.infolist():
         name = info.filename
-        if name.startswith(('res/drawable-nodpi-v4/', 'assets/smartisan/')) and name.endswith(('.png', '.webp')):
+        if name.startswith(('res/drawable-nodpi-v4/', 'assets/smartisan/', 'assets/series/')) and name.endswith(('.png', '.webp')):
             dst_name = 'res/drawable-nodpi-v4/' + name.rsplit('/', 1)[1]
             dst = out_infos[dst_name]
             assert info.file_size == dst.file_size and info.CRC == dst.CRC, dst_name
