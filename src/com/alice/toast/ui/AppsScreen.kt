@@ -317,13 +317,32 @@ private fun AppsMasterPane(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 if (key != null) {
-                                    ToastIconImage(
-                                        loader = state.iconLoader,
-                                        key = key,
-                                        tone = tone,
-                                        size = 46.dp,
-                                        backdrop = state.toneProfile.resolveBackdrop(key),
-                                    )
+                                    val appBackdrop = state.toneProfile.resolveBackdrop(key)
+                                    if (appBackdrop.useGlassShowcase()) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(50.dp)
+                                                .clip(G2RoundedCornerShape(14.dp))
+                                                .background(GlassShowcaseBrush),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            ToastIconImage(
+                                                loader = state.iconLoader,
+                                                key = key,
+                                                tone = tone,
+                                                size = 42.dp,
+                                                backdrop = appBackdrop,
+                                            )
+                                        }
+                                    } else {
+                                        ToastIconImage(
+                                            loader = state.iconLoader,
+                                            key = key,
+                                            tone = tone,
+                                            size = 46.dp,
+                                            backdrop = appBackdrop,
+                                        )
+                                    }
                                 } else {
                                     LauncherDrawableImage(
                                         component = app.id,
@@ -393,13 +412,32 @@ internal fun AppDetailPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (key != null) {
-                ToastIconImage(
-                    loader = state.iconLoader,
-                    key = key,
-                    tone = tone,
-                    size = 56.dp,
-                    backdrop = state.toneProfile.resolveBackdrop(key),
-                )
+                val appDetailBackdrop = state.toneProfile.resolveBackdrop(key)
+                if (appDetailBackdrop.useGlassShowcase()) {
+                    Box(
+                        modifier = Modifier
+                            .size(62.dp)
+                            .clip(G2RoundedCornerShape(16.dp))
+                            .background(GlassShowcaseBrush),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ToastIconImage(
+                            loader = state.iconLoader,
+                            key = key,
+                            tone = tone,
+                            size = 52.dp,
+                            backdrop = appDetailBackdrop,
+                        )
+                    }
+                } else {
+                    ToastIconImage(
+                        loader = state.iconLoader,
+                        key = key,
+                        tone = tone,
+                        size = 56.dp,
+                        backdrop = appDetailBackdrop,
+                    )
+                }
             } else {
                 LauncherDrawableImage(
                     component = app.id,
