@@ -58,6 +58,7 @@ import java.util.Locale
 internal fun AppsScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
+    onRequestExportApk: () -> Unit,
     onPickImageFile: (CustomUiApps.Entry) -> Unit,
 ) {
     val isExpanded = OrangeTheme.windowInfo.useTwoPaneLayout
@@ -69,6 +70,7 @@ internal fun AppsScreen(
             AppsMasterPane(
                 state = state,
                 contentPadding = contentPadding,
+                onRequestExportApk = onRequestExportApk,
                 onSelectApp = { app ->
                     if (state.exportBusy) {
                         state.toast("正在导出中，请先等待完成或取消")
@@ -123,6 +125,7 @@ internal fun AppsScreen(
 private fun AppsMasterPane(
     state: ToastAppState,
     contentPadding: PaddingValues,
+    onRequestExportApk: () -> Unit,
     onSelectApp: (CustomUiApps.Entry) -> Unit,
 ) {
     val colors = OrangeTheme.colors
@@ -201,62 +204,80 @@ private fun AppsMasterPane(
                 )
             }
             val highlightFeedback = counts[1] > 0 || counts[2] > 0 || state.redrawItems.isNotEmpty()
-            Box(
-                modifier = Modifier
-                    .height(34.dp)
-                    .clip(G2RoundedCornerShape(10.dp))
-                    .background(if (multiSelect) colors.primary.copy(alpha = 0.14f) else colors.buttonGrayFill)
-                    .clickable(enabled = !state.exportBusy && loaded != null) {
-                        multiSelect = !multiSelect
-                        if (!multiSelect) selectedIds.clear()
-                    }
-                    .padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                OrangeText(
-                    text = if (multiSelect) "取消" else "多选",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (multiSelect) colors.primary else colors.textPrimary,
-                    maxLines = 1,
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .height(34.dp)
-                    .clip(G2RoundedCornerShape(10.dp))
-                    .background(if (highlightFeedback) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill)
-                    .clickable(enabled = !state.exportBusy) {
-                        state.openFeedback(redrawOnly = false)
-                    }
-                    .padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                OrangeText(
-                    text = "反馈",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (highlightFeedback) colors.primary else colors.textPrimary,
-                    maxLines = 1,
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(G2RoundedCornerShape(10.dp))
-                    .background(colors.buttonGrayFill)
-                    .clickable(enabled = !state.appsLoading) { state.ensureAppsLoaded(force = true) },
-                contentAlignment = Alignment.Center,
-            ) {
-                ToastRefreshIcon(size = 17.dp, tint = colors.textPrimary)
+            val highlightExport = state.hasPendingChanges || choices.isNotEmpty()
+            if (multiSelect) {
+                Box(
+                    modifier = Modifier
+                        .height(34.dp)
+                        .clip(G2RoundedCornerShape(10.dp))
+                        .background(colors.primary.copy(alpha = 0.14f))
+                        .clickable {
+                            multiSelect = false
+                            selectedIds.clear()
+                        }
+                        .padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    OrangeText(
+                        text = "取消",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.primary,
+                        maxLines = 1,
+                    )
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .height(34.dp)
+                        .clip(G2RoundedCornerShape(10.dp))
+                        .background(if (highlightFeedback) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill)
+                        .clickable(enabled = !state.exportBusy) {
+                            state.openFeedback(redrawOnly = false)
+                        }
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    OrangeText(
+                        text = "反馈",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (highlightFeedback) colors.primary else colors.textPrimary,
+                        maxLines = 1,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .height(34.dp)
+                        .clip(G2RoundedCornerShape(10.dp))
+                        .background(if (highlightExport) colors.primary else colors.buttonGrayFill)
+                        .clickable(enabled = !state.exportBusy, onClick = onRequestExportApk)
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    OrangeText(
+                        text = if (state.exportBusy) "导出中" else "导出",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (highlightExport) colors.onPrimary else colors.textPrimary,
+                        maxLines = 1,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(G2RoundedCornerShape(10.dp))
+                        .background(colors.buttonGrayFill)
+                        .clickable(enabled = !state.appsLoading) { state.ensureAppsLoaded(force = true) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ToastRefreshIcon(size = 17.dp, tint = colors.textPrimary)
+                }
             }
         }
 
         if (state.exportBusy) {
             ExportProgressCard(state, horizontalPadding = 0.dp)
-            Spacer(Modifier.height(8.dp))
-        } else if (state.hasPendingChanges) {
-            PendingChangesBanner(state)
             Spacer(Modifier.height(8.dp))
         }
 

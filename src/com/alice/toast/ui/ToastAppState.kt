@@ -158,7 +158,6 @@ internal class ToastAppState(
     var singleToneTarget by mutableStateOf<SingleToneTarget?>(null)
     var redrawTarget by mutableStateOf<RedrawTarget?>(null)
     var exportConfirm by mutableStateOf<ExportConfirmState?>(null)
-    var showQuickExportSheet by mutableStateOf(false)
     var installedPacksMap by mutableStateOf<Map<String, String>>(emptyMap())
     var browsingPackIcons by mutableStateOf<Pair<String, IconSources.PackIcons>?>(null)
     var localConfirm by mutableStateOf<LocalConfirmState?>(null)
