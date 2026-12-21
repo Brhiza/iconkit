@@ -25,17 +25,23 @@ def _manifest_xml(package, name):
         '            <action android:name="android.intent.action.MAIN"/>\n'
         '            <category android:name="android.intent.category.LAUNCHER"/>\n'
         '        </intent>\n'
-        '        <intent>\n'
-        '            <action android:name="org.adw.ActivityStarter.THEMES"/>\n'
-        '        </intent>\n'
-        '        <intent>\n'
-        '            <action android:name="com.novalauncher.THEME"/>\n'
-        '        </intent>\n'
+        '        <intent><action android:name="org.adw.ActivityStarter.THEMES"/></intent>\n'
+        '        <intent><action android:name="com.novalauncher.THEME"/></intent>\n'
+        '        <intent><action android:name="com.teslacoilsw.launcher.THEME"/></intent>\n'
+        '        <intent><action android:name="com.anddoes.launcher.THEME"/></intent>\n'
+        '        <intent><action android:name="com.gau.go.launcherex.theme"/></intent>\n'
         '    </queries>\n'
         '    <application android:label="' + name + '图标包" android:icon="@mipmap/ic_launcher" '
-        'android:roundIcon="@mipmap/ic_launcher" android:allowBackup="false" android:theme="@style/ToastTheme" '
+        'android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" '
         'android:resizeableActivity="true">\n'
+        '        <activity android:name="com.alice.toast.UpdateActivity" android:exported="false"\n'
+        '            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"\n'
+        '            android:theme="@android:style/Theme.Material.Light.Dialog.Alert"/>\n'
+        f'        <provider android:name="com.alice.toast.UpdateProvider" android:authorities="{package}.updates"\n'
+        '            android:exported="false" android:grantUriPermissions="true"/>\n'
+        '        <receiver android:name="com.alice.toast.Updates" android:exported="false"/>\n'
         '        <activity android:name="com.alice.toast.MainActivity" android:exported="true" '
+        'android:windowSoftInputMode="adjustResize|stateHidden" '
         'android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">\n'
         '            <intent-filter>\n'
         '                <action android:name="android.intent.action.MAIN"/>\n'
@@ -43,13 +49,19 @@ def _manifest_xml(package, name):
         '            </intent-filter>\n'
         '            <intent-filter>\n'
         '                <action android:name="org.adw.ActivityStarter.THEMES"/>\n'
+        '                <action android:name="org.adw.launcher.THEMES"/>\n'
+        '                <action android:name="com.gau.go.launcherex.theme"/>\n'
         '                <action android:name="com.novalauncher.THEME"/>\n'
+        '                <action android:name="com.anddoes.launcher.THEME"/>\n'
+        '                <action android:name="com.teslacoilsw.launcher.THEME"/>\n'
         '                <category android:name="android.intent.category.DEFAULT"/>\n'
         '            </intent-filter>\n'
         '            <intent-filter>\n'
-        '                <action android:name="org.adw.launcher.icons.ACTION_PICK_ICON"/>\n'
-        '                <action android:name="com.phonemetra.turbo.launcher.icons.ACTION_PICK_ICON"/>\n'
-        '                <category android:name="android.intent.category.DEFAULT"/>\n'
+        '                <action android:name="android.intent.action.MAIN"/>\n'
+        '                <category android:name="com.anddoes.launcher.THEME"/>\n'
+        '                <category android:name="com.novalauncher.THEME"/>\n'
+        '                <category android:name="com.teslacoilsw.launcher.THEME"/>\n'
+        '                <category android:name="com.teslacoilsw.launcher.category.THEME"/>\n'
         '            </intent-filter>\n'
         '            <intent-filter>\n'
         '                <action android:name="android.intent.action.GET_CONTENT"/>\n'
@@ -58,15 +70,15 @@ def _manifest_xml(package, name):
         '                <category android:name="android.intent.category.OPENABLE"/>\n'
         '                <data android:mimeType="image/*"/>\n'
         '            </intent-filter>\n'
+        '            <intent-filter>\n'
+        '                <action android:name="org.adw.launcher.icons.ACTION_PICK_ICON"/>\n'
+        '                <action android:name="com.phonemetra.turbo.launcher.icons.ACTION_PICK_ICON"/>\n'
+        '                <category android:name="android.intent.category.DEFAULT"/>\n'
+        '            </intent-filter>\n'
         '        </activity>\n'
-        '        <activity android:name="com.alice.toast.UpdateActivity" android:exported="false" '
-        'android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"/>\n'
-        '        <receiver android:name="com.alice.toast.Updates" android:exported="false"/>\n'
-        f'        <provider android:name="com.alice.toast.UpdateProvider" android:authorities="{package}.updates" '
+        f'        <provider android:name="com.alice.toast.MainActivity$IconProvider" android:authorities="{package}.icons" '
         'android:exported="false" android:grantUriPermissions="true"/>\n'
         f'        <provider android:name="com.alice.toast.FeedbackProvider" android:authorities="{package}.feedback" '
-        'android:exported="false" android:grantUriPermissions="true"/>\n'
-        f'        <provider android:name="com.alice.toast.MainActivity$IconProvider" android:authorities="{package}.icons" '
         'android:exported="false" android:grantUriPermissions="true"/>\n'
         '    </application>\n'
         '</manifest>\n'
@@ -87,7 +99,7 @@ def _readme_md(style, name, description, smartisan):
         '## 使用\n\n'
         f'1. 安装后，在桌面设置中选择「{name}」。\n'
         f'2. 「本机」页展示已安装应用的适配状态，可替换图标（{replace_src}）、单枚微调、重绘反馈与适配反馈。\n'
-        f'3. 「导出」页支持图标底板、全局微调、系列图标，以及个性版 APK（「{name} · 自选」）、五大厂商主题壳、Magisk 模块与透明 PNG 包。\n\n'
+        f'3. 「导出」页支持设置统一「图标底板」（曜石暗 / 浅混搭 / 液态玻璃 / 清透原彩 4 套预设及纯白 / 柔灰 / 柔彩兼容项，可调圆角、超椭圆连续曲率、玻璃光学、配色、明度反差、柔光落影、前景材质、图标大小、边距与适用来源）、全局图标微调与系列图标，并可导出个性版 APK（「{name} · 自选」）、五大厂商主题壳、Magisk 模块与透明 PNG 包。\n\n'
         f'匹配优先级为 {priority}。\n\n'
         '## 构建\n\n'
         f'检出 `pack/{style}`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。\n\n'
@@ -138,7 +150,7 @@ def _default_smartisan_source(repo_root):
     return None
 
 
-def _register_studio(repo_root, style, name, description):
+def _register_studio(repo_root, style, name, description, sample=None, guide=None):
     raw = subprocess.check_output(
         ['git', '-C', str(repo_root), 'worktree', 'list', '--porcelain', '-z'],
         text=True,
@@ -146,19 +158,33 @@ def _register_studio(repo_root, style, name, description):
     for block in raw.split('\0\0'):
         fields = dict(line.split(' ', 1) for line in block.split('\0') if ' ' in line)
         if fields.get('branch') == 'refs/heads/pack/toast':
-            styles_path = Path(fields['worktree']) / 'design/studio/styles.json'
+            studio_root = Path(fields['worktree']) / 'design/studio'
+            styles_path = studio_root / 'styles.json'
             if not styles_path.is_file():
                 raise ValueError(f'未找到工作室配置：{styles_path}')
             cfg = json.loads(styles_path.read_text(encoding='utf-8'))
             if style in cfg:
                 raise ValueError(f'styles.json 已存在风格键：{style}')
-            cfg[style] = {
-                'name': name,
-                'prompt': description or f'{name}风格基础提示词（请在正式送绘前补充完整材质、光向与禁用项）',
-                'branch': f'pack/{style}',
-                'sync_launcher': True,
-            }
+            entry = {'name': name}
+            if sample:
+                entry['sample'] = sample
+            if guide:
+                entry['guide'] = guide
+            entry['prompt'] = description or f'{name}风格基础提示词（请在正式送绘前补充完整材质、光向与禁用项）'
+            entry['branch'] = f'pack/{style}'
+            entry['sync_launcher'] = True
+            cfg[style] = entry
             styles_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            pack_dir = studio_root / 'packs' / style
+            for sub in ('runs', 'final', 'snapshots'):
+                (pack_dir / sub).mkdir(parents=True, exist_ok=True)
+            for fname in ('approved.tsv', 'requests.tsv'):
+                fpath = pack_dir / fname
+                if not fpath.exists():
+                    fpath.write_text('', encoding='utf-8')
+            redo_path = pack_dir / 'redo.tsv'
+            if not redo_path.exists():
+                redo_path.write_text('id\tname\treason\treview\n', encoding='utf-8')
             return styles_path
     raise ValueError('未找到 pack/toast 工作区，无法登记 styles.json')
 
@@ -172,6 +198,8 @@ def create_pack(
     smartisan=None,
     worktree=None,
     launcher=None,
+    sample=None,
+    guide=None,
     register_studio=False,
     commit=True,
     dry_run=False,
@@ -238,7 +266,7 @@ def create_pack(
         ):
             subprocess.run(cmd, cwd=target, check=True)
         if register_studio:
-            _register_studio(repo_root, style, name, description)
+            _register_studio(repo_root, style, name, description, sample=sample, guide=guide)
         if commit:
             subprocess.run(['git', '-C', str(target), 'add', '-A'], check=True)
             subprocess.run(['git', '-C', str(target), 'commit', '-m', f'初始化{name}稀疏产品分支'], check=True)
@@ -260,6 +288,8 @@ def main():
                         help='是否启用锤子原版图标（默认仅 light 为 true）')
     parser.add_argument('--worktree', type=Path, help='新工作区目录，默认与 main 同级/<style>')
     parser.add_argument('--launcher', type=Path, help='启动图标 PNG（默认复用现有工作区）')
+    parser.add_argument('--sample', help='可选工作室样板相对路径（配合 --register-studio）')
+    parser.add_argument('--guide', help='可选工作室规范书相对路径（配合 --register-studio）')
     parser.add_argument('--register-studio', action='store_true', help='同步登记本机 design/studio/styles.json')
     parser.add_argument('--no-commit', action='store_true', help='仅生成文件不创建初始提交')
     parser.add_argument('--dry-run', action='store_true', help='仅预览将执行的操作')
@@ -273,6 +303,8 @@ def main():
         smartisan=args.smartisan,
         worktree=args.worktree,
         launcher=args.launcher,
+        sample=args.sample,
+        guide=args.guide,
         register_studio=args.register_studio,
         commit=not args.no_commit,
         dry_run=args.dry_run,
