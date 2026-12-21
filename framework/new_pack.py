@@ -162,18 +162,9 @@ def _register_studio(
     worktree_path=None,
     placeholder_sha=None,
 ):
-    studio_candidates = [
-        Path(os.environ.get('TUSI_STUDIO', repo_root.parent / 'tusi-studio')) / 'studio/styles.json',
-    ]
-    raw = subprocess.check_output(
-        ['git', '-C', str(repo_root), 'worktree', 'list', '--porcelain', '-z'],
-        text=True,
-    )
-    for block in raw.split('\0\0'):
-        fields = dict(line.split(' ', 1) for line in block.split('\0') if ' ' in line)
-        if fields.get('branch') == 'refs/heads/pack/toast':
-            studio_candidates.append(Path(fields['worktree']) / 'design/studio/styles.json')
-    styles_path = next((p for p in studio_candidates if p.is_file()), None)
+    styles_path = Path(os.environ.get('TUSI_STUDIO', repo_root.parent / 'tusi-studio')) / 'studio/styles.json'
+    if not styles_path.is_file():
+        styles_path = None
     if styles_path is not None:
         studio_root = styles_path.parent
         cfg = json.loads(styles_path.read_text(encoding='utf-8'))
@@ -209,7 +200,7 @@ def _register_studio(
             if not placeholders_path.exists():
                 placeholders_path.write_text(f'toast_self\t{placeholder_sha}\n', encoding='utf-8')
         return styles_path
-    raise ValueError('未找到 tusi-studio 或 pack/toast 工作区的 styles.json，无法登记')
+    raise ValueError('未找到 tusi-studio/studio/styles.json，无法登记')
 
 
 def create_pack(
@@ -325,11 +316,11 @@ def main():
     parser.add_argument('--grade', action='store_true', help='启用去黄提亮校色')
     parser.add_argument('--smartisan', action=argparse.BooleanOptionalAction, default=None,
                         help='是否启用锤子原版图标（默认仅 light 为 true）')
-    parser.add_argument('--worktree', type=Path, help='新工作区目录，默认与 main 同级/<style>')
+    parser.add_argument('--worktree', type=Path, help='新工作区目录，默认优先 ../toast-worktrees/<style>')
     parser.add_argument('--launcher', type=Path, help='启动图标 PNG（默认复用现有工作区）')
     parser.add_argument('--sample', help='可选工作室样板相对路径（配合 --register-studio）')
     parser.add_argument('--guide', help='可选工作室规范书相对路径（配合 --register-studio）')
-    parser.add_argument('--register-studio', action='store_true', help='同步登记本机 design/studio/styles.json')
+    parser.add_argument('--register-studio', action='store_true', help='同步登记本机 tusi-studio/studio/styles.json')
     parser.add_argument('--no-commit', action='store_true', help='仅生成文件不创建初始提交')
     parser.add_argument('--dry-run', action='store_true', help='仅预览将执行的操作')
     args = parser.parse_args()
