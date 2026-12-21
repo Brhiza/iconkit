@@ -50,14 +50,14 @@ def checks(work):
 
 def validate(product, release):
     cmd = [sys.executable, 'tools/catalog.py']
-    if release:
+    if release and not product.on_demand:
         cmd.append('--require-complete')
     run(*cmd)
     from oem import audit
     audit(ROOT)
     if not product.base:
         check = ['tools/check_pack_sources.py', product.style]
-        run(sys.executable, *check, *(['--require-complete'] if release else []))
+        run(sys.executable, *check, *(['--require-release'] if release else []))
     if release and '-' in product.version:
         raise ValueError('开发版本不能直接正式签名，请先设置正式版本号')
 
@@ -126,7 +126,7 @@ def stage(product, work, cache, use_cache, release=False):
     assets = work / 'assets'
     assets.mkdir()
     shutil.copyfile(Path('assets/NOTICE.txt'), assets / 'NOTICE.txt')
-    mat = materialize(ROOT, product, require_complete=release)
+    mat = materialize(ROOT, product, require_complete=(release and not product.on_demand))
     write_staged_assets(mat, assets)
     if mat.is_sparse:
         print(f'稀疏开发模式：打包 {len(mat.available_ids)} / {mat.master_count} 枚图标', flush=True)

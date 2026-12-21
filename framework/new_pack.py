@@ -86,17 +86,22 @@ def _manifest_xml(package, name):
     )
 
 
-def _readme_md(style, name, description, smartisan):
+def _readme_md(style, name, description, smartisan, release_mode='on_demand'):
     priority = '`手选 > 启用系列 > 锤子原版 > 吐司默认`' if smartisan else '`手选 > 启用系列 > 吐司默认`'
     replace_src = '本套图标、锤子原版或自选导入图' if smartisan else '本套图标或自选导入图'
     copyright_tail = '，锤子原版图标版权归锤子科技所有' if smartisan else ''
+    mode_desc = (
+        f'采用常用表先行 + 邮件按需适配模式：完成常用 T1 核心定稿及来源核验即可正式发布，其余应用随用户邮件反馈持续补齐。[图标来源](design/{style}-sources.tsv)'
+        if release_mode == 'on_demand'
+        else f'采用稀疏开发起步：仅收录本套已完成定稿，开发包按已就绪子集构建，正式发布要求全目录定稿。[图标来源](design/{style}-sources.tsv)'
+    )
     return (
         f'# {name}图标包\n\n'
         f'Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。{description}\n\n'
         '<!-- toast:begin -->\n'
         '0.1.0-dev · 0 / 0 枚图标 · 日期页 0 / 0 · 0 个目标包名\n'
         '<!-- toast:end -->\n\n'
-        f'采用稀疏开发起步：仅收录本套已完成定稿，开发包按已就绪子集构建，正式发布要求全目录定稿。[图标来源](design/{style}-sources.tsv)\n\n'
+        f'{mode_desc}\n\n'
         '## 使用\n\n'
         f'1. 安装后，在桌面设置中选择「{name}」。\n'
         f'2. 「本机」页展示已安装应用的适配状态，可替换图标（{replace_src}）、单枚微调、重绘反馈与适配反馈。\n'
@@ -210,6 +215,7 @@ def create_pack(
     description='',
     grade=False,
     smartisan=None,
+    release_mode='on_demand',
     worktree=None,
     launcher=None,
     sample=None,
@@ -261,12 +267,13 @@ def create_pack(
     subprocess.run(['git', '-C', str(repo_root), 'worktree', 'add', '-b', branch, str(target), 'main'], check=True)
     try:
         (target / 'pack.json').write_text(
-            json.dumps({'style': style, 'updates': f'toast-{style}', 'grade': bool(grade), 'smartisan': use_smartisan},
+            json.dumps({'style': style, 'updates': f'toast-{style}', 'grade': bool(grade),
+                        'smartisan': use_smartisan, 'release_mode': release_mode},
                        ensure_ascii=False) + '\n',
             encoding='utf-8',
         )
         (target / 'AndroidManifest.xml').write_text(_manifest_xml(package, name), encoding='utf-8')
-        (target / 'README.md').write_text(_readme_md(style, name, description or f'{name}独立图标包。', use_smartisan), encoding='utf-8')
+        (target / 'README.md').write_text(_readme_md(style, name, description or f'{name}独立图标包。', use_smartisan, release_mode=release_mode), encoding='utf-8')
         (target / 'assets/NOTICE.txt').write_text(_notice_txt(name, use_smartisan), encoding='utf-8')
         (target / 'design' / f'{style}-sources.tsv').write_text('', encoding='utf-8')
         (target / 'res/mipmap-xxhdpi').mkdir(parents=True, exist_ok=True)
@@ -316,6 +323,8 @@ def main():
     parser.add_argument('--grade', action='store_true', help='启用去黄提亮校色')
     parser.add_argument('--smartisan', action=argparse.BooleanOptionalAction, default=None,
                         help='是否启用锤子原版图标（默认仅 light 为 true）')
+    parser.add_argument('--release-mode', choices=('on_demand', 'full'), default='on_demand',
+                        help='发版模式：on_demand（常用表先行+邮件按需，默认）或 full（全目录）')
     parser.add_argument('--worktree', type=Path, help='新工作区目录，默认优先 ../toast-worktrees/<style>')
     parser.add_argument('--launcher', type=Path, help='启动图标 PNG（默认复用现有工作区）')
     parser.add_argument('--sample', help='可选工作室样板相对路径（配合 --register-studio）')
@@ -331,6 +340,7 @@ def main():
         description=args.description,
         grade=args.grade,
         smartisan=args.smartisan,
+        release_mode=args.release_mode,
         worktree=args.worktree,
         launcher=args.launcher,
         sample=args.sample,
