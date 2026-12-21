@@ -48,9 +48,9 @@ Additional activity names only: https://github.com/cjycsm/mistiness-iconpack and
 
 1.6.1 开源应用适配仅从 F-Droid 发布的 APK 核对包名、版本及桌面入口。图标为吐司专绘，应用名称及商标归各自权利人所有。
 
-1.6.2 品牌扩展使用 AppShare（https://sharess.cn/page/category）的名称与包名，APKPure 公开 APK 的清单及既有组件表中的启动类。来源逐项见 design/components-1.6.2.tsv 和 design/manifests-1.6.2.tsv。未引入第三方图标。
+1.6.2 品牌扩展使用 AppShare（https://sharess.cn/page/category）的名称与包名，APKPure 公开 APK 的清单及既有组件表中的启动类。来源逐项见 design/evidence/components-historical.tsv 和 design/evidence/manifests.tsv。未引入第三方图标。
 
-1.6.3 依据 AppShare 公开分类、vivo 本机系统包和公开发布的 APK 清单及组件表适配。版本与来源见 design/manifests-1.6.3.tsv 及 design/components-1.6.3.tsv。未使用第三方图片。
+1.6.3 依据 AppShare 公开分类、vivo 本机系统包和公开发布的 APK 清单及组件表适配。版本与来源见 design/evidence/manifests.tsv 及 design/evidence/components-historical.tsv。未使用第三方图片。
 
 1.7.0 网盘适配从应用宝和 APKPure 公开安装包中核对启动类，未使用第三方图标。
 
@@ -341,8 +341,6 @@ ABC Reading（com.tal.abctimelibrary）由吐司参考vivo 应用商店展示图
 雨课堂（com.xuetangx.ykt）由吐司参考vivo 应用商店展示图重新绘制，相关商标及角色权利归其权利人所有。
 
 典读（top.cloudfun.read）由吐司参考vivo 应用商店展示图重新绘制，相关商标及角色权利归其权利人所有。
-
-本包专绘图标的原标参考与校验信息见 design/toast-sources.tsv，商标及标志归各自权利人所有。
 
 本包专绘图标的原标参考与校验信息见 design/voxel-sources.tsv，商标及标志归各自权利人所有。
 

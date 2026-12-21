@@ -1,6 +1,6 @@
 # 吐司像素图标包
 
-Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。吐司像素采用正面错层方块手办造型，可与吐司拟物、吐司方糖同时安装。[官网下载](https://tusi.cc/download/toast-voxel) · [全部发布](https://github.com/Brhiza/tusi-icons/releases)
+Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。吐司像素采用正面错层方块手办造型，可与吐司拟物、吐司方糖、吐司流光、吐司轻拟物、吐司玻璃、吐司方物同时安装。[官网下载](https://tusi.cc/download/toast-voxel) · [全部发布](https://github.com/Brhiza/tusi-icons/releases)
 
 <!-- toast:begin -->
 1.1.1 · 3,882 枚图标 · 4,651 个包名
