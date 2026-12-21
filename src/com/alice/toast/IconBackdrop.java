@@ -16,13 +16,13 @@ import java.util.Arrays;
 /** Immutable adjustable icon backdrop shared across Compose previews, picker, APK, and theme exports. */
 final class IconBackdrop {
     static final int STYLE_NONE = 0;
-    static final int STYLE_WHITE = 1;
-    static final int STYLE_SOFT = 2;
+    private static final int LEGACY_STYLE_WHITE = 1;
+    private static final int LEGACY_STYLE_SOFT = 2;
     static final int STYLE_DARK = 3;
-    static final int STYLE_TINT = 4;
+    private static final int LEGACY_STYLE_TINT = 4;
     static final int STYLE_BRAND = 5;
     static final int STYLE_LIQUID_GLASS = 6;
-    static final int STYLE_CLEAR_GLASS = 7;
+    private static final int LEGACY_STYLE_CLEAR_GLASS = 7;
 
     static final int FG_AUTO = 0;
     static final int FG_ORIGINAL = 1;
@@ -40,6 +40,8 @@ final class IconBackdrop {
     static final int BRAND_MODE_MIX = 0;
     static final int BRAND_MODE_ALL = 1;
     static final int BRAND_MODE_CUSTOM = 2;
+    static final int BRAND_MODE_WHITE = 3;
+    static final int BRAND_MODE_TINT = 4;
     static final int DEFAULT_CUSTOM_COLOR = 0xFF3B6DF6;
 
     static final int MIN_CORNER = 0, MAX_CORNER = 50, DEFAULT_CORNER = 26;
@@ -47,19 +49,12 @@ final class IconBackdrop {
     static final int MIN_INSET = 0, MAX_INSET = 14, DEFAULT_INSET = 6;
 
     static final IconBackdrop NONE = new IconBackdrop(STYLE_NONE, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET, false, false);
-    static final IconBackdrop WHITE_CARD = new IconBackdrop(STYLE_WHITE, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET, false, false);
-    static final IconBackdrop SOFT_CARD = new IconBackdrop(STYLE_SOFT, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET, false, false);
-    static final IconBackdrop DARK_CARD = new IconBackdrop(STYLE_DARK, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET, false, false);
-    static final IconBackdrop TINT_CARD = new IconBackdrop(STYLE_TINT, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET, false, false);
-
     static final IconBackdrop OBSIDIAN_ROUND = new IconBackdrop(STYLE_DARK, 50, DEFAULT_ICON_SCALE, DEFAULT_INSET,
             false, false, FG_ORIGINAL, defaultRim(STYLE_DARK), false);
     static final IconBackdrop LIGHT_ADAPTIVE = new IconBackdrop(STYLE_BRAND, 50, DEFAULT_ICON_SCALE, DEFAULT_INSET,
             false, false, FG_AUTO, defaultRim(STYLE_BRAND), false);
     static final IconBackdrop HYPER_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
             false, false, FG_FROSTED_WHITE, 92, true);
-    static final IconBackdrop CLEAR_GLASS = new IconBackdrop(STYLE_CLEAR_GLASS, 27, DEFAULT_ICON_SCALE, DEFAULT_INSET,
-            false, false, FG_ORIGINAL, defaultRim(STYLE_CLEAR_GLASS), true);
 
     private static final int CERAMIC_BOTTOM = 0xFFEFF3F8;
     private static final int FALLBACK_TINT = 0xFF8EA4C2;
@@ -79,8 +74,8 @@ final class IconBackdrop {
                  int fgStyle, int rim, boolean squircle) {
         this(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
                 style == STYLE_LIQUID_GLASS ? GLASS_TINT_ICE : GLASS_TINT_CLEAR,
-                style == STYLE_LIQUID_GLASS ? 18 : style == STYLE_CLEAR_GLASS ? 5 : 0,
-                style == STYLE_LIQUID_GLASS ? 42 : style == STYLE_CLEAR_GLASS ? 26 : 0,
+                style == STYLE_LIQUID_GLASS ? 18 : 0,
+                style == STYLE_LIQUID_GLASS ? 42 : 0,
                 BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR, defaultLightness(style), defaultGradient(style),
                 defaultInnerGlow(style), defaultShadow(style));
     }
@@ -88,7 +83,7 @@ final class IconBackdrop {
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
                  int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
                  int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow) {
-        this.style = limit(style, STYLE_NONE, STYLE_CLEAR_GLASS);
+        this.style = normalizeStyle(style);
         this.corner = limit(corner, MIN_CORNER, MAX_CORNER);
         this.iconScale = limit(iconScale, MIN_ICON_SCALE, MAX_ICON_SCALE);
         this.outerInset = limit(outerInset, MIN_INSET, MAX_INSET);
@@ -100,7 +95,7 @@ final class IconBackdrop {
         this.glassTint = limit(glassTint, GLASS_TINT_CLEAR, GLASS_TINT_BRAND);
         this.fillOpacity = limit(fillOpacity, MIN_FILL, MAX_FILL);
         this.chromatic = limit(chromatic, 0, 100);
-        this.brandMode = limit(brandMode, BRAND_MODE_MIX, BRAND_MODE_CUSTOM);
+        this.brandMode = limit(brandMode, BRAND_MODE_MIX, BRAND_MODE_TINT);
         this.customColor = withAlpha(customColor, 255);
         this.plateLightness = limit(plateLightness, 0, 100);
         this.plateGradient = limit(plateGradient, 0, 100);
@@ -108,8 +103,25 @@ final class IconBackdrop {
         this.shadow = limit(shadow, 0, 100);
     }
 
+    private static int normalizeStyle(int rawStyle) {
+        switch (rawStyle) {
+            case STYLE_DARK:
+            case STYLE_BRAND:
+            case STYLE_LIQUID_GLASS:
+                return rawStyle;
+            case LEGACY_STYLE_WHITE:
+            case LEGACY_STYLE_SOFT:
+            case LEGACY_STYLE_TINT:
+                return STYLE_BRAND;
+            case LEGACY_STYLE_CLEAR_GLASS:
+                return STYLE_LIQUID_GLASS;
+            default:
+                return STYLE_NONE;
+        }
+    }
+
     private static boolean isGlass(int style) {
-        return style == STYLE_LIQUID_GLASS || style == STYLE_CLEAR_GLASS;
+        return style == STYLE_LIQUID_GLASS;
     }
 
     boolean isGlass() { return isGlass(style); }
@@ -121,8 +133,6 @@ final class IconBackdrop {
     static int defaultRim(int style) {
         switch (style) {
             case STYLE_LIQUID_GLASS: return 88;
-            case STYLE_CLEAR_GLASS: return 78;
-            case STYLE_WHITE:
             case STYLE_BRAND: return 24;
             default: return 30;
         }
@@ -131,8 +141,7 @@ final class IconBackdrop {
     private static int defaultLightness(int style) {
         switch (style) {
             case STYLE_DARK: return 14;
-            case STYLE_WHITE: return 96;
-            case STYLE_SOFT: return 88;
+            case STYLE_BRAND: return 96;
             default: return 50;
         }
     }
@@ -141,7 +150,6 @@ final class IconBackdrop {
         switch (style) {
             case STYLE_DARK: return 58;
             case STYLE_BRAND: return 42;
-            case STYLE_CLEAR_GLASS: return 40;
             default: return 50;
         }
     }
@@ -149,7 +157,6 @@ final class IconBackdrop {
     private static int defaultInnerGlow(int style) {
         switch (style) {
             case STYLE_LIQUID_GLASS: return 62;
-            case STYLE_CLEAR_GLASS: return 36;
             case STYLE_DARK: return 20;
             case STYLE_BRAND: return 16;
             default: return 0;
@@ -159,7 +166,6 @@ final class IconBackdrop {
     private static int defaultShadow(int style) {
         switch (style) {
             case STYLE_LIQUID_GLASS: return 48;
-            case STYLE_CLEAR_GLASS: return 38;
             case STYLE_DARK: return 60;
             case STYLE_BRAND: return 42;
             case STYLE_NONE: return 0;
@@ -168,14 +174,10 @@ final class IconBackdrop {
     }
 
     static IconBackdrop defaultPresetFor(int style) {
-        switch (style) {
-            case STYLE_WHITE: return WHITE_CARD;
-            case STYLE_SOFT: return SOFT_CARD;
+        switch (normalizeStyle(style)) {
             case STYLE_DARK: return OBSIDIAN_ROUND;
-            case STYLE_TINT: return TINT_CARD;
             case STYLE_BRAND: return LIGHT_ADAPTIVE;
             case STYLE_LIQUID_GLASS: return HYPER_GLASS;
-            case STYLE_CLEAR_GLASS: return CLEAR_GLASS;
             default: return NONE;
         }
     }
@@ -192,10 +194,7 @@ final class IconBackdrop {
     boolean isEnabled() { return style != STYLE_NONE; }
 
     boolean needsDarkPreview() {
-        return isEnabled() && (
-            (style == STYLE_LIQUID_GLASS && glassTint != GLASS_TINT_SMOKE)
-                || (style == STYLE_CLEAR_GLASS && (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_MONO_WHITE))
-        );
+        return isEnabled() && style == STYLE_LIQUID_GLASS && glassTint != GLASS_TINT_SMOKE;
     }
 
     float iconScaleFactor() { return iconScale / 100f; }
@@ -208,13 +207,16 @@ final class IconBackdrop {
 
     String styleName() {
         switch (style) {
-            case STYLE_WHITE: return "纯白";
-            case STYLE_SOFT: return "柔灰";
-            case STYLE_DARK: return "暗黑";
-            case STYLE_TINT: return "柔彩";
-            case STYLE_BRAND: return "浅混搭";
+            case STYLE_DARK: return "曜石暗";
+            case STYLE_BRAND:
+                switch (brandMode) {
+                    case BRAND_MODE_WHITE: return plateLightness <= 88 ? "柔灰" : "纯白";
+                    case BRAND_MODE_TINT: return "柔彩";
+                    case BRAND_MODE_ALL: return "全彩";
+                    case BRAND_MODE_CUSTOM: return "自选色";
+                    default: return "浅混搭";
+                }
             case STYLE_LIQUID_GLASS: return "液态玻璃";
-            case STYLE_CLEAR_GLASS: return "清透原彩";
             case STYLE_NONE:
             default: return "无底板";
         }
@@ -237,8 +239,34 @@ final class IconBackdrop {
 
     static IconBackdrop load(SharedPreferences p) {
         if (!p.contains("backdrop_style")) return "glass".equals(Product.STYLE) ? HYPER_GLASS : NONE;
-        int style = limit(p.getInt("backdrop_style", STYLE_NONE), STYLE_NONE, STYLE_CLEAR_GLASS);
+        int rawStyle = p.getInt("backdrop_style", STYLE_NONE);
+        int style = normalizeStyle(rawStyle);
         IconBackdrop defaults = defaultPresetFor(style);
+        int fgStyle = p.getInt("backdrop_fg_style", defaultForeground(style));
+        int rim = p.getInt("backdrop_rim", defaultRim(style));
+        int glassTint = p.getInt("backdrop_glass_tint", defaults.glassTint);
+        int fillOpacity = p.getInt("backdrop_fill_opacity", defaults.fillOpacity);
+        int chromatic = p.getInt("backdrop_chromatic", defaults.chromatic);
+        int brandMode = p.getInt("backdrop_brand_mode", defaults.brandMode);
+        int plateLightness = p.getInt("backdrop_plate_lightness", defaults.plateLightness);
+        if (rawStyle == LEGACY_STYLE_WHITE) {
+            brandMode = BRAND_MODE_WHITE;
+            plateLightness = 96;
+            fgStyle = FG_ORIGINAL;
+        } else if (rawStyle == LEGACY_STYLE_SOFT) {
+            brandMode = BRAND_MODE_WHITE;
+            plateLightness = 88;
+            fgStyle = FG_ORIGINAL;
+        } else if (rawStyle == LEGACY_STYLE_TINT) {
+            brandMode = BRAND_MODE_TINT;
+            fgStyle = FG_ORIGINAL;
+        } else if (rawStyle == LEGACY_STYLE_CLEAR_GLASS) {
+            glassTint = GLASS_TINT_CLEAR;
+            fillOpacity = 5;
+            chromatic = 26;
+            fgStyle = FG_ORIGINAL;
+            rim = 78;
+        }
         return new IconBackdrop(
             style,
             p.getInt("backdrop_corner", DEFAULT_CORNER),
@@ -246,15 +274,15 @@ final class IconBackdrop {
             p.getInt("backdrop_inset", DEFAULT_INSET),
             p.getBoolean("backdrop_official", false),
             p.getBoolean("backdrop_local", false),
-            p.getInt("backdrop_fg_style", defaultForeground(style)),
-            p.getInt("backdrop_rim", defaultRim(style)),
+            fgStyle,
+            rim,
             p.getBoolean("backdrop_squircle", isGlass(style)),
-            p.getInt("backdrop_glass_tint", defaults.glassTint),
-            p.getInt("backdrop_fill_opacity", defaults.fillOpacity),
-            p.getInt("backdrop_chromatic", defaults.chromatic),
-            p.getInt("backdrop_brand_mode", defaults.brandMode),
+            glassTint,
+            fillOpacity,
+            chromatic,
+            brandMode,
             p.getInt("backdrop_custom_color", defaults.customColor),
-            p.getInt("backdrop_plate_lightness", defaults.plateLightness),
+            plateLightness,
             p.getInt("backdrop_plate_gradient", defaults.plateGradient),
             p.getInt("backdrop_inner_glow", defaults.innerGlow),
             p.getInt("backdrop_shadow", defaults.shadow)
@@ -547,7 +575,7 @@ final class IconBackdrop {
             if (glass) {
                 drawGlassFill(canvas, card, plate, platePaint, b, source);
                 if (fgStyle == FG_AUTO) {
-                    fgStyle = b.style == STYLE_LIQUID_GLASS ? FG_FROSTED_WHITE : FG_ORIGINAL;
+                    fgStyle = FG_FROSTED_WHITE;
                 }
             } else {
                 int[] palette = solidColors(b, source);
@@ -570,7 +598,7 @@ final class IconBackdrop {
             RectF dest = new RectF(card.centerX() - hw, card.centerY() - hh, card.centerX() + hw, card.centerY() + hh);
             Paint paint = new Paint(fgPaint);
             paint.setColorFilter(tone == null ? null : tone.filter);
-            if (glass || brandColor || b.style == STYLE_TINT) {
+            if (glass || brandColor || (b.style == STYLE_BRAND && b.brandMode == BRAND_MODE_TINT)) {
                 paint.setShadowLayer(card.width() * .018f, 0, card.width() * .012f,
                         glass ? 0x38000C2A : 0x260B1727);
             }
@@ -643,14 +671,13 @@ final class IconBackdrop {
             int bottom = Math.round(base - delta * .45f);
             return new int[]{rgb(top, top + 2, top + 6), rgb(bottom, bottom, bottom + 3), 0};
         }
-        if (b.style == STYLE_WHITE || b.style == STYLE_SOFT) {
-            int base = Math.round(210 + b.plateLightness * .45f);
-            if (b.style == STYLE_SOFT) base -= 8;
-            int top = base + 6;
+        if (b.brandMode == BRAND_MODE_WHITE) {
+            int base = Math.round(202 + b.plateLightness * .53f);
+            int top = base + 4;
             int bottom = base - Math.round(4 + gradient * 24);
             return new int[]{rgb(top, top, top + 3), rgb(bottom, bottom + 2, bottom + 6), 0};
         }
-        if (b.style == STYLE_TINT) {
+        if (b.brandMode == BRAND_MODE_TINT) {
             int tint = extractTintColor(source);
             return new int[]{mixRgb(Color.WHITE, tint, .17f - .12f * gradient, 255),
                     mixRgb(Color.WHITE, tint, .17f + .14f * gradient, 255), 0};
@@ -709,7 +736,7 @@ final class IconBackdrop {
         if (b.style == STYLE_DARK) {
             drawGlow(canvas, card, plate, paint, .5f, .12f, .72f,
                     withAlpha(Color.WHITE, 10 + Math.round(23 * gradient)));
-        } else if (b.style == STYLE_BRAND || b.style == STYLE_TINT) {
+        } else if (b.style == STYLE_BRAND) {
             drawGlow(canvas, card, plate, paint, .36f, .14f, .78f,
                     withAlpha(Color.WHITE, 26 + Math.round(46 * gradient)));
         }
