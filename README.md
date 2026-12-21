@@ -3,12 +3,12 @@
 Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。吐司方物将每枚图标打造成统一超椭圆（圆角约 24%）的精致微缩实物与包装，严格正视、柔和左上棚拍光、真实克制材质、零外部投影与零文字。可与吐司拟物、吐司方糖、吐司像素、吐司流光、吐司轻拟物、吐司玻璃同时安装。
 
 <!-- toast:begin -->
-0.1.0-dev · 0 / 3,882 枚图标 · 日期页 0 / 31 · 4,651 个目标包名
+0.1.0-dev · 已适配 0 枚图标（常用 T1 0/160） · 覆盖 0 个包名 · 邮件按需适配
 <!-- toast:end -->
 
 [吐司拟物](https://github.com/Brhiza/tusi-icons/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/tusi-icons/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/tusi-icons/tree/pack/voxel) · [吐司流光](https://github.com/Brhiza/tusi-icons/tree/pack/flow) · [吐司轻拟物](https://github.com/Brhiza/tusi-icons/tree/pack/light) · [吐司玻璃](https://github.com/Brhiza/tusi-icons/tree/pack/glass) · [吐司方物](https://github.com/Brhiza/tusi-icons/tree/pack/fangwu) · [图标包下载](https://tusi.cc/download)
 
-采用稀疏开发起步：仅收录本套已完成定稿，开发包按已就绪子集构建，正式发布要求全目录定稿。[图标来源](design/fangwu-sources.tsv)
+采用常用核心先行 + 邮件按需适配模式：完成常用 T1 核心定稿及来源核验即可正式发布，其余应用按用户邮件反馈持续增补。[图标来源](design/fangwu-sources.tsv)
 
 ## 使用
 
