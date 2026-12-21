@@ -378,13 +378,11 @@ internal fun AppearanceSheet(state: ToastAppState) {
                     BackdropSlider("内侧柔光", backdrop.innerGlow, preset.innerGlow) { backdrop = backdrop.copy(innerGlow = it) }
                     BackdropSlider("底部落影", backdrop.shadow, preset.shadow) { backdrop = backdrop.copy(shadow = it) }
 
-                    OrangeText("适用来源", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        if (Product.SMARTISAN) {
-                            BackdropCheckbox("锤子原版", backdrop.official, Modifier.weight(1f)) { backdrop = backdrop.copy(official = it) }
-                        }
-                        BackdropCheckbox("本地图标", backdrop.local, Modifier.weight(1f)) { backdrop = backdrop.copy(local = it) }
+                    OrangeText("适用范围（默认作用于本套图标）", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
+                    if (Product.SMARTISAN) {
+                        BackdropCheckbox("锤子原版图标", backdrop.official, Modifier.fillMaxWidth()) { backdrop = backdrop.copy(official = it) }
                     }
+                    BackdropCheckbox("自选导入图（相册 / 原图 / 其他图标包）", backdrop.local, Modifier.fillMaxWidth()) { backdrop = backdrop.copy(local = it) }
                 }
             } else {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -416,13 +414,11 @@ internal fun AppearanceSheet(state: ToastAppState) {
                 ToneSliderRow("对比度", "${if (contrast > 0) "+" else ""}$contrast", contrast.toFloat(), -30f..30f, 0f) { contrast = it.roundToInt() }
 
                 Spacer(Modifier.height(6.dp))
-                OrangeText("同时应用于其他来源（默认仅吐司原创）", fontSize = 12.sp, color = colors.textSecondary)
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (Product.SMARTISAN) {
-                        BackdropCheckbox("锤子原版", toneOfficial, Modifier.weight(1f)) { toneOfficial = it }
-                    }
-                    BackdropCheckbox("本地图标", toneLocal, Modifier.weight(1f)) { toneLocal = it }
+                OrangeText("适用范围（默认作用于本套图标）", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(bottom = 2.dp))
+                if (Product.SMARTISAN) {
+                    BackdropCheckbox("锤子原版图标", toneOfficial, Modifier.fillMaxWidth()) { toneOfficial = it }
                 }
+                BackdropCheckbox("自选导入图（相册 / 原图 / 其他图标包）", toneLocal, Modifier.fillMaxWidth()) { toneLocal = it }
 
                 if (state.toneProfile.overrideCount() > 0) {
                     Spacer(Modifier.height(6.dp))
