@@ -40,6 +40,8 @@ def main():
         'toast-color.png',
         '.images-cache.json',
         '.grade-cache.json',
+        'series-graded',
+        '.series-grade-cache.json',
     }
     if not (dist / '.images-cache.json').exists():
         legacy_caches = sorted(dist.glob('.images-*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
