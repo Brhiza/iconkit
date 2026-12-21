@@ -27,6 +27,18 @@ final class IconBackdrop {
     static final int FG_FROSTED_WHITE = 2;
     static final int FG_TINTED_GLASS = 3;
     static final int FG_MONO_WHITE = 4;
+    private static final int FG_MONO_CHARCOAL = 5;
+
+    static final int GLASS_TINT_CLEAR = 0;
+    static final int GLASS_TINT_ICE = 1;
+    static final int GLASS_TINT_SMOKE = 2;
+    static final int GLASS_TINT_BRAND = 3;
+    static final int MIN_FILL = 0, MAX_FILL = 60;
+
+    static final int BRAND_MODE_MIX = 0;
+    static final int BRAND_MODE_ALL = 1;
+    static final int BRAND_MODE_CUSTOM = 2;
+    static final int DEFAULT_CUSTOM_COLOR = 0xFF3B6DF6;
 
     static final int MIN_CORNER = 0, MAX_CORNER = 50, DEFAULT_CORNER = 26;
     static final int MIN_ICON_SCALE = 52, MAX_ICON_SCALE = 86, DEFAULT_ICON_SCALE = 68;
@@ -49,8 +61,11 @@ final class IconBackdrop {
 
     private static final int CERAMIC_BOTTOM = 0xFFEFF3F8;
     private static final int FALLBACK_TINT = 0xFF8EA4C2;
+    private static final int CHARCOAL = 0xFF171A20;
 
     final int style, corner, iconScale, outerInset, fgStyle, rim;
+    final int glassTint, fillOpacity, chromatic, brandMode, customColor;
+    final int plateLightness, plateGradient, innerGlow, shadow;
     final boolean official, local, squircle;
 
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local) {
@@ -60,6 +75,17 @@ final class IconBackdrop {
 
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
                  int fgStyle, int rim, boolean squircle) {
+        this(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
+                style == STYLE_LIQUID_GLASS ? GLASS_TINT_ICE : GLASS_TINT_CLEAR,
+                style == STYLE_LIQUID_GLASS ? 18 : style == STYLE_CLEAR_GLASS ? 5 : 0,
+                style == STYLE_LIQUID_GLASS ? 42 : style == STYLE_CLEAR_GLASS ? 26 : 0,
+                BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR, defaultLightness(style), defaultGradient(style),
+                defaultInnerGlow(style), defaultShadow(style));
+    }
+
+    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
+                 int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
+                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow) {
         this.style = limit(style, STYLE_NONE, STYLE_CLEAR_GLASS);
         this.corner = limit(corner, MIN_CORNER, MAX_CORNER);
         this.iconScale = limit(iconScale, MIN_ICON_SCALE, MAX_ICON_SCALE);
@@ -69,11 +95,22 @@ final class IconBackdrop {
         this.fgStyle = limit(fgStyle, FG_AUTO, FG_MONO_WHITE);
         this.rim = limit(rim, 0, 100);
         this.squircle = squircle;
+        this.glassTint = limit(glassTint, GLASS_TINT_CLEAR, GLASS_TINT_BRAND);
+        this.fillOpacity = limit(fillOpacity, MIN_FILL, MAX_FILL);
+        this.chromatic = limit(chromatic, 0, 100);
+        this.brandMode = limit(brandMode, BRAND_MODE_MIX, BRAND_MODE_CUSTOM);
+        this.customColor = withAlpha(customColor, 255);
+        this.plateLightness = limit(plateLightness, 0, 100);
+        this.plateGradient = limit(plateGradient, 0, 100);
+        this.innerGlow = limit(innerGlow, 0, 100);
+        this.shadow = limit(shadow, 0, 100);
     }
 
     private static boolean isGlass(int style) {
         return style == STYLE_LIQUID_GLASS || style == STYLE_CLEAR_GLASS;
     }
+
+    boolean isGlass() { return isGlass(style); }
 
     private static int defaultForeground(int style) {
         return style == STYLE_BRAND || style == STYLE_LIQUID_GLASS ? FG_AUTO : FG_ORIGINAL;
@@ -89,9 +126,63 @@ final class IconBackdrop {
         }
     }
 
+    private static int defaultLightness(int style) {
+        switch (style) {
+            case STYLE_DARK: return 14;
+            case STYLE_WHITE: return 96;
+            case STYLE_SOFT: return 88;
+            default: return 50;
+        }
+    }
+
+    private static int defaultGradient(int style) {
+        switch (style) {
+            case STYLE_DARK: return 58;
+            case STYLE_BRAND: return 42;
+            case STYLE_CLEAR_GLASS: return 40;
+            default: return 50;
+        }
+    }
+
+    private static int defaultInnerGlow(int style) {
+        switch (style) {
+            case STYLE_LIQUID_GLASS: return 62;
+            case STYLE_CLEAR_GLASS: return 36;
+            case STYLE_DARK: return 20;
+            case STYLE_BRAND: return 16;
+            default: return 0;
+        }
+    }
+
+    private static int defaultShadow(int style) {
+        switch (style) {
+            case STYLE_LIQUID_GLASS: return 48;
+            case STYLE_CLEAR_GLASS: return 38;
+            case STYLE_DARK: return 60;
+            case STYLE_BRAND: return 42;
+            case STYLE_NONE: return 0;
+            default: return 40;
+        }
+    }
+
+    static IconBackdrop defaultPresetFor(int style) {
+        switch (style) {
+            case STYLE_WHITE: return WHITE_CARD;
+            case STYLE_SOFT: return SOFT_CARD;
+            case STYLE_DARK: return OBSIDIAN_ROUND;
+            case STYLE_TINT: return TINT_CARD;
+            case STYLE_BRAND: return LIGHT_ADAPTIVE;
+            case STYLE_LIQUID_GLASS: return HYPER_GLASS;
+            case STYLE_CLEAR_GLASS: return CLEAR_GLASS;
+            default: return NONE;
+        }
+    }
+
     String cacheKey() {
         return style + ":" + corner + ":" + iconScale + ":" + outerInset
-                + ":" + fgStyle + ":" + rim + ":" + squircle;
+                + ":" + official + ":" + local + ":" + fgStyle + ":" + rim + ":" + squircle
+                + ":" + glassTint + ":" + fillOpacity + ":" + chromatic + ":" + brandMode + ":" + customColor
+                + ":" + plateLightness + ":" + plateGradient + ":" + innerGlow + ":" + shadow;
     }
 
     private static int limit(int n, int lo, int hi) { return Math.max(lo, Math.min(hi, n)); }
@@ -136,8 +227,9 @@ final class IconBackdrop {
     }
 
     static IconBackdrop load(SharedPreferences p) {
-        if (!p.contains("backdrop_style") && "glass".equals(Product.STYLE)) return HYPER_GLASS;
+        if (!p.contains("backdrop_style")) return "glass".equals(Product.STYLE) ? HYPER_GLASS : NONE;
         int style = limit(p.getInt("backdrop_style", STYLE_NONE), STYLE_NONE, STYLE_CLEAR_GLASS);
+        IconBackdrop defaults = defaultPresetFor(style);
         return new IconBackdrop(
             style,
             p.getInt("backdrop_corner", DEFAULT_CORNER),
@@ -147,7 +239,16 @@ final class IconBackdrop {
             p.getBoolean("backdrop_local", false),
             p.getInt("backdrop_fg_style", defaultForeground(style)),
             p.getInt("backdrop_rim", defaultRim(style)),
-            p.getBoolean("backdrop_squircle", isGlass(style))
+            p.getBoolean("backdrop_squircle", isGlass(style)),
+            p.getInt("backdrop_glass_tint", defaults.glassTint),
+            p.getInt("backdrop_fill_opacity", defaults.fillOpacity),
+            p.getInt("backdrop_chromatic", defaults.chromatic),
+            p.getInt("backdrop_brand_mode", defaults.brandMode),
+            p.getInt("backdrop_custom_color", defaults.customColor),
+            p.getInt("backdrop_plate_lightness", defaults.plateLightness),
+            p.getInt("backdrop_plate_gradient", defaults.plateGradient),
+            p.getInt("backdrop_inner_glow", defaults.innerGlow),
+            p.getInt("backdrop_shadow", defaults.shadow)
         );
     }
 
@@ -162,6 +263,15 @@ final class IconBackdrop {
             .putInt("backdrop_fg_style", fgStyle)
             .putInt("backdrop_rim", rim)
             .putBoolean("backdrop_squircle", squircle)
+            .putInt("backdrop_glass_tint", glassTint)
+            .putInt("backdrop_fill_opacity", fillOpacity)
+            .putInt("backdrop_chromatic", chromatic)
+            .putInt("backdrop_brand_mode", brandMode)
+            .putInt("backdrop_custom_color", customColor)
+            .putInt("backdrop_plate_lightness", plateLightness)
+            .putInt("backdrop_plate_gradient", plateGradient)
+            .putInt("backdrop_inner_glow", innerGlow)
+            .putInt("backdrop_shadow", shadow)
             .apply();
     }
 
@@ -201,33 +311,6 @@ final class IconBackdrop {
         int g = Math.round(Color.green(baseColor) * (1f - ratio) + Color.green(tintColor) * ratio);
         int b = Math.round(Color.blue(baseColor) * (1f - ratio) + Color.blue(tintColor) * ratio);
         return Color.argb(alpha, r, g, b);
-    }
-
-    /** Returns {topColor, bottomColor, strokeColor}. */
-    static int[] paletteColors(int style, int tintRgb) {
-        switch (style) {
-            case STYLE_WHITE:
-                return new int[]{0xFFFFFFFF, 0xFFF8F9FC, 0x1A182233};
-            case STYLE_SOFT:
-                return new int[]{0xFFF5F7FB, 0xFFE6ECF5, 0x1E182233};
-            case STYLE_DARK:
-                return new int[]{0xFF282D37, 0xFF11151D, 0x28FFFFFF};
-            case STYLE_BRAND:
-                return new int[]{Color.WHITE, CERAMIC_BOTTOM, 0x1A182233};
-            case STYLE_LIQUID_GLASS:
-                return new int[]{0x52E6F6FF, 0x42BCE6FF, 0xDFFFFFFF};
-            case STYLE_CLEAR_GLASS:
-                return new int[]{0x36F0FAFF, 0x24C6ECFF, 0xC7FFFFFF};
-            case STYLE_TINT:
-                return new int[]{
-                    mixRgb(0xFFFFFFFF, tintRgb, 0.11f, 0xFF),
-                    mixRgb(0xFFFFFFFF, tintRgb, 0.22f, 0xFF),
-                    mixRgb(0xFF000000, tintRgb, 0.72f, 0x24)
-                };
-            case STYLE_NONE:
-            default:
-                return new int[]{0, 0, 0};
-        }
     }
 
     static RectF cardRect(RectF bounds, IconBackdrop b) {
@@ -370,8 +453,9 @@ final class IconBackdrop {
                     float whiteMark = smoothStep(201, 240, lightness) * (1f - smoothStep(16, 64, chroma));
                     opacity *= 1f - .82f * whiteMark;
                 }
-                if (effFgStyle == FG_MONO_WHITE) {
-                    pixels[index] = withAlpha(Color.WHITE, Math.round(alpha * opacity));
+                if (effFgStyle == FG_MONO_WHITE || effFgStyle == FG_MONO_CHARCOAL) {
+                    int color = effFgStyle == FG_MONO_WHITE ? Color.WHITE : CHARCOAL;
+                    pixels[index] = withAlpha(color, Math.round(alpha * opacity));
                 } else {
                     int pearl = Math.round(229 + 24 * smoothStep(35, 230, lightness) - 11 * sheen);
                     pixels[index] = Color.argb(Math.round(alpha * opacity * .98f), pearl,
@@ -389,19 +473,28 @@ final class IconBackdrop {
         if (source == null || source.isRecycled() || bounds.isEmpty()) return;
         RectF card = cardRect(bounds, b);
         Path plate = buildPlatePath(card, b.corner, b.squircle);
-        boolean glass = isGlass(b.style);
-        int[] brand = b.style == STYLE_BRAND ? analyzeBrandPlate(source) : null;
-        boolean brandColor = brand != null && brand[0] != 0;
-        int tint = b.style == STYLE_TINT ? extractTintColor(source) : FALLBACK_TINT;
-        int[] palette = paletteColors(b.style, tint);
+        boolean glass = b.isGlass();
+        boolean brandColor = false;
         int fgStyle = b.fgStyle;
-        if (fgStyle == FG_AUTO) {
-            fgStyle = b.style == STYLE_LIQUID_GLASS ? FG_FROSTED_WHITE : brandColor ? FG_MONO_WHITE : FG_ORIGINAL;
-        }
-
         Paint platePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        if (b.isEnabled()) drawPlateShadow(canvas, bounds, card, plate, platePaint);
-        drawPlateInterior(canvas, card, plate, platePaint, b.style, palette, brand);
+        if (b.isEnabled()) {
+            drawPlateShadow(canvas, bounds, card, plate, platePaint, b.shadow / 100f);
+            if (glass) {
+                drawGlassFill(canvas, card, plate, platePaint, b, source);
+                if (fgStyle == FG_AUTO) {
+                    fgStyle = b.style == STYLE_LIQUID_GLASS ? FG_FROSTED_WHITE : FG_ORIGINAL;
+                }
+            } else {
+                int[] palette = solidColors(b, source);
+                brandColor = palette[2] != 0;
+                drawSolidFill(canvas, card, plate, platePaint, b, palette[0], palette[1]);
+                if (fgStyle == FG_AUTO && brandColor) {
+                    fgStyle = b.brandMode == BRAND_MODE_MIX ? FG_MONO_WHITE
+                            : contrastingForeground(palette[0], palette[1]);
+                }
+            }
+            drawInnerGlow(canvas, card, plate, platePaint, b, brandColor);
+        }
         Bitmap foreground = transformForeground(source, fgStyle);
         int checkpoint = canvas.save();
         try {
@@ -421,58 +514,180 @@ final class IconBackdrop {
             canvas.restoreToCount(checkpoint);
             if (foreground != source) foreground.recycle();
         }
-        drawPlateRim(canvas, card, platePaint, b, brandColor, palette[2]);
+        drawPlateRim(canvas, card, platePaint, b, brandColor);
+        if (glass && b.chromatic > 0) drawDispersion(canvas, card, platePaint, b);
     }
 
-    private static void drawPlateShadow(Canvas canvas, RectF bounds, RectF card, Path plate, Paint paint) {
+    private static void drawPlateShadow(Canvas canvas, RectF bounds, RectF card, Path plate, Paint paint,
+                                        float strength) {
         float pad = Math.min(card.left - bounds.left, card.top - bounds.top);
-        if (pad <= 0f) return;
-        float blur = Math.min(card.width() * .042f, pad * .54f);
-        float offset = Math.min(card.width() * .018f, pad * .22f);
+        if (strength == 0f || pad <= 0f) return;
+        float blur = Math.min(card.width() * (.04f + strength * .09f), pad * .54f);
+        float offset = Math.min(card.width() * (.015f + strength * .04f), pad * .22f);
         int checkpoint = canvas.save();
         canvas.clipRect(bounds);
         canvas.clipOutPath(plate);
         paint.setColor(Color.BLACK);
-        paint.setShadowLayer(blur, 0, offset, 0x40040A1A);
+        paint.setShadowLayer(blur, 0, offset, scaledAlpha(0x040A1A, 112, strength));
         canvas.drawPath(plate, paint);
         paint.clearShadowLayer();
         canvas.restoreToCount(checkpoint);
     }
 
-    private static void drawPlateInterior(Canvas canvas, RectF card, Path plate, Paint paint,
-                                          int style, int[] palette, int[] brand) {
-        boolean glass = isGlass(style);
-        int top = brand == null ? palette[0] : brand[1];
-        int bottom = brand == null ? palette[1] : brand[2];
-        paint.setColor(Color.WHITE);
-        if (glass) {
-            int center = style == STYLE_LIQUID_GLASS ? 0x2682CCFF : 0x10FFFFFF;
-            paint.setShader(diagonal(card, new int[]{top, center, bottom}, new float[]{0, .54f, 1}));
-        } else {
-            paint.setShader(new LinearGradient(card.left, card.top, card.left, card.bottom,
-                    top, bottom, Shader.TileMode.CLAMP));
+    private static void drawGlassFill(Canvas canvas, RectF card, Path plate, Paint paint, IconBackdrop b,
+                                      Bitmap source) {
+        if (b.fillOpacity == 0) return;
+        float strength = b.fillOpacity / 100f;
+        int top, center, bottom;
+        switch (b.glassTint) {
+            case GLASS_TINT_ICE:
+                top = scaledAlpha(0xD2F0FF, 235, strength);
+                center = scaledAlpha(0x80CCFF, 143, strength);
+                bottom = scaledAlpha(0xA8E0FF, 217, strength);
+                break;
+            case GLASS_TINT_SMOKE:
+                top = scaledAlpha(0x273044, 198, strength);
+                center = scaledAlpha(0x131B2C, 230, strength);
+                bottom = scaledAlpha(0x0A101C, 255, strength);
+                break;
+            case GLASS_TINT_BRAND:
+                int tint = extractTintColor(source);
+                top = mixRgb(tint, Color.WHITE, .22f, Math.round(242 * strength));
+                center = scaledAlpha(tint, 178, strength);
+                bottom = mixRgb(tint, Color.BLACK, .14f, Math.round(187 * strength));
+                break;
+            default:
+                top = scaledAlpha(0xF2FAFF, 224, strength);
+                center = scaledAlpha(0xF7FCFF, 132, strength);
+                bottom = scaledAlpha(0xE1F5FF, 198, strength);
+                break;
         }
+        paint.setColor(Color.WHITE);
+        paint.setShader(diagonal(card, new int[]{top, center, bottom}, new float[]{0, .55f, 1}));
+        canvas.drawPath(plate, paint);
+        paint.setShader(null);
+    }
+
+    /** Returns the gradient endpoints and whether the brand palette calls for a monochrome mark. */
+    private static int[] solidColors(IconBackdrop b, Bitmap source) {
+        float gradient = b.plateGradient / 100f;
+        if (b.style == STYLE_DARK) {
+            int base = Math.round(8 + b.plateLightness * .65f);
+            int delta = Math.round(6 + gradient * 28);
+            int top = base + delta;
+            int bottom = Math.round(base - delta * .45f);
+            return new int[]{rgb(top, top + 2, top + 6), rgb(bottom, bottom, bottom + 3), 0};
+        }
+        if (b.style == STYLE_WHITE || b.style == STYLE_SOFT) {
+            int base = Math.round(210 + b.plateLightness * .45f);
+            if (b.style == STYLE_SOFT) base -= 8;
+            int top = base + 6;
+            int bottom = base - Math.round(4 + gradient * 24);
+            return new int[]{rgb(top, top, top + 3), rgb(bottom, bottom + 2, bottom + 6), 0};
+        }
+        if (b.style == STYLE_TINT) {
+            int tint = extractTintColor(source);
+            return new int[]{mixRgb(Color.WHITE, tint, .17f - .12f * gradient, 255),
+                    mixRgb(Color.WHITE, tint, .17f + .14f * gradient, 255), 0};
+        }
+        if (b.brandMode == BRAND_MODE_CUSTOM) {
+            int lift = Math.round(12 + gradient * 36);
+            return new int[]{shiftRgb(b.customColor, lift), shiftRgb(b.customColor, -Math.round(.85f * lift)), 1};
+        }
+        if (b.brandMode == BRAND_MODE_ALL) {
+            float[] hsv = new float[3];
+            Color.colorToHSV(extractTintColor(source), hsv);
+            hsv[1] = Math.max(.51f, Math.min(1f, hsv[1] * 1.12f));
+            hsv[2] = Math.max(.62f, Math.min(.88f, hsv[2]));
+            int base = Color.HSVToColor(hsv);
+            return new int[]{mixRgb(base, Color.WHITE, .16f * gradient, 255),
+                    mixRgb(base, 0xFF081527, .46f * gradient, 255), 1};
+        }
+        int[] brand = analyzeBrandPlate(source);
+        int mid = mixRgb(brand[1], brand[2], .5f, 255);
+        return new int[]{mixRgb(mid, brand[1], gradient, 255), mixRgb(mid, brand[2], gradient, 255), brand[0]};
+    }
+
+    private static int rgb(int r, int g, int b) {
+        return Color.rgb(limit(r, 0, 255), limit(g, 0, 255), limit(b, 0, 255));
+    }
+
+    private static int shiftRgb(int color, int delta) {
+        return rgb(Color.red(color) + delta, Color.green(color) + delta, Color.blue(color) + delta);
+    }
+
+    private static int contrastingForeground(int top, int bottom) {
+        int center = mixRgb(top, bottom, .5f, 255);
+        double background = relativeLuminance(center) + .05;
+        double charcoal = relativeLuminance(CHARCOAL) + .05;
+        return 1.05 / background >= background / charcoal ? FG_MONO_WHITE : FG_MONO_CHARCOAL;
+    }
+
+    private static double relativeLuminance(int color) {
+        return .2126 * linearChannel(Color.red(color)) + .7152 * linearChannel(Color.green(color))
+                + .0722 * linearChannel(Color.blue(color));
+    }
+
+    private static double linearChannel(int channel) {
+        double s = channel / 255.0;
+        return s <= .04045 ? s / 12.92 : Math.pow((s + .055) / 1.055, 2.4);
+    }
+
+    private static void drawSolidFill(Canvas canvas, RectF card, Path plate, Paint paint,
+                                      IconBackdrop b, int top, int bottom) {
+        paint.setColor(Color.WHITE);
+        paint.setShader(new LinearGradient(card.left, card.top, card.left, card.bottom,
+                top, bottom, Shader.TileMode.CLAMP));
         canvas.drawPath(plate, paint);
 
-        if (glass) {
-            boolean ice = style == STYLE_LIQUID_GLASS;
-            drawGlow(canvas, card, plate, paint, .13f, .10f, .68f, ice ? 0x42F6FCFF : 0x20FFFFFF);
-            drawGlow(canvas, card, plate, paint, .88f, .92f, .58f, ice ? 0x347BDFFF : 0x14B4EAFF);
-            int checkpoint = canvas.save();
-            canvas.clipPath(plate);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(card.width() * .055f);
-            paint.setShader(diagonal(card, new int[]{ice ? 0x42FFFFFF : 0x26FFFFFF, 0x00FFFFFF,
-                    0x00BCECFF, ice ? 0x32BCECFF : 0x1ABCECFF}, new float[]{0, .28f, .72f, 1}));
-            canvas.drawPath(plate, paint);
-            paint.setStyle(Paint.Style.FILL);
-            canvas.restoreToCount(checkpoint);
-        } else if (style == STYLE_DARK) {
-            drawGlow(canvas, card, plate, paint, .38f, -.05f, .85f, 0x2ABED3F3);
-        } else if (brand != null && brand[0] != 0) {
-            drawGlow(canvas, card, plate, paint, .18f, .08f, .68f, 0x26FFFFFF);
+        float gradient = b.plateGradient / 100f;
+        if (b.style == STYLE_DARK) {
+            drawGlow(canvas, card, plate, paint, .5f, .12f, .72f,
+                    withAlpha(Color.WHITE, 10 + Math.round(23 * gradient)));
+        } else if (b.style == STYLE_BRAND || b.style == STYLE_TINT) {
+            drawGlow(canvas, card, plate, paint, .36f, .14f, .78f,
+                    withAlpha(Color.WHITE, 26 + Math.round(46 * gradient)));
         }
         paint.setShader(null);
+    }
+
+    private static void drawInnerGlow(Canvas canvas, RectF card, Path plate, Paint paint,
+                                      IconBackdrop b, boolean brandColor) {
+        if (b.innerGlow == 0) return;
+        float strength = b.innerGlow / 100f;
+        boolean light = !b.isGlass() && b.style != STYLE_DARK && !brandColor;
+        int bottom = light ? 0x121C30 : 0xBCECFF;
+        paint.setColor(Color.WHITE);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(card.width() * .055f);
+        paint.setShader(diagonal(card, new int[]{scaledAlpha(Color.WHITE, 117, strength), 0x00FFFFFF,
+                withAlpha(bottom, 0), scaledAlpha(bottom, light ? 31 : 87, strength)},
+                new float[]{0, .28f, .72f, 1}));
+        int checkpoint = canvas.save();
+        canvas.clipPath(plate);
+        canvas.drawPath(plate, paint);
+        canvas.restoreToCount(checkpoint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(null);
+    }
+
+    private static void drawDispersion(Canvas canvas, RectF card, Paint paint, IconBackdrop b) {
+        float strength = b.chromatic / 100f;
+        float offset = Math.min(1f, card.width() / 6f);
+        RectF edge = new RectF(card);
+        edge.inset(1.5f * offset, 1.5f * offset);
+        Path fringe = buildPlatePath(edge, b.corner, b.squircle);
+        paint.setStyle(Paint.Style.STROKE);
+        // A slight offset on both sides keeps the cyan/pink fringe independent of the white rim.
+        paint.setStrokeWidth(offset);
+        fringe.offset(-offset, -offset);
+        paint.setShader(diagonal(card, new int[]{scaledAlpha(0x91F2FF, 126, strength), 0x0091F2FF},
+                new float[]{0, .68f}));
+        canvas.drawPath(fringe, paint);
+        fringe.offset(2f * offset, 2f * offset);
+        paint.setShader(diagonal(card, new int[]{0x00FFC2EF, scaledAlpha(0xFFC2EF, 113, strength)},
+                new float[]{.32f, 1}));
+        canvas.drawPath(fringe, paint);
     }
 
     private static LinearGradient diagonal(RectF card, int[] colors, float[] stops) {
@@ -490,14 +705,14 @@ final class IconBackdrop {
         return (color & 0x00FFFFFF) | (alpha << 24);
     }
 
-    private static int rimColor(int rgb, int peakAlpha, float strength) {
+    private static int scaledAlpha(int rgb, int peakAlpha, float strength) {
         return withAlpha(rgb, Math.round(peakAlpha * strength));
     }
 
     private static void drawPlateRim(Canvas canvas, RectF card, Paint paint, IconBackdrop b,
-                                     boolean brandColor, int strokeColor) {
+                                     boolean brandColor) {
         if (!b.isEnabled() || b.rim == 0) return;
-        boolean glass = isGlass(b.style);
+        boolean glass = b.isGlass();
         float strength = b.rim / 100f;
         float width = Math.min(card.width() / 4, Math.max(.85f, card.width() * (glass ? .017f : .009f)));
         RectF edge = new RectF(card);
@@ -506,8 +721,8 @@ final class IconBackdrop {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(width);
         if (!glass) {
-            int top = rimColor(b.style == STYLE_DARK ? 0xD7E8FF : Color.WHITE, 172, strength);
-            int bottom = rimColor(b.style == STYLE_DARK ? 0x08101B : strokeColor,
+            int top = scaledAlpha(b.style == STYLE_DARK ? 0xD7E8FF : Color.WHITE, 172, strength);
+            int bottom = scaledAlpha(b.style == STYLE_DARK ? 0x08101B : 0x182233,
                     brandColor ? 106 : 85, strength);
             paint.setShader(new LinearGradient(card.left, card.top, card.left, card.bottom,
                     new int[]{top, withAlpha(top, 0), bottom}, new float[]{0, .54f, 1}, Shader.TileMode.CLAMP));
@@ -515,23 +730,14 @@ final class IconBackdrop {
             return;
         }
 
-        if (b.style == STYLE_LIQUID_GLASS) {
-            float fineWidth = Math.min(1f, width * .65f);
-            RectF dispersion = new RectF(card);
-            dispersion.inset(fineWidth / 2f, fineWidth / 2f);
-            paint.setStrokeWidth(fineWidth);
-            paint.setShader(diagonal(card, new int[]{rimColor(0x91F2FF, 126, strength), 0x0091F2FF,
-                    0x00FFC2EF, rimColor(0xFFC2EF, 113, strength)}, new float[]{0, .39f, .61f, 1}));
-            canvas.drawPath(buildPlatePath(dispersion, b.corner, b.squircle), paint);
-        }
         paint.setStrokeWidth(width);
-        paint.setShader(diagonal(card, new int[]{rimColor(0xFFFFFF, 250, strength), rimColor(0xE8F8FF, 105, strength),
-                rimColor(0xD7F0FF, 19, strength), rimColor(0xD2F2FF, 84, strength), rimColor(0xF8FDFF, 217, strength)},
+        paint.setShader(diagonal(card, new int[]{scaledAlpha(0xFFFFFF, 250, strength), scaledAlpha(0xE8F8FF, 105, strength),
+                scaledAlpha(0xD7F0FF, 19, strength), scaledAlpha(0xD2F2FF, 84, strength), scaledAlpha(0xF8FDFF, 217, strength)},
                 new float[]{0, .24f, .5f, .76f, 1}));
         canvas.drawPath(rim, paint);
         paint.setStrokeWidth(width * .62f);
         paint.setShader(new LinearGradient(card.right, card.top, card.left, card.bottom,
-                new int[]{rimColor(0xE1F6FF, 91, strength), 0x00E1F6FF, rimColor(0xE1F6FF, 80, strength)},
+                new int[]{scaledAlpha(0xE1F6FF, 91, strength), 0x00E1F6FF, scaledAlpha(0xE1F6FF, 80, strength)},
                 new float[]{0, .5f, 1}, Shader.TileMode.CLAMP));
         canvas.drawPath(rim, paint);
     }
