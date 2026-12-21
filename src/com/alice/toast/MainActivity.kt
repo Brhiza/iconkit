@@ -142,8 +142,10 @@ class MainActivity : ComponentActivity() {
                             appState.toast("图标读取失败，请重新安装完整版本")
                             return@runOnUiThread
                         }
-                        val active = IconTone.Profile.load(this@MainActivity).resolve(key)
-                        val processed = active?.let { IconTone.applyBitmap(bmp, it) }
+                        val profile = IconTone.Profile.load(this@MainActivity)
+                        val active = profile.resolve(key)
+                        val bg = profile.resolveBackdrop(key)
+                        val processed = if (active != null || bg != null) IconTone.applyBitmap(bmp, active, bg) else null
                         try {
                             val scaled = Bitmap.createScaledBitmap(processed ?: bmp, 192, 192, true)
                             val uri = Uri.parse("content://$packageName.icons/$key")
@@ -286,6 +288,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
+                                IconBackdropSheet(appState)
                                 GlobalToneSheet(appState)
                                 SeriesIconsSheet(appState)
                                 SingleToneSheet(appState)
@@ -338,7 +341,7 @@ class MainActivity : ComponentActivity() {
 
         private fun validKey(uri: Uri): String {
             val path = uri.path ?: throw FileNotFoundException()
-            if (!path.matches(Regex("/[ts]/[a-zA-Z0-9_]+"))) throw FileNotFoundException()
+            if (!path.matches(Regex("/[tsr]/[a-zA-Z0-9_]+"))) throw FileNotFoundException()
             return path.substring(1)
         }
 
@@ -351,7 +354,9 @@ class MainActivity : ComponentActivity() {
             } catch (_: IOException) {
                 throw FileNotFoundException()
             }
-            val active = IconTone.Profile.load(ctx).resolve(key)
+            val profile = IconTone.Profile.load(ctx)
+            val active = profile.resolve(key)
+            val bg = profile.resolveBackdrop(key)
             return openPipeHelper(uri, getType(uri), null, preOpened) { fd, _, _, _, stream ->
                 try {
                     ParcelFileDescriptor.AutoCloseOutputStream(fd).use { dest ->
@@ -359,8 +364,8 @@ class MainActivity : ComponentActivity() {
                             val bitmap = BitmapFactory.decodeStream(src) ?: return@openPipeHelper
                             var transformed: Bitmap? = null
                             try {
-                                val out = if (active != null) {
-                                    transformed = IconTone.applyBitmap(bitmap, active)
+                                val out = if (active != null || bg != null) {
+                                    transformed = IconTone.applyBitmap(bitmap, active, bg)
                                     transformed
                                 } else {
                                     bitmap

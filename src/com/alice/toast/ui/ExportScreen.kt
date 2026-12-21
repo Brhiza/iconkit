@@ -111,6 +111,15 @@ internal fun ExportScreen(
                     )
                     OrangePreferenceDivider()
                     OrangeNavigationPreference(
+                        title = "图标底板",
+                        summary = "为透明图标叠加可调底板（纯白、柔灰、暗黑、柔彩与圆角留白）",
+                        value = profile.backdrop.summary(),
+                        enabled = !state.exportBusy,
+                        leading = { ToastBackdropIcon(size = 20.dp, tint = colors.primary) },
+                        onClick = { state.showBackdropSheet = true },
+                    )
+                    OrangePreferenceDivider()
+                    OrangeNavigationPreference(
                         title = "全局图标微调",
                         summary = "调整整套吐司原创大小、亮度与冷暖",
                         value = if (profile.global.isDefault) "默认" else profile.global.summary(),

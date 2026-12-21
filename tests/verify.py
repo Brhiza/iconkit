@@ -67,7 +67,13 @@ for path in cli.apks:
         for name in ('catalog.tsv', 'aliases.tsv', 'launcher-labels.tsv'):
             assert z.read('assets/' + name) == (assets / name).read_bytes(), name
         if (assets / 'series-icons.tsv').is_file():
-            assert z.read('assets/series-icons.tsv') == (assets / 'series-icons.tsv').read_bytes(), 'series-icons.tsv'
+            series_bytes = (assets / 'series-icons.tsv').read_bytes()
+            assert z.read('assets/series-icons.tsv') == series_bytes, 'series-icons.tsv'
+            for line in series_bytes.decode('utf-8').splitlines():
+                if not line or line.startswith('#'):
+                    continue
+                target_id = line.split('\t')[3]
+                assert (f'assets/series/{target_id}.webp' in names) or (f'assets/series/{target_id}.png' in names), f'APK 缺少系列图标 {target_id}'
         from oem import inventory
         variants = [tuple(row.split('\t')) for row in z.read('assets/official-variants.tsv').decode('utf-8').splitlines()]
         assert variants == inventory(root)[2]

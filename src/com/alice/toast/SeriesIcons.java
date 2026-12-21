@@ -24,8 +24,9 @@ public final class SeriesIcons {
 
     private static final List<String> ORDERED_SERIES = Arrays.asList(
             "bank", "drive", "video", "music",
-            "ai", "browser", "reader", "shop",
-            "proxy", "note", "camera", "mail"
+            "ai", "browser", "proxy", "mail",
+            "reader", "shop", "note", "camera",
+            "store"
     );
 
     public static final SeriesIcons EMPTY = new SeriesIcons(Collections.emptyList());

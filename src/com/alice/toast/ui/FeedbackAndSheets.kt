@@ -2,6 +2,7 @@ package com.alice.toast
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -80,6 +83,295 @@ private val TONE_PRESETS = listOf(
     TonePreset("黑白", IconTone(2, 0, 0, 8)),
 )
 
+private val BACKDROP_PRESETS = listOf(
+    "无底板" to IconBackdrop.NONE,
+    "曜石暗" to IconBackdrop.OBSIDIAN_ROUND,
+    "浅混搭" to IconBackdrop.LIGHT_ADAPTIVE,
+    "澎湃玻璃" to IconBackdrop.HYPER_GLASS,
+    "清透原彩" to IconBackdrop.CLEAR_GLASS,
+)
+
+private val COMPATIBLE_BACKDROPS = listOf(IconBackdrop.WHITE_CARD, IconBackdrop.SOFT_CARD, IconBackdrop.TINT_CARD)
+
+private val FOREGROUND_MATERIALS = listOf(
+    "自动" to IconBackdrop.FG_AUTO,
+    "原彩" to IconBackdrop.FG_ORIGINAL,
+    "霜白" to IconBackdrop.FG_FROSTED_WHITE,
+    "淡彩" to IconBackdrop.FG_TINTED_GLASS,
+    "纯白" to IconBackdrop.FG_MONO_WHITE,
+)
+
+private data class BackdropShape(val label: String, val corner: Int, val squircle: Boolean = false)
+
+private val CORNER_PRESETS = listOf(
+    BackdropShape("小圆角", 14),
+    BackdropShape("超椭圆", 25, squircle = true),
+    BackdropShape("正圆", 50),
+)
+
+private enum class BackdropPreviewBackground(val label: String, val brush: Brush) {
+    Ocean("深海", Brush.linearGradient(listOf(Color(0xFF111C49), Color(0xFF164463), Color(0xFF176D77), Color(0xFF101E45)))),
+    Light("浅色", SolidColor(Color(0xFFECF0F5))),
+    Dark("深色", SolidColor(Color(0xFF141820))),
+}
+
+@Composable
+private fun rememberSampleKeys(state: ToastAppState): List<String?> {
+    val localSample = remember(state.choices) {
+        state.choices.values.firstOrNull { it.startsWith("u/") }
+    }
+    return remember(state.library, localSample) {
+        val preferred = listOf("iconbe3df197", "iconc0cc5517", "icon9b94ba82", "cn_red", "cn_meituan", "icon98e57426", "icon23c27238", "icon2613de68")
+        val fallback = state.sampleToastKeys(8)
+        var fb = 0
+        preferred.mapIndexed { i, id ->
+            when {
+                i == 6 -> {
+                    val defOrig = "s_7c5bef4db09e4f29884bbba9eb28469c"
+                    if (state.hasOriginalAsset(defOrig)) "s/$defOrig" else state.sampleOriginalKey()
+                }
+                i == 7 && localSample != null -> localSample
+                state.hasIcon(id) -> "t/$id"
+                fallback.isNotEmpty() -> fallback[(fb++) % fallback.size]
+                else -> null
+            }
+        }
+    }
+}
+
+@Composable
+internal fun IconBackdropSheet(state: ToastAppState) {
+    if (!state.showBackdropSheet) return
+    val colors = OrangeTheme.colors
+    val initial = state.toneProfile.backdrop
+    var style by remember(initial) { mutableIntStateOf(initial.style) }
+    var corner by remember(initial) { mutableIntStateOf(initial.corner) }
+    var iconScale by remember(initial) { mutableIntStateOf(initial.iconScale) }
+    var outerInset by remember(initial) { mutableIntStateOf(initial.outerInset) }
+    var official by remember(initial) { mutableStateOf(initial.official) }
+    var local by remember(initial) { mutableStateOf(initial.local) }
+    var fgStyle by remember(initial) { mutableIntStateOf(initial.fgStyle) }
+    var rim by remember(initial) { mutableIntStateOf(initial.rim) }
+    var squircle by remember(initial) { mutableStateOf(initial.squircle) }
+    var previewBackground by remember { mutableStateOf(BackdropPreviewBackground.Ocean) }
+
+    fun selectPreset(preset: IconBackdrop) {
+        style = preset.style
+        corner = preset.corner
+        iconScale = preset.iconScale
+        outerInset = preset.outerInset
+        fgStyle = preset.fgStyle
+        rim = preset.rim
+        squircle = preset.squircle
+    }
+
+    val previewBackdrop = remember(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle) {
+        IconBackdrop(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle)
+    }
+    val keys = rememberSampleKeys(state)
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.showBackdropSheet = false },
+        title = "图标底板",
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 560.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+            ) {
+                BackdropPreviewBackground.entries.forEach { option ->
+                    OrangeChip(
+                        label = option.label,
+                        selected = previewBackground == option,
+                        onClick = { previewBackground = option },
+                        minHeight = 30.dp,
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(G2RoundedCornerShape(16.dp))
+                    .background(previewBackground.brush)
+                    .padding(vertical = 12.dp, horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                for (rowIdx in 0..1) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        for (colIdx in 0..3) {
+                            val k = keys[rowIdx * 4 + colIdx]
+                            ToastIconImage(
+                                loader = state.iconLoader,
+                                key = k,
+                                tone = state.toneProfile.resolve(k),
+                                size = 48.dp,
+                                backdrop = if (previewBackdrop.applies(k)) previewBackdrop else null,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                BACKDROP_PRESETS.forEach { (label, preset) ->
+                    OrangeChip(
+                        label = label,
+                        selected = style == preset.style,
+                        onClick = { selectPreset(preset) },
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                COMPATIBLE_BACKDROPS.forEach { preset ->
+                    OrangeChip(
+                        label = preset.styleName(),
+                        selected = style == preset.style,
+                        onClick = {
+                            style = preset.style
+                            fgStyle = preset.fgStyle
+                            rim = preset.rim
+                        },
+                        minHeight = 30.dp,
+                        contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp),
+                    )
+                }
+            }
+
+            if (style != IconBackdrop.STYLE_NONE) {
+                Spacer(Modifier.height(10.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CORNER_PRESETS.forEach { shape ->
+                        OrangeChip(
+                            label = shape.label,
+                            selected = if (shape.corner >= 48) corner >= 48 else corner == shape.corner && squircle == shape.squircle,
+                            onClick = {
+                                corner = shape.corner
+                                squircle = shape.squircle
+                            },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+                OrangeText("前景材质", fontSize = 12.sp, color = colors.textSecondary)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    FOREGROUND_MATERIALS.forEach { (label, material) ->
+                        OrangeChip(
+                            label = label,
+                            selected = fgStyle == material,
+                            onClick = { fgStyle = material },
+                            modifier = Modifier.weight(1f),
+                            minHeight = 30.dp,
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+
+                ToneSliderRow(
+                    label = "圆角",
+                    valueText = if (corner >= 48) "正圆" else "$corner%",
+                    value = corner.toFloat(),
+                    range = IconBackdrop.MIN_CORNER.toFloat()..IconBackdrop.MAX_CORNER.toFloat(),
+                    defaultValue = IconBackdrop.DEFAULT_CORNER.toFloat(),
+                ) { corner = it.roundToInt() }
+                ToneSliderRow(
+                    label = "高光棱边",
+                    valueText = "$rim%",
+                    value = rim.toFloat(),
+                    range = 0f..100f,
+                    defaultValue = IconBackdrop.defaultRim(style).toFloat(),
+                ) { rim = it.roundToInt() }
+                ToneSliderRow(
+                    label = "图标大小",
+                    valueText = "$iconScale%",
+                    value = iconScale.toFloat(),
+                    range = IconBackdrop.MIN_ICON_SCALE.toFloat()..IconBackdrop.MAX_ICON_SCALE.toFloat(),
+                    defaultValue = IconBackdrop.DEFAULT_ICON_SCALE.toFloat(),
+                ) { iconScale = it.roundToInt() }
+                ToneSliderRow(
+                    label = "底板边距",
+                    valueText = "$outerInset%",
+                    value = outerInset.toFloat(),
+                    range = IconBackdrop.MIN_INSET.toFloat()..IconBackdrop.MAX_INSET.toFloat(),
+                    defaultValue = IconBackdrop.DEFAULT_INSET.toFloat(),
+                ) { outerInset = it.roundToInt() }
+
+                if (corner < 48) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { squircle = !squircle }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OrangeCheckbox(checked = squircle, onCheckedChange = { squircle = it })
+                        Spacer(Modifier.width(8.dp))
+                        OrangeText("连续曲率（超椭圆）", fontSize = 13.sp, color = colors.textPrimary)
+                    }
+                }
+
+                Spacer(Modifier.height(6.dp))
+                OrangeText("适用来源", fontSize = 12.sp, color = colors.textSecondary)
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f).clickable { official = !official }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OrangeCheckbox(checked = official, onCheckedChange = { official = it })
+                        Spacer(Modifier.width(8.dp))
+                        OrangeText("锤子原版", fontSize = 13.sp, color = colors.textPrimary)
+                    }
+                    Row(
+                        modifier = Modifier.weight(1f).clickable { local = !local }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OrangeCheckbox(checked = local, onCheckedChange = { local = it })
+                        Spacer(Modifier.width(8.dp))
+                        OrangeText("本地图标", fontSize = 13.sp, color = colors.textPrimary)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OrangeButton(
+                    onClick = { state.showBackdropSheet = false },
+                    style = OrangeButtonStyle.Secondary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                }
+                OrangeButton(
+                    onClick = {
+                        state.showBackdropSheet = false
+                        state.saveBackdrop(previewBackdrop)
+                    },
+                    style = OrangeButtonStyle.Primary,
+                    modifier = Modifier.weight(1.3f),
+                ) {
+                    OrangeText("保存底板", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun GlobalToneSheet(state: ToastAppState) {
     if (!state.showGlobalToneSheet) return
@@ -97,26 +389,7 @@ internal fun GlobalToneSheet(state: ToastAppState) {
     val previewTone = remember(scale, brightness, warmth, saturation, contrast, official, local) {
         IconTone(brightness, warmth, saturation, contrast, scale, official, local)
     }
-    val localSample = remember(state.choices) {
-        state.choices.values.firstOrNull { it.startsWith("u/") }
-    }
-    val keys = remember(state.library, localSample) {
-        val preferred = listOf("iconbe3df197", "iconc0cc5517", "icon9b94ba82", "cn_red", "cn_meituan", "icon98e57426", "icon23c27238", "icon2613de68")
-        val fallback = state.sampleToastKeys(8)
-        var fb = 0
-        preferred.mapIndexed { i, id ->
-            when {
-                i == 6 -> {
-                    val defOrig = "s_7c5bef4db09e4f29884bbba9eb28469c"
-                    if (state.hasOriginalAsset(defOrig)) "s/$defOrig" else state.sampleOriginalKey()
-                }
-                i == 7 && localSample != null -> localSample
-                state.hasIcon(id) -> "t/$id"
-                fallback.isNotEmpty() -> fallback[(fb++) % fallback.size]
-                else -> null
-            }
-        }
-    }
+    val keys = rememberSampleKeys(state)
 
     OrangeBottomSheet(
         visible = true,
@@ -153,6 +426,7 @@ internal fun GlobalToneSheet(state: ToastAppState) {
                                 key = k,
                                 tone = if (previewTone.applies(k)) previewTone else null,
                                 size = 44.dp,
+                                backdrop = state.toneProfile.resolveBackdrop(k),
                             )
                         }
                     }
@@ -305,13 +579,25 @@ internal fun SingleToneSheet(state: ToastAppState) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    ToastIconImage(state.iconLoader, refKey, state.toneProfile.resolve(refKey), 68.dp)
+                    ToastIconImage(
+                        state.iconLoader,
+                        refKey,
+                        state.toneProfile.resolve(refKey),
+                        68.dp,
+                        backdrop = state.toneProfile.resolveBackdrop(refKey),
+                    )
                     Spacer(Modifier.height(6.dp))
                     OrangeText("参考（全局）", fontSize = 11.sp, color = if (darkBg) Color(0xFFD7D9DF) else colors.textSecondary)
                 }
                 Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (darkBg) Color(0x33FFFFFF) else Color(0x22000000)))
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    ToastIconImage(state.iconLoader, target.key, previewTone, 68.dp)
+                    ToastIconImage(
+                        state.iconLoader,
+                        target.key,
+                        previewTone,
+                        68.dp,
+                        backdrop = state.toneProfile.resolveBackdrop(target.key),
+                    )
                     Spacer(Modifier.height(6.dp))
                     OrangeText("当前（实时）", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (darkBg) Color.White else colors.textPrimary)
                 }
@@ -389,7 +675,7 @@ private fun ToneSliderRow(
             .height(42.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OrangeText(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, modifier = Modifier.width(46.dp))
+        OrangeText(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, modifier = Modifier.width(56.dp))
         OrangeSlider(
             value = value,
             onValueChange = onChange,
@@ -449,7 +735,13 @@ internal fun OverrideListSheet(state: ToastAppState) {
                         val name = state.labelForKey(key)
                         OrangeCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                ToastIconImage(state.iconLoader, key, tone, 42.dp)
+                                ToastIconImage(
+                                    state.iconLoader,
+                                    key,
+                                    tone,
+                                    42.dp,
+                                    backdrop = state.toneProfile.resolveBackdrop(key),
+                                )
                                 Spacer(Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     OrangeText(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
