@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.sp
 import com.orange.core.motion.orangeOverScroll
 import com.orange.core.shape.G2RoundedCornerShape
 import com.orange.core.theme.OrangeTheme
-import com.orange.ui.OrangeBottomSheet
 import com.orange.ui.OrangeCard
 import com.orange.ui.OrangeCheckbox
 import com.orange.ui.OrangeChip
@@ -42,8 +41,11 @@ import com.orange.ui.OrangeTagTone
 import com.orange.ui.OrangeText
 
 @Composable
-internal fun SeriesIconsSheet(state: ToastAppState) {
-    if (!state.showSeriesSheet) return
+internal fun SeriesIconsPage(
+    state: ToastAppState,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+) {
     val colors = OrangeTheme.colors
     val groups = state.seriesIcons.groups()
     val enabled = state.enabledSeries
@@ -79,67 +81,66 @@ internal fun SeriesIconsSheet(state: ToastAppState) {
         state.seriesIcons.entriesFor(enabled)
     }
 
-    OrangeBottomSheet(
-        visible = true,
-        onDismissRequest = { state.showSeriesSheet = false },
+    SubPageScaffold(
         title = "优先使用系列图标",
-        headerTrailing = if (groups.isNotEmpty()) {
+        contentPadding = contentPadding,
+        onBack = onBack,
+        trailing = if (groups.isNotEmpty()) {
             {
                 OrangeChip(
                     label = if (allSelected) "全关" else "全选",
                     onClick = { state.toggleAllSeries(!allSelected) },
-                    minHeight = 30.dp,
+                    minHeight = 32.dp,
                 )
             }
         } else null,
     ) {
-        Column(modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
-            if (groups.isEmpty()) {
-                OrangeText(
-                    text = "当前版本暂未配置系列映射。",
-                    fontSize = 13.sp,
-                    color = colors.textSecondary,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                )
-                return@Column
-            }
+        if (groups.isEmpty()) {
+            OrangeText(
+                text = "当前版本暂未配置系列映射。",
+                fontSize = 13.sp,
+                color = colors.textSecondary,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+            )
+            return@SubPageScaffold
+        }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(G2RoundedCornerShape(12.dp))
-                    .background(colors.primary.copy(alpha = 0.08f))
-                    .padding(horizontal = 12.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                OrangeText(
-                    text = if (loadedApps != null) {
-                        "将替换本机 $deviceReplacedCount 款 · 图库 ${catalogPreview.size} 枚"
-                    } else {
-                        "已选 ${enabled.size} 类 · 将替换图库 ${catalogPreview.size} 枚"
-                    },
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                OrangeText(
-                    text = "手选优先",
-                    fontSize = 11.sp,
-                    color = colors.textSecondary,
-                )
-            }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(G2RoundedCornerShape(12.dp))
+                .background(colors.primary.copy(alpha = 0.08f))
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            OrangeText(
+                text = if (loadedApps != null) {
+                    "将替换本机 $deviceReplacedCount 款 · 图库 ${catalogPreview.size} 枚"
+                } else {
+                    "已选 ${enabled.size} 类 · 将替换图库 ${catalogPreview.size} 枚"
+                },
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            OrangeText(
+                text = "手选优先",
+                fontSize = 11.sp,
+                color = colors.textSecondary,
+            )
+        }
 
-            Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(10.dp))
 
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().weight(1f, fill = false).orangeOverScroll(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(bottom = 12.dp),
-            ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(bottom = 18.dp),
+        ) {
                 items(groups, key = { "g_${it.id}" }) { group ->
                     val checked = group.id in enabled
                     val devCnt = deviceCounts[group.id] ?: 0

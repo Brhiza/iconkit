@@ -197,12 +197,23 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
 
-                            BackHandler(enabled = appState.choosingTarget != null || appState.selectedTab != 0) {
-                                if (appState.choosingTarget != null) appState.cancelChoosing()
-                                else appState.selectedTab = 0
+                            BackHandler(
+                                enabled = appState.inlineAppearanceTab != null ||
+                                    appState.activeSubPage != null ||
+                                    appState.choosingTarget != null ||
+                                    appState.selectedTab != 0,
+                            ) {
+                                when {
+                                    appState.inlineAppearanceTab != null -> appState.cancelInlineAppearance()
+                                    appState.activeSubPage is AppSubPage.InstalledPackPicker && appState.browsingPackIcons != null ->
+                                        appState.browsingPackIcons = null
+                                    appState.activeSubPage != null -> appState.closeSubPage()
+                                    appState.choosingTarget != null -> appState.cancelChoosing()
+                                    else -> appState.selectedTab = 0
+                                }
                             }
 
-                            val navItems = remember(appState.redrawItems.size) {
+                            val navItems = remember(appState.redrawItems.size, appState.hasPendingChanges) {
                                 listOf(
                                     OrangeNavItem("library", "图库", icon = { ToastGridIcon(size = 21.dp) }),
                                     OrangeNavItem(
@@ -211,13 +222,21 @@ class MainActivity : ComponentActivity() {
                                         badgeCount = appState.redrawItems.size,
                                         icon = { ToastAppsIcon(size = 21.dp) },
                                     ),
-                                    OrangeNavItem("export", "导出", icon = { ToastExportIcon(size = 21.dp) }),
+                                    OrangeNavItem(
+                                        "export",
+                                        "导出",
+                                        badgeCount = if (appState.hasPendingChanges) 1 else 0,
+                                        icon = { ToastExportIcon(size = 21.dp) },
+                                    ),
                                 )
                             }
                             val navScrollBehavior = rememberOrangeNavScrollBehavior()
+                            val hideNav = appState.choosingTarget != null ||
+                                appState.activeSubPage != null ||
+                                appState.inlineAppearanceTab != null
 
                             OrangeAdaptiveScaffold(
-                                navItems = if (appState.choosingTarget != null) emptyList() else navItems,
+                                navItems = if (hideNav) emptyList() else navItems,
                                 selectedIndex = appState.selectedTab,
                                 onSelect = { appState.selectedTab = it },
                                 modifier = Modifier.fillMaxSize(),
@@ -230,20 +249,58 @@ class MainActivity : ComponentActivity() {
                                     end = maxOf(rawPadding.calculateEndPadding(layoutDir), systemSafe.calculateEndPadding(layoutDir)),
                                     bottom = maxOf(rawPadding.calculateBottomPadding(), systemSafe.calculateBottomPadding()),
                                 )
-                                when (appState.selectedTab) {
-                                    0 -> LibraryScreen(appState, contentPadding, onPickLauncherIcon)
-                                    1 -> AppsScreen(appState, contentPadding) { entry ->
-                                        appState.pendingImportTarget = entry
-                                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-                                            .addCategory(Intent.CATEGORY_OPENABLE)
-                                            .setType("image/*")
-                                        try { imagePicker.launch(intent) }
-                                        catch (_: Exception) {
-                                            appState.pendingImportTarget = null
-                                            appState.toast("未找到系统文件选择器")
-                                        }
+                                val saveFeedbackZip: (java.io.File) -> Unit = { zipFile ->
+                                    appState.pendingFeedbackFile = zipFile
+                                    val save = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                                        .addCategory(Intent.CATEGORY_OPENABLE)
+                                        .setType("application/zip")
+                                        .putExtra(Intent.EXTRA_TITLE, "toast-feedback.zip")
+                                    try { feedbackSaver.launch(save) }
+                                    catch (_: Exception) {
+                                        zipFile.delete()
+                                        appState.pendingFeedbackFile = null
+                                        appState.toast("无法创建反馈文件，请检查系统文件管理")
                                     }
-                                    else -> ExportScreen(appState, contentPadding, onRequestCreateFile = requestExportFile)
+                                }
+                                when (val subPage = appState.activeSubPage) {
+                                    is AppSubPage.Feedback -> FeedbackPage(
+                                        state = appState,
+                                        session = subPage.session,
+                                        contentPadding = contentPadding,
+                                        onBack = { appState.closeSubPage() },
+                                        onRequestSaveZip = saveFeedbackZip,
+                                    )
+                                    AppSubPage.Series -> SeriesIconsPage(
+                                        state = appState,
+                                        contentPadding = contentPadding,
+                                        onBack = { appState.closeSubPage() },
+                                    )
+                                    is AppSubPage.InstalledPackPicker -> InstalledPackPickerPage(
+                                        state = appState,
+                                        targetApp = subPage.target,
+                                        contentPadding = contentPadding,
+                                        onBack = { appState.closeSubPage() },
+                                    )
+                                    AppSubPage.Overrides -> OverrideListPage(
+                                        state = appState,
+                                        contentPadding = contentPadding,
+                                        onBack = { appState.closeSubPage() },
+                                    )
+                                    null -> when (appState.selectedTab) {
+                                        0 -> LibraryScreen(appState, contentPadding, onPickLauncherIcon)
+                                        1 -> AppsScreen(appState, contentPadding) { entry ->
+                                            appState.pendingImportTarget = entry
+                                            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                                .addCategory(Intent.CATEGORY_OPENABLE)
+                                                .setType("image/*")
+                                            try { imagePicker.launch(intent) }
+                                            catch (_: Exception) {
+                                                appState.pendingImportTarget = null
+                                                appState.toast("未找到系统文件选择器")
+                                            }
+                                        }
+                                        else -> ExportScreen(appState, contentPadding, onRequestCreateFile = requestExportFile)
+                                    }
                                 }
 
                                 // Detail bottom sheets (phone / compact screens)
@@ -289,26 +346,10 @@ class MainActivity : ComponentActivity() {
                                 }
 
                                 AppearanceSheet(appState)
-                                SeriesIconsSheet(appState)
                                 SingleToneSheet(appState)
-                                OverrideListSheet(appState)
                                 RedrawSheet(appState)
-                                FeedbackSheet(appState) { zipFile ->
-                                    appState.pendingFeedbackFile = zipFile
-                                    val save = Intent(Intent.ACTION_CREATE_DOCUMENT)
-                                        .addCategory(Intent.CATEGORY_OPENABLE)
-                                        .setType("application/zip")
-                                        .putExtra(Intent.EXTRA_TITLE, "toast-feedback.zip")
-                                    try { feedbackSaver.launch(save) }
-                                    catch (_: Exception) {
-                                        zipFile.delete()
-                                        appState.pendingFeedbackFile = null
-                                        appState.toast("无法创建反馈文件，请检查系统文件管理")
-                                    }
-                                }
                                 QuickExportSheet(appState, onRequestCreateFile = requestExportFile)
                                 ExportConfirmSheet(appState, onRequestCreateFile = requestExportFile)
-                                InstalledPackPickerSheet(appState)
                                 LocalIconConfirmSheet(appState)
                                 AppDialogs(appState)
                             }

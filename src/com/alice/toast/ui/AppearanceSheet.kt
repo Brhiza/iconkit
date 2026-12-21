@@ -68,9 +68,9 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private data class TonePreset(val name: String, val tone: IconTone)
+internal data class TonePreset(val name: String, val tone: IconTone)
 
-private val TONE_PRESETS = listOf(
+internal val TONE_PRESETS = listOf(
     TonePreset("默认", IconTone.DEFAULT),
     TonePreset("明亮", IconTone(8, -7, 108, 3)),
     TonePreset("冷白", IconTone(4, -18, 100, 2)),
@@ -78,21 +78,21 @@ private val TONE_PRESETS = listOf(
     TonePreset("黑白", IconTone(2, 0, 0, 8)),
 )
 
-private val BACKDROP_PRESETS = listOf(
+internal val BACKDROP_PRESETS = listOf(
     "无底板" to IconBackdrop.STYLE_NONE,
     "曜石暗" to IconBackdrop.STYLE_DARK,
     "浅色" to IconBackdrop.STYLE_BRAND,
     "液态玻璃" to IconBackdrop.STYLE_LIQUID_GLASS,
 )
 
-private val GLASS_TINTS = listOf(
+internal val GLASS_TINTS = listOf(
     "清透" to IconBackdrop.GLASS_TINT_CLEAR,
     "冰蓝" to IconBackdrop.GLASS_TINT_ICE,
     "烟熏" to IconBackdrop.GLASS_TINT_SMOKE,
     "微染" to IconBackdrop.GLASS_TINT_BRAND,
 )
 
-private val BRAND_MODES = listOf(
+internal val BRAND_MODES = listOf(
     "混搭" to IconBackdrop.BRAND_MODE_MIX,
     "纯白" to IconBackdrop.BRAND_MODE_WHITE,
     "柔彩" to IconBackdrop.BRAND_MODE_TINT,
@@ -165,7 +165,7 @@ private fun rememberSampleKeys(state: ToastAppState): List<String?> {
     }
 }
 
-private fun IconBackdrop.copy(
+internal fun IconBackdrop.copy(
     corner: Int = this.corner,
     iconScale: Int = this.iconScale,
     outerInset: Int = this.outerInset,
@@ -193,8 +193,8 @@ private fun IconBackdrop.copy(
 internal fun AppearanceSheet(state: ToastAppState) {
     val openTab = state.appearanceSheetTab ?: return
     val colors = OrangeTheme.colors
-    val initialBackdrop = state.toneProfile.backdrop
-    val initialTone = state.toneProfile.global
+    val initialBackdrop = state.liveBackdropDraft ?: state.toneProfile.backdrop
+    val initialTone = state.liveToneDraft ?: state.toneProfile.global
 
     var activeTab by remember(openTab) { mutableStateOf(openTab) }
     var backdrop by remember(initialBackdrop) { mutableStateOf(initialBackdrop) }
@@ -227,7 +227,10 @@ internal fun AppearanceSheet(state: ToastAppState) {
 
     OrangeBottomSheet(
         visible = true,
-        onDismissRequest = { state.appearanceSheetTab = null },
+        onDismissRequest = {
+            state.appearanceSheetTab = null
+            state.cancelInlineAppearance()
+        },
         title = "外观微调",
         headerTrailing = if (canReset) {
             {
@@ -453,7 +456,8 @@ internal fun AppearanceSheet(state: ToastAppState) {
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         onClick = {
                             state.appearanceSheetTab = null
-                            state.showOverrideListSheet = true
+                            state.cancelInlineAppearance()
+                            state.openOverrides()
                         },
                     ) {
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -473,7 +477,10 @@ internal fun AppearanceSheet(state: ToastAppState) {
             Spacer(Modifier.height(14.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OrangeButton(
-                    onClick = { state.appearanceSheetTab = null },
+                    onClick = {
+                        state.appearanceSheetTab = null
+                        state.cancelInlineAppearance()
+                    },
                     style = OrangeButtonStyle.Secondary,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -586,7 +593,7 @@ internal fun AppearanceQuickPane(state: ToastAppState) {
                     subtitle = if (state.enabledSeries.isEmpty()) "关闭" else "已选 ${state.enabledSeries.size} 类",
                     leading = { ToastGridIcon(size = 20.dp, tint = colors.primary) },
                     showChevron = true,
-                    onClick = { state.showSeriesSheet = true },
+                    onClick = { state.openSeries() },
                 )
             }
             if (state.toneProfile.overrideCount() > 0) {
@@ -595,7 +602,7 @@ internal fun AppearanceQuickPane(state: ToastAppState) {
                     title = "单枚微调管理（${state.toneProfile.overrideCount()} 枚）",
                     leading = { ToastRedrawIcon(size = 20.dp, tint = colors.primary) },
                     showChevron = true,
-                    onClick = { state.showOverrideListSheet = true },
+                    onClick = { state.openOverrides() },
                 )
             }
         }
@@ -693,7 +700,7 @@ private fun BackdropSectionTitle(label: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BackdropChoiceRow(options: List<Pair<String, Int>>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun BackdropChoiceRow(options: List<Pair<String, Int>>, selected: Int, onSelect: (Int) -> Unit) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -915,7 +922,7 @@ internal fun SingleToneSheet(state: ToastAppState) {
 }
 
 @Composable
-private fun ToneSliderRow(
+internal fun ToneSliderRow(
     label: String,
     valueText: String,
     value: Float,
@@ -950,80 +957,77 @@ private fun ToneSliderRow(
 }
 
 @Composable
-internal fun OverrideListSheet(state: ToastAppState) {
-    if (!state.showOverrideListSheet) return
+internal fun OverrideListPage(
+    state: ToastAppState,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+) {
     val colors = OrangeTheme.colors
     val overrides = state.toneProfile.overrides.entries.filter { Product.SMARTISAN || !it.key.startsWith("s/") }
 
-    OrangeBottomSheet(
-        visible = true,
-        onDismissRequest = { state.showOverrideListSheet = false },
-        title = "单枚微调列表（${overrides.size}）",
-        headerTrailing = if (overrides.isNotEmpty()) {
+    SubPageScaffold(
+        title = "单枚微调（${overrides.size}）",
+        contentPadding = contentPadding,
+        onBack = onBack,
+        trailing = if (overrides.isNotEmpty()) {
             {
                 OrangeChip(
                     label = "全部恢复",
-                    onClick = {
-                        state.showOverrideListSheet = false
-                        state.clearAllSingleTones()
-                    },
-                    minHeight = 30.dp,
+                    onClick = { state.clearAllSingleTones() },
+                    minHeight = 32.dp,
                 )
             }
         } else null,
     ) {
-        Column(modifier = Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
-            if (overrides.isEmpty()) {
+        if (overrides.isEmpty()) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 OrangeText(
                     "还没有单独微调的图标。\n在「图库」或「本机」点开任意图标即可单独调整。",
                     fontSize = 13.sp,
                     color = colors.textSecondary,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                 )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false).orangeOverScroll(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    items(overrides, key = { it.key }) { (key, tone) ->
-                        val name = state.labelForKey(key)
-                        OrangeCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
-                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                ToastIconImage(
-                                    state.iconLoader,
-                                    key,
-                                    tone,
-                                    42.dp,
-                                    backdrop = state.toneProfile.resolveBackdrop(key),
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    OrangeText(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
-                                    OrangeText(tone.summary(), fontSize = 11.sp, color = colors.textSecondary)
-                                }
-                                OrangeButton(
-                                    onClick = {
-                                        state.showOverrideListSheet = false
-                                        state.singleToneTarget = SingleToneTarget(key, name)
-                                    },
-                                    style = OrangeButtonStyle.Secondary,
-                                    minHeight = 32.dp,
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                ) {
-                                    OrangeText("编辑", fontSize = 12.sp, color = colors.buttonGrayText)
-                                }
-                                Spacer(Modifier.width(6.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(G2RoundedCornerShape(10.dp))
-                                        .background(colors.destructive.copy(alpha = 0.12f))
-                                        .clickable { state.clearSingleTone(key) },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    ToastTrashIcon(size = 16.dp, tint = colors.destructive)
-                                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp),
+            ) {
+                items(overrides, key = { it.key }) { (key, tone) ->
+                    val name = state.labelForKey(key)
+                    OrangeCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            ToastIconImage(
+                                state.iconLoader,
+                                key,
+                                tone,
+                                44.dp,
+                                backdrop = state.toneProfile.resolveBackdrop(key),
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                OrangeText(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                                OrangeText(tone.summary(), fontSize = 11.sp, color = colors.textSecondary)
+                            }
+                            OrangeButton(
+                                onClick = { state.singleToneTarget = SingleToneTarget(key, name) },
+                                style = OrangeButtonStyle.Secondary,
+                                minHeight = 32.dp,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            ) {
+                                OrangeText("编辑", fontSize = 12.sp, color = colors.buttonGrayText)
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(G2RoundedCornerShape(10.dp))
+                                    .background(colors.destructive.copy(alpha = 0.12f))
+                                    .clickable { state.clearSingleTone(key) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                ToastTrashIcon(size = 16.dp, tint = colors.destructive)
                             }
                         }
                     }

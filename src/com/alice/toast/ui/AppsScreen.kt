@@ -1,7 +1,9 @@
 package com.alice.toast
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +23,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +43,7 @@ import com.orange.navigation.OrangeTwoPaneLayout
 import com.orange.ui.OrangeButton
 import com.orange.ui.OrangeButtonStyle
 import com.orange.ui.OrangeCard
+import com.orange.ui.OrangeCheckbox
 import com.orange.ui.OrangeDivider
 import com.orange.ui.OrangeEmptyState
 import com.orange.ui.OrangeListItem
@@ -111,6 +118,7 @@ internal fun AppsScreen(
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppsMasterPane(
     state: ToastAppState,
@@ -123,6 +131,8 @@ private fun AppsMasterPane(
     val prefer = Product.SMARTISAN && state.preferOriginals
     val choices = state.choices
     val q = state.appsQuery.trim().lowercase(Locale.ROOT)
+    var multiSelect by remember { mutableStateOf(false) }
+    val selectedIds = remember { mutableStateListOf<String>() }
 
     val (visible, counts) = remember(loaded, prefer, choices, state.appsFilter, q) {
         if (loaded == null) return@remember emptyList<CustomUiApps.Entry>() to intArrayOf(0, 0, 0, choices.size)
@@ -195,9 +205,29 @@ private fun AppsMasterPane(
                 modifier = Modifier
                     .height(34.dp)
                     .clip(G2RoundedCornerShape(10.dp))
+                    .background(if (multiSelect) colors.primary.copy(alpha = 0.14f) else colors.buttonGrayFill)
+                    .clickable(enabled = !state.exportBusy && loaded != null) {
+                        multiSelect = !multiSelect
+                        if (!multiSelect) selectedIds.clear()
+                    }
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                OrangeText(
+                    text = if (multiSelect) "取消" else "多选",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (multiSelect) colors.primary else colors.textPrimary,
+                    maxLines = 1,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .height(34.dp)
+                    .clip(G2RoundedCornerShape(10.dp))
                     .background(if (highlightFeedback) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill)
                     .clickable(enabled = !state.exportBusy) {
-                        state.feedbackSession = FeedbackSession(redrawOnly = false)
+                        state.openFeedback(redrawOnly = false)
                     }
                     .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
@@ -207,26 +237,6 @@ private fun AppsMasterPane(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (highlightFeedback) colors.primary else colors.textPrimary,
-                    maxLines = 1,
-                )
-            }
-            val highlightExport = choices.isNotEmpty()
-            Box(
-                modifier = Modifier
-                    .height(34.dp)
-                    .clip(G2RoundedCornerShape(10.dp))
-                    .background(if (highlightExport) colors.primary else colors.buttonGrayFill)
-                    .clickable(enabled = !state.exportBusy) {
-                        state.showQuickExportSheet = true
-                    }
-                    .padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                OrangeText(
-                    text = if (state.exportBusy) "导出中" else "导出",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (highlightExport) colors.onPrimary else colors.textPrimary,
                     maxLines = 1,
                 )
             }
@@ -244,6 +254,9 @@ private fun AppsMasterPane(
 
         if (state.exportBusy) {
             ExportProgressCard(state, horizontalPadding = 0.dp)
+            Spacer(Modifier.height(8.dp))
+        } else if (state.hasPendingChanges) {
+            PendingChangesBanner(state)
             Spacer(Modifier.height(8.dp))
         }
 
@@ -291,97 +304,179 @@ private fun AppsMasterPane(
                 }
             }
             else -> {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .orangeOverScroll(),
-                    contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(visible, key = { it.id }) { app ->
-                        val saved = app.id in choices
-                        val seriesHit = !saved && app.isSeriesReplaced(state.enabledSeries)
-                        val key = if (saved) choices[app.id] else app.key(prefer, state.enabledSeries)
-                        val tone = state.toneProfile.resolve(key)
-                        val hasOverride = state.toneProfile.hasOverride(key)
-                        val markedRedraw = key != null && key.startsWith("t/") && state.hasRedraw(key.substring(2))
-                        val isSelected = state.selectedApp?.id == app.id && OrangeTheme.windowInfo.useTwoPaneLayout
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .orangeOverScroll(),
+                        contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + (if (multiSelect) 76.dp else 18.dp)),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(visible, key = { it.id }) { app ->
+                            val saved = app.id in choices
+                            val seriesHit = !saved && app.isSeriesReplaced(state.enabledSeries)
+                            val key = if (saved) choices[app.id] else app.key(prefer, state.enabledSeries)
+                            val tone = state.toneProfile.resolve(key)
+                            val hasOverride = state.toneProfile.hasOverride(key)
+                            val markedRedraw = key != null && key.startsWith("t/") && state.hasRedraw(key.substring(2))
+                            val isSelected = state.selectedApp?.id == app.id && OrangeTheme.windowInfo.useTwoPaneLayout
+                            val isChecked = app.id in selectedIds
 
-                        OrangeCard(
-                            containerColor = if (isSelected) colors.primary.copy(alpha = 0.08f) else colors.cardSurface,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                            onClick = { onSelectApp(app) },
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
+                            OrangeCard(
+                                containerColor = when {
+                                    multiSelect && isChecked -> colors.primary.copy(alpha = 0.09f)
+                                    isSelected -> colors.primary.copy(alpha = 0.08f)
+                                    else -> colors.cardSurface
+                                },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                                modifier = Modifier.combinedClickable(
+                                    onClick = {
+                                        if (multiSelect) {
+                                            if (isChecked) selectedIds.remove(app.id) else selectedIds.add(app.id)
+                                        } else {
+                                            onSelectApp(app)
+                                        }
+                                    },
+                                    onLongClick = {
+                                        if (!multiSelect) {
+                                            multiSelect = true
+                                            selectedIds.clear()
+                                            selectedIds.add(app.id)
+                                        }
+                                    },
+                                ),
                             ) {
-                                if (key != null) {
-                                    val appBackdrop = state.toneProfile.resolveBackdrop(key)
-                                    if (appBackdrop.useGlassShowcase()) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(50.dp)
-                                                .clip(G2RoundedCornerShape(14.dp))
-                                                .background(GlassShowcaseBrush),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (key != null) {
+                                        val appBackdrop = state.toneProfile.resolveBackdrop(key)
+                                        if (appBackdrop.useGlassShowcase()) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(50.dp)
+                                                    .clip(G2RoundedCornerShape(14.dp))
+                                                    .background(GlassShowcaseBrush),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                ToastIconImage(
+                                                    loader = state.iconLoader,
+                                                    key = key,
+                                                    tone = tone,
+                                                    size = 42.dp,
+                                                    backdrop = appBackdrop,
+                                                )
+                                            }
+                                        } else {
                                             ToastIconImage(
                                                 loader = state.iconLoader,
                                                 key = key,
                                                 tone = tone,
-                                                size = 42.dp,
+                                                size = 46.dp,
                                                 backdrop = appBackdrop,
                                             )
                                         }
                                     } else {
-                                        ToastIconImage(
-                                            loader = state.iconLoader,
-                                            key = key,
-                                            tone = tone,
+                                        LauncherDrawableImage(
+                                            component = app.id,
                                             size = 46.dp,
-                                            backdrop = appBackdrop,
+                                            loader = state.iconLoader,
                                         )
                                     }
-                                } else {
-                                    LauncherDrawableImage(
-                                        component = app.id,
-                                        size = 46.dp,
-                                        loader = state.iconLoader,
-                                    )
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    OrangeText(
-                                        text = app.label,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = colors.textPrimary,
-                                        maxLines = 1,
-                                    )
-                                    OrangeText(
-                                        text = app.id,
-                                        fontSize = 11.sp,
-                                        color = colors.textSecondary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Spacer(Modifier.height(5.dp))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        when {
-                                            key == null -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
-                                            saved -> OrangeTag(
-                                                if (key.startsWith("u/")) "本地自选" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
-                                                tone = OrangeTagTone.Primary,
-                                            )
-                                            seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
-                                            app.byPackage(prefer) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
-                                            key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
-                                            else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        OrangeText(
+                                            text = app.label,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.textPrimary,
+                                            maxLines = 1,
+                                        )
+                                        OrangeText(
+                                            text = app.id,
+                                            fontSize = 11.sp,
+                                            color = colors.textSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Spacer(Modifier.height(5.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            when {
+                                                key == null -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
+                                                saved -> OrangeTag(
+                                                    if (key.startsWith("u/")) "本地自选" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
+                                                    tone = OrangeTagTone.Primary,
+                                                )
+                                                seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
+                                                app.byPackage(prefer) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
+                                                key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
+                                                else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)
+                                            }
+                                            if (hasOverride) OrangeTag("已微调", tone = OrangeTagTone.Primary)
+                                            if (markedRedraw) OrangeTag("待重绘", tone = OrangeTagTone.Destructive)
                                         }
-                                        if (hasOverride) OrangeTag("已微调", tone = OrangeTagTone.Primary)
-                                        if (markedRedraw) OrangeTag("待重绘", tone = OrangeTagTone.Destructive)
                                     }
+                                    if (multiSelect) {
+                                        Spacer(Modifier.width(8.dp))
+                                        OrangeCheckbox(
+                                            checked = isChecked,
+                                            onCheckedChange = { checked ->
+                                                if (checked && app.id !in selectedIds) selectedIds.add(app.id)
+                                                else if (!checked) selectedIds.remove(app.id)
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (multiSelect) {
+                        OrangeCard(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .padding(bottom = contentPadding.calculateBottomPadding() + 10.dp),
+                            containerColor = colors.cardSurface,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                OrangeText(
+                                    text = "已选 ${selectedIds.size} 款",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.textPrimary,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                OrangeButton(
+                                    onClick = {
+                                        selectedIds.clear()
+                                        visible.forEach { if (it.toast == null) selectedIds.add(it.id) }
+                                    },
+                                    style = OrangeButtonStyle.Secondary,
+                                    minHeight = 34.dp,
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                ) {
+                                    OrangeText("全选待适配", fontSize = 12.sp, color = colors.buttonGrayText)
+                                }
+                                OrangeButton(
+                                    onClick = {
+                                        val snap = selectedIds.toSet()
+                                        multiSelect = false
+                                        selectedIds.clear()
+                                        state.openFeedback(redrawOnly = false, preselectedAppIds = snap)
+                                    },
+                                    enabled = selectedIds.isNotEmpty(),
+                                    style = OrangeButtonStyle.Primary,
+                                    minHeight = 34.dp,
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                                ) {
+                                    OrangeText("申请适配", fontSize = 12.sp, color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -480,38 +575,53 @@ internal fun AppDetailPanel(
 
         Spacer(Modifier.height(14.dp))
 
-        OrangeCard(contentPadding = PaddingValues(vertical = 4.dp)) {
-            if (isStale) {
+        if (isStale) {
+            OrangeCard(contentPadding = PaddingValues(16.dp)) {
                 OrangeText(
                     text = "此应用已卸载或入口已变更，可移除保存的旧自选。",
                     fontSize = 13.sp,
                     color = colors.textSecondary,
-                    modifier = Modifier.padding(16.dp),
                 )
-            } else {
-                OrangeListItem(
-                    title = "从吐司图标库选图",
-                    leading = { ToastGridIcon(size = 20.dp, tint = colors.primary) },
-                    showChevron = true,
-                    onClick = {
-                        onDismiss?.invoke()
-                        state.startChoosingForApp(app)
-                    },
-                )
-                if (app.toast == null) {
-                    OrangeDivider(startIndent = 52.dp)
-                    OrangeListItem(
-                        title = "提交适配反馈",
-                        leading = { ToastFeedbackIcon(size = 20.dp, tint = colors.primary) },
-                        showChevron = true,
+                if (saved) {
+                    Spacer(Modifier.height(10.dp))
+                    OrangeButton(
                         onClick = {
                             onDismiss?.invoke()
-                            state.feedbackSession = FeedbackSession(redrawOnly = false, focusedAppId = app.id)
+                            state.removeChoice(app)
                         },
-                    )
+                        style = OrangeButtonStyle.Destructive,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        OrangeText("移除旧自选", color = colors.destructive, fontWeight = FontWeight.SemiBold)
+                    }
                 }
+            }
+        } else {
+            OrangeText("更换图标", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(bottom = 8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ReplaceSourceTile("图库", Modifier.weight(1f), { ToastGridIcon(size = 20.dp, tint = colors.primary) }) {
+                    onDismiss?.invoke()
+                    state.startChoosingForApp(app)
+                }
+                ReplaceSourceTile("原图", Modifier.weight(1f), { ToastRestoreIcon(size = 20.dp, tint = colors.primary) }) {
+                    onDismiss?.invoke()
+                    state.readAppIconForChoice(app)
+                }
+                ReplaceSourceTile("相册", Modifier.weight(1f), { ToastImageIcon(size = 20.dp, tint = colors.primary) }) {
+                    onDismiss?.invoke()
+                    onPickImageFile(app)
+                }
+                ReplaceSourceTile("图标包", Modifier.weight(1f), { ToastAppsIcon(size = 20.dp, tint = colors.primary) }) {
+                    onDismiss?.invoke()
+                    state.loadInstalledPacks(app)
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            OrangeCard(contentPadding = PaddingValues(vertical = 4.dp)) {
+                var needsDivider = false
                 if (key != null) {
-                    OrangeDivider(startIndent = 52.dp)
+                    needsDivider = true
                     val singleTuned = state.toneProfile.hasOverride(key)
                     OrangeListItem(
                         title = if (singleTuned) "微调此图标 · 已单独调整" else "微调此图标",
@@ -524,9 +634,10 @@ internal fun AppDetailPanel(
                     )
                 }
                 if (key != null && key.startsWith("t/")) {
+                    if (needsDivider) OrangeDivider(startIndent = 52.dp)
+                    needsDivider = true
                     val toastId = key.substring(2)
                     val marked = state.hasRedraw(toastId)
-                    OrangeDivider(startIndent = 52.dp)
                     OrangeListItem(
                         title = if (marked) "不满意 · 已标记重绘" else "不满意 · 建议重绘",
                         leading = { ToastRedrawIcon(size = 20.dp, tint = colors.destructive) },
@@ -537,63 +648,61 @@ internal fun AppDetailPanel(
                         },
                     )
                 }
-                if (app.toast != null && app.auto) {
-                    OrangeDivider(startIndent = 52.dp)
+                if (app.toast == null || app.auto) {
+                    if (needsDivider) OrangeDivider(startIndent = 52.dp)
+                    needsDivider = true
                     OrangeListItem(
                         title = "提交适配反馈",
-                        subtitle = "仅按包名匹配，可补充精确入口",
+                        subtitle = if (app.toast == null) null else "仅按包名匹配，可补充精确入口",
                         leading = { ToastFeedbackIcon(size = 20.dp, tint = colors.primary) },
                         showChevron = true,
                         onClick = {
                             onDismiss?.invoke()
-                            state.feedbackSession = FeedbackSession(redrawOnly = false, focusedAppId = app.id)
+                            state.openFeedback(redrawOnly = false, focusedAppId = app.id)
                         },
                     )
                 }
-                OrangeDivider(startIndent = 52.dp)
-                OrangeListItem(
-                    title = "从已安装图标包选图",
-                    leading = { ToastAppsIcon(size = 20.dp, tint = colors.primary) },
-                    showChevron = true,
-                    onClick = {
-                        onDismiss?.invoke()
-                        state.loadInstalledPacks(app)
-                    },
-                )
-                OrangeDivider(startIndent = 52.dp)
-                OrangeListItem(
-                    title = "使用应用原图",
-                    leading = { ToastRestoreIcon(size = 20.dp, tint = colors.primary) },
-                    showChevron = true,
-                    onClick = {
-                        onDismiss?.invoke()
-                        state.readAppIconForChoice(app)
-                    },
-                )
-                OrangeDivider(startIndent = 52.dp)
-                OrangeListItem(
-                    title = "从相册导入图片",
-                    leading = { ToastImageIcon(size = 20.dp, tint = colors.primary) },
-                    showChevron = true,
-                    onClick = {
-                        onDismiss?.invoke()
-                        onPickImageFile(app)
-                    },
-                )
-            }
-
-            if (saved) {
-                OrangeDivider(startIndent = 52.dp)
-                OrangeListItem(
-                    title = "恢复默认图标",
-                    leading = { ToastTrashIcon(size = 20.dp, tint = colors.destructive) },
-                    showChevron = true,
-                    onClick = {
-                        onDismiss?.invoke()
-                        state.removeChoice(app)
-                    },
-                )
+                if (saved) {
+                    if (needsDivider) OrangeDivider(startIndent = 52.dp)
+                    OrangeListItem(
+                        title = "恢复默认图标",
+                        leading = { ToastTrashIcon(size = 20.dp, tint = colors.destructive) },
+                        showChevron = true,
+                        onClick = {
+                            onDismiss?.invoke()
+                            state.removeChoice(app)
+                        },
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun ReplaceSourceTile(
+    label: String,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+) {
+    val colors = OrangeTheme.colors
+    Column(
+        modifier = modifier
+            .clip(G2RoundedCornerShape(14.dp))
+            .background(colors.buttonGrayFill)
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        icon()
+        Spacer(Modifier.height(4.dp))
+        OrangeText(
+            text = label,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.textPrimary,
+            maxLines = 1,
+        )
     }
 }

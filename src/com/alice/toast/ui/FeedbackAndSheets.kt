@@ -165,7 +165,7 @@ internal fun RedrawSheet(state: ToastAppState) {
                     onClick = {
                         if (state.saveRedraw(target.iconId, target.iconName, target.component, target.appLabel, chosen.toList(), note)) {
                             state.redrawTarget = null
-                            state.feedbackSession = FeedbackSession(redrawOnly = true)
+                            state.openFeedback(redrawOnly = true)
                         }
                     },
                     style = OrangeButtonStyle.Primary,
@@ -194,11 +194,13 @@ internal fun RedrawSheet(state: ToastAppState) {
 }
 
 @Composable
-internal fun FeedbackSheet(
+internal fun FeedbackPage(
     state: ToastAppState,
+    session: FeedbackSession,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
     onRequestSaveZip: (File) -> Unit,
 ) {
-    val session = state.feedbackSession ?: return
     val colors = OrangeTheme.colors
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -212,11 +214,12 @@ internal fun FeedbackSheet(
 
     val selectedApps = remember(session, allApps) {
         mutableStateListOf<String>().apply {
+            val preselected = session.preselectedAppIds
             val focused = session.focusedAppId
-            if (focused != null) {
-                if (allApps.any { it.id == focused }) add(focused)
-            } else if (!session.redrawOnly) {
-                allApps.forEach { if (it.auto || it.toast == null) add(it.id) }
+            when {
+                preselected.isNotEmpty() -> allApps.forEach { if (it.id in preselected) add(it.id) }
+                focused != null -> if (allApps.any { it.id == focused }) add(focused)
+                !session.redrawOnly -> allApps.forEach { if (it.auto || it.toast == null) add(it.id) }
             }
         }
     }
@@ -228,6 +231,7 @@ internal fun FeedbackSheet(
         mutableIntStateOf(
             when {
                 session.redrawOnly -> 2
+                session.preselectedAppIds.isNotEmpty() -> 3
                 focusedApp != null -> when {
                     focusedApp.toast == null -> 0
                     focusedApp.auto -> 1
@@ -281,15 +285,18 @@ internal fun FeedbackSheet(
         }
     }
 
-    OrangeBottomSheet(
-        visible = true,
-        onDismissRequest = { if (!busy) state.feedbackSession = null },
+    SubPageScaffold(
         title = if (previewDisplay != null) "发送内容预览" else if (session.redrawOnly) "重绘建议" else "反馈中心",
-        headerTrailing = {
+        contentPadding = contentPadding,
+        onBack = {
+            if (previewDisplay != null) previewDisplay = null
+            else if (!busy) onBack()
+        },
+        trailing = {
             OrangeChip(
-                label = if (previewDisplay != null) "返回" else "预览",
+                label = if (previewDisplay != null) "返回编辑" else "预览",
                 enabled = !busy && (previewDisplay != null || totalSelected > 0),
-                minHeight = 30.dp,
+                minHeight = 32.dp,
                 onClick = {
                     if (previewDisplay != null) {
                         previewDisplay = null
@@ -316,47 +323,45 @@ internal fun FeedbackSheet(
             )
         },
     ) {
-        Column(modifier = Modifier.fillMaxWidth().heightIn(max = 540.dp)) {
-            val activePreview = previewDisplay
-            if (activePreview != null) {
-                OrangeText(
-                    "离线 ZIP，仅含所选入口、重绘原因与对应原图标，不含账号或设备标识。",
-                    fontSize = 12.sp,
-                    color = colors.textSecondary,
-                )
-                Spacer(Modifier.height(10.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = false)
-                        .heightIn(min = 140.dp, max = 340.dp)
-                        .clip(G2RoundedCornerShape(14.dp))
-                        .background(colors.buttonGrayFill)
-                        .verticalScroll(rememberScrollState())
-                        .padding(12.dp),
-                ) {
-                    OrangeText(activePreview, fontSize = 11.sp, color = colors.textPrimary)
-                }
-            } else {
-                OrangeSearchBar(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = "搜索应用、包名或图标名",
-                    useGlass = false,
-                )
-                Spacer(Modifier.height(8.dp))
-                OrangeScrollableTabRow(
-                    tabs = tabs,
-                    selectedIndex = filter,
-                    onTabSelected = { filter = it },
-                    contentPadding = PaddingValues(0.dp),
-                )
-                Spacer(Modifier.height(8.dp))
+        val activePreview = previewDisplay
+        if (activePreview != null) {
+            OrangeText(
+                "离线 ZIP，仅含所选入口、重绘原因与对应原图标，不含账号或设备标识。",
+                fontSize = 12.sp,
+                color = colors.textSecondary,
+            )
+            Spacer(Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clip(G2RoundedCornerShape(14.dp))
+                    .background(colors.buttonGrayFill)
+                    .verticalScroll(rememberScrollState())
+                    .padding(12.dp),
+            ) {
+                OrangeText(activePreview, fontSize = 11.sp, color = colors.textPrimary)
+            }
+        } else {
+            OrangeSearchBar(
+                query = query,
+                onQueryChange = { query = it },
+                placeholder = "搜索应用、包名或图标名",
+                useGlass = false,
+            )
+            Spacer(Modifier.height(8.dp))
+            OrangeScrollableTabRow(
+                tabs = tabs,
+                selectedIndex = filter,
+                onTabSelected = { filter = it },
+                contentPadding = PaddingValues(0.dp),
+            )
+            Spacer(Modifier.height(8.dp))
 
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(min = 120.dp, max = 330.dp).orangeOverScroll(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                     if (filter == 2) {
                         val shown = allRedraws.filter {
                             ("${it.iconName} ${it.appLabel} ${it.iconId} ${it.component} ${it.summaryText()}").lowercase(Locale.ROOT).contains(q)
@@ -422,7 +427,10 @@ internal fun FeedbackSheet(
             }
 
             Spacer(Modifier.height(12.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 OrangeButton(
                     onClick = { sendFeedback(asZip = true) },
                     enabled = totalSelected > 0 && !busy,
@@ -450,7 +458,6 @@ internal fun FeedbackSheet(
             }
         }
     }
-}
 
 @Composable
 internal fun QuickExportSheet(
@@ -623,70 +630,74 @@ internal fun ExportConfirmSheet(
 }
 
 @Composable
-internal fun InstalledPackPickerSheet(state: ToastAppState) {
-    val targetApp = state.installedPacksForTarget ?: return
+internal fun InstalledPackPickerPage(
+    state: ToastAppState,
+    targetApp: CustomUiApps.Entry,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+) {
     val browsing = state.browsingPackIcons
     val colors = OrangeTheme.colors
     var search by remember(browsing?.first) { mutableStateOf("") }
 
-    OrangeBottomSheet(
-        visible = true,
-        onDismissRequest = {
-            state.browsingPackIcons = null
-            state.installedPacksForTarget = null
-        },
+    SubPageScaffold(
         title = browsing?.first ?: "已安装的图标包",
+        contentPadding = contentPadding,
+        onBack = {
+            if (browsing != null) state.browsingPackIcons = null
+            else onBack()
+        },
     ) {
-        Column(modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
-            if (browsing == null) {
-                val sorted = remember(state.installedPacksMap) {
-                    state.installedPacksMap.entries.sortedBy { it.value }
-                }
-                if (sorted.isEmpty()) {
-                    OrangeText("正在读取已安装的图标包…", fontSize = 13.sp, color = colors.textSecondary, modifier = Modifier.padding(vertical = 24.dp))
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        items(sorted, key = { it.key }) { (pkg, title) ->
-                            OrangeCard(
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                                onClick = { state.openPackIcons(pkg, title, targetApp) },
-                            ) {
-                                OrangeText(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
-                                OrangeText(pkg, fontSize = 11.sp, color = colors.textSecondary)
-                            }
+        if (browsing == null) {
+            val sorted = remember(state.installedPacksMap) {
+                state.installedPacksMap.entries.sortedBy { it.value }
+            }
+            if (sorted.isEmpty()) {
+                OrangeText("正在读取已安装的图标包…", fontSize = 13.sp, color = colors.textSecondary, modifier = Modifier.padding(vertical = 24.dp))
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp),
+                ) {
+                    items(sorted, key = { it.key }) { (pkg, title) ->
+                        OrangeCard(
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                            onClick = { state.openPackIcons(pkg, title, targetApp) },
+                        ) {
+                            OrangeText(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                            OrangeText(pkg, fontSize = 11.sp, color = colors.textSecondary)
                         }
                     }
                 }
-            } else {
-                val (_, pack) = browsing
-                val names = remember(pack, search) {
-                    val q = search.trim().lowercase(Locale.ROOT)
-                    pack.names.filter { it.lowercase(Locale.ROOT).contains(q) }
-                }
-                OrangeSearchBar(query = search, onQueryChange = { search = it }, placeholder = "搜索图标资源名", useGlass = false)
-                Spacer(Modifier.height(8.dp))
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 72.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 340.dp).orangeOverScroll(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(names, key = { it }) { name ->
-                        Column(
-                            modifier = Modifier
-                                .clip(G2RoundedCornerShape(10.dp))
-                                .clickable {
-                                    state.pickPackIcon(pack, name, targetApp)
-                                }
-                                .padding(4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            PackPreviewImage(state.iconLoader, pack, name, 48.dp)
-                            OrangeText(name, fontSize = 10.sp, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+            }
+        } else {
+            val (_, pack) = browsing
+            val names = remember(pack, search) {
+                val q = search.trim().lowercase(Locale.ROOT)
+                pack.names.filter { it.lowercase(Locale.ROOT).contains(q) }
+            }
+            OrangeSearchBar(query = search, onQueryChange = { search = it }, placeholder = "搜索图标资源名", useGlass = false)
+            Spacer(Modifier.height(8.dp))
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 72.dp),
+                modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 16.dp),
+            ) {
+                items(names, key = { it }) { name ->
+                    Column(
+                        modifier = Modifier
+                            .clip(G2RoundedCornerShape(10.dp))
+                            .clickable {
+                                state.pickPackIcon(pack, name, targetApp)
+                            }
+                            .padding(4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        PackPreviewImage(state.iconLoader, pack, name, 48.dp)
+                        OrangeText(name, fontSize = 10.sp, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
