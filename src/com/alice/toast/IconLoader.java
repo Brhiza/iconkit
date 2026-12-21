@@ -79,7 +79,10 @@ final class IconLoader {
         if (key != null && key.startsWith("u/")) return new FileInputStream(LocalIcons.file(app, key));
         if (!isValidKey(key)) throw new FileNotFoundException();
         String id = key.substring(2);
-        if (key.startsWith("s/")) return app.getAssets().open("smartisan/" + id + ".png");
+        if (key.startsWith("s/")) {
+            if (!Product.SMARTISAN) throw new FileNotFoundException();
+            return app.getAssets().open("smartisan/" + id + ".png");
+        }
         if (key.startsWith("r/")) {
             try { return app.getAssets().open("series/" + id + ".webp"); }
             catch (IOException ignored) { return app.getAssets().open("series/" + id + ".png"); }
@@ -93,7 +96,10 @@ final class IconLoader {
         if (key != null && key.startsWith("u/")) return new FileInputStream(LocalIcons.file(context, key));
         if (!isValidKey(key)) throw new FileNotFoundException();
         String id = key.substring(2);
-        if (key.startsWith("s/")) return context.getAssets().open("smartisan/" + id + ".png");
+        if (key.startsWith("s/")) {
+            if (!Product.SMARTISAN) throw new FileNotFoundException();
+            return context.getAssets().open("smartisan/" + id + ".png");
+        }
         if (key.startsWith("r/")) {
             try { return context.getAssets().open("series/" + id + ".webp"); }
             catch (IOException ignored) { return context.getAssets().open("series/" + id + ".png"); }
@@ -104,7 +110,7 @@ final class IconLoader {
     }
 
     boolean hasOriginalAsset(String id) {
-        if (id == null || !id.matches("[a-zA-Z0-9_]+")) return false;
+        if (!Product.SMARTISAN || id == null || !id.matches("[a-zA-Z0-9_]+")) return false;
         try (InputStream ignored = app.getAssets().open("smartisan/" + id + ".png")) {
             return true;
         } catch (IOException e) {

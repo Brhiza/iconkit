@@ -5,17 +5,23 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 NS = '{http://schemas.android.com/apk/res/android}'
+SMARTISAN_DEFAULT_STYLES = frozenset({'toast', 'light'})
 
 
 class Product:
     def __init__(self, root):
         self.root = Path(root).resolve()
         config = json.loads((self.root/'pack.json').read_text(encoding='utf-8'))
-        if set(config) != {'style','updates','grade'} or type(config['grade']) is not bool:
-            raise ValueError('pack.json 必须指定 style、updates 和布尔值 grade')
+        required = {'style', 'updates', 'grade'}
+        keys = set(config)
+        if not required <= keys or not keys <= (required | {'smartisan'}) or type(config['grade']) is not bool:
+            raise ValueError('pack.json 必须指定 style、updates 和布尔值 grade（可选布尔值 smartisan）')
+        if 'smartisan' in config and type(config['smartisan']) is not bool:
+            raise ValueError('pack.json 中 smartisan 必须为布尔值')
         self.style = config['style']
         self.updates = config['updates']
         self.grade = config['grade']
+        self.smartisan = config.get('smartisan', self.style in SMARTISAN_DEFAULT_STYLES)
         if not re.fullmatch('[a-z][a-z0-9_]*', self.style) or not re.fullmatch('[a-z0-9][a-z0-9-]*', self.updates):
             raise ValueError('风格键或更新标识无效')
         self.base = self.style == 'toast'
@@ -46,4 +52,5 @@ class Product:
         fields = {'STYLE':self.style,'NAME':self.name,'CUSTOM':self.custom,'UPDATES':self.updates,'PREFIX':self.prefix}
         constants = [f'    static final String {k}={json.dumps(v,ensure_ascii=False)};' for k,v in fields.items()]
         constants.append('    static final boolean DEVELOPMENT='+str('-dev' in self.version).lower()+';')
+        constants.append('    static final boolean SMARTISAN='+str(self.smartisan).lower()+';')
         return 'package com.alice.toast;\nfinal class Product {\n'+'\n'.join(constants)+'\n}\n'

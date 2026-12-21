@@ -120,7 +120,7 @@ private fun AppsMasterPane(
     val colors = OrangeTheme.colors
     val layoutDir = LocalLayoutDirection.current
     val loaded = state.apps
-    val prefer = state.preferOriginals
+    val prefer = Product.SMARTISAN && state.preferOriginals
     val choices = state.choices
     val q = state.appsQuery.trim().lowercase(Locale.ROOT)
 
@@ -466,7 +466,7 @@ internal fun AppDetailPanel(
                             tone = OrangeTagTone.Primary,
                         )
                         seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
-                        app.byPackage(state.preferOriginals) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
+                        app.byPackage(Product.SMARTISAN && state.preferOriginals) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
                         key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
                         else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)
                     }

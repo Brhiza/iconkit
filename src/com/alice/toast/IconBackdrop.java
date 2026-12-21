@@ -200,7 +200,7 @@ final class IconBackdrop {
 
     boolean applies(String key) {
         return isEnabled() && key != null && (key.startsWith("t/") || key.startsWith("r/")
-                || (official && key.startsWith("s/"))
+                || (Product.SMARTISAN && official && key.startsWith("s/"))
                 || (local && key.startsWith("u/")));
     }
 

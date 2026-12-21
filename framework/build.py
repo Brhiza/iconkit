@@ -110,21 +110,39 @@ def stage_graded(product, work, use_cache):
     return {'version': grade_ver, 'entries': entries}
 
 
+def _write_stripped_tsv(src, dest, expected_cols):
+    lines = []
+    for line in Path(src).read_text(encoding='utf-8').splitlines():
+        if not line:
+            continue
+        fields = line.split('\t')
+        if len(fields) != expected_cols:
+            raise ValueError(f'{src} 列数异常：{len(fields)} != {expected_cols}')
+        lines.append('\t'.join((*fields[:-1], '')))
+    Path(dest).write_text('\n'.join(lines) + ('\n' if lines else ''), encoding='utf-8')
+
+
 def stage(product, work, cache, use_cache):
     from icon_resources import pack
     from templates import build_templates
     assets = work / 'assets'
     assets.mkdir()
-    for name in ('NOTICE.txt', 'aliases.tsv', 'appfilter.xml', 'catalog.tsv', 'drawable.xml',
+    for name in ('NOTICE.txt', 'appfilter.xml', 'drawable.xml',
                  'launcher-labels.tsv', 'no-launcher.tsv', 'search-aliases.tsv'):
         shutil.copyfile(Path('assets') / name, assets / name)
     if (Path('assets') / 'series-icons.tsv').is_file():
         shutil.copyfile(Path('assets') / 'series-icons.tsv', assets / 'series-icons.tsv')
-    from official import write_preferences
-    write_preferences(ROOT, assets / 'official-preferred.tsv')
-    from oem import write_variants
-    write_variants(ROOT, assets / 'official-variants.tsv')
-    shutil.copytree('assets/smartisan', assets / 'smartisan', copy_function=link_or_copy)
+    if product.smartisan:
+        shutil.copyfile(Path('assets/catalog.tsv'), assets / 'catalog.tsv')
+        shutil.copyfile(Path('assets/aliases.tsv'), assets / 'aliases.tsv')
+        from official import write_preferences
+        write_preferences(ROOT, assets / 'official-preferred.tsv')
+        from oem import write_variants
+        write_variants(ROOT, assets / 'official-variants.tsv')
+        shutil.copytree('assets/smartisan', assets / 'smartisan', copy_function=link_or_copy)
+    else:
+        _write_stripped_tsv(Path('assets/catalog.tsv'), assets / 'catalog.tsv', 5)
+        _write_stripped_tsv(Path('assets/aliases.tsv'), assets / 'aliases.tsv', 3)
     res = work / 'res'
     shutil.copytree('res', res, ignore=shutil.ignore_patterns('drawable-nodpi'), copy_function=link_or_copy)
     grade_state = stage_graded(product, work, use_cache)
