@@ -275,7 +275,6 @@ internal fun SeriesIconsPage(
             }
         }
     }
-}
 
 @Composable
 private fun SeriesPreviewRow(
