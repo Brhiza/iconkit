@@ -154,6 +154,12 @@ final class Feedback {
 
     static String buildReportJson(Context ctx, List<Entry> apps, List<RedrawStore.Item> redraws,
                                   Map<String, String> choices, boolean prefer) throws JSONException {
+        return buildReportJson(ctx, apps, redraws, choices, prefer, Collections.emptySet());
+    }
+
+    static String buildReportJson(Context ctx, List<Entry> apps, List<RedrawStore.Item> redraws,
+                                  Map<String, String> choices, boolean prefer,
+                                  java.util.Set<String> enabledSeries) throws JSONException {
         JSONArray entries = new JSONArray();
         for (Entry e : apps) {
             ComponentName c = ComponentName.unflattenFromString(e.id);
@@ -162,7 +168,7 @@ final class Feedback {
                     .put("签名证书SHA256", signerDigests(ctx, c.getPackageName()))
                     .put("主包匹配", entryStatus(e))
                     .put("主包图标", e.toast)
-                    .put("自选方案图标", choices.getOrDefault(e.id, e.key(prefer)))
+                    .put("自选方案图标", choices.getOrDefault(e.id, e.key(prefer, enabledSeries)))
                     .put("手动指定", choices.containsKey(e.id)));
         }
         JSONArray redrawArr = new JSONArray();

@@ -263,8 +263,11 @@ final class ThemeExport implements ThemeArchive.Renderer {
                     float scale=Math.min((float)area.width()/bitmap.getWidth(),(float)area.height()/bitmap.getHeight());
                     if(active!=null) scale*=active.scaleFactor();
                     float x=bitmap.getWidth()*scale/2, y=bitmap.getHeight()*scale/2;
+                    canvas.save();
+                    canvas.clipRect(area);
                     canvas.drawBitmap(bitmap,null,new RectF(area.centerX()-x,area.centerY()-y,
                             area.centerX()+x,area.centerY()+y),paint);
+                    canvas.restore();
                 }
             } finally { bitmap.recycle(); }
         }
@@ -301,7 +304,8 @@ final class ThemeExport implements ThemeArchive.Renderer {
         Bitmap page=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         try {
             Canvas canvas=new Canvas(page);
-            canvas.drawColor(offset==0?0xfffaf5ee:0xff2c3039);
+            boolean darkHero = tone != null && tone.backdrop.needsDarkPreview();
+            canvas.drawColor(offset == 0 ? (darkHero ? 0xff131b26 : 0xfffaf5ee) : 0xff2c3039);
             int cell=Math.min(w/cols,h/rows), half=cell*36/100, clipHalf=cell/2;
             for(int i=0;i<cols*rows;i++) {
                 int x=(2*(i%cols)+1)*w/(2*cols), y=(2*(i/cols)+1)*h/(2*rows);

@@ -52,6 +52,11 @@ def main():
     shared_tables = [
         'design/oem-packages.tsv',
         'assets/search-aliases.tsv',
+        'design/evidence/components-feedback.tsv',
+        'design/evidence/components-oem.tsv',
+        'design/evidence/components-historical.tsv',
+        'design/evidence/manifests.tsv',
+        'design/evidence/vivo-review.tsv',
     ]
     if both_smartisan:
         for file in (
