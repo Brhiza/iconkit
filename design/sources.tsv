@@ -290,7 +290,7 @@ iconf1ae6931	OPPO LAB	系统	吐司专绘
 iconc2cc3b66	小黑屋	玩机工具	吐司专绘
 icon4d2524ae	途虎养车	出行	1.12
 icon31cfc622	翼支付	金融	1.12
-icon51f29e09	电信营业厅	生活服务	1.12
+icon51f29e09	电信营业厅	生活服务	吐司专绘
 icone658a024	肯德基	生活服务	1.12
 icon91bdb59b	花小猪打车	出行	1.12
 icondb31d926	网上国网	生活服务	1.12
@@ -709,7 +709,7 @@ icon71b912ff	一刻相册	摄影	吐司专绘
 icon2777d9ac	百度阅读	新闻阅读	吐司专绘
 icon059ae59e	百合婚恋	社交	吐司专绘
 icon28f53e7e	88共享出行	出行	吐司专绘
-icon6058bc00	交通银行	出行	1.12
+icon6058bc00	交通银行	出行	吐司专绘
 icon64ad12a8	买车宝典	生活服务	吐司专绘
 icon8f139fe6	EVCARD	生活服务	吐司专绘
 iconfae23f6d	暴走漫画	新闻阅读	吐司专绘
@@ -1177,7 +1177,7 @@ icon42070208	待办事项	办公	吐司专绘
 iconaaef2f87	魅族服务	生活服务	吐司专绘
 icon9c1e1240	AR尺子	工具	吐司专绘
 icon4381dc96	蚂蚁财富	金融	吐司专绘
-icon50f5052f	美的美居	智能设备	1.12
+icon50f5052f	美的美居	智能设备	吐司专绘
 iconb5ada207	摩托范	出行	吐司专绘
 iconf15e6c84	魅族社区	社交	吐司专绘
 icon0f3c5108	魅族商城	购物	吐司专绘
@@ -1816,7 +1816,7 @@ icondae4dfd5	德施曼智能	智能设备	吐司专绘
 icon84382d3c	乐刻运动	运动健康	吐司专绘
 icon9f20152b	小云雀	AI助手	1.11
 icone5628d54	点点	其他	吐司专绘
-icon6c6f3039	千问	AI助手	1.11
+icon6c6f3039	千问	AI助手	吐司专绘
 icon690ac6de	野草助手	工具	吐司专绘
 icon31f9c4fb	电视微助手	娱乐	吐司专绘
 icon3509d00c	格力销售系统	办公	吐司专绘
@@ -3870,3 +3870,44 @@ toast_mail_dc05a6babe	Poppin	美化	吐司专绘
 toast_mail_0edfbd83c1	云·原神	游戏	吐司专绘
 toast_mail_5f898d026c	JMComic2	阅读	吐司专绘
 toast_mail_1c5263a11c	星调	系统工具	吐司专绘
+toast_mail_ab1ffc1985	Sense2图标包	美化	吐司专绘
+toast_mail_113f28941a	海雀	智能设备	吐司专绘
+toast_mail_9d70f03f0a	中银跨境GO	金融	吐司专绘
+toast_mail_cff9fdce17	大马猴	娱乐	吐司专绘
+toast_mail_9b79107fca	兜风	出行	吐司专绘
+toast_mail_5a5448a9ee	极品飞车：最高通缉	游戏	吐司专绘
+toast_mail_048038f766	华为创新研究	健康	吐司专绘
+toast_mail_fb9fdc82ed	BILIBILIAS	娱乐	吐司专绘
+toast_mail_8f0f49074d	川骨通	健康	吐司专绘
+toast_mail_c4e74de320	通联好老板	金融	吐司专绘
+toast_mail_46470e4f77	视频转换器	摄影	吐司专绘
+toast_mail_c547ef95c0	风云学习宝	教育	吐司专绘
+toast_mail_bb0b92a542	有道词典	教育	吐司专绘
+toast_mail_9a8fdd6741	AiPPT制作师VIP版	办公	吐司专绘
+toast_mail_03d70d47f3	Device Info	玩机工具	吐司专绘
+generic_bank_red	银行卡 · 红	金融	吐司专绘
+generic_bank_blue	银行卡 · 蓝	金融	吐司专绘
+generic_bank_green	银行卡 · 绿	金融	吐司专绘
+generic_bank_gold	银行卡 · 金	金融	吐司专绘
+generic_bank_black	银行卡 · 黑金	金融	吐司专绘
+generic_drive_blue	云盘 · 蓝	工具	吐司专绘
+generic_drive_indigo	云盘 · 靛蓝	工具	吐司专绘
+generic_drive_teal	云盘 · 青绿	工具	吐司专绘
+generic_drive_orange	云盘 · 暖橙	工具	吐司专绘
+generic_drive_slate	云盘 · 钛灰	工具	吐司专绘
+generic_video_red	影视 · 红	娱乐	吐司专绘
+generic_video_blue	影视 · 蓝	娱乐	吐司专绘
+generic_video_green	影视 · 绿	娱乐	吐司专绘
+generic_video_purple	影视 · 紫	娱乐	吐司专绘
+generic_video_amber	影视 · 琥珀	娱乐	吐司专绘
+generic_music_red	音乐 · 红	娱乐	吐司专绘
+generic_music_green	音乐 · 绿	娱乐	吐司专绘
+generic_music_blue	音乐 · 蓝	娱乐	吐司专绘
+generic_music_purple	音乐 · 紫	娱乐	吐司专绘
+generic_music_amber	音乐 · 暖黄	娱乐	吐司专绘
+toast_mail_17abfb06eb	聚合彩种	工具	吐司专绘
+toast_mail_22de64bf3c	电影猎手	娱乐	吐司专绘
+toast_mail_381cf391d0	达州银行	金融	吐司专绘
+toast_mail_58493bbf9b	畅片	摄影	吐司专绘
+toast_mail_70f458d500	in动	工具	吐司专绘
+toast_mail_b07a46a324	91毒舌电影	娱乐	吐司专绘

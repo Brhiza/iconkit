@@ -230,7 +230,7 @@ icondedac5a0	7	Overlapping blue and green speech balloons
 icon2d1ef46c	7	White compact car resting on light blue cloud
 iconb34ebf01	7	Ruby pocket dictionary with golden ribbon and gilt edges
 icon71adb497	7	Clear round magnifier with cyan handle and sparkle
-icon6cc8d834	7	Interlinked red speech bubbles forming paper airplane
+icon6cc8d834	maildec21c_rep_toast_01-v1	一架青釉投递滑道用黑灰金属折成S形，青色折面连接两段开放的信槽。
 icon8ac0282c	7	Turquoise water droplet sweeping away gray dust
 icon1d835ef5	7	Blue driving manual with red learner steering wheel
 icon1863c655	7	Open brown carton under steel magnifying glass
@@ -751,7 +751,7 @@ icon2a07a875	21	White kiwi bird perched on blue glass globe
 iconabe72a75	21	Walnut bookshelf filled with colorful miniature spines
 icon41adcc56	21	Open midnight book beneath golden crescent
 icon205eaf4a	21	Green enamel lightbulb with white paw filament
-iconbac062af	21	Teal city card with stone arched gateway
+iconbac062af	maildec21c_rep_toast_02-v1	五瓣暖粉渐变珐琅梅花徽章，花瓣内轻浮雕一抹青绿城墙垛口剪影，取代通用拱门强化南京辨识
 iconfb3946eb	21	Lime running shoe over curving orange track
 icon7e6b6e90	21	Silver music note carrying a folded blue lyric sheet
 icon1fdefcc8	22	Yellow striped takeaway stall with black kangaroo emblem
@@ -1785,7 +1785,7 @@ toast_oneanime	1.6.0-02	红白放映机
 toast_anx_reader	1.6.0-02	紫色展开书
 toast_venera	1.6.0-02	橙色行星漫画册
 toast_openlist	1.6.0-02	蓝色云文件柜
-toast_flclash	1.6.0-02	红蓝折叠风车
+toast_flclash	maildec21c_rep_toast_01-v1	用两段斜置的桃紫玻璃拨杆和下方圆形定位孔组成流量切换器，省去外框。
 toast_binaryeye	1.6.0-02	条码扫描镜头
 toast_phyphox	1.6.0-02	橙色示波器
 toast_openkeychain	1.6.0-02	金属钥匙环
@@ -1849,7 +1849,7 @@ toast_lenovo_cloud	1.6.2-01	云端硬盘
 toast_moto_connect	1.6.2-01	手机与电脑
 toast_redmagic_bbs	1.6.2-01	红黑游戏气泡
 toast_shark_forum	1.6.2-01	鲨鱼鳍气泡
-toast_zte_home	1.6.2-01	智能小屋
+toast_zte_home	maildec21c_rep_toast_01-v1	以蓝紫珐琅双钩做成相扣的智能联动开关，奶白内芯露出相向的折角槽。
 toast_nothing_x	1.6.2-01	透明耳机
 toast_sam_pentastic	1.6.2-01	触控笔笔尖
 toast_vivo_ime	1.6.3-01	蓝色键盘
@@ -2307,7 +2307,7 @@ toast_mail_7f67f0e598	maildec18_01-v1	黑胡桃版样盒掀盖露出一枚白色
 toast_mail_bc5b2c007b	maildec18_01-v1	红漆唱片压在黄铜环上，正中露一枚圆形蓝玻璃轴帽
 toast_mail_e2072dd3d0	maildec18_01-v1	青柠绿桌面通话座托白色麦克风，黑色起伏底缘像对话框
 toast_mail_da818ac324	maildec18_01-v1	蓝玻璃显示屏夹在两根调光导轨中，黄和玫红旋钮分居左右
-toast_mail_c7ccabeb9d	maildec18_01-v1	朱红珐琅五瓣旋叶扣住白瓷硬币槽
+toast_mail_c7ccabeb9d	maildec21c_redo_toast_r1_rep_01-v1	用错开的红色短瓣砖围出斜折的奶白N形空槽，左右各留两级轮廓台阶。；返修重点：红花中心是一条白底横杠，外观近似禁止符号，丢失南京银行的折线N。 下版：红珐琅瓣片从中央旋拢，瓣缘本身交错成两段折角，围出白色N形通孔。
 toast_mail_f1fc1784e4	maildec18_01-v1	燕麦色木雕橡实扣进焦糖棕壳，蒂朝右上
 toast_mail_ef72f19024	maildec18_01-v1	墨蓝搪瓷色样架上立赭橙拱顶，下面滑出浅蓝样片
 toast_mail_b71bd2dab8	maildec18_01-v1	蜂蜜黄玻璃灯泡坐在带铜槽的短灯座里
@@ -2374,7 +2374,7 @@ toast_mail_427786a535	maildec18_06-v1	青绿搪瓷样夹掀起一片蓝到绿的
 toast_mail_2e1919fdfa	maildec18_07-v1	珊瑚红小烤盘托一枚奶白可颂，黑烤纹成向内卷的弧
 toast_mail_93e66d1ec6	maildec18_07-v1	深蓝金属起跑台发射一枚白瓷小火箭，尾迹三条银线
 toast_mail_4edd92d3c6	maildec18_07-v1	冰蓝烤漆车钥匙露出银白 H 框与深蓝握柄
-toast_mail_801a3fa033	maildec18_07-v1	靛蓝漆取料箱抬起白瓷小铲，红色短柄露于右上
+toast_mail_801a3fa033	maildec21c_rep_toast_02-v1	钴蓝磨砂手提应用工具袋正面嵌白瓷圆角应用方块，右侧斜插一把银钢木柄小巧工具铲，强化应用商店与挖软特征
 toast_mail_33080d1239	maildec18_07-v1	青蓝珐琅网锁挂一枚白色无线钥匙，钥齿收成两道弧
 toast_mail_83651426ac	maildec18_07-v1	宝蓝玻璃云盒托一枚白瓷飞鸟形卡槽，鸟尾挑出盒沿
 toast_mail_ea2cc99eb6	maildec18_07-v1	灰米色老式 CRT 显示器嵌墨绿玻璃小窗，下有琥珀开键
@@ -2402,7 +2402,7 @@ toast_mail_5de87029e0	maildec18_redo_toast_r1_02-v1	红釉聊天小喇叭上卧�
 toast_mail_6655fa311a	maildec18_redo_toast_r1_02-v1	朱红漆乐器键槽里嵌两段银红上升音阶，末端露暖粉；返修重点：48 px 的金杆和多段阶梯先读成走势图，红壳像通用面板 → 去掉金杆，把原标单个折角做成两级连体音键，嵌入窄乐器键槽
 toast_mail_6c69d0f5c7	maildec18_redo_toast_r1_02-v1	钴蓝烤漆面板上横放两根白瓷减号拨片，之间留缝；返修重点：两枚白横清楚，但蓝色圆角板与白色药丸形部件近似加厚原标 → 改成有滑槽、端止和双拨片行程的窄蓝开关。
 toast_mail_74a4b89728	maildec18_redo_toast_r1_02-v1	墨蓝接口面板露出青色接线槽，两档航线示意用嵌线；返修重点：两道短电路和接口在 48 px 像通用网口，原标的荧蓝导向感丢失 → 让两条发光轨迹从接口导向两个不同出口，用墨蓝与冷蓝明暗突出分流。
-toast_mail_93c8a35501	maildec18_redo_toast_r1_02-v1	黑木取景框嵌窄金线，左上内湾托微微凸起的黄铜标记环；返修重点：黑色取景区封实，黄铜环和细线像贴在底板上 → 改成镂空黑木取景架，把圆环嵌入左上内湾并保留窄金线。
+toast_mail_93c8a35501	maildec21c_rep_toast_02-v1	深炭灰金属实心电影监看屏配香槟金窄框，左上嵌红金录制指示圆灯，屏面映出浅灰构图辅助线，深浅底48px均轮廓扎实
 toast_mail_97b90ddfbd	maildec18_redo_toast_r1_02-v1	蓝珐琅卡匣夹一枚白边通信卡，右上露两道无线银线；返修重点：金色芯片抢掉蓝白识别，银波浮在卡包外，缩小像普通 SIM 卡管理 → 放大蓝白区域，将两道波纹做成白卡上角的开槽。
 toast_mail_a833bc2157	maildec18_redo_toast_r1_03-v1	翡翠玻璃折带扣在蓝色放映轴上，轴口做播放角；返修重点：翡翠带卷成横绕圆轴的螺旋，原标向右折角丢失 → 让玻璃带在轴前形成清楚的右指两折，下折面露蓝，播放缺口移到折角。
 toast_mail_ade5463c3a	maildec18_redo_toast_r1_03-v1	白瓷铺排样板夹围住两枚炭黑小圆标样，右侧掀一角；返修重点：黑圆与卷角缩小后像笑脸便签夹，图标样板读不出来 → 改成一圆一竖两种炭黑标样，翻页露出第二层排样网格。
@@ -2453,7 +2453,7 @@ toast_mail_b960acb1e9	maildec18_clear_toast_r1_01-v1	一枚正面朝前的炭黑
 toast_mail_d36b20cc4d	maildec18_clear_toast_r1_01-v1	两枚宽边搪瓷唱片索引签同向斜挂，前方乳白签的左上角有一个完全透底的圆孔，中央挖出贯穿前后的大斜方窗，钴蓝后签向右错开只露一道宽折肩，两个孔里都能看见背景。
 toast_mail_de23410969	maildec18_clear_toast_r1_01-v1	两块象牙白瓷样像展开的扇页，一块宽矮的向左前翻下，一块窄高的向右后立起，错开的上下边围出一道斜向咬合缝，缝的后侧中央只露一短截绯红榫舌。
 toast_mail_b07ea9fc5f	maildec18_clear_toast_r2_01-v1	三枚冰蓝到靛蓝的半透明玻璃色样横向叠成一颗短胶囊，左端齐平圆收，右端从上到下各退一大级，露出三条宽亮的水平玻璃边。
-toast_mail_dbf937ee3a	maildec18_clear_toast_r2_01-v1	一枚正面朝前的厚瓷导线扣用奶白正面围成大圆孔，右下切开一道直通外缘的宽口，下端水平伸成宽平脚，整圈外壁烧成绯红釉。
+toast_mail_dbf937ee3a	maildec21c_rep_toast_02-v1	朱红烤漆圆形指南针壳内嵌奶白斜切弧形Q环，右下方伸出利落白金指针尾标，清晰还原Q字形绝不画成Ω
 toast_mail_ee55db3fe0	maildec18_clear_toast_r2_01-v1	一枚立起的厚橘片由鲜红外皮包住整面橙色果肉，右下削去一大角形成向外敞开的直角缺口，切面露出一道粗而清楚的奶白橘络。
 toast_mail_9b72bf7bf4	maildec18_clear_toast_r3_01-v1	一整块朱红釉陶捏成横卧的粗弯虫，左端短尾翘成方肘，宽腹沿底部向右回卷成一颗探出轮廓的大圆头，头上嵌一颗醒目的奶白圆眼，头尾之间敞开一道宽缺口。
 toast_mail_c8c8806347	maildec18_clear_toast_r4_01-v1	一块正视的朱橙色方形搪瓷桌面翻板，下三分之一整片向前卷成洋紫色宽沿，右上角切出朝上和朝右敞开的大方缺口，一枚奶白大圆钮半嵌在缺口底边，钮顶与右侧各留至少半个钮径的透空。
@@ -2873,3 +2873,48 @@ toast_mail_dc05a6babe	maildec21b_redo_toast_r2_01-v1	四片彩色漆面样片叠
 toast_mail_0edfbd83c1	maildec21b_redo_toast_r3_01-v1	奶白云形游戏机在下沿伸出一枚靛蓝四芒方向键，右侧只留一个小金键。；返修重点：奶白云和靛蓝四芒可见，也去掉了白三角，但四芒仍落在云的下沿，48 px 更像通用云工具，缺少原标发饰的位置关系 → 将靛蓝尖角四芒嵌入云的上缘，保留小金键并拉开高低位置。
 toast_mail_5f898d026c	maildec21b_redo_toast_r3_01-v1	橙色漫画册翻出蓝色分镜页，银白折页的尖角盖住页边。；返修重点：银白发帘、蓝眼与橙书脊都能辨认，但发帘下仍是单独一排蓝分镜，整体沿用像素稿的上下关系 → 用一张从书脊掀起的跨页做主体，卷页底缘直接构成发帘，两枚蓝孔落在同一张纸上，去掉下栏。
 toast_mail_1c5263a11c	maildec21b_clear_toast_r1_01-v1	两根粗银轨从右侧深蓝滑座平行伸向左边，左半段轨间透空、两个轨端各自伸出，上轨外缘切一道宽方口，右侧一颗大白四芒星用粗滑脚卡进蓝槽。
+toast_mail_ab1ffc1985	maildec21c_02-v1	一只枪灰圆规仪表圈扣住蓝灰图标色板，表面刻三道宽网格。
+toast_mail_113f28941a	maildec21c_01-v1	黑瓷云台摄像机托住白色球头，橙色遮光檐翘成海雀的短喙。
+toast_mail_9d70f03f0a	maildec21c_01-v1	深绿护照夹夹住两枚乳白地球形压印的汇兑币，一枚露出银行圆孔。
+toast_mail_cff9fdce17	maildec21c_01-v1	焦糖木剧院手偶探出圆耳和桃色脸，黑色短弧刻出笑口。
+toast_mail_9b79107fca	maildec21c_01-v1	黄色搪瓷仪表罩包住一支黑色转向箭头，箭头沿弯道槽向右折回。
+toast_mail_5a5448a9ee	maildec21c_01-v1	一辆银色街车沿弯曲柏油弯道侧滑，红尾灯与黑胎占住轮廓重心。
+toast_mail_048038f766	maildec21c_01-v1	青绿色实验夹具托起蓝色六角样本管，夹臂之间留出三道宽缝。
+toast_mail_fb9fdc82ed	maildec21c_01-v1	深玫瑰小电视把奶白下载托盘从屏底推出，顶上留两支张开的短天线。
+toast_mail_8f0f49074d	maildec21c_01-v1	一枚棕色理疗球被黄绿两片弹性支具扣住，白色缝隙沿球面弯成双曲线。
+toast_mail_c4e74de320	maildec21c_01-v1	金黄收款机顶部长出焦橙猴耳，奶白面部的圆孔和短斜槽做成眨眼。
+toast_mail_46470e4f77	maildec21c_01-v1	一台青蓝色台钳从两侧夹住奶白卷轴，出口露一截方孔胶片。
+toast_mail_c547ef95c0	maildec21c_01-v1	湖蓝活页夹夹住斜插的白色练习卡，卡面用一笔红色勾线卷出满分笔势。
+toast_mail_bb0b92a542	maildec21c_01-v1	朱橙随身词典沿书脊开成白色 U 形书口，两侧各露一张纸签。
+toast_mail_9a8fdd6741	maildec21c_01-v1	蓝色小投影机露出奶白半环头罩，紫色镜头照出一张扇开的演示页。
+toast_mail_03d70d47f3	maildec21c_01-v1	靛灰诊断仪夹住一块正面手机电路板，白色探针插入侧边触点。
+icon50f5052f	maildec21c_rep_toast_01-v1	青蓝家电控制旋钮从左侧伸出环形指槽，在白瓷面板切出一体的M与两道短信号弧。
+generic_bank_red	maildec21c_generic_01-v1	斜立绯红拉丝金属银行卡，左中嵌暖金圆角芯片，右上微带细斜高光，与同系银行卡造型统一
+generic_bank_blue	maildec21c_generic_01-v1	斜立钴蓝拉丝金属银行卡，左中嵌银白圆角芯片，右上微带细斜高光，与同系银行卡造型统一
+generic_bank_green	maildec21c_generic_01-v1	斜立翠绿拉丝金属银行卡，左中嵌暖金圆角芯片，右上微带细斜高光，与同系银行卡造型统一
+generic_bank_gold	maildec21c_generic_01-v1	斜立香槟金拉丝金属银行卡，左中嵌古铜圆角芯片，右上微带细斜高光，与同系银行卡造型统一
+generic_bank_black	maildec21c_generic_01-v1	斜立曜石黑拉丝金属银行卡，左中嵌暖金圆角芯片，卡沿勾细暖金高光边，与同系银行卡造型统一
+generic_drive_blue	maildec21c_generic_01-v1	圆角银灰铝合金桌面云硬盘微斜平置，顶面嵌钴蓝透亮立体云窗，前缘微露细蓝灯带，与同系云盘统一
+generic_drive_indigo	maildec21c_generic_01-v1	圆角银灰铝合金桌面云硬盘微斜平置，顶面嵌靛蓝透亮立体云窗，前缘微露细紫蓝灯带，与同系云盘统一
+generic_drive_teal	maildec21c_generic_01-v1	圆角银灰铝合金桌面云硬盘微斜平置，顶面嵌青绿透亮立体云窗，前缘微露细青灯带，与同系云盘统一
+generic_drive_orange	maildec21c_generic_01-v1	圆角银灰铝合金桌面云硬盘微斜平置，顶面嵌暖橙透亮立体云窗，前缘微露细橙灯带，与同系云盘统一
+generic_drive_slate	maildec21c_generic_01-v1	圆角银灰铝合金桌面云硬盘微斜平置，顶面嵌深钛灰透亮立体云窗，前缘微露细白灯带，与同系云盘统一
+generic_video_red	maildec21c_generic_01-v1	暗框绯红烤漆迷你影院放映机机身微倾，正面居中嵌晶透奶白播放三角，侧面露一角银金属镜头环，与同系影视统一
+generic_video_blue	maildec21c_generic_01-v1	暗框钴蓝烤漆迷你影院放映机机身微倾，正面居中嵌晶透奶白播放三角，侧面露一角银金属镜头环，与同系影视统一
+generic_video_green	maildec21c_generic_01-v1	暗框翠绿烤漆迷你影院放映机机身微倾，正面居中嵌晶透奶白播放三角，侧面露一角银金属镜头环，与同系影视统一
+generic_video_purple	maildec21c_generic_01-v1	暗框靛紫烤漆迷你影院放映机机身微倾，正面居中嵌晶透奶白播放三角，侧面露一角银金属镜头环，与同系影视统一
+generic_video_amber	maildec21c_generic_01-v1	暗框琥珀金烤漆迷你影院放映机机身微倾，正面居中嵌晶透奶白播放三角，侧面露一角银金属镜头环，与同系影视统一
+generic_music_red	maildec21c_generic_01-v1	微微立起的绯红纸感唱片封套左侧配奶白细纹，右侧半露出深黑光泽黑胶唱片及同色圆心标，与同系音乐统一
+generic_music_green	maildec21c_generic_01-v1	微微立起的翠绿纸感唱片封套左侧配奶白细纹，右侧半露出深黑光泽黑胶唱片及同色圆心标，与同系音乐统一
+generic_music_blue	maildec21c_generic_01-v1	微微立起的钴蓝纸感唱片封套左侧配奶白细纹，右侧半露出深黑光泽黑胶唱片及同色圆心标，与同系音乐统一
+generic_music_purple	maildec21c_generic_01-v1	微微立起的靛紫纸感唱片封套左侧配奶白细纹，右侧半露出深黑光泽黑胶唱片及同色圆心标，与同系音乐统一
+generic_music_amber	maildec21c_generic_01-v1	微微立起的暖黄纸感唱片封套左侧配奶白细纹，右侧半露出深黑光泽黑胶唱片及同色圆心标，与同系音乐统一
+icon6058bc00	maildec21c_redo_toast_r1_rep_01-v1	用蓝色错层砖砌出左高右低的钱柜门，圆角方孔下侧伸出短块，形成b标志内卷与圆点结构。；返修重点：保险柜中心的双箭头易被读作快进，交通银行的蓝色小写b与圆点均消失。 下版：将深蓝珐琅柜门的把手改成内卷的蓝色b形锁舌，浅钢边只保留左侧细铰链。
+toast_mail_17abfb06eb	maildec21c_redo_toast_r1_01-v1	一枚桃红弧形摇号轮包着两枚乳白小球，外圈露出相反方向的笑形开口。；返修重点：桃红外壳围住乳白球的主轮廓与方糖稿接近，缺少相反方向的开口 → 将两道开口做成分处轮缘两侧的落球槽，并露出机械摇号轮的转轴。
+toast_mail_22de64bf3c	maildec21c_redo_toast_r1_01-v1	一枚淡金三角放映镜罩合拢在琥珀镜片外，中央用一条黑色瞄准缝辨识。；返修重点：闭合金色三角内嵌完整眼睛与方糖同批近似，主要差别是质感和瞳孔 → 将三角拆成三片会合的光阑罩片，让黑色瞄准缝从罩片之间穿过琥珀镜头。
+toast_mail_381cf391d0	maildec21c_redo_toast_r1_01-v1	一枚棕铜收款印形成四向翻耳，乳白珐琅围出正中央的菱形孔。；返修重点：中央菱孔尚可辨认，乳白外缘却收成圆润菱形且装上圆底座，原标外部四向翻耳不见 → 取消圆底座，将四向翻耳做成棕铜印章的握持结构，保留珐琅菱孔。
+toast_mail_58493bbf9b	maildec21c_redo_toast_r1_01-v1	黑漆场记板抬起一根银色铰接拍板，板身下缘收成切开的斜楔。；返修重点：常规黑白条纹场记板与像素同批的主体近似，原标下缘的斜楔丢失 → 改为银色无条纹窄拍杆，下部把右倾斜楔做成明显的承力边。
+toast_mail_70f458d500	maildec21c_redo_toast_r1_01-v1	一枚蓝紫计步夹扣住白色鞋带，黄釉计步刻度集中在折角。；返修重点：鞋面和鞋带在右下方硬截成一块，48 px 视觉重心落在浅色鞋面 → 去掉整片鞋面，只让一圈完整白鞋带从计步夹折角穿过，突出蓝紫夹体与黄刻度。
+toast_mail_b07a46a324	maildec21c_redo_toast_r1_01-v1	黄漆电影放映机的黑色出片口垂下一段弯舌形胶片，顶部留一道短横凹槽。；返修重点：黑口伸出的是普通方孔胶片，48 px 只像通用放映机，原版的毒舌识别点消失 → 把出口放大，胶片前段折成短粗弯舌，减少片盘小孔。
+icon51f29e09	maildec21c_redo_toast_r2_rep_01-v1	钴蓝阶梯架从左上向中央咬合成电信回旋钩，两处奶白方口分出标志的上下转折。；返修重点：maildec21c_redo_toast_r1_rep_01/v1：蓝弧、白色实心填块与粗竖杆在深浅底 48 px 都挤成近似货币符号的双折钩，原标细长的竖钩和右上断口不明显。下版去掉白色填块，用一条开口斜蓝弧穿过细长竖向联接钩，伸出右上断口，以细倒角表达材质。
+icon6c6f3039	toast_style_v2_qwen-v1	严格0°正视的一枚精工圆形AI徽章，参考样板中ChatGPT与网易云音乐的比例与工艺：圆盘采用温润哑光钴蓝阳极氧化铝微凸盘面，外沿配一圈极细拉丝银金属倒角环；盘面中央占高度约60%精准立体浮雕千问官方标志——三段完全旋转对称、边缘利落的暖象牙白哑光陶瓷阶梯折臂，自然围出正中央尖端朝下的倒三角钴蓝负形，折臂与盘面间仅留1–2px克制内接触影；整体仅柔和左上顶光、零塑料油亮反光、外轮廓100%透明刀切无外部底影，无任何文字与装饰星芒。
