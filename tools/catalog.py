@@ -46,6 +46,18 @@ def main():
     for key, labels in launcher_labels:
         require(key in names and all(label.strip() for label in labels.split('|')), f'launcher-labels 无效: {key}')
 
+    core_path = root / 'design/core-apps.tsv'
+    if core_path.is_file():
+        core_seen = set()
+        for row in read_tsv(core_path):
+            require(len(row) == 4, f'core-apps.tsv 列数无效: {row}')
+            cid, tier, track, sources = row
+            require(cid in names and cid not in core_seen, f'core-apps.tsv ID 无效或重复: {cid}')
+            require(cid != 'toast_self' and not cid.startswith('calendar_d'), f'core-apps.tsv 不应包含自身或日期页: {cid}')
+            require(tier in ('T1', 'T2'), f'core-apps.tsv 梯队无效: {cid} ({tier})')
+            require(track.strip() and sources.strip(), f'core-apps.tsv 分类或榜单来源为空: {cid}')
+            core_seen.add(cid)
+
     series_path = assets / 'series-icons.tsv'
     if series_path.is_file():
         series_dir = assets / 'series'
