@@ -47,7 +47,6 @@ internal fun ExportScreen(
     val colors = OrangeTheme.colors
     val layoutDir = LocalLayoutDirection.current
     val rec = ExportDialog.recommendedForDevice()
-    val profile = state.toneProfile
 
     Column(
         modifier = Modifier
@@ -84,60 +83,41 @@ internal fun ExportScreen(
                     Spacer(Modifier.height(12.dp))
                 }
 
-                OrangePreferenceCategory(title = "外观与微调") {
-                    if (Product.SMARTISAN) {
-                        OrangeSwitchPreference(
-                            title = "优先使用锤子原版",
-                            summary = "按已核对的官方原图匹配，缺图保留吐司原创",
-                            checked = state.preferOriginals,
+                OrangeCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            OrangeText(
+                                text = "当前外观",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.textPrimary,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            OrangeText(
+                                text = state.exportSummary(),
+                                fontSize = 12.sp,
+                                color = colors.textSecondary,
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        OrangeButton(
+                            onClick = { state.openAppearance(AppearanceTab.BACKDROP) },
                             enabled = !state.exportBusy,
-                            onCheckedChange = { state.setPreferOriginalsValue(it) },
-                        )
-                        OrangePreferenceDivider()
+                            style = OrangeButtonStyle.Secondary,
+                            minHeight = 34.dp,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        ) {
+                            OrangeText("微调", fontSize = 13.sp, color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                        }
                     }
-                    val activeSeriesCount = state.enabledSeries.size
-                    val deviceSeriesHits = state.apps?.entries?.count {
-                        it.id !in state.choices && it.isSeriesReplaced(state.enabledSeries)
-                    }
-                    OrangeNavigationPreference(
-                        title = "优先使用系列图标",
-                        summary = "银行、网盘、影视、音乐等同类统一外形，点击勾选并预览替换",
-                        value = when {
-                            activeSeriesCount == 0 -> "关闭"
-                            deviceSeriesHits != null -> "已选 $activeSeriesCount 类 · $deviceSeriesHits 款"
-                            else -> "已选 $activeSeriesCount 类"
-                        },
-                        enabled = !state.exportBusy,
-                        leading = { ToastGridIcon(size = 20.dp, tint = colors.primary) },
-                        onClick = { state.showSeriesSheet = true },
-                    )
-                    OrangePreferenceDivider()
-                    OrangeNavigationPreference(
-                        title = "图标底板",
-                        summary = "自由启用液态玻璃、曜石暗、浅混搭等底板与微调",
-                        value = profile.backdrop.summary(),
-                        enabled = !state.exportBusy,
-                        leading = { ToastBackdropIcon(size = 20.dp, tint = colors.primary) },
-                        onClick = { state.showBackdropSheet = true },
-                    )
-                    OrangePreferenceDivider()
-                    OrangeNavigationPreference(
-                        title = "全局图标微调",
-                        summary = "调整整套吐司原创大小、亮度与冷暖",
-                        value = if (profile.global.isDefault) "默认" else profile.global.summary(),
-                        enabled = !state.exportBusy,
-                        leading = { ToastTuneIcon(size = 20.dp, tint = colors.primary) },
-                        onClick = { state.showGlobalToneSheet = true },
-                    )
-                    OrangePreferenceDivider()
-                    OrangeNavigationPreference(
-                        title = "单枚图标微调",
-                        summary = "单枚参数优先于全局",
-                        value = if (profile.overrideCount() == 0) "0 枚" else "${profile.overrideCount()} 枚",
-                        enabled = !state.exportBusy,
-                        leading = { ToastRedrawIcon(size = 20.dp, tint = colors.primary) },
-                        onClick = { state.showOverrideListSheet = true },
-                    )
                 }
 
                 Spacer(Modifier.height(14.dp))
@@ -161,7 +141,7 @@ internal fun ExportScreen(
                         Triple(ExportDialog.HONOR, "完整主题壳，自动控容 ≤96 MB", rec == ExportDialog.HONOR),
                         Triple(ExportDialog.XIAOMI, "完整主题壳，需设计师或工具导入", rec == ExportDialog.XIAOMI),
                         Triple(ExportDialog.OPPO, "ColorOS 12+ 建议直接用 APK", rec == ExportDialog.OPPO),
-                    )
+                    ).sortedByDescending { it.third }
                     themes.forEachIndexed { idx, (fmt, sub, isRec) ->
                         if (idx > 0) OrangePreferenceDivider()
                         ExportFormatRow(

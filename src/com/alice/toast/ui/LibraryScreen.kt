@@ -2,6 +2,7 @@ package com.alice.toast
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,7 @@ import com.orange.ui.OrangeBannerTone
 import com.orange.ui.OrangeButton
 import com.orange.ui.OrangeButtonStyle
 import com.orange.ui.OrangeCard
+import com.orange.ui.OrangeChip
 import com.orange.ui.OrangeDivider
 import com.orange.ui.OrangeEmptyState
 import com.orange.ui.OrangeListItem
@@ -107,10 +109,19 @@ internal fun LibraryScreen(
                             onDismiss = null,
                         )
                     }
+                } else if (!state.picking && state.choosingTarget == null) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                    ) {
+                        AppearanceQuickPane(state)
+                    }
                 } else {
                     OrangeEmptyState(
                         title = "选择一枚图标查看详情",
-                        description = "可在右侧直接收藏、单枚微调或标记不满意重绘。",
+                        description = "可在右侧直接确认选图。",
                         icon = { ToastGridIcon(size = 32.dp, tint = OrangeTheme.colors.textTertiary) },
                     )
                 }
@@ -177,7 +188,7 @@ private fun LibraryMasterPane(
             Spacer(Modifier.width(10.dp))
             Row(
                 modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.Bottom,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 OrangeText(
                     text = Product.NAME,
@@ -188,13 +199,37 @@ private fun LibraryMasterPane(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.width(6.dp))
-                OrangeText(
-                    text = "v${state.versionName}",
-                    fontSize = 12.sp,
-                    color = colors.textTertiary,
-                    maxLines = 1,
-                    modifier = Modifier.padding(bottom = 2.dp),
-                )
+                Row(
+                    modifier = Modifier
+                        .clip(G2RoundedCornerShape(8.dp))
+                        .then(
+                            if (!state.picking) {
+                                Modifier.clickable(enabled = !state.checkingUpdate) {
+                                    state.checkUpdates(manual = true)
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .padding(horizontal = 6.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OrangeText(
+                        text = if (state.checkingUpdate) "检查中…" else "v${state.versionName}",
+                        fontSize = 12.sp,
+                        color = colors.textTertiary,
+                        maxLines = 1,
+                    )
+                    if (state.hasPendingUpdateReminder && !state.picking) {
+                        Spacer(Modifier.width(4.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(colors.primary),
+                        )
+                    }
+                }
             }
             if (state.redrawItems.isNotEmpty() && !state.picking && state.choosingTarget == null) {
                 Box(
@@ -329,9 +364,14 @@ private fun LibraryMasterPane(
                             HomeOverviewCard(state)
                         }
                     }
+                    if (!state.picking && state.choosingTarget == null) {
+                        item(key = "appearance_quick_bar", span = { GridItemSpan(maxLineSpan) }) {
+                            AppearanceQuickBar(state)
+                        }
+                    }
                     items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
                         val isOrig = state.isOriginal(icon)
-                        val key = icon.key(isOrig)
+                        val key = state.libraryPreviewKey(icon)
                         val tone = state.toneProfile.resolve(key)
                         val hasOverride = state.toneProfile.hasOverride(key)
                         val markedRedraw = !isOrig && state.hasRedraw(icon.id)
@@ -476,13 +516,62 @@ private fun HomeOverviewCard(state: ToastAppState) {
                 icon = { ToastExportIcon(size = 14.dp, tint = colors.textPrimary) },
                 onClick = { state.showQuickExportSheet = true },
             )
-            OverviewActionButton(
-                label = if (state.checkingUpdate) "检查中" else "检查更新",
-                highlighted = false,
-                enabled = !state.checkingUpdate,
-                modifier = Modifier.weight(1f),
-                icon = { ToastRefreshIcon(size = 14.dp, tint = colors.textPrimary) },
-                onClick = { state.checkUpdates(manual = true) },
+        }
+    }
+}
+
+@Composable
+private fun AppearanceQuickBar(state: ToastAppState) {
+    val backdrop = state.toneProfile.backdrop
+    val global = state.toneProfile.global
+    val overrideCount = state.toneProfile.overrideCount()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OrangeChip(
+            label = if (backdrop.isEnabled) "底板 · ${backdrop.styleName()}" else "底板",
+            selected = backdrop.isEnabled,
+            enabled = !state.exportBusy,
+            minHeight = 32.dp,
+            onClick = { state.openAppearance(AppearanceTab.BACKDROP) },
+        )
+        OrangeChip(
+            label = if (global.isDefault) "调色" else "调色 · ${shortToneLabel(global)}",
+            selected = !global.isDefault,
+            enabled = !state.exportBusy,
+            minHeight = 32.dp,
+            onClick = { state.openAppearance(AppearanceTab.TONE) },
+        )
+        if (!state.seriesIcons.isEmpty()) {
+            OrangeChip(
+                label = if (state.enabledSeries.isEmpty()) "系列" else "系列 · ${state.enabledSeries.size}类",
+                selected = state.enabledSeries.isNotEmpty(),
+                enabled = !state.exportBusy,
+                minHeight = 32.dp,
+                onClick = { state.showSeriesSheet = true },
+            )
+        }
+        if (Product.SMARTISAN) {
+            OrangeChip(
+                label = if (state.preferOriginals) "锤子原版 · 开" else "锤子原版",
+                selected = state.preferOriginals,
+                enabled = !state.exportBusy,
+                minHeight = 32.dp,
+                onClick = { state.setPreferOriginalsValue(!state.preferOriginals) },
+            )
+        }
+        if (overrideCount > 0) {
+            OrangeChip(
+                label = "单调 $overrideCount",
+                selected = true,
+                enabled = !state.exportBusy,
+                minHeight = 32.dp,
+                onClick = { state.showOverrideListSheet = true },
             )
         }
     }
@@ -561,7 +650,8 @@ internal fun IconDetailPanel(
 ) {
     val colors = OrangeTheme.colors
     val isOrig = state.isOriginal(icon)
-    val key = icon.key(isOrig)
+    val seriesHit = state.librarySeriesEntry(icon)
+    val key = state.libraryPreviewKey(icon)
     val tone = state.toneProfile.resolve(key)
     val hasOverride = state.toneProfile.hasOverride(key)
     val markedRedraw = !isOrig && state.hasRedraw(icon.id)
@@ -613,8 +703,16 @@ internal fun IconDetailPanel(
         ) {
             OrangeTag(text = icon.section, tone = OrangeTagTone.Neutral)
             OrangeTag(
-                text = if (isOrig) "锤子原版" else "吐司原创",
-                tone = if (isOrig) OrangeTagTone.Neutral else OrangeTagTone.Success,
+                text = when {
+                    isOrig -> "锤子原版"
+                    seriesHit != null -> "系列 · ${seriesHit.seriesName}"
+                    else -> "吐司原创"
+                },
+                tone = when {
+                    isOrig -> OrangeTagTone.Neutral
+                    seriesHit != null -> OrangeTagTone.Primary
+                    else -> OrangeTagTone.Success
+                },
             )
             if (hasOverride) OrangeTag(text = "已微调", tone = OrangeTagTone.Primary)
             if (markedRedraw) OrangeTag(text = "待重绘", tone = OrangeTagTone.Destructive)

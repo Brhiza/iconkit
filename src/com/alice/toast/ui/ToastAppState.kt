@@ -26,6 +26,11 @@ const val TOAST_ALL = "全部"
 const val TOAST_NO_LAUNCHER = "无独立入口"
 const val TOAST_COPYRIGHT = "锤子原版图标版权归锤子科技所有"
 
+internal enum class AppearanceTab(val label: String) {
+    BACKDROP("底板"),
+    TONE("调色"),
+}
+
 internal enum class LibraryMode(val label: String) {
     ORIGINAL("原创"),
     GENERIC("通用"),
@@ -132,8 +137,7 @@ internal class ToastAppState(
     // Modal sheets & dialogs
     var showIconDetailSheet by mutableStateOf(false)
     var showAppDetailSheet by mutableStateOf(false)
-    var showBackdropSheet by mutableStateOf(false)
-    var showGlobalToneSheet by mutableStateOf(false)
+    var appearanceSheetTab by mutableStateOf<AppearanceTab?>(null)
     var showSeriesSheet by mutableStateOf(false)
     var showOverrideListSheet by mutableStateOf(false)
     var singleToneTarget by mutableStateOf<SingleToneTarget?>(null)
@@ -429,10 +433,33 @@ internal class ToastAppState(
         packPrefs.edit().putStringSet("enabled_series", HashSet(next)).apply()
     }
 
-    fun saveBackdrop(next: IconBackdrop) {
+    fun openAppearance(tab: AppearanceTab = AppearanceTab.BACKDROP) {
+        appearanceSheetTab = tab
+    }
+
+    fun librarySeriesEntry(icon: ToastIconEntry): SeriesIcons.Entry? {
+        if (isOriginal(icon) || libraryMode == LibraryMode.GENERIC || enabledSeries.isEmpty()) return null
+        val entry = seriesIcons.entryFor(icon.id) ?: return null
+        return entry.takeIf { it.seriesId in enabledSeries }
+    }
+
+    fun libraryPreviewKey(icon: ToastIconEntry): String {
+        if (isOriginal(icon)) return "s/${icon.original}"
+        val series = librarySeriesEntry(icon)
+        return if (series != null) "r/${series.targetId}" else "t/${icon.id}"
+    }
+
+    fun saveBackdrop(next: IconBackdrop, message: String = "图标底板已保存") {
         next.save(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
-        toast("图标底板已保存")
+        toast(message)
+    }
+
+    fun saveAppearance(nextBackdrop: IconBackdrop, nextTone: IconTone) {
+        nextBackdrop.save(packPrefs)
+        nextTone.save(packPrefs)
+        toneProfile = IconTone.Profile.load(packPrefs)
+        toast("外观微调已保存")
     }
 
     fun saveGlobalTone(next: IconTone) {
