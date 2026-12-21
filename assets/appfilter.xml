@@ -8226,4 +8226,30 @@
     <item component="ComponentInfo{uni.app.UNI405A741/io.dcloud.PandoraEntry}" drawable="toast_mail_fabcb94fd2" />
     <item component="ComponentInfo{uz.unnarsx.cherrygram/uz.unnarsx.cherrygram.CG_Icon_Cherry}" drawable="toast_mail_f7a39e2fdc" />
     <item component="ComponentInfo{com.legado.app.release/io.legado.app.ui.welcome.WelcomeActivity}" drawable="icon51cde75c" />
+    <item component="ComponentInfo{com.alcidae.smarthome/com.danale.video.account.view.SplashActivity}" drawable="toast_mail_113f28941a" />
+    <item component="ComponentInfo{com.bocop.cbsp/com.bocop.cbsp.app.mvp.view.activity.LauncherActivity}" drawable="toast_mail_9d70f03f0a" />
+    <item component="ComponentInfo{com.damahou.tv/com.damahou.tv.MainActivity}" drawable="toast_mail_cff9fdce17" />
+    <item component="ComponentInfo{com.dji.light/com.lct.light.main.SplashActivity}" drawable="toast_mail_58493bbf9b" />
+    <item component="ComponentInfo{com.dofun.travel/com.dofun.travel.main.SplashActivity}" drawable="toast_mail_9b79107fca" />
+    <item component="ComponentInfo{com.ds91C150000V260818.T150253/com.salmon.film.main.ui.SplashActivity}" drawable="toast_mail_b07a46a324" />
+    <item component="ComponentInfo{com.dskiow.cjsq.p1/com.yy.myuko.app.MainActivityTinker}" drawable="toast_mail_c2462d7381" />
+    <item component="ComponentInfo{com.dzccb.mbank/com.dzccb.mbank.mvp.activity.FlashActivity}" drawable="toast_mail_381cf391d0" />
+    <item component="ComponentInfo{com.ea.games.nfs13_row/com.ea.ironmonkey.GameActivity}" drawable="toast_mail_5a5448a9ee" />
+    <item component="ComponentInfo{com.huawei.study.hiresearch/com.huawei.hiresearch.ui.view.activity.CountrySelectActivity}" drawable="toast_mail_048038f766" />
+    <item component="ComponentInfo{com.imcys.bilibilias/com.imcys.bilibilias.MainActivity}" drawable="toast_mail_fb9fdc82ed" />
+    <item component="ComponentInfo{com.medicloud.gkyyclient/com.medicloud.gkyyclient.Regionalization.NCWYWelcomeActivity}" drawable="toast_mail_8f0f49074d" />
+    <item component="ComponentInfo{com.merservice.client.release/com.merservice.client.ui.activity.guest.SplashActivity}" drawable="toast_mail_c4e74de320" />
+    <item component="ComponentInfo{com.ncatD13099260525.t201155/com.tencent.a.SetupInfoActivity}" drawable="toast_feedback_ncat" />
+    <item component="ComponentInfo{com.suishenji.cdscc.zaae/com.suishenji.cdscc.zaae.MainActivity}" drawable="toast_mail_c0a9d064d8" />
+    <item component="ComponentInfo{com.xvideostudio.videocompress/com.xvideostudio.videoeditor.mvvm.ui.activity.SplashActivity}" drawable="toast_mail_46470e4f77" />
+    <item component="ComponentInfo{com.yichang.indong/com.yichang.indong.base.GuideActivity}" drawable="toast_mail_70f458d500" />
+    <item component="ComponentInfo{com.yk.fystudy/com.yk.fystudy.controller.LoadingActivity}" drawable="toast_mail_c547ef95c0" />
+    <item component="ComponentInfo{com.youdao.hindict/com.youdao.hindict.activity.SplashActivity}" drawable="toast_mail_bb0b92a542" />
+    <item component="ComponentInfo{com.ysg.ai.pptmaker/com.wm.pptmaker.SplashAdActivity}" drawable="toast_mail_9a8fdd6741" />
+    <item component="ComponentInfo{com.ytheekshana.deviceinfo/com.ytheekshana.deviceinfo.SplashActivity}" drawable="toast_mail_03d70d47f3" />
+    <item component="ComponentInfo{linyp.app.UNI406A036/io.dcloud.PandoraEntry}" drawable="toast_mail_17abfb06eb" />
+    <item component="ComponentInfo{m20260324212218.h1af9d2/com.moviehunter.app.ui.SplashActivity2}" drawable="toast_mail_22de64bf3c" />
+    <item component="ComponentInfo{com.asjdhjhd.mgd.p5/com.example.qingcheng.MainActivity}" drawable="toast_mail_fe31d293ef" />
+    <item component="ComponentInfo{com.fungus.iconpack.sense2/cn.ommiao.iconpacker.template.MainActivity}" drawable="toast_mail_ab1ffc1985" />
+    <item component="ComponentInfo{tv.danmaku.bilj/tv.danmaku.bili.MainActivityV2}" drawable="icon2613de68_7071365" />
 </resources>
