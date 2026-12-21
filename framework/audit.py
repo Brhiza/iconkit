@@ -15,13 +15,13 @@ def common(root):
                 'assets/catalog.tsv', 'assets/appfilter.xml', 'assets/aliases.tsv',
                 'assets/launcher-labels.tsv', 'assets/no-launcher.tsv', 'assets/search-aliases.tsv',
                 'assets/series-icons.tsv',
-                'design/oem-packages.tsv', 'design/evidence/*.tsv',
+                'design/oem-packages.tsv', 'design/core-apps.tsv', 'design/evidence/*.tsv',
                 'tests/retired.sha256', 'tests/Check*.java', 'tests/test_*.py', 'tests/verify.py',
                 'res/mipmap-anydpi-v26/ic_launcher.xml', 'res/values/styles.xml', 'res/values-night/styles.xml')
     paths = {p.relative_to(root) for pattern in patterns for p in root.glob(pattern)}
     paths.update(Path('tools') / name for name in (
         'Grade.java PackInfo.java manifest_launchers.py catalog.py check_pack_sources.py '
-        'clean_dist.py compare_packs.py custom_template.sh gallery.py sync_docs.py verify_custom.sh'
+        'clean_dist.py compare_packs.py gallery.py sync_docs.py verify_custom.sh'
     ).split())
     return paths
 
