@@ -1,6 +1,7 @@
 package com.alice.toast
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -375,97 +376,92 @@ private fun LibraryMasterPane(
                         !(state.libraryMode == LibraryMode.SMARTISAN && !activeBackdrop.official)
                     val dockOpen = state.inlineAppearanceTab != null
 
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 78.dp),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .then(
-                                if (useGlassWall) {
-                                    Modifier
-                                        .clip(G2RoundedCornerShape(22.dp))
-                                        .background(GlassShowcaseBrush)
-                                } else {
-                                    Modifier
-                                },
-                            )
-                            .orangeOverScroll(),
-                        contentPadding = PaddingValues(
-                            start = if (useGlassWall) 8.dp else 0.dp,
-                            end = if (useGlassWall) 8.dp else 0.dp,
-                            top = if (useGlassWall) 10.dp else 4.dp,
-                            bottom = contentPadding.calculateBottomPadding() + (if (dockOpen) 270.dp else 18.dp),
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        if (!state.picking && state.choosingTarget == null && state.hasPendingChanges) {
-                            item(key = "pending_banner", span = { GridItemSpan(maxLineSpan) }) {
+                    if (useGlassWall) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            if (!state.picking && state.choosingTarget == null && state.hasPendingChanges && !dockOpen) {
                                 PendingChangesBanner(
                                     state = state,
                                     onExportApk = onRequestExportApk,
-                                    modifier = Modifier.padding(bottom = 4.dp),
+                                    modifier = Modifier.padding(bottom = 6.dp),
                                 )
                             }
-                        }
-                        if (showOverview) {
-                            item(key = "home_overview", span = { GridItemSpan(maxLineSpan) }) {
+                            if (showOverview && !dockOpen && !OrangeTheme.windowInfo.isCompactHeight) {
                                 CompactOverviewStrip(state)
+                                Spacer(Modifier.height(6.dp))
                             }
-                        }
-                        if (!state.picking && state.choosingTarget == null) {
-                            item(key = "appearance_quick_bar", span = { GridItemSpan(maxLineSpan) }) {
+                            if (!state.picking && state.choosingTarget == null) {
                                 AppearanceQuickBar(state)
+                                Spacer(Modifier.height(6.dp))
+                            }
+                            val showcaseShape = G2RoundedCornerShape(22.dp)
+                            LazyVerticalGrid(
+                                columns = GridCells.Adaptive(minSize = 78.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .clip(showcaseShape)
+                                    .background(GlassShowcaseBrush)
+                                    .border(1.dp, Color.White.copy(alpha = 0.10f), showcaseShape)
+                                    .orangeOverScroll(),
+                                contentPadding = PaddingValues(
+                                    start = 8.dp,
+                                    end = 8.dp,
+                                    top = 10.dp,
+                                    bottom = contentPadding.calculateBottomPadding() + (if (dockOpen) 270.dp else 18.dp),
+                                ),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
+                                    LibraryIconTile(
+                                        state = state,
+                                        icon = icon,
+                                        useGlassWall = true,
+                                        onIconClick = onIconClick,
+                                    )
+                                }
                             }
                         }
-                        items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
-                            val isOrig = state.isOriginal(icon)
-                            val key = state.libraryPreviewKey(icon)
-                            val tone = state.effectiveToneFor(key)
-                            val hasOverride = state.toneProfile.hasOverride(key)
-                            val markedRedraw = !isOrig && state.hasRedraw(icon.id)
-                            val isSelected = state.selectedIcon?.id == icon.id && OrangeTheme.windowInfo.useTwoPaneLayout
-
-                            Column(
-                                modifier = Modifier
-                                    .clip(G2RoundedCornerShape(14.dp))
-                                    .background(
-                                        if (isSelected) {
-                                            if (useGlassWall) Color.White.copy(alpha = 0.16f) else colors.primary.copy(alpha = 0.12f)
-                                        } else {
-                                            Color.Transparent
-                                        },
+                    } else {
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(minSize = 78.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .orangeOverScroll(),
+                            contentPadding = PaddingValues(
+                                start = 0.dp,
+                                end = 0.dp,
+                                top = 4.dp,
+                                bottom = contentPadding.calculateBottomPadding() + (if (dockOpen) 270.dp else 18.dp),
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            if (!state.picking && state.choosingTarget == null && state.hasPendingChanges) {
+                                item(key = "pending_banner", span = { GridItemSpan(maxLineSpan) }) {
+                                    PendingChangesBanner(
+                                        state = state,
+                                        onExportApk = onRequestExportApk,
+                                        modifier = Modifier.padding(bottom = 4.dp),
                                     )
-                                    .clickable { onIconClick(icon) }
-                                    .padding(horizontal = 4.dp, vertical = 7.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Box(modifier = Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-                                    ToastIconImage(
-                                        loader = state.iconLoader,
-                                        key = key,
-                                        tone = tone,
-                                        size = 54.dp,
-                                        backdrop = state.effectiveBackdropFor(key),
-                                    )
-                                    if (markedRedraw || hasOverride) {
-                                        Box(
-                                            modifier = Modifier
-                                                .align(Alignment.TopEnd)
-                                                .size(8.dp)
-                                                .clip(CircleShape)
-                                                .background(if (markedRedraw) colors.destructive else colors.primary),
-                                        )
-                                    }
                                 }
-                                Spacer(Modifier.height(4.dp))
-                                OrangeText(
-                                    text = icon.shortLabel,
-                                    fontSize = 11.sp,
-                                    color = if (useGlassWall) Color.White else colors.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth(),
+                            }
+                            if (showOverview) {
+                                item(key = "home_overview", span = { GridItemSpan(maxLineSpan) }) {
+                                    CompactOverviewStrip(state)
+                                }
+                            }
+                            if (!state.picking && state.choosingTarget == null) {
+                                item(key = "appearance_quick_bar", span = { GridItemSpan(maxLineSpan) }) {
+                                    AppearanceQuickBar(state)
+                                }
+                            }
+                            items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
+                                LibraryIconTile(
+                                    state = state,
+                                    icon = icon,
+                                    useGlassWall = false,
+                                    onIconClick = onIconClick,
                                 )
                             }
                         }
@@ -481,6 +477,66 @@ private fun LibraryMasterPane(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun LibraryIconTile(
+    state: ToastAppState,
+    icon: ToastIconEntry,
+    useGlassWall: Boolean,
+    onIconClick: (ToastIconEntry) -> Unit,
+) {
+    val colors = OrangeTheme.colors
+    val isOrig = state.isOriginal(icon)
+    val key = state.libraryPreviewKey(icon)
+    val tone = state.effectiveToneFor(key)
+    val hasOverride = state.toneProfile.hasOverride(key)
+    val markedRedraw = !isOrig && state.hasRedraw(icon.id)
+    val isSelected = state.selectedIcon?.id == icon.id && OrangeTheme.windowInfo.useTwoPaneLayout
+
+    Column(
+        modifier = Modifier
+            .clip(G2RoundedCornerShape(14.dp))
+            .background(
+                if (isSelected) {
+                    if (useGlassWall) Color.White.copy(alpha = 0.16f) else colors.primary.copy(alpha = 0.12f)
+                } else {
+                    Color.Transparent
+                },
+            )
+            .clickable { onIconClick(icon) }
+            .padding(horizontal = 4.dp, vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(modifier = Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+            ToastIconImage(
+                loader = state.iconLoader,
+                key = key,
+                tone = tone,
+                size = 54.dp,
+                backdrop = state.effectiveBackdropFor(key),
+            )
+            if (markedRedraw || hasOverride) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(if (markedRedraw) colors.destructive else colors.primary),
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        OrangeText(
+            text = icon.shortLabel,
+            fontSize = 11.sp,
+            color = if (useGlassWall) Color.White else colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

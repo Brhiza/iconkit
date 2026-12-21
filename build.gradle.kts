@@ -10,7 +10,7 @@ val stageDir = file(providers.gradleProperty("toastStageDir").orElse(".gradle-st
 val toastAppId = providers.gradleProperty("toastAppId").orElse("com.alice.toast").get()
 val toastVersionCode = providers.gradleProperty("toastVersionCode").orElse("1").get().toInt()
 val toastVersionName = providers.gradleProperty("toastVersionName").orElse("1.0.0").get()
-val orangeVersion = "0.5.0-alpha02"
+val orangeVersion = "0.5.0-alpha03"
 
 android {
     namespace = "com.alice.toast"
