@@ -104,9 +104,13 @@ def materialize(root, product, require_complete=False):
         raise ValueError('catalog.tsv 含重复 ID')
 
     png_dir = root / 'res/drawable-nodpi'
-    available = frozenset(p.stem for p in png_dir.glob('*.png')) if png_dir.is_dir() else frozenset()
+    available = set(p.stem for p in png_dir.glob('*.png')) if png_dir.is_dir() else set()
     if 'toast_self' not in available:
-        raise ValueError('res/drawable-nodpi 缺少 toast_self.png')
+        if (root / 'res/mipmap-xxhdpi/ic_launcher.png').is_file():
+            available.add('toast_self')
+        else:
+            raise ValueError('res/drawable-nodpi 缺少 toast_self.png')
+    available = frozenset(available)
     extra = sorted(available - master_names)
     if extra:
         raise ValueError(f'res/drawable-nodpi 含目录外图标：{extra[:5]}')
