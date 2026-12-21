@@ -114,10 +114,10 @@ final class PackWriter {
             String key=e.getValue();
             if(key!=null && key.matches("u/[0-9a-f-]{36}")) {
                 if(localDirectory==null || local.size()>=LOCAL_ICON_LIMIT)
-                    throw new IOException("无法导出本地图标，请检查图标数量");
+                    throw new IOException("无法导出自选导入图，请检查导入数量");
                 File file=new File(localDirectory,key.substring(2)+".png");
                 if(!file.isFile() || file.length()<1 || file.length()>1024*1024)
-                    throw new IOException("本地图标不可用，请重新选择");
+                    throw new IOException("自选导入图不可用，请重新选择");
                 String name="toast_local_"+local.size();
                 local.put(name,file);
                 localOriginKeys.put(name,key);

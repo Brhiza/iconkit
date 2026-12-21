@@ -399,7 +399,7 @@ internal class ToastAppState(
         if (key == null) return "未知图标"
         if (key.startsWith("u/")) {
             val match = apps?.entries?.firstOrNull { choices[it.id] == key }
-            return if (match != null) "${match.label}（本地）" else "本地图标"
+            return if (match != null) "${match.label}（导入）" else "自选导入图"
         }
         return keyLabels[key] ?: key.removePrefix("t/").removePrefix("s/")
     }
@@ -759,7 +759,7 @@ internal class ToastAppState(
         val localCount = choices.values.count { it.startsWith("u/") }
         val cur = choices[state.entryId]
         if (localCount >= PackWriter.LOCAL_ICON_LIMIT && (cur == null || !cur.startsWith("u/"))) {
-            toast("个性版最多使用 ${PackWriter.LOCAL_ICON_LIMIT} 枚本地图标，请先移除一枚")
+            toast("个性版最多使用 ${PackWriter.LOCAL_ICON_LIMIT} 枚自选导入图，请先移除一枚")
             return
         }
         localConfirm = null
