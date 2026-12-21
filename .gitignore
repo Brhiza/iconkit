@@ -37,3 +37,6 @@ toast-feedback*.zip
 /res/values/package_icons.xml
 /res/values/alias_icons.xml
 /res/drawable-nodpi/toast_self.png
+.kotlin/
+/assets/custom_base.dat
+/assets/custom_webp.dat

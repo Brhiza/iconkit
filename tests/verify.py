@@ -191,8 +191,6 @@ assert components['ComponentInfo{com.mfcloudcalculate.networkdisk/com.mfcloudcal
 assert len(components) == len(master_doc.findall('item')), '启动组件重复'
 assert len(packages) == len(master_doc.findall('package')), '包名默认映射重复'
 declared = {(pkg, key) for key, _, _, pkgs, _ in master_rows for pkg in pkgs.split()}
-if product.package not in {p for p, k in declared if k == 'toast_self'}:
-    declared = {pair for pair in declared if pair != ('com.alice.toast', 'toast_self')} | {(p, k) for p, k in declared}
 mapped = {(pkg, bases.get(key, key)) for pkg, key in packages.items()}
 mapped.update((component[14:].split('/')[0], bases.get(key, key)) for component, key in components.items())
 assert declared == mapped, ('主目录与实际映射不一致', sorted(declared ^ mapped)[:10])
