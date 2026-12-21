@@ -230,7 +230,7 @@ icondedac5a0	7	Overlapping blue and green speech balloons
 icon2d1ef46c	7	White compact car resting on light blue cloud
 iconb34ebf01	7	Ruby pocket dictionary with golden ribbon and gilt edges
 icon71adb497	7	Clear round magnifier with cyan handle and sparkle
-icon6cc8d834	maildec21c_rep_toast_01-v1	一架青釉投递滑道用黑灰金属折成S形，青色折面连接两段开放的信槽。
+icon6cc8d834	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：青绿色S形折线连接两个朝向不同的开口），修复旧版瑕疵（检测到 1 处疑似离群杂点/飞屑）；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 icon8ac0282c	7	Turquoise water droplet sweeping away gray dust
 icon1d835ef5	7	Blue driving manual with red learner steering wheel
 icon1863c655	7	Open brown carton under steel magnifying glass
@@ -932,7 +932,7 @@ iconc8f592a2	26	Steel pocket radio with cyan tuning wheel
 icon87c17fa8	26	Black smartwatch with orange heart and midnight strap
 icon23752843	26	Indigo shield containing white data gauge needle
 icon065d2961	26	Purple volume slider console with turquoise knobs
-iconba2a9031	26	Golden butterfly net catching a small notification bell
+iconba2a9031	audit261222c_redo_toast_r1_rep_01-v1	青绿色温润哑光圆徽，中央承载粗实深绿色立体问号（含圆点），问号旁伸出浅肤色哑光手形配浅蓝色袖口稳稳握住问号弯钩；严格不要捕捉网与通知铃铛，0°正视透明刀切零落地灰影与外发光，占画幅约 80%。；返修重点：全量质检淘汰旧版：依据原标重绘（核心特征：金色捕捉网向内兜住小型通知铃），修复旧版瑕疵（疑似脏灰边或落地影（半透比 52%，底部溢出 1px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 icon62039870	26	Coral shopping bag with white stitched handles
 icon42633455	27	Mint enamel shield with inset ivory checkmark
 iconf0959da2	27	Chrome gear wrapped around midnight blue handset
@@ -1153,7 +1153,7 @@ iconcfb51ebc	32	White running shoe with red and blue speed stripes
 iconc8a92696	33	Black vinyl sun rising behind violet festival stage
 icon11ab5bfe	33	Amber guitar pick caught in silver wire net
 icona791e11f	33	Green robot head brushed by yellow broom
-iconccdcaf6f	33	Canary yellow city bicycle with black saddle
+iconccdcaf6f	audit261222b_rep_toast_01-v1	浅底 48 px 能看清黄车架和双轮，深底上黑色车轮、车座和车筐几乎融入背景；下版加宽轮胎和车筐的可见轮廓，以暖灰哑光高光勾出双轮与车座，并在定稿前核验缺失的原标。；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹。
 icon77e59249	33	Golden pear with dark triangular play cutout
 icon5020808b	33	Orange location pin clutching striped coupon tickets
 iconaa669a2c	33	Minimal black handled shopping bag with single ivory brushstroke
@@ -1956,7 +1956,7 @@ toast_mail_gongkaoleida	pending-mail-1.9.3	公考雷达专绘
 toast_mail_markji	pending-mail-1.9.3	墨墨记忆卡专绘
 toast_mail_kaiyuan	pending-mail-1.9.3	开元阅读专绘
 toast_mail_peopleplus	pending-mail-1.9.3	人民网+专绘
-toast_mail_exeed_life	pending-mail-1.9.3	Hi星途专绘
+toast_mail_exeed_life	audit261222_redo_toast_r1_rep_01-v1	依据原标重绘（核心特征：Hi与星途的组合名称可辨识，原标待核），修复旧版瑕疵（疑似脏灰边或落地影（半透比 61%，底部溢出 2px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。；返修重点：全量质检淘汰旧版：依据原标重绘（核心特征：Hi与星途的组合名称可辨识，原标待核），修复旧版瑕疵（疑似脏灰边或落地影（半透比 61%，底部溢出 2px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_mail_shift_assistant	pending-mail-1.9.3	倒班助手专绘
 toast_mail_huantai_tools	pending-mail-1.9.3	欢太工具箱专绘
 toast_mail_kito	pending-mail-1.9.3	可拓浏览器专绘
@@ -1992,10 +1992,10 @@ toast_feedback_shaft	feedback20261216-v7	对照公开原标主体与配色
 toast_feedback_ctrip_business	feedback20261216-v7	对照公开原标主体与配色
 toast_feedback_moepal	feedback20261216-v8	对照公开原标主体与配色
 toast_feedback_watermarkcam	feedback20261216-v8	黑色相机与黄色轮廓
-toast_feedback_gxrs	feedback20261216-v9	对照公开原标主体与配色
-toast_feedback_jsbank	feedback20261216-v9	对照公开原标主体与配色
-toast_feedback_globalspeed	feedback20261216-v9	对照公开原标主体与配色
-toast_feedback_sharkdown	feedback20261216-v9	对照公开原标主体与配色
+toast_feedback_gxrs	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：广西人社名称可辨识，官方徽记与配色待核），修复旧版瑕疵（分辨率过低（切格 288×288，主体 76×69））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+toast_feedback_jsbank	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：江苏银行与JSB可辨识，官方图形待核），修复旧版瑕疵（分辨率过低（切格 288×288，主体 76×73））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+toast_feedback_globalspeed	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：测速表指针可指示用途，官方原标待核），修复旧版瑕疵（分辨率过低（切格 288×288，主体 76×61））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+toast_feedback_sharkdown	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：鲨鱼名称提供识别线索，官方原标待核），修复旧版瑕疵（分辨率过低（切格 288×288，主体 76×75））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_feedback_salam	feedback20261216-v10	对照公开原标主体与配色
 toast_feedback_mobipdf	feedback20261216-v10	对照公开原标主体与配色
 toast_feedback_ardoodle	feedback20261216-v10	对照公开原标主体与配色
@@ -2008,7 +2008,7 @@ toast_feedback_ciaywall	feedback20261216-v9	深发红瞳与红色发饰的非写
 toast_feedback_photoncamera	feedback20261216-v11b	靛蓝与白色相机及粉色按钮
 toast_feedback_memory	feedback20261216-v12	对照公开原标主体与配色
 toast_feedback_healthresearch	feedback20261216-v12	对照公开原标主体与配色
-toast_feedback_haylousound	feedback20261216-v12	对照公开原标主体与配色
+toast_feedback_haylousound	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：Haylou Sound名称可辨识，官方原标待核），修复旧版瑕疵（检测到 1 处疑似离群杂点/飞屑）；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_feedback_vivogames	feedback20261216-v12	对照公开原标主体与配色
 toast_feedback_ppcat	feedback20261216-v13	对照公开原标主体与配色
 toast_feedback_gxbank	feedback20261216-v13	对照公开原标主体与配色
@@ -2138,9 +2138,9 @@ toast_mail_237d8b4003	maildec17_1_1-v1	彩色交叉织带缠绕在白色血压�
 toast_mail_4c31b0e69d	maildec17_1_1-v1	白绵羊迈开黑色小蹄越过绿色弹簧，粉色鼻头向右
 toast_mail_5565a2c7df	maildec17_1_1-v1	藏蓝双筒观察镜外罩由白色A形支架连接，镜片有蓝色微光
 toast_mail_483a1ce524	maildec17_1_1-v1	炭灰黑漫画书脊上架起白色折纸书页，页角剪成M
-toast_mail_f0f445c661	maildec17_1_1-v1	洋红色推箱木匣两颗深红圆眼，右前方滑出一只缩小的同色盒
+toast_mail_f0f445c661	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：洋红方盒有两颗深红圆眼，右前方伸出同色小方盒），修复旧版瑕疵（检测到 1 处疑似离群杂点/飞屑）；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_mail_388ed4ef9e	maildec17_1_1-v1	黑色半圆测速表盘白色粗刻弧，银色指针指向右上，底座刻5G
-toast_mail_13a1a49284	maildec17_1_1-v1	蓝紫色小天文望远镜斜向上，镜口连出三颗白色星座线
+toast_mail_13a1a49284	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：蓝紫望远镜斜向上方，镜口连出三颗白星及星座线），修复旧版瑕疵（疑似脏灰边或落地影（半透比 25%，底部溢出 1px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_mail_b47637f186	maildec17_1_1-v1	橙色金属云形硬盘正中黑色下载箭头，右上白色加号凸起
 toast_mail_8d0bf6d3e0	maildec17_1_1-v1	蓝色地球仪上绕一圈金橙云轨道，顶端带小白加号
 toast_mail_d46d11946a	maildec17_1_1-v1	蓝白两色四片陶瓷样片像扇叶错开，中心小蓝轴
@@ -2339,8 +2339,8 @@ toast_mail_3eed774967	maildec18_03-v1	红珐琅扇形样片插在乳白瓷托，
 toast_mail_5a0a9c1fa6	maildec18_03-v1	深蓝监测表用青色刻度盘托白金心电折线
 toast_mail_7c745f0e2e	maildec18_03-v1	白色硅柄放大镜嵌薄荷绿镜片，镜尾连短白定位尾
 toast_mail_23b6cb2671	maildec18_03-v1	本田红色车钥匙扣入白釉 H 槽，底部露银色钥匙齿
-toast_mail_a8ecdd996d	maildec18_03-v1	青绿珐琅闪电跨过磨砂白桥，底下留一条空隧道
-toast_mail_0d5e54a9d6	maildec18_03-v1	奶白橡皮带青色斜双纹，正掀去照片右边一角
+toast_mail_a8ecdd996d	audit261222_redo_toast_r1_rep_01-v1	依据原标重绘（核心特征：青绿色闪电跨过白色拱形下方留横向通口），修复旧版瑕疵（疑似脏灰边或落地影（半透比 28%，底部溢出 9px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。；返修重点：全量质检淘汰旧版：依据原标重绘（核心特征：青绿色闪电跨过白色拱形下方留横向通口），修复旧版瑕疵（疑似脏灰边或落地影（半透比 28%，底部溢出 9px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+toast_mail_0d5e54a9d6	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：奶白斜块带两道青色斜纹旁侧图形缺一角），修复旧版瑕疵（检测到 1 处疑似离群杂点/飞屑）；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_mail_28e24d497c	maildec18_04-v1	湖绿腕带绕着带白色计步斜针的窄钢表盘
 toast_mail_f11a8412b2	maildec18_04-v1	钴蓝字模抽屉弹出白瓷大小写字模，右侧露细栅
 toast_mail_fd43a8d689	maildec18_04-v1	墨蓝飞行座舱托云白风羽，前部保留青灰黑发角色剪影
@@ -2398,7 +2398,7 @@ toast_mail_547ddfd942	maildec18_redo_toast_r1_01-v1	浅蓝玻璃开页书托在�
 toast_mail_54c9495b7b	maildec18_redo_toast_r1_01-v1	蓝紫烤漆分流器上插四根白瓷弯管，末端扇开不同方向；返修重点：48 px 只剩横向波浪和圆角方底，原标扇形上扬管路和并排竖端识别不清 → 让白瓷管从齐平竖端扇形弯出，由管束形成外轮廓，蓝紫色收进接头。
 toast_mail_58275eecb7	maildec18_redo_toast_r1_01-v1	钴蓝玻璃果形窗把紫粉光折到右侧，台面留青色余辉；返修重点：48 px 下只读成蓝紫圆角玻璃块，果形轮廓消失 → 把顶部果形凹口做成透镜边缘，用一道清楚的青到紫折光穿过窗面。
 toast_mail_5dda939e56	maildec18_redo_toast_r1_01-v1	深蓝与青绿玻璃叠成斜着开的果形小盒，正中映浅青叶；返修重点：盒顶和正面都有浅青叶，缩小后像通用苹果徽章 → 盒顶改用无叶开合缝，正面只保留一枚浅青叶，并拉开深蓝和青绿两瓣。
-toast_mail_5de87029e0	maildec18_redo_toast_r1_02-v1	红釉聊天小喇叭上卧一只奶黄圆脸吉祥物，软帽露两小角；返修重点：弯月眼和白胡须让小图像戴帽老人，原标的椭圆眉、小眼、圆颊与黄领丢失 → 去掉胡须，用原标脸型、低平眉和黄领重做喇叭里的角色。
+toast_mail_5de87029e0	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：红色喇叭旁有奶黄圆颊人物低眉小眼配黄领），修复旧版瑕疵（检测到 3 处疑似离群杂点/飞屑）；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_mail_6655fa311a	maildec18_redo_toast_r1_02-v1	朱红漆乐器键槽里嵌两段银红上升音阶，末端露暖粉；返修重点：48 px 的金杆和多段阶梯先读成走势图，红壳像通用面板 → 去掉金杆，把原标单个折角做成两级连体音键，嵌入窄乐器键槽
 toast_mail_6c69d0f5c7	maildec18_redo_toast_r1_02-v1	钴蓝烤漆面板上横放两根白瓷减号拨片，之间留缝；返修重点：两枚白横清楚，但蓝色圆角板与白色药丸形部件近似加厚原标 → 改成有滑槽、端止和双拨片行程的窄蓝开关。
 toast_mail_74a4b89728	maildec18_redo_toast_r1_02-v1	墨蓝接口面板露出青色接线槽，两档航线示意用嵌线；返修重点：两道短电路和接口在 48 px 像通用网口，原标的荧蓝导向感丢失 → 让两条发光轨迹从接口导向两个不同出口，用墨蓝与冷蓝明暗突出分流。
@@ -2409,7 +2409,7 @@ toast_mail_ade5463c3a	maildec18_redo_toast_r1_03-v1	白瓷铺排样板夹围住�
 toast_mail_b169408f2c	maildec18_redo_toast_r1_03-v1	米白釉戴兜帽角色手办保留浅绿侧叶和蓝紫双眼，帽前做深凹；返修重点：兜帽压掉浅发与深额带的层次，眼睛只剩蓝圆点，小图像泛用兜帽娃娃 → 提高帽前开口，露出浅色碎刘海、深额带和蓝紫双色眼，保留右上侧叶。
 toast_mail_d58f4c9677	maildec18_redo_toast_r1_03-v1	黑色散热芯片压住白瓷方芯，四边外露接脚；返修重点：黑色散热片遮住白瓷方芯，48 px 只见泛用散热器，原标黑白套方消失 → 给正面开方形芯窗，露出白瓷方框和居中黑芯，保留四边接脚。
 toast_mail_d5e0dfb33d	maildec18_redo_toast_r1_03-v1	红果垂在深绿珐琅树冠下，焦木短枝横跨主干；返修重点：两枚亮红光面果像樱桃，树冠像无叶的珐琅团块 → 用一串带浅颗粒的荔枝和几片细长叶切出树冠，保留短枝与焦木树干。
-toast_mail_e0fcf24e40	maildec18_redo_toast_r1_04-v1	蓝漆双层翻页夹上立两枚错位白瓷环形样片；返修重点：白瓷双环和双挂扣让小图像台历，二代图标样板辨识不足 → 去掉双挂历环，让较宽白环卡进翻起的蓝漆页，较窄环在下一页错位露出。
+toast_mail_e0fcf24e40	audit261222b_rep_toast_01-v1	蓝色双页在深浅底 48 px 都清晰，但两枚白环把官方 One 字标变成了类似 Oo 的图形；下版在正视蓝紫哑光封面居中嵌入完整白色 One 字标，按原标保留大写 O、小写 n 和 e 的字形及间距。；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹。
 toast_mail_037b3d3fb9	maildec18_redo_toast_r2_01-v1	钴蓝表盘压在黄铜齿轮内，前端红橙秒针跨到刻线；返修重点：288 px 上齿轮右下仍拖出灰影，外缘呈一条弧形硬边 → 保留蓝盘与铜齿，将阴影贴回下缘并在齿尖外平滑消退。
 toast_mail_047d72eb76	maildec18_redo_toast_r2_01-v1	紫蓝搪瓷遥控器浮一对黑圈大键，右键黄绿；返修重点：窄腰控制器的嵌键成立，但 48 px 左键只剩深灰圆块，紫色功能区也与键壳合并 → 左键恢复黑圈内的白芯，右键保留黄绿，壳体下唇做出短紫色功能梁。
 toast_mail_3afb97b8c5	maildec18_redo_toast_r2_01-v1	青紫双色表面托黑晶玻璃镜头，右上刻青色三段波纹；返修重点：288 px 下镜筒右下能看见超出筒缘的灰影块，末端边缘偏硬 → 保留青紫镜身和三条刻槽，缩短接触阴影并把外缘渐隐。
@@ -2430,7 +2430,7 @@ toast_mail_6a3897015f	maildec18_redo_toast_r3_01-v1	金黄铝质修片台上扣�
 toast_mail_7110f10c9b	maildec18_redo_toast_r3_01-v1	黑陶圆形样片嵌白色 LA 斜角，底侧露细银滚边；返修重点：黑圆片上的 LA 浮凸连成一块，A 的贯穿结构弱 → 分开开出 L 槽与带横向孔的 A 槽，以齐平白陶榫嵌合。
 toast_mail_7ab4a9518e	maildec18_redo_toast_r3_01-v1	亮蓝护壳托一枚白色机械罗盘，四个方向刻短白槽；返修重点：连续银环与指针像普通指南针，外轮廓仍由蓝方壳决定 → 让分段白护环成主体，蓝壳留真实对位槽，中轴做带斜轴的空心轴承。
 toast_mail_899b710876	maildec18_redo_toast_r3_01-v1	浅灰瓷章用墨线刻出奔跑的四足黑兽，上缘嵌红陶印点；返修重点：红对位销与扬首卷尾能看见，但兽形浮凸在完整圆盘正面 → 把扬首、分叉卷尾和前足提炼成镜头盖的内凹空腔，让侧壁形成兽形。
-toast_mail_8dbe77f7ac	maildec18_redo_toast_r3_01-v1	四根彩色烘陶短棒叠成不等宽立塔，奶白侧边显一点粗陶毛边；返修重点：紫青黄红和错层已恢复，但四根同向圆棒基本复现原标叠法，区别主要是粗陶和浅色切面 → 用一根斜错的陶棒卡进相邻陶棒的压接槽，保留四色顺序。
+toast_mail_8dbe77f7ac	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：紫青黄红四根彩色短条错层叠放边缘显浅色），修复旧版瑕疵（疑似脏灰边或落地影（半透比 8%，底部溢出 13px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_mail_e22b852e5a	maildec18_redo_toast_r3_02-v1	墨红两片漆圆盘叠搭，洋红下弧从左侧露出；返修重点：48 px 可辨偏心双盘和洋红弧，深底却能看见盘外四周成方形的灰雾，底部短影仍外溢 → 保留红黑错位双盘和止转缺口，只给相贴面和右下沿加短影，盘外留真透明。
 toast_mail_f45afce40b	maildec18_redo_toast_r3_02-v1	石墨铝播放器嵌银黑三角形通风窗，三边深浅分明；返修重点：48 px 银色三角能辨认，三片银边仍围成连续播放键，后方还有通用石墨方底 → 用三块端部错层的石墨铝折板共同围出通风三角，去掉独立方底，保留三个可见阶差。
 toast_mail_f86892ffe4	maildec18_redo_toast_r3_02-v1	哑银色多角花形钮开圆透孔，嵌在灰漆开关座上；返修重点：48 px 银花和中心圆形可辨，中心落在深灰实底上，两瓣组都被厚圆角方座托住 → 将两片薄银花明显错角叠合，贯通中心孔，底座缩为只接住下沿的短弧。
@@ -2505,7 +2505,7 @@ toast_mail_e50ac5e40d	maildec20_01-v1	一部深蓝袖珍手机架在青色云形
 toast_mail_cf7c5ccca4	maildec20_01-v1	暖橙台式街机把深蓝屏幕向内嵌，下方仅一根红头摇杆和一颗黄键。
 toast_mail_cf2baee511	maildec20_01-v1	绿漆木屋对讲器的白色前墙有两颗圆眼状拾音孔，按键做成黑色领结。
 toast_mail_3ceb311b41	maildec20_01-v1	一支亮蓝遥控器斜靠白色投屏接收器，唯一按键做成向上的半实三角。
-toast_mail_4077c1efc7	maildec20_01-v1	橙釉竞拍槌压在小槌座边，槌端排列三枚乳白圆铆。
+toast_mail_4077c1efc7	audit261222b_rep_toast_01-v1	橙槌在深浅底 48 px 都容易辨认，但三枚奶白圆点下方缺少原标向右回弯的粗白横形；下版将三点与回弯横形按原标比例整组嵌入加宽的橙色槌身正面，减弱端部浅色箍的对比。；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹。
 toast_mail_81955f78f5	maildec20_01-v1	朱红袖珍电池测试夹夹住一节电芯，壳上的绿色十字窗横向亮起。
 toast_mail_fa85133633	maildec20_02-v1	一片黑色唱片靠着短白唱臂，唱针与唱盘轮廓相接呈单音符。
 toast_mail_767e59bd86	maildec20_02-v1	橙色家长端联络按钮设黑色凹位和桃色三瓣拨盘，只有顶部一处握持缺口。
@@ -2686,7 +2686,7 @@ toast_mail_238a3f3c30	maildec20b_09-v1	一只薄荷绿片盒镶橘色三角按�
 toast_mail_b1849f8a53	maildec20b_09-v1	暗紫小书半开，书脊外扣一枚奶白 R 形读书签
 toast_mail_5e44134778	maildec20b_09-v1	湖蓝玩具飞船从深蓝发射架探头，圆舷窗与亮黄色尾嘴可见
 toast_mail_fe3f39c6fa	maildec20b_09-v1	蓝色电工题本压一只绿柄测电笔，纸边露白
-toast_mail_323c7b0f70	maildec20b_11-v1	一只乳白瓷质弧形托手向上轻托一颗哑光曜黑圆珠，去文字，底沿微弧收口
+toast_mail_323c7b0f70	audit261222_redo_toast_r1_rep_01-v1	依据原标重绘（核心特征：白色向上弯曲的托形承住一枚黑圆珠），修复旧版瑕疵（疑似脏灰边或落地影（半透比 8%，底部溢出 13px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。；返修重点：全量质检淘汰旧版：依据原标重绘（核心特征：白色向上弯曲的托形承住一枚黑圆珠），修复旧版瑕疵（疑似脏灰边或落地影（半透比 8%，底部溢出 13px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_mail_c7e57b6670	maildec20b_11-v1	一枚雾霾蓝磨砂六边形棱面罗盘晶体，表面刻有交错细白几何切线，去文字
 toast_mail_05f4b0e771	maildec20b_redo_toast_r1_01-v1	一枚钴蓝与薰衣草紫拼色模块化积木徽章，斜系玫红绸带蝴蝶结，中嵌亮白四角星；返修重点：深浅底 48 px 首先读成系蝴蝶结的礼盒，玫红尾带和白星抢眼，原标彩发角色只剩配色线索，且与另两风格同样依赖蝴蝶结。下版去掉绸带与装饰星，用钴蓝、薰衣草紫和玫红的错层发束围出两张动漫侧脸，保留一处易读的刘海或眼形负形。
 toast_mail_0c1a880455	maildec20b_redo_toast_r1_01-v1	炭灰读卡器半插一枚银灰芯片卡，右上冒绿灯；返修重点：金色接触芯片像银行卡，原标绿色感应弧缩成绿点。下版去掉触点，将两道绿色感应弧做进卡槽边。
@@ -2799,7 +2799,7 @@ generic_stock	maildec20e_generic_01-v1	一块深墨绿磨砂立式行情小屏�
 generic_weather	maildec20e_generic_01-v1	一朵立体哑光奶白蓬松云朵，右后方探出半轮温润暖黄太阳
 generic_schedule	maildec20e_generic_01-v1	一本朱红螺旋装订桌历本，奶白内页向右下微卷，页面留两枚浅蓝标记点
 generic_printer	maildec20e_generic_01-v1	一台奶白配浅灰紧凑桌面打印机，顶部进纸槽与前出纸口半吐一页白纸
-generic_drone	maildec20e_generic_01-v1	一架奶白哑光四轴无人机正面微俯，四臂炭黑圆翼与机身橙色镜头清楚
+generic_drone	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：以无人机对应品类核心符号与指定主色构图，简洁耐看无文字），修复旧版瑕疵（疑似脏灰边或落地影（半透比 24%，底部溢出 32px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 generic_badge	maildec20e_generic_01-v1	一张晴青磨砂圆角挂牌配顶扣挂绳环，正面白色感应波弧与浅色头像剪影
 generic_scissors	maildec20e_generic_01-v1	一把拉丝不锈钢微张剪刀，配朱红橡胶圆指环与中间银色转轴
 generic_trophy	maildec20e_generic_01-v1	一座温润磨砂暖金双耳奖杯，立于圆角胡桃木小底座上，杯身微有高光
@@ -2807,7 +2807,7 @@ toast_mail_05897bfbe7	maildec20e_redo_toast_r1_01-v1	深色运动表前壳带六
 toast_mail_6927880ce9	maildec20e_redo_toast_r1_01-v1	一对蓝色文件夹分立左右，中间两只白色传动轮咬合，页角在同一高度翻起。；返修重点：齿轮读作文件设置，原标的成对白弯钩与斜向交接消失 → 保持蓝文件夹，以两片相向弯爪的斜向交接表达同步。
 toast_mail_93a2978e42	maildec20e_redo_toast_r1_01-v1	黑檀木圆盾薄嵌一条象牙白横带，底沿露出一截金黄的磨砂护边。；返修重点：圆形、白横带和底部金弧几乎沿用原标分区，变化主要是材质和厚度 → 让白带穿入两侧固定槽，底部金弧缩成短护边并露出连接点。
 toast_mail_eb60efacb1	maildec20e_redo_toast_r1_01-v1	深蓝金属验证器合拢浅蓝滑盖，盖面只开一个小孔，露出一排可读为验证码的白色短槽。；返修重点：横放胶囊看起来像 U 盘，原标三层蓝色错叠消失 → 用三层错叠蓝色金属片组成滑盖和机身，短码从中央窄窗露出。
-toast_mail_f6d9a1c860	maildec20e_redo_toast_r1_01-v1	银灰竞速车模型掠过一段深灰弯道，右侧前灯挑出斜线，车头下的进气口一分为二。；返修重点：小图只剩通用跑车与厚路台，原标低阔正脸与尖灯弱化 → 改成低矮近正面，突出窄斜灯、分体进气口和尾翼，缩短路面。
+toast_mail_f6d9a1c860	audit261222_rep_toast_02-v1	依据原标重绘（核心特征：银灰跑车低阔正脸，尖灯配分体进气口），修复旧版瑕疵（疑似脏灰边或落地影（半透比 7%，底部溢出 14px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
 toast_mail_47effb151f	maildec20e_redo_toast_r2_01-v1	橙红板夹夹住奶白纸条，纸条在中段分叉并分别折向左上和右下，像展开的导图。；返修重点：48 px 仍先读成通用板夹。两段白纸搭成 Z 形，分叉点和原标相向的弧形折面都不清楚 → 缩小顶夹，从中央夹口明确引出两束相反的宽弧折纸，留橙红间隙分开轮廓。
 toast_mail_e9f7506f44	maildec21a_02-v1	橙色搪瓷购物袋半开，乳白半环提手向前搭，袋中插一只机器人形商品盒。
 toast_mail_feb20b86b8	maildec21a_02-v1	乳白律典微开，朱红方印斜搁在书脊旁，印面只留篆刻折线。
@@ -2924,3 +2924,13 @@ app_chogan	maildec22a_redo_toast_r1_01-v1	正视一段斜置的象牙白哑光�
 app_hunan_tax_social_security	maildec22a_redo_toast_r1_01-v1	正视一枚红金微浮雕徽章，哑光银色对称托叶沿两侧向上弯起，保留原标国徽结构。；返修重点：原标的银白穗叶和底部折带被改成灰褐叶圈与中央交叉枝，48 px 更像红金奖章；下版按原标恢复冷银穗叶和横向折带，保留中央红金国徽的构图。
 app_so_novel	maildec22a_redo_toast_r1_01-v1	正视摊开的乳白卡纸小说，深青布面书封露出外沿，一枚青绿向下索引夹扣在右页中央。；返修重点：原标右页醒目的深绿向下箭头被换成绿书签，48 px 只剩通用阅读图形；下版保留深青绿书封与浅色展开书页，左页留短横线，右页正中压印粗笔画向下箭头。
 app_xiaobugu	maildec22a_redo_toast_r1_01-v1	正视一枚细绒警犬故事手偶，蓝布帽压住额头，垂耳夹着右侧一枚哑蓝耳机罩。；返修重点：原标犬的高挑黑亮大眼、粗黑眉和大黑鼻被简化成小圆眼与白嘴套，右侧放大镜也换成了耳机；下版恢复橙黄犬脸的五官比例和蓝警帽，在画面右侧保留蓝镜片放大镜。
+z_brave_v1	audit261222_rep_toast_02-v1	依据原标重绘（核心特征：围绕Brave的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 28%，底部溢出 8px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+z_chatglm_v2	audit261222_rep_toast_02-v1	依据原标重绘（核心特征：围绕智谱清言的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 40%，底部溢出 8px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+z_localsend_v1	audit261222_rep_toast_02-v1	依据原标重绘（核心特征：围绕LocalSend的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 29%，底部溢出 9px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+z_pocketcasts_v1	audit261222_rep_toast_02-v1	依据原标重绘（核心特征：围绕Pocket Casts的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 24%，底部溢出 9px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+z_poe_v1	audit261222_rep_toast_02-v1	依据原标重绘（核心特征：围绕Poe的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 43%，底部溢出 7px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+z_strava_v1	audit261222_rep_toast_02-v1	依据原标重绘（核心特征：围绕Strava的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 25%，底部溢出 4px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+z_syncthing_v1	audit261222_rep_toast_02-v1	依据原标重绘（核心特征：围绕Syncthing的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 26%，底部溢出 9px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+z_whatsapp_v1	audit261222_rep_toast_02-v1	依据原标重绘（核心特征：围绕WhatsApp的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 36%，底部溢出 7px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+os_rift	audit261222_rep_toast_01-v1	依据原标重绘（核心特征：黑猫有尖耳和两只冰蓝眼，右侧抱白蓝色鱼），修复旧版瑕疵（检测到 1 处疑似离群杂点/飞屑）；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。
+z_claude_v1	audit261222_redo_toast_r2_rep_01-v1	依据原标重绘（核心特征：围绕Claude的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 33%，底部溢出 7px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。；返修重点：全量质检淘汰旧版：依据原标重绘（核心特征：围绕Claude的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 33%，底部溢出 7px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。；返修重点：全量质检淘汰旧版：依据原标重绘（核心特征：围绕Claude的核心辨识物与主品牌色提供差异化构图），修复旧版瑕疵（疑似脏灰边或落地影（半透比 33%，底部溢出 7px））；严格 0° 正视温润哑光精工拟物，外轮廓 100% 透明刀切，零落地灰影/外发光/锯齿竖条纹挤出伪影，占画幅约 80%。

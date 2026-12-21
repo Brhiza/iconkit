@@ -1891,7 +1891,7 @@ qr_wechat	微信二维码	社交	吐司专绘
 z_gemini	Gemini	AI助手	1.10
 z_gemini_v1	Gemini · 备选	AI助手	1.8
 z_claude	Claude	AI助手	1.10
-z_claude_v1	Claude · 备选	AI助手	1.8
+z_claude_v1	Claude · 备选	AI助手	吐司专绘
 z_grok	Grok	AI助手	1.10
 z_grok_v1	Grok · 备选	AI助手	1.8
 z_perplexity	Perplexity	AI助手	1.10
@@ -1902,7 +1902,7 @@ z_notebooklm	NotebookLM	AI助手	1.10
 z_notebooklm_v1	NotebookLM · 备选	AI助手	1.8
 z_chatglm	智谱清言	AI助手	1.11
 z_chatglm_v1	智谱清言 · 备选	AI助手	1.10
-z_chatglm_v2	智谱清言 · 备选	AI助手	1.8
+z_chatglm_v2	智谱清言 · 备选	AI助手	吐司专绘
 z_spark	讯飞星火	AI助手	1.11
 z_spark_v1	讯飞星火 · 备选	AI助手	1.10
 z_spark_v2	讯飞星火 · 备选	AI助手	1.8
@@ -1925,9 +1925,9 @@ z_manus_v1	Manus · 备选	AI助手	1.8
 z_mistral	Le Chat	AI助手	1.10
 z_mistral_v1	Le Chat · 备选	AI助手	1.8
 z_poe	Poe	AI助手	1.10
-z_poe_v1	Poe · 备选	AI助手	1.8
+z_poe_v1	Poe · 备选	AI助手	吐司专绘
 z_whatsapp	WhatsApp	社交	1.10
-z_whatsapp_v1	WhatsApp · 备选	社交	1.8
+z_whatsapp_v1	WhatsApp · 备选	社交	吐司专绘
 z_discord	Discord	社交	1.10
 z_discord_v1	Discord · 备选	社交	1.8
 z_signal	Signal	社交	1.10
@@ -1981,7 +1981,7 @@ z_deezer_v1	Deezer · 备选	娱乐	1.8
 z_tidal	TIDAL	娱乐	1.10
 z_tidal_v1	TIDAL · 备选	娱乐	1.8
 z_pocketcasts	Pocket Casts	娱乐	1.10
-z_pocketcasts_v1	Pocket Casts · 备选	娱乐	1.8
+z_pocketcasts_v1	Pocket Casts · 备选	娱乐	吐司专绘
 z_vlcmediaplayer	VLC	娱乐	1.10
 z_vlcmediaplayer_v1	VLC · 备选	娱乐	1.8
 z_vimeo	Vimeo	娱乐	1.10
@@ -1995,7 +1995,7 @@ z_kodi_v1	Kodi · 备选	娱乐	1.8
 z_emby	Emby	娱乐	1.10
 z_emby_v1	Emby · 备选	娱乐	1.8
 z_brave	Brave	工具	1.10
-z_brave_v1	Brave · 备选	工具	1.8
+z_brave_v1	Brave · 备选	工具	吐司专绘
 z_vivaldi	Vivaldi	工具	1.10
 z_vivaldi_v1	Vivaldi · 备选	工具	1.8
 z_duckduckgo	DuckDuckGo	工具	1.10
@@ -2015,7 +2015,7 @@ z_tuta_v1	Tuta · 备选	办公	1.8
 z_tailscale	Tailscale	工具	1.10
 z_tailscale_v1	Tailscale · 备选	工具	1.8
 z_syncthing	Syncthing	工具	1.10
-z_syncthing_v1	Syncthing · 备选	工具	1.8
+z_syncthing_v1	Syncthing · 备选	工具	吐司专绘
 z_wireguard	WireGuard	工具	1.10
 z_wireguard_v1	WireGuard · 备选	工具	1.8
 z_nextcloud	Nextcloud	办公	1.10
@@ -2025,9 +2025,9 @@ z_immich_v1	Immich · 备选	摄影	1.8
 z_homeassistant	Home Assistant	智能设备	1.10
 z_homeassistant_v1	Home Assistant · 备选	智能设备	1.8
 z_localsend	LocalSend	工具	1.10
-z_localsend_v1	LocalSend · 备选	工具	1.8
+z_localsend_v1	LocalSend · 备选	工具	吐司专绘
 z_strava	Strava	运动健康	1.10
-z_strava_v1	Strava · 备选	运动健康	1.8
+z_strava_v1	Strava · 备选	运动健康	吐司专绘
 z_termux	Termux	玩机工具	1.10
 z_termux_v1	Termux · 备选	工具	1.8
 z_kids	儿童模式	系统	1.10
@@ -2240,7 +2240,7 @@ os_remote	vivo 智能遥控	智能设备	1.11
 os_remote_widget	智能遥控组件	智能设备	1.11
 os_remotepc	vivo远控PC	办公	1.11
 os_revanced	ReVanced Manager Plus	工具	1.11
-os_rift	Rift	工具	1.11
+os_rift	Rift	工具	吐司专绘
 os_rikkahub	RikkaHub	AI助手	1.11
 os_scan	vivo 扫描	办公	1.11
 os_screen_time	健康使用设备	系统	1.11
