@@ -3,10 +3,10 @@
 Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。吐司轻拟物全面对齐 2017–2020 锤子（Smartisan OS）轻拟物美学——严格 0° 正视、2.5D 毫米薄层浮雕、柔和彩光漫反射、1px 同色微光边与纯透明刀切轮廓；默认不启用底板，可在客户端自由开启统一「图标底板」功能（曜石暗 / 浅混搭 / 液态玻璃 / 清透原彩 4 套预设及纯白 / 柔灰 / 柔彩兼容卡片，支持连续曲率超椭圆、玻璃染色/浓度/色散、品牌策略与自选色、明度/反差/柔光/落影及前景材质微调）。可与吐司拟物、吐司方糖、吐司像素、吐司流光、吐司玻璃、吐司方物同时安装。
 
 <!-- toast:begin -->
-0.1.0-dev · 0 / 3,882 枚图标 · 日期页 0 / 31 · 4,651 个目标包名
+0.1.0-dev · 已适配 0 枚图标（常用 T1 0/160） · 覆盖 0 个包名 · 邮件按需适配
 <!-- toast:end -->
 
-采用稀疏开发起步：仅收录本套已完成定稿，开发包按已就绪子集构建，正式构建要求全目录轻拟物定稿及相应来源记录。[轻拟物图标来源](design/light-sources.tsv)
+采用常用核心先行 + 邮件按需适配模式：完成常用 T1 核心定稿及来源核验即可正式发布，其余应用按用户邮件反馈持续增补。[轻拟物图标来源](design/light-sources.tsv)
 
 ## 使用
 
@@ -18,7 +18,7 @@ Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需
 
 ## 构建
 
-检出 `pack/light`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。可用 `python3 tools/check_pack_sources.py light` 核验来源完整性，详见[构建说明](framework/README.md)。开发构建用于本机验证，正式构建要求全目录轻拟物定稿及相应来源记录。
+检出 `pack/light`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。可用 `python3 tools/check_pack_sources.py light` 核验来源完整性，详见[构建说明](framework/README.md)。开发构建用于本机验证，正式构建要求全部现存图标均通过来源核验且常用 T1 核心定稿就绪。
 
 [公共框架](framework/README.md) · [橘子 UI](https://github.com/Brhiza/orange-ui) · [图标来源](design/light-sources.tsv) · [第三方声明](assets/NOTICE.txt)
 
