@@ -8252,4 +8252,10 @@
   <item component="ComponentInfo{com.asjdhjhd.mgd.p5/com.example.qingcheng.MainActivity}" drawable="toast_mail_fe31d293ef" />
   <item component="ComponentInfo{com.fungus.iconpack.sense2/cn.ommiao.iconpacker.template.MainActivity}" drawable="toast_mail_ab1ffc1985" />
   <item component="ComponentInfo{tv.danmaku.bilj/tv.danmaku.bili.MainActivityV2}" drawable="icon2613de68_7071365" />
+  <item component="ComponentInfo{com.blockdrop.game/com.blockdrop.game.MainActivity}" drawable="app_block_drop" />
+  <item component="ComponentInfo{com.hexin.plat.android.supremacy/com.hexin.plat.android.AndroidLogoActivity}" drawable="app_10jqka_supremacy" />
+  <item component="ComponentInfo{com.powersi.zhsw/com.powersi.powerapp.activity.SplashActivity}" drawable="app_hunan_tax_social_security" />
+  <item component="ComponentInfo{com.sinyee.babybus.story/com.sinyee.babybus.android.privacy.LaunchActivity}" drawable="app_xiaobugu" />
+  <item component="ComponentInfo{com.wang.sonovel/com.wang.sonovel.MainActivity}" drawable="app_so_novel" />
+  <item component="ComponentInfo{io.github.choganhq.chogan/io.github.choganhq.chogan.MainActivity}" drawable="app_chogan" />
 </resources>

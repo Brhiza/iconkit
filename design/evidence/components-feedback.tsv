@@ -1011,3 +1011,9 @@ toast_mail_22de64bf3c	m20260324212218.h1af9d2	com.moviehunter.app.ui.SplashActiv
 toast_mail_fe31d293ef	com.asjdhjhd.mgd.p5	com.example.qingcheng.MainActivity	用户反馈 2.3.0 · 启动入口 · 图像 SHA-256 9e3e1a12075ffd5d1d207c2591e59c6781b357064a2f4d67c7057736d21e5621 · 同启动类，蓝鲸附图与已归档版本摘要完全一致 · 待独立 APK 与真机复核
 toast_mail_ab1ffc1985	com.fungus.iconpack.sense2	cn.ommiao.iconpacker.template.MainActivity	用户反馈 1.0.145 · 启动入口 · 图像 SHA-256 d7e85d91928d11e6c6dfc06607691532683fb8b0086cd0e12bdc860fe7b3a6bd · 按反馈名称、包名、版本、入口和附图登记 · 待独立 APK 与真机复核
 icon2613de68	tv.danmaku.bilj	tv.danmaku.bili.MainActivityV2	用户反馈 7.14.1 · 启动入口 · 图像 SHA-256 9a05641fb3a0959100395ddb520aac5acd204fb7877be9c3b9c24dc8307f20e9 · 同包同应用命名空间，已存在同包精确别名，深底附图保留 B 站双天线电视脸 · 待独立 APK 与真机复核
+app_block_drop	com.blockdrop.game	com.blockdrop.game.MainActivity	用户反馈 1.0.67 · 启动入口 · 待真机复核
+app_10jqka_supremacy	com.hexin.plat.android.supremacy	com.hexin.plat.android.AndroidLogoActivity	用户反馈 10.16.02 · 启动入口 · 待真机复核
+app_hunan_tax_social_security	com.powersi.zhsw	com.powersi.powerapp.activity.SplashActivity	用户反馈 1.0.41 · 启动入口 · 待真机复核
+app_xiaobugu	com.sinyee.babybus.story	com.sinyee.babybus.android.privacy.LaunchActivity	用户反馈 5.8.0 · 启动入口 · 待真机复核
+app_so_novel	com.wang.sonovel	com.wang.sonovel.MainActivity	用户反馈 1.0.0 · 启动入口 · 待真机复核
+app_chogan	io.github.choganhq.chogan	io.github.choganhq.chogan.MainActivity	用户反馈 1.2.0 · 启动入口 · 待真机复核
