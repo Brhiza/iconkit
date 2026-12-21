@@ -28,7 +28,7 @@ Android 8.0 及以上，图标与导出可离线使用，无需 Root。吐司方
 
 维护多套图标时，使用 `python3 tools/compare_packs.py /path/to/other-pack` 对比目录、包名、启动组件、别名和无入口记录。已完成图标及公开来源由 `python3 tools/check_pack_sources.py sugar` 核验。
 
-[公共框架](framework/README.md) · [图标来源](design/sugar-sources.tsv) · [第三方声明](assets/NOTICE.txt)
+[公共框架](framework/README.md) · [橘子 UI](https://github.com/Brhiza/orange-ui) · [图标来源](design/sugar-sources.tsv) · [第三方声明](assets/NOTICE.txt)
 
 自有代码采用 [MIT](LICENSE) 许可，图标、商标和第三方素材除外。
 
