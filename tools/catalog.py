@@ -1,4 +1,5 @@
-"""Verify sources and refresh the generated icon pack XML resources."""
+"""Verify sources and icon-pack tables without writing generated artifacts into the repo."""
+import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -6,12 +7,12 @@ import os
 from pathlib import Path
 import re
 import sys
-import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'framework'))
 from common import component_package, parse_appfilter, read_tsv, write_if_changed
 from official import library
+from pack_data import materialize
 from product import Product
 
 assets = root / 'assets'
@@ -24,9 +25,16 @@ def require(cond, message=''):
 
 
 def main():
-    # Use the same transparent artwork for the launcher and icon pack.
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--require-complete', action='store_true', help='要求 res/drawable-nodpi 覆盖全部目录 ID')
+    args = parser.parse_args()
+
+    # Keep launcher and in-pack toast_self identical.
     launcher = (root / 'res/mipmap-xxhdpi/ic_launcher.png').read_bytes()
     write_if_changed(png / 'toast_self.png', launcher)
+
+    product = Product(root)
+    use_smartisan = product.smartisan
 
     icons = read_tsv(assets / 'catalog.tsv')
     aliases = read_tsv(assets / 'aliases.tsv')
@@ -57,9 +65,6 @@ def main():
         if series_dir.is_dir():
             actual_series = {p.stem for p in series_dir.glob('*.png')}
             require(actual_series == series_targets, f'assets/series 存在孤立或缺失 PNG: 多余 {sorted(actual_series - series_targets)[:5]} 缺失 {sorted(series_targets - actual_series)[:5]}')
-    use_smartisan = Product(root).smartisan if (root / 'pack.json').is_file() else True
-    sources = {k: source for k, name, category, source in read_tsv(root / 'design/sources.tsv')}
-    require(names == sources.keys(), 'design/sources.tsv 与 catalog.tsv ID 不一致')
 
     bases = {}
     for k, base, _ in aliases:
@@ -91,7 +96,6 @@ def main():
         require(pinned.keys() <= firmware.keys(), '存在未登记的固件来源')
         used_firmware = set(pinned)
 
-        # Each reviewed alternative targets a drawable, never a whole package.
         primary = {key: ref for key, _, _, _, ref in icons}
         for key, ref, source, sha in read_tsv(root / 'design/smartisan-preferences.tsv'):
             require(key not in alternatives and key in (names | bases.keys()), key)
@@ -116,7 +120,7 @@ def main():
         smartisan_files = {f.stem for f in (assets / 'smartisan').glob('*.png')}
         require(all_originals | {row[4] for row in supplement} == smartisan_files, 'assets/smartisan 含多余或缺失原图')
 
-    # Clean up legacy duplicated alias PNGs; Android resolves aliases via res/values/alias_icons.xml.
+    # Clean up legacy duplicated alias PNGs.
     for k in bases:
         stale = png / (k + '.png')
         if stale.exists() or stale.is_symlink():
@@ -125,19 +129,16 @@ def main():
     refs = {k: (r if use_smartisan else '') for k, n, s, p, r in icons}
     for k, base, ref in aliases:
         refs[k] = ref if use_smartisan else ''
-    actual_pngs = {f.stem for f in png.glob('*.png')}
-    require(actual_pngs == names, f'res/drawable-nodpi 与 catalog.tsv 不一致: 多余 {sorted(actual_pngs - names)[:5]} 缺失 {sorted(names - actual_pngs)[:5]}')
     if use_smartisan:
         require({key for key in refs.values() if key} == all_originals, '原图引用集合不一致')
         require(all(refs[key] == ref for key, ref in alternatives.items()), '原版扩展映射不一致')
 
-    # Check appfilter.xml and smartisan exclusions.
+    # Validate master appfilter.xml and smartisan exclusions.
     excluded = {(f'ComponentInfo{{{pkg}/{activity}}}', key)
                 for pkg, activity, key in read_tsv(root / 'design/smartisan-exclusions.tsv')} if use_smartisan else set()
     items, packages, _ = parse_appfilter(assets / 'appfilter.xml')
     official_mapped = set()
     mapped = set()
-    package_icons = defaultdict(set)
     for is_item, target, key in [(True, c, k) for c, k in items.items()] + [(False, p, k) for p, k in packages.items()]:
         pkg = component_package(target) if is_item else target
         require(key in refs and not key.startswith('generic_'), key)
@@ -151,75 +152,48 @@ def main():
                 if pkg in official:
                     official_mapped.add(pkg)
         mapped.add(pkg)
-        package_icons[pkg].add(key)
     if use_smartisan:
         require(not excluded, f'存在未命中的排除项: {excluded}')
         require(official.keys() == official_mapped, '存在未适配的锤子官方包名')
 
-    # Generate res/values/alias_icons.xml (single-hop resource aliases instead of duplicate PNG/WebP).
-    alias_xml = ET.Element('resources')
-    for k, base, _ in sorted(aliases):
-        ET.SubElement(alias_xml, 'item', type='drawable', name=k).text = '@drawable/' + base
-    ET.indent(alias_xml)
-    write_if_changed(root / 'res/values/alias_icons.xml',
-                     ET.tostring(alias_xml, encoding='utf-8', xml_declaration=True))
-
-    # Generate res/values/package_icons.xml pointing directly to base drawables.
-    by_resource = defaultdict(list)
-    for pkg in mapped:
-        resource = pkg.lower().replace('.', '_')
-        if re.fullmatch('[a-z][a-z0-9_]*', resource):
-            by_resource[resource].append(pkg)
-    fallbacks = ET.Element('resources')
-    for resource, pkgs in sorted(by_resource.items()):
-        if len(pkgs) != 1 or resource in refs:
-            continue
-        candidates = package_icons[pkgs[0]]
-        if len(candidates) == 1:
-            target = next(iter(candidates))
-            ET.SubElement(fallbacks, 'item', type='drawable', name=resource).text = '@drawable/' + bases.get(target, target)
-    ET.indent(fallbacks)
-    write_if_changed(root / 'res/values/package_icons.xml',
-                     ET.tostring(fallbacks, encoding='utf-8', xml_declaration=True))
-    print(f'主包已生成 {len(alias_xml)} 个别名引用、{len(fallbacks)} 个包名资源别名')
-
-    catalog_xml = ET.Element('resources')
-    for k, name, section, pkgs, ref in icons:
-        if not k.startswith('calendar_d'):
-            ET.SubElement(catalog_xml, 'item', name=name, drawable=k)
-    ET.indent(catalog_xml)
-    drawable_bytes = ET.tostring(catalog_xml, encoding='utf-8', xml_declaration=True)
-    write_if_changed(assets / 'drawable.xml', drawable_bytes)
-    (root / 'res/xml').mkdir(exist_ok=True)
-    write_if_changed(root / 'res/xml/appfilter.xml', (assets / 'appfilter.xml').read_bytes())
-    write_if_changed(root / 'res/xml/drawable.xml', drawable_bytes)
-    if use_smartisan:
-        print(f'校验通过，{len(icons)} 枚自制，{len(mapped)} 个包名，{len(official)} 个原包名适配，{len(alternatives)} 个原版扩展映射')
-    else:
-        print(f'校验通过，{len(icons)} 枚自制，{len(mapped)} 个包名')
-
-    # Refresh package-only.tsv.
+    # Materialize active (full or sparse) subset and verify no-launcher consistency.
+    mat = materialize(root, product, require_complete=args.require_complete)
     components = {component_package(c) for c in items}
     labels = {pkg: name for _, name, _, pkgs, _ in icons for pkg in pkgs.split()}
     inactive = read_tsv(assets / 'no-launcher.tsv')
     without_launcher = {p for p, name, version, kind in inactive if version and kind and labels.get(p) == name}
     require(len(inactive) == len(without_launcher) and without_launcher <= mapped - components, 'no-launcher.tsv 与当前映射冲突')
-    write_if_changed(root / 'design/package-only.tsv',
-                     ''.join(f'{pkg}\t{labels[pkg]}\n' for pkg in sorted(mapped - components - without_launcher)))
 
-    # Validate illustrations.tsv early (before full APK build/sign).
-    retired = set((root / 'tests/retired.sha256').read_text(encoding='utf-8').splitlines())
-    illustrations = read_tsv(root / 'design/illustrations.tsv')
-    drawn = {k for k, sheet, subject in illustrations if subject.strip()}
-    require(len(drawn) == len(illustrations) and len(drawn) >= 1394, 'illustrations.tsv 无效')
-    require(drawn <= names, f'illustrations.tsv 含目录外 ID: {sorted(drawn - names)[:5]}')
+    if mat.is_sparse:
+        print(f'稀疏开发模式：已就绪 {len(mat.available_ids)} / {mat.master_count} 枚图标')
+    if use_smartisan:
+        print(f'校验通过，{len(mat.catalog_rows)} 枚活跃（目录 {len(icons)}），{len(mapped)} 个包名，{len(official)} 个原包名适配，{len(alternatives)} 个原版扩展映射')
+    else:
+        print(f'校验通过，{len(mat.catalog_rows)} 枚活跃（目录 {len(icons)}），{len(mapped)} 个包名')
+
+    # Validate legacy toast tables only when present (required for base pack).
+    sources_path = root / 'design/sources.tsv'
+    art_path = root / 'design/illustrations.tsv'
+    drawn = set()
     dates = {'calendar_d' + str(d) for d in range(1, 32)}
-    require(all(sources[k] == '吐司专绘' for k in drawn), '专绘来源标注不一致')
-    require(all(sources[k] == '日期页' for k in dates), '日期页来源标注不一致')
-    require('吐司系列' not in sources.values(), '来源表仍含旧标注 吐司系列')
+    if product.base or sources_path.is_file():
+        sources = {k: source for k, name, category, source in read_tsv(sources_path)}
+        require(names == sources.keys(), 'design/sources.tsv 与 catalog.tsv ID 不一致')
+        require(all(sources[k] == '日期页' for k in dates), '日期页来源标注不一致')
+        require('吐司系列' not in sources.values(), '来源表仍含旧标注 吐司系列')
+    if product.base or art_path.is_file():
+        illustrations = read_tsv(art_path)
+        drawn = {k for k, sheet, subject in illustrations if subject.strip()}
+        require(len(drawn) == len(illustrations) and len(drawn) >= 1394, 'illustrations.tsv 无效')
+        require(drawn <= names, f'illustrations.tsv 含目录外 ID: {sorted(drawn - names)[:5]}')
+        if sources_path.is_file():
+            require(all(sources[k] == '吐司专绘' for k in drawn), '专绘来源标注不一致')
 
-    # Single-pass parallel scan of all base PNGs (header + MD5 + SHA-256).
+    # Single-pass parallel scan of all present PNGs (header + MD5 + SHA-256).
+    retired = set((root / 'tests/retired.sha256').read_text(encoding='utf-8').splitlines())
     official_values = set(refs.values())
+    present_ids = sorted(mat.available_ids)
+
     def scan(key):
         data = (png / (key + '.png')).read_bytes()
         if not data.startswith(b'\x89PNG'):
@@ -230,7 +204,7 @@ def main():
 
     workers = min(os.cpu_count() or 4, 12)
     with ThreadPoolExecutor(workers) as pool:
-        digests = list(pool.map(scan, sorted(names)))
+        digests = list(pool.map(scan, present_ids))
     seen = set()
     for key, digest in digests:
         require(digest not in retired, f'命中已下架旧文字图: {key}')

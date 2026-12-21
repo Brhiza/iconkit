@@ -11,7 +11,12 @@ def common(root):
     patterns = ('build.sh', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
                 'gradlew', 'gradle/wrapper/*', '.github/workflows/toast-build.yml', 'framework/README.md',
                 'framework/*.py', 'framework/Check*.java', 'framework/src/**/*.java',
-                'src/**/*.java', 'src/**/*.kt')
+                'src/**/*.java', 'src/**/*.kt',
+                'assets/catalog.tsv', 'assets/appfilter.xml', 'assets/aliases.tsv',
+                'assets/launcher-labels.tsv', 'assets/no-launcher.tsv', 'assets/search-aliases.tsv',
+                'design/oem-packages.tsv', 'design/components-*.tsv',
+                'design/brands-1.6.2/vivo-review.tsv', 'design/manifests-1.6.3.tsv',
+                'tests/retired.sha256', 'res/mipmap-anydpi-v26/ic_launcher.xml', 'res/values/styles.xml')
     paths = {p.relative_to(root) for pattern in patterns for p in root.glob(pattern)}
     for folder, names in (
         ('tools', 'Grade.java PackInfo.java manifest_launchers.py catalog.py check_pack_sources.py check_sugar_sources.py '

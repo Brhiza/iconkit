@@ -7,9 +7,16 @@ sys.path.insert(0,str(root/'framework'))
 from product import Product
 name=Product(root).name
 def load(path):
-    return [line.split('\t') for line in (root/path).read_text().splitlines()]
-art={k: (desc,group) for k,group,desc in load('design/illustrations.tsv')}
-icons=[[k,n,category] for k,n,category,*_ in load('assets/catalog.tsv') if k in art]
+    return [line.split('\t') for line in (root/path).read_text(encoding='utf-8').splitlines() if line]
+graded_dir = root/'dist/graded'
+graded_ids = {p.stem for p in graded_dir.glob('*.png')} if graded_dir.is_dir() else set()
+art_file = root/'design/illustrations.tsv'
+if art_file.is_file():
+    art = {k: (desc, group) for k, group, desc in load('design/illustrations.tsv')}
+    icons = [[k, n, category] for k, n, category, *_ in load('assets/catalog.tsv') if k in art and (not graded_ids or k in graded_ids)]
+else:
+    icons = [[k, n, category] for k, n, category, *_ in load('assets/catalog.tsv')
+             if not k.startswith('calendar_d') and (not graded_ids or k in graded_ids)]
 data=json.dumps(icons,ensure_ascii=False).replace('<','\\u003c')
 page="""<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,5 +60,4 @@ function draw(){
 }
 modal.onclick=()=>modal.close();q.oninput=filter.onchange=draw;draw()
 </script></html>"""
-assert len(icons)==len(art)
-(root/'dist/toast-gallery.html').write_text(page.replace('__NAME__',name).replace('__ROWS__',data))
+(root/'dist/toast-gallery.html').write_text(page.replace('__NAME__',name).replace('__ROWS__',data), encoding='utf-8')

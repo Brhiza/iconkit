@@ -36,7 +36,7 @@ def _prepare_dir(target):
     return target / 'drawable-nodpi'
 
 
-def build_templates(product, work, assets, packed, tools, jar):
+def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
     work.mkdir()
     base = product.manifest
     manifest = ET.Element('manifest', dict(base.attrib, package=product.package + '.custom'))
@@ -85,7 +85,7 @@ def build_templates(product, work, assets, packed, tools, jar):
     (res_common / 'xml').mkdir(parents=True)
     for name in ('drawable.xml', 'appfilter.xml'):
         shutil.copyfile(assets / name, res_common / 'xml' / name)
-    alias_xml = product.root / 'res/values/alias_icons.xml'
+    alias_xml = (Path(res_dir) if res_dir is not None else product.root / 'res') / 'values/alias_icons.xml'
     if alias_xml.is_file():
         (res_common / 'values').mkdir(parents=True)
         shutil.copyfile(alias_xml, res_common / 'values/alias_icons.xml')
