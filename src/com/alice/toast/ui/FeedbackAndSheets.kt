@@ -1,6 +1,9 @@
 package com.alice.toast
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +26,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -40,7 +46,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,14 +94,42 @@ private val TONE_PRESETS = listOf(
 )
 
 private val BACKDROP_PRESETS = listOf(
-    "无底板" to IconBackdrop.NONE,
-    "曜石暗" to IconBackdrop.OBSIDIAN_ROUND,
-    "浅混搭" to IconBackdrop.LIGHT_ADAPTIVE,
-    "澎湃玻璃" to IconBackdrop.HYPER_GLASS,
-    "清透原彩" to IconBackdrop.CLEAR_GLASS,
+    "无底板" to IconBackdrop.STYLE_NONE,
+    "曜石暗" to IconBackdrop.STYLE_DARK,
+    "浅混搭" to IconBackdrop.STYLE_BRAND,
+    "澎湃玻璃" to IconBackdrop.STYLE_LIQUID_GLASS,
+    "清透原彩" to IconBackdrop.STYLE_CLEAR_GLASS,
 )
 
-private val COMPATIBLE_BACKDROPS = listOf(IconBackdrop.WHITE_CARD, IconBackdrop.SOFT_CARD, IconBackdrop.TINT_CARD)
+private val COMPATIBLE_BACKDROPS = listOf(
+    "纯白" to IconBackdrop.STYLE_WHITE,
+    "柔灰" to IconBackdrop.STYLE_SOFT,
+    "柔彩" to IconBackdrop.STYLE_TINT,
+)
+
+private val GLASS_TINTS = listOf(
+    "清透" to IconBackdrop.GLASS_TINT_CLEAR,
+    "冰蓝" to IconBackdrop.GLASS_TINT_ICE,
+    "烟熏" to IconBackdrop.GLASS_TINT_SMOKE,
+    "微染" to IconBackdrop.GLASS_TINT_BRAND,
+)
+
+private val BRAND_MODES = listOf(
+    "混搭" to IconBackdrop.BRAND_MODE_MIX,
+    "全彩" to IconBackdrop.BRAND_MODE_ALL,
+    "自选色" to IconBackdrop.BRAND_MODE_CUSTOM,
+)
+
+private val BRAND_COLORS = listOf(
+    "群青蓝" to IconBackdrop.DEFAULT_CUSTOM_COLOR,
+    "曜石黑" to 0xFF1C2029.toInt(),
+    "陶瓷白" to 0xFFF2F5FA.toInt(),
+    "翡翠绿" to 0xFF14B864.toInt(),
+    "绯红" to 0xFFE83D4F.toInt(),
+    "琥珀橙" to 0xFFF5821F.toInt(),
+    "香芋紫" to 0xFF7C5CE6.toInt(),
+    "暮光灰" to 0xFF687385.toInt(),
+)
 
 private val FOREGROUND_MATERIALS = listOf(
     "自动" to IconBackdrop.FG_AUTO,
@@ -104,9 +142,9 @@ private val FOREGROUND_MATERIALS = listOf(
 private data class BackdropShape(val label: String, val corner: Int, val squircle: Boolean = false)
 
 private val CORNER_PRESETS = listOf(
-    BackdropShape("小圆角", 14),
-    BackdropShape("超椭圆", 25, squircle = true),
-    BackdropShape("正圆", 50),
+    BackdropShape("小圆角（14%）", 14),
+    BackdropShape("超椭圆（25%）", 25, squircle = true),
+    BackdropShape("正圆（50%）", 50),
 )
 
 private enum class BackdropPreviewBackground(val label: String, val brush: Brush) {
@@ -139,41 +177,53 @@ private fun rememberSampleKeys(state: ToastAppState): List<String?> {
     }
 }
 
+private fun IconBackdrop.copy(
+    corner: Int = this.corner,
+    iconScale: Int = this.iconScale,
+    outerInset: Int = this.outerInset,
+    official: Boolean = this.official,
+    local: Boolean = this.local,
+    fgStyle: Int = this.fgStyle,
+    rim: Int = this.rim,
+    squircle: Boolean = this.squircle,
+    glassTint: Int = this.glassTint,
+    fillOpacity: Int = this.fillOpacity,
+    chromatic: Int = this.chromatic,
+    brandMode: Int = this.brandMode,
+    customColor: Int = this.customColor,
+    plateLightness: Int = this.plateLightness,
+    plateGradient: Int = this.plateGradient,
+    innerGlow: Int = this.innerGlow,
+    shadow: Int = this.shadow,
+): IconBackdrop = IconBackdrop(
+    style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
+    glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
+)
+
 @Composable
 internal fun IconBackdropSheet(state: ToastAppState) {
     if (!state.showBackdropSheet) return
     val colors = OrangeTheme.colors
     val initial = state.toneProfile.backdrop
-    var style by remember(initial) { mutableIntStateOf(initial.style) }
-    var corner by remember(initial) { mutableIntStateOf(initial.corner) }
-    var iconScale by remember(initial) { mutableIntStateOf(initial.iconScale) }
-    var outerInset by remember(initial) { mutableIntStateOf(initial.outerInset) }
-    var official by remember(initial) { mutableStateOf(initial.official) }
-    var local by remember(initial) { mutableStateOf(initial.local) }
-    var fgStyle by remember(initial) { mutableIntStateOf(initial.fgStyle) }
-    var rim by remember(initial) { mutableIntStateOf(initial.rim) }
-    var squircle by remember(initial) { mutableStateOf(initial.squircle) }
+    var backdrop by remember(initial) { mutableStateOf(initial) }
     var previewBackground by remember { mutableStateOf(BackdropPreviewBackground.Ocean) }
+    val preset = IconBackdrop.defaultPresetFor(backdrop.style)
 
-    fun selectPreset(preset: IconBackdrop) {
-        style = preset.style
-        corner = preset.corner
-        iconScale = preset.iconScale
-        outerInset = preset.outerInset
-        fgStyle = preset.fgStyle
-        rim = preset.rim
-        squircle = preset.squircle
+    fun selectPreset(style: Int) {
+        backdrop = IconBackdrop.defaultPresetFor(style).copy(official = backdrop.official, local = backdrop.local)
     }
 
-    val previewBackdrop = remember(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle) {
-        IconBackdrop(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle)
-    }
     val keys = rememberSampleKeys(state)
 
     OrangeBottomSheet(
         visible = true,
         onDismissRequest = { state.showBackdropSheet = false },
         title = "图标底板",
+        headerTrailing = if (backdrop.isEnabled) {
+            { OrangeChip(label = "重置", onClick = { selectPreset(backdrop.style) }, minHeight = 30.dp) }
+        } else {
+            null
+        },
     ) {
         Column(
             modifier = Modifier
@@ -206,12 +256,11 @@ internal fun IconBackdropSheet(state: ToastAppState) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                         for (colIdx in 0..3) {
                             val k = keys[rowIdx * 4 + colIdx]
-                            ToastIconImage(
+                            BackdropSampleIcon(
                                 loader = state.iconLoader,
                                 key = k,
                                 tone = state.toneProfile.resolve(k),
-                                size = 48.dp,
-                                backdrop = if (previewBackdrop.applies(k)) previewBackdrop else null,
+                                backdrop = backdrop.takeIf { it.applies(k) },
                             )
                         }
                     }
@@ -219,132 +268,86 @@ internal fun IconBackdropSheet(state: ToastAppState) {
             }
 
             Spacer(Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                BACKDROP_PRESETS.forEach { (label, preset) ->
-                    OrangeChip(
-                        label = label,
-                        selected = style == preset.style,
-                        onClick = { selectPreset(preset) },
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                COMPATIBLE_BACKDROPS.forEach { preset ->
-                    OrangeChip(
-                        label = preset.styleName(),
-                        selected = style == preset.style,
-                        onClick = {
-                            style = preset.style
-                            fgStyle = preset.fgStyle
-                            rim = preset.rim
-                        },
-                        minHeight = 30.dp,
-                        contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp),
-                    )
-                }
-            }
+            BackdropChoiceRow(BACKDROP_PRESETS, backdrop.style, ::selectPreset)
+            Spacer(Modifier.height(6.dp))
+            BackdropChoiceRow(COMPATIBLE_BACKDROPS, backdrop.style, ::selectPreset)
 
-            if (style != IconBackdrop.STYLE_NONE) {
-                Spacer(Modifier.height(10.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (backdrop.isEnabled) {
+                BackdropSectionTitle("形状")
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     CORNER_PRESETS.forEach { shape ->
                         OrangeChip(
                             label = shape.label,
-                            selected = if (shape.corner >= 48) corner >= 48 else corner == shape.corner && squircle == shape.squircle,
-                            onClick = {
-                                corner = shape.corner
-                                squircle = shape.squircle
+                            selected = if (shape.corner >= 48) {
+                                backdrop.corner >= 48
+                            } else {
+                                backdrop.corner == shape.corner && backdrop.squircle == shape.squircle
                             },
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-                OrangeText("前景材质", fontSize = 12.sp, color = colors.textSecondary)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    FOREGROUND_MATERIALS.forEach { (label, material) ->
-                        OrangeChip(
-                            label = label,
-                            selected = fgStyle == material,
-                            onClick = { fgStyle = material },
-                            modifier = Modifier.weight(1f),
+                            onClick = { backdrop = backdrop.copy(corner = shape.corner, squircle = shape.squircle) },
                             minHeight = 30.dp,
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                         )
                     }
                 }
+                BackdropSlider("圆角", backdrop.corner, preset.corner, IconBackdrop.MIN_CORNER..IconBackdrop.MAX_CORNER) {
+                    backdrop = backdrop.copy(corner = it)
+                }
+                if (backdrop.corner < 48) {
+                    BackdropCheckbox("连续曲率（超椭圆）", backdrop.squircle) { backdrop = backdrop.copy(squircle = it) }
+                }
 
-                ToneSliderRow(
-                    label = "圆角",
-                    valueText = if (corner >= 48) "正圆" else "$corner%",
-                    value = corner.toFloat(),
-                    range = IconBackdrop.MIN_CORNER.toFloat()..IconBackdrop.MAX_CORNER.toFloat(),
-                    defaultValue = IconBackdrop.DEFAULT_CORNER.toFloat(),
-                ) { corner = it.roundToInt() }
-                ToneSliderRow(
-                    label = "高光棱边",
-                    valueText = "$rim%",
-                    value = rim.toFloat(),
-                    range = 0f..100f,
-                    defaultValue = IconBackdrop.defaultRim(style).toFloat(),
-                ) { rim = it.roundToInt() }
-                ToneSliderRow(
-                    label = "图标大小",
-                    valueText = "$iconScale%",
-                    value = iconScale.toFloat(),
-                    range = IconBackdrop.MIN_ICON_SCALE.toFloat()..IconBackdrop.MAX_ICON_SCALE.toFloat(),
-                    defaultValue = IconBackdrop.DEFAULT_ICON_SCALE.toFloat(),
-                ) { iconScale = it.roundToInt() }
-                ToneSliderRow(
-                    label = "底板边距",
-                    valueText = "$outerInset%",
-                    value = outerInset.toFloat(),
-                    range = IconBackdrop.MIN_INSET.toFloat()..IconBackdrop.MAX_INSET.toFloat(),
-                    defaultValue = IconBackdrop.DEFAULT_INSET.toFloat(),
-                ) { outerInset = it.roundToInt() }
+                if (backdrop.isGlass()) {
+                    BackdropSectionTitle("玻璃光学")
+                    OrangeText("玻璃染色", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
+                    BackdropChoiceRow(GLASS_TINTS, backdrop.glassTint) { backdrop = backdrop.copy(glassTint = it) }
+                    BackdropSlider("染色浓度", backdrop.fillOpacity, preset.fillOpacity, IconBackdrop.MIN_FILL..IconBackdrop.MAX_FILL) {
+                        backdrop = backdrop.copy(fillOpacity = it)
+                    }
+                    BackdropSlider("棱边色散", backdrop.chromatic, preset.chromatic) { backdrop = backdrop.copy(chromatic = it) }
+                }
 
-                if (corner < 48) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { squircle = !squircle }.padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        OrangeCheckbox(checked = squircle, onCheckedChange = { squircle = it })
-                        Spacer(Modifier.width(8.dp))
-                        OrangeText("连续曲率（超椭圆）", fontSize = 13.sp, color = colors.textPrimary)
+                if (backdrop.style == IconBackdrop.STYLE_BRAND) {
+                    BackdropSectionTitle("品牌配色")
+                    OrangeText("配色策略", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
+                    BackdropChoiceRow(BRAND_MODES, backdrop.brandMode) { backdrop = backdrop.copy(brandMode = it) }
+                    if (backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM) {
+                        BackdropColorSwatches(backdrop.customColor) { backdrop = backdrop.copy(customColor = it) }
                     }
                 }
 
-                Spacer(Modifier.height(6.dp))
+                if (!backdrop.isGlass()) {
+                    BackdropSectionTitle("实体底面")
+                    when (backdrop.style) {
+                        IconBackdrop.STYLE_DARK, IconBackdrop.STYLE_WHITE, IconBackdrop.STYLE_SOFT ->
+                            BackdropSlider("底色明度", backdrop.plateLightness, preset.plateLightness) {
+                                backdrop = backdrop.copy(plateLightness = it)
+                            }
+                    }
+                    BackdropSlider("渐变反差", backdrop.plateGradient, preset.plateGradient) {
+                        backdrop = backdrop.copy(plateGradient = it)
+                    }
+                }
+
+                BackdropSectionTitle("高光与立体")
+                BackdropSlider("高光棱边", backdrop.rim, preset.rim) { backdrop = backdrop.copy(rim = it) }
+                BackdropSlider("内侧柔光", backdrop.innerGlow, preset.innerGlow) { backdrop = backdrop.copy(innerGlow = it) }
+                BackdropSlider("底部落影", backdrop.shadow, preset.shadow) { backdrop = backdrop.copy(shadow = it) }
+
+                BackdropSectionTitle("前景图标")
+                BackdropChoiceRow(FOREGROUND_MATERIALS, backdrop.fgStyle) { backdrop = backdrop.copy(fgStyle = it) }
+                BackdropSlider("图标大小", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
+                    backdrop = backdrop.copy(iconScale = it)
+                }
+                BackdropSlider("底板边距", backdrop.outerInset, preset.outerInset, IconBackdrop.MIN_INSET..IconBackdrop.MAX_INSET) {
+                    backdrop = backdrop.copy(outerInset = it)
+                }
                 OrangeText("适用来源", fontSize = 12.sp, color = colors.textSecondary)
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Row(
-                        modifier = Modifier.weight(1f).clickable { official = !official }.padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        OrangeCheckbox(checked = official, onCheckedChange = { official = it })
-                        Spacer(Modifier.width(8.dp))
-                        OrangeText("锤子原版", fontSize = 13.sp, color = colors.textPrimary)
-                    }
-                    Row(
-                        modifier = Modifier.weight(1f).clickable { local = !local }.padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        OrangeCheckbox(checked = local, onCheckedChange = { local = it })
-                        Spacer(Modifier.width(8.dp))
-                        OrangeText("本地图标", fontSize = 13.sp, color = colors.textPrimary)
-                    }
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    BackdropCheckbox("锤子原版", backdrop.official, Modifier.weight(1f)) { backdrop = backdrop.copy(official = it) }
+                    BackdropCheckbox("本地图标", backdrop.local, Modifier.weight(1f)) { backdrop = backdrop.copy(local = it) }
                 }
             }
 
@@ -360,7 +363,7 @@ internal fun IconBackdropSheet(state: ToastAppState) {
                 OrangeButton(
                     onClick = {
                         state.showBackdropSheet = false
-                        state.saveBackdrop(previewBackdrop)
+                        state.saveBackdrop(backdrop)
                     },
                     style = OrangeButtonStyle.Primary,
                     modifier = Modifier.weight(1.3f),
@@ -370,6 +373,128 @@ internal fun IconBackdropSheet(state: ToastAppState) {
             }
         }
     }
+}
+
+@Composable
+private fun BackdropSampleIcon(loader: IconLoader, key: String?, tone: IconTone?, backdrop: IconBackdrop?) {
+    val size = 48.dp
+    if (key == null || backdrop == null) {
+        ToastIconImage(loader = loader, key = key, tone = tone, size = size)
+        return
+    }
+
+    val source by produceState<Bitmap?>(null, loader, key) {
+        value = withContext(Dispatchers.IO) { loader.loadFullSync(key) }
+    }
+    val original = source
+    val rendered by produceState<Bitmap?>(null, original, tone?.encode(), backdrop.cacheKey()) {
+        if (original != null && !original.isRecycled) {
+            // Match the APK export raster before fitting it into the preview tile.
+            value = withContext(Dispatchers.Default) { IconTone.applyBitmap(original, tone, backdrop) }
+        }
+    }
+    val image = rendered
+    if (image == null) {
+        Box(Modifier.size(size))
+    } else {
+        Image(image.asImageBitmap(), contentDescription = null, modifier = Modifier.size(size), contentScale = ContentScale.Fit)
+    }
+}
+
+@Composable
+private fun BackdropSectionTitle(label: String) {
+    OrangeText(
+        label,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = OrangeTheme.colors.textPrimary,
+        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
+    )
+}
+
+@Composable
+private fun BackdropChoiceRow(options: List<Pair<String, Int>>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        options.forEach { (label, value) ->
+            OrangeChip(
+                label = label,
+                selected = selected == value,
+                onClick = { onSelect(value) },
+                minHeight = 30.dp,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BackdropColorSwatches(selected: Int, onSelect: (Int) -> Unit) {
+    val colors = OrangeTheme.colors
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        BRAND_COLORS.forEach { (label, value) ->
+            val checked = selected == value
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .selectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(value) })
+                    .semantics { contentDescription = label },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (checked) {
+                    Box(Modifier.size(34.dp).border(2.dp, colors.textPrimary, CircleShape))
+                }
+                Box(
+                    Modifier
+                        .size(26.dp)
+                        .background(Color(value), CircleShape)
+                        .border(1.dp, colors.textPrimary.copy(alpha = .20f), CircleShape),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackdropCheckbox(
+    label: String,
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = modifier.clickable { onChange(!checked) }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OrangeCheckbox(checked = checked, onCheckedChange = onChange)
+        Spacer(Modifier.width(8.dp))
+        OrangeText(label, fontSize = 13.sp, color = OrangeTheme.colors.textPrimary)
+    }
+}
+
+@Composable
+private fun BackdropSlider(
+    label: String,
+    value: Int,
+    defaultValue: Int,
+    range: IntRange = 0..100,
+    onChange: (Int) -> Unit,
+) {
+    ToneSliderRow(
+        label = label,
+        valueText = "$value%",
+        value = value.toFloat(),
+        range = range.first.toFloat()..range.last.toFloat(),
+        defaultValue = defaultValue.toFloat(),
+    ) { onChange(it.roundToInt()) }
 }
 
 @Composable
