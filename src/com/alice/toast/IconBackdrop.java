@@ -204,7 +204,7 @@ final class IconBackdrop {
             case STYLE_DARK: return "暗黑";
             case STYLE_TINT: return "柔彩";
             case STYLE_BRAND: return "浅混搭";
-            case STYLE_LIQUID_GLASS: return "澎湃玻璃";
+            case STYLE_LIQUID_GLASS: return "液态玻璃";
             case STYLE_CLEAR_GLASS: return "清透原彩";
             case STYLE_NONE:
             default: return "无底板";
