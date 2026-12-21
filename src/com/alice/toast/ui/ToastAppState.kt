@@ -476,6 +476,11 @@ internal class ToastAppState(
         selectedTab = 1
     }
 
+    fun openAppsFiltered(filter: Int) {
+        appsFilter = filter
+        selectedTab = 1
+    }
+
     fun saveChoice(key: String, targetOverride: String? = null) {
         val entry = targetOverride ?: choosingTarget ?: return
         if (exportBusy) return
