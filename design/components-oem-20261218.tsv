@@ -1,0 +1,65 @@
+iconf7872952	com.android.camera3	com.android.camera.CameraLauncher	组件表 · arc
+icon3c302a2d	com.android.cust.calculator3	com.android.calculator3.Calculator	组件表 · arc
+icon66d007d3	com.android.fmradio	com.android.fmradio.FMRadioActivity	组件表 · arc, delta, lawn
+icon66d007d3	com.android.fmradio	com.android.fmradio.FmActivity	组件表 · arc, delta, lawn
+icon66d007d3	com.android.fmradio	com.android.fmradio.FmMainActivity	组件表 · arc, delta, lawn, mist
+icon66d007d3	com.android.fmradio	com.android.fmradio.FmMainUIActivity	组件表 · arc
+icon66d007d3	com.android.fmradio	com.android.fmradio.FmRadioActivity	组件表 · arc, lawn
+icon66d007d3	com.android.fmradio	com.android.fmradio.InfinixFmMainActivity	组件表 · arc, delta, lawn
+icon66d007d3	com.android.fmradio	com.android.fmradio.MeituFmMainActivity	组件表 · arc, lawn
+icon66d007d3	com.android.fmradio	com.android.fmradio.ui.FmMainActivity	组件表 · arc, lawn
+icon8bc45f6f	com.android.hicompass	com.android.hicompass.HiCompassActivity	组件表 · arc
+iconf7872952	com.android.lgecamera	com.android.lgecamera.CameraLoading	组件表 · arc
+icon3c302a2d	com.android.pri.calculator3	com.android.calculator3.Calculator	组件表 · arc
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadListStock	组件表 · arc, lawn
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadPagerActivity	组件表 · arc, lawn
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadTabActivity	组件表 · arc, lawn
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadsListTab	组件表 · arc, delta, lawn
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.activity.DownloadListEntry	组件表 · arc, delta, lawn
+iconf77dd4e4	com.android.soundrecorder2	com.android.soundrecorder2.SoundRecorder	组件表 · delta
+icon55084832	com.asus.asusincallui	com.android.asusincallui.DialerLauncher	组件表 · lawn
+iconb3978f8a	com.asus.browser	com.android.browser.BrowserActivity	组件表 · delta
+icon66d007d3	com.asus.fmradio	com.asus.fmradio.FMRadioMain	组件表 · delta
+icon66d007d3	com.asus.fmradio	com.asus.fmradio.FMRadioUIv2	组件表 · delta
+icon66d007d3	com.asus.fmradio	com.asus.fmradio.FMRadioUIv3	组件表 · delta
+iconeb4af34d	com.asus.music	com.asus.music.MusicMainActivity	组件表 · delta
+iconf68411cf	com.lenovo.app.Calendar	com.lenovo.app.Calendar.MonthActivityNew	组件表 · delta
+iconf68411cf	com.lenovo.app.Calendar	com.lenovo.app.Calendar.MonthUI	组件表 · delta
+iconf7872952	com.lenovo.scgmtk	com.android.camera.CameraLauncher	组件表 · arc
+iconf77dd4e4	com.lenovo.soundrecorder	com.lenovo.soundrecorder.SoundRecorder	组件表 · arc
+iconb516c70f	com.lenovo.videoplayer	com.lenovo.videoplayer.VideoPlayerActivity	组件表 · delta
+icon66d007d3	com.motorola.motofmradio	com.motorola.motofmradio.FMPlayer	组件表 · delta
+iconf7872952	com.motorola.odm.camera3	com.android.camera.CameraLauncher	组件表 · arc, delta, lawn
+iconb3978f8a	com.nubia.nubrowser	com.android.browser.BrowserLauncher	组件表 · arc
+icon3c302a2d	com.sec.android.app.calculator	com.sec.android.app.calculator.Calculator	组件表 · arc
+icon66d007d3	com.sec.android.app.fmradio	com.sec.android.app.fmradio.MainActivity	组件表 · delta
+iconf68411cf	com.sec.android.app.latin.launcher.calendar	com.sec.android.app.latin.launcher.calendar.Launcher	组件表 · delta
+iconf7872952	com.sec.android.app.latin.launcher.camera	com.sec.android.app.latin.launcher.camera.Launcher	组件表 · arc
+icon891a20f7	com.smartisanos.cloudsync	com.smartisanos.cloudsync.AccountsActivityLauncher	M1 system/priv-app/CloudServiceSmartisan/CloudServiceSmartisan.apk alias SHA-256 839d25eed4873fcb2fec92cf9fcd1eb656a7011966a9a009377f1d66b3e4c1d6
+icon081967b2	com.smartisanos.handinhand	com.smartisanos.handinhand.activity.HomeActivity	M1 system/app/HandInHand/HandInHand.apk activity SHA-256 90ca29b0f2f05a86e981b8abc7c24b34b03a4ced7d7084e8b562990fc93c45a0
+iconc0a3f582	com.smartisanos.home	com.smartisanos.home.Launcher	锤子桌面 1.5.1 home.apk activity SHA-256 9f3470ecfb46e4596225b6ffad8cf66c785e51a9e6161208120199dba2b74177
+icon10af872e	com.smartisanos.notes	com.smartisanos.notes.NotesActivity	M1 system/app/NotesSmartisan/NotesSmartisan.apk activity SHA-256 976a6db1637f9b509220d818d6d94073ae42d0754239eb683369d9a0d4d60666
+icon619105a4	com.smartisanos.quicksearch	com.android.quicksearchbox.SearchActivity	M1 system/priv-app/QuickSearchBoxSmartisan/QuickSearchBoxSmartisan.apk activity SHA-256 6cc258909150335921d860d64771c5178c95b2d721a0b7face9e4f2cb997ae24
+iconf77dd4e4	com.smartisanos.recorder	com.smartisanos.recorder.activity.RecorderActivity	M1 system/priv-app/SoundRecorderSmartisan/SoundRecorderSmartisan.apk activity SHA-256 cae56dcd36042d1c3114fe795c355f2333f5d1f96d6bdc6e9a93bdec05bb99ae
+icon2e75b84c	com.smartisanos.sara	com.smartisanos.sara.bubble.SettingActivity	M1 system/priv-app/VoiceAssistant/VoiceAssistant.apk activity SHA-256 f4a6c5ba3ec9dc3e6a38b3fb3b1ea8fe2f3ae3a3ea715aceeb5f361be6f59211
+iconb1252bc1	com.smartisanos.screenrecorder	com.smartisanos.screenrecorder.EmptyActivity	M1 system/priv-app/ScreenRecorderSmartisan/ScreenRecorderSmartisan.apk activity SHA-256 4c451e9b155cf9f0cc6b79cc3546f674897b52072f023236cc5dc54abb707849
+icon8af3ce61	com.smartisanos.wallet	com.smartisanos.wallet.WalletMainActivity	M1 system/priv-app/WalletSmartisan/WalletSmartisan.apk activity SHA-256 389c9eee9741db9f0759353f09fa2dd5a47c0f81c671e53edd29334e9cff3991
+iconf68411cf	com.sony.nfx.app.calendar	com.android.calendar.AllInOneActivity	组件表 · delta
+iconf7872952	com.sony.nfx.app.gallery3d	com.android.camera.CameraLauncher	组件表 · arc, delta
+icon1755db2a	com.sony.nfx.app.gallery3d	com.android.gallery3d.app.Gallery	组件表 · delta
+iconf7872952	com.sonyericsson.android.camera3d	com.sonyericsson.android.camera3d.CameraActivity	组件表 · arc
+iconf68411cf	com.sonyericsson.calendar	com.sonyericsson.calendar.monthview.MonthViewActivity	组件表 · delta
+iconf7872952	com.sonyericsson.camera	com.sonyericsson.camera.photo.Camera	组件表 · arc
+icon66d007d3	com.sonyericsson.fmradio	com.sonyericsson.fmradio.FMRadioActivity	组件表 · arc, delta
+icon66d007d3	com.sonyericsson.fmradio	com.sonyericsson.fmradio.ui.FmRadioActivity	组件表 · arc, delta, mist
+iconb516c70f	com.sonyericsson.video	com.sonyericsson.video.browser.BrowserActivity	组件表 · arc, delta
+iconb516c70f	com.sonyericsson.video	com.sonyericsson.video.placeholderwrapper.MainActivity	组件表 · arc, delta
+iconf7872952	com.zui.camera	com.zui.camera.CameraActivity	组件表 · arc
+iconf7872952	com.zui.camera	com.zui.camera.CameraLauncher	组件表 · arc, delta
+iconeb4af34d	org.lineageos.eleven	org.lineageos.eleven.ui.activities.HomeActivity	组件表 · arc, delta, lawn
+iconeb4af34d	org.lineageos.gramophone	org.lineageos.gramophone.ui.MainActivity	组件表 · arc
+iconf7872952	org.lineageos.snap	com.android.camera.CameraLauncher	组件表 · arc, delta, lawn, mist
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadActivity	既有下载管理组件，修正功能分类
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadList	既有下载管理组件，修正功能分类
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.GnDownloadTabActivity	既有下载管理组件，修正功能分类
+iconfe8ae709	com.jide.remixos.downloadsui	com.jide.remixos.downloadsui.JideDownloadStarter	既有下载管理组件，修正功能分类

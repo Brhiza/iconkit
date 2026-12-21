@@ -1,0 +1,30 @@
+toast_fcitx5	org.fcitx.fcitx5.android	org.fcitx.fcitx5.android.ui.main.MainActivity	F-Droid activity
+toast_trime	com.osfans.trime	com.osfans.trime.MainLauncherAlias	F-Droid alias
+toast_jyutping	org.jyutping.jyutping	org.jyutping.jyutping.MainActivity	F-Droid activity
+toast_ciyue	org.eu.mumulhl.ciyue	org.eu.mumulhl.ciyue.MainActivity	F-Droid activity
+toast_read_you	me.ash.reader	me.ash.reader.infrastructure.android.MainActivity	F-Droid activity
+toast_bvd	cc.kafuu.bilidownload	cc.kafuu.bilidownload.feature.viewbinding.view.activity.MainActivity	F-Droid activity
+toast_bilidown	cn.a10miaomiao.bilidown	cn.a10miaomiao.bilidown.MainActivity	F-Droid activity
+toast_pipepipe	InfinityLoop1309.NewPipeEnhanced	org.schabi.newpipe.MainActivity	F-Droid activity
+toast_gramophone	org.akanework.gramophone	org.akanework.gramophone.ui.MainActivity	F-Droid activity
+toast_nextplayer	dev.anilbeesetti.nextplayer	dev.anilbeesetti.nextplayer.MainActivity	F-Droid activity
+toast_qqnotify	cc.chenhe.qqnotifyevo	cc.chenhe.qqnotifyevo.ui.MainActivity	F-Droid activity
+toast_parcel	com.xxxx.parcel	com.xxxx.parcel.MainActivity	F-Droid activity
+toast_watermark	me.rosuh.easywatermark	me.rosuh.easywatermark.ui.MainActivity	F-Droid activity
+toast_tarnhelm	cn.ac.lz233.tarnhelm	cn.ac.lz233.tarnhelm.ui.main.MainActivity	F-Droid activity
+toast_catshare	moe.reimu.catshare	moe.reimu.catshare.MainActivity	F-Droid activity
+toast_v2ex	im.fdx.v2ex	im.fdx.v2ex.ui.main.MainActivity	F-Droid activity
+toast_danxi	io.github.danxi_dev.dan_xi	io.github.w568w.dan_xi.MainActivity	F-Droid activity
+toast_pmf	top.kagg886.pmf	top.kagg886.pmf.MainActivity	F-Droid activity
+toast_castbay	com.weenas.castbay	com.weenas.castbay.MainActivity	F-Droid activity
+toast_moodiary	cn.yooss.moodiary	cn.yooss.moodiary.MainActivity	F-Droid activity
+toast_etchdroid	eu.depau.etchdroid	eu.depau.etchdroid.ui.MainActivity	F-Droid activity
+toast_torrent	org.proninyaroslav.libretorrent	org.proninyaroslav.libretorrent.MainActivity	F-Droid activity
+toast_ytdlnis	com.deniscerri.ytdl	com.deniscerri.ytdl.Default	F-Droid alias
+toast_ytdlnis	com.deniscerri.ytdl	com.deniscerri.ytdl.DarkIcon	F-Droid alias (optional)
+toast_ytdlnis	com.deniscerri.ytdl	com.deniscerri.ytdl.LightIcon	F-Droid alias (optional)
+toast_ytdlnis	com.deniscerri.ytdl	com.deniscerri.ytdl.BlueIcon	F-Droid alias (optional)
+toast_ytdlnis	com.deniscerri.ytdl	com.deniscerri.ytdl.GreenIcon	F-Droid alias (optional)
+toast_insular	com.oasisfeng.island.fdroid	com.oasisfeng.island.MainActivity	F-Droid activity
+toast_insular	com.oasisfeng.island.fdroid	com.oasisfeng.island.settings.IslandSettingsActivity	F-Droid activity (optional)
+toast_roundsync	de.felixnuesse.extract	ca.pkay.rcloneexplorer.Activities.MainActivity	F-Droid activity

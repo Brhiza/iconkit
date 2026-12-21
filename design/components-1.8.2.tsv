@@ -1,0 +1,5 @@
+toast_sync	com.toastsync.app	com.toastsync.app.MainActivity	启动入口反馈 · 1.0.0
+toast_hide_apps	com.tsng.hidemyapplist	com.tsng.hidemyapplist.MainActivityLauncher	启动入口反馈 · 3.8.3.r520.9605640
+toast_vivo_camera_unlock	com.vivo.camera.unlock	com.vivo.camera.unlock.MainActivity	启动入口反馈 · 1.1
+os_toast	com.toastphoto.studio	com.concert.telephoto.MainActivity	启动入口反馈 · 0.1.0
+toast_root_sukisu_nova	com.sukisu.nova	com.sukisu.nova.ui.icxrzzltmbiActivityAliasDefaultStatic	启动入口反馈 · v3.0.0-r1
