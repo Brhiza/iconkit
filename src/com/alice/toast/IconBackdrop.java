@@ -460,9 +460,8 @@ final class IconBackdrop {
 
         // A bounded sample measures tonal spread, dark accents, and white cutouts before the pixel pass.
         int grid = 24;
-        int visible = 0, dark = 0, vivid = 0, white = 0, lumCount = 0, bodyLumCount = 0;
+        int visible = 0, dark = 0, vivid = 0, white = 0, lumCount = 0;
         float[] lums = new float[grid * grid];
-        float[] bodyLums = new float[grid * grid];
         for (int row = 0; row < grid; row++) {
             int offset = sampleCoordinate(row, height, grid) * width;
             for (int col = 0; col < grid; col++) {
@@ -474,11 +473,7 @@ final class IconBackdrop {
                 lums[lumCount++] = lum;
                 if (lum < 68f) dark++;
                 if (ch > 80) vivid++;
-                if (lum > 200f && ch < 55) {
-                    white++;
-                } else {
-                    bodyLums[bodyLumCount++] = lum;
-                }
+                if (lum > 200f && ch < 55) white++;
             }
         }
         float p10 = 0f, median = 128f, p90 = 255f;
@@ -488,17 +483,12 @@ final class IconBackdrop {
             p10 = lums[(int) (lumCount * .10f)];
             p90 = lums[(int) (lumCount * .90f)];
         }
-        boolean recessWhite = white > 0 && white <= visible * .28f && vivid >= visible * .42f;
-        boolean recessDark = dark > 0 && dark <= visible * .28f && median >= 96f;
-        if (recessWhite && bodyLumCount >= 12) {
-            Arrays.sort(bodyLums, 0, bodyLumCount);
-            p10 = bodyLums[(int) (bodyLumCount * .10f)];
-            p90 = bodyLums[(int) (bodyLumCount * .90f)];
-        }
         float span = p90 - p10;
-        boolean hasTonalLayers = span >= 42f;
-        float darkHigh = Math.min(84f, median - 24f);
-        float darkLow = Math.max(12f, darkHigh - 42f);
+        boolean recessWhite = white > 0 && white <= visible * .28f && vivid >= visible * .42f;
+        boolean recessDark = !recessWhite && dark > 0 && dark <= visible * .28f && median >= 96f;
+        boolean hasTonalLayers = !recessWhite && span >= 42f;
+        float darkHigh = Math.min(92f, median - 20f);
+        float darkLow = Math.max(10f, darkHigh - 56f);
         for (int y = 0, index = 0; y < height; y++) {
             float sheen = y / (float) Math.max(1, height - 1);
             int tintPearl = Color.rgb(242 - Math.round(sheen * 15), 249 - Math.round(sheen * 10), 255);
@@ -512,20 +502,20 @@ final class IconBackdrop {
                 }
 
                 float lightness = luminance(pixel);
-                int chroma = chroma(pixel);
                 float opacity = 1f;
                 float tone = smoothStep(35f, 230f, lightness);
                 if (hasTonalLayers) {
                     float rel = Math.max(0f, Math.min(1f, (lightness - p10) / span));
-                    opacity = .56f + .44f * smoothStep(0f, 1f, rel);
+                    opacity = .58f + .42f * smoothStep(0f, 1f, rel);
                     tone = rel;
                 }
                 if (recessDark) {
-                    float darkCut = 1f - smoothStep(darkLow, Math.max(darkLow + 12f, darkHigh), lightness);
+                    float darkCut = 1f - smoothStep(darkLow, Math.max(darkLow + 24f, darkHigh), lightness);
                     opacity *= 1f - .88f * darkCut;
                 }
                 if (recessWhite) {
-                    float whiteMark = smoothStep(194f, 232f, lightness) * (1f - smoothStep(22f, 68f, chroma));
+                    int minChannel = Math.min(Color.red(pixel), Math.min(Color.green(pixel), Color.blue(pixel)));
+                    float whiteMark = smoothStep(72f, 228f, minChannel);
                     opacity *= 1f - .86f * whiteMark;
                 }
                 opacity = Math.max(.05f, Math.min(1f, opacity));
@@ -572,6 +562,7 @@ final class IconBackdrop {
             drawInnerGlow(canvas, card, plate, platePaint, b, brandColor);
         }
         Bitmap foreground = transformForeground(source, fgStyle);
+        Bitmap drawn = foreground;
         int checkpoint = canvas.save();
         try {
             canvas.clipPath(plate);
@@ -579,15 +570,20 @@ final class IconBackdrop {
             float scale = fit * b.iconScaleFactor() * (tone == null ? 1f : tone.scaleFactor());
             float hw = source.getWidth() * scale / 2f, hh = source.getHeight() * scale / 2f;
             RectF dest = new RectF(card.centerX() - hw, card.centerY() - hh, card.centerX() + hw, card.centerY() + hh);
+            if (dest.width() >= 16f && foreground.getWidth() > dest.width() * 2.1f && foreground.getHeight() > dest.height() * 2.1f) {
+                drawn = Bitmap.createScaledBitmap(foreground, Math.max(1, foreground.getWidth() / 2),
+                        Math.max(1, foreground.getHeight() / 2), true);
+            }
             Paint paint = new Paint(fgPaint);
             paint.setColorFilter(tone == null ? null : tone.filter);
             if (glass || brandColor || (b.style == STYLE_BRAND && b.brandMode == BRAND_MODE_TINT)) {
                 paint.setShadowLayer(card.width() * .018f, 0, card.width() * .012f,
                         glass ? 0x38000C2A : 0x260B1727);
             }
-            canvas.drawBitmap(foreground, null, dest, paint);
+            canvas.drawBitmap(drawn, null, dest, paint);
         } finally {
             canvas.restoreToCount(checkpoint);
+            if (drawn != foreground && drawn != source) drawn.recycle();
             if (foreground != source) foreground.recycle();
         }
         drawPlateRim(canvas, card, platePaint, b, brandColor);
