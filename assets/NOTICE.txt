@@ -1,13 +1,9 @@
-吐司像素图标包
+吐司玻璃图标包
 吐司默认图标由本项目制作。各应用的名称、商标及相关标志归各自权利人所有。
-可选锤子原版图标版权归锤子科技所有。历史图标经 icon.smartisan.com 元数据核验。系统功能图取自锤子桌面 1.5.1 与 Smartisan OS 系统应用原签名 APK，按功能对应其他厂商。渠道版按已核对的应用关联复用。
-本项目与锤子科技无隶属或合作关系，版权声明不代表获得再分发授权。
 Brand paths used for the additional icons
 Simple Icons 16.40.0 and 11.15.0 (CC0 1.0), https://github.com/simple-icons/simple-icons
 Lobe Icons 1.107.0 (MIT), https://github.com/lobehub/lobe-icons
 Android launcher component names checked against https://github.com/LawnchairLauncher/lawnicons
-Smartisan OS icons matched by MD5 to icon.smartisan.com metadata. See design/smartisan.tsv in the project for URLs and dates.
-Reference archive and client https://github.com/houyawei-NO1/DtkSmartisanosLogo
 All trademarks belong to their respective owners.
 
 MIT License
@@ -73,7 +69,6 @@ Shaft：吐司原创绘制，依据公开渠道应用图标；相关商标归其
 Tyranor：吐司原创绘制，依据公开渠道应用图标；相关商标归其权利人所有。
 
 MoePal：吐司原创绘制，依据公开渠道应用图标；相关商标归其权利人所有。
-
 
 修改水印相机：吐司原创绘制，依据公开渠道应用图标；相关商标归其权利人所有。
 
@@ -190,7 +185,6 @@ Stellar：吐司原创绘制，依据公开渠道应用图标；相关商标归�
 AGC 8.8 相机：吐司原创绘制，依据公开渠道应用图标；相关商标归其权利人所有。
 
 AGC 8.4 相机：吐司原创绘制，依据公开渠道应用图标；相关商标归其权利人所有。
-
 
 民政通：吐司原创绘制，依据公开渠道应用图标；相关商标归其权利人所有。
 
@@ -720,29 +714,10 @@ Yuki Controller（com.yuki.controller）由吐司参考反馈所附图标重新�
 
 ZY（com.flutterfly.zhuiyun）由吐司参考反馈所附图标重新绘制，相关权利归原权利人所有。
 
-Smartisan Launcher 1.5.1 (27) com.smartisanos.home, original signed APK archived at https://github.com/rianlu/smartisan-launcher-maintained/blob/e1fe4a6830df2b337527c438518402907d96f8c8/com.smartisanos.home_27.apk
-APK SHA-256 9f3470ecfb46e4596225b6ffad8cf66c785e51a9e6161208120199dba2b74177. Signer SHA-256 49011af6437f51a4c29907c1ca45af6507bd7461cc892509fa6c9f4a9ab678a3 matches Smartisan Notes from https://www.smartisan.com/www_json/apps/cn.json. See design/smartisan-preferences.tsv for original resources and reviewed aliases.
-
 厂商入口依据见 design/components-oem-20261217.tsv。仅使用以下组件表的包名和启动类，未使用其图片。
 arc https://raw.githubusercontent.com/Arcticons-Team/Arcticons/004747864b2b86fbff5eb8e2ce7e09f943f53e3a/app/src/main/res/xml/appfilter.xml
 delta https://raw.githubusercontent.com/Delta-Icons/android/76f16d61472597848ff76b7d1b0025f938496ec7/app/src/main/res/xml/appfilter.xml
 lawn https://raw.githubusercontent.com/LawnchairLauncher/lawnicons/079ad1b95e7127a0ef6c0e23731d85d336f7a856/app/assets/appfilter.xml
 mist https://raw.githubusercontent.com/cjycsm/mistiness-iconpack/125aada714a3971d24de8f3f9f09f5d4370ccbfb/MistinessIconpack/app/src/main/res/xml/appfilter.xml
-
-厂商补充依据见 design/components-oem-20261218.tsv。系统图标按功能对应，非原厂为其他品牌专门适配。APK、证书与资源摘要见 design/smartisan-firmware.tsv。
-Smartisan OS M1 6.1.3 https://dl2.smartisan.com/ota/M1/surabaya/6.1.3/20190823/6.1.3-201908231156-user-sur-af7ff9a104.zip SHA-256 cc97fb2923bc979da962ce442ed2855154af54dafdbfaea94507c821d9400802
-Smartisan OS ODIN 6.7.2 https://dl2.smartisan.com/ota/ODIN/odin_ct/6.7.2/20191108/6.7.2-201911061638-user-od-a4248b7ad3.zip SHA-256 e2255cefecf2753630eda6e524df82d90995496fdc6bbef083cfcf86a83b57fc
-
-锤子原版补充库归锤子科技所有。通过 https://setting.smartisan.com/app/icon/ 按公开包名查询，按 icon.smartisan.com 的逐图 XML、包名与 MD5 核对原图。包名来源另含 DtkSmartisanosLogo 的 allapp.json 和历史归档，以及上述公开组件表和 Universal-Debloater-Alliance/universal-android-debloater-next-generation 的公开系统包名。历史图片仅在与官方元数据一致时采用。
-Smartisan OS 固件另取原签名系统应用和 media/icon 下的旧版原图。M1、ODIN 依据见上。T1 整包 SHA-256 e9b63a3b9139f8ef3ba341aef711027426dc6c28060eda0d545638e1f97c1579
-逐项来源见 design/smartisan-library.tsv、design/smartisan-firmware.tsv。同用途复用见 design/smartisan-roles.tsv，不代表锤子为其他设备单独绘制。未核验启动类的包名仅用于设备端单入口匹配。
-
-历史应用名称和入口依据见 design/smartisan-labels.tsv 和 design/smartisan-components.tsv。只用公开名称、包名和入口记录，不收录这些站点的图片。
-wd2、mi、gp、ac 对应豌豆荚、小米应用商店、Google Play、应用汇，逐项记录网址。相对路径为 360、淘宝和应用汇历史目录，基址 https://github.com/Ivonhoe/DataTalk/blob/ed764b40286d6fd6b28640323bda885796e28aff/data/app/
-iuni 指 IUNI 桌面资源表 https://github.com/devserg/iuni-translation-Russian-1/blob/67a5bc5b677c97dcaca7460c783514c1cc253223/Russian/main/Aurora_Launcher_Res.apk/res/values-ru/arrays.xml
-arc、delta、mist、lawn 同前述组件来源。组件表不能证明用户设备所用版本的实际入口。
-apk 对应 design/smartisan-apks.tsv 中的 25PP、360、APKPure、应用汇、candies.monster、Aptoide、九游、Internet Archive 与国内软件档案站 历史 APK 清单。xml_ 开头的组件表和 qii 四次元源码清单见 design/smartisan-tables.tsv。只提取入口信息，不分发第三方 APK 或图标包素材。
-
-吐司像素手选「锤子」的原创绘制以锤子科技公开商标图为形态参考。商标与标志归各自权利人所有，来源见 design/voxel-sources.tsv。
 
 本包专绘图标的原标参考与校验信息见 design/glass-sources.tsv，商标及标志归各自权利人所有。
