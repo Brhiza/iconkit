@@ -403,64 +403,37 @@ final class IconBackdrop {
         int[] ceramic = {0, Color.WHITE, CERAMIC_BOTTOM};
         if (source == null || source.isRecycled()) return ceramic;
         int grid = 24;
-        int[] samples = new int[grid * grid];
-        float[] lums = new float[grid * grid];
-        int visible = 0, saturated = 0, white = 0, inside = 0, grad = 0, lumCount = 0;
+        int visible = 0, saturated = 0;
         double hueX = 0, hueY = 0;
-        float saturation = 0, value = 0, satLuminance = 0;
+        float saturation = 0, value = 0;
         float[] hsv = new float[3];
         for (int row = 0; row < grid; row++) {
             int y = sampleCoordinate(row, source.getHeight(), grid);
             for (int col = 0; col < grid; col++) {
                 int pixel = source.getPixel(sampleCoordinate(col, source.getWidth(), grid), y);
-                samples[row * grid + col] = pixel;
-                int alpha = Color.alpha(pixel);
-                if (alpha < 96) continue;
+                if (Color.alpha(pixel) < 96) continue;
                 visible++;
-                float lum = luminance(pixel);
-                lums[lumCount++] = lum;
-                if (lum > 205f && chroma(pixel) < 55) white++;
                 Color.colorToHSV(pixel, hsv);
-                if (hsv[1] >= .48f && hsv[2] >= .38f) {
-                    saturated++;
-                    satLuminance += lum;
-                    double angle = Math.toRadians(hsv[0]);
-                    hueX += Math.cos(angle);
-                    hueY += Math.sin(angle);
-                    saturation += hsv[1];
-                    value += hsv[2];
-                }
-                if (row > 0 && col > 0 && alpha >= 200) {
-                    int left = samples[row * grid + col - 1];
-                    int top = samples[(row - 1) * grid + col];
-                    if (Color.alpha(left) >= 200 && Color.alpha(top) >= 200) {
-                        inside++;
-                        float lumDiff = Math.abs(lum - luminance(left)) + Math.abs(lum - luminance(top));
-                        int rgbDiff = Math.abs(Color.red(pixel) - Color.red(left))
-                                + Math.abs(Color.green(pixel) - Color.green(left))
-                                + Math.abs(Color.blue(pixel) - Color.blue(left))
-                                + Math.abs(Color.red(pixel) - Color.red(top))
-                                + Math.abs(Color.green(pixel) - Color.green(top))
-                                + Math.abs(Color.blue(pixel) - Color.blue(top));
-                        if (lumDiff > 22f || rgbDiff > 52) grad++;
-                    }
-                }
+                if (hsv[1] < .42f || hsv[2] < .35f) continue;
+                saturated++;
+                double angle = Math.toRadians(hsv[0]);
+                hueX += Math.cos(angle);
+                hueY += Math.sin(angle);
+                saturation += hsv[1];
+                value += hsv[2];
             }
         }
-        if (visible < 24 || saturated < 24) return ceramic;
-        Arrays.sort(lums, 0, lumCount);
-        float span = lums[(int) (lumCount * .90f)] - lums[(int) (lumCount * .10f)];
-        if (saturated < visible * .80f
-                || Math.hypot(hueX, hueY) < saturated * .93f
-                || white > visible * .03f
-                || (inside > 0 && grad > inside * .14f)
-                || span > 78f
-                || satLuminance / saturated > 178f) {
+        double concentration = saturated > 0 ? Math.hypot(hueX, hueY) / saturated : 0;
+        boolean singleHue = saturated >= visible * .48f && concentration >= .88;
+        boolean tightGradient = saturated >= visible * .82f && concentration >= .82;
+        if (visible < 20 || saturated < 20 || (!singleHue && !tightGradient)) {
             return ceramic;
         }
-        hsv[0] = (float) ((Math.toDegrees(Math.atan2(hueY, hueX)) + 360) % 360);
-        hsv[1] = Math.min(1f, saturation / saturated * 1.12f);
-        hsv[2] = Math.min(.91f, Math.max(.62f, value / saturated));
+        float hue = (float) ((Math.toDegrees(Math.atan2(hueY, hueX)) + 360) % 360);
+        boolean yellow = hue >= 38f && hue <= 68f;
+        hsv[0] = hue;
+        hsv[1] = Math.min(1f, saturation / saturated * 1.10f);
+        hsv[2] = Math.min(yellow ? .88f : .85f, Math.max(.60f, value / saturated));
         int base = Color.HSVToColor(hsv);
         return new int[]{1, mixRgb(base, Color.WHITE, .10f, 255), mixRgb(base, 0xFF081527, .24f, 255)};
     }
@@ -487,8 +460,9 @@ final class IconBackdrop {
 
         // A bounded sample measures tonal spread, dark accents, and white cutouts before the pixel pass.
         int grid = 24;
-        int visible = 0, dark = 0, vivid = 0, white = 0, lumCount = 0;
+        int visible = 0, dark = 0, vivid = 0, white = 0, lumCount = 0, bodyLumCount = 0;
         float[] lums = new float[grid * grid];
+        float[] bodyLums = new float[grid * grid];
         for (int row = 0; row < grid; row++) {
             int offset = sampleCoordinate(row, height, grid) * width;
             for (int col = 0; col < grid; col++) {
@@ -500,21 +474,30 @@ final class IconBackdrop {
                 lums[lumCount++] = lum;
                 if (lum < 68f) dark++;
                 if (ch > 80) vivid++;
-                if (lum > 200f && ch < 55) white++;
+                if (lum > 200f && ch < 55) {
+                    white++;
+                } else {
+                    bodyLums[bodyLumCount++] = lum;
+                }
             }
         }
         float p10 = 0f, median = 128f, p90 = 255f;
         if (lumCount > 0) {
             Arrays.sort(lums, 0, lumCount);
-            p10 = lums[(int) (lumCount * .10f)];
             median = lums[lumCount / 2];
+            p10 = lums[(int) (lumCount * .10f)];
             p90 = lums[(int) (lumCount * .90f)];
         }
+        boolean recessWhite = white > 0 && white <= visible * .28f && vivid >= visible * .42f;
+        boolean recessDark = dark > 0 && dark <= visible * .28f && median >= 96f;
+        if (recessWhite && bodyLumCount >= 12) {
+            Arrays.sort(bodyLums, 0, bodyLumCount);
+            p10 = bodyLums[(int) (bodyLumCount * .10f)];
+            p90 = bodyLums[(int) (bodyLumCount * .90f)];
+        }
         float span = p90 - p10;
-        boolean recessWhite = white > 0 && white <= visible * .36f && vivid >= visible * .42f;
-        boolean recessDark = dark > 0 && dark <= visible * .26f && (median - p10) >= 35f;
         boolean hasTonalLayers = span >= 42f;
-        float darkHigh = Math.min(82f, median - 26f);
+        float darkHigh = Math.min(84f, median - 24f);
         float darkLow = Math.max(12f, darkHigh - 42f);
         for (int y = 0, index = 0; y < height; y++) {
             float sheen = y / (float) Math.max(1, height - 1);
@@ -539,13 +522,13 @@ final class IconBackdrop {
                 }
                 if (recessDark) {
                     float darkCut = 1f - smoothStep(darkLow, Math.max(darkLow + 12f, darkHigh), lightness);
-                    opacity *= 1f - .86f * darkCut;
+                    opacity *= 1f - .88f * darkCut;
                 }
                 if (recessWhite) {
                     float whiteMark = smoothStep(194f, 232f, lightness) * (1f - smoothStep(22f, 68f, chroma));
-                    opacity *= 1f - .85f * whiteMark;
+                    opacity *= 1f - .86f * whiteMark;
                 }
-                opacity = Math.max(.06f, Math.min(1f, opacity));
+                opacity = Math.max(.05f, Math.min(1f, opacity));
                 if (effFgStyle == FG_MONO_WHITE || effFgStyle == FG_MONO_CHARCOAL) {
                     int color = effFgStyle == FG_MONO_WHITE ? Color.WHITE : CHARCOAL;
                     pixels[index] = withAlpha(color, Math.round(alpha * opacity));
