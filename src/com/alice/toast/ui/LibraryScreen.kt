@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
@@ -176,13 +177,27 @@ private fun LibraryMasterPane(
                 size = 34.dp,
             )
             Spacer(Modifier.width(10.dp))
-            OrangeText(
-                text = Product.NAME,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.textPrimary,
+            Row(
                 modifier = Modifier.weight(1f),
-            )
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                OrangeText(
+                    text = Product.NAME,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.width(6.dp))
+                OrangeText(
+                    text = "v${state.versionName}",
+                    fontSize = 12.sp,
+                    color = colors.textTertiary,
+                    maxLines = 1,
+                    modifier = Modifier.padding(bottom = 2.dp),
+                )
+            }
             if (state.redrawItems.isNotEmpty() && !state.picking && state.choosingTarget == null) {
                 Box(
                     modifier = Modifier
@@ -206,6 +221,11 @@ private fun LibraryMasterPane(
                 text = if (state.libraryLoading) "读取中" else "${items.size} 枚",
                 tone = OrangeTagTone.Neutral,
             )
+        }
+
+        if (state.exportBusy) {
+            ExportProgressCard(state, horizontalPadding = 0.dp)
+            Spacer(Modifier.height(8.dp))
         }
 
         OrangeSegmentedTabRow(
@@ -273,6 +293,12 @@ private fun LibraryMasterPane(
                 }
             }
             else -> {
+                val showOverview = !state.picking &&
+                    state.choosingTarget == null &&
+                    state.libraryMode == 0 &&
+                    effectiveSection == TOAST_ALL &&
+                    state.libraryQuery.isBlank()
+
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 78.dp),
                     modifier = Modifier
@@ -285,6 +311,11 @@ private fun LibraryMasterPane(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    if (showOverview) {
+                        item(key = "home_overview", span = { GridItemSpan(maxLineSpan) }) {
+                            HomeOverviewCard(state)
+                        }
+                    }
                     items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
                         val isOrig = state.isOriginal(icon)
                         val key = icon.key(isOrig)
@@ -333,6 +364,171 @@ private fun LibraryMasterPane(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HomeOverviewCard(state: ToastAppState) {
+    val colors = OrangeTheme.colors
+    val totalIcons = remember(state.library) { state.library.count { !it.officialOnly } }
+    val pendingCount = remember(state.apps, state.choices, state.preferOriginals) {
+        state.apps?.entries?.count {
+            it.id !in state.choices && it.toast == null && !(state.preferOriginals && it.original != null)
+        }
+    }
+    val hasRedraws = state.redrawItems.isNotEmpty()
+
+    OrangeCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 4.dp),
+        contentPadding = PaddingValues(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OverviewStatCell(
+                value = totalIcons.toString(),
+                label = "图标总计",
+                valueColor = colors.textPrimary,
+                modifier = Modifier.weight(1f),
+                onClick = null,
+            )
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(24.dp)
+                    .background(colors.textTertiary.copy(alpha = 0.2f)),
+            )
+            OverviewStatCell(
+                value = pendingCount?.toString() ?: "…",
+                label = "本机待适配",
+                valueColor = if ((pendingCount ?: 0) > 0) colors.destructive else colors.textPrimary,
+                modifier = Modifier.weight(1f),
+                onClick = { state.openAppsFiltered(1) },
+            )
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(24.dp)
+                    .background(colors.textTertiary.copy(alpha = 0.2f)),
+            )
+            if (hasRedraws) {
+                OverviewStatCell(
+                    value = state.redrawItems.size.toString(),
+                    label = "待重绘",
+                    valueColor = colors.destructive,
+                    modifier = Modifier.weight(1f),
+                    onClick = { state.feedbackSession = FeedbackSession(redrawOnly = true) },
+                )
+            } else {
+                OverviewStatCell(
+                    value = state.choices.size.toString(),
+                    label = "已自选",
+                    valueColor = if (state.choices.isNotEmpty()) colors.primary else colors.textPrimary,
+                    modifier = Modifier.weight(1f),
+                    onClick = { state.openAppsFiltered(3) },
+                )
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OverviewActionButton(
+                label = "申请适配",
+                highlighted = true,
+                enabled = !state.exportBusy,
+                modifier = Modifier.weight(1f),
+                icon = { ToastFeedbackIcon(size = 14.dp, tint = colors.primary) },
+                onClick = { state.feedbackSession = FeedbackSession(redrawOnly = false) },
+            )
+            OverviewActionButton(
+                label = if (state.exportBusy) "导出中" else "快速导出",
+                highlighted = false,
+                enabled = !state.exportBusy,
+                modifier = Modifier.weight(1f),
+                icon = { ToastExportIcon(size = 14.dp, tint = colors.textPrimary) },
+                onClick = { state.showQuickExportSheet = true },
+            )
+            OverviewActionButton(
+                label = if (state.checkingUpdate) "检查中" else "检查更新",
+                highlighted = false,
+                enabled = !state.checkingUpdate,
+                modifier = Modifier.weight(1f),
+                icon = { ToastRefreshIcon(size = 14.dp, tint = colors.textPrimary) },
+                onClick = { state.checkUpdates(manual = true) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun OverviewStatCell(
+    value: String,
+    label: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)?,
+) {
+    Column(
+        modifier = modifier
+            .clip(G2RoundedCornerShape(10.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        OrangeText(
+            text = value,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = valueColor,
+            maxLines = 1,
+        )
+        Spacer(Modifier.height(1.dp))
+        OrangeText(
+            text = label,
+            fontSize = 11.sp,
+            color = OrangeTheme.colors.textSecondary,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun OverviewActionButton(
+    label: String,
+    highlighted: Boolean,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+) {
+    val colors = OrangeTheme.colors
+    Row(
+        modifier = modifier
+            .height(36.dp)
+            .clip(G2RoundedCornerShape(10.dp))
+            .background(if (highlighted) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        icon()
+        Spacer(Modifier.width(4.dp))
+        OrangeText(
+            text = label,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (highlighted) colors.primary else colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

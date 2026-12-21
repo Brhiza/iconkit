@@ -300,7 +300,8 @@ private fun AppsMasterPane(
                 ) {
                     items(visible, key = { it.id }) { app ->
                         val saved = app.id in choices
-                        val key = if (saved) choices[app.id] else app.key(prefer)
+                        val seriesHit = !saved && app.isSeriesReplaced(state.enabledSeries)
+                        val key = if (saved) choices[app.id] else app.key(prefer, state.enabledSeries)
                         val tone = state.toneProfile.resolve(key)
                         val hasOverride = state.toneProfile.hasOverride(key)
                         val markedRedraw = key != null && key.startsWith("t/") && state.hasRedraw(key.substring(2))
@@ -353,6 +354,7 @@ private fun AppsMasterPane(
                                                 if (key.startsWith("u/")) "本地自选" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
                                                 tone = OrangeTagTone.Primary,
                                             )
+                                            seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
                                             app.byPackage(prefer) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
                                             key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
                                             else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)
@@ -380,7 +382,8 @@ internal fun AppDetailPanel(
     val colors = OrangeTheme.colors
     val saved = app.id in state.choices
     val isStale = state.apps?.stale?.contains(app.id) == true
-    val key = if (saved) state.choices[app.id] else app.key(state.preferOriginals)
+    val seriesHit = !saved && app.isSeriesReplaced(state.enabledSeries)
+    val key = if (saved) state.choices[app.id] else app.key(state.preferOriginals, state.enabledSeries)
     val tone = state.toneProfile.resolve(key)
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -422,6 +425,7 @@ internal fun AppDetailPanel(
                             if (key.startsWith("u/")) "本地自选" else if (key.startsWith("s/")) "自选 · 原版" else "已自选",
                             tone = OrangeTagTone.Primary,
                         )
+                        seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
                         app.byPackage(state.preferOriginals) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
                         key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
                         else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)

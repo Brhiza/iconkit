@@ -18,21 +18,36 @@ import java.util.*;
 final class CustomUiApps {
     static final class Entry {
         final String label, id, keywords, toast, original;
+        final String seriesId, seriesName, seriesTarget;
         final boolean auto, originalAuto;
         Entry(String label,String id,String toast,String original,boolean auto,boolean originalAuto) {
+            this(label,id,toast,original,auto,originalAuto,null,null,null);
+        }
+        Entry(String label,String id,String toast,String original,boolean auto,boolean originalAuto,
+              String seriesId,String seriesName,String seriesTarget) {
             this.label=label;
             this.id=id;
             this.toast=toast;
             this.original=original;
             this.auto=auto;
             this.originalAuto=originalAuto;
+            this.seriesId=seriesId;
+            this.seriesName=seriesName;
+            this.seriesTarget=seriesTarget;
             keywords=(label+" "+id).toLowerCase(Locale.ROOT);
         }
         boolean byPackage(boolean prefer) {
             return prefer && original!=null ? originalAuto : auto;
         }
+        boolean isSeriesReplaced(Set<String> enabledSeries) {
+            return seriesId!=null && seriesTarget!=null && enabledSeries!=null && enabledSeries.contains(seriesId);
+        }
         String key(boolean prefer) {
             return prefer && original!=null ? "s/"+original : toast==null ? null : "t/"+toast;
+        }
+        String key(boolean prefer,Set<String> enabledSeries) {
+            if(isSeriesReplaced(enabledSeries)) return "t/"+seriesTarget;
+            return key(prefer);
         }
     }
 
@@ -100,6 +115,12 @@ final class CustomUiApps {
         try(InputStream in=app.getAssets().open("launcher-labels.tsv")) {
             names.readAlternates(in);
         }
+        SeriesIcons series=SeriesIcons.EMPTY;
+        try(InputStream in=app.getAssets().open(SeriesIcons.ASSET_NAME)) {
+            series=SeriesIcons.parse(in);
+        } catch(java.io.IOException ignored) {
+            // Optional table for older packs without series mappings.
+        }
         PackMapping rules=match(app,names,Collections.emptyMap());
         // Distinct base drawings (e.g. phone and dialer) can share one original.
         // Use the same resolution as the exporter for otherwise ambiguous entries.
@@ -108,8 +129,10 @@ final class CustomUiApps {
             String id=item.getKey(), key=rules.drawableFor(id);
             String resolved=preferred.drawableFor(id);
             String original=resolved!=null && resolved.startsWith("s_") ? resolved : null;
+            SeriesIcons.Entry se=series.entryFor(key);
             entries.add(new Entry(item.getValue(),id,key,original,rules.autoMatched().contains(id),
-                    preferred.autoMatched().contains(id)));
+                    preferred.autoMatched().contains(id),
+                    se==null?null:se.seriesId,se==null?null:se.seriesName,se==null?null:se.targetId));
         }
         // Keep stale choices removable even after the target app is uninstalled.
         for(String id:selected) if(!labels.containsKey(id)) {

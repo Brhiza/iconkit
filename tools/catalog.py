@@ -37,6 +37,16 @@ def main():
     for key, labels in launcher_labels:
         require(key in names and all(label.strip() for label in labels.split('|')), f'launcher-labels 无效: {key}')
 
+    series_path = assets / 'series-icons.tsv'
+    if series_path.is_file():
+        series_seen = set()
+        for row in read_tsv(series_path):
+            require(len(row) == 4, f'series-icons.tsv 列数无效: {row}')
+            sid_icon, series_id, series_name, target_id = row
+            require(sid_icon in names and sid_icon not in series_seen, f'series-icons.tsv 图标无效或重复: {sid_icon}')
+            require(series_id and series_name, f'series-icons.tsv 系列信息为空: {row}')
+            require(target_id.startswith('generic_') and target_id in names, f'series-icons.tsv 目标无效: {target_id}')
+            series_seen.add(sid_icon)
     sources = {k: source for k, name, category, source in read_tsv(root / 'design/sources.tsv')}
     require(names == sources.keys(), 'design/sources.tsv 与 catalog.tsv ID 不一致')
 
