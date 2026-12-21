@@ -15,8 +15,7 @@
     </queries>
     <application android:label="吐司玻璃图标包" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" android:resizeableActivity="true">
         <activity android:name="com.alice.toast.UpdateActivity" android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:theme="@android:style/Theme.Material.Light.Dialog.Alert"/>
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"/>
         <provider android:name="com.alice.toast.UpdateProvider" android:authorities="com.alice.toast.glass.updates"
             android:exported="false" android:grantUriPermissions="true"/>
         <receiver android:name="com.alice.toast.Updates" android:exported="false"/>
