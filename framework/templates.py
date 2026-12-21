@@ -155,6 +155,7 @@ def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
 if __name__ == '__main__':
     import sys
     import tempfile
+    from pack_data import materialize, write_staged_assets
     from product import Product
     root = Path(__file__).resolve().parents[1]
     product = Product(root)
@@ -163,12 +164,15 @@ if __name__ == '__main__':
         folder = Path(tmp)
         assets = folder / 'assets'
         assets.mkdir()
-        for item in ['appfilter.xml', 'drawable.xml']:
-            (assets / item).symlink_to(root / 'assets' / item)
+        res = folder / 'res'
+        (res / 'values').mkdir(parents=True)
+        mat = materialize(root, product)
+        write_staged_assets(mat, assets)
+        (res / 'values/alias_icons.xml').write_bytes(mat.alias_icons_xml_bytes)
         if product.smartisan and (root / 'assets/smartisan').is_dir():
             (assets / 'smartisan').symlink_to(root / 'assets/smartisan')
         build_templates(product, folder / 'templates', assets,
                         Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'res/drawable-nodpi',
-                        bt, jar)
+                        bt, jar, res_dir=res)
         name = 'custom_webp.dat' if len(sys.argv) > 1 else 'custom_base.dat'
         (assets / name).replace(root / 'assets' / name)

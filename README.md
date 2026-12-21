@@ -6,6 +6,8 @@ Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需
 0.1.0-dev · 0 / 3,841 枚图标 · 日期页 0 / 31 · 4,626 个目标包名
 <!-- toast:end -->
 
+[吐司拟物](https://github.com/Brhiza/tusi-icons/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/tusi-icons/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/tusi-icons/tree/pack/voxel) · [吐司流光](https://github.com/Brhiza/tusi-icons/tree/pack/flow) · [吐司轻拟物](https://github.com/Brhiza/tusi-icons/tree/pack/light) · [吐司玻璃](https://github.com/Brhiza/tusi-icons/tree/pack/glass) · [吐司方物](https://github.com/Brhiza/tusi-icons/tree/pack/fangwu) · [图标包下载](https://tusi.cc/download)
+
 采用稀疏开发起步：仅收录本套已完成定稿，开发包按已就绪子集构建，正式发布要求全目录定稿。[图标来源](design/fangwu-sources.tsv)
 
 ## 使用

@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-SDK_PLATFORM = 'android-35'
+SDK_PLATFORM = 'android-36'
 BUILD_TOOLS = '37.0.0'
 COMPONENT_RE = re.compile(r'ComponentInfo\{([^/{}]+)/([^/{}]+)\}')
 

@@ -1,5 +1,6 @@
 package com.alice.toast
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,6 +58,7 @@ import com.orange.ui.OrangeCard
 import com.orange.ui.OrangeChip
 import com.orange.ui.OrangeDivider
 import com.orange.ui.OrangeEmptyState
+import com.orange.ui.OrangeIconButton
 import com.orange.ui.OrangeListItem
 import com.orange.ui.OrangeScrollableTabRow
 import com.orange.ui.OrangeSearchBar
@@ -67,9 +72,20 @@ internal fun LibraryScreen(
     contentPadding: PaddingValues,
     onPickForLauncher: (ToastIconEntry) -> Unit,
     onRequestExportApk: () -> Unit = {},
+    nestedScrollConnection: NestedScrollConnection? = null,
 ) {
-    val windowInfo = OrangeTheme.windowInfo
-    val isExpanded = windowInfo.useTwoPaneLayout && !state.picking && state.choosingTarget == null
+    if (state.picking) {
+        LibraryMasterPane(
+            state = state,
+            contentPadding = contentPadding,
+            nestedScrollConnection = nestedScrollConnection,
+            onIconClick = onPickForLauncher,
+            onRequestExportApk = onRequestExportApk,
+        )
+        return
+    }
+
+    val isExpanded = OrangeTheme.windowInfo.useTwoPaneLayout
 
     OrangeTwoPaneLayout(
         showDetailOnCompact = false,
@@ -78,13 +94,10 @@ internal fun LibraryScreen(
             LibraryMasterPane(
                 state = state,
                 contentPadding = contentPadding,
+                nestedScrollConnection = nestedScrollConnection,
                 onIconClick = { icon ->
-                    if (state.picking) {
-                        onPickForLauncher(icon)
-                    } else {
-                        state.selectedIcon = icon
-                        if (!isExpanded) state.showIconDetailSheet = true
-                    }
+                    state.selectedIcon = icon
+                    if (!isExpanded) state.showIconDetailSheet = true
                 },
                 onRequestExportApk = onRequestExportApk,
             )
@@ -102,7 +115,7 @@ internal fun LibraryScreen(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                if (selected != null && !state.picking && state.choosingTarget == null) {
+                if (selected != null) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -115,7 +128,7 @@ internal fun LibraryScreen(
                             onDismiss = null,
                         )
                     }
-                } else if (!state.picking && state.choosingTarget == null) {
+                } else if (state.choosingTarget == null) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -140,12 +153,18 @@ internal fun LibraryScreen(
 private fun LibraryMasterPane(
     state: ToastAppState,
     contentPadding: PaddingValues,
+    nestedScrollConnection: NestedScrollConnection?,
     onIconClick: (ToastIconEntry) -> Unit,
     onRequestExportApk: () -> Unit,
 ) {
     val colors = OrangeTheme.colors
     val layoutDir = LocalLayoutDirection.current
+    val useTwoPane = OrangeTheme.windowInfo.useTwoPaneLayout && !state.picking
     var searchOpen by remember { mutableStateOf(false) }
+    BackHandler(enabled = searchOpen) {
+        state.libraryQuery = ""
+        searchOpen = false
+    }
     val origCategories = remember(state.library) {
         val present = LinkedHashSet<String>()
         state.library.forEach { if (!it.officialOnly) present.add(it.section) }
@@ -181,7 +200,7 @@ private fun LibraryMasterPane(
             .padding(
                 top = contentPadding.calculateTopPadding(),
                 start = contentPadding.calculateStartPadding(layoutDir) + 16.dp,
-                end = if (OrangeTheme.windowInfo.useTwoPaneLayout) 12.dp else contentPadding.calculateEndPadding(layoutDir) + 16.dp,
+                end = if (useTwoPane) 12.dp else contentPadding.calculateEndPadding(layoutDir) + 16.dp,
             ),
     ) {
         if (state.choosingTarget != null) {
@@ -255,14 +274,13 @@ private fun LibraryMasterPane(
                 }
             }
             if (state.redrawItems.isNotEmpty() && !state.picking && state.choosingTarget == null) {
-                Box(
-                    modifier = Modifier
-                        .height(30.dp)
-                        .clip(G2RoundedCornerShape(10.dp))
-                        .background(colors.destructive.copy(alpha = 0.12f))
-                        .clickable { state.openFeedback(redrawOnly = true) }
-                        .padding(horizontal = 8.dp),
-                    contentAlignment = Alignment.Center,
+                OrangeButton(
+                    onClick = { state.openFeedback(redrawOnly = true) },
+                    style = OrangeButtonStyle.Destructive,
+                    minHeight = 30.dp,
+                    cornerRadius = 10.dp,
+                    containerColor = colors.destructive.copy(alpha = 0.12f),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     OrangeText(
                         text = "重绘 ${state.redrawItems.size}",
@@ -278,20 +296,18 @@ private fun LibraryMasterPane(
                 tone = OrangeTagTone.Neutral,
             )
             Spacer(Modifier.width(6.dp))
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(G2RoundedCornerShape(10.dp))
-                    .background(if (searchOpen) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill)
-                    .clickable {
-                        if (searchOpen) {
-                            state.libraryQuery = ""
-                            searchOpen = false
-                        } else {
-                            searchOpen = true
-                        }
-                    },
-                contentAlignment = Alignment.Center,
+            OrangeIconButton(
+                onClick = {
+                    if (searchOpen) {
+                        state.libraryQuery = ""
+                        searchOpen = false
+                    } else {
+                        searchOpen = true
+                    }
+                },
+                size = 34.dp,
+                selected = searchOpen,
+                useGlass = false,
             ) {
                 if (searchOpen) {
                     ToastCloseIcon(size = 16.dp, tint = colors.primary)
@@ -390,81 +406,58 @@ private fun LibraryMasterPane(
                                 Spacer(Modifier.height(6.dp))
                             }
                             if (!state.picking && state.choosingTarget == null) {
-                                AppearanceQuickBar(state)
+                                AppearanceQuickBar(state, useTwoPane)
                                 Spacer(Modifier.height(6.dp))
                             }
                             val showcaseShape = G2RoundedCornerShape(22.dp)
-                            LazyVerticalGrid(
-                                columns = GridCells.Adaptive(minSize = 78.dp),
+                            LibraryIconGrid(
+                                state = state,
+                                items = items,
+                                useGlassWall = true,
+                                dockOpen = dockOpen,
+                                contentPadding = contentPadding,
+                                nestedScrollConnection = nestedScrollConnection,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f)
                                     .clip(showcaseShape)
                                     .background(GlassShowcaseBrush)
-                                    .border(1.dp, Color.White.copy(alpha = 0.10f), showcaseShape)
-                                    .orangeOverScroll(),
-                                contentPadding = PaddingValues(
-                                    start = 8.dp,
-                                    end = 8.dp,
-                                    top = 10.dp,
-                                    bottom = contentPadding.calculateBottomPadding() + (if (dockOpen) 270.dp else 18.dp),
-                                ),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
-                                    LibraryIconTile(
-                                        state = state,
-                                        icon = icon,
-                                        useGlassWall = true,
-                                        onIconClick = onIconClick,
-                                    )
-                                }
-                            }
+                                    .border(1.dp, Color.White.copy(alpha = 0.10f), showcaseShape),
+                                onIconClick = onIconClick,
+                            )
                         }
                     } else {
-                        LazyVerticalGrid(
-                            columns = GridCells.Adaptive(minSize = 78.dp),
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .orangeOverScroll(),
-                            contentPadding = PaddingValues(
-                                start = 0.dp,
-                                end = 0.dp,
-                                top = 4.dp,
-                                bottom = contentPadding.calculateBottomPadding() + (if (dockOpen) 270.dp else 18.dp),
-                            ),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            if (!state.picking && state.choosingTarget == null && state.hasPendingChanges) {
-                                item(key = "pending_banner", span = { GridItemSpan(maxLineSpan) }) {
-                                    PendingChangesBanner(
-                                        state = state,
-                                        onExportApk = onRequestExportApk,
-                                        modifier = Modifier.padding(bottom = 4.dp),
-                                    )
+                        LibraryIconGrid(
+                            state = state,
+                            items = items,
+                            useGlassWall = false,
+                            dockOpen = dockOpen,
+                            contentPadding = contentPadding,
+                            nestedScrollConnection = nestedScrollConnection,
+                            modifier = Modifier.fillMaxSize(),
+                            onIconClick = onIconClick,
+                            leadingContent = {
+                                if (!state.picking && state.choosingTarget == null && state.hasPendingChanges) {
+                                    item(key = "pending_banner", span = { GridItemSpan(maxLineSpan) }) {
+                                        PendingChangesBanner(
+                                            state = state,
+                                            onExportApk = onRequestExportApk,
+                                            modifier = Modifier.padding(bottom = 4.dp),
+                                        )
+                                    }
                                 }
-                            }
-                            if (showOverview) {
-                                item(key = "home_overview", span = { GridItemSpan(maxLineSpan) }) {
-                                    CompactOverviewStrip(state)
+                                if (showOverview) {
+                                    item(key = "home_overview", span = { GridItemSpan(maxLineSpan) }) {
+                                        CompactOverviewStrip(state)
+                                    }
                                 }
-                            }
-                            if (!state.picking && state.choosingTarget == null) {
-                                item(key = "appearance_quick_bar", span = { GridItemSpan(maxLineSpan) }) {
-                                    AppearanceQuickBar(state)
+                                if (!state.picking && state.choosingTarget == null) {
+                                    item(key = "appearance_quick_bar", span = { GridItemSpan(maxLineSpan) }) {
+                                        AppearanceQuickBar(state, useTwoPane)
+                                    }
                                 }
-                            }
-                            items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
-                                LibraryIconTile(
-                                    state = state,
-                                    icon = icon,
-                                    useGlassWall = false,
-                                    onIconClick = onIconClick,
-                                )
-                            }
-                        }
+                            },
+                        )
                     }
                 }
             }
@@ -476,6 +469,44 @@ private fun LibraryMasterPane(
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun LibraryIconGrid(
+    state: ToastAppState,
+    items: List<ToastIconEntry>,
+    useGlassWall: Boolean,
+    dockOpen: Boolean,
+    contentPadding: PaddingValues,
+    nestedScrollConnection: NestedScrollConnection?,
+    modifier: Modifier,
+    onIconClick: (ToastIconEntry) -> Unit,
+    leadingContent: (LazyGridScope.() -> Unit)? = null,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 78.dp),
+        modifier = modifier
+            .then(if (nestedScrollConnection != null) Modifier.nestedScroll(nestedScrollConnection) else Modifier)
+            .orangeOverScroll(),
+        contentPadding = PaddingValues(
+            start = if (useGlassWall) 8.dp else 0.dp,
+            end = if (useGlassWall) 8.dp else 0.dp,
+            top = if (useGlassWall) 10.dp else 4.dp,
+            bottom = contentPadding.calculateBottomPadding() + (if (dockOpen) 270.dp else 18.dp),
+        ),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        leadingContent?.invoke(this)
+        items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
+            LibraryIconTile(
+                state = state,
+                icon = icon,
+                useGlassWall = useGlassWall,
+                onIconClick = onIconClick,
+            )
         }
     }
 }
@@ -546,17 +577,13 @@ private fun CompactOverviewStrip(state: ToastAppState) {
     val totalIcons = remember(state.library) { state.library.count { !it.officialOnly } }
     val preferOriginals = Product.SMARTISAN && state.preferOriginals
     val pendingCount = remember(state.apps, state.choices, preferOriginals) {
-        state.apps?.entries?.count {
-            it.id !in state.choices && it.toast == null && !(preferOriginals && it.original != null)
-        }
+        state.apps?.entries?.count { it.needsAdaptation(it.id in state.choices, preferOriginals) }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(G2RoundedCornerShape(14.dp))
-            .background(colors.cardSurface)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+    OrangeCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 14.dp,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -601,14 +628,13 @@ private fun CompactOverviewStrip(state: ToastAppState) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(32.dp)
-                    .clip(G2RoundedCornerShape(9.dp))
-                    .background(colors.buttonGrayFill)
-                    .clickable { state.openAppsFiltered(0) },
-                contentAlignment = Alignment.Center,
+            OrangeButton(
+                onClick = { state.openAppsFiltered(0) },
+                style = OrangeButtonStyle.Secondary,
+                minHeight = 32.dp,
+                cornerRadius = 9.dp,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                modifier = Modifier.weight(1f),
             ) {
                 OrangeText(
                     text = "自选适配",
@@ -618,14 +644,15 @@ private fun CompactOverviewStrip(state: ToastAppState) {
                     maxLines = 1,
                 )
             }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(32.dp)
-                    .clip(G2RoundedCornerShape(9.dp))
-                    .background(colors.primary.copy(alpha = 0.12f))
-                    .clickable(enabled = !state.exportBusy) { state.openFeedback(redrawOnly = false) },
-                contentAlignment = Alignment.Center,
+            OrangeButton(
+                onClick = { state.openFeedback(redrawOnly = false) },
+                enabled = !state.exportBusy,
+                style = OrangeButtonStyle.Secondary,
+                minHeight = 32.dp,
+                cornerRadius = 9.dp,
+                containerColor = colors.primary.copy(alpha = 0.12f),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                modifier = Modifier.weight(1f),
             ) {
                 OrangeText(
                     text = "申请适配",
@@ -641,7 +668,7 @@ private fun CompactOverviewStrip(state: ToastAppState) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AppearanceQuickBar(state: ToastAppState) {
+private fun AppearanceQuickBar(state: ToastAppState, useTwoPane: Boolean) {
     val backdrop = state.effectiveBackdrop()
     val global = state.effectiveGlobalTone()
     val overrideCount = state.toneProfile.overrideCount()
@@ -657,14 +684,20 @@ private fun AppearanceQuickBar(state: ToastAppState) {
             selected = backdrop.isEnabled || state.inlineAppearanceTab == AppearanceTab.BACKDROP,
             enabled = !state.exportBusy,
             minHeight = 32.dp,
-            onClick = { state.openInlineAppearance(AppearanceTab.BACKDROP) },
+            onClick = {
+                if (useTwoPane && state.choosingTarget == null) state.selectedIcon = null
+                state.openInlineAppearance(AppearanceTab.BACKDROP)
+            },
         )
         OrangeChip(
             label = if (global.isDefault) "调色" else "调色 · ${shortToneLabel(global)}",
             selected = !global.isDefault || state.inlineAppearanceTab == AppearanceTab.TONE,
             enabled = !state.exportBusy,
             minHeight = 32.dp,
-            onClick = { state.openInlineAppearance(AppearanceTab.TONE) },
+            onClick = {
+                if (useTwoPane && state.choosingTarget == null) state.selectedIcon = null
+                state.openInlineAppearance(AppearanceTab.TONE)
+            },
         )
         if (!state.seriesIcons.isEmpty()) {
             OrangeChip(
@@ -706,7 +739,7 @@ internal fun IconDetailPanel(
     val isOrig = state.isOriginal(icon)
     val seriesHit = state.librarySeriesEntry(icon)
     val key = state.libraryPreviewKey(icon)
-    val tone = state.toneProfile.resolve(key)
+    val tone = state.effectiveToneFor(key)
     val hasOverride = state.toneProfile.hasOverride(key)
     val markedRedraw = !isOrig && state.hasRedraw(icon.id)
     val savedFav = state.isFavorite(icon.id)
@@ -715,7 +748,7 @@ internal fun IconDetailPanel(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val detailBackdrop = state.toneProfile.resolveBackdrop(key)
+        val detailBackdrop = state.effectiveBackdropFor(key)
         val detailGlass = detailBackdrop.useGlassShowcase()
         Box(
             modifier = Modifier
