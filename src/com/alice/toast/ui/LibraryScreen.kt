@@ -65,6 +65,7 @@ internal fun LibraryScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
     onPickForLauncher: (ToastIconEntry) -> Unit,
+    onRequestExportApk: () -> Unit = {},
 ) {
     val windowInfo = OrangeTheme.windowInfo
     val isExpanded = windowInfo.useTwoPaneLayout && !state.picking && state.choosingTarget == null
@@ -84,6 +85,7 @@ internal fun LibraryScreen(
                         if (!isExpanded) state.showIconDetailSheet = true
                     }
                 },
+                onRequestExportApk = onRequestExportApk,
             )
         },
         detailPane = {
@@ -138,6 +140,7 @@ private fun LibraryMasterPane(
     state: ToastAppState,
     contentPadding: PaddingValues,
     onIconClick: (ToastIconEntry) -> Unit,
+    onRequestExportApk: () -> Unit,
 ) {
     val colors = OrangeTheme.colors
     val layoutDir = LocalLayoutDirection.current
@@ -397,7 +400,11 @@ private fun LibraryMasterPane(
                     ) {
                         if (!state.picking && state.choosingTarget == null && state.hasPendingChanges) {
                             item(key = "pending_banner", span = { GridItemSpan(maxLineSpan) }) {
-                                PendingChangesBanner(state, modifier = Modifier.padding(bottom = 4.dp))
+                                PendingChangesBanner(
+                                    state = state,
+                                    onExportApk = onRequestExportApk,
+                                    modifier = Modifier.padding(bottom = 4.dp),
+                                )
                             }
                         }
                         if (showOverview) {

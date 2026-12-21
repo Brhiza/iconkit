@@ -287,8 +287,17 @@ class MainActivity : ComponentActivity() {
                                         onBack = { appState.closeSubPage() },
                                     )
                                     null -> when (appState.selectedTab) {
-                                        0 -> LibraryScreen(appState, contentPadding, onPickLauncherIcon)
-                                        1 -> AppsScreen(appState, contentPadding) { entry ->
+                                        0 -> LibraryScreen(
+                                            state = appState,
+                                            contentPadding = contentPadding,
+                                            onPickForLauncher = onPickLauncherIcon,
+                                            onRequestExportApk = { requestExportFile(ExportDialog.APK, false) },
+                                        )
+                                        1 -> AppsScreen(
+                                            state = appState,
+                                            contentPadding = contentPadding,
+                                            onRequestExportApk = { requestExportFile(ExportDialog.APK, false) },
+                                        ) { entry ->
                                             appState.pendingImportTarget = entry
                                             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
                                                 .addCategory(Intent.CATEGORY_OPENABLE)
@@ -348,7 +357,6 @@ class MainActivity : ComponentActivity() {
                                 AppearanceSheet(appState)
                                 SingleToneSheet(appState)
                                 RedrawSheet(appState)
-                                QuickExportSheet(appState, onRequestCreateFile = requestExportFile)
                                 ExportConfirmSheet(appState, onRequestCreateFile = requestExportFile)
                                 LocalIconConfirmSheet(appState)
                                 AppDialogs(appState)
