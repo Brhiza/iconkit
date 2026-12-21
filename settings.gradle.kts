@@ -16,7 +16,6 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     val useChinaMirror = System.getenv("CI") == null
     repositories {
-        mavenLocal()
         if (useChinaMirror) {
             maven { url = uri("https://maven.aliyun.com/repository/google") }
             maven { url = uri("https://maven.aliyun.com/repository/public") }
