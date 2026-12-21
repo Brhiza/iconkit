@@ -162,6 +162,15 @@ final class ThemeExport implements ThemeArchive.Renderer {
                        boolean originals,Map<String,String> seriesOverrides,Map<String,String> choices,
                        IconTone.Profile tone,Consumer<String> progress,AtomicBoolean cancelled) throws Exception {
         if(format==ThemeArchive.Format.MAGISK && isVivoDevice()) format=ThemeArchive.Format.MAGISK_VIVO;
+        boolean useOriginals=Product.SMARTISAN && originals;
+        Map<String,String> safeChoices=new LinkedHashMap<>();
+        if(choices!=null) {
+            for(Map.Entry<String,String> e:choices.entrySet()) {
+                if(e.getValue()!=null && (Product.SMARTISAN || !e.getValue().startsWith("s/")))
+                    safeChoices.put(e.getKey(),e.getValue());
+            }
+        }
+        choices=safeChoices;
         PackMapping.Labels labels=CustomUiApps.launchers(app,true);
         Set<String> visible=labels.entries.keySet();
         if(deviceOnly) choices.keySet().retainAll(visible);
@@ -172,7 +181,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
         ThemeExport export=null;
         try(ZipFile source=new ZipFile(app.getApplicationInfo().sourceDir)) {
             export=new ThemeExport(labels,source,tone,progress,format,cancelled);
-            PackMapping rules=export.catalog.prepare(source,originals,seriesOverrides,choices,visible,LocalIcons.directory(app),export.local);
+            PackMapping rules=export.catalog.prepare(source,useOriginals,seriesOverrides,choices,visible,LocalIcons.directory(app),export.local);
             Map<String,String> resolved=rules.themeEntries(deviceOnly?visible:null,format.supportsActivityNames(),conflicts);
             LinkedHashMap<String,String> icons=prioritize(resolved,choices,visible);
             if(icons.isEmpty()) throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
@@ -244,13 +253,19 @@ final class ThemeExport implements ThemeArchive.Renderer {
             Bitmap bitmap=BitmapFactory.decodeStream(in);
             if(bitmap==null) throw new IOException("图标文件损坏，请重新选图");
             try {
-                IconTone active=tone==null?null:tone.resolve(catalog.selectionKey(key));
-                paint.setColorFilter(active==null?null:active.filter);
-                float scale=Math.min((float)area.width()/bitmap.getWidth(),(float)area.height()/bitmap.getHeight());
-                if(active!=null) scale*=active.scaleFactor();
-                float x=bitmap.getWidth()*scale/2, y=bitmap.getHeight()*scale/2;
-                canvas.drawBitmap(bitmap,null,new RectF(area.centerX()-x,area.centerY()-y,
-                        area.centerX()+x,area.centerY()+y),paint);
+                String selKey=catalog.selectionKey(key);
+                IconTone active=tone==null?null:tone.resolve(selKey);
+                IconBackdrop bg=tone==null?null:tone.resolveBackdrop(selKey);
+                if(bg!=null) {
+                    IconBackdrop.drawForegroundOnBackdrop(canvas,new RectF(area),bitmap,active,bg,paint);
+                } else {
+                    paint.setColorFilter(active==null?null:active.filter);
+                    float scale=Math.min((float)area.width()/bitmap.getWidth(),(float)area.height()/bitmap.getHeight());
+                    if(active!=null) scale*=active.scaleFactor();
+                    float x=bitmap.getWidth()*scale/2, y=bitmap.getHeight()*scale/2;
+                    canvas.drawBitmap(bitmap,null,new RectF(area.centerX()-x,area.centerY()-y,
+                            area.centerX()+x,area.centerY()+y),paint);
+                }
             } finally { bitmap.recycle(); }
         }
     }

@@ -26,8 +26,6 @@ def summary():
     inactive = keys('assets/no-launcher.tsv')
     if not inactive <= fallback:
         raise SystemExit('无独立入口清单与当前映射冲突，请复核包名和版本。')
-    if keys('design/package-only.tsv') != fallback - inactive:
-        raise SystemExit('待核验清单已过期，请先运行 python3 tools/catalog.py')
     if not product.base:
         finished = keys(f'design/{product.style}-sources.tsv')
         if not finished <= icons:

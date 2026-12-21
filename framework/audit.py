@@ -8,17 +8,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def common(root):
-    patterns = ('build.sh', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
+    patterns = ('tusi', 'build.sh', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
                 'gradlew', 'gradle/wrapper/*', '.github/workflows/toast-build.yml', 'framework/README.md',
-                'framework/*.py', 'framework/Check*.java', 'framework/src/**/*.java',
-                'src/**/*.java', 'src/**/*.kt')
+                'framework/*.py', 'framework/src/**/*.java',
+                'src/**/*.java', 'src/**/*.kt',
+                'assets/catalog.tsv', 'assets/appfilter.xml', 'assets/aliases.tsv',
+                'assets/launcher-labels.tsv', 'assets/no-launcher.tsv', 'assets/search-aliases.tsv',
+                'assets/series-icons.tsv',
+                'design/oem-packages.tsv', 'design/evidence/*.tsv',
+                'tests/retired.sha256', 'tests/Check*.java', 'tests/test_*.py', 'tests/verify.py',
+                'res/mipmap-anydpi-v26/ic_launcher.xml', 'res/values/styles.xml')
     paths = {p.relative_to(root) for pattern in patterns for p in root.glob(pattern)}
-    for folder, names in (
-        ('tools', 'Grade.java PackInfo.java manifest_launchers.py catalog.py check_pack_sources.py check_sugar_sources.py '
-                  'clean_dist.py compare_packs.py custom-template.sh gallery.py sync_docs.py verify-custom.sh'),
-        ('tests', 'CheckTone.java CheckUpdates.java verify.py test_compare_packs.py test_series_icons.py')
-    ):
-        paths.update(Path(folder)/name for name in names.split())
+    paths.update(Path('tools') / name for name in (
+        'Grade.java PackInfo.java manifest_launchers.py catalog.py check_pack_sources.py '
+        'clean_dist.py compare_packs.py custom_template.sh gallery.py sync_docs.py verify_custom.sh'
+    ).split())
     return paths
 
 

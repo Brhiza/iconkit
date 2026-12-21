@@ -1,0 +1,431 @@
+iconf68411cf	cn.nubia.calendar.preset	cn.nubia.calendar.CTAStartActivity	组件表 · delta	oem-20261217
+icon1b207903	cn.nubia.deskclock.preset	zte.com.cn.alarmclock.activity.AlarmClockActivity	组件表 · arc, lawn	oem-20261217
+icon4bd10688	cn.nubia.myfile	zte.com.cn.filer.FileMgrActivity	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	cn.nubia.soundrecorder.preset	cn.nubia.soundrecorder.ui.RecordingActivity	组件表 · mist	oem-20261217
+iconf77dd4e4	cn.nubia.soundrecorder.preset	cn.zte.recorder.RecordHomeActivity	组件表 · lawn	oem-20261217
+iconf77dd4e4	com.android.bbksoundrecorder	com.android.activity.SoundRecorder	组件表 · arc, lawn	oem-20261217
+iconb3978f8a	com.android.browser	com.android.browser.BrowserLaunchActivity	组件表 · arc	oem-20261217
+iconb3978f8a	com.android.browser	com.android.browser.BrowserLauncherActivity	组件表 · arc, lawn	oem-20261217
+iconb3978f8a	com.android.browser	com.android.browser.LauncherActivity	组件表 · arc, delta	oem-20261217
+iconb3978f8a	com.android.browser	com.android.browser.Main	组件表 · arc, lawn	oem-20261217
+iconb3978f8a	com.android.browser	com.huawei.browser.Main2	组件表 · arc, delta	oem-20261217
+icon3c302a2d	com.android.calculator	com.android.calculator.Calculator	组件表 · arc	oem-20261217
+icon3c302a2d	com.android.calculator2	com.android.calculator2.AsxCalculator	组件表 · arc, delta, lawn	oem-20261217
+icon3c302a2d	com.android.calculator2	com.android.calculator2.CalculatorActivity	组件表 · arc, delta, lawn	oem-20261217
+icon3c302a2d	com.android.calculator2	com.android.calculator2.CalculatorSprd	组件表 · arc, lawn	oem-20261217
+icon3c302a2d	com.android.calculator2	com.android.calculator2.view.BaseActivity	组件表 · arc, lawn	oem-20261217
+icon3c302a2d	com.android.calculator2	com.huawei.calculator.Calculator	组件表 · arc	oem-20261217
+icon3c302a2d	com.android.calculatortecno	com.android.calculatortecno.Calculator	组件表 · arc	oem-20261217
+iconf68411cf	com.android.calendar	com.android.calendar.JumpActivity	组件表 · arc, delta	oem-20261217
+iconf68411cf	com.android.calendar	com.android.calendar.SplashActivity	组件表 · mist	oem-20261217
+iconf68411cf	com.android.calendar	com.meizu.flyme.calendar.module.main.AllInOneActivity	组件表 · arc	oem-20261217
+iconf68411cf	com.android.calendar	com.meizu.flyme.calendar.module.main.MainActivity	组件表 · arc	oem-20261217
+iconf7872952	com.android.camera	com.android.camera.ArcCamera	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.camera	com.android.camera.CameraActivityWraper	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.camera	com.android.camera.CameraEntry	组件表 · arc, delta, lawn	oem-20261217
+iconf7872952	com.android.camera	com.android.camera.CameraLoading	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.camera	com.android.camera.CameraPre	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.camera	com.android.camera.VideoCamera	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.camera	com.android.camera.app.CameraApp	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.camera	com.android.camera.module.camera.CameraActivity	组件表 · arc, delta, lawn	oem-20261217
+iconf7872952	com.android.camera	com.android.camera.view.CameraActivity	组件表 · arc, delta, lawn	oem-20261217
+iconf7872952	com.android.camera2	com.android.camera.CameraActivity	组件表 · arc, delta, lawn	oem-20261217
+iconf7872952	com.android.camera2	com.android.camera.VideoCamera	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.camera2	com.android.camera.app.CameraApp	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.BbDialtactsMainFrameActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.CallDialtactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.CallLog	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.CallLogActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.CallLogLauncherActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.ContactHostActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.ContactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.ContactsListActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.ContactsListActivityEx	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.ContactsListActivityLauncher	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.ContactsMainFromHomeActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialerActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsCallListEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsCallLogActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsCallLogEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsCallsEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsContactsEntryActivityForDialpad	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsContactsEntryActivityForRecentCalls	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsDialerEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsPhoneEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsRecentCallEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsRecentCallsEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsRecentCallsListActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.DialtactsRecentEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.LaunchCallLogActivity	组件表 · arc, delta, lawn	oem-20261217
+icon7eaca9fc	com.android.contacts	com.android.contacts.MmsConversationActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.PhoneContactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.PhoneDialtactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.RecentCallLogLaunchActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.RecentCallsEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.RecentCallsLauncherActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.RecentCallsListActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.SmartDialerActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.SmartDialerListActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.TwelveKeyDialer	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.activities.CallLogActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.activities.ContactTabBrowserActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.activities.ContactsFrontDoor	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.activities.DialerActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.activities.FineOSPeopleActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.activities.PCUDialtactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.activities.PeopleActivityEx	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.activities.PhoneFrontDoor	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.att.ATTContactsActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.contacts.dialer.DialerPhoneActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.android.contacts.ice.IcePeopleActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.dialer.activities.DialtactsActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.contacts	com.android.dialer.app.DialtactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon7eaca9fc	com.android.contacts	com.android.mms.ui.ConversationList	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.app.contacts.PhoneBookTopMenuActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.freeme.contacts.FreemePeopleActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.contacts	com.oppo.contacts.OppoDialtactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.prc.activities.ToDialerActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.sec.android.app.contacts.ContactListActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.sec.android.app.contacts.ContactsEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.sec.android.app.contacts.DialerEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.sec.android.app.contacts.PhoneBookSplitTopMenuActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.contacts	com.sec.android.app.contacts.PhoneBookTopMenuActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.contacts	com.sec.android.app.contacts.RecntcallEntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.BBKClock.Timer	组件表 · arc, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.clock.Clock	组件表 · arc, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.AlarmMainActivity	组件表 · arc, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.ClockActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.ClockPackage	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.ClockTabStyle	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.DeskClockActivity	组件表 · arc, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.DeskClockGroupActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.DeskClockMainActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.InitTab	组件表 · arc, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.MainActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.deskclock.MultiClockTab	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.main.TabsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.android.worldclock.TYClock	组件表 · arc, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.hisense.timetools.TimeToolsMainActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.jrdcom.timetool.TimeToolActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.pantech.app.clock.ClockLauncher	组件表 · arc, delta, lawn	oem-20261217
+icon1b207903	com.android.deskclock	com.sgtc.alarmclock.SgtcLocalAlarmClockList	组件表 · arc, lawn	oem-20261217
+icon1b207903	com.android.deskclock.bb	com.android.deskclock.DeskClock	组件表 · arc	oem-20261217
+icon1b207903	com.android.deskclock2	com.android.deskclock2.SamsungDeskClock	组件表 · arc, delta	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.contacts.activities.PeopleActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dcm.Dialer	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.dialer.Contacts	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.dialer.ContactsLauncherActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.DialerCallLogActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.DialtactsActivityKc	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.DialtactsCallLogEntryActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.FtDialtactsActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.HQDialtactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.dialer.LaunchContactsActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.PCUDialtactsActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.dialer.PeopleActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.dialer.PhoneContactsActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.dialer.SamsungContactsActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.activities.DialtactsActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.activities.PCUDialtactsActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.dialer.alias.ContactsActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.dialer.allContactsActivity	组件表 · arc, lawn, mist	oem-20261217
+icon051c2cc1	com.android.dialer	com.android.dialer.app.ContactsTabByAlias	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.app.calllog.CallLogActivity	组件表 · arc, delta, lawn	oem-20261217
+icon55084832	com.android.dialer	com.android.dialer.calllog.CallLogActivity	组件表 · arc, lawn	oem-20261217
+icon12cf3b04	com.android.dialer	com.android.dialer.dialpad	组件表 · arc, delta, lawn	oem-20261217
+icon7eaca9fc	com.android.dialer	com.android.mms.ui.ConversationList	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.google.android.dialer.extensions.GoogleDialtactsActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.dialer	com.journeyui.contacts.ui.main.ContactMainActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.mediatek.dialer.calllogex.CallLogActivityEx	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.meitu.mobile.contacts.dialer.activities.MeiosDialtactsActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.oneplus.contacts.activities.OPDialtactsActivity	组件表 · arc, delta, lawn, mist	oem-20261217
+icon051c2cc1	com.android.dialer	com.oneplus.contacts.activities.OPPeopleActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.dialer	com.ontim.dialer.DialtactsActivity	组件表 · arc, lawn	oem-20261217
+icon4bd10688	com.android.documentsui	com.android.documentsui.Launcher2Activity	组件表 · arc, lawn	oem-20261217
+icon4bd10688	com.android.documentsui	com.android.documentsui.StandaloneLauncherActivity	组件表 · arc, lawn	oem-20261217
+icon4bd10688	com.android.documentsui	com.android.documentsui.files.FilesActivity	组件表 · arc, lawn	oem-20261217
+icon4bd10688	com.android.documentsui	com.android.documentsui.files.LauncherActivity	组件表 · arc, delta, lawn	oem-20261217
+iconbd864817	com.android.email	com.amazon.email.activity.EmailActivity	组件表 · arc, lawn	oem-20261217
+iconbd864817	com.android.email	com.android.email.EmailLogoActivity	组件表 · arc	oem-20261217
+iconbd864817	com.android.email	com.android.email.MainActivity	组件表 · arc, lawn	oem-20261217
+iconbd864817	com.android.email	com.android.email.activity.ContainerActivity	组件表 · arc, lawn	oem-20261217
+iconbd864817	com.android.email	com.kingsoft.email.activity.Welcome	组件表 · arc, delta, lawn, mist	oem-20261217
+iconbd864817	com.android.email	com.vivo.email.activity.Welcome	组件表 · arc, lawn	oem-20261217
+icon4bd10688	com.android.filemanager	com.android.filemanager.FileManager	组件表 · arc, lawn	oem-20261217
+icon4bd10688	com.android.filemanager	com.android.filemanager.MainActivity	组件表 · arc, lawn	oem-20261217
+icon4bd10688	com.android.filemanager	com.android.filemanager.MyFile	组件表 · arc, lawn	oem-20261217
+icon4bd10688	com.android.filemanager	com.android.filemanager.activities.NavigationActivity	组件表 · arc, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.acer.muse.app.GalleryActivity	组件表 · arc, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.amazon.gallery3d.app.AmazonGalleryActivity	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.gallery3d	com.android.camera.Camera	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.gallery3d	com.android.camera.CameraActivity	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.gallery3d	com.android.camera.LauncherActivity	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.gallery3d	com.android.camera.VideoCamera	组件表 · arc, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.android.gallery3d.app.GalleryTabActivity	组件表 · arc, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.android.gallery3d.app.HmctGalleryActivity	组件表 · arc, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.android.gallery3d.app.MainActivity	组件表 · arc, lawn, mist	oem-20261217
+icon1755db2a	com.android.gallery3d	com.android.gallery3d.app.StarosGalleryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.android.gallery3d.app.TNGalleryActivity	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.gallery3d	com.android.gallery3d.camera_activity1	组件表 · arc, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.android.gallery3d.v2.app.GalleryActivity2	组件表 · arc, delta, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.android.gallery3d.vivo.GalleryTabActivity	组件表 · arc, lawn	oem-20261217
+iconf7872952	com.android.gallery3d	com.android.hwcamera	组件表 · arc, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.android.newgallery.NewGallery	组件表 · arc, delta, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.android.photos.GalleryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.cooliris.media.Gallery	组件表 · arc	oem-20261217
+icon1755db2a	com.android.gallery3d	com.freeme.gallery.app.GalleryNewActivity	组件表 · arc, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.huawei.gallery.app.GalleryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon1755db2a	com.android.gallery3d	com.zte.gallery3d.activity.launcher.MainGallery	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.android.htccontacts	com.android.htccontacts.BrowseLayerCarouselActivity	组件表 · arc, delta	oem-20261217
+icon051c2cc1	com.android.htccontacts	com.android.htccontacts.ContactsTabActivity	组件表 · arc, delta	oem-20261217
+icon55084832	com.android.incallui	com.android.incallui.DialerLauncher	组件表 · arc, delta, lawn, mist	oem-20261217
+icon7eaca9fc	com.android.messaging	com.android.messaging.ui.conversation.FirstActivity	组件表 · arc, delta, lawn	oem-20261217
+icon7eaca9fc	com.android.messaging	com.android.mms.ui.ConversationList	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.MainUISelection	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.MultipleActivitiesMain	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.mainUISelection	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.tab.MmsMainActivity	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.ui.EntryActivity	组件表 · arc, delta, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.ui.LaunchActivity	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.ui.MainLayerTabSwitchActivity	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.ui.MainUISelectionActivity	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.ui.MessageTabActivity	组件表 · arc, delta, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.android.mms.ui.cellon.CellonMainTraditional	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.freeme.mms.FreemeConversationList	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.gionee.mms.ui.TabActivity	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.qiku.android.mms.ui.MmsConversationListActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.android.mms	com.yulong.android.contacts.dial.DialActivity	组件表 · arc, lawn	oem-20261217
+icon7eaca9fc	com.android.mms	com.yulong.android.mms.ui.MmsMainListFormActivity	组件表 · arc, delta, lawn	oem-20261217
+iconeb4af34d	com.android.music	com.android.music.MusicBrowserTabActivity	组件表 · arc, delta	oem-20261217
+iconeb4af34d	com.android.music	com.android.music.list.activity.MpMainTabActivity	组件表 · arc, delta	oem-20261217
+iconeb4af34d	com.android.music	com.android.music.viewpager.MusicViewPagerActivity	组件表 · arc, delta	oem-20261217
+icon10af872e	com.android.notepads	com.android.notepad.NotePadActivity	组件表 · arc	oem-20261217
+icon10af872e	com.android.notepads	com.android.notepad.note.view.NotePadActivity	组件表 · arc	oem-20261217
+icon10af872e	com.android.notepads	com.android.notepad.note.view.NotePadMainActivity	组件表 · arc, lawn	oem-20261217
+icon10af872e	com.android.notepads	com.android.notepads.note.view.NotePadMainActivity	组件表 · arc, lawn	oem-20261217
+icon3c302a2d	com.android.pri.calculator	com.android.calculator3.Calculator	组件表 · arc, lawn	oem-20261217
+icon3c302a2d	com.android.pri.calculator	com.android.pri.calculator.CalculatorActivity	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.kc_settings.LauncherActivity	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.kc_settings.common.LauncherActivity	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.settings.MainActivity	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.settings.MainEntry	组件表 · arc, delta, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.settings.MainSettingActivity	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.settings.MainSettingsActivity	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.settings.MySettingsActivity	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.settings.OntimSettingsActivity	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.settings.SettingsActivity	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.settings.SettingsMain	组件表 · arc, lawn	oem-20261217
+icon34b2a969	com.android.settings	com.android.settings.simplesettings.SimpleSettingsActivity	组件表 · arc	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.AsusRecorder	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.HQSoundRecorder	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.LewaSoundRecordMainActivity	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.MainActivity	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.NewSoundRecorder	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.RecordActivity	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.RecordListActivity	组件表 · arc, delta, lawn, mist	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.RecorderActivity	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.SoundRecorderLauncher	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.SoundRecorderTab	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.VoiceNoteRecorder	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.android.soundrecorder.activity.MzRecorderActivity	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.bv.soundrecorder.RecorderActivity	组件表 · arc, lawn	oem-20261217
+iconf77dd4e4	com.android.soundrecorder	com.sprd.soundrecorder.RecorderActivity	组件表 · arc, delta, lawn	oem-20261217
+icon92e03713	com.android.thememanager	com.android.thememanager.activities.ThemeManagerMainActivity	组件表 · arc, lawn	oem-20261217
+icon92e03713	com.android.thememanager	com.android.thememanager.business.startup.view.StartupActivity	组件表 · arc, lawn	oem-20261217
+icon55084832	com.asus.contacts	com.android.contacts.activities.DialtactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon051c2cc1	com.asus.contacts	com.android.contacts.activities.PeopleActivity	组件表 · arc, delta, lawn, mist	oem-20261217
+icon55084832	com.asus.dialer	com.android.contacts.activities.DialtactsActivity	组件表 · arc, delta, lawn	oem-20261217
+icon891a20f7	com.bbk.cloud	com.bbk.cloud.ui.BBKCloudHomeScreen	组件表 · arc, lawn	oem-20261217
+icon35b8380b	com.coloros.backuprestore	com.coloros.backuprestore.activity.BootActivity	组件表 · arc, delta, lawn	oem-20261217
+icon35b8380b	com.coloros.backuprestore	com.coloros.phoneclone.PhoneCloneMainActivity	组件表 · arc, delta, lawn, mist	oem-20261217
+icon8ac90cfc	com.coloros.onekeylockscreen	com.heytap.onekeylockscreen.OneKeyLockScreen	组件表 · arc, lawn	oem-20261217
+icon93d84b69	com.coloros.operationtips	com.coloros.operationtips.activities.WelcomeActivity	组件表 · arc, lawn, mist	oem-20261217
+iconfe8ae709	com.coloros.providers.downloads.ui	com.coloros.providers.downloads.ui.DownloadListActivity	组件表 · arc, lawn	oem-20261217
+icond8977e6d	com.coloros.relax	com.coloros.relax.function.MainActivity	组件表 · arc, lawn	oem-20261217
+icone53e26f3	com.coloros.shortcuts	com.coloros.shortcuts.modules.main.MainActivity	组件表 · arc	oem-20261217
+iconb516c70f	com.coloros.yoli	com.coloros.yoli.maintab.ui.SplashActivity	组件表 · mist	oem-20261217
+iconabe72a75	com.heytap.book	com.qq.reader.activity.DefaultIcon	组件表 · arc	oem-20261217
+icon891a20f7	com.heytap.cloud	com.heytap.cloud.activity.CloudSettingsActivity	组件表 · arc, lawn	oem-20261217
+icon891a20f7	com.heytap.cloud	com.heytap.cloud.activity.OPCloudSettingsActivity	组件表 · arc, lawn	oem-20261217
+iconaeab5256	com.heytap.headset	com.heytap.headset.activity.StartupActivity	组件表 · arc, lawn	oem-20261217
+icon9722ce79	com.heytap.health	com.heytap.health.launch.LaunchActivity	组件表 · arc	oem-20261217
+iconeb4af34d	com.heytap.music	com.nearme.music.local.ui.LocalMusicActivity	组件表 · arc, delta, lawn	oem-20261217
+icon2e75b84c	com.heytap.speechassist	com.heytap.speechassist.SpeechAssistMainActivity	组件表 · arc	oem-20261217
+icone913221f	com.hihonor.android.totemweather	com.huawei.android.totemweather.WeatherHome	组件表 · arc	oem-20261217
+icon3c302a2d	com.hihonor.calculator	com.huawei.calculator.Calculator	组件表 · arc	oem-20261217
+icon8bc45f6f	com.hihonor.compass	com.huawei.compass.MainActivity	组件表 · arc	oem-20261217
+icond562b620	com.hihonor.hnofficelauncher	com.hihonor.hnofficelauncher.MainActivity	组件表 · arc	oem-20261217
+iconb516c70f	com.hihonor.hnvideoplayer	com.honor.videoplayer.MainActivity	组件表 · arc	oem-20261217
+toast_hw_mirror	com.hihonor.mirror	com.hihonor.mirror.Mirror	组件表 · arc, lawn	oem-20261217
+icon1755db2a	com.hihonor.photos	com.huawei.gallery.app.GalleryMain	组件表 · arc	oem-20261217
+icon56a529ba	com.hihonor.systemmanager	com.huawei.systemmanager.mainscreen.MainScreenActivity	组件表 · arc	oem-20261217
+icon6c9275ae	com.hihonor.tips	com.hihonor.tips.launch.ui.SplashActivity	组件表 · arc, lawn	oem-20261217
+icon840aabd7	com.huawei.android.FMRadio	com.huawei.android.FMRadio.FmRadioActivity	组件表 · arc, delta	oem-20261217
+icon840aabd7	com.huawei.android.FMRadio	com.huawei.fmradio.page.PageActivity	组件表 · arc	oem-20261217
+icon55084832	com.huawei.android.dialer	com.huawei.android.dialer.KeyActivityNativeGui	组件表 · arc, delta	oem-20261217
+icon55084832	com.huawei.android.dialer	com.huawei.android.dialer.TwelveKeyDialer	组件表 · arc, delta	oem-20261217
+iconb9f239d6	com.huawei.android.findmyphone	com.huawei.android.findmyphone.ui.FindMyPhoneActivity	组件表 · arc, mist	oem-20261217
+icon6c9275ae	com.huawei.android.tips	com.huawei.android.tips.DrawerDisplayActivity	组件表 · arc, delta, lawn, mist	oem-20261217
+icon6c9275ae	com.huawei.android.tips	com.huawei.android.tips.launch.ui.SplashActivity	组件表 · arc, lawn	oem-20261217
+iconb3978f8a	com.huawei.browser	com.huawei.browser.Main	组件表 · mist	oem-20261217
+icon2ee81f0d	com.huawei.health	com.huawei.health.ui.SplashActivity	组件表 · arc, lawn	oem-20261217
+icon4bd10688	com.huawei.hidisk	com.huawei.hidisk.Main	组件表 · arc, lawn	oem-20261217
+toast_my_huawei	com.huawei.phoneservice	com.huawei.phoneservice.ui.HelpCenterActivity	组件表 · arc	oem-20261217
+icon6c9275ae	com.huawei.tipsove	com.huawei.android.tips.launch.ui.SplashActivity	组件表 · arc, lawn	oem-20261217
+icon2e75b84c	com.huawei.vassistant	com.huawei.vassistant.platform.ui.HuaweiLauncherActivity	组件表 · arc	oem-20261217
+icon2e75b84c	com.huawei.vassistant	com.huawei.vassistant.ui.VAssistantActivity	组件表 · arc	oem-20261217
+os_manager	com.iqoo.secure	com.iqoo.secure.MainGuideActivity	组件表 · arc, lawn	oem-20261217
+iconf68411cf	com.lenovo.calendar	com.lenovo.calendar.AllInOneActivity	组件表 · delta	oem-20261217
+icon7eaca9fc	com.lenovo.ideafriend	com.lenovo.ideafriend.alias.MmsActivity	组件表 · arc, delta	oem-20261217
+iconf7872952	com.lenovo.scg	com.android.camera.CameraLauncher	组件表 · arc	oem-20261217
+icone6ca2821	com.meizu.datamigration	com.upuphone.bxmover.business.boxing.widget.home.HomeActivity	组件表 · arc	oem-20261217
+iconaaef2f87	com.meizu.mcare	com.meizu.mcare.ui.SplashActivity	组件表 · mist	oem-20261217
+icon8af3ce61	com.meizu.mznfcpay	com.meizu.mznfcpay.cardlist.AllCardListActivity	组件表 · mist	oem-20261217
+icon2e75b84c	com.meizu.voiceassistant	com.meizu.voiceassistant.RouterActivity	组件表 · arc	oem-20261217
+iconf7872952	com.miui.camera	com.miui.camera.Camera	组件表 · arc	oem-20261217
+icon8a44bb5f	com.miui.miservice	com.miui.miservice.main.MainAliasActivityShow	组件表 · arc, delta, lawn	oem-20261217
+icon10af872e	com.miui.notes	com.miui.notes.notesui.feature.note.presentation.list.AINoteListActivity	组件表 · arc	oem-20261217
+iconeb4af34d	com.miui.player	com.miui.player.component.MusicBrowserActivity	组件表 · arc, delta, lawn	oem-20261217
+iconeb4af34d	com.miui.player	com.miui.player.drawerActivityGroup.MainActivityGroup	组件表 · arc, delta, lawn	oem-20261217
+iconeb4af34d	com.miui.player	com.miui.player.home.LauncherActivity	组件表 · arc, delta, lawn	oem-20261217
+iconeb4af34d	com.miui.player	com.miui.player.pad.ui.MusicMainActivity	组件表 · arc, lawn	oem-20261217
+icon92e03713	com.miui.theme.lite	com.miui.theme.lite.WallpaperPickerActivity	组件表 · arc, lawn	oem-20261217
+icon848a6d98	com.miui.voiceassist	com.xiaomi.voiceassistant.LauncherRouterActivity	组件表 · mist	oem-20261217
+iconf7872952	com.motorola.camera1	com.motorola.camera.Camera	组件表 · arc, delta	oem-20261217
+iconf7872952	com.motorola.cameraonemtk	com.motorola.camera.Camera	组件表 · arc, delta	oem-20261217
+icon55084832	com.motorola.dialer	com.android.dialer.main.impl.MainActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.motorola.dialer	com.motorola.dialer.DialtactsContactsEntryActivity	组件表 · arc, lawn	oem-20261217
+icon10af872e	com.motorola.journal	com.motorola.journal.manager.NoteManagerActivity	组件表 · arc, lawn	oem-20261217
+iconbd864817	com.motorola.motoemail	com.android.email.activity.Welcome	组件表 · delta	oem-20261217
+icon7eaca9fc	com.oneplus.mms	com.oneplus.mss.ui.ConversationList	组件表 · arc, lawn	oem-20261217
+iconbaba5f1d	com.oplus.vip	com.platform.usercenter.vip.ui.splash.VipMainActivity	组件表 · arc, lawn	oem-20261217
+iconeb4af34d	com.oppo.music	com.allsaints.music.SplashDefaultActivity	组件表 · arc, lawn	oem-20261217
+iconeb4af34d	com.oppo.music	com.allsaints.music.ui.splash.SplashActivity	组件表 · arc, lawn	oem-20261217
+iconeb4af34d	com.oppo.music	com.nearme.music.splash.SplashActivity	组件表 · arc, delta, lawn	oem-20261217
+iconeb4af34d	com.oppo.music	com.oppo.music.MusicThemeStartActivity	组件表 · arc, lawn	oem-20261217
+iconeb4af34d	com.oppo.music	com.oppo.music.adutils.SplashActivity	组件表 · arc, delta, lawn	oem-20261217
+iconcb13793f	com.oppo.store	com.oppo.store.SplashActivity	组件表 · arc, lawn	oem-20261217
+iconbaba5f1d	com.oppo.usercenter	com.platform.usercenter.vip.UCVIPMainActivity	组件表 · arc, lawn	oem-20261217
+iconbaba5f1d	com.oppo.usercenter	com.platform.usercenter.vip.ui.splash.VipMainActivity	组件表 · arc, lawn	oem-20261217
+icon619105a4	com.samsung.android.app.galaxyfinder	com.samsung.android.app.galaxyfinder.GalaxyFinderActivity	组件表 · arc, lawn	oem-20261217
+icon619105a4	com.samsung.android.app.galaxyfinder	com.samsung.android.app.galaxyfinder.GalaxyFinderLauncher	组件表 · arc, lawn	oem-20261217
+icon0926a54e	com.samsung.android.app.routines	com.samsung.android.app.routines.settings.RoutineLaunchActivity	组件表 · arc, lawn	oem-20261217
+icon177dae8c	com.samsung.android.app.simplesharing	com.samsung.android.app.simplesharing.history.Launcher	组件表 · arc, delta, lawn	oem-20261217
+icon382e0767	com.samsung.android.app.sreminder	com.samsung.android.app.sreminder.phone.cardlist.SReminderActivity	组件表 · delta, mist	oem-20261217
+icon6c9275ae	com.samsung.android.app.tips	com.samsung.android.app.tips.TipsLauncher	组件表 · arc, lawn	oem-20261217
+icon2e75b84c	com.samsung.android.bixby.agent	com.samsung.android.bixby.assistanthome.AssistantHomeMainActivity	组件表 · arc, lawn	oem-20261217
+toast_feedback_gameboost	com.samsung.android.game.honeyplayplus	com.samsung.android.game.honeyplayplus.ui.LaunchActivity	组件表 · arc, lawn	oem-20261217
+iconcdcdfcba	com.samsung.android.goodlock	com.samsung.android.goodlock.presentation.view.PluginListActivity	组件表 · arc, delta, lawn, mist	oem-20261217
+icon891a20f7	com.samsung.android.scloud	com.samsung.android.scloud.app.ui.splash.SplashActivity	组件表 · arc, lawn	oem-20261217
+icon8af3ce61	com.samsung.android.spay	com.samsung.android.spay.InitActivity	组件表 · arc, lawn	oem-20261217
+icon9dc86c99	com.samsung.android.themedesigner	com.samsung.android.themedesigner.StartupActivity	组件表 · arc	oem-20261217
+icon9f79cdd9	com.samsung.android.themestore	com.samsung.android.themestore.activity.WTLauncher	组件表 · arc, lawn	oem-20261217
+iconb516c70f	com.samsung.android.videolist	com.samsung.android.videolist.list.root.activity.VideoList	组件表 · arc, delta	oem-20261217
+icon52652fe7	com.samsung.android.voc	com.samsung.android.voc.LauncherActivity	组件表 · arc, delta, lawn, mist	oem-20261217
+icon52652fe7	com.samsung.android.voc	com.samsung.android.voc.MainActivity	组件表 · arc, lawn	oem-20261217
+icone913221f	com.samsung.android.weather	com.samsung.android.weather.app.WeatherLauncher	组件表 · delta	oem-20261217
+icon05de9d52	com.samsung.knox.securefolder	com.samsung.knox.securefolder.launcher.view.LauncherActivity	组件表 · arc, lawn	oem-20261217
+icon05de9d52	com.samsung.knox.securefolder	com.samsung.knox.securefolder.presentation.switcher.SecureFolderShortcutActivity	组件表 · arc, lawn	oem-20261217
+icon05de9d52	com.samsung.knox.securefolder	com.samsung.knox.securefolder.switcher.SecureFolderShortcutActivity	组件表 · arc, delta, lawn, mist	oem-20261217
+iconeb4af34d	com.sec.android.app.music	com.samsung.android.app.music.common.activity.MusicMainActivity	组件表 · arc, delta, lawn	oem-20261217
+iconeb4af34d	com.sec.android.app.music	com.samsung.musicplus.MusicMainPagerActivity	组件表 · arc, delta, lawn	oem-20261217
+iconeb4af34d	com.sec.android.app.music	com.sec.android.app.music.Default	组件表 · arc, lawn	oem-20261217
+iconeb4af34d	com.sec.android.app.music	com.sec.android.app.music.MusicActionTabActivity	组件表 · arc, delta, lawn	oem-20261217
+iconeb4af34d	com.sec.android.app.music	com.sec.android.app.music.MusicBrowserTabActivity	组件表 · arc, lawn	oem-20261217
+iconeb4af34d	com.sec.android.app.music	com.sec.android.app.music.list.activity.MpMainTabActivity	组件表 · arc, delta, lawn	oem-20261217
+iconb3978f8a	com.sec.android.app.sbrowser	com.sec.android.app.sbrowser.SBrowserMainActivityManager	组件表 · arc, lawn	oem-20261217
+icon905d533d	com.sec.android.app.shealth	com.samsung.android.app.shealth.home.HomeDashboardActivity	组件表 · arc, lawn	oem-20261217
+icon905d533d	com.sec.android.app.shealth	com.sec.android.app.shealth.RootActivity	组件表 · arc, lawn	oem-20261217
+icon905d533d	com.sec.android.app.shealth	com.sec.android.app.shealth.SplashScreenActivity	组件表 · arc, delta, lawn	oem-20261217
+icone913221f	com.sec.android.daemonapp	com.sec.android.daemonapp.app.MainActivity	组件表 · arc, lawn	oem-20261217
+icon051c2cc1	com.sonyericsson.android.socialphonebook	com.sonyericsson.android.socialphonebook.SocialPhonebookActivity	组件表 · arc, delta	oem-20261217
+icon051c2cc1	com.sonyericsson.contacts	com.sonyericsson.contacts.ContactTabActivity	组件表 · arc, delta	oem-20261217
+iconeb4af34d	com.sonyericsson.music	com.sonyericsson.music.PlayerActivity	组件表 · arc, lawn	oem-20261217
+icon2e75b84c	com.vivo.agent	com.vivo.agent.desktop.view.activities.JoviHomeNewActivity	组件表 · lawn	oem-20261217
+icond562b620	com.vivo.browser	com.vivo.browser.filemanager.FileDocNew_OverAndroid16	组件表 · arc, lawn	oem-20261217
+icond562b620	com.vivo.browser	com.vivo.browser.filemanager.FileDocNew_vivo	组件表 · arc, lawn	oem-20261217
+os_remote	com.vivo.vhome	com.vivo.vhome.ir.ui.IRDeviceManageActivity	组件表 · arc, lawn	oem-20261217
+icon351a97b8	com.xiaomi.hm.health	cn.com.smartdevices.bracelet.activity.MainActivity	组件表 · arc, delta, lawn	oem-20261217
+icon351a97b8	com.xiaomi.hm.health	cn.com.smartdevices.bracelet.activity.StartUpActivity	组件表 · arc, delta, lawn	oem-20261217
+icon113a0289	com.xiaomi.mitv.phone.tvassistant	com.xiaomi.mitv.phone.tvassistant.MainActivityV2	组件表 · mist	oem-20261217
+icon63c38584	com.xiaomi.scanner	com.example.emptyscan.MainActivity	组件表 · arc, lawn	oem-20261217
+cn_mijia	com.xiaomi.smarthome	com.xiaomi.smarthome.StartupActivity	组件表 · arc, lawn	oem-20261217
+iconf37c9af8	com.xiaomi.vipaccount	com.xiaomi.vipaccount.ui.VipAccountActivity	组件表 · lawn	oem-20261217
+iconf37c9af8	com.xiaomi.vipaccount	com.xiaomi.vipaccount.ui.home.dynamic.HomeFrameActivity	组件表 · mist	oem-20261217
+iconea0923f1	com.xiaomi.wearable	com.xiaomi.fitness.login.SplashActivity	组件表 · arc, delta, lawn	oem-20261217
+icon4bd10688	com.zui.filemanager	com.zui.filemanager.SplashActivity	组件表 · arc	oem-20261217
+icon1755db2a	com.zui.gallery	com.zui.gallery.main.ui.activity.MainActivity	组件表 · arc	oem-20261217
+icon7eaca9fc	com.zui.mms	com.android.messaging.ui.conversationlist.ConversationListActivity	组件表 · delta	oem-20261217
+icon10af872e	com.zui.notes	com.zui.notes.home.MainActivity	组件表 · arc, delta, lawn	oem-20261217
+icon10af872e	com.zui.notes	com.zui.notes.main.home.MainActivity	组件表 · arc, lawn	oem-20261217
+icone913221f	net.oneplus.weather	com.oplus.weather.main.view.WeatherMainActivity	组件表 · arc, delta, lawn	oem-20261217
+iconf7872952	org.lineageos.aperture	com.android.camera.CameraLauncher	组件表 · arc, lawn	oem-20261217
+icon1b207903	zte.com.cn.alarmclock	zte.com.cn.alarmclock.activity.AlarmClockActivity	组件表 · arc, delta, lawn	oem-20261217
+icon4bd10688	zte.com.cn.filer	zte.com.cn.filer.FileMgrActivity	组件表 · arc, delta, lawn	oem-20261217
+iconf7872952	com.android.camera3	com.android.camera.CameraLauncher	组件表 · arc	oem-20261218
+icon3c302a2d	com.android.cust.calculator3	com.android.calculator3.Calculator	组件表 · arc	oem-20261218
+icon66d007d3	com.android.fmradio	com.android.fmradio.FMRadioActivity	组件表 · arc, delta, lawn	oem-20261218
+icon66d007d3	com.android.fmradio	com.android.fmradio.FmActivity	组件表 · arc, delta, lawn	oem-20261218
+icon66d007d3	com.android.fmradio	com.android.fmradio.FmMainActivity	组件表 · arc, delta, lawn, mist	oem-20261218
+icon66d007d3	com.android.fmradio	com.android.fmradio.FmMainUIActivity	组件表 · arc	oem-20261218
+icon66d007d3	com.android.fmradio	com.android.fmradio.FmRadioActivity	组件表 · arc, lawn	oem-20261218
+icon66d007d3	com.android.fmradio	com.android.fmradio.InfinixFmMainActivity	组件表 · arc, delta, lawn	oem-20261218
+icon66d007d3	com.android.fmradio	com.android.fmradio.MeituFmMainActivity	组件表 · arc, lawn	oem-20261218
+icon66d007d3	com.android.fmradio	com.android.fmradio.ui.FmMainActivity	组件表 · arc, lawn	oem-20261218
+icon8bc45f6f	com.android.hicompass	com.android.hicompass.HiCompassActivity	组件表 · arc	oem-20261218
+iconf7872952	com.android.lgecamera	com.android.lgecamera.CameraLoading	组件表 · arc	oem-20261218
+icon3c302a2d	com.android.pri.calculator3	com.android.calculator3.Calculator	组件表 · arc	oem-20261218
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadListStock	组件表 · arc, lawn	oem-20261218
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadPagerActivity	组件表 · arc, lawn	oem-20261218
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadTabActivity	组件表 · arc, lawn	oem-20261218
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadsListTab	组件表 · arc, delta, lawn	oem-20261218
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.activity.DownloadListEntry	组件表 · arc, delta, lawn	oem-20261218
+iconf77dd4e4	com.android.soundrecorder2	com.android.soundrecorder2.SoundRecorder	组件表 · delta	oem-20261218
+icon55084832	com.asus.asusincallui	com.android.asusincallui.DialerLauncher	组件表 · lawn	oem-20261218
+iconb3978f8a	com.asus.browser	com.android.browser.BrowserActivity	组件表 · delta	oem-20261218
+icon66d007d3	com.asus.fmradio	com.asus.fmradio.FMRadioMain	组件表 · delta	oem-20261218
+icon66d007d3	com.asus.fmradio	com.asus.fmradio.FMRadioUIv2	组件表 · delta	oem-20261218
+icon66d007d3	com.asus.fmradio	com.asus.fmradio.FMRadioUIv3	组件表 · delta	oem-20261218
+iconeb4af34d	com.asus.music	com.asus.music.MusicMainActivity	组件表 · delta	oem-20261218
+iconf68411cf	com.lenovo.app.Calendar	com.lenovo.app.Calendar.MonthActivityNew	组件表 · delta	oem-20261218
+iconf68411cf	com.lenovo.app.Calendar	com.lenovo.app.Calendar.MonthUI	组件表 · delta	oem-20261218
+iconf7872952	com.lenovo.scgmtk	com.android.camera.CameraLauncher	组件表 · arc	oem-20261218
+iconf77dd4e4	com.lenovo.soundrecorder	com.lenovo.soundrecorder.SoundRecorder	组件表 · arc	oem-20261218
+iconb516c70f	com.lenovo.videoplayer	com.lenovo.videoplayer.VideoPlayerActivity	组件表 · delta	oem-20261218
+icon66d007d3	com.motorola.motofmradio	com.motorola.motofmradio.FMPlayer	组件表 · delta	oem-20261218
+iconf7872952	com.motorola.odm.camera3	com.android.camera.CameraLauncher	组件表 · arc, delta, lawn	oem-20261218
+iconb3978f8a	com.nubia.nubrowser	com.android.browser.BrowserLauncher	组件表 · arc	oem-20261218
+icon3c302a2d	com.sec.android.app.calculator	com.sec.android.app.calculator.Calculator	组件表 · arc	oem-20261218
+icon66d007d3	com.sec.android.app.fmradio	com.sec.android.app.fmradio.MainActivity	组件表 · delta	oem-20261218
+iconf68411cf	com.sec.android.app.latin.launcher.calendar	com.sec.android.app.latin.launcher.calendar.Launcher	组件表 · delta	oem-20261218
+iconf7872952	com.sec.android.app.latin.launcher.camera	com.sec.android.app.latin.launcher.camera.Launcher	组件表 · arc	oem-20261218
+icon891a20f7	com.smartisanos.cloudsync	com.smartisanos.cloudsync.AccountsActivityLauncher	M1 system/priv-app/CloudServiceSmartisan/CloudServiceSmartisan.apk alias SHA-256 839d25eed4873fcb2fec92cf9fcd1eb656a7011966a9a009377f1d66b3e4c1d6	oem-20261218
+icon081967b2	com.smartisanos.handinhand	com.smartisanos.handinhand.activity.HomeActivity	M1 system/app/HandInHand/HandInHand.apk activity SHA-256 90ca29b0f2f05a86e981b8abc7c24b34b03a4ced7d7084e8b562990fc93c45a0	oem-20261218
+iconc0a3f582	com.smartisanos.home	com.smartisanos.home.Launcher	锤子桌面 1.5.1 home.apk activity SHA-256 9f3470ecfb46e4596225b6ffad8cf66c785e51a9e6161208120199dba2b74177	oem-20261218
+icon10af872e	com.smartisanos.notes	com.smartisanos.notes.NotesActivity	M1 system/app/NotesSmartisan/NotesSmartisan.apk activity SHA-256 976a6db1637f9b509220d818d6d94073ae42d0754239eb683369d9a0d4d60666	oem-20261218
+icon619105a4	com.smartisanos.quicksearch	com.android.quicksearchbox.SearchActivity	M1 system/priv-app/QuickSearchBoxSmartisan/QuickSearchBoxSmartisan.apk activity SHA-256 6cc258909150335921d860d64771c5178c95b2d721a0b7face9e4f2cb997ae24	oem-20261218
+iconf77dd4e4	com.smartisanos.recorder	com.smartisanos.recorder.activity.RecorderActivity	M1 system/priv-app/SoundRecorderSmartisan/SoundRecorderSmartisan.apk activity SHA-256 cae56dcd36042d1c3114fe795c355f2333f5d1f96d6bdc6e9a93bdec05bb99ae	oem-20261218
+icon2e75b84c	com.smartisanos.sara	com.smartisanos.sara.bubble.SettingActivity	M1 system/priv-app/VoiceAssistant/VoiceAssistant.apk activity SHA-256 f4a6c5ba3ec9dc3e6a38b3fb3b1ea8fe2f3ae3a3ea715aceeb5f361be6f59211	oem-20261218
+iconb1252bc1	com.smartisanos.screenrecorder	com.smartisanos.screenrecorder.EmptyActivity	M1 system/priv-app/ScreenRecorderSmartisan/ScreenRecorderSmartisan.apk activity SHA-256 4c451e9b155cf9f0cc6b79cc3546f674897b52072f023236cc5dc54abb707849	oem-20261218
+icon8af3ce61	com.smartisanos.wallet	com.smartisanos.wallet.WalletMainActivity	M1 system/priv-app/WalletSmartisan/WalletSmartisan.apk activity SHA-256 389c9eee9741db9f0759353f09fa2dd5a47c0f81c671e53edd29334e9cff3991	oem-20261218
+iconf68411cf	com.sony.nfx.app.calendar	com.android.calendar.AllInOneActivity	组件表 · delta	oem-20261218
+iconf7872952	com.sony.nfx.app.gallery3d	com.android.camera.CameraLauncher	组件表 · arc, delta	oem-20261218
+icon1755db2a	com.sony.nfx.app.gallery3d	com.android.gallery3d.app.Gallery	组件表 · delta	oem-20261218
+iconf7872952	com.sonyericsson.android.camera3d	com.sonyericsson.android.camera3d.CameraActivity	组件表 · arc	oem-20261218
+iconf68411cf	com.sonyericsson.calendar	com.sonyericsson.calendar.monthview.MonthViewActivity	组件表 · delta	oem-20261218
+iconf7872952	com.sonyericsson.camera	com.sonyericsson.camera.photo.Camera	组件表 · arc	oem-20261218
+icon66d007d3	com.sonyericsson.fmradio	com.sonyericsson.fmradio.FMRadioActivity	组件表 · arc, delta	oem-20261218
+icon66d007d3	com.sonyericsson.fmradio	com.sonyericsson.fmradio.ui.FmRadioActivity	组件表 · arc, delta, mist	oem-20261218
+iconb516c70f	com.sonyericsson.video	com.sonyericsson.video.browser.BrowserActivity	组件表 · arc, delta	oem-20261218
+iconb516c70f	com.sonyericsson.video	com.sonyericsson.video.placeholderwrapper.MainActivity	组件表 · arc, delta	oem-20261218
+iconf7872952	com.zui.camera	com.zui.camera.CameraActivity	组件表 · arc	oem-20261218
+iconf7872952	com.zui.camera	com.zui.camera.CameraLauncher	组件表 · arc, delta	oem-20261218
+iconeb4af34d	org.lineageos.eleven	org.lineageos.eleven.ui.activities.HomeActivity	组件表 · arc, delta, lawn	oem-20261218
+iconeb4af34d	org.lineageos.gramophone	org.lineageos.gramophone.ui.MainActivity	组件表 · arc	oem-20261218
+iconf7872952	org.lineageos.snap	com.android.camera.CameraLauncher	组件表 · arc, delta, lawn, mist	oem-20261218
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadActivity	既有下载管理组件，修正功能分类	oem-20261218
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadList	既有下载管理组件，修正功能分类	oem-20261218
+iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.GnDownloadTabActivity	既有下载管理组件，修正功能分类	oem-20261218
+iconfe8ae709	com.jide.remixos.downloadsui	com.jide.remixos.downloadsui.JideDownloadStarter	既有下载管理组件，修正功能分类	oem-20261218

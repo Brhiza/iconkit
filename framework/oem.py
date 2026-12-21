@@ -12,12 +12,23 @@ def rows(path):
         return list(csv.reader(f, delimiter='\t'))
 
 
+def use_smartisan(root):
+    if (root/'pack.json').is_file():
+        if __package__:
+            from .product import Product
+        else:
+            from product import Product
+        return Product(root).smartisan
+    return True
+
+
 def inventory(root):
     assets = root/'assets'
     catalog = {row[0]:row for row in rows(assets/'catalog.tsv')}
     aliases = {k:(base,ref) for k,base,ref in rows(assets/'aliases.tsv')}
+    smartisan = use_smartisan(root)
     extra,preferred = [],{}
-    if (root/'design/smartisan-library.tsv').exists():
+    if smartisan and (root/'design/smartisan-library.tsv').exists():
         if __package__:
             from .official import library
         else:
@@ -33,10 +44,12 @@ def inventory(root):
         pkg = node.get('name') or component[14:].split('/')[0]
         targets.setdefault(key,set()).add(pkg)
         base, ref = aliases[key] if key in aliases else (key,catalog[key][-1])
-        ref = preferred.get(pkg+'/'+key,preferred.get(key,ref))
+        ref = preferred.get(pkg+'/'+key,preferred.get(key,ref)) if smartisan else ''
         data.setdefault(pkg,{}).setdefault((base,ref),set())
         if component:
             data[pkg][base,ref].add(component[14:-1].split('/',1)[1])
+    if not smartisan:
+        return catalog,data,[]
     system = {k for k,ref,src,sha in rows(root/'design/smartisan-preferences.tsv') if sha}
     variants = []
     for key,(base,ref) in aliases.items():
@@ -79,7 +92,10 @@ def audit(root, report=None):
             writer.writerows(details)
             for pkg in sorted(unlisted):
                 writer.writerow(['待核对',pkg,'','','','','仅前缀相同，未纳入统计'])
-    print(f'厂商清单 {len(tracked)} 个包名，{len(covered)} 个至少一个用途有锤子原图，{len(unlisted)} 个同前缀候选')
+    if use_smartisan(root):
+        print(f'厂商清单 {len(tracked)} 个包名，{len(covered)} 个至少一个用途有锤子原图，{len(unlisted)} 个同前缀候选')
+    else:
+        print(f'厂商清单 {len(tracked)} 个包名，{len(unlisted)} 个同前缀候选')
 
 
 if __name__=='__main__':
