@@ -488,64 +488,90 @@ private fun CompactOverviewStrip(state: ToastAppState) {
         }
     }
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(G2RoundedCornerShape(14.dp))
             .background(colors.cardSurface)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 12.dp, vertical = 9.dp),
     ) {
-        OrangeText(
-            text = "$totalIcons 图标",
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.textPrimary,
-            maxLines = 1,
-        )
-        OrangeText(" · ", fontSize = 12.sp, color = colors.textTertiary)
-        OrangeText(
-            text = if (pendingCount != null) "待适配 $pendingCount" else "扫描中",
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if ((pendingCount ?: 0) > 0) colors.destructive else colors.textSecondary,
-            maxLines = 1,
-            modifier = Modifier
-                .clip(G2RoundedCornerShape(6.dp))
-                .clickable { state.openAppsFiltered(1) }
-                .padding(horizontal = 2.dp, vertical = 2.dp),
-        )
-        if (state.choices.isNotEmpty()) {
-            OrangeText(" · ", fontSize = 12.sp, color = colors.textTertiary)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             OrangeText(
-                text = "自选 ${state.choices.size}",
+                text = "$totalIcons 图标",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = colors.primary,
+                color = colors.textPrimary,
+                maxLines = 1,
+            )
+            OrangeText(" · ", fontSize = 12.sp, color = colors.textTertiary)
+            OrangeText(
+                text = if (pendingCount != null) "待适配 $pendingCount" else "扫描中",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if ((pendingCount ?: 0) > 0) colors.destructive else colors.textSecondary,
                 maxLines = 1,
                 modifier = Modifier
                     .clip(G2RoundedCornerShape(6.dp))
-                    .clickable { state.openAppsFiltered(3) }
-                    .padding(horizontal = 2.dp, vertical = 2.dp),
+                    .clickable { state.openAppsFiltered(1) }
+                    .padding(horizontal = 2.dp, vertical = 1.dp),
             )
+            if (state.choices.isNotEmpty()) {
+                OrangeText(" · ", fontSize = 12.sp, color = colors.textTertiary)
+                OrangeText(
+                    text = "自选 ${state.choices.size}",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.primary,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clip(G2RoundedCornerShape(6.dp))
+                        .clickable { state.openAppsFiltered(3) }
+                        .padding(horizontal = 2.dp, vertical = 1.dp),
+                )
+            }
         }
-        Spacer(Modifier.weight(1f))
-        Box(
-            modifier = Modifier
-                .height(28.dp)
-                .clip(G2RoundedCornerShape(8.dp))
-                .background(colors.primary.copy(alpha = 0.12f))
-                .clickable(enabled = !state.exportBusy) { state.openFeedback(redrawOnly = false) }
-                .padding(horizontal = 10.dp),
-            contentAlignment = Alignment.Center,
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OrangeText(
-                text = "申请适配",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.primary,
-                maxLines = 1,
-            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(32.dp)
+                    .clip(G2RoundedCornerShape(9.dp))
+                    .background(colors.buttonGrayFill)
+                    .clickable { state.openAppsFiltered(0) },
+                contentAlignment = Alignment.Center,
+            ) {
+                OrangeText(
+                    text = "自选适配",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(32.dp)
+                    .clip(G2RoundedCornerShape(9.dp))
+                    .background(colors.primary.copy(alpha = 0.12f))
+                    .clickable(enabled = !state.exportBusy) { state.openFeedback(redrawOnly = false) },
+                contentAlignment = Alignment.Center,
+            ) {
+                OrangeText(
+                    text = "申请适配",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.primary,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
