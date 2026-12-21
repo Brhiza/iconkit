@@ -189,6 +189,13 @@ final class IconBackdrop {
 
     boolean isEnabled() { return style != STYLE_NONE; }
 
+    boolean needsDarkPreview() {
+        return isEnabled() && (
+            (style == STYLE_LIQUID_GLASS && glassTint != GLASS_TINT_SMOKE)
+                || (style == STYLE_CLEAR_GLASS && (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_MONO_WHITE))
+        );
+    }
+
     float iconScaleFactor() { return iconScale / 100f; }
 
     boolean applies(String key) {
