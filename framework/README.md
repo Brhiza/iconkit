@@ -1,6 +1,6 @@
 # IconKit
 
-Android 图标包框架，提供启动组件映射、个性版 APK 签名及静态主题导出。完整应用见 [吐司拟物](https://github.com/Brhiza/iconkit/tree/pack/toast)。
+Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + 橘子 UI（`orange-ui`），提供启动组件映射、个性版 APK 签名及静态主题导出。完整应用见 [吐司拟物](https://github.com/Brhiza/iconkit/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/iconkit/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/iconkit/tree/pack/voxel)。
 
 ## Java
 
@@ -8,7 +8,7 @@ Android 图标包框架，提供启动组件映射、个性版 APK 签名及静�
 
 ## 统一构建
 
-在 macOS 或 Linux 准备 JDK 17、Python 3.9+ 和支持 WebP 的 Pillow 11+。在 main 运行 `./build.sh check` 检查映射、主题和构建逻辑。打包另需 Android SDK 35、Build Tools 37.0.0 及调试密钥，可用 ANDROID_HOME 指定 SDK。
+在 macOS 或 Linux 准备 JDK 17、Python 3.9+ 和支持 WebP 的 Pillow 11+。在 main 运行 `./build.sh check` 检查映射、主题和构建逻辑。打包另需 Android SDK 36（compileSdk 36 / minSdk 26 / targetSdk 34）、Gradle 8.14.3（内置 wrapper）及调试密钥，可用 ANDROID_HOME 指定 SDK。
 
 产品分支运行 `./build.sh debug`。构建共用 `dist/.images-cache.json` 复用内容未变的 WebP 与 PNG 判定结果（按包名隔离），并通过 `dist/.grade-cache.json` 对校色产物增量复用，仍对最终包逐张比对像素、抽样重算校色并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
 
@@ -18,7 +18,7 @@ Android 图标包框架，提供启动组件映射、个性版 APK 签名及静�
 
 新增风格沿用产品分支的资源结构，在根目录 pack.json 配置风格键、更新服务标识和是否校色，例如 `{"style":"demo","updates":"toast-demo","grade":false}`。清单填写完整名称、版本和包名 com.alice.toast.demo，三个 provider 的前缀与包名一致。准备独立图稿与 design/demo-sources.tsv，正式构建要求覆盖完整。拟物保留历史包名和文件名。
 
-公共修改从 main 合入各产品分支。在 main 运行 `python3 framework/audit.py 产品目录1 产品目录2` 检查代码一致性及身份冲突。在产品目录运行 `python3 tools/compare_packs.py 另一产品目录` 核对适配范围。
+公共修改从 main 合入各产品分支。在 main 运行 `python3 framework/audit.py 拟物目录 方糖目录 像素目录` 检查代码一致性及身份冲突。在产品目录运行 `python3 tools/compare_packs.py 另一产品目录` 核对适配范围。
 
 ## 电脑端导出
 
