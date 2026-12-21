@@ -1,6 +1,7 @@
 """Scaffold a clean, sparse product icon-pack branch & worktree without duplicating placeholders."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -151,6 +152,9 @@ def _default_smartisan_source(repo_root):
 
 
 def _register_studio(repo_root, style, name, description, sample=None, guide=None):
+    studio_candidates = [
+        Path(os.environ.get('TUSI_STUDIO', repo_root.parent / 'tusi-studio')) / 'studio/styles.json',
+    ]
     raw = subprocess.check_output(
         ['git', '-C', str(repo_root), 'worktree', 'list', '--porcelain', '-z'],
         text=True,
@@ -158,35 +162,35 @@ def _register_studio(repo_root, style, name, description, sample=None, guide=Non
     for block in raw.split('\0\0'):
         fields = dict(line.split(' ', 1) for line in block.split('\0') if ' ' in line)
         if fields.get('branch') == 'refs/heads/pack/toast':
-            studio_root = Path(fields['worktree']) / 'design/studio'
-            styles_path = studio_root / 'styles.json'
-            if not styles_path.is_file():
-                raise ValueError(f'未找到工作室配置：{styles_path}')
-            cfg = json.loads(styles_path.read_text(encoding='utf-8'))
-            if style in cfg:
-                raise ValueError(f'styles.json 已存在风格键：{style}')
-            entry = {'name': name}
-            if sample:
-                entry['sample'] = sample
-            if guide:
-                entry['guide'] = guide
-            entry['prompt'] = description or f'{name}风格基础提示词（请在正式送绘前补充完整材质、光向与禁用项）'
-            entry['branch'] = f'pack/{style}'
-            entry['sync_launcher'] = True
-            cfg[style] = entry
-            styles_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-            pack_dir = studio_root / 'packs' / style
-            for sub in ('runs', 'final', 'snapshots'):
-                (pack_dir / sub).mkdir(parents=True, exist_ok=True)
-            for fname in ('approved.tsv', 'requests.tsv'):
-                fpath = pack_dir / fname
-                if not fpath.exists():
-                    fpath.write_text('', encoding='utf-8')
-            redo_path = pack_dir / 'redo.tsv'
-            if not redo_path.exists():
-                redo_path.write_text('id\tname\treason\treview\n', encoding='utf-8')
-            return styles_path
-    raise ValueError('未找到 pack/toast 工作区，无法登记 styles.json')
+            studio_candidates.append(Path(fields['worktree']) / 'design/studio/styles.json')
+    styles_path = next((p for p in studio_candidates if p.is_file()), None)
+    if styles_path is not None:
+        studio_root = styles_path.parent
+        cfg = json.loads(styles_path.read_text(encoding='utf-8'))
+        if style in cfg:
+            raise ValueError(f'styles.json 已存在风格键：{style}')
+        entry = {'name': name}
+        if sample:
+            entry['sample'] = sample
+        if guide:
+            entry['guide'] = guide
+        entry['prompt'] = description or f'{name}风格基础提示词（请在正式送绘前补充完整材质、光向与禁用项）'
+        entry['branch'] = f'pack/{style}'
+        entry['sync_launcher'] = True
+        cfg[style] = entry
+        styles_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        pack_dir = studio_root / 'packs' / style
+        for sub in ('runs', 'final', 'snapshots'):
+            (pack_dir / sub).mkdir(parents=True, exist_ok=True)
+        for fname in ('approved.tsv', 'requests.tsv'):
+            fpath = pack_dir / fname
+            if not fpath.exists():
+                fpath.write_text('', encoding='utf-8')
+        redo_path = pack_dir / 'redo.tsv'
+        if not redo_path.exists():
+            redo_path.write_text('id\tname\treason\treview\n', encoding='utf-8')
+        return styles_path
+    raise ValueError('未找到 tusi-studio 或 pack/toast 工作区的 styles.json，无法登记')
 
 
 def create_pack(
@@ -213,7 +217,12 @@ def create_pack(
     use_smartisan = (style in SMARTISAN_DEFAULT_STYLES) if smartisan is None else bool(smartisan)
     package = f'com.alice.toast.{style}'
     branch = f'pack/{style}'
-    target = Path(worktree).resolve() if worktree else (repo_root.parent / style)
+    if worktree:
+        target = Path(worktree).resolve()
+    elif (repo_root.parent / 'toast-worktrees').is_dir():
+        target = repo_root.parent / 'toast-worktrees' / style
+    else:
+        target = repo_root.parent / style
 
     if subprocess.run(['git', '-C', str(repo_root), 'rev-parse', '--verify', branch],
                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
