@@ -484,7 +484,7 @@ final class IconBackdrop {
             p90 = lums[(int) (lumCount * .90f)];
         }
         float span = p90 - p10;
-        boolean recessWhite = white > 0 && white <= visible * .28f && vivid >= visible * .42f;
+        boolean recessWhite = white > 0 && white <= visible * .38f && vivid >= visible * .32f;
         boolean recessDark = !recessWhite && dark > 0 && dark <= visible * .28f && median >= 96f;
         boolean hasTonalLayers = !recessWhite && span >= 42f;
         float darkHigh = Math.min(92f, median - 20f);
@@ -506,12 +506,12 @@ final class IconBackdrop {
                 float tone = smoothStep(35f, 230f, lightness);
                 if (hasTonalLayers) {
                     float rel = Math.max(0f, Math.min(1f, (lightness - p10) / span));
-                    opacity = .58f + .42f * smoothStep(0f, 1f, rel);
+                    opacity = .30f + .70f * smoothStep(0f, 1f, rel);
                     tone = rel;
                 }
                 if (recessDark) {
                     float darkCut = 1f - smoothStep(darkLow, Math.max(darkLow + 24f, darkHigh), lightness);
-                    opacity *= 1f - .88f * darkCut;
+                    opacity *= 1f - .92f * darkCut;
                 }
                 if (recessWhite) {
                     int minChannel = Math.min(Color.red(pixel), Math.min(Color.green(pixel), Color.blue(pixel)));
@@ -523,10 +523,53 @@ final class IconBackdrop {
                     int color = effFgStyle == FG_MONO_WHITE ? Color.WHITE : CHARCOAL;
                     pixels[index] = withAlpha(color, Math.round(alpha * opacity));
                 } else {
-                    int pearl = Math.round(224 + 28 * tone - 11 * sheen);
+                    int pearl = Math.round(196 + 59 * tone - 12 * sheen);
                     pixels[index] = Color.argb(Math.round(alpha * opacity * .98f), pearl,
                             Math.min(255, pearl + 4), Math.min(255, pearl + 9));
                 }
+            }
+        }
+        Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        result.setPixels(pixels, 0, width, 0, 0, width, height);
+        return result;
+    }
+
+    /** Lifts low-luminance foregrounds on dark obsidian plates while keeping bright brand colors untouched. */
+    private static Bitmap liftDarkForeground(Bitmap source) {
+        if (source == null || source.isRecycled()) return source;
+        int width = source.getWidth(), height = source.getHeight();
+        int[] pixels = new int[width * height];
+        source.getPixels(pixels, 0, width, 0, 0, width, height);
+        int grid = 24;
+        int lumCount = 0;
+        float[] lums = new float[grid * grid];
+        for (int row = 0; row < grid; row++) {
+            int offset = sampleCoordinate(row, height, grid) * width;
+            for (int col = 0; col < grid; col++) {
+                int pixel = pixels[offset + sampleCoordinate(col, width, grid)];
+                if (Color.alpha(pixel) < 96) continue;
+                lums[lumCount++] = luminance(pixel);
+            }
+        }
+        if (lumCount == 0) return source;
+        Arrays.sort(lums, 0, lumCount);
+        float p85 = lums[(int) (lumCount * .85f)];
+        if (p85 >= 108f) return source;
+        float target = Math.max(152f, p85 + 68f);
+        float lift = Math.max(.18f, Math.min(.72f, (target - p85) / Math.max(1f, 255f - p85)));
+        float silverLift = Math.min(.86f, lift + .16f);
+        float[] hsv = new float[3];
+        for (int i = 0; i < pixels.length; i++) {
+            int pixel = pixels[i];
+            int alpha = Color.alpha(pixel);
+            if (alpha == 0) continue;
+            Color.colorToHSV(pixel, hsv);
+            if (hsv[1] < .22f) {
+                pixels[i] = mixRgb(pixel, 0xFFDCE6F5, silverLift, alpha);
+            } else {
+                hsv[2] = Math.min(.95f, hsv[2] + (1f - hsv[2]) * lift);
+                hsv[1] = Math.min(1f, hsv[1] * .96f);
+                pixels[i] = withAlpha(Color.HSVToColor(hsv), alpha);
             }
         }
         Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
@@ -617,7 +660,9 @@ final class IconBackdrop {
             }
             drawInnerGlow(canvas, card, plate, platePaint, b, brandColor);
         }
-        Bitmap foreground = transformForeground(source, fgStyle);
+        Bitmap foreground = (b.style == STYLE_DARK && (fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO))
+                ? liftDarkForeground(source)
+                : transformForeground(source, fgStyle);
         Bitmap drawn = foreground;
         int checkpoint = canvas.save();
         try {
@@ -638,8 +683,8 @@ final class IconBackdrop {
             Paint paint = new Paint(fgPaint);
             paint.setColorFilter(tone == null ? null : tone.filter);
             if (glass || brandColor || (b.style == STYLE_BRAND && b.brandMode == BRAND_MODE_TINT)) {
-                paint.setShadowLayer(card.width() * .018f, 0, card.width() * .012f,
-                        glass ? 0x38000C2A : 0x260B1727);
+                paint.setShadowLayer(card.width() * (glass ? .028f : .018f), 0, card.width() * (glass ? .018f : .012f),
+                        glass ? 0x6E04122B : 0x260B1727);
             }
             canvas.drawBitmap(drawn, null, dest, paint);
         } finally {
@@ -674,9 +719,9 @@ final class IconBackdrop {
         int top, center, bottom;
         switch (b.glassTint) {
             case GLASS_TINT_ICE:
-                top = scaledAlpha(0xD2F0FF, 235, strength);
-                center = scaledAlpha(0x80CCFF, 143, strength);
-                bottom = scaledAlpha(0xA8E0FF, 217, strength);
+                top = scaledAlpha(0xC4EAFF, 215, strength);
+                center = scaledAlpha(0x4E98DE, 168, strength);
+                bottom = scaledAlpha(0x7EC5FA, 205, strength);
                 break;
             case GLASS_TINT_SMOKE:
                 top = scaledAlpha(0x273044, 198, strength);
@@ -694,6 +739,11 @@ final class IconBackdrop {
                 center = scaledAlpha(0xF7FCFF, 132, strength);
                 bottom = scaledAlpha(0xE1F5FF, 198, strength);
                 break;
+        }
+        if (b.glassTint == GLASS_TINT_ICE) {
+            paint.setShader(null);
+            paint.setColor(scaledAlpha(0x0B1F42, 68, strength));
+            canvas.drawPath(plate, paint);
         }
         paint.setColor(Color.WHITE);
         paint.setShader(diagonal(card, new int[]{top, center, bottom}, new float[]{0, .55f, 1}));
