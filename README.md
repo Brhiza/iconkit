@@ -24,7 +24,7 @@ Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需
 
 ## 构建
 
-检出 `pack/toast`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。重复构建自动复用未变的图标，可用 `python3 tools/check_pack_sources.py toast` 核验来源完整性，详见[构建说明](framework/README.md)。产物在 `dist/`，调试版无法覆盖正式版。
+检出 `pack/toast`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。重复构建自动复用未变的图标，可用 `python3 tools/catalog.py` 核验全量目录完整性（`tools/check_pack_sources.py toast` 仅核验增量 `design/toast-sources.tsv`），详见[构建说明](framework/README.md)。产物在 `dist/`，调试版无法覆盖正式版。
 
 [公共框架](framework/README.md) · [橘子 UI](https://github.com/Brhiza/orange-ui) · [图标来源](design/sources.tsv) · [第三方声明](assets/NOTICE.txt)
 
