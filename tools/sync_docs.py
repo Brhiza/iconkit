@@ -30,10 +30,9 @@ def summary():
         finished = keys(f'design/{product.style}-sources.tsv')
         if not finished <= icons:
             raise SystemExit('来源表包含目录外图标')
-        if product.style == 'sugar':
-            pending = icons - finished
-            status = f' · {len(pending)} 项待制作' if pending else ''
-            return version, f'{version} · {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名{status}'
+        pending = icons - finished
+        if not pending:
+            return version, f'{version} · {len(icons)-dates:,} 枚图标 · {len(exact | fallback):,} 个包名'
         finished_dates = sum(k.startswith('calendar_d') for k in finished)
         return version, (f'{version} · {len(finished)-finished_dates:,} / {len(icons)-dates:,} 枚图标'
                          f' · 日期页 {finished_dates} / {dates} · {len(exact | fallback):,} 个目标包名')
@@ -55,12 +54,6 @@ def main():
         if not args.write:
             raise SystemExit('README 数据已过期，请运行 python3 tools/sync_docs.py --write')
         path.write_text(updated, encoding='utf-8')
-    handoff = ROOT / 'docs/HANDOFF.md'
-    if handoff.exists() and f'## {version}' not in handoff.read_text(encoding='utf-8').splitlines():
-        message = f'请在 docs/HANDOFF.md 补充版本记录，标题为 ## {version}'
-        if not args.write:
-            raise SystemExit(message)
-        print(message)
     print(f'README 与 {version} 资源统计一致')
 
 

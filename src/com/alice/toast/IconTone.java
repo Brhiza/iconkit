@@ -23,6 +23,7 @@ final class IconTone implements PackWriter.Transform {
     static final int MIN_SCALE = 70, MAX_SCALE = 150, DEFAULT_SCALE = 100;
     static final IconTone DEFAULT = new IconTone(0, 0, 100, 0);
     final int brightness, warmth, saturation, contrast, scale;
+    final ColorMatrix colorMatrix;
     final ColorMatrixColorFilter filter;
     final boolean official, local;
 
@@ -49,7 +50,12 @@ final class IconTone implements PackWriter.Transform {
             0, 0, gain, 0, offset - temp,
             0, 0, 0, 1, 0
         }));
+        colorMatrix = matrix;
         filter = isColorDefault() ? null : new ColorMatrixColorFilter(matrix);
+    }
+
+    float[] matrixArray() {
+        return colorMatrix.getArray();
     }
 
     private static int limit(int n, int lo, int hi) { return Math.max(lo, Math.min(hi, n)); }
@@ -125,10 +131,6 @@ final class IconTone implements PackWriter.Transform {
 
     private static final ThreadLocal<Paint> THREAD_PAINT = ThreadLocal.withInitial(Paint::new);
 
-    static Bitmap applyBitmap(Bitmap source, IconTone t) {
-        return applyBitmap(source, t, null);
-    }
-
     static Bitmap applyBitmap(Bitmap source, IconTone t, IconBackdrop b) {
         int w = source.getWidth(), h = source.getHeight();
         Bitmap result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -185,10 +187,6 @@ final class IconTone implements PackWriter.Transform {
         final IconTone global;
         final IconBackdrop backdrop;
         final Map<String, IconTone> overrides;
-
-        Profile(IconTone global, Map<String, IconTone> overrides) {
-            this(global, IconBackdrop.NONE, overrides);
-        }
 
         Profile(IconTone global, IconBackdrop backdrop, Map<String, IconTone> overrides) {
             this.global = global == null ? DEFAULT : global;
@@ -256,7 +254,6 @@ final class IconTone implements PackWriter.Transform {
         }
 
         int overrideCount() { return overrides.size(); }
-        Set<String> overrideKeys() { return overrides.keySet(); }
         boolean hasAny() { return !global.isDefault() || backdrop.isEnabled() || !overrides.isEmpty(); }
 
         @Override public boolean applies(String key) {

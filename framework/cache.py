@@ -52,11 +52,16 @@ class ImageCache:
                 self._archives.append(archive)
         return archive
 
-    def lookup(self, fingerprint):
+    def lookup(self, fingerprint, prefix='res/drawable-nodpi-v4/'):
         record = self.previous.get(fingerprint)
-        if not isinstance(record, list) or len(record) != 2:
+        if not isinstance(record, list) or len(record) not in (2, 3):
             return None
-        name, checksum = record
+        if len(record) == 3:
+            rec_prefix, name, checksum = record
+            if rec_prefix != prefix:
+                return None
+        else:
+            name, checksum = record
         if name == 'PNG' and checksum == '':
             return PNG_SKIP
         if not isinstance(name, str) or not re.fullmatch(r'[a-z0-9_]+\.webp', name):
@@ -65,7 +70,7 @@ class ImageCache:
             archive = self._archive()
             if archive is None:
                 return None
-            entry = archive.getinfo('res/drawable-nodpi-v4/' + name)
+            entry = archive.getinfo(prefix + name)
             if entry.file_size > 8 * 1024 * 1024:
                 return None
             data = archive.read(entry)
@@ -75,9 +80,9 @@ class ImageCache:
             pass
         return None
 
-    def remember(self, fingerprint, name, data):
+    def remember(self, fingerprint, name, data, prefix='res/drawable-nodpi-v4/'):
         with self.lock:
-            self.saved[fingerprint] = [name, digest(data)]
+            self.saved[fingerprint] = [prefix, name, digest(data)]
 
     def remember_png(self, fingerprint):
         with self.lock:

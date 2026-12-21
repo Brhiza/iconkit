@@ -39,6 +39,9 @@ final class CustomUiApps {
         boolean byPackage(boolean prefer) {
             return prefer && original!=null ? originalAuto : auto;
         }
+        boolean needsAdaptation(boolean saved, boolean prefer) {
+            return !saved && toast==null && !(prefer && original!=null);
+        }
         boolean isSeriesReplaced(Set<String> enabledSeries) {
             return seriesId!=null && seriesTarget!=null && enabledSeries!=null && enabledSeries.contains(seriesId);
         }
@@ -51,8 +54,22 @@ final class CustomUiApps {
         }
     }
 
-    final List<Entry> entries=new ArrayList<>();
-    final Set<String> stale=new HashSet<>();
+    final List<Entry> entries;
+    final Set<String> stale;
+
+    private CustomUiApps(List<Entry> entries, Set<String> stale) {
+        this.entries=entries;
+        this.stale=stale;
+    }
+
+    CustomUiApps withoutStale(String id) {
+        if(!stale.contains(id)) return this;
+        List<Entry> nextEntries=new ArrayList<>(entries.size());
+        for(Entry e:entries) if(!id.equals(e.id)) nextEntries.add(e);
+        Set<String> nextStale=new HashSet<>(stale);
+        nextStale.remove(id);
+        return new CustomUiApps(nextEntries,nextStale);
+    }
 
     static PackMapping.Labels launchers(Context app,boolean visibleOnly) {
         PackMapping.Labels labels=new PackMapping.Labels();
@@ -98,8 +115,9 @@ final class CustomUiApps {
     }
 
     CustomUiApps(Context app,Set<String> selected) throws Exception {
+        this(new ArrayList<>(),new HashSet<>());
         PackMapping.Labels names=launchers(app,true);
-        Map<String,String> labels=names.entries, originals=new HashMap<>();
+        Map<String,String> labels=names.entries, originals=new HashMap<>(), aliasToBase=new HashMap<>();
         String[] tables=Product.SMARTISAN
                 ? new String[]{"catalog.tsv","aliases.tsv","official-preferred.tsv"}
                 : new String[]{"catalog.tsv","aliases.tsv"};
@@ -110,6 +128,9 @@ final class CustomUiApps {
                 while((line=reader.readLine())!=null) {
                     String[] row=line.split("\t",-1);
                     names.readRow(row);
+                    if("aliases.tsv".equals(file) && row.length>=2 && !row[0].isEmpty() && !row[1].isEmpty()) {
+                        aliasToBase.put(row[0],row[1]);
+                    }
                     if(Product.SMARTISAN) {
                         String ref=row[row.length-1];
                         if(!ref.isEmpty()) originals.put(row[0],ref);
@@ -134,7 +155,7 @@ final class CustomUiApps {
             String id=item.getKey(), key=rules.drawableFor(id);
             String resolved=preferred==null?null:preferred.drawableFor(id);
             String original=resolved!=null && resolved.startsWith("s_") ? resolved : null;
-            SeriesIcons.Entry se=series.entryFor(key);
+            SeriesIcons.Entry se=key==null?null:series.entryFor(aliasToBase.getOrDefault(key,key));
             entries.add(new Entry(item.getValue(),id,key,original,rules.autoMatched().contains(id),
                     preferred!=null && preferred.autoMatched().contains(id),
                     se==null?null:se.seriesId,se==null?null:se.seriesName,se==null?null:se.targetId));

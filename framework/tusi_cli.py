@@ -1,7 +1,9 @@
 """Unified CLI entrypoint (./tusi) for Tusi Icon Pack framework and adaptation tables."""
 import argparse
+from contextlib import contextmanager
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -11,9 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / 'framework') not in sys.path:
     sys.path.insert(0, str(ROOT / 'framework'))
 
-from common import component_package, read_tsv
+from common import read_tsv
 
 NEW_ID_RE = re.compile(r'^(?:app|generic)_[a-z0-9]+(?:_[a-z0-9]+)*$')
+PKG_RE = re.compile(r'^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+$')
+VERSION_RE = re.compile(r'^\d+\.\d+\.\d+(?:[-.][\w.-]+)?$')
+NS = '{http://schemas.android.com/apk/res/android}'
 SERIES_IDS = frozenset({
     'bank', 'drive', 'video', 'music', 'ai', 'browser', 'proxy',
     'mail', 'reader', 'shop', 'note', 'camera', 'store',
@@ -24,12 +29,42 @@ PACK_TIERS = {
 }
 
 
+def _clean_field(value: str, label: str, allow_empty=False) -> str:
+    text = value.strip()
+    if not allow_empty and not text:
+        raise SystemExit(f'{label}不能为空')
+    if any(ch in text for ch in ('\t', '\r', '\n')):
+        raise SystemExit(f'{label}不能包含制表符或换行符')
+    return text
+
+
 def _atomic_write(path: Path, data: bytes):
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.' + path.name + '.', delete=False) as tf:
         tmp = Path(tf.name)
         tf.write(data)
     tmp.replace(path)
+
+
+@contextmanager
+def _rollback_files(paths):
+    with tempfile.TemporaryDirectory() as tmp:
+        backups = []
+        for idx, path in enumerate(dict.fromkeys(paths)):
+            backup = Path(tmp) / str(idx)
+            existed = path.is_file()
+            if existed:
+                shutil.copy2(path, backup)
+            backups.append((path, backup, existed))
+        try:
+            yield
+        except Exception:
+            for path, backup, existed in backups:
+                if existed:
+                    shutil.copy2(backup, path)
+                else:
+                    path.unlink(missing_ok=True)
+            raise
 
 
 def _format_tsv(rows):
@@ -76,18 +111,18 @@ def _validate_new_id(icon_id: str, assets_dir: Path):
         raise SystemExit(f'图标 ID 已存在：{icon_id}')
 
 
-def _append_evidence(ev_path: Path, icon_id: str, pkg: str, activity: str, evidence: str):
+def _prepare_evidence_bytes(ev_path: Path, icon_id: str, pkg: str, activity: str, evidence: str):
     if not evidence:
-        return
+        return None
     rows = read_tsv(ev_path) if ev_path.is_file() else []
     key = (icon_id, pkg, activity)
     if any((r[0], r[1], r[2]) == key for r in rows if len(r) >= 3):
-        return
+        return None
     rows.append([icon_id, pkg, activity, evidence])
-    _atomic_write(ev_path, _format_tsv(rows))
+    return _format_tsv(rows)
 
 
-def _update_appfilter(af_path: Path, icon_id: str, pkg: str, activity: str):
+def _prepare_appfilter_bytes(af_path: Path, icon_id: str, pkg: str, activity: str):
     tree = ET.parse(af_path)
     root = tree.getroot()
     if activity:
@@ -97,7 +132,7 @@ def _update_appfilter(af_path: Path, icon_id: str, pkg: str, activity: str):
                 existing = node.get('drawable')
                 if existing != icon_id:
                     raise SystemExit(f'启动组件已映射到其他图标：{comp} -> {existing}')
-                return
+                return ET.tostring(root, encoding='utf-8', xml_declaration=True) + b'\n'
         ET.SubElement(root, 'item', component=comp, drawable=icon_id)
     else:
         for node in root:
@@ -105,10 +140,17 @@ def _update_appfilter(af_path: Path, icon_id: str, pkg: str, activity: str):
                 existing = node.get('drawable')
                 if existing != icon_id:
                     raise SystemExit(f'包名已映射到其他图标：{pkg} -> {existing}')
-                return
+                return ET.tostring(root, encoding='utf-8', xml_declaration=True) + b'\n'
         ET.SubElement(root, 'package', name=pkg, drawable=icon_id)
     ET.indent(root)
-    _atomic_write(af_path, ET.tostring(root, encoding='utf-8', xml_declaration=True) + b'\n')
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True) + b'\n'
+
+
+def _write_transaction(writes):
+    filtered = [(path, data) for path, data in writes if data is not None]
+    with _rollback_files([path for path, _ in filtered]):
+        for path, data in filtered:
+            _atomic_write(path, data)
 
 
 def _cmd_check(args):
@@ -148,12 +190,93 @@ def _cmd_sync(args):
 
 
 def _cmd_build(args):
-    targets = _resolve_targets(ROOT, [args.style])
-    _, path = targets[0]
-    cmd = ['bash', str(path / 'build.sh'), args.mode]
-    if args.no_cache:
-        cmd.append('--no-cache')
-    subprocess.run(cmd, cwd=path, check=True)
+    targets = _resolve_targets(ROOT, args.targets)
+    for style, path in targets:
+        print(f'=== 构建 pack/{style} ({args.mode}) ===', flush=True)
+        cmd = ['bash', str(path / 'build.sh'), args.mode]
+        if args.no_cache:
+            cmd.append('--no-cache')
+        subprocess.run(cmd, cwd=path, check=True)
+
+
+def _cmd_status(args):
+    targets = _resolve_targets(ROOT, args.targets)
+    master_count = len(read_tsv(ROOT / 'assets/catalog.tsv'))
+    print(f'{"风格":<8} {"版本":<12} {"领先/落后":<9} {"脏":<4} {"定稿/目录":<13} {"系列":<6} {"README":<6}')
+    print('-' * 66)
+    for style, path in targets:
+        mf = ET.parse(path / 'AndroidManifest.xml').getroot()
+        ver = mf.get(NS + 'versionName', '?')
+        ab = subprocess.check_output(
+            ['git', '-C', str(path), 'rev-list', '--left-right', '--count', 'HEAD...main'],
+            text=True,
+        ).strip().split()
+        ab_txt = f'+{ab[0]}/-{ab[1]}' if len(ab) == 2 else '?'
+        dirty = len(subprocess.check_output(['git', '-C', str(path), 'status', '--short'], text=True).splitlines())
+        png_dir = path / 'res/drawable-nodpi'
+        png_count = len(list(png_dir.glob('*.png'))) if png_dir.is_dir() else 0
+        ser_dir = path / 'assets/series'
+        ser_count = len(list(ser_dir.glob('*.png'))) if ser_dir.is_dir() else 0
+        doc_rc = subprocess.run(
+            [sys.executable, 'tools/sync_docs.py'],
+            cwd=path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        ).returncode
+        doc_txt = '一致' if doc_rc == 0 else '过期'
+        print(f'{style:<8} {ver:<12} {ab_txt:<9} {dirty:<4} {f"{png_count}/{master_count}":<13} {ser_count:<6} {doc_txt:<6}')
+
+
+def _cmd_verify(args):
+    targets = _resolve_targets(ROOT, args.targets)
+    toast_ws = _worktrees(ROOT).get('toast')
+    for style, path in targets:
+        print(f'=== 校验 pack/{style} ===', flush=True)
+        subprocess.run([sys.executable, 'tools/catalog.py'], cwd=path, check=True)
+        subprocess.run([sys.executable, 'framework/oem.py'], cwd=path, check=True)
+        if style != 'toast':
+            cmd = [sys.executable, 'tools/check_pack_sources.py', style]
+            if args.require_complete:
+                cmd.append('--require-complete')
+            subprocess.run(cmd, cwd=path, check=True)
+        subprocess.run([sys.executable, 'tools/sync_docs.py'], cwd=path, check=True)
+        if toast_ws and path != toast_ws:
+            subprocess.run([sys.executable, 'tools/compare_packs.py', str(path)], cwd=toast_ws, check=True)
+    print(f'校验完成：{len(targets)} 套产品全部通过')
+
+
+def bump_manifest(manifest_path: Path, version: str, code=None):
+    if not VERSION_RE.fullmatch(version):
+        raise SystemExit(f'版本号格式无效：{version}')
+    text = manifest_path.read_text(encoding='utf-8')
+    m_code = re.search(r'android:versionCode="(\d+)"', text)
+    if not m_code:
+        raise SystemExit(f'清单缺少 android:versionCode：{manifest_path}')
+    new_code = int(code) if code is not None else int(m_code.group(1)) + 1
+    if not 0 < new_code <= 2100000000:
+        raise SystemExit(f'versionCode 超出范围：{new_code}')
+    updated, n1 = re.subn(r'android:versionName="[^"]+"', f'android:versionName="{version}"', text, count=1)
+    updated, n2 = re.subn(r'android:versionCode="\d+"', f'android:versionCode="{new_code}"', updated, count=1)
+    if n1 != 1 or n2 != 1:
+        raise SystemExit(f'无法更新清单版本字段：{manifest_path}')
+    _atomic_write(manifest_path, updated.encode('utf-8'))
+    return new_code
+
+
+def _cmd_bump(args):
+    targets = _resolve_targets(ROOT, args.targets)
+    for style, path in targets:
+        new_code = bump_manifest(path / 'AndroidManifest.xml', args.version, args.code)
+        subprocess.run([sys.executable, 'tools/sync_docs.py', '--write'], cwd=path, check=True)
+        print(f'已更新 {style}: versionName={args.version}, versionCode={new_code}')
+
+
+def _cmd_clean(args):
+    targets = _resolve_targets(ROOT, args.targets)
+    for style, path in targets:
+        print(f'=== 清理 pack/{style} dist/ ===')
+        cmd = [sys.executable, 'tools/clean_dist.py']
+        if args.apply:
+            cmd.append('--apply')
+        subprocess.run(cmd, cwd=path, check=True)
 
 
 def _cmd_new_pack(args):
@@ -168,105 +291,136 @@ def _cmd_adapt(args):
     ev_fb = design / 'evidence/components-feedback.tsv'
 
     if args.action == 'check-id':
-        _validate_new_id(args.id, assets)
-        print(f'ID 可用：{args.id}')
+        icon_id = _clean_field(args.id, '图标 ID')
+        _validate_new_id(icon_id, assets)
+        print(f'ID 可用：{icon_id}')
         return
 
     if args.action == 'add':
-        _validate_new_id(args.id, assets)
-        if not args.name.strip() or not args.category.strip():
-            raise SystemExit('名称与分类不能为空')
-        if args.pkg and args.pkg != '-':
-            _update_appfilter(af_path, args.id, args.pkg, args.activity or '')
+        icon_id = _clean_field(args.id, '图标 ID')
+        _validate_new_id(icon_id, assets)
+        name = _clean_field(args.name, '名称')
+        category = _clean_field(args.category, '分类')
+        pkg = _clean_field(args.pkg, '包名')
+        activity = _clean_field(args.activity, '启动类', allow_empty=True)
+        evidence = _clean_field(args.evidence, '依据', allow_empty=True)
+        if pkg != '-' and not PKG_RE.fullmatch(pkg):
+            raise SystemExit(f'包名格式无效：{pkg}')
+        if activity and pkg == '-':
+            raise SystemExit('指定启动类时必须提供包名')
+        af_bytes = _prepare_appfilter_bytes(af_path, icon_id, pkg, activity) if pkg != '-' else None
         rows = read_tsv(cat_path)
-        pkgs = '' if (not args.pkg or args.pkg == '-') else args.pkg
-        rows.append([args.id, args.name.strip(), args.category.strip(), pkgs, ''])
-        _atomic_write(cat_path, _format_tsv(rows))
-        if pkgs and args.activity and args.evidence:
-            _append_evidence(ev_fb, args.id, pkgs, args.activity, args.evidence)
-        print(f'已新增图标 {args.id}（{args.name}）')
+        pkgs = '' if pkg == '-' else pkg
+        rows.append([icon_id, name, category, pkgs, ''])
+        ev_bytes = _prepare_evidence_bytes(ev_fb, icon_id, pkgs, activity, evidence) if (pkgs and activity) else None
+        _write_transaction([(af_path, af_bytes), (cat_path, _format_tsv(rows)), (ev_fb, ev_bytes)])
+        print(f'已新增图标 {icon_id}（{name}）')
         return
 
     if args.action == 'reuse':
+        icon_id = _clean_field(args.id, '图标 ID')
+        pkg = _clean_field(args.pkg, '包名')
+        activity = _clean_field(args.activity, '启动类', allow_empty=True)
+        evidence = _clean_field(args.evidence, '依据', allow_empty=True)
+        if not PKG_RE.fullmatch(pkg):
+            raise SystemExit(f'包名格式无效：{pkg}')
         rows = read_tsv(cat_path)
         found = False
         for row in rows:
-            if row[0] == args.id:
+            if row[0] == icon_id:
                 pkgs = [p for p in row[3].split() if p]
-                if args.pkg not in pkgs:
-                    pkgs.append(args.pkg)
+                if pkg not in pkgs:
+                    pkgs.append(pkg)
                     row[3] = ' '.join(pkgs)
                 found = True
                 break
         if not found:
-            raise SystemExit(f'未找到现有图标 ID：{args.id}')
-        _update_appfilter(af_path, args.id, args.pkg, args.activity or '')
-        _atomic_write(cat_path, _format_tsv(rows))
-        if args.activity and args.evidence:
-            _append_evidence(ev_fb, args.id, args.pkg, args.activity, args.evidence)
-        print(f'已复用 {args.id} 适配 {args.pkg}')
+            raise SystemExit(f'未找到现有图标 ID：{icon_id}')
+        af_bytes = _prepare_appfilter_bytes(af_path, icon_id, pkg, activity)
+        ev_bytes = _prepare_evidence_bytes(ev_fb, icon_id, pkg, activity, evidence) if activity else None
+        _write_transaction([(af_path, af_bytes), (cat_path, _format_tsv(rows)), (ev_fb, ev_bytes)])
+        print(f'已复用 {icon_id} 适配 {pkg}')
         return
 
     if args.action == 'rename':
+        icon_id = _clean_field(args.id, '图标 ID')
+        name = _clean_field(args.name, '名称')
         rows = read_tsv(cat_path)
         for row in rows:
-            if row[0] == args.id:
-                row[1] = args.name.strip()
+            if row[0] == icon_id:
+                row[1] = name
                 _atomic_write(cat_path, _format_tsv(rows))
-                print(f'已重命名 {args.id} -> {row[1]}')
+                print(f'已重命名 {icon_id} -> {row[1]}')
                 return
-        raise SystemExit(f'未找到图标 ID：{args.id}')
+        raise SystemExit(f'未找到图标 ID：{icon_id}')
 
     if args.action == 'alias':
+        icon_id = _clean_field(args.id, '图标 ID')
+        cat_ids = {r[0] for r in read_tsv(cat_path)}
+        if icon_id not in cat_ids:
+            raise SystemExit(f'图标 ID 不在 catalog.tsv：{icon_id}')
+        raw_terms = _clean_field(args.terms, '搜索别名')
+        new_terms = raw_terms.split()
+        if not new_terms:
+            raise SystemExit('搜索别名不能为空')
         alias_path = assets / 'search-aliases.tsv'
         rows = read_tsv(alias_path)
         for row in rows:
-            if row[0] == args.id:
+            if row[0] == icon_id:
                 terms = row[1].split()
-                for t in args.terms.split():
+                for t in new_terms:
                     if t not in terms:
                         terms.append(t)
                 row[1] = ' '.join(terms)
                 _atomic_write(alias_path, _format_tsv(rows))
-                print(f'已更新搜索别名 {args.id} -> {row[1]}')
+                print(f'已更新搜索别名 {icon_id} -> {row[1]}')
                 return
-        rows.append([args.id, ' '.join(args.terms.split())])
+        rows.append([icon_id, ' '.join(new_terms)])
         _atomic_write(alias_path, _format_tsv(rows))
-        print(f'已新增搜索别名 {args.id}')
+        print(f'已新增搜索别名 {icon_id}')
         return
 
     if args.action == 'series':
-        if args.series not in SERIES_IDS:
-            raise SystemExit(f'未知系列 ID：{args.series}')
+        icon_id = _clean_field(args.id, '图标 ID')
+        series_id = _clean_field(args.series, '系列 ID')
+        series_name = _clean_field(args.series_name, '系列名称')
+        if series_id not in SERIES_IDS:
+            raise SystemExit(f'未知系列 ID：{series_id}')
         cat_ids = {r[0] for r in read_tsv(cat_path)}
-        if args.id not in cat_ids:
-            raise SystemExit(f'图标 ID 不在 catalog.tsv：{args.id}')
+        if icon_id not in cat_ids:
+            raise SystemExit(f'图标 ID 不在 catalog.tsv：{icon_id}')
         sp = assets / 'series-icons.tsv'
         rows = read_tsv(sp) if sp.is_file() else []
-        target = f'series_{args.id}'
+        target = f'series_{icon_id}'
         for row in rows:
-            if row[0] == args.id:
-                row[1], row[2], row[3] = args.series, args.series_name, target
+            if row[0] == icon_id:
+                row[1], row[2], row[3] = series_id, series_name, target
                 _atomic_write(sp, _format_tsv(rows))
-                print(f'已更新系列映射 {args.id} -> {target}')
+                print(f'已更新系列映射 {icon_id} -> {target}')
                 return
-        rows.append([args.id, args.series, args.series_name, target])
+        rows.append([icon_id, series_id, series_name, target])
         _atomic_write(sp, _format_tsv(rows))
-        print(f'已新增系列映射 {args.id} -> {target}')
+        print(f'已新增系列映射 {icon_id} -> {target}')
         return
 
     if args.action == 'no-launcher':
+        pkg = _clean_field(args.pkg, '包名')
+        if not PKG_RE.fullmatch(pkg):
+            raise SystemExit(f'包名格式无效：{pkg}')
+        name = _clean_field(args.name, '名称')
+        version = _clean_field(args.version, '版本')
+        kind = _clean_field(args.kind, '类型')
         nl = assets / 'no-launcher.tsv'
         rows = read_tsv(nl)
         for row in rows:
-            if row[0] == args.pkg:
-                row[1], row[2], row[3] = args.name, args.version, args.kind
+            if row[0] == pkg:
+                row[1], row[2], row[3] = name, version, kind
                 _atomic_write(nl, _format_tsv(rows))
-                print(f'已更新无桌面入口记录 {args.pkg}')
+                print(f'已更新无桌面入口记录 {pkg}')
                 return
-        rows.append([args.pkg, args.name, args.version, args.kind])
+        rows.append([pkg, name, version, kind])
         _atomic_write(nl, _format_tsv(rows))
-        print(f'已新增无桌面入口记录 {args.pkg}')
+        print(f'已新增无桌面入口记录 {pkg}')
         return
 
 
@@ -280,15 +434,35 @@ def build_parser():
     pa.add_argument('dirs', nargs='*', help='可选产品目录（默认自动发现全部 pack/* 工作区）')
     pa.set_defaults(func=_cmd_audit)
 
+    pst = sub.add_parser('status', help='一屏总览全部产品工作区状态')
+    pst.add_argument('targets', nargs='*', default=['all'])
+    pst.set_defaults(func=_cmd_status)
+
+    pv = sub.add_parser('verify', help='跨包运行目录/来源/文档/映射全检')
+    pv.add_argument('targets', nargs='*', default=['all'])
+    pv.add_argument('--require-complete', action='store_true')
+    pv.set_defaults(func=_cmd_verify)
+
     ps = sub.add_parser('sync', help='将 main 公共改动同步到产品分支')
     ps.add_argument('targets', nargs='*', default=['all'], help='all / release / developing / 风格键')
     ps.set_defaults(func=_cmd_sync)
 
-    pb = sub.add_parser('build', help='在对应产品工作区执行构建')
-    pb.add_argument('style', help='风格键，如 toast / sugar / glass')
-    pb.add_argument('mode', nargs='?', choices=('debug', 'release'), default='debug')
+    pb = sub.add_parser('build', help='在对应产品工作区执行构建（支持多目标）')
+    pb.add_argument('targets', nargs='+', help='all / release / developing / 风格键')
+    pb.add_argument('--mode', choices=('debug', 'release'), default='debug')
     pb.add_argument('--no-cache', action='store_true')
     pb.set_defaults(func=_cmd_build)
+
+    pbm = sub.add_parser('bump', help='批量递增产品版本并刷新 README 统计')
+    pbm.add_argument('targets', nargs='+', help='release / developing / all / 风格键')
+    pbm.add_argument('--version', required=True, help='新版本号，如 1.12.0')
+    pbm.add_argument('--code', type=int, help='可选指定 versionCode（默认当前 +1）')
+    pbm.set_defaults(func=_cmd_bump)
+
+    pcl = sub.add_parser('clean', help='跨产品清理 dist/ 旧产物')
+    pcl.add_argument('targets', nargs='*', default=['all'])
+    pcl.add_argument('--apply', action='store_true')
+    pcl.set_defaults(func=_cmd_clean)
 
     pn = sub.add_parser('new-pack', help='从 main 创建新的稀疏产品分支')
     pn.add_argument('rest', nargs=argparse.REMAINDER)
