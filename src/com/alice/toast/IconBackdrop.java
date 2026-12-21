@@ -573,7 +573,7 @@ final class IconBackdrop {
             Color.colorToHSV(pixel, hsv);
             if (hsv[1] < .36f) {
                 pixels[i] = mixRgb(pixel, 0xFFE2ECF8, silverLift * w, alpha);
-            } else {
+            } else if (hsv[2] < .96f) {
                 hsv[2] = Math.min(.96f, hsv[2] + (1f - hsv[2]) * lift * w);
                 hsv[1] = Math.min(1f, hsv[1] * (1f - .10f * w));
                 pixels[i] = withAlpha(Color.HSVToColor(hsv), alpha);
