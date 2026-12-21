@@ -553,22 +553,22 @@ final class IconBackdrop {
         }
         if (lumCount == 0) return source;
         Arrays.sort(lums, 0, lumCount);
+        float p50 = lums[lumCount / 2];
         float p85 = lums[(int) (lumCount * .85f)];
-        if (p85 >= 108f) return source;
-        float target = Math.max(152f, p85 + 68f);
-        float lift = Math.max(.18f, Math.min(.72f, (target - p85) / Math.max(1f, 255f - p85)));
-        float silverLift = Math.min(.86f, lift + .16f);
+        if (p50 >= 116f || p85 >= 142f) return source;
+        float lift = Math.max(.26f, Math.min(.78f, (168f - p50) / Math.max(1f, 255f - p50)));
+        float silverLift = Math.min(.88f, lift + .22f);
         float[] hsv = new float[3];
         for (int i = 0; i < pixels.length; i++) {
             int pixel = pixels[i];
             int alpha = Color.alpha(pixel);
             if (alpha == 0) continue;
             Color.colorToHSV(pixel, hsv);
-            if (hsv[1] < .22f) {
-                pixels[i] = mixRgb(pixel, 0xFFDCE6F5, silverLift, alpha);
+            if (hsv[1] < .36f) {
+                pixels[i] = mixRgb(pixel, 0xFFE2ECF8, silverLift, alpha);
             } else {
-                hsv[2] = Math.min(.95f, hsv[2] + (1f - hsv[2]) * lift);
-                hsv[1] = Math.min(1f, hsv[1] * .96f);
+                hsv[2] = Math.min(.96f, hsv[2] + (1f - hsv[2]) * lift);
+                hsv[1] = Math.min(1f, hsv[1] * .90f);
                 pixels[i] = withAlpha(Color.HSVToColor(hsv), alpha);
             }
         }
