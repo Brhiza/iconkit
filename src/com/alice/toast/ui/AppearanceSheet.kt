@@ -81,15 +81,8 @@ private val TONE_PRESETS = listOf(
 private val BACKDROP_PRESETS = listOf(
     "无底板" to IconBackdrop.STYLE_NONE,
     "曜石暗" to IconBackdrop.STYLE_DARK,
-    "浅混搭" to IconBackdrop.STYLE_BRAND,
+    "浅色" to IconBackdrop.STYLE_BRAND,
     "液态玻璃" to IconBackdrop.STYLE_LIQUID_GLASS,
-    "清透原彩" to IconBackdrop.STYLE_CLEAR_GLASS,
-)
-
-private val COMPATIBLE_BACKDROPS = listOf(
-    "纯白" to IconBackdrop.STYLE_WHITE,
-    "柔灰" to IconBackdrop.STYLE_SOFT,
-    "柔彩" to IconBackdrop.STYLE_TINT,
 )
 
 private val GLASS_TINTS = listOf(
@@ -101,6 +94,8 @@ private val GLASS_TINTS = listOf(
 
 private val BRAND_MODES = listOf(
     "混搭" to IconBackdrop.BRAND_MODE_MIX,
+    "纯白" to IconBackdrop.BRAND_MODE_WHITE,
+    "柔彩" to IconBackdrop.BRAND_MODE_TINT,
     "全彩" to IconBackdrop.BRAND_MODE_ALL,
     "自选色" to IconBackdrop.BRAND_MODE_CUSTOM,
 )
@@ -127,9 +122,10 @@ private val FOREGROUND_MATERIALS = listOf(
 private data class BackdropShape(val label: String, val corner: Int, val squircle: Boolean = false)
 
 private val CORNER_PRESETS = listOf(
-    BackdropShape("小圆角（14%）", 14),
-    BackdropShape("超椭圆（25%）", 25, squircle = true),
-    BackdropShape("正圆（50%）", 50),
+    BackdropShape("直角", 0),
+    BackdropShape("小圆角", 14),
+    BackdropShape("超椭圆", 25, squircle = true),
+    BackdropShape("正圆", 50),
 )
 
 private enum class BackdropPreviewBackground(val label: String, val brush: Brush) {
@@ -297,10 +293,24 @@ internal fun AppearanceSheet(state: ToastAppState) {
             Spacer(Modifier.height(12.dp))
             if (activeTab == AppearanceTab.BACKDROP) {
                 BackdropChoiceRow(BACKDROP_PRESETS, backdrop.style, ::selectPreset)
-                Spacer(Modifier.height(6.dp))
-                BackdropChoiceRow(COMPATIBLE_BACKDROPS, backdrop.style, ::selectPreset)
 
                 if (backdrop.isEnabled) {
+                    if (backdrop.style == IconBackdrop.STYLE_BRAND) {
+                        BackdropSectionTitle("底色模式")
+                        BackdropChoiceRow(BRAND_MODES, backdrop.brandMode) { backdrop = backdrop.copy(brandMode = it) }
+                        if (backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM) {
+                            BackdropColorSwatches(backdrop.customColor) { backdrop = backdrop.copy(customColor = it) }
+                        }
+                    }
+
+                    if (backdrop.isGlass()) {
+                        BackdropSectionTitle("玻璃染色")
+                        BackdropChoiceRow(GLASS_TINTS, backdrop.glassTint) { backdrop = backdrop.copy(glassTint = it) }
+                    }
+
+                    BackdropSectionTitle("前景图标")
+                    BackdropChoiceRow(FOREGROUND_MATERIALS, backdrop.fgStyle) { backdrop = backdrop.copy(fgStyle = it) }
+
                     BackdropSectionTitle("形状与比例")
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -342,7 +352,7 @@ internal fun AppearanceSheet(state: ToastAppState) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             OrangeText(
-                                text = "高级参数",
+                                text = "细节微调",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.textPrimary,
@@ -357,37 +367,27 @@ internal fun AppearanceSheet(state: ToastAppState) {
                     }
 
                     if (showAdvanced) {
-                        if (backdrop.corner < 48) {
+                        if (backdrop.corner in 1..47) {
                             Spacer(Modifier.height(4.dp))
                             BackdropCheckbox("连续曲率（超椭圆）", backdrop.squircle) { backdrop = backdrop.copy(squircle = it) }
                         }
 
                         if (backdrop.isGlass()) {
                             BackdropSectionTitle("玻璃光学")
-                            OrangeText("玻璃染色", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
-                            BackdropChoiceRow(GLASS_TINTS, backdrop.glassTint) { backdrop = backdrop.copy(glassTint = it) }
                             BackdropSlider("染色浓度", backdrop.fillOpacity, preset.fillOpacity, IconBackdrop.MIN_FILL..IconBackdrop.MAX_FILL) {
                                 backdrop = backdrop.copy(fillOpacity = it)
                             }
                             BackdropSlider("棱边色散", backdrop.chromatic, preset.chromatic) { backdrop = backdrop.copy(chromatic = it) }
                         }
 
-                        if (backdrop.style == IconBackdrop.STYLE_BRAND) {
-                            BackdropSectionTitle("品牌配色")
-                            OrangeText("配色策略", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
-                            BackdropChoiceRow(BRAND_MODES, backdrop.brandMode) { backdrop = backdrop.copy(brandMode = it) }
-                            if (backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM) {
-                                BackdropColorSwatches(backdrop.customColor) { backdrop = backdrop.copy(customColor = it) }
-                            }
-                        }
-
                         if (!backdrop.isGlass()) {
                             BackdropSectionTitle("实体底面")
-                            when (backdrop.style) {
-                                IconBackdrop.STYLE_DARK, IconBackdrop.STYLE_WHITE, IconBackdrop.STYLE_SOFT ->
-                                    BackdropSlider("底色明度", backdrop.plateLightness, preset.plateLightness) {
-                                        backdrop = backdrop.copy(plateLightness = it)
-                                    }
+                            if (backdrop.style == IconBackdrop.STYLE_DARK ||
+                                (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_WHITE)
+                            ) {
+                                BackdropSlider("底色明度", backdrop.plateLightness, preset.plateLightness) {
+                                    backdrop = backdrop.copy(plateLightness = it)
+                                }
                             }
                             BackdropSlider("渐变反差", backdrop.plateGradient, preset.plateGradient) {
                                 backdrop = backdrop.copy(plateGradient = it)
@@ -399,8 +399,6 @@ internal fun AppearanceSheet(state: ToastAppState) {
                         BackdropSlider("内侧柔光", backdrop.innerGlow, preset.innerGlow) { backdrop = backdrop.copy(innerGlow = it) }
                         BackdropSlider("底部落影", backdrop.shadow, preset.shadow) { backdrop = backdrop.copy(shadow = it) }
 
-                        BackdropSectionTitle("前景图标")
-                        BackdropChoiceRow(FOREGROUND_MATERIALS, backdrop.fgStyle) { backdrop = backdrop.copy(fgStyle = it) }
                         OrangeText("适用来源", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             if (Product.SMARTISAN) {
@@ -544,6 +542,23 @@ internal fun AppearanceQuickPane(state: ToastAppState) {
                     },
                     minHeight = 32.dp,
                 )
+            }
+        }
+        if (backdrop.style == IconBackdrop.STYLE_BRAND) {
+            Spacer(Modifier.height(8.dp))
+            BackdropChoiceRow(BRAND_MODES, backdrop.brandMode) { mode ->
+                if (backdrop.brandMode != mode) {
+                    val next = backdrop.copy(brandMode = mode)
+                    state.saveBackdrop(next, "已切换为${next.shortTag()}")
+                }
+            }
+        } else if (backdrop.isGlass()) {
+            Spacer(Modifier.height(8.dp))
+            BackdropChoiceRow(GLASS_TINTS, backdrop.glassTint) { tint ->
+                if (backdrop.glassTint != tint) {
+                    val next = backdrop.copy(glassTint = tint)
+                    state.saveBackdrop(next, "已切换玻璃染色")
+                }
             }
         }
 
