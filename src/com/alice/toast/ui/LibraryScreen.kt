@@ -55,8 +55,6 @@ import com.orange.ui.OrangeTag
 import com.orange.ui.OrangeTagTone
 import com.orange.ui.OrangeText
 
-private val LIBRARY_MODES = listOf("原创", "通用", "锤子原版", "收藏")
-
 @Composable
 internal fun LibraryScreen(
     state: ToastAppState,
@@ -228,11 +226,13 @@ private fun LibraryMasterPane(
             Spacer(Modifier.height(8.dp))
         }
 
+        val modes = state.availableLibraryModes
+        val selectedModeIdx = modes.indexOf(state.libraryMode).coerceAtLeast(0)
         OrangeSegmentedTabRow(
-            tabs = LIBRARY_MODES,
-            selectedIndex = state.libraryMode,
+            tabs = modes.map { it.label },
+            selectedIndex = selectedModeIdx,
             onTabSelected = { next ->
-                state.libraryMode = next
+                state.libraryMode = modes[next]
                 state.librarySection = TOAST_ALL
             },
             accentSelected = true,
@@ -257,7 +257,7 @@ private fun LibraryMasterPane(
             )
         }
 
-        if (state.libraryMode == 2) {
+        if (Product.SMARTISAN && state.libraryMode == LibraryMode.SMARTISAN) {
             Spacer(Modifier.height(8.dp))
             OrangeBannerTip(
                 message = TOAST_COPYRIGHT,
@@ -286,8 +286,8 @@ private fun LibraryMasterPane(
             items.isEmpty() -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     OrangeEmptyState(
-                        title = if (state.libraryMode == 3) "还没有收藏图标" else "没有找到图标",
-                        description = if (state.libraryMode == 3) "点开任意图标即可收藏到这里。" else "试试切换分类或更换关键词。",
+                        title = if (state.libraryMode == LibraryMode.FAVORITES) "还没有收藏图标" else "没有找到图标",
+                        description = if (state.libraryMode == LibraryMode.FAVORITES) "点开任意图标即可收藏到这里。" else "试试切换分类或更换关键词。",
                         icon = { ToastGridIcon(size = 28.dp, tint = colors.textTertiary) },
                     )
                 }
@@ -295,7 +295,7 @@ private fun LibraryMasterPane(
             else -> {
                 val showOverview = !state.picking &&
                     state.choosingTarget == null &&
-                    state.libraryMode == 0 &&
+                    state.libraryMode == LibraryMode.ORIGINAL &&
                     effectiveSection == TOAST_ALL &&
                     state.libraryQuery.isBlank()
                 val useGlassWall = state.toneProfile.backdrop.useGlassShowcase() &&
@@ -391,9 +391,10 @@ private fun LibraryMasterPane(
 private fun HomeOverviewCard(state: ToastAppState) {
     val colors = OrangeTheme.colors
     val totalIcons = remember(state.library) { state.library.count { !it.officialOnly } }
-    val pendingCount = remember(state.apps, state.choices, state.preferOriginals) {
+    val preferOriginals = Product.SMARTISAN && state.preferOriginals
+    val pendingCount = remember(state.apps, state.choices, preferOriginals) {
         state.apps?.entries?.count {
-            it.id !in state.choices && it.toast == null && !(state.preferOriginals && it.original != null)
+            it.id !in state.choices && it.toast == null && !(preferOriginals && it.original != null)
         }
     }
     val hasRedraws = state.redrawItems.isNotEmpty()
@@ -665,7 +666,7 @@ internal fun IconDetailPanel(
                     showChevron = true,
                     onClick = {
                         state.toggleFavorite(icon)
-                        if (state.libraryMode == 3) onDismiss?.invoke()
+                        if (state.libraryMode == LibraryMode.FAVORITES) onDismiss?.invoke()
                     },
                 )
                 OrangeDivider(startIndent = 52.dp)

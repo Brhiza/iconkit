@@ -100,15 +100,20 @@ final class CustomUiApps {
     CustomUiApps(Context app,Set<String> selected) throws Exception {
         PackMapping.Labels names=launchers(app,true);
         Map<String,String> labels=names.entries, originals=new HashMap<>();
-        for(String file:new String[]{"catalog.tsv","aliases.tsv","official-preferred.tsv"}) {
+        String[] tables=Product.SMARTISAN
+                ? new String[]{"catalog.tsv","aliases.tsv","official-preferred.tsv"}
+                : new String[]{"catalog.tsv","aliases.tsv"};
+        for(String file:tables) {
             try(BufferedReader reader=new BufferedReader(new InputStreamReader(
                     app.getAssets().open(file),StandardCharsets.UTF_8))) {
                 String line;
                 while((line=reader.readLine())!=null) {
                     String[] row=line.split("\t",-1);
                     names.readRow(row);
-                    String ref=row[row.length-1];
-                    if(!ref.isEmpty()) originals.put(row[0],ref);
+                    if(Product.SMARTISAN) {
+                        String ref=row[row.length-1];
+                        if(!ref.isEmpty()) originals.put(row[0],ref);
+                    }
                 }
             }
         }
@@ -124,14 +129,14 @@ final class CustomUiApps {
         PackMapping rules=match(app,names,Collections.emptyMap());
         // Distinct base drawings (e.g. phone and dialer) can share one original.
         // Use the same resolution as the exporter for otherwise ambiguous entries.
-        PackMapping preferred=match(app,names,originals);
+        PackMapping preferred=Product.SMARTISAN?match(app,names,originals):null;
         for(Map.Entry<String,String> item:labels.entrySet()) {
             String id=item.getKey(), key=rules.drawableFor(id);
-            String resolved=preferred.drawableFor(id);
+            String resolved=preferred==null?null:preferred.drawableFor(id);
             String original=resolved!=null && resolved.startsWith("s_") ? resolved : null;
             SeriesIcons.Entry se=series.entryFor(key);
             entries.add(new Entry(item.getValue(),id,key,original,rules.autoMatched().contains(id),
-                    preferred.autoMatched().contains(id),
+                    preferred!=null && preferred.autoMatched().contains(id),
                     se==null?null:se.seriesId,se==null?null:se.seriesName,se==null?null:se.targetId));
         }
         // Keep stale choices removable even after the target app is uninstalled.

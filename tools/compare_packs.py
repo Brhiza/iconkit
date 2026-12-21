@@ -7,9 +7,10 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'framework'))
 from common import component_package, parse_appfilter, read_tsv
+from product import Product
 
 
-def load(root, own):
+def load(root, own, include_smartisan=True):
     assets = root / 'assets'
     catalog = {}
     for row in read_tsv(assets / 'catalog.tsv'):
@@ -27,7 +28,8 @@ def load(root, own):
         if target in own and drawable == 'toast_self':
             continue
         entries[('package', target)] = drawable
-    aliases = {row[0]: tuple(row[1:]) for row in read_tsv(assets / 'aliases.tsv')}
+    aliases = {row[0]: (tuple(row[1:]) if include_smartisan else (row[1],))
+               for row in read_tsv(assets / 'aliases.tsv')}
     no_launcher = {tuple(row) for row in read_tsv(assets / 'no-launcher.tsv')}
     return catalog, entries, aliases, no_launcher
 
@@ -38,24 +40,32 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     own = {'com.alice.toast'} | {ET.parse(d / 'AndroidManifest.xml').getroot().get('package') for d in (root, args.peer)}
-    left = load(root, own)
-    right = load(args.peer, own)
+    both_smartisan = (
+        Product(root).smartisan and Product(args.peer).smartisan
+        if (root / 'pack.json').is_file() and (args.peer / 'pack.json').is_file()
+        else True
+    )
+    left = load(root, own, include_smartisan=both_smartisan)
+    right = load(args.peer, own, include_smartisan=both_smartisan)
     left += (dict(read_tsv(root / 'assets/launcher-labels.tsv')),)
     right += (dict(read_tsv(args.peer / 'assets/launcher-labels.tsv')),)
-    shared_tables = (
+    shared_tables = [
         'design/oem-packages.tsv',
-        'design/smartisan.tsv',
-        'design/smartisan-exclusions.tsv',
-        'design/smartisan-preferences.tsv',
-        'design/smartisan-firmware.tsv',
-        'design/smartisan-library.tsv',
-        'design/smartisan-roles.tsv',
-        'design/smartisan-components.tsv',
-        'design/smartisan-labels.tsv',
-        'design/smartisan-apks.tsv',
-        'design/smartisan-tables.tsv',
         'assets/search-aliases.tsv',
-    )
+    ]
+    if both_smartisan:
+        shared_tables.extend((
+            'design/smartisan.tsv',
+            'design/smartisan-exclusions.tsv',
+            'design/smartisan-preferences.tsv',
+            'design/smartisan-firmware.tsv',
+            'design/smartisan-library.tsv',
+            'design/smartisan-roles.tsv',
+            'design/smartisan-components.tsv',
+            'design/smartisan-labels.tsv',
+            'design/smartisan-apks.tsv',
+            'design/smartisan-tables.tsv',
+        ))
     for file in shared_tables:
         if read_tsv(root / file) != read_tsv(args.peer / file):
             raise ValueError('产品依据不一致 ' + file)
@@ -64,11 +74,12 @@ def main():
     if left_series != right_series or (left_series and read_tsv(root / 'assets/series-icons.tsv') != read_tsv(args.peer / 'assets/series-icons.tsv')):
         raise ValueError('产品依据不一致 assets/series-icons.tsv')
 
-    def originals(path):
-        return {key: ref for key, _, _, _, ref in read_tsv(path / 'assets/catalog.tsv') if ref}
+    if both_smartisan:
+        def originals(path):
+            return {key: ref for key, _, _, _, ref in read_tsv(path / 'assets/catalog.tsv') if ref}
 
-    if originals(root) != originals(args.peer):
-        raise ValueError('产品锤子原图映射不一致')
+        if originals(root) != originals(args.peer):
+            raise ValueError('产品锤子原图映射不一致')
     total = 0
     for name, a, b in zip(('目录与包名', '启动组件与包级映射', '别名', '无入口记录', '系统入口名称'), left, right):
         if isinstance(a, set):

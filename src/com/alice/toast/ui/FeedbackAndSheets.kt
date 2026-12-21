@@ -164,7 +164,7 @@ private fun rememberSampleKeys(state: ToastAppState): List<String?> {
         var fb = 0
         preferred.mapIndexed { i, id ->
             when {
-                i == 6 -> {
+                i == 6 && Product.SMARTISAN -> {
                     val defOrig = "s_7c5bef4db09e4f29884bbba9eb28469c"
                     if (state.hasOriginalAsset(defOrig)) "s/$defOrig" else state.sampleOriginalKey()
                 }
@@ -347,7 +347,9 @@ internal fun IconBackdropSheet(state: ToastAppState) {
                 }
                 OrangeText("适用来源", fontSize = 12.sp, color = colors.textSecondary)
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    BackdropCheckbox("锤子原版", backdrop.official, Modifier.weight(1f)) { backdrop = backdrop.copy(official = it) }
+                    if (Product.SMARTISAN) {
+                        BackdropCheckbox("锤子原版", backdrop.official, Modifier.weight(1f)) { backdrop = backdrop.copy(official = it) }
+                    }
                     BackdropCheckbox("本地图标", backdrop.local, Modifier.weight(1f)) { backdrop = backdrop.copy(local = it) }
                 }
             }
@@ -598,13 +600,15 @@ internal fun GlobalToneSheet(state: ToastAppState) {
             Spacer(Modifier.height(6.dp))
             OrangeText("同时应用于其他来源（默认仅吐司原创）", fontSize = 12.sp, color = colors.textSecondary)
             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    modifier = Modifier.weight(1f).clickable { official = !official }.padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OrangeCheckbox(checked = official, onCheckedChange = { official = it })
-                    Spacer(Modifier.width(8.dp))
-                    OrangeText("锤子原版", fontSize = 13.sp, color = colors.textPrimary)
+                if (Product.SMARTISAN) {
+                    Row(
+                        modifier = Modifier.weight(1f).clickable { official = !official }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OrangeCheckbox(checked = official, onCheckedChange = { official = it })
+                        Spacer(Modifier.width(8.dp))
+                        OrangeText("锤子原版", fontSize = 13.sp, color = colors.textPrimary)
+                    }
                 }
                 Row(
                     modifier = Modifier.weight(1f).clickable { local = !local }.padding(vertical = 6.dp),
@@ -839,7 +843,7 @@ private fun ToneSliderRow(
 internal fun OverrideListSheet(state: ToastAppState) {
     if (!state.showOverrideListSheet) return
     val colors = OrangeTheme.colors
-    val overrides = state.toneProfile.overrides.entries.toList()
+    val overrides = state.toneProfile.overrides.entries.filter { Product.SMARTISAN || !it.key.startsWith("s/") }
 
     OrangeBottomSheet(
         visible = true,
@@ -1110,7 +1114,7 @@ internal fun FeedbackSheet(
         val appsSnap = allApps.filter { it.id in selectedApps }
         val redrawSnap = allRedraws.filter { it.key() in selectedRedraws }
         val choicesSnap = state.choices.toMap()
-        val preferSnap = state.preferOriginals
+        val preferSnap = Product.SMARTISAN && state.preferOriginals
         scope.launch {
             try {
                 val packed = withContext(Dispatchers.IO) {
@@ -1153,7 +1157,7 @@ internal fun FeedbackSheet(
                         val appsSnap = allApps.filter { it.id in selectedApps }
                         val redrawSnap = allRedraws.filter { it.key() in selectedRedraws }
                         val choicesSnap = state.choices.toMap()
-                        val preferSnap = state.preferOriginals
+                        val preferSnap = Product.SMARTISAN && state.preferOriginals
                         scope.launch {
                             try {
                                 previewDisplay = withContext(Dispatchers.IO) {
