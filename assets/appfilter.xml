@@ -8340,13 +8340,13 @@
   <item component="ComponentInfo{com.tencent.tmgp.plantsvszombies3.mengxing/com.unity3d.player.base.StartUpActivity}" drawable="toast_mail_e1426b6092" />
   <item component="ComponentInfo{com.kd.app/com.kdapp.jx.MainActivity}" drawable="toast_mail_3e2544a6e6" />
   <item component="ComponentInfo{com.tencent.freemusic/cn.wenyu.bodian.EntryActivity}" drawable="iconacac7b77" />
-  <item component="ComponentInfo{com.autonavi.amapauto/com.autonavi.auto.remote.fill.UsbFillActivity}" drawable="icone350847b" />
+  <item component="ComponentInfo{com.autonavi.amapauto/com.autonavi.auto.remote.fill.UsbFillActivity}" drawable="icone350847b_auto" />
   <item component="ComponentInfo{com.lerist.fakelocation/com.lerist.fakelocation.ui.activity.MainActivity}" drawable="toast_feedback_fakelocation" />
   <item component="ComponentInfo{com.kobbin.leica.compatccc/com.android.camera.Camera}" drawable="toast_mail_4424b15a55" />
   <item component="ComponentInfo{com.legado.app.releaseA/io.legado.app.ui.welcome.WelcomeActivity}" drawable="toast_mail_da59558450" />
   <item component="ComponentInfo{com.hkanC300000V261007.T120653/com.salmon.film.main.ui.SplashActivity}" drawable="toast_mail_fc8c4b7d15" />
   <item component="ComponentInfo{com.cmplay.tiles2_cn.m4399/com.cmplay.tile2.ui.PermissonActivity}" drawable="icond39b8396" />
-  <item component="ComponentInfo{com.chinarailway.globalticketing/com.MobileTicket.ui.activity.WelcomeGuideActivity}" drawable="iconccd2fdf0" />
+  <item component="ComponentInfo{com.chinarailway.globalticketing/com.MobileTicket.ui.activity.WelcomeGuideActivity}" drawable="iconccd2fdf0_global" />
   <item component="ComponentInfo{com.hippo.ehviewer/com.hippo.ehviewer.ui.MainActivity}" drawable="toast_feedback_ehviewercc" />
   <item component="ComponentInfo{com.ds91.ds1/com.salmon.film.main.ui.SplashActivity}" drawable="toast_mail_b07a46a324" />
   <item component="ComponentInfo{com.newbox.tv/com.github.tvbox.osc.ui.activity.HomeActivity}" drawable="toast_mail_f45afce40b" />
