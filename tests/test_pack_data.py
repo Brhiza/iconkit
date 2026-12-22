@@ -88,6 +88,40 @@ class PackDataTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             materialize(root, product, require_complete=True)
 
+    def test_sibling_toast_packs_stay_distinct(self):
+        root = self._setup_repo(smartisan=False)
+        assets = root / 'assets'
+        (root / 'res/drawable-nodpi/app_a.png').unlink()
+        (assets / 'catalog.tsv').write_text(
+            'toast_self\t吐司图标包\t个性化\t\t\n'
+            'app_toast_skeuomorphic\t吐司拟物图标包\t个性化\tcom.alice.toast\t\n'
+            'app_toast_demo\t吐司演示图标包\t个性化\tcom.alice.toast.demo\t\n',
+            encoding='utf-8',
+        )
+        (assets / 'appfilter.xml').write_text(
+            '<resources>\n'
+            '  <item component="ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}" drawable="app_toast_skeuomorphic"/>\n'
+            '  <package name="com.alice.toast" drawable="app_toast_skeuomorphic"/>\n'
+            '  <item component="ComponentInfo{com.alice.toast.demo/com.alice.toast.MainActivity}" drawable="app_toast_demo"/>\n'
+            '  <package name="com.alice.toast.demo" drawable="app_toast_demo"/>\n'
+            '</resources>\n',
+            encoding='utf-8',
+        )
+        _write_png(root / 'res/drawable-nodpi/app_toast_skeuomorphic.png')
+        _write_png(root / 'res/drawable-nodpi/app_toast_demo.png')
+        mat = materialize(root, Product(root))
+        af = ET.fromstring(mat.appfilter_bytes)
+        items = {n.get('component'): n.get('drawable') for n in af.iter('item')}
+        pkgs = {n.get('name'): n.get('drawable') for n in af.iter('package')}
+        self.assertEqual(items['ComponentInfo{com.alice.toast.demo/com.alice.toast.MainActivity}'], 'toast_self')
+        self.assertEqual(pkgs['com.alice.toast.demo'], 'toast_self')
+        self.assertEqual(items['ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}'], 'app_toast_skeuomorphic')
+        self.assertEqual(pkgs['com.alice.toast'], 'app_toast_skeuomorphic')
+        cat_map = {r[0]: r[3] for r in mat.catalog_rows}
+        self.assertEqual(cat_map['toast_self'], 'com.alice.toast.demo')
+        self.assertEqual(cat_map['app_toast_demo'], '')
+        self.assertEqual(cat_map['app_toast_skeuomorphic'], 'com.alice.toast')
+
     def test_sparse_smartisan_filters_refs(self):
         root = self._setup_repo(smartisan=True)
         design = root / 'design'
