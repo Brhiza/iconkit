@@ -139,35 +139,47 @@ public final class Updates extends BroadcastReceiver {
     private static boolean localPreview() { return Product.DEVELOPMENT; }
 
     static JSONObject fetch(String id, String pkg) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(UpdatePolicy.endpoint(id) + "latest.json").openConnection();
-        c.setInstanceFollowRedirects(false);
-        c.setUseCaches(false);
-        c.setConnectTimeout(6000);
-        c.setReadTimeout(8000);
-        c.setRequestProperty("Accept", "application/json");
-        try {
-            int status = c.getResponseCode();
-            if (status == 404 && localPreview()) return new JSONObject();
-            if (status != 200 || c.getContentType() == null || !c.getContentType().startsWith("application/json"))
-                throw new IOException();
-            try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-                byte[] block = new byte[4096];
-                for (int n; (n = in.read(block)) != -1; ) {
-                    if (out.size() + n > 65536) throw new IOException();
-                    out.write(block, 0, n);
+        java.util.List<String> endpoints = UpdatePolicy.manifestEndpoints(id);
+        Exception lastError = null;
+        for (int round = 0; round < 2; round++) {
+            for (int i = 0; i < endpoints.size(); i++) {
+                String url = endpoints.get(i);
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setInstanceFollowRedirects(false);
+                c.setUseCaches(false);
+                c.setConnectTimeout(5000);
+                c.setReadTimeout(7000);
+                c.setRequestProperty("Accept", "application/json");
+                try {
+                    int status = c.getResponseCode();
+                    if (status == 404 && localPreview() && round == 0 && i == 0) return new JSONObject();
+                    if (status != 200 || c.getContentType() == null || !c.getContentType().startsWith("application/json")) {
+                        lastError = new IOException("HTTP " + status);
+                        continue;
+                    }
+                    try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                        byte[] block = new byte[4096];
+                        for (int n; (n = in.read(block)) != -1; ) {
+                            if (out.size() + n > 65536) throw new IOException();
+                            out.write(block, 0, n);
+                        }
+                        JSONObject d = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
+                        if (!Integer.valueOf(1).equals(d.get("schemaVersion")) || !"latest".equals(d.getString("channel"))
+                                || !"android".equals(d.getString("platform")) || !(d.get("versionCode") instanceof Integer)
+                                || !(d.get("apkSize") instanceof Integer)
+                                || !UpdateFile.metadata(d.getLong("apkSize"), d.getString("sha256"))
+                                || !UpdatePolicy.valid(id, pkg, d.getString("appId"), d.getString("packageName"),
+                                d.getString("version"), d.getString("fileName"), d.getString("apkUrl"), d.getInt("versionCode")))
+                            throw new IOException();
+                        return d;
+                    }
+                } catch (Exception e) {
+                    lastError = e;
+                } finally {
+                    c.disconnect();
                 }
-                JSONObject d = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
-                if (!Integer.valueOf(1).equals(d.get("schemaVersion")) || !"latest".equals(d.getString("channel"))
-                        || !"android".equals(d.getString("platform")) || !(d.get("versionCode") instanceof Integer)
-                        || !(d.get("apkSize") instanceof Integer)
-                        || !UpdateFile.metadata(d.getLong("apkSize"), d.getString("sha256"))
-                        || !UpdatePolicy.valid(id, pkg, d.getString("appId"), d.getString("packageName"),
-                        d.getString("version"), d.getString("fileName"), d.getString("apkUrl"), d.getInt("versionCode")))
-                    throw new IOException();
-                return d;
             }
-        } finally {
-            c.disconnect();
         }
+        throw lastError != null ? lastError : new IOException();
     }
 }
