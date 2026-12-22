@@ -76,7 +76,7 @@ internal fun ExportActionBar(
     val colors = OrangeTheme.colors
     val shape = G2RoundedCornerShape(22.dp)
     val preferred = state.preferredExportFormat
-    val scopeLabel = if (preferred == ExportDialog.APK) "" else if (state.preferredExportDeviceOnly) " · 仅本机" else " · 全量"
+    val scopeLabel = if (state.preferredExportDeviceOnly) " · 仅本机" else " · 全量"
     val formatTitle = "${preferred.shortTitle(state.vivoCompat192)}$scopeLabel"
     val summary = state.exportSummary()
 
@@ -171,7 +171,11 @@ internal fun ExportActionBar(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                     ) {
                         OrangeText(
-                            text = if (state.hasPendingChanges) "导出生效" else "一键导出",
+                            text = if (preferred == ExportDialog.APK) {
+                                if (state.hasPendingChanges) "安装生效" else "导出并安装"
+                            } else {
+                                if (state.hasPendingChanges) "导出生效" else "一键导出"
+                            },
                             color = colors.onPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -184,22 +188,28 @@ internal fun ExportActionBar(
     }
 }
 
-/** Format picker sheet: tapping any row remembers the choice and opens system SAF save immediately. */
+/** Format picker sheet: APK builds and installs directly; other formats open system SAF save. */
 @Composable
 internal fun ExportSheet(
     state: ToastAppState,
-    onExport: (ExportDialog, Boolean) -> Unit,
+    onInstallApk: (Boolean) -> Unit,
+    onExportFile: (ExportDialog, Boolean) -> Unit,
 ) {
     if (!state.showExportSheet) return
     val colors = OrangeTheme.colors
     val deviceOnly = state.preferredExportDeviceOnly
     val compat192 = state.vivoCompat192
 
-    fun trigger(base: ExportDialog, forceFull: Boolean = false) {
-        val devFlag = if (forceFull || base == ExportDialog.APK) false else deviceOnly
+    fun triggerFile(base: ExportDialog) {
         state.showExportSheet = false
-        state.rememberExportPreference(base, devFlag)
-        onExport(state.resolvedExportFormat(base), devFlag)
+        state.rememberExportPreference(base, deviceOnly)
+        onExportFile(state.resolvedExportFormat(base), deviceOnly)
+    }
+
+    fun triggerInstallApk() {
+        state.showExportSheet = false
+        state.rememberExportPreference(ExportDialog.APK, deviceOnly)
+        onInstallApk(deviceOnly)
     }
 
     OrangeBottomSheet(
@@ -222,15 +232,31 @@ internal fun ExportSheet(
             ) {
                 OrangeTag(text = state.exportSummary(), tone = OrangeTagTone.Primary)
                 Spacer(Modifier.weight(1f))
-                OrangeText("点选即导出", fontSize = 11.sp, color = colors.textTertiary)
+                OrangeText("点选即开始", fontSize = 11.sp, color = colors.textTertiary)
             }
+
+            Spacer(Modifier.height(12.dp))
+
+            OrangeText(
+                text = "导出范围（APK 与主题通用）",
+                fontSize = 12.sp,
+                color = colors.textSecondary,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+            OrangeSegmentedTabRow(
+                tabs = listOf("仅本机应用（推荐）", "完整图库"),
+                selectedIndex = if (deviceOnly) 0 else 1,
+                onTabSelected = { state.setPreferredExportDeviceOnlyValue(it == 0) },
+                accentSelected = true,
+                height = 38.dp,
+            )
 
             Spacer(Modifier.height(12.dp))
 
             OrangeCard(
                 containerColor = colors.primary.copy(alpha = 0.08f),
                 contentPadding = PaddingValues(14.dp),
-                onClick = { trigger(ExportDialog.APK, forceFull = true) },
+                onClick = { triggerInstallApk() },
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -244,7 +270,7 @@ internal fun ExportSheet(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             OrangeText(
-                                text = "个性版 APK",
+                                text = "个性版 APK · 导出并安装",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.textPrimary,
@@ -253,31 +279,32 @@ internal fun ExportSheet(
                         }
                         Spacer(Modifier.height(2.dp))
                         OrangeText(
-                            text = "安装后桌面选用「${Product.CUSTOM}」，无试用限制",
+                            text = if (deviceOnly) {
+                                "只打包已安装应用与自选图，自动唤起系统安装"
+                            } else {
+                                "打包全部图库，自动唤起系统安装「${Product.CUSTOM}」"
+                            },
                             fontSize = 12.sp,
                             color = colors.textSecondary,
                         )
                     }
                 }
             }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, end = 4.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                OrangeChip(
+                    label = "仅另存为 APK 文件",
+                    minHeight = 30.dp,
+                    enabled = !state.exportBusy,
+                    onClick = { triggerFile(ExportDialog.APK) },
+                )
+            }
 
-            Spacer(Modifier.height(14.dp))
-
-            OrangeText(
-                text = "主题 / 模块 / PNG 导出范围",
-                fontSize = 12.sp,
-                color = colors.textSecondary,
-                modifier = Modifier.padding(bottom = 6.dp),
-            )
-            OrangeSegmentedTabRow(
-                tabs = listOf("仅本机应用（推荐）", "完整图库"),
-                selectedIndex = if (deviceOnly) 0 else 1,
-                onTabSelected = { state.setPreferredExportDeviceOnlyValue(it == 0) },
-                accentSelected = true,
-                height = 38.dp,
-            )
-
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
             OrangePreferenceCategory(title = "厂商主题") {
                 OrangeNavigationPreference(
@@ -286,7 +313,7 @@ internal fun ExportSheet(
                     value = if (state.preferredExportFormat == ExportDialog.VIVO) "当前" else null,
                     leading = { ToastExportIcon(size = 20.dp, tint = colors.primary) },
                     enabled = !state.exportBusy,
-                    onClick = { trigger(ExportDialog.VIVO) },
+                    onClick = { triggerFile(ExportDialog.VIVO) },
                 )
                 Row(
                     modifier = Modifier
@@ -313,7 +340,7 @@ internal fun ExportSheet(
                         value = if (state.preferredExportFormat == fmt) "当前" else null,
                         leading = { ToastExportIcon(size = 20.dp, tint = colors.primary) },
                         enabled = !state.exportBusy,
-                        onClick = { trigger(fmt) },
+                        onClick = { triggerFile(fmt) },
                     )
                 }
             }
@@ -327,7 +354,7 @@ internal fun ExportSheet(
                     value = if (state.preferredExportFormat == ExportDialog.MAGISK) "当前" else null,
                     leading = { ToastExportIcon(size = 20.dp, tint = colors.primary) },
                     enabled = !state.exportBusy,
-                    onClick = { trigger(ExportDialog.MAGISK) },
+                    onClick = { triggerFile(ExportDialog.MAGISK) },
                 )
                 OrangePreferenceDivider()
                 OrangeNavigationPreference(
@@ -336,7 +363,7 @@ internal fun ExportSheet(
                     value = if (state.preferredExportFormat == ExportDialog.PNG) "当前" else null,
                     leading = { ToastExportIcon(size = 20.dp, tint = colors.primary) },
                     enabled = !state.exportBusy,
-                    onClick = { trigger(ExportDialog.PNG) },
+                    onClick = { triggerFile(ExportDialog.PNG) },
                 )
             }
         }
@@ -438,22 +465,33 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
-                                .then(
-                                    if (glass) {
-                                        Modifier
-                                            .clip(G2RoundedCornerShape(11.dp))
-                                            .background(GlassShowcaseBrush)
-                                    } else Modifier,
-                                ),
+                                .then(if (glass) Modifier.clip(G2RoundedCornerShape(11.dp)) else Modifier),
                             contentAlignment = Alignment.Center,
                         ) {
-                            ToastIconImage(
-                                loader = state.iconLoader,
-                                key = key,
-                                tone = state.effectiveToneFor(key),
-                                size = if (glass) 38.dp else 42.dp,
-                                backdrop = backdrop,
-                            )
+                            if (glass) {
+                                GlassShowcaseSurface(
+                                    state = state,
+                                    allowLiveWindow = false,
+                                    modifier = Modifier.matchParentSize(),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    ToastIconImage(
+                                        loader = state.iconLoader,
+                                        key = key,
+                                        tone = state.effectiveToneFor(key),
+                                        size = 38.dp,
+                                        backdrop = backdrop,
+                                    )
+                                }
+                            } else {
+                                ToastIconImage(
+                                    loader = state.iconLoader,
+                                    key = key,
+                                    tone = state.effectiveToneFor(key),
+                                    size = 42.dp,
+                                    backdrop = backdrop,
+                                )
+                            }
                         }
                         Spacer(Modifier.height(3.dp))
                         OrangeText(
@@ -489,53 +527,62 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
                 )
             }
         } else {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(320.dp)
-                    .then(
-                        if (useGlassWall) {
-                            Modifier
-                                .clip(gridShape)
-                                .background(GlassShowcaseBrush)
-                                .border(1.dp, Color.White.copy(alpha = 0.08f), gridShape)
-                        } else Modifier,
-                    )
-                    .orangeOverScroll(),
-                contentPadding = PaddingValues(horizontal = if (useGlassWall) 6.dp else 0.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(icons, key = { "pk_${mode}_${it.id}_${it.original}" }) { icon ->
-                    val isOrig = state.isOriginalForMode(icon, mode)
-                    val key = if (isOrig && icon.original.isNotEmpty()) "s/${icon.original}" else "t/${icon.id}"
-                    Column(
-                        modifier = Modifier
-                            .clip(G2RoundedCornerShape(12.dp))
-                            .clickable { pickIcon(icon, forceOriginal = isOrig) }
-                            .padding(horizontal = 4.dp, vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        ToastIconImage(
-                            loader = state.iconLoader,
-                            key = key,
-                            tone = state.effectiveToneFor(key),
-                            size = 46.dp,
-                            backdrop = state.effectiveBackdropFor(key),
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        OrangeText(
-                            text = icon.shortLabel,
-                            fontSize = 10.sp,
-                            color = if (useGlassWall) Color.White else colors.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+            val gridContent: @Composable () -> Unit = {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(4),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(320.dp)
+                        .orangeOverScroll(),
+                    contentPadding = PaddingValues(horizontal = if (useGlassWall) 6.dp else 0.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(icons, key = { "pk_${mode}_${it.id}_${it.original}" }) { icon ->
+                        val isOrig = state.isOriginalForMode(icon, mode)
+                        val key = if (isOrig && icon.original.isNotEmpty()) "s/${icon.original}" else "t/${icon.id}"
+                        Column(
+                            modifier = Modifier
+                                .clip(G2RoundedCornerShape(12.dp))
+                                .clickable { pickIcon(icon, forceOriginal = isOrig) }
+                                .padding(horizontal = 4.dp, vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            ToastIconImage(
+                                loader = state.iconLoader,
+                                key = key,
+                                tone = state.effectiveToneFor(key),
+                                size = 46.dp,
+                                backdrop = state.effectiveBackdropFor(key),
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            OrangeText(
+                                text = icon.shortLabel,
+                                fontSize = 10.sp,
+                                color = if (useGlassWall) Color.White else colors.textPrimary,
+                                style = if (useGlassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
+            }
+            if (useGlassWall) {
+                GlassShowcaseSurface(
+                    state = state,
+                    allowLiveWindow = false,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(gridShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.10f), gridShape),
+                ) {
+                    gridContent()
+                }
+            } else {
+                gridContent()
             }
         }
     }

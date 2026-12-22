@@ -25,7 +25,7 @@ enum ExportDialog {
     String formatNote() {
         switch (this) {
             case APK:
-                return "包含自动补齐和自选的包名、启动类。保存到本机后手动安装，在桌面图标包设置中选用「" + Product.CUSTOM + "」。";
+                return "支持「仅本机应用」精简打包（只导出已安装应用与自选图），构建完成后自动唤起系统安装；安装后在桌面选用「" + Product.CUSTOM + "」。";
             case PNG:
                 return "192 × 192 透明 PNG，按包名命名，适合自行导入或混搭。";
             case MAGISK:
@@ -46,7 +46,7 @@ enum ExportDialog {
     }
 
     String scopeHint() {
-        if (this == APK) return "导出期间请保持应用打开。";
+        if (this == APK) return "「仅本机应用」只打包已安装应用与自选图，体积显著更小；构建完成后直接唤起系统安装。";
         if (this == PNG || this == MAGISK) return "「仅本机应用」只打包已安装应用，体积更小；导出期间请保持应用打开。";
         return "推荐「仅本机应用」，体积更小、导入成功率更高；超出厂商上限时自动优先保留本机应用。";
     }

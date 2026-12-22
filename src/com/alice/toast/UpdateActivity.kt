@@ -213,7 +213,7 @@ class UpdateActivity : ComponentActivity() {
         val partial = File(dir, "$hash.part")
         val apk = File(dir, "$hash.apk")
         dir.listFiles()?.forEach { f ->
-            if (f != partial && f != apk) f.delete()
+            if (f != partial && f != apk && f.name != UpdateProvider.CUSTOM_APK) f.delete()
         }
         if (apk.exists()) {
             try {
