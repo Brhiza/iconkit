@@ -19,6 +19,7 @@ LOCAL_URL_CHANNELS = {
     'device_inventory_icon',
     'developer_svg',
     'local_build_apk',
+    'own_product_icon',
 }
 
 
@@ -92,6 +93,10 @@ def main():
             if (url != '-' or (ident, package) not in feedback_pairs
                     or package not in catalog[ident][3].split()):
                 raise SystemExit(f'缺少反馈入口依据或包名不匹配：{ident}')
+        elif channel == 'own_product_icon':
+            if (url != '-' or not ident.startswith('app_toast_')
+                    or not (package == 'com.alice.toast' or package.startswith('com.alice.toast.'))):
+                raise SystemExit(f'自有产品图标来源仅限 app_toast_* 及 com.alice.toast*：{ident} ({package})')
         elif url == '-':
             if channel not in LOCAL_URL_CHANNELS:
                 raise SystemExit(f'来源渠道不允许空 URL：{ident} ({channel})')

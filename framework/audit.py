@@ -20,7 +20,7 @@ def common(root):
                 'res/mipmap-anydpi-v26/ic_launcher.xml', 'res/values/styles.xml', 'res/values-night/styles.xml')
     paths = {p.relative_to(root) for pattern in patterns for p in root.glob(pattern)}
     paths.update(Path('tools') / name for name in (
-        'Grade.java PackInfo.java manifest_launchers.py catalog.py check_pack_sources.py '
+        'Grade.java PackInfo.java manifest_launchers.py catalog.py check_canvas_scale.py check_pack_sources.py '
         'clean_dist.py compare_packs.py gallery.py sync_docs.py verify_custom.sh'
     ).split())
     return paths

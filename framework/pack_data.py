@@ -43,29 +43,35 @@ def _inject_self_catalog(master_catalog, product):
     out = []
     for row in master_catalog:
         if row[0] == 'toast_self':
-            pkgs = [p for p in row[3].split() if p]
-            if product.package not in pkgs:
-                pkgs.append(product.package)
-            out.append([row[0], f'{product.name}图标包', row[2], ' '.join(pkgs), row[4] if len(row) > 4 else ''])
+            out.append([row[0], f'{product.name}图标包', row[2], product.package, row[4] if len(row) > 4 else ''])
         else:
-            out.append(list(row))
+            pkgs = [p for p in row[3].split() if p and p != product.package]
+            new_row = list(row)
+            if len(new_row) >= 4:
+                new_row[3] = ' '.join(pkgs)
+            out.append(new_row)
     return out
 
 
 def _build_appfilter_root(src_root, product, active_drawables, calendars_ready):
     root = ET.Element('resources')
+    self_comp = f'ComponentInfo{{{product.package}/com.alice.toast.MainActivity}}'
     seen_items = set()
     seen_pkgs = set()
     for node in src_root:
         if node.tag == 'item':
             comp = node.get('component', '')
             drawable = node.get('drawable', '')
+            if comp == self_comp:
+                continue
             if drawable in active_drawables:
                 ET.SubElement(root, 'item', component=comp, drawable=drawable)
                 seen_items.add(comp)
         elif node.tag == 'package':
             name = node.get('name', '')
             drawable = node.get('drawable', '')
+            if name == product.package:
+                continue
             if drawable in active_drawables:
                 ET.SubElement(root, 'package', name=name, drawable=drawable)
                 seen_pkgs.add(name)
@@ -76,11 +82,8 @@ def _build_appfilter_root(src_root, product, active_drawables, calendars_ready):
             child = ET.Element(node.tag, dict(node.attrib))
             child.text = node.text
             root.append(child)
-    self_comp = f'ComponentInfo{{{product.package}/com.alice.toast.MainActivity}}'
-    if self_comp not in seen_items:
-        ET.SubElement(root, 'item', component=self_comp, drawable='toast_self')
-    if product.package not in seen_pkgs:
-        ET.SubElement(root, 'package', name=product.package, drawable='toast_self')
+    ET.SubElement(root, 'item', component=self_comp, drawable='toast_self')
+    ET.SubElement(root, 'package', name=product.package, drawable='toast_self')
     ET.indent(root)
     return root
 
