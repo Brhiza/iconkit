@@ -3,7 +3,7 @@
 Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。[官网下载](https://tusi.cc/download/toast-skeuomorphic) · [全部发布](https://github.com/Brhiza/tusi-icons/releases)
 
 <!-- toast:begin -->
-[下载 1.12.0](https://github.com/Brhiza/tusi-icons/releases/tag/toast-v1.12.0) · 3,894 枚图标 · 4,665 个包名
+[下载 1.12.0](https://github.com/Brhiza/tusi-icons/releases/tag/toast-v1.12.0) · 3,908 枚图标 · 4,679 个包名
 <!-- toast:end -->
 
 ## 使用
