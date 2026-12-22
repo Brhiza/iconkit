@@ -8279,4 +8279,5 @@
   <item component="ComponentInfo{com.znxh.medolife/com.znxh.smallbubble.splash.SplashActivity}" drawable="app_midu_space" />
   <item component="ComponentInfo{site.hlib.uMTF1/org.qtproject.qt5.android.bindings.QtActivity}" drawable="app_umtf1" />
   <item component="ComponentInfo{tk.zwander.samsungfirmwaredownloader/tk.zwander.samsungfirmwaredownloader.MainActivity}" drawable="app_bifrost" />
+  <item component="ComponentInfo{com.video.tweet.fast.hd.saver.x.twitter.downloader/com.free.videosaver.MainActivity}" drawable="app_xsaver" />
 </resources>

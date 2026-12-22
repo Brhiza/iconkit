@@ -1038,3 +1038,4 @@ app_btg_homeinn	com.ziipin.homeinn	com.ziipin.homeinn.activity.SplashActivity	�
 app_midu_space	com.znxh.medolife	com.znxh.smallbubble.splash.SplashActivity	用户反馈 2.5.18 · 启动入口 · 待真机复核
 app_umtf1	site.hlib.uMTF1	org.qtproject.qt5.android.bindings.QtActivity	用户反馈 2025.005 · 启动入口 · 待真机复核
 app_bifrost	tk.zwander.samsungfirmwaredownloader	tk.zwander.samsungfirmwaredownloader.MainActivity	用户反馈 2.1.0 · 启动入口 · 待真机复核
+app_xsaver	com.video.tweet.fast.hd.saver.x.twitter.downloader	com.free.videosaver.MainActivity	反馈 1.0.10，按反馈名称、包名、启动类与附图适配（去滚动年份 2026）；未独立核验设备
