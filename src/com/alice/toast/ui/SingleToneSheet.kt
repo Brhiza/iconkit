@@ -77,51 +77,67 @@ internal fun SingleToneSheet(state: ToastAppState) {
     ) {
         val singleGlassWall = !darkBg && state.toneProfile.backdrop.useGlassShowcase()
         val singleDarkText = darkBg || singleGlassWall
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(G2RoundedCornerShape(18.dp))
-                .background(
-                    when {
-                        darkBg -> SolidColor(Color(0xFF292C34))
-                        singleGlassWall -> GlassShowcaseBrush
-                        else -> SolidColor(Color(0xFFE6E9ED))
-                    },
-                )
-                .padding(vertical = 14.dp, horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                ToastIconImage(
-                    state.iconLoader,
-                    refKey,
-                    state.toneProfile.resolve(refKey),
-                    68.dp,
-                    backdrop = state.toneProfile.resolveBackdrop(refKey),
-                )
-                Spacer(Modifier.height(6.dp))
-                OrangeText(
-                    "参考（全局）",
-                    fontSize = 11.sp,
-                    color = if (singleDarkText) Color(0xFFD7D9DF) else LIGHT_STAGE_SECONDARY,
-                )
+        val stageContent: @Composable () -> Unit = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 14.dp, horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ToastIconImage(
+                        state.iconLoader,
+                        refKey,
+                        state.toneProfile.resolve(refKey),
+                        68.dp,
+                        backdrop = state.toneProfile.resolveBackdrop(refKey),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    OrangeText(
+                        "参考（全局）",
+                        fontSize = 11.sp,
+                        color = if (singleDarkText) Color(0xFFD7D9DF) else LIGHT_STAGE_SECONDARY,
+                        style = if (singleGlassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
+                    )
+                }
+                Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (singleDarkText) Color(0x33FFFFFF) else Color(0x22000000)))
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ToastIconImage(
+                        state.iconLoader,
+                        target.key,
+                        previewTone,
+                        68.dp,
+                        backdrop = state.toneProfile.resolveBackdrop(target.key),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    OrangeText(
+                        "当前（实时）",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (singleDarkText) Color.White else LIGHT_STAGE_PRIMARY,
+                        style = if (singleGlassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
+                    )
+                }
             }
-            Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (singleDarkText) Color(0x33FFFFFF) else Color(0x22000000)))
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                ToastIconImage(
-                    state.iconLoader,
-                    target.key,
-                    previewTone,
-                    68.dp,
-                    backdrop = state.toneProfile.resolveBackdrop(target.key),
-                )
-                Spacer(Modifier.height(6.dp))
-                OrangeText(
-                    "当前（实时）",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (singleDarkText) Color.White else LIGHT_STAGE_PRIMARY,
-                )
+        }
+        if (singleGlassWall) {
+            GlassShowcaseSurface(
+                state = state,
+                allowLiveWindow = false,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(G2RoundedCornerShape(18.dp)),
+            ) {
+                stageContent()
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(G2RoundedCornerShape(18.dp))
+                    .background(if (darkBg) SolidColor(Color(0xFF292C34)) else SolidColor(Color(0xFFE6E9ED))),
+            ) {
+                stageContent()
             }
         }
 

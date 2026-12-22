@@ -1,5 +1,8 @@
 package com.alice.toast
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -205,20 +208,29 @@ internal fun LocalIconConfirmSheet(state: ToastAppState) {
                 modifier = Modifier
                     .size(144.dp)
                     .clip(G2RoundedCornerShape(20.dp))
-                    .then(
-                        if (backdrop.useGlassShowcase()) Modifier.background(GlassShowcaseBrush)
-                        else Modifier.background(colors.buttonGrayFill),
-                    ),
+                    .then(if (backdrop.useGlassShowcase()) Modifier else Modifier.background(colors.buttonGrayFill)),
                 contentAlignment = Alignment.Center,
             ) {
-                val bmp = preview
-                if (bmp != null && !bmp.isRecycled) {
-                    androidx.compose.foundation.Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(104.dp),
-                    )
+                val contentBlock: @Composable () -> Unit = {
+                    val bmp = preview
+                    if (bmp != null && !bmp.isRecycled) {
+                        androidx.compose.foundation.Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(104.dp),
+                        )
+                    }
+                }
+                if (backdrop.useGlassShowcase()) {
+                    GlassShowcaseSurface(
+                        state = state,
+                        allowLiveWindow = false,
+                        modifier = Modifier.matchParentSize(),
+                        contentAlignment = Alignment.Center,
+                    ) { contentBlock() }
+                } else {
+                    contentBlock()
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -246,12 +258,83 @@ internal fun LocalIconConfirmSheet(state: ToastAppState) {
 internal fun AppDialogs(state: ToastAppState) {
     val ctx = LocalContext.current
     val exportRes = state.exportResult
+    val canOpenPermission = exportRes != null && exportRes.needsInstallPermission
+    val canInstallNow = exportRes != null && !exportRes.failed && !exportRes.needsInstallPermission && exportRes.installApkFile != null
+    val canOpenSaved = exportRes != null && !exportRes.failed && exportRes.savedUri != null
+    val confirmLabel = when {
+        canOpenPermission -> "去开启权限"
+        canInstallNow -> "立即安装"
+        else -> "知道了"
+    }
+    val dismissLabel = when {
+        canOpenPermission -> "稍后"
+        canInstallNow -> "知道了"
+        canOpenSaved -> if (exportRes?.savedMime == UpdateProvider.TYPE) "立即安装" else "用其他应用打开"
+        else -> null
+    }
     OrangeDialog(
         visible = exportRes != null,
         onDismissRequest = { state.exportResult = null },
         title = if (exportRes?.failed == true) "导出已停止" else "导出完成",
-        confirmText = "知道了",
-        onConfirm = { state.exportResult = null },
+        confirmText = confirmLabel,
+        onConfirm = {
+            val res = exportRes
+            when {
+                res?.needsInstallPermission == true -> {
+                    state.exportResult = null
+                    try {
+                        ctx.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:${ctx.packageName}"),
+                            ),
+                        )
+                    } catch (_: Exception) {
+                        state.toast("请在系统设置中为本应用开启「安装未知应用」后返回")
+                    }
+                }
+                res?.installApkFile != null -> {
+                    state.exportResult = null
+                    try {
+                        ctx.startActivity(
+                            Intent(Intent.ACTION_VIEW)
+                                .setDataAndType(UpdateProvider.uri(ctx, res.installApkFile), UpdateProvider.TYPE)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                        )
+                    } catch (_: Exception) {
+                        state.toast("无法打开系统安装器，请检查系统安装程序是否可用")
+                    }
+                }
+                else -> state.exportResult = null
+            }
+        },
+        dismissText = dismissLabel,
+        onDismiss = if (dismissLabel != null) {
+            {
+                val res = exportRes
+                state.exportResult = null
+                if (canOpenSaved && res?.savedUri != null) {
+                    val mime = res.savedMime ?: "application/octet-stream"
+                    try {
+                        ctx.startActivity(
+                            Intent(Intent.ACTION_VIEW)
+                                .setDataAndType(res.savedUri, mime)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                        )
+                    } catch (_: Exception) {
+                        try {
+                            val share = Intent(Intent.ACTION_SEND)
+                                .setType(mime)
+                                .putExtra(Intent.EXTRA_STREAM, res.savedUri)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            ctx.startActivity(Intent.createChooser(share, "选择应用打开"))
+                        } catch (_: Exception) {
+                            state.toast("没有找到可打开此文件的应用，请在文件管理中查看")
+                        }
+                    }
+                }
+            }
+        } else null,
         scrollable = true,
     ) {
         OrangeText(exportRes?.message.orEmpty(), fontSize = 14.sp, color = OrangeTheme.colors.textPrimary)
