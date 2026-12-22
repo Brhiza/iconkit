@@ -36,6 +36,18 @@ const val TOAST_ALL = "全部"
 const val TOAST_NO_LAUNCHER = "无独立入口"
 const val TOAST_COPYRIGHT = "锤子原版图标版权归锤子科技所有"
 
+internal enum class WorkbenchView(val label: String) {
+    MY_APPS("本机应用"),
+    LIBRARY("全部图库"),
+}
+
+internal enum class AppsFilter(val label: String) {
+    ALL("全部"),
+    PENDING("待适配"),
+    CUSTOM("已自选"),
+    BY_PACKAGE("按包名"),
+}
+
 internal enum class AppearanceTab(val label: String) {
     BACKDROP("底板"),
     TONE("调色"),
@@ -88,12 +100,9 @@ data class FeedbackSession(
 
 internal sealed class AppSubPage {
     data class Feedback(val session: FeedbackSession) : AppSubPage()
-    data object Series : AppSubPage()
     data class InstalledPackPicker(val target: CustomUiApps.Entry) : AppSubPage()
-    data object Overrides : AppSubPage()
 }
 data class LocalConfirmState(val bitmap: Bitmap, val entryId: String, val entryLabel: String)
-internal data class ExportConfirmState(val format: ExportDialog)
 data class ExportResultState(val failed: Boolean, val message: String)
 
 internal class ToastAppState(
@@ -116,7 +125,7 @@ internal class ToastAppState(
         listOf(LibraryMode.ORIGINAL, LibraryMode.GENERIC, LibraryMode.FAVORITES)
     }
 
-    var selectedTab by mutableIntStateOf(0)
+    var workbenchView by mutableStateOf(WorkbenchView.MY_APPS)
     var libraryMode by mutableStateOf(LibraryMode.ORIGINAL)
     var librarySection by mutableStateOf(TOAST_ALL)
     var libraryQuery by mutableStateOf("")
@@ -135,7 +144,7 @@ internal class ToastAppState(
         private set
     var appsLoading by mutableStateOf(false)
     var appsError by mutableStateOf<String?>(null)
-    var appsFilter by mutableIntStateOf(0)
+    var appsFilter by mutableStateOf(AppsFilter.ALL)
     var appsQuery by mutableStateOf("")
 
     var choices by mutableStateOf<Map<String, String>>(loadInitialChoices())
@@ -154,10 +163,9 @@ internal class ToastAppState(
         private set
     var vivoCompat192 by mutableStateOf(packPrefs.getBoolean("vivo_compat_192", false))
         private set
-
-    var choosingTarget by mutableStateOf<String?>(null)
+    var preferredExportFormat by mutableStateOf(loadPreferredExportFormat())
         private set
-    var choosingLabel by mutableStateOf<String?>(null)
+    var preferredExportDeviceOnly by mutableStateOf(packPrefs.getBoolean("last_export_device_only", true))
         private set
 
     // Active detail selections (used by both TwoPane on foldable/tablet and BottomSheet on phone)
@@ -167,16 +175,20 @@ internal class ToastAppState(
     // Modal sheets & dialogs
     var showIconDetailSheet by mutableStateOf(false)
     var showAppDetailSheet by mutableStateOf(false)
-    var appearanceSheetTab by mutableStateOf<AppearanceTab?>(null)
     var inlineAppearanceTab by mutableStateOf<AppearanceTab?>(null)
+    var sideAppearanceTab by mutableStateOf(AppearanceTab.BACKDROP)
     var liveBackdropDraft by mutableStateOf<IconBackdrop?>(null)
     var liveToneDraft by mutableStateOf<IconTone?>(null)
     var activeSubPage by mutableStateOf<AppSubPage?>(null)
     var hasPendingChanges by mutableStateOf(packPrefs.getBoolean("pending_export_changes", false))
         private set
+    var quickPickerTarget by mutableStateOf<CustomUiApps.Entry?>(null)
+    var showExportSheet by mutableStateOf(false)
+    var showSeriesSheet by mutableStateOf(false)
+    var showOverridesSheet by mutableStateOf(false)
+    var showAboutSheet by mutableStateOf(false)
     var singleToneTarget by mutableStateOf<SingleToneTarget?>(null)
     var redrawTarget by mutableStateOf<RedrawTarget?>(null)
-    var exportConfirm by mutableStateOf<ExportConfirmState?>(null)
     var installedPacksMap by mutableStateOf<Map<String, String>>(emptyMap())
     var openingPackTitle by mutableStateOf<String?>(null)
         private set
@@ -245,6 +257,31 @@ internal class ToastAppState(
         val raw = packPrefs.getStringSet("enabled_series", null) ?: return emptySet()
         return TreeSet(raw)
     }
+
+    private fun loadPreferredExportFormat(): ExportDialog {
+        val raw = packPrefs.getString("last_export_format", null) ?: return ExportDialog.APK
+        val parsed = runCatching { ExportDialog.valueOf(raw) }.getOrNull() ?: return ExportDialog.APK
+        return if (parsed == ExportDialog.COMPAT) ExportDialog.VIVO else parsed
+    }
+
+    fun rememberExportPreference(format: ExportDialog, deviceOnly: Boolean) {
+        val normalized = if (format == ExportDialog.COMPAT) ExportDialog.VIVO else format
+        preferredExportFormat = normalized
+        val editor = packPrefs.edit().putString("last_export_format", normalized.name)
+        if (normalized != ExportDialog.APK) {
+            preferredExportDeviceOnly = deviceOnly
+            editor.putBoolean("last_export_device_only", deviceOnly)
+        }
+        editor.apply()
+    }
+
+    fun setPreferredExportDeviceOnlyValue(deviceOnly: Boolean) {
+        preferredExportDeviceOnly = deviceOnly
+        packPrefs.edit().putBoolean("last_export_device_only", deviceOnly).apply()
+    }
+
+    fun resolvedExportFormat(base: ExportDialog = preferredExportFormat): ExportDialog =
+        if (base == ExportDialog.VIVO && vivoCompat192) ExportDialog.COMPAT else base
 
     fun toast(msg: String) {
         Toast.makeText(appContext, msg, Toast.LENGTH_LONG).show()
@@ -379,13 +416,17 @@ internal class ToastAppState(
         return row.joinToString("\t")
     }
 
-    fun isOriginal(icon: ToastIconEntry): Boolean {
+    fun isOriginal(icon: ToastIconEntry): Boolean = isOriginalForMode(icon, libraryMode)
+
+    fun isOriginalForMode(icon: ToastIconEntry, mode: LibraryMode): Boolean {
         if (!Product.SMARTISAN) return false
-        val useFavOrig = libraryMode == LibraryMode.FAVORITES && favPrefs.getBoolean("original_${icon.id}", false)
-        return icon.replaced(icon.officialOnly || libraryMode == LibraryMode.SMARTISAN || useFavOrig)
+        val useFavOrig = mode == LibraryMode.FAVORITES && favPrefs.getBoolean("original_${icon.id}", false)
+        return icon.replaced(icon.officialOnly || mode == LibraryMode.SMARTISAN || useFavOrig)
     }
 
-    fun inLibraryMode(icon: ToastIconEntry): Boolean = when (libraryMode) {
+    fun inLibraryMode(icon: ToastIconEntry): Boolean = inLibraryMode(icon, libraryMode)
+
+    fun inLibraryMode(icon: ToastIconEntry, mode: LibraryMode): Boolean = when (mode) {
         LibraryMode.GENERIC -> icon.id.startsWith("generic_")
         LibraryMode.SMARTISAN -> Product.SMARTISAN && icon.original.isNotEmpty()
         LibraryMode.FAVORITES -> favPrefs.getBoolean(icon.id, false) &&
@@ -490,14 +531,6 @@ internal class ToastAppState(
         activeSubPage = AppSubPage.Feedback(FeedbackSession(redrawOnly, focusedAppId, preselectedAppIds))
     }
 
-    fun openSeries() {
-        activeSubPage = AppSubPage.Series
-    }
-
-    fun openOverrides() {
-        activeSubPage = AppSubPage.Overrides
-    }
-
     fun closeSubPage() {
         openPackIconsJob?.cancel()
         openPackIconsJob = null
@@ -516,11 +549,6 @@ internal class ToastAppState(
         packPrefs.edit().putBoolean("pending_export_changes", false).apply()
     }
 
-    fun openAppearance(tab: AppearanceTab = AppearanceTab.BACKDROP) {
-        inlineAppearanceTab = null
-        appearanceSheetTab = tab
-    }
-
     fun openInlineAppearance(tab: AppearanceTab) {
         if (inlineAppearanceTab == tab) {
             cancelInlineAppearance()
@@ -528,7 +556,33 @@ internal class ToastAppState(
         }
         if (liveBackdropDraft == null) liveBackdropDraft = toneProfile.backdrop
         if (liveToneDraft == null) liveToneDraft = toneProfile.global
+        sideAppearanceTab = tab
         inlineAppearanceTab = tab
+    }
+
+    fun ensureAppearanceDraftInitialized() {
+        if (liveBackdropDraft == null) liveBackdropDraft = toneProfile.backdrop
+        if (liveToneDraft == null) liveToneDraft = toneProfile.global
+    }
+
+    fun hasAppearanceDraftChanges(): Boolean {
+        val bd = liveBackdropDraft
+        val td = liveToneDraft
+        val bdChanged = bd != null && bd.cacheKey() != toneProfile.backdrop.cacheKey()
+        val tdChanged = td != null && td.encode() != toneProfile.global.encode()
+        return bdChanged || tdChanged
+    }
+
+    fun resetBackdropDraft() {
+        val cur = effectiveBackdrop()
+        liveBackdropDraft = IconBackdrop.defaultPresetFor(cur.style).copy(
+            official = false,
+            local = false,
+        )
+    }
+
+    fun resetToneDraft() {
+        liveToneDraft = IconTone.DEFAULT
     }
 
     fun updateBackdropDraft(next: IconBackdrop) {
@@ -556,12 +610,6 @@ internal class ToastAppState(
         inlineAppearanceTab = null
         liveBackdropDraft = null
         liveToneDraft = null
-    }
-
-    fun promoteInlineToFineSheet() {
-        val tab = inlineAppearanceTab ?: AppearanceTab.BACKDROP
-        inlineAppearanceTab = null
-        appearanceSheetTab = tab
     }
 
     fun effectiveBackdrop(): IconBackdrop = liveBackdropDraft ?: toneProfile.backdrop
@@ -663,29 +711,8 @@ internal class ToastAppState(
         redrawIconIds = next.mapTo(HashSet()) { it.iconId }
     }
 
-    fun startChoosingForApp(entry: CustomUiApps.Entry) {
-        choosingTarget = entry.id
-        choosingLabel = entry.label
-        showAppDetailSheet = false
-        libraryMode = LibraryMode.ORIGINAL
-        librarySection = TOAST_ALL
-        libraryQuery = ""
-        selectedTab = 0
-    }
-
-    fun cancelChoosing() {
-        choosingTarget = null
-        choosingLabel = null
-        selectedTab = 1
-    }
-
-    fun openAppsFiltered(filter: Int) {
-        appsFilter = filter
-        selectedTab = 1
-    }
-
-    fun saveChoice(key: String, targetOverride: String? = null) {
-        val entry = targetOverride ?: choosingTarget ?: return
+    fun saveChoice(key: String, targetOverride: String? = null, successMessage: String? = null) {
+        val entry = targetOverride ?: return
         if (exportBusy) return
         val previous = choices[entry]
         appScope.launch {
@@ -703,12 +730,7 @@ internal class ToastAppState(
             }
             choices = TreeMap(choices).apply { put(entry, key) }
             markPendingChanges()
-            if (targetOverride == null) {
-                choosingTarget = null
-                choosingLabel = null
-                selectedTab = 1
-            }
-            toast("已保存，前往「导出」生成新图标包或主题即可生效")
+            toast(successMessage ?: "已更新，点底部导出即可生效")
         }
     }
 
