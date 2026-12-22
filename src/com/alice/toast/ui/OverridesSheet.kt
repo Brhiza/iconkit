@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.orange.core.motion.orangeOverScroll
 import com.orange.core.theme.OrangeTheme
+import com.orange.ui.OrangeBottomSheet
 import com.orange.ui.OrangeButton
 import com.orange.ui.OrangeButtonStyle
 import com.orange.ui.OrangeCard
@@ -27,32 +30,36 @@ import com.orange.ui.OrangeIconButton
 import com.orange.ui.OrangeText
 
 @Composable
-internal fun OverrideListPage(
-    state: ToastAppState,
-    contentPadding: PaddingValues,
-    onBack: () -> Unit,
-) {
+internal fun OverridesSheet(state: ToastAppState) {
+    if (!state.showOverridesSheet) return
     val colors = OrangeTheme.colors
     val overrides = state.toneProfile.overrides.entries.filter { Product.SMARTISAN || !it.key.startsWith("s/") }
 
-    SubPageScaffold(
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.showOverridesSheet = false },
         title = "单枚微调（${overrides.size}）",
-        contentPadding = contentPadding,
-        onBack = onBack,
-        trailing = if (overrides.isNotEmpty()) {
+        headerTrailing = if (overrides.isNotEmpty()) {
             {
                 OrangeChip(
                     label = "全部恢复",
                     onClick = { state.clearAllSingleTones() },
-                    minHeight = 32.dp,
+                    minHeight = 30.dp,
                 )
             }
-        } else null,
+        } else {
+            null
+        },
     ) {
         if (overrides.isEmpty()) {
-            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 32.dp),
+                contentAlignment = Alignment.Center,
+            ) {
                 OrangeText(
-                    "还没有单独微调的图标。\n在「图库」或「本机」点开任意图标即可单独调整。",
+                    "还没有单独微调的图标。\n点开任意图标即可单独调整。",
                     fontSize = 13.sp,
                     color = colors.textSecondary,
                     textAlign = TextAlign.Center,
@@ -60,9 +67,12 @@ internal fun OverrideListPage(
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .orangeOverScroll(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp),
+                contentPadding = PaddingValues(top = 4.dp, bottom = 8.dp),
             ) {
                 items(overrides, key = { it.key }) { (key, tone) ->
                     val name = state.labelForKey(key)
@@ -73,7 +83,7 @@ internal fun OverrideListPage(
                                 key,
                                 tone,
                                 44.dp,
-                                backdrop = state.toneProfile.resolveBackdrop(key),
+                                backdrop = state.effectiveBackdropFor(key),
                             )
                             Spacer(Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
@@ -81,7 +91,10 @@ internal fun OverrideListPage(
                                 OrangeText(tone.summary(), fontSize = 11.sp, color = colors.textSecondary)
                             }
                             OrangeButton(
-                                onClick = { state.singleToneTarget = SingleToneTarget(key, name) },
+                                onClick = {
+                                    state.showOverridesSheet = false
+                                    state.singleToneTarget = SingleToneTarget(key, name)
+                                },
                                 style = OrangeButtonStyle.Secondary,
                                 minHeight = 32.dp,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),

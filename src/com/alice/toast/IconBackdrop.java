@@ -200,7 +200,7 @@ final class IconBackdrop {
     float iconScaleFactor() { return iconScale / 100f; }
 
     boolean applies(String key) {
-        return isEnabled() && key != null && (key.startsWith("t/") || key.startsWith("r/")
+        return Product.BACKDROP && isEnabled() && key != null && (key.startsWith("t/") || key.startsWith("r/")
                 || (Product.SMARTISAN && official && key.startsWith("s/"))
                 || (local && key.startsWith("u/")));
     }
@@ -238,6 +238,7 @@ final class IconBackdrop {
     }
 
     static IconBackdrop load(SharedPreferences p) {
+        if (!Product.BACKDROP) return NONE;
         if (!p.contains("backdrop_style")) return "glass".equals(Product.STYLE) ? HYPER_GLASS : NONE;
         int rawStyle = p.getInt("backdrop_style", STYLE_NONE);
         int style = normalizeStyle(rawStyle);
@@ -290,6 +291,7 @@ final class IconBackdrop {
     }
 
     void save(SharedPreferences p) {
+        if (!Product.BACKDROP) return;
         p.edit()
             .putInt("backdrop_style", style)
             .putInt("backdrop_corner", corner)
