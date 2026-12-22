@@ -43,6 +43,7 @@ class NewPackTest(unittest.TestCase):
             self.assertTrue((target / 'pack.json').is_file())
             import json
             self.assertEqual(json.loads((target / 'pack.json').read_text(encoding='utf-8'))['release_mode'], 'on_demand')
+            self.assertIs(json.loads((target / 'pack.json').read_text(encoding='utf-8'))['backdrop'], False)
             self.assertTrue((target / 'design/neon-sources.tsv').is_file())
             self.assertFalse((target / 'assets/smartisan').exists())
             self.assertEqual(sorted(p.name for p in (target / 'res/drawable-nodpi').glob('*.png')), ['toast_self.png'])
