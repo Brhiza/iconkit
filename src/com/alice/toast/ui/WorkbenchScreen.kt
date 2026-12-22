@@ -352,27 +352,29 @@ private fun StyleQuickBar(state: ToastAppState, isExpanded: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        item(key = "backdrop") {
-            val active = if (isExpanded) {
-                backdrop.isEnabled || (state.selectedApp == null && state.selectedIcon == null && state.sideAppearanceTab == AppearanceTab.BACKDROP)
-            } else {
-                backdrop.isEnabled || state.inlineAppearanceTab == AppearanceTab.BACKDROP
+        if (Product.BACKDROP) {
+            item(key = "backdrop") {
+                val active = if (isExpanded) {
+                    backdrop.isEnabled || (state.selectedApp == null && state.selectedIcon == null && state.sideAppearanceTab == AppearanceTab.BACKDROP)
+                } else {
+                    backdrop.isEnabled || state.inlineAppearanceTab == AppearanceTab.BACKDROP
+                }
+                OrangeChip(
+                    label = if (backdrop.isEnabled) "底板 · ${backdrop.styleName()}" else "底板",
+                    selected = active,
+                    enabled = !state.exportBusy,
+                    minHeight = 32.dp,
+                    onClick = {
+                        if (isExpanded) {
+                            state.selectedApp = null
+                            state.selectedIcon = null
+                            state.sideAppearanceTab = AppearanceTab.BACKDROP
+                        } else {
+                            state.openInlineAppearance(AppearanceTab.BACKDROP)
+                        }
+                    },
+                )
             }
-            OrangeChip(
-                label = if (backdrop.isEnabled) "底板 · ${backdrop.styleName()}" else "底板",
-                selected = active,
-                enabled = !state.exportBusy,
-                minHeight = 32.dp,
-                onClick = {
-                    if (isExpanded) {
-                        state.selectedApp = null
-                        state.selectedIcon = null
-                        state.sideAppearanceTab = AppearanceTab.BACKDROP
-                    } else {
-                        state.openInlineAppearance(AppearanceTab.BACKDROP)
-                    }
-                },
-            )
         }
         item(key = "tone") {
             val active = if (isExpanded) {

@@ -50,7 +50,8 @@ internal fun AppearanceLiveDock(
     bottomSafePadding: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val activeTab = state.inlineAppearanceTab ?: return
+    val rawTab = state.inlineAppearanceTab ?: return
+    val activeTab = if (Product.BACKDROP) rawTab else AppearanceTab.TONE
     val colors = OrangeTheme.colors
     var expandedAdvanced by remember { mutableStateOf(false) }
     val backdrop = state.effectiveBackdrop()
@@ -76,6 +77,15 @@ internal fun AppearanceLiveDock(
             )
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
+        if (!Product.BACKDROP) {
+            OrangeText(
+                text = "图标调色",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = colors.textPrimary,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
         AppearanceEditorContent(
             state = state,
             activeTab = activeTab,
@@ -144,7 +154,7 @@ internal fun AppearanceSidePane(
 ) {
     val colors = OrangeTheme.colors
     var expandedAdvanced by remember { mutableStateOf(false) }
-    val activeTab = state.sideAppearanceTab
+    val activeTab = if (Product.BACKDROP) state.sideAppearanceTab else AppearanceTab.TONE
     val backdrop = state.effectiveBackdrop()
     val tone = state.effectiveGlobalTone()
     val hasDraftChanges = state.hasAppearanceDraftChanges()
@@ -159,7 +169,7 @@ internal fun AppearanceSidePane(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OrangeText(
-                text = "外观调节",
+                text = if (Product.BACKDROP) "外观调节" else "图标调色",
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,
@@ -229,6 +239,7 @@ private fun AppearanceEditorContent(
     scrollableModifier: Modifier,
 ) {
     val colors = OrangeTheme.colors
+    val effectiveTab = if (Product.BACKDROP) activeTab else AppearanceTab.TONE
     val backdrop = state.effectiveBackdrop()
     val tone = state.effectiveGlobalTone()
     val preset = IconBackdrop.defaultPresetFor(backdrop.style)
@@ -244,18 +255,19 @@ private fun AppearanceEditorContent(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        OrangeSegmentedTabRow(
-            tabs = AppearanceTab.entries.map { it.label },
-            selectedIndex = activeTab.ordinal,
-            onTabSelected = { onSelectTab(AppearanceTab.entries[it]) },
-            accentSelected = true,
-            height = 38.dp,
-        )
-
-        Spacer(Modifier.height(10.dp))
+        if (Product.BACKDROP) {
+            OrangeSegmentedTabRow(
+                tabs = AppearanceTab.entries.map { it.label },
+                selectedIndex = effectiveTab.ordinal,
+                onTabSelected = { onSelectTab(AppearanceTab.entries[it]) },
+                accentSelected = true,
+                height = 38.dp,
+            )
+            Spacer(Modifier.height(10.dp))
+        }
 
         Column(modifier = scrollableModifier) {
-            if (activeTab == AppearanceTab.BACKDROP) {
+            if (effectiveTab == AppearanceTab.BACKDROP) {
                 BackdropChoiceRow(BACKDROP_PRESETS, backdrop.style) { style ->
                     val next = IconBackdrop.defaultPresetFor(style).copy(
                         official = backdrop.official,

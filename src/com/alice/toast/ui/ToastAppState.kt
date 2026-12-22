@@ -176,7 +176,7 @@ internal class ToastAppState(
     var showIconDetailSheet by mutableStateOf(false)
     var showAppDetailSheet by mutableStateOf(false)
     var inlineAppearanceTab by mutableStateOf<AppearanceTab?>(null)
-    var sideAppearanceTab by mutableStateOf(AppearanceTab.BACKDROP)
+    var sideAppearanceTab by mutableStateOf(if (Product.BACKDROP) AppearanceTab.BACKDROP else AppearanceTab.TONE)
     var liveBackdropDraft by mutableStateOf<IconBackdrop?>(null)
     var liveToneDraft by mutableStateOf<IconTone?>(null)
     var activeSubPage by mutableStateOf<AppSubPage?>(null)
@@ -550,14 +550,15 @@ internal class ToastAppState(
     }
 
     fun openInlineAppearance(tab: AppearanceTab) {
-        if (inlineAppearanceTab == tab) {
+        val target = if (Product.BACKDROP) tab else AppearanceTab.TONE
+        if (inlineAppearanceTab == target) {
             cancelInlineAppearance()
             return
         }
         if (liveBackdropDraft == null) liveBackdropDraft = toneProfile.backdrop
         if (liveToneDraft == null) liveToneDraft = toneProfile.global
-        sideAppearanceTab = tab
-        inlineAppearanceTab = tab
+        sideAppearanceTab = target
+        inlineAppearanceTab = target
     }
 
     fun ensureAppearanceDraftInitialized() {
@@ -568,7 +569,7 @@ internal class ToastAppState(
     fun hasAppearanceDraftChanges(): Boolean {
         val bd = liveBackdropDraft
         val td = liveToneDraft
-        val bdChanged = bd != null && bd.cacheKey() != toneProfile.backdrop.cacheKey()
+        val bdChanged = Product.BACKDROP && bd != null && bd.cacheKey() != toneProfile.backdrop.cacheKey()
         val tdChanged = td != null && td.encode() != toneProfile.global.encode()
         return bdChanged || tdChanged
     }
@@ -612,7 +613,8 @@ internal class ToastAppState(
         liveToneDraft = null
     }
 
-    fun effectiveBackdrop(): IconBackdrop = liveBackdropDraft ?: toneProfile.backdrop
+    fun effectiveBackdrop(): IconBackdrop =
+        if (!Product.BACKDROP) IconBackdrop.NONE else liveBackdropDraft ?: toneProfile.backdrop
 
     fun effectiveGlobalTone(): IconTone = liveToneDraft ?: toneProfile.global
 
@@ -625,6 +627,7 @@ internal class ToastAppState(
     }
 
     fun effectiveBackdropFor(key: String?): IconBackdrop? {
+        if (!Product.BACKDROP) return null
         val b = effectiveBackdrop()
         return b.takeIf { it.applies(key) }
     }
@@ -642,6 +645,7 @@ internal class ToastAppState(
     }
 
     fun saveBackdrop(next: IconBackdrop, message: String = "图标底板已保存") {
+        if (!Product.BACKDROP) return
         next.save(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
         liveBackdropDraft = null
@@ -650,7 +654,7 @@ internal class ToastAppState(
     }
 
     fun saveAppearance(nextBackdrop: IconBackdrop, nextTone: IconTone) {
-        nextBackdrop.save(packPrefs)
+        if (Product.BACKDROP) nextBackdrop.save(packPrefs)
         nextTone.save(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
         liveBackdropDraft = null
@@ -684,7 +688,7 @@ internal class ToastAppState(
         append(if (Product.SMARTISAN && preferOriginals) "锤子原版优先" else "吐司原创")
         if (enabledSeries.isNotEmpty()) append(" · 系列 ${enabledSeries.size} 类")
         if (choices.isNotEmpty()) append(" · 自选 ${choices.size}")
-        if (toneProfile.backdrop.isEnabled) append(" · ${toneProfile.backdrop.shortTag()}")
+        if (Product.BACKDROP && toneProfile.backdrop.isEnabled) append(" · ${toneProfile.backdrop.shortTag()}")
         if (!toneProfile.global.isDefault) append(" · 已调色")
         if (toneProfile.overrideCount() > 0) append(" · 单调 ${toneProfile.overrideCount()}")
     }
