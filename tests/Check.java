@@ -145,6 +145,33 @@ class Check {
         PackMapping ctrlRule = new PackMapping(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
                 Map.of(), Map.of("demo.two/.Ctrl", "val\u0007ok"), Set.of());
         check(new String(ctrlRule.textXml(), StandardCharsets.UTF_8).contains("drawable=\"valok\""), "未剥离 XML 控制字符");
+
+        // Device-only filtering must keep only installed/explicit components, packages, calendars, and usedDrawables.
+        String filterXml = "<resources>"
+                + "<package name='keep.pkg' drawable='ico_keep_pkg'/>"
+                + "<package name='drop.pkg' drawable='ico_drop_pkg'/>"
+                + "<item component='ComponentInfo{keep.app/keep.app.Main}' drawable='ico_keep_item'/>"
+                + "<item component='ComponentInfo{drop.app/drop.app.Main}' drawable='ico_drop_item'/>"
+                + "<calendar component='ComponentInfo{keep.cal/keep.cal.Home}' prefix='calendar_d'/>"
+                + "<calendar component='ComponentInfo{drop.cal/drop.cal.Home}' prefix='drop_d'/>"
+                + "</resources>";
+        PackMapping filtered = new PackMapping(new ByteArrayInputStream(filterXml.getBytes(StandardCharsets.UTF_8)),
+                Map.of(), Map.of("choice.app/choice.app.Main", "ico_choice"),
+                Set.of("keep.pkg/keep.pkg.Launcher", "keep.app/keep.app.Main", "keep.cal/keep.cal.Home"));
+        filtered.filterToInstalled(
+                Set.of("keep.pkg/keep.pkg.Launcher", "keep.app/keep.app.Main", "keep.cal/keep.cal.Home"),
+                Set.of("choice.app/choice.app.Main"));
+        String filteredText = new String(filtered.textXml(), StandardCharsets.UTF_8);
+        check(filteredText.contains("ico_keep_pkg") && filteredText.contains("ico_keep_item")
+                && filteredText.contains("ico_choice") && filteredText.contains("keep.cal.Home"), "精简导出误删本机或自选映射");
+        check(!filteredText.contains("drop.pkg") && !filteredText.contains("drop.app")
+                && !filteredText.contains("drop.cal"), "精简导出未剔除未安装映射");
+        Set<String> used = filtered.usedDrawables();
+        check(used.contains("ico_keep_pkg") && used.contains("ico_keep_item") && used.contains("ico_choice")
+                && used.contains("calendar_d1") && used.contains("calendar_d31") && used.contains("toast_self"),
+                "usedDrawables 缺少必需图标");
+        check(!used.contains("ico_drop_pkg") && !used.contains("ico_drop_item") && !used.contains("drop_d1"),
+                "usedDrawables 包含未安装图标");
         System.out.println("PackMapping 核心与边界校验通过");
     }
 

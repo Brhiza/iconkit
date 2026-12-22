@@ -62,14 +62,13 @@ final class CustomPack {
         export(context,destination,smartisanFirst,java.util.Collections.emptyMap(),choices,tone,onProgress,cancelled);
     }
 
-    static synchronized void export(Context context,Uri destination,boolean smartisanFirst,
-            Map<String,String> seriesOverrides,Map<String,String> choices,IconTone.Profile tone,
-            Consumer<String> onProgress,AtomicBoolean cancelled) throws Exception {
+    private static int buildAndSign(Context context,OutputStream destination,boolean deviceOnly,
+            boolean smartisanFirst,Map<String,String> seriesOverrides,Map<String,String> choices,
+            IconTone.Profile tone,Consumer<String> onProgress,AtomicBoolean cancelled) throws Exception {
         Consumer<String> progress=onProgress!=null?onProgress:ignored->{};
         cleanupTempFiles(context.getCacheDir());
         progress.accept("正在核对本机应用入口");
         File tmp=File.createTempFile("toast-custom-", ".tmp",context.getCacheDir());
-        boolean saved=false;
         try {
             KeyStore store=signingStore();
             iconkit.PackMapping.Labels labels=CustomUiApps.launchers(context,false);
@@ -81,20 +80,70 @@ final class CustomPack {
                     if(e.getValue()!=null && !e.getValue().startsWith("s/")) safeChoices.put(e.getKey(),e.getValue());
                 }
             }
-            new PackWriter(labels).build(context.getApplicationInfo().sourceDir,tmp,useOriginals,
+            int iconCount=new PackWriter(labels).build(context.getApplicationInfo().sourceDir,tmp,useOriginals,
                     seriesOverrides,safeChoices,labels.entries.keySet(),progress,tone!=null && tone.hasAny()?tone:null,
-                    LocalIcons.directory(context),cancelled);
+                    LocalIcons.directory(context),cancelled,deviceOnly);
             if(cancelled!=null && cancelled.get()) throw new InterruptedIOException("已取消导出");
             progress.accept("正在使用本机密钥签名并保存");
-            OutputStream stream=context.getContentResolver().openOutputStream(destination,"wt");
-            if(stream==null) throw new IOException("无法写入，请选择其他保存位置");
-            try(OutputStream out=new BufferedOutputStream(stream,131072)) {
+            try(OutputStream out=new BufferedOutputStream(destination,131072)) {
                 ApkV2Signer.sign(tmp,out,(PrivateKey)store.getKey(KEY,null),store.getCertificate(KEY).getEncoded());
             }
-            saved=true;
+            return iconCount;
         } finally {
             tmp.delete();
+        }
+    }
+
+    static synchronized void export(Context context,Uri destination,boolean smartisanFirst,
+            Map<String,String> seriesOverrides,Map<String,String> choices,IconTone.Profile tone,
+            Consumer<String> onProgress,AtomicBoolean cancelled) throws Exception {
+        export(context,destination,false,smartisanFirst,seriesOverrides,choices,tone,onProgress,cancelled);
+    }
+
+    static synchronized int export(Context context,Uri destination,boolean deviceOnly,boolean smartisanFirst,
+            Map<String,String> seriesOverrides,Map<String,String> choices,IconTone.Profile tone,
+            Consumer<String> onProgress,AtomicBoolean cancelled) throws Exception {
+        boolean saved=false;
+        try(OutputStream stream=context.getContentResolver().openOutputStream(destination,"wt")) {
+            if(stream==null) throw new IOException("无法写入，请选择其他保存位置");
+            int count=buildAndSign(context,stream,deviceOnly,smartisanFirst,seriesOverrides,choices,tone,onProgress,cancelled);
+            saved=true;
+            return count;
+        } finally {
             if(!saved) deleteQuietly(context,destination);
+        }
+    }
+
+    static synchronized int exportToFile(Context context,File destination,boolean deviceOnly,boolean smartisanFirst,
+            Map<String,String> seriesOverrides,Map<String,String> choices,IconTone.Profile tone,
+            Consumer<String> onProgress,AtomicBoolean cancelled) throws Exception {
+        File parent=destination.getParentFile();
+        if(parent!=null && !parent.isDirectory() && !parent.mkdirs())
+            throw new IOException("无法创建缓存目录，请检查存储空间");
+        File tmpSigned=File.createTempFile("toast-signed-",".tmp",parent!=null?parent:context.getCacheDir());
+        boolean moved=false;
+        try {
+            int count;
+            try(java.io.FileOutputStream dest=new java.io.FileOutputStream(tmpSigned)) {
+                count=buildAndSign(context,dest,deviceOnly,smartisanFirst,seriesOverrides,choices,tone,onProgress,cancelled);
+            }
+            if(destination.exists() && !destination.delete())
+                throw new IOException("无法更新缓存安装包，请重试");
+            if(tmpSigned.renameTo(destination)) {
+                moved=true;
+            } else {
+                try(java.io.FileInputStream in=new java.io.FileInputStream(tmpSigned);
+                    java.io.FileOutputStream out=new java.io.FileOutputStream(destination)) {
+                    byte[] buf=new byte[65536];
+                    int n;
+                    while((n=in.read(buf))!=-1) out.write(buf,0,n);
+                }
+                moved=true;
+            }
+            return count;
+        } finally {
+            if(!moved) tmpSigned.delete();
+            else if(tmpSigned.exists()) tmpSigned.delete();
         }
     }
 }

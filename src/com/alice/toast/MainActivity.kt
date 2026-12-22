@@ -1,5 +1,6 @@
 package com.alice.toast
 
+import android.content.ActivityNotFoundException
 import android.content.ComponentCallbacks2
 import android.content.ContentProvider
 import android.content.ContentValues
@@ -12,6 +13,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
+import android.provider.Settings
+import java.io.File
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,6 +31,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.orange.core.theme.OrangeTheme
@@ -52,7 +56,11 @@ class MainActivity : ComponentActivity() {
         appState = ToastAppState(this, picking)
         savedInstanceState?.let { appState.restorePendingState(it) }
         appState.loadLibraryAsync()
-        if (!picking) appState.ensureAppsLoaded()
+        if (!picking) {
+            appState.ensureAppsLoaded()
+            appState.loadCustomWallpaperAsync()
+            appState.refreshSystemWallpaperColors()
+        }
 
         setContent {
             val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -62,6 +70,13 @@ class MainActivity : ComponentActivity() {
                 appState.setPendingImportTarget(null)
                 if (res.resultCode == RESULT_OK && uri != null && uri.scheme == "content" && targetId != null) {
                     appState.handlePickedLocalUri(uri, targetId, targetLabel.orEmpty())
+                }
+            }
+
+            val wallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+                val uri = res.data?.data
+                if (res.resultCode == RESULT_OK && uri != null && uri.scheme == "content") {
+                    appState.importPreviewWallpaper(uri)
                 }
             }
 
@@ -198,8 +213,33 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    val launchWallpaperPicker: () -> Unit = {
+                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("image/*")
+                        try { wallpaperPicker.launch(intent) }
+                        catch (_: Exception) {
+                            appState.toast("未找到系统文件选择器")
+                        }
+                    }
+
+                    val launchCustomInstall: (File, Int) -> Unit = { apkFile, iconCount ->
+                        if (!packageManager.canRequestPackageInstalls()) {
+                            appState.pendingInstallApk = apkFile
+                            appState.exportResult = ExportResultState(
+                                failed = false,
+                                message = "已打包 $iconCount 枚图标。请先允许本应用「安装未知应用」，返回后将自动唤起系统安装。",
+                                installApkFile = apkFile,
+                                needsInstallPermission = true,
+                            )
+                        } else {
+                            startApkInstaller(apkFile, iconCount)
+                        }
+                    }
+
                     OrangeScaffold(
                         modifier = Modifier.fillMaxSize(),
+                        containerColor = if (appState.liveSystemWallpaperActive) Color.Transparent else OrangeTheme.colors.pageBackground,
                         contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
                         bottomBar = {
                             if (appState.activeSubPage == null) {
@@ -212,6 +252,7 @@ class MainActivity : ComponentActivity() {
                                         startSafePadding = startSafe,
                                         endSafePadding = endSafe,
                                         bottomSafePadding = bottomSafe,
+                                        onPickWallpaper = launchWallpaperPicker,
                                     )
                                 } else {
                                     ExportActionBar(
@@ -221,9 +262,12 @@ class MainActivity : ComponentActivity() {
                                         bottomSafePadding = bottomSafe,
                                         onOpenSheet = { appState.showExportSheet = true },
                                         onQuickExport = {
-                                            val fmt = appState.resolvedExportFormat()
-                                            val devOnly = if (appState.preferredExportFormat == ExportDialog.APK) false else appState.preferredExportDeviceOnly
-                                            requestExportFile(fmt, devOnly)
+                                            if (appState.preferredExportFormat == ExportDialog.APK) {
+                                                appState.startCustomApkInstall(appState.preferredExportDeviceOnly, launchCustomInstall)
+                                            } else {
+                                                val fmt = appState.resolvedExportFormat()
+                                                requestExportFile(fmt, appState.preferredExportDeviceOnly)
+                                            }
                                         },
                                     )
                                 }
@@ -255,6 +299,7 @@ class MainActivity : ComponentActivity() {
                                 state = appState,
                                 contentPadding = contentPadding,
                                 onPickImageFile = launchImagePicker,
+                                onPickWallpaper = launchWallpaperPicker,
                             )
                         }
 
@@ -291,7 +336,11 @@ class MainActivity : ComponentActivity() {
                         }
 
                         QuickIconPickerSheet(appState)
-                        ExportSheet(appState, onExport = requestExportFile)
+                        ExportSheet(
+                            state = appState,
+                            onInstallApk = { devOnly -> appState.startCustomApkInstall(devOnly, launchCustomInstall) },
+                            onExportFile = requestExportFile,
+                        )
                         SeriesSheet(appState)
                         OverridesSheet(appState)
                         SettingsAboutSheet(appState)
@@ -317,12 +366,44 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun startApkInstaller(apkFile: File, iconCount: Int? = null) {
+        try {
+            startActivity(
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(UpdateProvider.uri(this, apkFile), UpdateProvider.TYPE)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            )
+            if (iconCount != null) appState.toast("已打包 $iconCount 枚图标，正在唤起系统安装…")
+        } catch (_: ActivityNotFoundException) {
+            appState.exportResult = ExportResultState(
+                failed = true,
+                message = "无法打开系统安装器，请检查系统安装程序是否可用，或在导出格式中选择「仅另存为 APK 文件」。",
+            )
+        } catch (_: SecurityException) {
+            appState.exportResult = ExportResultState(
+                failed = true,
+                message = "系统拒绝唤起安装器，请先允许本应用「安装未知应用」后重试。",
+                installApkFile = apkFile,
+                needsInstallPermission = true,
+            )
+        }
+    }
+
     override fun onResume() {
         super.onResume()
-        if (::appState.isInitialized && !appState.picking && appState.activeSubPage == null &&
-            Updates.shouldAutoCheck(this)
-        ) {
-            appState.checkUpdates(manual = false)
+        if (::appState.isInitialized) {
+            if (!appState.picking) appState.refreshSystemWallpaperColors()
+            val pending = appState.pendingInstallApk
+            if (pending != null && pending.isFile && packageManager.canRequestPackageInstalls()) {
+                appState.pendingInstallApk = null
+                if (appState.exportResult?.needsInstallPermission == true) {
+                    appState.exportResult = null
+                }
+                startApkInstaller(pending)
+            }
+            if (!appState.picking && appState.activeSubPage == null && Updates.shouldAutoCheck(this)) {
+                appState.checkUpdates(manual = false)
+            }
         }
     }
 

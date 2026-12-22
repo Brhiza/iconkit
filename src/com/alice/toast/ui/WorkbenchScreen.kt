@@ -73,7 +73,9 @@ internal fun WorkbenchScreen(
     state: ToastAppState,
     contentPadding: PaddingValues,
     onPickImageFile: (CustomUiApps.Entry) -> Unit,
+    onPickWallpaper: () -> Unit,
 ) {
+    val colors = OrangeTheme.colors
     val isExpanded = OrangeTheme.windowInfo.useTwoPaneLayout
 
     OrangeTwoPaneLayout(
@@ -84,6 +86,7 @@ internal fun WorkbenchScreen(
                 state = state,
                 contentPadding = contentPadding,
                 isExpanded = isExpanded,
+                onPickWallpaper = onPickWallpaper,
             )
         },
         detailPane = {
@@ -91,6 +94,10 @@ internal fun WorkbenchScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .then(
+                        if (state.liveSystemWallpaperActive) Modifier.background(colors.pageBackground.copy(alpha = 0.90f))
+                        else Modifier,
+                    )
                     .padding(
                         top = contentPadding.calculateTopPadding(),
                         end = contentPadding.calculateEndPadding(layoutDir) + 16.dp,
@@ -125,7 +132,7 @@ internal fun WorkbenchScreen(
                             )
                         }
                         else -> {
-                            AppearanceSidePane(state)
+                            AppearanceSidePane(state, onPickWallpaper = onPickWallpaper)
                         }
                     }
                 }
@@ -139,6 +146,7 @@ private fun WorkbenchMasterPane(
     state: ToastAppState,
     contentPadding: PaddingValues,
     isExpanded: Boolean,
+    onPickWallpaper: () -> Unit,
 ) {
     val colors = OrangeTheme.colors
     val layoutDir = LocalLayoutDirection.current
@@ -171,141 +179,159 @@ private fun WorkbenchMasterPane(
                 end = if (isExpanded) 12.dp else contentPadding.calculateEndPadding(layoutDir) + 16.dp,
             ),
     ) {
-        // Slim 48dp single-row header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            ToastIconImage(
-                loader = state.iconLoader,
-                key = "t/toast_self",
-                tone = null,
-                size = 28.dp,
-            )
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OrangeText(
-                    text = Product.NAME,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Spacer(Modifier.width(4.dp))
+        val headerContent: @Composable () -> Unit = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // Slim 48dp single-row header
                 Row(
                     modifier = Modifier
-                        .clip(G2RoundedCornerShape(8.dp))
-                        .clickable { state.showAboutSheet = true }
-                        .padding(horizontal = 5.dp, vertical = 3.dp),
+                        .fillMaxWidth()
+                        .height(48.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    OrangeText(
-                        text = "v${state.versionName}",
-                        fontSize = 11.sp,
-                        color = colors.textTertiary,
-                        maxLines = 1,
+                    ToastIconImage(
+                        loader = state.iconLoader,
+                        key = "t/toast_self",
+                        tone = null,
+                        size = 28.dp,
                     )
-                    if (state.hasPendingUpdateReminder) {
-                        Spacer(Modifier.width(3.dp))
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(colors.primary),
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OrangeText(
+                            text = Product.NAME,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
+                        Spacer(Modifier.width(4.dp))
+                        Row(
+                            modifier = Modifier
+                                .clip(G2RoundedCornerShape(8.dp))
+                                .clickable { state.showAboutSheet = true }
+                                .padding(horizontal = 5.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            OrangeText(
+                                text = "v${state.versionName}",
+                                fontSize = 11.sp,
+                                color = colors.textTertiary,
+                                maxLines = 1,
+                            )
+                            if (state.hasPendingUpdateReminder) {
+                                Spacer(Modifier.width(3.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(colors.primary),
+                                )
+                            }
+                        }
+                    }
+
+                    OrangeButton(
+                        onClick = { state.openFeedback(redrawOnly = false) },
+                        enabled = !state.exportBusy,
+                        style = OrangeButtonStyle.Secondary,
+                        minHeight = 32.dp,
+                        cornerRadius = 10.dp,
+                        containerColor = if (feedbackBadge > 0) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill,
+                        contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp),
+                    ) {
+                        ToastFeedbackIcon(
+                            size = 15.dp,
+                            tint = if (feedbackBadge > 0) colors.primary else colors.textPrimary,
+                        )
+                        if (feedbackBadge > 0) {
+                            Spacer(Modifier.width(4.dp))
+                            OrangeText(
+                                text = "$feedbackBadge",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.primary,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+
+                    if (state.workbenchView == WorkbenchView.MY_APPS && !searchOpen) {
+                        OrangeIconButton(
+                            onClick = { state.ensureAppsLoaded(force = true) },
+                            enabled = !state.appsLoading,
+                            size = 34.dp,
+                            useGlass = false,
+                        ) {
+                            ToastRefreshIcon(size = 16.dp, tint = colors.textPrimary)
+                        }
+                    }
+
+                    OrangeIconButton(
+                        onClick = {
+                            if (searchOpen) {
+                                if (state.workbenchView == WorkbenchView.MY_APPS) state.appsQuery = "" else state.libraryQuery = ""
+                                searchOpen = false
+                            } else {
+                                searchOpen = true
+                            }
+                        },
+                        size = 34.dp,
+                        selected = searchOpen,
+                        useGlass = false,
+                    ) {
+                        if (searchOpen) {
+                            ToastCloseIcon(size = 15.dp, tint = colors.primary)
+                        } else {
+                            ToastSearchIcon(size = 16.dp, tint = colors.textPrimary)
+                        }
                     }
                 }
-            }
 
-            OrangeButton(
-                onClick = { state.openFeedback(redrawOnly = false) },
-                enabled = !state.exportBusy,
-                style = OrangeButtonStyle.Secondary,
-                minHeight = 32.dp,
-                cornerRadius = 10.dp,
-                containerColor = if (feedbackBadge > 0) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill,
-                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp),
-            ) {
-                ToastFeedbackIcon(
-                    size = 15.dp,
-                    tint = if (feedbackBadge > 0) colors.primary else colors.textPrimary,
+                Spacer(Modifier.height(4.dp))
+
+                // Locked-height view switch
+                OrangeSegmentedTabRow(
+                    tabs = WorkbenchView.entries.map { it.label },
+                    selectedIndex = state.workbenchView.ordinal,
+                    onTabSelected = { state.workbenchView = WorkbenchView.entries[it] },
+                    height = 38.dp,
                 )
-                if (feedbackBadge > 0) {
-                    Spacer(Modifier.width(4.dp))
-                    OrangeText(
-                        text = "$feedbackBadge",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.primary,
-                        maxLines = 1,
+
+                if (searchOpen) {
+                    Spacer(Modifier.height(8.dp))
+                    OrangeSearchBar(
+                        query = if (state.workbenchView == WorkbenchView.MY_APPS) state.appsQuery else state.libraryQuery,
+                        onQueryChange = {
+                            if (state.workbenchView == WorkbenchView.MY_APPS) state.appsQuery = it else state.libraryQuery = it
+                        },
+                        placeholder = if (state.workbenchView == WorkbenchView.MY_APPS) "搜索应用名、包名或启动类" else "搜索应用、分类或包名",
+                        useGlass = true,
                     )
                 }
-            }
 
-            if (state.workbenchView == WorkbenchView.MY_APPS && !searchOpen) {
-                OrangeIconButton(
-                    onClick = { state.ensureAppsLoaded(force = true) },
-                    enabled = !state.appsLoading,
-                    size = 34.dp,
-                    useGlass = false,
-                ) {
-                    ToastRefreshIcon(size = 16.dp, tint = colors.textPrimary)
-                }
-            }
+                Spacer(Modifier.height(8.dp))
 
-            OrangeIconButton(
-                onClick = {
-                    if (searchOpen) {
-                        if (state.workbenchView == WorkbenchView.MY_APPS) state.appsQuery = "" else state.libraryQuery = ""
-                        searchOpen = false
-                    } else {
-                        searchOpen = true
-                    }
-                },
-                size = 34.dp,
-                selected = searchOpen,
-                useGlass = false,
+                StyleQuickBar(state = state, isExpanded = isExpanded, onPickWallpaper = onPickWallpaper)
+            }
+        }
+        if (state.liveSystemWallpaperActive) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+                    .clip(G2RoundedCornerShape(18.dp))
+                    .background(colors.pageBackground.copy(alpha = 0.88f))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
             ) {
-                if (searchOpen) {
-                    ToastCloseIcon(size = 15.dp, tint = colors.primary)
-                } else {
-                    ToastSearchIcon(size = 16.dp, tint = colors.textPrimary)
-                }
+                headerContent()
             }
+        } else {
+            headerContent()
         }
-
-        Spacer(Modifier.height(4.dp))
-
-        // Locked-height view switch
-        OrangeSegmentedTabRow(
-            tabs = WorkbenchView.entries.map { it.label },
-            selectedIndex = state.workbenchView.ordinal,
-            onTabSelected = { state.workbenchView = WorkbenchView.entries[it] },
-            height = 38.dp,
-        )
-
-        if (searchOpen) {
-            Spacer(Modifier.height(8.dp))
-            OrangeSearchBar(
-                query = if (state.workbenchView == WorkbenchView.MY_APPS) state.appsQuery else state.libraryQuery,
-                onQueryChange = {
-                    if (state.workbenchView == WorkbenchView.MY_APPS) state.appsQuery = it else state.libraryQuery = it
-                },
-                placeholder = if (state.workbenchView == WorkbenchView.MY_APPS) "搜索应用名、包名或启动类" else "搜索应用、分类或包名",
-                useGlass = true,
-            )
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        StyleQuickBar(state = state, isExpanded = isExpanded)
 
         Spacer(Modifier.height(6.dp))
 
@@ -340,7 +366,11 @@ private fun WorkbenchMasterPane(
 }
 
 @Composable
-private fun StyleQuickBar(state: ToastAppState, isExpanded: Boolean) {
+private fun StyleQuickBar(
+    state: ToastAppState,
+    isExpanded: Boolean,
+    onPickWallpaper: () -> Unit,
+) {
     val backdrop = state.effectiveBackdrop()
     val global = state.effectiveGlobalTone()
     val overrideCount = state.toneProfile.overrideCount()
@@ -397,6 +427,29 @@ private fun StyleQuickBar(state: ToastAppState, isExpanded: Boolean) {
                     }
                 },
             )
+        }
+        if (backdrop.useGlassShowcase()) {
+            item(key = "wallpaper") {
+                val shortMode = state.previewBackdropMode.label.removeSuffix("壁纸")
+                OrangeChip(
+                    label = "壁纸 · $shortMode",
+                    selected = state.previewBackdropMode != PreviewBackdropMode.PRESET,
+                    minHeight = 32.dp,
+                    onClick = {
+                        when (state.previewBackdropMode) {
+                            PreviewBackdropMode.SYSTEM -> {
+                                if (state.customWallpaperBitmap != null) {
+                                    state.setPreviewBackdropModeValue(PreviewBackdropMode.CUSTOM)
+                                } else {
+                                    onPickWallpaper()
+                                }
+                            }
+                            PreviewBackdropMode.CUSTOM -> state.setPreviewBackdropModeValue(PreviewBackdropMode.PRESET)
+                            PreviewBackdropMode.PRESET -> state.setPreviewBackdropModeValue(PreviewBackdropMode.SYSTEM)
+                        }
+                    },
+                )
+            }
         }
         if (!state.seriesIcons.isEmpty()) {
             item(key = "series") {
@@ -523,17 +576,23 @@ private fun MyAppsContent(
                 }
             }
             else -> {
+                val activeBackdrop = state.effectiveBackdrop()
+                val useGlassWall = activeBackdrop.useGlassShowcase()
+                val showcaseShape = G2RoundedCornerShape(22.dp)
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .orangeOverScroll(),
-                        contentPadding = PaddingValues(
-                            top = 2.dp,
-                            bottom = contentPadding.calculateBottomPadding() + (if (multiSelect) 72.dp else 12.dp),
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
+                    val listBody: @Composable () -> Unit = {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .orangeOverScroll(),
+                            contentPadding = PaddingValues(
+                                start = if (useGlassWall) 8.dp else 0.dp,
+                                end = if (useGlassWall) 8.dp else 0.dp,
+                                top = if (useGlassWall) 8.dp else 2.dp,
+                                bottom = contentPadding.calculateBottomPadding() + (if (multiSelect) 72.dp else 12.dp),
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                         if (state.appsFilter == AppsFilter.PENDING && pendingIds.isNotEmpty() && !multiSelect) {
                             item(key = "pending_batch_cta") {
                                 OrangeCard(
@@ -576,86 +635,180 @@ private fun MyAppsContent(
                             val markedRedraw = key != null && key.startsWith("t/") && state.hasRedraw(key.substring(2))
                             val isSelected = state.selectedApp?.id == app.id && isExpanded
                             val isChecked = app.id in selectedIds
-
-                            OrangeCard(
-                                containerColor = when {
-                                    multiSelect && isChecked -> colors.primary.copy(alpha = 0.09f)
-                                    isSelected -> colors.primary.copy(alpha = 0.08f)
-                                    else -> colors.cardSurface
+                            val rowBackdrop = state.effectiveBackdropFor(key)
+                            val rowGlass = useGlassWall && key != null && rowBackdrop.useGlassShowcase()
+                            val clickMod = Modifier.combinedClickable(
+                                onClick = {
+                                    if (multiSelect) {
+                                        if (isChecked) selectedIds.remove(app.id) else selectedIds.add(app.id)
+                                    } else {
+                                        onSelectApp(app)
+                                    }
                                 },
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                                modifier = Modifier.combinedClickable(
-                                    onClick = {
-                                        if (multiSelect) {
-                                            if (isChecked) selectedIds.remove(app.id) else selectedIds.add(app.id)
-                                        } else {
-                                            onSelectApp(app)
-                                        }
-                                    },
-                                    onLongClick = {
-                                        if (!multiSelect) {
-                                            multiSelect = true
-                                            selectedIds.clear()
-                                            selectedIds.add(app.id)
-                                        }
-                                    },
-                                ),
-                            ) {
+                                onLongClick = {
+                                    if (!multiSelect) {
+                                        multiSelect = true
+                                        selectedIds.clear()
+                                        selectedIds.add(app.id)
+                                    }
+                                },
+                            )
+
+                            if (rowGlass) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(G2RoundedCornerShape(16.dp))
+                                        .then(clickMod)
+                                        .padding(horizontal = 2.dp, vertical = 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    AppEntryIcon(
-                                        state = state,
-                                        app = app,
-                                        key = key,
-                                        tone = tone,
-                                        plainSize = 46.dp,
-                                        showcaseSize = 50.dp,
-                                        showcaseCorner = 14.dp,
-                                        showcaseIconSize = 42.dp,
-                                    )
-                                    Spacer(Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        OrangeText(
-                                            text = app.label,
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = colors.textPrimary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        OrangeText(
-                                            text = app.id,
-                                            fontSize = 11.sp,
-                                            color = colors.textSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Spacer(Modifier.height(5.dp))
-                                        AppStatusTags(
-                                            app = app,
+                                    Box(modifier = Modifier.size(54.dp), contentAlignment = Alignment.Center) {
+                                        ToastIconImage(
+                                            loader = state.iconLoader,
                                             key = key,
-                                            saved = saved,
-                                            seriesHit = seriesHit,
-                                            prefer = prefer,
-                                            hasOverride = hasOverride,
-                                            markedRedraw = markedRedraw,
+                                            tone = tone,
+                                            size = 52.dp,
+                                            backdrop = rowBackdrop,
                                         )
                                     }
-                                    if (multiSelect) {
-                                        Spacer(Modifier.width(8.dp))
-                                        OrangeCheckbox(
-                                            checked = isChecked,
-                                            onCheckedChange = { checked ->
-                                                if (checked && app.id !in selectedIds) selectedIds.add(app.id)
-                                                else if (!checked) selectedIds.remove(app.id)
-                                            },
+                                    Spacer(Modifier.width(10.dp))
+                                    OrangeCard(
+                                        modifier = Modifier.weight(1f),
+                                        containerColor = when {
+                                            multiSelect && isChecked -> colors.primary.copy(alpha = 0.18f)
+                                            isSelected -> colors.primary.copy(alpha = 0.16f)
+                                            else -> colors.cardSurface.copy(alpha = 0.84f)
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                OrangeText(
+                                                    text = app.label,
+                                                    fontSize = 15.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = colors.textPrimary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                OrangeText(
+                                                    text = app.id,
+                                                    fontSize = 11.sp,
+                                                    color = colors.textSecondary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                Spacer(Modifier.height(5.dp))
+                                                AppStatusTags(
+                                                    app = app,
+                                                    key = key,
+                                                    saved = saved,
+                                                    seriesHit = seriesHit,
+                                                    prefer = prefer,
+                                                    hasOverride = hasOverride,
+                                                    markedRedraw = markedRedraw,
+                                                )
+                                            }
+                                            if (multiSelect) {
+                                                Spacer(Modifier.width(8.dp))
+                                                OrangeCheckbox(
+                                                    checked = isChecked,
+                                                    onCheckedChange = { checked ->
+                                                        if (checked && app.id !in selectedIds) selectedIds.add(app.id)
+                                                        else if (!checked) selectedIds.remove(app.id)
+                                                    },
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                OrangeCard(
+                                    containerColor = when {
+                                        multiSelect && isChecked -> colors.primary.copy(alpha = 0.09f)
+                                        isSelected -> colors.primary.copy(alpha = 0.08f)
+                                        else -> colors.cardSurface
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                                    modifier = clickMod,
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        AppEntryIcon(
+                                            state = state,
+                                            app = app,
+                                            key = key,
+                                            tone = tone,
+                                            plainSize = 46.dp,
+                                            showcaseSize = 50.dp,
+                                            showcaseCorner = 14.dp,
+                                            showcaseIconSize = 42.dp,
                                         )
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            OrangeText(
+                                                text = app.label,
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = colors.textPrimary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            OrangeText(
+                                                text = app.id,
+                                                fontSize = 11.sp,
+                                                color = colors.textSecondary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Spacer(Modifier.height(5.dp))
+                                            AppStatusTags(
+                                                app = app,
+                                                key = key,
+                                                saved = saved,
+                                                seriesHit = seriesHit,
+                                                prefer = prefer,
+                                                hasOverride = hasOverride,
+                                                markedRedraw = markedRedraw,
+                                            )
+                                        }
+                                        if (multiSelect) {
+                                            Spacer(Modifier.width(8.dp))
+                                            OrangeCheckbox(
+                                                checked = isChecked,
+                                                onCheckedChange = { checked ->
+                                                    if (checked && app.id !in selectedIds) selectedIds.add(app.id)
+                                                    else if (!checked) selectedIds.remove(app.id)
+                                                },
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
+                        }
+                    }
+
+                    if (useGlassWall) {
+                        GlassShowcaseSurface(
+                            state = state,
+                            allowLiveWindow = true,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(showcaseShape)
+                                .border(1.dp, Color.White.copy(alpha = 0.14f), showcaseShape),
+                            contentAlignment = Alignment.TopStart,
+                        ) {
+                            listBody()
+                        }
+                    } else {
+                        listBody()
                     }
 
                     if (multiSelect) {
@@ -796,79 +949,90 @@ private fun LibraryContent(
                 val useGlassWall = activeBackdrop.useGlassShowcase() &&
                     !(state.libraryMode == LibraryMode.SMARTISAN && !activeBackdrop.official)
                 val showcaseShape = G2RoundedCornerShape(22.dp)
+                val gridBody: @Composable () -> Unit = {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 78.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .orangeOverScroll(),
+                        contentPadding = PaddingValues(
+                            start = if (useGlassWall) 8.dp else 0.dp,
+                            end = if (useGlassWall) 8.dp else 0.dp,
+                            top = if (useGlassWall) 10.dp else 2.dp,
+                            bottom = contentPadding.calculateBottomPadding() + 12.dp,
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
+                            val isOrig = state.isOriginal(icon)
+                            val key = state.libraryPreviewKey(icon)
+                            val tone = state.effectiveToneFor(key)
+                            val hasOverride = state.toneProfile.hasOverride(key)
+                            val markedRedraw = !isOrig && state.hasRedraw(icon.id)
+                            val isSelected = state.selectedIcon?.id == icon.id && isExpanded
 
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 78.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .then(
-                            if (useGlassWall) {
-                                Modifier
-                                    .clip(showcaseShape)
-                                    .background(GlassShowcaseBrush)
-                                    .border(1.dp, Color.White.copy(alpha = 0.10f), showcaseShape)
-                            } else Modifier,
-                        )
-                        .orangeOverScroll(),
-                    contentPadding = PaddingValues(
-                        start = if (useGlassWall) 8.dp else 0.dp,
-                        end = if (useGlassWall) 8.dp else 0.dp,
-                        top = if (useGlassWall) 10.dp else 2.dp,
-                        bottom = contentPadding.calculateBottomPadding() + 12.dp,
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
-                        val isOrig = state.isOriginal(icon)
-                        val key = state.libraryPreviewKey(icon)
-                        val tone = state.effectiveToneFor(key)
-                        val hasOverride = state.toneProfile.hasOverride(key)
-                        val markedRedraw = !isOrig && state.hasRedraw(icon.id)
-                        val isSelected = state.selectedIcon?.id == icon.id && isExpanded
-
-                        Column(
-                            modifier = Modifier
-                                .clip(G2RoundedCornerShape(14.dp))
-                                .background(
-                                    if (isSelected) {
-                                        if (useGlassWall) Color.White.copy(alpha = 0.16f) else colors.primary.copy(alpha = 0.12f)
-                                    } else Color.Transparent,
-                                )
-                                .clickable { onIconClick(icon) }
-                                .padding(horizontal = 4.dp, vertical = 7.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Box(modifier = Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-                                ToastIconImage(
-                                    loader = state.iconLoader,
-                                    key = key,
-                                    tone = tone,
-                                    size = 54.dp,
-                                    backdrop = state.effectiveBackdropFor(key),
-                                )
-                                if (markedRedraw || hasOverride) {
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .size(8.dp)
-                                            .clip(CircleShape)
-                                            .background(if (markedRedraw) colors.destructive else colors.primary),
+                            Column(
+                                modifier = Modifier
+                                    .clip(G2RoundedCornerShape(14.dp))
+                                    .background(
+                                        if (isSelected) {
+                                            if (useGlassWall) Color.White.copy(alpha = 0.16f) else colors.primary.copy(alpha = 0.12f)
+                                        } else Color.Transparent,
                                     )
+                                    .clickable { onIconClick(icon) }
+                                    .padding(horizontal = 4.dp, vertical = 7.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Box(modifier = Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+                                    ToastIconImage(
+                                        loader = state.iconLoader,
+                                        key = key,
+                                        tone = tone,
+                                        size = 54.dp,
+                                        backdrop = state.effectiveBackdropFor(key),
+                                    )
+                                    if (markedRedraw || hasOverride) {
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .size(8.dp)
+                                                .clip(CircleShape)
+                                                .background(if (markedRedraw) colors.destructive else colors.primary),
+                                        )
+                                    }
                                 }
+                                Spacer(Modifier.height(4.dp))
+                                OrangeText(
+                                    text = icon.shortLabel,
+                                    fontSize = 11.sp,
+                                    color = if (useGlassWall) Color.White else colors.textPrimary,
+                                    style = if (useGlassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
                             }
-                            Spacer(Modifier.height(4.dp))
-                            OrangeText(
-                                text = icon.shortLabel,
-                                fontSize = 11.sp,
-                                color = if (useGlassWall) Color.White else colors.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
                         }
+                    }
+                }
+                if (useGlassWall) {
+                    GlassShowcaseSurface(
+                        state = state,
+                        allowLiveWindow = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .clip(showcaseShape)
+                            .border(1.dp, Color.White.copy(alpha = 0.14f), showcaseShape),
+                        contentAlignment = Alignment.TopStart,
+                    ) {
+                        gridBody()
+                    }
+                } else {
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                        gridBody()
                     }
                 }
             }
