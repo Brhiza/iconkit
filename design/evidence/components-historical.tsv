@@ -2387,7 +2387,7 @@ os_vibebazi	org.chromium.webapk.a38dfb9697413f7b0_v2	org.chromium.webapk.shell_a
 os_vibebazi	org.chromium.webapk.a38dfb9697413f7b0_v2	org.chromium.webapk.shell_apk.h2o.H2OMainActivity	Chromium 模板入口 · manifests-1.4.4	1.4.4
 os_syzw	org.chromium.webapk.ae8c31d8bd94e8d1a_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	Chromium 模板入口 · manifests-1.4.4	1.4.4
 os_syzw	org.chromium.webapk.ae8c31d8bd94e8d1a_v2	org.chromium.webapk.shell_apk.h2o.H2OMainActivity	Chromium 模板入口 · manifests-1.4.4	1.4.4
-toast_self	com.alice.toast	com.alice.toast.MainActivity	AndroidManifest.xml	1.5.1
+app_toast_skeuomorphic	com.alice.toast	com.alice.toast.MainActivity	AndroidManifest.xml	1.5.1
 toast_newpipe	org.schabi.newpipe	org.schabi.newpipe.MainActivity	F-Droid activity	1.6.0
 toast_libretube	com.github.libretube	com.github.libretube.IconBird	F-Droid alias (optional)	1.6.0
 toast_libretube	com.github.libretube	com.github.libretube.IconLegacy	F-Droid alias (optional)	1.6.0
