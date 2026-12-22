@@ -1,6 +1,6 @@
 # 吐司图标包框架
 
-Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘子 UI](https://github.com/Brhiza/orange-ui)（`orange-ui`），提供启动组件映射、个性版 APK 签名及静态主题导出。完整应用见 [吐司拟物](https://github.com/Brhiza/tusi-icons/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/tusi-icons/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/tusi-icons/tree/pack/voxel) · [吐司流光](https://github.com/Brhiza/tusi-icons/tree/pack/flow) · [吐司轻拟物](https://github.com/Brhiza/tusi-icons/tree/pack/light) · [吐司玻璃](https://github.com/Brhiza/tusi-icons/tree/pack/glass) · [吐司方物](https://github.com/Brhiza/tusi-icons/tree/pack/fangwu)。
+Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘子 UI](https://github.com/Brhiza/orange-ui)（`orange-ui`），提供启动组件映射、个性版 APK 签名及静态主题导出。完整应用见 [吐司拟物](https://github.com/Brhiza/tusi-icons/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/tusi-icons/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/tusi-icons/tree/pack/voxel) · [吐司轻拟物](https://github.com/Brhiza/tusi-icons/tree/pack/light) · [吐司玻璃](https://github.com/Brhiza/tusi-icons/tree/pack/glass) · [吐司方物](https://github.com/Brhiza/tusi-icons/tree/pack/fangwu)。
 
 ## Java
 
