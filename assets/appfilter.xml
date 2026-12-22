@@ -8266,4 +8266,17 @@
   <item component="ComponentInfo{org.lsposed.corepatch/org.lsposed.corepatch.LauncherAlias}" drawable="app_core_patch_n" />
   <item component="ComponentInfo{org.chromium.webapk.aca86c329078bcff5_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="os_sydf" />
   <item component="ComponentInfo{top.ltfan.notdeveloper/top.ltfan.notdeveloper.ui.activity.MainActivity}" drawable="app_notdeveloper" />
+  <item component="ComponentInfo{app.nectarlink/app.nectarlink.android.ui.MainActivity}" drawable="app_nectarlink" />
+  <item component="ComponentInfo{app.reeden/app.reeden.MainActivityAlias}" drawable="app_reeden" />
+  <item component="ComponentInfo{com.cfpha2.pugu9s/com.fgjs.vpn.ui.SplashActivity}" drawable="app_xingchi_vpn" />
+  <item component="ComponentInfo{com.geelygalaxy.customer/com.geely.galaxy.main.activity.GalaxySplashActivity}" drawable="app_geely_galaxy" />
+  <item component="ComponentInfo{com.geosun.geo8app/com.geosun.geo8app.MainActivity}" drawable="app_geosun_geo8" />
+  <item component="ComponentInfo{com.k7k7.goujihd/com.duole.games.sdk.launcher.ui.SplashActivity}" drawable="app_duole_gouji" />
+  <item component="ComponentInfo{com.laobai.freezerfont/com.laobai.appfreezer.LauncherLight}" drawable="app_galaxy_font" />
+  <item component="ComponentInfo{com.tmc.chailvtong/com.tmc.chailvtong.login.activity.SplashActivity}" drawable="app_gongwu_home" />
+  <item component="ComponentInfo{com.yokia.app.doudownloader/com.yokia.app.dydownloader.MainActivity}" drawable="app_dou_downloader" />
+  <item component="ComponentInfo{com.ziipin.homeinn/com.ziipin.homeinn.activity.SplashActivity}" drawable="app_btg_homeinn" />
+  <item component="ComponentInfo{com.znxh.medolife/com.znxh.smallbubble.splash.SplashActivity}" drawable="app_midu_space" />
+  <item component="ComponentInfo{site.hlib.uMTF1/org.qtproject.qt5.android.bindings.QtActivity}" drawable="app_umtf1" />
+  <item component="ComponentInfo{tk.zwander.samsungfirmwaredownloader/tk.zwander.samsungfirmwaredownloader.MainActivity}" drawable="app_bifrost" />
 </resources>

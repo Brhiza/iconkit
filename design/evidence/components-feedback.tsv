@@ -1025,3 +1025,16 @@ app_orange_status_bar	com.vos.signallite	com.vos.signallite.Launcher	反馈 1.2.
 app_core_patch_n	org.lsposed.corepatch	org.lsposed.corepatch.LauncherAlias	反馈 1.1，按反馈名称、包名、启动类与附图适配；未独立核验设备
 os_sydf	org.chromium.webapk.aca86c329078bcff5_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1，Chrome WebAPK 实机入口；复用已有时月东方图标
 app_notdeveloper	top.ltfan.notdeveloper	top.ltfan.notdeveloper.ui.activity.MainActivity	反馈 1.7.0，按反馈名称、包名、启动类与附图适配；未独立核验设备
+app_nectarlink	app.nectarlink	app.nectarlink.android.ui.MainActivity	用户反馈 0.1.7 · 启动入口 · 待真机复核
+app_reeden	app.reeden	app.reeden.MainActivityAlias	用户反馈 2.0.0 · 启动入口 · 待真机复核
+app_xingchi_vpn	com.cfpha2.pugu9s	com.fgjs.vpn.ui.SplashActivity	用户反馈 2.1.8 · 启动入口 · 待真机复核
+app_geely_galaxy	com.geelygalaxy.customer	com.geely.galaxy.main.activity.GalaxySplashActivity	用户反馈 2.0.0 · 启动入口 · 待真机复核
+app_geosun_geo8	com.geosun.geo8app	com.geosun.geo8app.MainActivity	用户反馈 1.0.23 · 启动入口 · 待真机复核
+app_duole_gouji	com.k7k7.goujihd	com.duole.games.sdk.launcher.ui.SplashActivity	用户反馈 2.34.0 · 启动入口 · 待真机复核
+app_galaxy_font	com.laobai.freezerfont	com.laobai.appfreezer.LauncherLight	用户反馈 2.7.6 · 启动入口 · 待真机复核
+app_gongwu_home	com.tmc.chailvtong	com.tmc.chailvtong.login.activity.SplashActivity	用户反馈 4.0.3.4 · 启动入口 · 待真机复核
+app_dou_downloader	com.yokia.app.doudownloader	com.yokia.app.dydownloader.MainActivity	用户反馈 2.6.1 · 启动入口 · 待真机复核
+app_btg_homeinn	com.ziipin.homeinn	com.ziipin.homeinn.activity.SplashActivity	用户反馈 11.16.0 · 启动入口 · 待真机复核
+app_midu_space	com.znxh.medolife	com.znxh.smallbubble.splash.SplashActivity	用户反馈 2.5.18 · 启动入口 · 待真机复核
+app_umtf1	site.hlib.uMTF1	org.qtproject.qt5.android.bindings.QtActivity	用户反馈 2025.005 · 启动入口 · 待真机复核
+app_bifrost	tk.zwander.samsungfirmwaredownloader	tk.zwander.samsungfirmwaredownloader.MainActivity	用户反馈 2.1.0 · 启动入口 · 待真机复核
