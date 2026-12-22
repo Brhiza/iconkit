@@ -48,6 +48,7 @@ internal fun AppearanceLiveDock(
     startSafePadding: Dp,
     endSafePadding: Dp,
     bottomSafePadding: Dp,
+    onPickWallpaper: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val rawTab = state.inlineAppearanceTab ?: return
@@ -96,6 +97,7 @@ internal fun AppearanceLiveDock(
                 state.cancelInlineAppearance()
                 state.showOverridesSheet = true
             },
+            onPickWallpaper = onPickWallpaper,
             scrollableModifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = if (expandedAdvanced) 380.dp else 240.dp)
@@ -150,6 +152,7 @@ internal fun AppearanceLiveDock(
 @Composable
 internal fun AppearanceSidePane(
     state: ToastAppState,
+    onPickWallpaper: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = OrangeTheme.colors
@@ -197,6 +200,7 @@ internal fun AppearanceSidePane(
             expandedAdvanced = expandedAdvanced,
             onToggleAdvanced = { expandedAdvanced = !expandedAdvanced },
             onOpenOverrides = { state.showOverridesSheet = true },
+            onPickWallpaper = onPickWallpaper,
             scrollableModifier = Modifier.fillMaxWidth(),
         )
 
@@ -236,6 +240,7 @@ private fun AppearanceEditorContent(
     expandedAdvanced: Boolean,
     onToggleAdvanced: () -> Unit,
     onOpenOverrides: () -> Unit,
+    onPickWallpaper: () -> Unit,
     scrollableModifier: Modifier,
 ) {
     val colors = OrangeTheme.colors
@@ -295,6 +300,34 @@ private fun AppearanceEditorContent(
                         if (backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM) {
                             BackdropColorPicker(backdrop.customColor) { color ->
                                 updateBackdrop(backdrop.copy(customColor = color))
+                            }
+                        }
+                        BackdropSectionTitle("预览壁纸")
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            PreviewBackdropMode.entries.forEach { mode ->
+                                OrangeChip(
+                                    label = mode.label,
+                                    selected = state.previewBackdropMode == mode,
+                                    minHeight = 32.dp,
+                                    onClick = {
+                                        if (mode == PreviewBackdropMode.CUSTOM && state.customWallpaperBitmap == null) {
+                                            onPickWallpaper()
+                                        } else {
+                                            state.setPreviewBackdropModeValue(mode)
+                                        }
+                                    },
+                                )
+                            }
+                            if (state.customWallpaperBitmap != null) {
+                                OrangeChip(
+                                    label = "换图",
+                                    minHeight = 32.dp,
+                                    onClick = onPickWallpaper,
+                                )
                             }
                         }
                     }
