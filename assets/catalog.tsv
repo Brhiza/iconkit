@@ -169,7 +169,7 @@ cn_xingtu	醒图	摄影	com.xt.retouch
 cn_didi	滴滴出行	出行	com.sdu.didi.psnger	s_1fd000be0681cf5034d442c8236501e6
 cn_dewu	得物	购物	com.shizhuang.duapp	
 cn_mijia	米家	智能设备	com.xiaomi.smarthome	s_22f4d14d255ce49f622fd7a4e415a013
-cn_hongguo	红果短剧	娱乐	com.phoenix.read com.phoenix.read.oversea.gp	
+cn_hongguo	红果短剧	娱乐	com.phoenix.read com.phoenix.read.oversea.gp com.hongguo.android	
 cn_maoyan	猫眼	娱乐	com.sankuai.movie	s_b5ecfd22fb2ba3a4e3c1c48e0441403c
 cn_damai	大麦	娱乐	cn.damai	s_c0fd547e2c06b2197461c0e7db539746
 cn_alipan	阿里云盘	工具	com.alicloud.databox	
@@ -2749,7 +2749,7 @@ toast_root_folksu	FolkSU	玩机工具	me.yuki.folk
 toast_root_cygisk	Cygisk	玩机工具	com.thehitman7.cygisk	
 toast_root_superuser	Superuser	玩机工具	com.koushikdutta.superuser	
 toast_root_phh	phh’s SuperUser	玩机工具	me.phh.superuser	
-toast_self	吐司图标包	个性化	com.alice.toast com.alice.toast.sugar com.alice.toast.voxel com.alice.toast.glass	
+toast_self	吐司图标包	个性化		
 toast_newpipe	NewPipe	娱乐	org.schabi.newpipe	
 toast_libretube	LibreTube	娱乐	com.github.libretube	
 toast_auxio	Auxio	娱乐	org.oxycblt.auxio	
@@ -3923,3 +3923,67 @@ app_google_antigravity	Antigravity	AI助手	com.google.android.apps.antigravity
 app_orange_status_bar	橘子状态栏	个性化	com.vos.signallite	
 app_core_patch_n	核心破解 N	玩机工具	org.lsposed.corepatch	
 app_notdeveloper	我不是开发者	玩机工具	top.ltfan.notdeveloper	
+app_nectarlink	NectarLink	工具	app.nectarlink	
+app_reeden	Reeden	阅读	app.reeden	
+app_xingchi_vpn	星驰加速	工具	com.cfpha2.pugu9s	
+app_geely_galaxy	吉利银河	出行	com.geelygalaxy.customer	
+app_geosun_geo8	GEO智能采集	办公	com.geosun.geo8app	
+app_duole_gouji	多乐够级	游戏	com.k7k7.goujihd	
+app_galaxy_font	Galaxy Font	个性化	com.laobai.freezerfont	
+app_gongwu_home	公务之家	办公	com.tmc.chailvtong	
+app_dou_downloader	抖下载	工具	com.yokia.app.doudownloader	
+app_btg_homeinn	首旅如家	出行	com.ziipin.homeinn	
+app_midu_space	密度空间	生活服务	com.znxh.medolife	
+app_umtf1	uMTF1	工具	site.hlib.uMTF1	
+app_bifrost	Bifrost	玩机工具	tk.zwander.samsungfirmwaredownloader	
+app_xsaver	XSaver	工具	com.video.tweet.fast.hd.saver.x.twitter.downloader	
+app_toast_skeuomorphic	吐司拟物图标包	个性化	com.alice.toast	
+app_toast_sugar	吐司方糖图标包	个性化	com.alice.toast.sugar	
+app_toast_voxel	吐司像素图标包	个性化	com.alice.toast.voxel	
+app_toast_light	吐司轻拟物图标包	个性化	com.alice.toast.light	
+app_toast_fangwu	吐司方物图标包	个性化	com.alice.toast.fangwu	
+app_toast_glass	吐司玻璃图标包	个性化	com.alice.toast.glass	
+app_fast_file_transfer	文件闪传	工具	app.eleven.com.fastfiletransfer	
+app_yu_tongxing	渝通行	出行	cn.com.whty.cqt	
+app_zwcad_viewer	CAD看图大师	办公	com.ZWSoft.ZWCAD	
+app_wallhaven_w	WallHaven	个性化	com.aistudio.wallhaven	
+app_afusekt	AfuseKt	娱乐	com.attempt.afusekt	
+app_cdb_sla	国家助学贷款	金融	com.cdb.sla	
+app_ykb_app	渝快办	生活服务	com.cqdcg.ykbapp	
+app_r99235_root	99235 一键 root	玩机工具	com.dsh.r99235	
+app_colortest_toolbox	穷玩组测试工具箱	工具	com.example.colortestapp	
+app_shutiao_drama	薯条短剧	娱乐	com.firecrow.read	
+app_apk_kit	APK Kit	玩机工具	com.github.ghmxr.apkextractor	
+app_trackr	追客	工具	com.github.u5151561.trackr	
+app_httpcanary	HttpCanary	玩机工具	com.guoshi.httpcanarzzz	
+app_jd_joyai	京东AI购	购物	com.jingdong.joyai.app	
+app_xifan_drama	喜番免费短剧	娱乐	com.kwai.theater	
+app_zhangjian_chuanshuo	杖剑传说	游戏	com.leiting.zjcs	
+app_xiaoyun_weather	小云天气	天气	com.ling.weather	
+app_mt_luna	Luna	工具	com.mt.luna	
+app_haimian_music	海绵音乐	娱乐	com.music.android.goat	
+app_ios27_beta	iOS27·尝鲜	个性化	com.panpandada.ios27	
+app_marco_movie	Marco Movie	娱乐	com.pilipala.marcomovie	
+app_reqable	Reqable	玩机工具	com.reqable.android	
+app_rosan_accounts	Accounts	玩机工具	com.rosan.accounts	
+app_dhizuku	Dhizuku	玩机工具	com.rosan.dhizuku	
+app_ruijie_wifibox	WiFi魔盒	工具	com.ruijie.wifim	
+app_vivo_otagrab	vivo OTA 抓包	玩机工具	com.shancha.otagrab	
+app_yiren_zhixia	异人之下	游戏	com.tencent.uc	
+app_vivo_cowork	小V Cowork	办公	com.vivo.cowork	
+app_vivo_degradesig	vivo 降级助手	玩机工具	com.vivo.degradesig	
+app_vivo_gamecast	游戏直播助手	娱乐	com.vivo.gamecast	
+app_quyue_novel	趣悦免费小说	新闻阅读	com.vivo.vreader	
+app_bloonstd6	气球塔防6	游戏	com.xd.bloonstd.taptap	
+app_sleepdown_schedule	SleepDown课程表	教育	com.xiaomanjun.sleepdownschedule	
+app_zhihui_zhonggong	智慧重工程	教育	com.yhkj.gcxy	
+app_haile_life	海乐生活	生活服务	com.yunshang.haile_life	
+app_zhisheng_weather	枳生天气	天气	com.zhisheng.weather	
+app_zhjy_study	智慧职教+	教育	com.zhjy.study	
+app_mafari_browser	Mafari	工具	dev.dsh.miuixbrowser	
+app_atvtools	atvTools	工具	dev.vodik7.atvtools	
+app_ashell	aShell	玩机工具	in.sunilpaulmathew.ashell	
+app_dsh_go	DSH Go	玩机工具	io.github.ccch1mneyyy.dsh_app	
+app_cellular_pro	Cellular-Pro	玩机工具	make.more.r2d2.cellular_pro	
+app_reshare	RESHARE	工具	top.resourceshare	
+app_winkoo	winkoo	社交	winkoo.app	

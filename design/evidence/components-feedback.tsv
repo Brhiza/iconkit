@@ -543,7 +543,6 @@ toast_mail_f8cd806ab2	com.hasmash.photoby	com.hasmash.photoby.MainActivity	反�
 toast_mail_f964191196	lock.open.com.openlock	lock.open.com.openlock.ui.SplashActivity	反馈 3.6.7，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_fcb093aa4c	com.eatos.iliquidos	com.eatos.iliquidos.MainActivity	反馈 0.0.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_fd43a8d689	com.kuro.cloudgame	com.kuro.cloudgame.module.splash.KuroSplashActivity	反馈 3.4.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-toast_self	com.alice.toast.sugar	com.alice.toast.MainActivity	反馈 1.0.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_c2a8914ad0	ai.today.android.app.cn	ai.today.android.app.MainActivity	用户反馈 1.28.0 · 启动入口 · 图像 SHA-256 bc29a757403c8c9b3fb6a4be7a23730b0e07e9c7c74b935657a8697aed0b27b3 · 待真机复核
 toast_mail_a5e806a7df	ch.duartesantos.opengym	ch.duartesantos.opengym.MainActivity	用户反馈 1.4.3 · 启动入口 · 图像 SHA-256 971650f41f756f7b3d39a7ec0001051030ef0b774adf047968c48b284cbe4a5a · 待真机复核
 toast_mail_91913bc682	cn.yingmi.qieman.hermione	cn.yingmi.qieman.hermione.MainActivity	用户反馈 4.8.136 · 启动入口 · 图像 SHA-256 21bd6f1034d5559762ab49e71d5ca85c2f34b56d8fb5b064ef771a787bf6262e · 待真机复核
@@ -689,7 +688,6 @@ toast_mail_57369c8f0a	com.a7m3p9xv.t6qk2z8.app	com.a7m3p9xv.t6qk2z8.app.MainActi
 toast_mail_e9b91eedb3	com.aeonbuy.app.aeonclient	com.lingzhi.retail.aeonclient.ui.EmptyActivity	用户反馈 2.4.10 · 启动入口 · 图像 SHA-256 e76beaa3405eee11211b51e26db43187bed9e41a7f870220f73a3c430489b832 · 待独立 APK 与真机复核
 toast_mail_5fb6f2a3c3	com.aijiangicon.cc	com.aijiangicon.cc.MainActivity	用户反馈 1.3.0 · 启动入口 · 图像 SHA-256 fbec34e8ef6ebd3b25ddb65d2f5f3f9af446c759c6993fa60febc5b86ffd4f96 · 待独立 APK 与真机复核
 toast_mail_24cd5c9456	com.airoha.twshelper	com.airoha.utapp.sdk.MainActivity	用户反馈 2.0.35 · 启动入口 · 图像 SHA-256 df8816c13bcc20bc942c194a6fe6a9ddf6f3e8150087c401dabb24fee9fd21ed · 待独立 APK 与真机复核
-toast_self	com.alice.toast.voxel	com.alice.toast.MainActivity	用户反馈 1.0.0 · 启动入口 · 图像 SHA-256 ad164341d0f4f7b69ad155b3ed04b9aa76f999d45de8a2c4983c7cb96c5cb6b4 · 待独立 APK 与真机复核
 toast_mail_b84d97be98	com.aliothmoon.maameow	com.aliothmoon.maameow.MainActivity	用户反馈 0.29.1 · 启动入口 · 图像 SHA-256 f8e8159ddfe929436b7b7358420b91e0df785a66111f65f1959fbf277ca50504 · 待独立 APK 与真机复核
 toast_mail_f73163218a	com.ameermuawiya.apksigner	com.ameermuawiya.apksigner.MainActivity	用户反馈 3.0 · 启动入口 · 图像 SHA-256 e8c5f1c72902d607d987b0b25cf9675dc71734e084f1a0487e047ed9ce55695b · 待独立 APK 与真机复核
 toast_mail_95597f4353	com.apkfab.installer	com.apkpure.installer.MainActivity	用户反馈 2.2.2 · 启动入口 · 图像 SHA-256 5b37c2d255af56b6b19162a397168865f91ae6fa9b12b76d662f57cccc76f7bf · 待独立 APK 与真机复核
@@ -1017,7 +1015,6 @@ app_hunan_tax_social_security	com.powersi.zhsw	com.powersi.powerapp.activity.Spl
 app_xiaobugu	com.sinyee.babybus.story	com.sinyee.babybus.android.privacy.LaunchActivity	用户反馈 5.8.0 · 启动入口 · 待真机复核
 app_so_novel	com.wang.sonovel	com.wang.sonovel.MainActivity	用户反馈 1.0.0 · 启动入口 · 待真机复核
 app_chogan	io.github.choganhq.chogan	io.github.choganhq.chogan.MainActivity	用户反馈 1.2.0 · 启动入口 · 待真机复核
-toast_self	com.alice.toast.glass	com.alice.toast.MainActivity	反馈 0.1.0-dev；本地 glass Manifest 核对启动类，附图对应历史启动图
 app_np_manager	com.wn.app.np	player.normal.np.activity.NPMainActivity	反馈 3.2.22，按反馈名称、包名、启动类与附图适配；未独立核验设备
 app_chunxin_edge	com.chunxin.edge	com.chunxin.edge.MainActivity	反馈 1.0.0，按反馈名称、包名、启动类与附图适配；未独立核验设备
 app_google_antigravity	com.google.android.apps.antigravity	com.google.android.apps.antigravity.mobile.MobileMainActivity	反馈 2026.12.18.1048586977，按反馈名称、包名、启动类与附图适配；未独立核验设备
@@ -1025,3 +1022,67 @@ app_orange_status_bar	com.vos.signallite	com.vos.signallite.Launcher	反馈 1.2.
 app_core_patch_n	org.lsposed.corepatch	org.lsposed.corepatch.LauncherAlias	反馈 1.1，按反馈名称、包名、启动类与附图适配；未独立核验设备
 os_sydf	org.chromium.webapk.aca86c329078bcff5_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1，Chrome WebAPK 实机入口；复用已有时月东方图标
 app_notdeveloper	top.ltfan.notdeveloper	top.ltfan.notdeveloper.ui.activity.MainActivity	反馈 1.7.0，按反馈名称、包名、启动类与附图适配；未独立核验设备
+app_nectarlink	app.nectarlink	app.nectarlink.android.ui.MainActivity	用户反馈 0.1.7 · 启动入口 · 待真机复核
+app_reeden	app.reeden	app.reeden.MainActivityAlias	用户反馈 2.0.0 · 启动入口 · 待真机复核
+app_xingchi_vpn	com.cfpha2.pugu9s	com.fgjs.vpn.ui.SplashActivity	用户反馈 2.1.8 · 启动入口 · 待真机复核
+app_geely_galaxy	com.geelygalaxy.customer	com.geely.galaxy.main.activity.GalaxySplashActivity	用户反馈 2.0.0 · 启动入口 · 待真机复核
+app_geosun_geo8	com.geosun.geo8app	com.geosun.geo8app.MainActivity	用户反馈 1.0.23 · 启动入口 · 待真机复核
+app_duole_gouji	com.k7k7.goujihd	com.duole.games.sdk.launcher.ui.SplashActivity	用户反馈 2.34.0 · 启动入口 · 待真机复核
+app_galaxy_font	com.laobai.freezerfont	com.laobai.appfreezer.LauncherLight	用户反馈 2.7.6 · 启动入口 · 待真机复核
+app_gongwu_home	com.tmc.chailvtong	com.tmc.chailvtong.login.activity.SplashActivity	用户反馈 4.0.3.4 · 启动入口 · 待真机复核
+app_dou_downloader	com.yokia.app.doudownloader	com.yokia.app.dydownloader.MainActivity	用户反馈 2.6.1 · 启动入口 · 待真机复核
+app_btg_homeinn	com.ziipin.homeinn	com.ziipin.homeinn.activity.SplashActivity	用户反馈 11.16.0 · 启动入口 · 待真机复核
+app_midu_space	com.znxh.medolife	com.znxh.smallbubble.splash.SplashActivity	用户反馈 2.5.18 · 启动入口 · 待真机复核
+app_umtf1	site.hlib.uMTF1	org.qtproject.qt5.android.bindings.QtActivity	用户反馈 2025.005 · 启动入口 · 待真机复核
+app_bifrost	tk.zwander.samsungfirmwaredownloader	tk.zwander.samsungfirmwaredownloader.MainActivity	用户反馈 2.1.0 · 启动入口 · 待真机复核
+app_xsaver	com.video.tweet.fast.hd.saver.x.twitter.downloader	com.free.videosaver.MainActivity	反馈 1.0.10，按反馈名称、包名、启动类与附图适配（去滚动年份 2026）；未独立核验设备
+app_toast_sugar	com.alice.toast.sugar	com.alice.toast.MainActivity	自有产品启动入口 · 对应独立图标 app_toast_sugar
+app_toast_voxel	com.alice.toast.voxel	com.alice.toast.MainActivity	自有产品启动入口 · 对应独立图标 app_toast_voxel
+app_toast_light	com.alice.toast.light	com.alice.toast.MainActivity	自有产品启动入口 · 对应独立图标 app_toast_light
+app_toast_fangwu	com.alice.toast.fangwu	com.alice.toast.MainActivity	自有产品启动入口 · 对应独立图标 app_toast_fangwu
+app_toast_glass	com.alice.toast.glass	com.alice.toast.MainActivity	自有产品启动入口 · 对应独立图标 app_toast_glass
+app_fast_file_transfer	app.eleven.com.fastfiletransfer	app.eleven.com.fastfiletransfer.ui.LauncherActivity	用户反馈 26.10.0 · 启动入口 · 待真机复核
+app_yu_tongxing	cn.com.whty.cqt	cn.com.whty.cqt.ui.SplashActivity	用户反馈 0.2.5.20261130 · 启动入口 · 待真机复核
+app_zwcad_viewer	com.ZWSoft.ZWCAD	com.ZWSoft.ZWCAD.Activity.ZWSplashActivity	用户反馈 5.7.0 · 启动入口 · 待真机复核
+app_wallhaven_w	com.aistudio.wallhaven	com.example.MainActivity	用户反馈 2.6.6 · 启动入口 · 待真机复核
+app_afusekt	com.attempt.afusekt	com.attempt.afusekt.LauncherAuto	用户反馈 3.4.6 · 启动入口 · 待真机复核
+app_cdb_sla	com.cdb.sla	com.csii.tech.ui.SplashActivity	用户反馈 1.0.6 · 启动入口 · 待真机复核
+app_ykb_app	com.cqdcg.ykbapp	com.cqdcg.ykbapp.product.latest.splash.SplashActivity	用户反馈 1.7.2 · 启动入口 · 待真机复核
+app_r99235_root	com.dsh.r99235	com.dsh.r99235.MainActivity	用户反馈 0.10 · 启动入口 · 待真机复核
+app_colortest_toolbox	com.example.colortestapp	com.example.colortestapp.MainActivity	用户反馈 1.99 · 启动入口 · 待真机复核
+app_shutiao_drama	com.firecrow.read	com.dragon.read.pages.splash.SplashActivity	用户反馈 8.0.1.32 · 启动入口 · 待真机复核
+app_apk_kit	com.github.ghmxr.apkextractor	com.github.ghmxr.apkextractor.activities.MainActivity	用户反馈 Build 16 · 启动入口 · 待真机复核
+app_trackr	com.github.u5151561.trackr	com.trackr.MainActivity	用户反馈 0.1.4 · 启动入口 · 待真机复核
+app_httpcanary	com.guoshi.httpcanarzzz	com.guoshi.httpcanary.ui.SplashActivity	用户反馈 3.3.6 · 启动入口 · 待真机复核
+cn_hongguo	com.hongguo.android	com.hongguo.android.MainActivity	用户反馈 0.9.3 · 同标复用 cn_hongguo · 待真机复核
+app_jd_joyai	com.jingdong.joyai.app	com.jingdong.app.mall.main.PrivacyActivity	用户反馈 16.0.50 · 启动入口 · 待真机复核
+app_xifan_drama	com.kwai.theater	com.kwai.theater.api.component.HomeActivity	用户反馈 3.12.3.2 · 启动入口 · 待真机复核
+app_zhangjian_chuanshuo	com.leiting.zjcs	com.leiting.sdk.activity.PrivacyActivity	用户反馈 1.4.1 · 启动入口 · 待真机复核
+app_xiaoyun_weather	com.ling.weather	com.ling.weather.StartActivity	用户反馈 5.6.8 · 启动入口 · 待真机复核
+app_mt_luna	com.mt.luna	com.mt.luna.activity.SplashActivity	用户反馈 1.5.3 · 启动入口 · 待真机复核
+app_haimian_music	com.music.android.goat	com.ss.android.sponge.home.impl.MainActivity	用户反馈 9.22.0 · 启动入口 · 待真机复核
+app_ios27_beta	com.panpandada.ios27	com.panpandada.ios27.MainActivity	用户反馈 1.0_Beta · 启动入口 · 待真机复核
+app_marco_movie	com.pilipala.marcomovie	com.pilipala.marcomovie.MainActivity	用户反馈 0.7.5 · 启动入口 · 待真机复核
+app_reqable	com.reqable.android	com.reqable.android.MainActivity	用户反馈 3.3.15 · 启动入口 · 待真机复核
+app_rosan_accounts	com.rosan.accounts	com.rosan.accounts.ui.activity.MainActivity	用户反馈 1.5 · 启动入口 · 待真机复核
+app_dhizuku	com.rosan.dhizuku	com.rosan.dhizuku.ui.activity.SettingsActivity	用户反馈 2.13.1 · 启动入口 · 待真机复核
+app_ruijie_wifibox	com.ruijie.wifim	cn.com.ruijie.wifibox.activity.WelcomeActivity	用户反馈 3.13.24 · 启动入口 · 待真机复核
+app_vivo_otagrab	com.shancha.otagrab	com.shancha.otagrab.MainActivity	用户反馈 3.6-json · 启动入口 · 待真机复核
+app_yiren_zhixia	com.tencent.uc	com.tencent.gcloud.msdk.core.policy.MSDKPolicyV2Activity	用户反馈 1.0.300 · 启动入口 · 待真机复核
+app_vivo_cowork	com.vivo.cowork	com.vivo.cowork.MainActivity	用户反馈 1.0.10 · 启动入口 · 待真机复核
+app_vivo_degradesig	com.vivo.degradesig	com.vivo.degradesig.ui.MainActivity	用户反馈 0.1.0 · 启动入口 · 待真机复核
+app_vivo_gamecast	com.vivo.gamecast	com.vivo.gamecast.activity.DeviceListActivity	用户反馈 3.0.3 · 启动入口 · 待真机复核
+app_quyue_novel	com.vivo.vreader	com.vivo.vreader.novel.main.NovelJumpActivity	用户反馈 5.6.0.1 · 启动入口 · 待真机复核
+app_bloonstd6	com.xd.bloonstd.taptap	com.unity3d.player.UnityPlayerActivity	用户反馈 56.3.2 · 启动入口 · 待真机复核
+app_sleepdown_schedule	com.xiaomanjun.sleepdownschedule	com.xiaomanjun.sleepdownschedule.LauncherKanbanFollow	用户反馈 2.0.5.2 · 启动入口 · 待真机复核
+app_zhihui_zhonggong	com.yhkj.gcxy	io.dcloud.PandoraEntry	用户反馈 7.09.0202 · 启动入口 · 待真机复核
+app_haile_life	com.yunshang.haile_life	com.example.hair_life_to_c.MainActivity	用户反馈 2.3.8 · 启动入口 · 待真机复核
+app_zhisheng_weather	com.zhisheng.weather	com.zhisheng.weather.IconCharacter	用户反馈 0.1.7.3 · 启动入口 · 待真机复核
+app_zhjy_study	com.zhjy.study	com.zhjy.study.activity.AdvertisingActivityNew	用户反馈 3.0.5 · 启动入口 · 待真机复核
+app_mafari_browser	dev.dsh.miuixbrowser	com.rosenii.mafari.IconDefaultV3	用户反馈 v2.2.9 · 启动入口 · 待真机复核
+app_atvtools	dev.vodik7.atvtools	dev.vodik7.atvtools.MainActivity	用户反馈 1.3.0 · 启动入口 · 待真机复核
+app_ashell	in.sunilpaulmathew.ashell	in.sunilpaulmathew.ashell.activities.aShellActivity	用户反馈 v0.28 · 启动入口 · 待真机复核
+app_dsh_go	io.github.ccch1mneyyy.dsh_app	io.github.ccch1mneyyy.dsh_app.LauncherMist	用户反馈 1.9.2 · 启动入口 · 待真机复核
+app_cellular_pro	make.more.r2d2.cellular_pro	make.more.r2d2.cellular_pro.activity.SplashGuideActivity	用户反馈 1.9.10.1 · 启动入口 · 待真机复核
+app_reshare	top.resourceshare	top.resourceshare.MainActivity	用户反馈 2.0.4-20261018223457 · 启动入口 · 待真机复核
+app_winkoo	winkoo.app	winkoo.app.MainActivity	用户反馈 1.3.1 · 启动入口 · 待真机复核
