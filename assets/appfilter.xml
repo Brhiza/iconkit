@@ -8258,4 +8258,12 @@
   <item component="ComponentInfo{com.sinyee.babybus.story/com.sinyee.babybus.android.privacy.LaunchActivity}" drawable="app_xiaobugu" />
   <item component="ComponentInfo{com.wang.sonovel/com.wang.sonovel.MainActivity}" drawable="app_so_novel" />
   <item component="ComponentInfo{io.github.choganhq.chogan/io.github.choganhq.chogan.MainActivity}" drawable="app_chogan" />
+  <item component="ComponentInfo{com.alice.toast.glass/com.alice.toast.MainActivity}" drawable="toast_self" />
+  <item component="ComponentInfo{com.wn.app.np/player.normal.np.activity.NPMainActivity}" drawable="app_np_manager" />
+  <item component="ComponentInfo{com.chunxin.edge/com.chunxin.edge.MainActivity}" drawable="app_chunxin_edge" />
+  <item component="ComponentInfo{com.google.android.apps.antigravity/com.google.android.apps.antigravity.mobile.MobileMainActivity}" drawable="app_google_antigravity" />
+  <item component="ComponentInfo{com.vos.signallite/com.vos.signallite.Launcher}" drawable="app_orange_status_bar" />
+  <item component="ComponentInfo{org.lsposed.corepatch/org.lsposed.corepatch.LauncherAlias}" drawable="app_core_patch_n" />
+  <item component="ComponentInfo{org.chromium.webapk.aca86c329078bcff5_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="os_sydf" />
+  <item component="ComponentInfo{top.ltfan.notdeveloper/top.ltfan.notdeveloper.ui.activity.MainActivity}" drawable="app_notdeveloper" />
 </resources>

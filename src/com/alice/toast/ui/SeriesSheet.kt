@@ -1,9 +1,7 @@
 package com.alice.toast
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,25 +29,25 @@ import androidx.compose.ui.unit.sp
 import com.orange.core.motion.orangeOverScroll
 import com.orange.core.shape.G2RoundedCornerShape
 import com.orange.core.theme.OrangeTheme
+import com.orange.ui.OrangeBottomSheet
 import com.orange.ui.OrangeCard
 import com.orange.ui.OrangeCheckbox
 import com.orange.ui.OrangeChip
 import com.orange.ui.OrangeScrollableTabRow
+import com.orange.ui.OrangeSegmentedTabRow
 import com.orange.ui.OrangeTag
 import com.orange.ui.OrangeTagTone
 import com.orange.ui.OrangeText
 
 @Composable
-internal fun SeriesIconsPage(
-    state: ToastAppState,
-    contentPadding: PaddingValues,
-    onBack: () -> Unit,
-) {
+internal fun SeriesSheet(state: ToastAppState) {
+    if (!state.showSeriesSheet) return
     val colors = OrangeTheme.colors
     val groups = state.seriesIcons.groups()
     val enabled = state.enabledSeries
     val allSelected = groups.isNotEmpty() && groups.all { it.id in enabled }
-    var previewTab by remember { mutableIntStateOf(0) }
+    var sheetTab by remember { mutableIntStateOf(0) }
+    var previewScope by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         state.ensureAppsLoaded()
@@ -69,10 +66,8 @@ internal fun SeriesIconsPage(
         map
     }
 
-    val devicePreview = remember(loadedApps, enabled, choices, prefer) {
-        loadedApps?.entries
-            ?.filter { it.isSeriesReplaced(enabled) }
-            ?: emptyList()
+    val devicePreview = remember(loadedApps, enabled) {
+        loadedApps?.entries?.filter { it.isSeriesReplaced(enabled) } ?: emptyList()
     }
     val deviceReplacedCount = remember(devicePreview, choices) {
         devicePreview.count { it.id !in choices }
@@ -81,19 +76,21 @@ internal fun SeriesIconsPage(
         state.seriesIcons.entriesFor(enabled)
     }
 
-    SubPageScaffold(
-        title = "优先使用系列图标",
-        contentPadding = contentPadding,
-        onBack = onBack,
-        trailing = if (groups.isNotEmpty()) {
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.showSeriesSheet = false },
+        title = "系列图标",
+        headerTrailing = if (groups.isNotEmpty()) {
             {
                 OrangeChip(
                     label = if (allSelected) "全关" else "全选",
                     onClick = { state.toggleAllSeries(!allSelected) },
-                    minHeight = 32.dp,
+                    minHeight = 30.dp,
                 )
             }
-        } else null,
+        } else {
+            null
+        },
     ) {
         if (groups.isEmpty()) {
             OrangeText(
@@ -102,7 +99,7 @@ internal fun SeriesIconsPage(
                 color = colors.textSecondary,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
             )
-            return@SubPageScaffold
+            return@OrangeBottomSheet
         }
 
         Row(
@@ -110,7 +107,7 @@ internal fun SeriesIconsPage(
                 .fillMaxWidth()
                 .clip(G2RoundedCornerShape(12.dp))
                 .background(colors.primary.copy(alpha = 0.08f))
-                .padding(horizontal = 12.dp, vertical = 9.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -127,20 +124,30 @@ internal fun SeriesIconsPage(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            OrangeText(
-                text = "手选优先",
-                fontSize = 11.sp,
-                color = colors.textSecondary,
-            )
+            OrangeText("手选优先", fontSize = 11.sp, color = colors.textSecondary)
         }
 
         Spacer(Modifier.height(10.dp))
 
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(bottom = 18.dp),
-        ) {
+        OrangeSegmentedTabRow(
+            tabs = listOf("选择系列", "替换预览"),
+            selectedIndex = sheetTab,
+            onTabSelected = { sheetTab = it },
+            accentSelected = true,
+            height = 38.dp,
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        if (sheetTab == 0) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .orangeOverScroll(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 8.dp),
+            ) {
                 items(groups, key = { "g_${it.id}" }) { group ->
                     val checked = group.id in enabled
                     val devCnt = deviceCounts[group.id] ?: 0
@@ -178,7 +185,7 @@ internal fun SeriesIconsPage(
                                             key = "r/$targetId",
                                             tone = null,
                                             size = 24.dp,
-                                            backdrop = state.toneProfile.resolveBackdrop("r/$targetId"),
+                                            backdrop = state.effectiveBackdropFor("r/$targetId"),
                                         )
                                     }
                                 }
@@ -191,42 +198,32 @@ internal fun SeriesIconsPage(
                         }
                     }
                 }
-
-                item(key = "preview_header") {
-                    Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                        OrangeText(
-                            text = "将替换的图标预览",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.textPrimary,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        OrangeScrollableTabRow(
-                            tabs = listOf(
-                                "本机应用 ${devicePreview.size}",
-                                "全部图库 ${catalogPreview.size}",
-                            ),
-                            selectedIndex = previewTab,
-                            onTabSelected = { previewTab = it },
-                            contentPadding = PaddingValues(horizontal = 0.dp),
-                        )
-                    }
-                }
-
-                if (previewTab == 0) {
+            }
+        } else {
+            OrangeScrollableTabRow(
+                tabs = listOf("本机应用 ${devicePreview.size}", "全部图库 ${catalogPreview.size}"),
+                selectedIndex = previewScope,
+                onTabSelected = { previewScope = it },
+                contentPadding = PaddingValues(horizontal = 0.dp),
+            )
+            Spacer(Modifier.height(8.dp))
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 380.dp)
+                    .orangeOverScroll(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 8.dp),
+            ) {
+                if (previewScope == 0) {
                     if (state.appsLoading) {
                         item(key = "dev_loading") {
-                            OrangeText(
-                                text = "正在读取本机应用…",
-                                fontSize = 12.sp,
-                                color = colors.textSecondary,
-                                modifier = Modifier.padding(vertical = 12.dp),
-                            )
+                            OrangeText("正在读取本机应用…", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(vertical = 12.dp))
                         }
                     } else if (devicePreview.isEmpty()) {
                         item(key = "dev_empty") {
                             OrangeText(
-                                text = if (enabled.isEmpty()) "开启上方任一系列即可预览本机将替换的图标。" else "当前所选系列未命中本机应用。",
+                                text = if (enabled.isEmpty()) "开启任一系列即可预览本机替换效果。" else "当前所选系列未命中本机应用。",
                                 fontSize = 12.sp,
                                 color = colors.textSecondary,
                                 modifier = Modifier.padding(vertical = 12.dp),
@@ -234,29 +231,21 @@ internal fun SeriesIconsPage(
                         }
                     } else {
                         items(devicePreview, key = { "dp_${it.id}" }) { app ->
-                            val isManual = app.id in choices
-                            val origKey = app.key(prefer)
-                            val targetKey = "r/${app.seriesTarget}"
                             SeriesPreviewRow(
                                 state = state,
                                 title = app.label,
                                 subtitle = app.id,
-                                seriesName = app.seriesName ?: "",
-                                beforeKey = origKey,
-                                afterKey = targetKey,
-                                manualKept = isManual,
+                                seriesName = app.seriesName.orEmpty(),
+                                beforeKey = app.key(prefer),
+                                afterKey = "r/${app.seriesTarget}",
+                                manualKept = app.id in choices,
                             )
                         }
                     }
                 } else {
                     if (catalogPreview.isEmpty()) {
                         item(key = "cat_empty") {
-                            OrangeText(
-                                text = "开启上方任一系列即可预览图库将替换的图标。",
-                                fontSize = 12.sp,
-                                color = colors.textSecondary,
-                                modifier = Modifier.padding(vertical = 12.dp),
-                            )
+                            OrangeText("开启任一系列即可预览图库替换效果。", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(vertical = 12.dp))
                         }
                     } else {
                         items(catalogPreview, key = { "cp_${it.iconId}" }) { entry ->
@@ -275,6 +264,7 @@ internal fun SeriesIconsPage(
             }
         }
     }
+}
 
 @Composable
 private fun SeriesPreviewRow(
@@ -295,9 +285,9 @@ private fun SeriesPreviewRow(
             ToastIconImage(
                 loader = state.iconLoader,
                 key = beforeKey,
-                tone = state.toneProfile.resolve(beforeKey),
+                tone = state.effectiveToneFor(beforeKey),
                 size = 38.dp,
-                backdrop = state.toneProfile.resolveBackdrop(beforeKey),
+                backdrop = state.effectiveBackdropFor(beforeKey),
             )
             OrangeText(
                 text = "→",
@@ -309,9 +299,9 @@ private fun SeriesPreviewRow(
             ToastIconImage(
                 loader = state.iconLoader,
                 key = afterKey,
-                tone = state.toneProfile.resolve(afterKey),
+                tone = state.effectiveToneFor(afterKey),
                 size = 38.dp,
-                backdrop = state.toneProfile.resolveBackdrop(afterKey),
+                backdrop = state.effectiveBackdropFor(afterKey),
             )
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {

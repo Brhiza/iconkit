@@ -25,7 +25,7 @@ SERIES_IDS = frozenset({
 })
 PACK_TIERS = {
     'release': ('toast', 'sugar', 'voxel'),
-    'developing': ('flow', 'light', 'glass', 'fangwu'),
+    'developing': ('light', 'glass', 'fangwu'),
 }
 
 

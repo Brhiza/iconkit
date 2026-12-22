@@ -495,3 +495,25 @@ fun ToastCloseIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimar
         drawLine(color, Offset(6f * u, 6f * u), Offset(18f * u, 18f * u), st.width, StrokeCap.Round)
         drawLine(color, Offset(18f * u, 6f * u), Offset(6f * u, 18f * u), st.width, StrokeCap.Round)
     }
+
+@Composable
+fun ToastChevronDownIcon(size: Dp = 16.dp, tint: Color = OrangeTheme.colors.textSecondary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        val p = Path().apply {
+            moveTo(6.5f * u, 9.5f * u)
+            lineTo(12f * u, 15f * u)
+            lineTo(17.5f * u, 9.5f * u)
+        }
+        drawPath(p, color, style = st)
+    }
+
+@Composable
+fun ToastChevronUpIcon(size: Dp = 16.dp, tint: Color = OrangeTheme.colors.textSecondary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        val p = Path().apply {
+            moveTo(6.5f * u, 14.5f * u)
+            lineTo(12f * u, 9f * u)
+            lineTo(17.5f * u, 14.5f * u)
+        }
+        drawPath(p, color, style = st)
+    }
