@@ -230,8 +230,7 @@ final class IconBackdrop {
     boolean isEnabled() { return style != STYLE_NONE; }
 
     boolean needsDarkPreview() {
-        return isEnabled() && style == STYLE_LIQUID_GLASS && glassTint != GLASS_TINT_SMOKE
-                && !(glassTint == GLASS_TINT_CUSTOM && fillOpacity >= 55 && relativeLuminance(customColor) < 0.25);
+        return isEnabled() && style == STYLE_LIQUID_GLASS;
     }
 
     float iconScaleFactor() { return iconScale / 100f; }
