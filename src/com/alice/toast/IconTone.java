@@ -254,7 +254,7 @@ final class IconTone implements PackWriter.Transform {
         }
 
         int overrideCount() { return overrides.size(); }
-        boolean hasAny() { return !global.isDefault() || backdrop.isEnabled() || !overrides.isEmpty(); }
+        boolean hasAny() { return !global.isDefault() || (Product.BACKDROP && backdrop.isEnabled()) || !overrides.isEmpty(); }
 
         @Override public boolean applies(String key) {
             return resolve(key) != null || resolveBackdrop(key) != null;
