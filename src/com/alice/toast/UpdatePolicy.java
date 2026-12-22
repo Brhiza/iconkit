@@ -1,6 +1,40 @@
 package com.alice.toast;
 
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
+
 final class UpdatePolicy {
+    static final class Source {
+        final String name;
+        final String url;
+        final boolean allowRedirect;
+
+        Source(String name, String url, boolean allowRedirect) {
+            this.name = name;
+            this.url = url;
+            this.allowRedirect = allowRedirect;
+        }
+    }
+
+    private static final Pattern MIRROR_PREFIX = Pattern.compile("^https://[a-z0-9.-]+/$");
+    private static final Pattern FALLBACK_BASE = Pattern.compile(
+        "^https://github\\.com/Brhiza/[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+/([A-Za-z0-9_][A-Za-z0-9_.-]*\\.apk)$"
+    );
+
+    static final List<Source> DEFAULT_MIRRORS = Collections.unmodifiableList(Arrays.asList(
+        new Source("GH-Proxy", "https://gh-proxy.com/", true),
+        new Source("GH-Proxy ORG", "https://gh-proxy.org/", true),
+        new Source("GH-Proxy CDN", "https://cdn.gh-proxy.org/", true),
+        new Source("GH-Proxy EdgeOne", "https://edgeone.gh-proxy.org/", true),
+        new Source("FastGit", "https://fastgit.cc/", true)
+    ));
+
     static boolean due(boolean automatic,int pending,int installed,long last,long now) {
         return (automatic || pending>=installed) && (last==0 || now<last || now-last>=86400000L);
     }
@@ -19,5 +53,102 @@ final class UpdatePolicy {
 
     static String endpoint(String id) {
         return "https://download.tusi.cc/apps/"+id+"/android/";
+    }
+
+    static List<String> manifestEndpoints(String id) {
+        return Collections.unmodifiableList(Arrays.asList(
+            "https://download.tusi.cc/apps/" + id + "/android/latest.json",
+            "https://tusi.cc/apps/" + id + "/android/latest.json"
+        ));
+    }
+
+    static boolean validMirrorPrefix(String prefix) {
+        if (prefix == null || !MIRROR_PREFIX.matcher(prefix).matches()) return false;
+        try {
+            URI uri = URI.create(prefix);
+            return "https".equals(uri.getScheme())
+                && uri.getHost() != null
+                && !uri.getHost().isEmpty()
+                && uri.getRawUserInfo() == null
+                && uri.getPort() == -1
+                && "/".equals(uri.getRawPath())
+                && uri.getRawQuery() == null
+                && uri.getRawFragment() == null;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    static boolean validFallbackUrl(String fallbackUrl, String file) {
+        if (fallbackUrl == null || file == null || file.isEmpty()) return false;
+        if (fallbackUrl.contains("?") || fallbackUrl.contains("#") || fallbackUrl.contains("..")) return false;
+        java.util.regex.Matcher matcher = FALLBACK_BASE.matcher(fallbackUrl);
+        if (!matcher.matches() || !file.equals(matcher.group(1))) return false;
+        try {
+            URI uri = URI.create(fallbackUrl);
+            return "https".equals(uri.getScheme())
+                && "github.com".equals(uri.getHost())
+                && uri.getRawUserInfo() == null
+                && uri.getPort() == -1
+                && uri.getRawQuery() == null
+                && uri.getRawFragment() == null;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    static List<Source> candidateSources(String apkUrl, String fallbackUrl, String file, List<Source> remoteMirrors) {
+        List<Source> result = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        if (validFallbackUrl(fallbackUrl, file)) {
+            List<Source> mirrorsToUse = new ArrayList<>();
+            if (remoteMirrors != null) {
+                for (Source m : remoteMirrors) {
+                    if (m != null && m.name != null && !m.name.trim().isEmpty() && validMirrorPrefix(m.url)) {
+                        mirrorsToUse.add(new Source(m.name.trim(), m.url, true));
+                    }
+                }
+            }
+            if (mirrorsToUse.isEmpty()) {
+                mirrorsToUse.addAll(DEFAULT_MIRRORS);
+            }
+            for (Source m : mirrorsToUse) {
+                String full = m.url + fallbackUrl;
+                if (seen.add(full)) {
+                    result.add(new Source(m.name, full, true));
+                }
+            }
+            if (apkUrl != null && !apkUrl.isEmpty() && seen.add(apkUrl)) {
+                result.add(new Source("吐司主线路", apkUrl, false));
+            }
+            if (seen.add(fallbackUrl)) {
+                result.add(new Source("GitHub 直连", fallbackUrl, true));
+            }
+        } else if (apkUrl != null && !apkUrl.isEmpty()) {
+            result.add(new Source("吐司主线路", apkUrl, false));
+        }
+        return result;
+    }
+
+    static String resolveSafeRedirect(String currentUrl, String location, boolean allowLocalHttp) {
+        if (location == null || location.trim().isEmpty()) return null;
+        try {
+            URI base = URI.create(currentUrl);
+            URI target = base.resolve(location.trim());
+            String scheme = target.getScheme();
+            String host = target.getHost();
+            if (scheme == null || host == null || host.isEmpty() || target.getRawUserInfo() != null) {
+                return null;
+            }
+            if ("https".equalsIgnoreCase(scheme)) {
+                return target.toString();
+            }
+            if (allowLocalHttp && "http".equalsIgnoreCase(scheme) && "127.0.0.1".equals(host)) {
+                return target.toString();
+            }
+            return null;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 }
