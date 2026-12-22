@@ -6,6 +6,7 @@ from xml.etree import ElementTree as ET
 
 NS = '{http://schemas.android.com/apk/res/android}'
 SMARTISAN_DEFAULT_STYLES = frozenset({'toast', 'light'})
+BACKDROP_DEFAULT_STYLES = frozenset({'glass'})
 RELEASE_MODES = frozenset({'full', 'on_demand'})
 
 
@@ -14,12 +15,14 @@ class Product:
         self.root = Path(root).resolve()
         config = json.loads((self.root/'pack.json').read_text(encoding='utf-8'))
         required = {'style', 'updates', 'grade'}
-        optional = {'smartisan', 'release_mode'}
+        optional = {'smartisan', 'backdrop', 'release_mode'}
         keys = set(config)
         if not required <= keys or not keys <= (required | optional) or type(config['grade']) is not bool:
-            raise ValueError('pack.json 必须指定 style、updates 和布尔值 grade（可选 smartisan、release_mode）')
+            raise ValueError('pack.json 必须指定 style、updates 和布尔值 grade（可选 smartisan、backdrop、release_mode）')
         if 'smartisan' in config and type(config['smartisan']) is not bool:
             raise ValueError('pack.json 中 smartisan 必须为布尔值')
+        if 'backdrop' in config and type(config['backdrop']) is not bool:
+            raise ValueError('pack.json 中 backdrop 必须为布尔值')
         release_mode = config.get('release_mode', 'full')
         if release_mode not in RELEASE_MODES:
             raise ValueError('pack.json 中 release_mode 仅允许 full 或 on_demand')
@@ -27,6 +30,7 @@ class Product:
         self.updates = config['updates']
         self.grade = config['grade']
         self.smartisan = config.get('smartisan', self.style in SMARTISAN_DEFAULT_STYLES)
+        self.backdrop = config.get('backdrop', self.style in BACKDROP_DEFAULT_STYLES)
         self.release_mode = release_mode
         self.on_demand = release_mode == 'on_demand'
         if self.style == 'toast' and self.on_demand:
@@ -62,4 +66,5 @@ class Product:
         constants = [f'    static final String {k}={json.dumps(v,ensure_ascii=False)};' for k,v in fields.items()]
         constants.append('    static final boolean DEVELOPMENT='+str('-dev' in self.version).lower()+';')
         constants.append('    static final boolean SMARTISAN='+str(self.smartisan).lower()+';')
+        constants.append('    static final boolean BACKDROP='+str(self.backdrop).lower()+';')
         return 'package com.alice.toast;\nfinal class Product {\n'+'\n'.join(constants)+'\n}\n'

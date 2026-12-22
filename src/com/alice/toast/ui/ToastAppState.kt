@@ -36,6 +36,18 @@ const val TOAST_ALL = "全部"
 const val TOAST_NO_LAUNCHER = "无独立入口"
 const val TOAST_COPYRIGHT = "锤子原版图标版权归锤子科技所有"
 
+internal enum class WorkbenchView(val label: String) {
+    MY_APPS("本机应用"),
+    LIBRARY("全部图库"),
+}
+
+internal enum class AppsFilter(val label: String) {
+    ALL("全部"),
+    PENDING("待适配"),
+    CUSTOM("已自选"),
+    BY_PACKAGE("按包名"),
+}
+
 internal enum class AppearanceTab(val label: String) {
     BACKDROP("底板"),
     TONE("调色"),
@@ -80,6 +92,8 @@ data class ToastIconEntry(
 
 data class SingleToneTarget(val key: String, val label: String)
 data class RedrawTarget(val iconId: String, val iconName: String, val component: String, val appLabel: String)
+@Immutable
+internal data class IconVariantOption(val key: String, val label: String)
 data class FeedbackSession(
     val redrawOnly: Boolean,
     val focusedAppId: String? = null,
@@ -88,12 +102,9 @@ data class FeedbackSession(
 
 internal sealed class AppSubPage {
     data class Feedback(val session: FeedbackSession) : AppSubPage()
-    data object Series : AppSubPage()
     data class InstalledPackPicker(val target: CustomUiApps.Entry) : AppSubPage()
-    data object Overrides : AppSubPage()
 }
 data class LocalConfirmState(val bitmap: Bitmap, val entryId: String, val entryLabel: String)
-internal data class ExportConfirmState(val format: ExportDialog)
 data class ExportResultState(val failed: Boolean, val message: String)
 
 internal class ToastAppState(
@@ -116,7 +127,7 @@ internal class ToastAppState(
         listOf(LibraryMode.ORIGINAL, LibraryMode.GENERIC, LibraryMode.FAVORITES)
     }
 
-    var selectedTab by mutableIntStateOf(0)
+    var workbenchView by mutableStateOf(WorkbenchView.MY_APPS)
     var libraryMode by mutableStateOf(LibraryMode.ORIGINAL)
     var librarySection by mutableStateOf(TOAST_ALL)
     var libraryQuery by mutableStateOf("")
@@ -125,6 +136,11 @@ internal class ToastAppState(
     var library by mutableStateOf<List<ToastIconEntry>>(emptyList())
         private set
     private var libraryIds: Set<String> = emptySet()
+    private var libraryById: Map<String, ToastIconEntry> = emptyMap()
+    private var aliasToBase: Map<String, String> = emptyMap()
+    private var altVariantsByBaseId: Map<String, List<ToastIconEntry>> = emptyMap()
+    private var baseByAltId: Map<String, ToastIconEntry> = emptyMap()
+    private var officialByPkg: Map<String, List<ToastIconEntry>> = emptyMap()
     private var keyLabels: Map<String, String> = emptyMap()
     var defaultOriginalReady by mutableStateOf(false)
         private set
@@ -135,7 +151,7 @@ internal class ToastAppState(
         private set
     var appsLoading by mutableStateOf(false)
     var appsError by mutableStateOf<String?>(null)
-    var appsFilter by mutableIntStateOf(0)
+    var appsFilter by mutableStateOf(AppsFilter.ALL)
     var appsQuery by mutableStateOf("")
 
     var choices by mutableStateOf<Map<String, String>>(loadInitialChoices())
@@ -154,10 +170,9 @@ internal class ToastAppState(
         private set
     var vivoCompat192 by mutableStateOf(packPrefs.getBoolean("vivo_compat_192", false))
         private set
-
-    var choosingTarget by mutableStateOf<String?>(null)
+    var preferredExportFormat by mutableStateOf(loadPreferredExportFormat())
         private set
-    var choosingLabel by mutableStateOf<String?>(null)
+    var preferredExportDeviceOnly by mutableStateOf(packPrefs.getBoolean("last_export_device_only", true))
         private set
 
     // Active detail selections (used by both TwoPane on foldable/tablet and BottomSheet on phone)
@@ -167,16 +182,20 @@ internal class ToastAppState(
     // Modal sheets & dialogs
     var showIconDetailSheet by mutableStateOf(false)
     var showAppDetailSheet by mutableStateOf(false)
-    var appearanceSheetTab by mutableStateOf<AppearanceTab?>(null)
     var inlineAppearanceTab by mutableStateOf<AppearanceTab?>(null)
+    var sideAppearanceTab by mutableStateOf(if (Product.BACKDROP) AppearanceTab.BACKDROP else AppearanceTab.TONE)
     var liveBackdropDraft by mutableStateOf<IconBackdrop?>(null)
     var liveToneDraft by mutableStateOf<IconTone?>(null)
     var activeSubPage by mutableStateOf<AppSubPage?>(null)
     var hasPendingChanges by mutableStateOf(packPrefs.getBoolean("pending_export_changes", false))
         private set
+    var quickPickerTarget by mutableStateOf<CustomUiApps.Entry?>(null)
+    var showExportSheet by mutableStateOf(false)
+    var showSeriesSheet by mutableStateOf(false)
+    var showOverridesSheet by mutableStateOf(false)
+    var showAboutSheet by mutableStateOf(false)
     var singleToneTarget by mutableStateOf<SingleToneTarget?>(null)
     var redrawTarget by mutableStateOf<RedrawTarget?>(null)
-    var exportConfirm by mutableStateOf<ExportConfirmState?>(null)
     var installedPacksMap by mutableStateOf<Map<String, String>>(emptyMap())
     var openingPackTitle by mutableStateOf<String?>(null)
         private set
@@ -246,6 +265,31 @@ internal class ToastAppState(
         return TreeSet(raw)
     }
 
+    private fun loadPreferredExportFormat(): ExportDialog {
+        val raw = packPrefs.getString("last_export_format", null) ?: return ExportDialog.APK
+        val parsed = runCatching { ExportDialog.valueOf(raw) }.getOrNull() ?: return ExportDialog.APK
+        return if (parsed == ExportDialog.COMPAT) ExportDialog.VIVO else parsed
+    }
+
+    fun rememberExportPreference(format: ExportDialog, deviceOnly: Boolean) {
+        val normalized = if (format == ExportDialog.COMPAT) ExportDialog.VIVO else format
+        preferredExportFormat = normalized
+        val editor = packPrefs.edit().putString("last_export_format", normalized.name)
+        if (normalized != ExportDialog.APK) {
+            preferredExportDeviceOnly = deviceOnly
+            editor.putBoolean("last_export_device_only", deviceOnly)
+        }
+        editor.apply()
+    }
+
+    fun setPreferredExportDeviceOnlyValue(deviceOnly: Boolean) {
+        preferredExportDeviceOnly = deviceOnly
+        packPrefs.edit().putBoolean("last_export_device_only", deviceOnly).apply()
+    }
+
+    fun resolvedExportFormat(base: ExportDialog = preferredExportFormat): ExportDialog =
+        if (base == ExportDialog.VIVO && vivoCompat192) ExportDialog.COMPAT else base
+
     fun toast(msg: String) {
         Toast.makeText(appContext, msg, Toast.LENGTH_LONG).show()
     }
@@ -302,18 +346,59 @@ internal class ToastAppState(
                         }
                     }
                 }
+                val aliasMap = HashMap<String, String>()
+                try {
+                    BufferedReader(InputStreamReader(appContext.assets.open("aliases.tsv"), StandardCharsets.UTF_8)).use { r ->
+                        var row = r.readLine()
+                        while (row != null) {
+                            if (row.isNotEmpty()) {
+                                val f = row.split('\t')
+                                if (f.size >= 2 && f[0].isNotEmpty() && f[1].isNotEmpty()) {
+                                    aliasMap[f[0]] = f[1]
+                                }
+                            }
+                            row = r.readLine()
+                        }
+                    }
+                } catch (_: IOException) {}
                 val ids = HashSet<String>()
+                val byId = HashMap<String, ToastIconEntry>()
+                val primaryByName = HashMap<String, ToastIconEntry>()
                 val labels = HashMap<String, String>()
                 val secs = TreeSet<String>(Collator.getInstance(Locale.CHINA))
+                val offByPkg = HashMap<String, MutableList<ToastIconEntry>>()
                 for (icon in data) {
                     if (!icon.officialOnly) {
                         ids.add(icon.id)
+                        byId[icon.id] = icon
                         labels.putIfAbsent("t/${icon.id}", icon.name)
+                        if (!icon.name.contains(" · 备选") && !icon.id.contains("_v")) {
+                            primaryByName.putIfAbsent(icon.name, icon)
+                        }
+                    } else if (Product.SMARTISAN) {
+                        icon.packages.split(' ').forEach { pkg ->
+                            if (pkg.isNotEmpty()) offByPkg.getOrPut(pkg) { ArrayList() }.add(icon)
+                        }
                     }
                     if (icon.original.isNotEmpty()) {
                         labels.putIfAbsent("s/${icon.original}", icon.name)
                     }
                     secs.add(icon.section)
+                }
+                val altsByBase = HashMap<String, MutableList<ToastIconEntry>>()
+                val baseByAlt = HashMap<String, ToastIconEntry>()
+                val altSuffix = Regex("^(.+)_v[0-9a-zA-Z]+$")
+                for (icon in data) {
+                    if (icon.officialOnly) continue
+                    val idMatch = altSuffix.matchEntire(icon.id)?.groupValues?.get(1)
+                    val baseFromId = idMatch?.let { byId[it] }
+                    val baseFromName = if (baseFromId == null && icon.name.contains(" · 备选")) {
+                        primaryByName[icon.name.substringBefore(" · 备选")]
+                    } else null
+                    val base = (baseFromId ?: baseFromName)?.takeIf { it.id != icon.id } ?: continue
+                    val list = altsByBase.getOrPut(base.id) { ArrayList() }
+                    if (list.none { it.id == icon.id }) list.add(icon)
+                    baseByAlt.putIfAbsent(icon.id, base)
                 }
                 secs.add(TOAST_NO_LAUNCHER)
                 val loadedSeries = try {
@@ -321,10 +406,19 @@ internal class ToastAppState(
                 } catch (_: IOException) {
                     SeriesIcons.EMPTY
                 }
+                for (entry in loadedSeries.entries()) {
+                    val baseName = labels["t/${entry.iconId}"] ?: entry.iconId
+                    labels.putIfAbsent("r/${entry.targetId}", "$baseName · ${entry.seriesName}系列")
+                }
                 val defOrigReady = Product.SMARTISAN && iconLoader.hasOriginalAsset("s_7c5bef4db09e4f29884bbba9eb28469c")
                 runOnMain {
                     library = data
                     libraryIds = ids
+                    libraryById = byId
+                    aliasToBase = aliasMap
+                    altVariantsByBaseId = altsByBase
+                    baseByAltId = baseByAlt
+                    officialByPkg = offByPkg
                     keyLabels = labels
                     seriesIcons = loadedSeries
                     defaultOriginalReady = defOrigReady
@@ -379,13 +473,17 @@ internal class ToastAppState(
         return row.joinToString("\t")
     }
 
-    fun isOriginal(icon: ToastIconEntry): Boolean {
+    fun isOriginal(icon: ToastIconEntry): Boolean = isOriginalForMode(icon, libraryMode)
+
+    fun isOriginalForMode(icon: ToastIconEntry, mode: LibraryMode): Boolean {
         if (!Product.SMARTISAN) return false
-        val useFavOrig = libraryMode == LibraryMode.FAVORITES && favPrefs.getBoolean("original_${icon.id}", false)
-        return icon.replaced(icon.officialOnly || libraryMode == LibraryMode.SMARTISAN || useFavOrig)
+        val useFavOrig = mode == LibraryMode.FAVORITES && favPrefs.getBoolean("original_${icon.id}", false)
+        return icon.replaced(icon.officialOnly || mode == LibraryMode.SMARTISAN || useFavOrig)
     }
 
-    fun inLibraryMode(icon: ToastIconEntry): Boolean = when (libraryMode) {
+    fun inLibraryMode(icon: ToastIconEntry): Boolean = inLibraryMode(icon, libraryMode)
+
+    fun inLibraryMode(icon: ToastIconEntry, mode: LibraryMode): Boolean = when (mode) {
         LibraryMode.GENERIC -> icon.id.startsWith("generic_")
         LibraryMode.SMARTISAN -> Product.SMARTISAN && icon.original.isNotEmpty()
         LibraryMode.FAVORITES -> favPrefs.getBoolean(icon.id, false) &&
@@ -490,14 +588,6 @@ internal class ToastAppState(
         activeSubPage = AppSubPage.Feedback(FeedbackSession(redrawOnly, focusedAppId, preselectedAppIds))
     }
 
-    fun openSeries() {
-        activeSubPage = AppSubPage.Series
-    }
-
-    fun openOverrides() {
-        activeSubPage = AppSubPage.Overrides
-    }
-
     fun closeSubPage() {
         openPackIconsJob?.cancel()
         openPackIconsJob = null
@@ -516,19 +606,41 @@ internal class ToastAppState(
         packPrefs.edit().putBoolean("pending_export_changes", false).apply()
     }
 
-    fun openAppearance(tab: AppearanceTab = AppearanceTab.BACKDROP) {
-        inlineAppearanceTab = null
-        appearanceSheetTab = tab
-    }
-
     fun openInlineAppearance(tab: AppearanceTab) {
-        if (inlineAppearanceTab == tab) {
+        val target = if (Product.BACKDROP) tab else AppearanceTab.TONE
+        if (inlineAppearanceTab == target) {
             cancelInlineAppearance()
             return
         }
         if (liveBackdropDraft == null) liveBackdropDraft = toneProfile.backdrop
         if (liveToneDraft == null) liveToneDraft = toneProfile.global
-        inlineAppearanceTab = tab
+        sideAppearanceTab = target
+        inlineAppearanceTab = target
+    }
+
+    fun ensureAppearanceDraftInitialized() {
+        if (liveBackdropDraft == null) liveBackdropDraft = toneProfile.backdrop
+        if (liveToneDraft == null) liveToneDraft = toneProfile.global
+    }
+
+    fun hasAppearanceDraftChanges(): Boolean {
+        val bd = liveBackdropDraft
+        val td = liveToneDraft
+        val bdChanged = Product.BACKDROP && bd != null && bd.cacheKey() != toneProfile.backdrop.cacheKey()
+        val tdChanged = td != null && td.encode() != toneProfile.global.encode()
+        return bdChanged || tdChanged
+    }
+
+    fun resetBackdropDraft() {
+        val cur = effectiveBackdrop()
+        liveBackdropDraft = IconBackdrop.defaultPresetFor(cur.style).copy(
+            official = false,
+            local = false,
+        )
+    }
+
+    fun resetToneDraft() {
+        liveToneDraft = IconTone.DEFAULT
     }
 
     fun updateBackdropDraft(next: IconBackdrop) {
@@ -558,13 +670,8 @@ internal class ToastAppState(
         liveToneDraft = null
     }
 
-    fun promoteInlineToFineSheet() {
-        val tab = inlineAppearanceTab ?: AppearanceTab.BACKDROP
-        inlineAppearanceTab = null
-        appearanceSheetTab = tab
-    }
-
-    fun effectiveBackdrop(): IconBackdrop = liveBackdropDraft ?: toneProfile.backdrop
+    fun effectiveBackdrop(): IconBackdrop =
+        if (!Product.BACKDROP) IconBackdrop.NONE else liveBackdropDraft ?: toneProfile.backdrop
 
     fun effectiveGlobalTone(): IconTone = liveToneDraft ?: toneProfile.global
 
@@ -577,6 +684,7 @@ internal class ToastAppState(
     }
 
     fun effectiveBackdropFor(key: String?): IconBackdrop? {
+        if (!Product.BACKDROP) return null
         val b = effectiveBackdrop()
         return b.takeIf { it.applies(key) }
     }
@@ -593,7 +701,123 @@ internal class ToastAppState(
         return if (series != null) "r/${series.targetId}" else "t/${icon.id}"
     }
 
+    fun resolveBaseId(rawId: String?): String? {
+        if (rawId == null) return null
+        return aliasToBase[rawId] ?: rawId
+    }
+
+    private fun appendAltVariants(out: LinkedHashMap<String, String>, baseId: String) {
+        val alts = altVariantsByBaseId[baseId].orEmpty()
+        alts.forEachIndexed { idx, alt ->
+            val rawLabel = if (alt.name.contains(" · ")) alt.name.substringAfter(" · ") else "备选"
+            val label = if (alts.size > 1 && rawLabel == "备选") "备选 ${idx + 1}" else rawLabel
+            out.putIfAbsent("t/${alt.id}", label)
+        }
+    }
+
+    private fun appendOfficialVariants(
+        out: LinkedHashMap<String, String>,
+        primaryOriginal: String?,
+        fallbackOriginal: String?,
+        pkgs: Iterable<String>,
+    ) {
+        if (!Product.SMARTISAN) return
+        var offCount = 0
+        fun addOfficial(orig: String?, entryName: String? = null) {
+            if (orig.isNullOrEmpty()) return
+            val key = "s/$orig"
+            if (key in out) return
+            offCount++
+            val label = when {
+                offCount == 1 -> "锤子原版"
+                entryName != null && entryName.contains(" · ") -> entryName.substringAfter(" · ")
+                else -> "原版 $offCount"
+            }
+            out[key] = label
+        }
+        addOfficial(primaryOriginal)
+        addOfficial(fallbackOriginal)
+        for (pkg in pkgs) {
+            if (pkg.isEmpty()) continue
+            officialByPkg[pkg]?.forEach { entry ->
+                addOfficial(entry.original, entry.name)
+            }
+        }
+    }
+
+    fun variantsForApp(app: CustomUiApps.Entry): List<IconVariantOption> {
+        val out = LinkedHashMap<String, String>()
+        val rawToast = app.toast
+        val baseId = resolveBaseId(rawToast)
+        if (rawToast != null) {
+            val primaryKey = if (baseId != null && baseId in libraryIds) "t/$baseId" else "t/$rawToast"
+            out.putIfAbsent(primaryKey, "吐司原创")
+        }
+        if (baseId != null) {
+            appendAltVariants(out, baseId)
+        }
+        if (app.seriesTarget != null) {
+            val sLabel = if (!app.seriesName.isNullOrEmpty()) "${app.seriesName}系列" else "系列"
+            out.putIfAbsent("r/${app.seriesTarget}", sLabel)
+        } else if (baseId != null) {
+            seriesIcons.entryFor(baseId)?.let { se ->
+                out.putIfAbsent("r/${se.targetId}", "${se.seriesName}系列")
+            }
+        }
+        val appPkg = app.id.substringBefore('/')
+        appendOfficialVariants(
+            out = out,
+            primaryOriginal = app.original,
+            fallbackOriginal = baseId?.let { libraryById[it]?.original },
+            pkgs = listOf(appPkg),
+        )
+        return out.map { (k, v) -> IconVariantOption(k, v) }
+    }
+
+    fun variantsForIcon(icon: ToastIconEntry): List<IconVariantOption> {
+        val base = when {
+            icon.id in baseByAltId -> baseByAltId[icon.id]!!
+            icon.officialOnly -> {
+                val pkgs = icon.packages.split(' ').filter { it.isNotEmpty() }.toSet()
+                library.firstOrNull { entry ->
+                    !entry.officialOnly && pkgs.isNotEmpty() &&
+                        entry.packages.split(' ').any { it in pkgs }
+                } ?: icon
+            }
+            else -> icon
+        }
+        val out = LinkedHashMap<String, String>()
+        if (!base.officialOnly) {
+            out.putIfAbsent("t/${base.id}", "吐司原创")
+            appendAltVariants(out, base.id)
+            seriesIcons.entryFor(base.id)?.let { se ->
+                out.putIfAbsent("r/${se.targetId}", "${se.seriesName}系列")
+            }
+        }
+        val pkgs = (base.packages.split(' ') + icon.packages.split(' ')).filter { it.isNotEmpty() }.distinct()
+        appendOfficialVariants(
+            out = out,
+            primaryOriginal = base.original.takeIf { it.isNotEmpty() },
+            fallbackOriginal = icon.original.takeIf { it.isNotEmpty() },
+            pkgs = pkgs,
+        )
+        return out.map { (k, v) -> IconVariantOption(k, v) }
+    }
+
+    fun matchedAppForIcon(icon: ToastIconEntry): CustomUiApps.Entry? {
+        val loaded = apps?.entries ?: return null
+        val base = baseByAltId[icon.id] ?: icon
+        val pkgs = (base.packages.split(' ') + icon.packages.split(' ')).filter { it.isNotEmpty() }.toSet()
+        return loaded.firstOrNull { entry ->
+            val resolved = resolveBaseId(entry.toast)
+            (resolved != null && resolved == base.id) ||
+                (!base.officialOnly && entry.toast == icon.id) ||
+                (pkgs.isNotEmpty() && entry.id.substringBefore('/') in pkgs)
+        }
+    }
+
     fun saveBackdrop(next: IconBackdrop, message: String = "图标底板已保存") {
+        if (!Product.BACKDROP) return
         next.save(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
         liveBackdropDraft = null
@@ -602,7 +826,7 @@ internal class ToastAppState(
     }
 
     fun saveAppearance(nextBackdrop: IconBackdrop, nextTone: IconTone) {
-        nextBackdrop.save(packPrefs)
+        if (Product.BACKDROP) nextBackdrop.save(packPrefs)
         nextTone.save(packPrefs)
         toneProfile = IconTone.Profile.load(packPrefs)
         liveBackdropDraft = null
@@ -636,7 +860,7 @@ internal class ToastAppState(
         append(if (Product.SMARTISAN && preferOriginals) "锤子原版优先" else "吐司原创")
         if (enabledSeries.isNotEmpty()) append(" · 系列 ${enabledSeries.size} 类")
         if (choices.isNotEmpty()) append(" · 自选 ${choices.size}")
-        if (toneProfile.backdrop.isEnabled) append(" · ${toneProfile.backdrop.shortTag()}")
+        if (Product.BACKDROP && toneProfile.backdrop.isEnabled) append(" · ${toneProfile.backdrop.shortTag()}")
         if (!toneProfile.global.isDefault) append(" · 已调色")
         if (toneProfile.overrideCount() > 0) append(" · 单调 ${toneProfile.overrideCount()}")
     }
@@ -663,29 +887,8 @@ internal class ToastAppState(
         redrawIconIds = next.mapTo(HashSet()) { it.iconId }
     }
 
-    fun startChoosingForApp(entry: CustomUiApps.Entry) {
-        choosingTarget = entry.id
-        choosingLabel = entry.label
-        showAppDetailSheet = false
-        libraryMode = LibraryMode.ORIGINAL
-        librarySection = TOAST_ALL
-        libraryQuery = ""
-        selectedTab = 0
-    }
-
-    fun cancelChoosing() {
-        choosingTarget = null
-        choosingLabel = null
-        selectedTab = 1
-    }
-
-    fun openAppsFiltered(filter: Int) {
-        appsFilter = filter
-        selectedTab = 1
-    }
-
-    fun saveChoice(key: String, targetOverride: String? = null) {
-        val entry = targetOverride ?: choosingTarget ?: return
+    fun saveChoice(key: String, targetOverride: String? = null, successMessage: String? = null) {
+        val entry = targetOverride ?: return
         if (exportBusy) return
         val previous = choices[entry]
         appScope.launch {
@@ -703,12 +906,7 @@ internal class ToastAppState(
             }
             choices = TreeMap(choices).apply { put(entry, key) }
             markPendingChanges()
-            if (targetOverride == null) {
-                choosingTarget = null
-                choosingLabel = null
-                selectedTab = 1
-            }
-            toast("已保存，前往「导出」生成新图标包或主题即可生效")
+            toast(successMessage ?: "已更新，点底部导出即可生效")
         }
     }
 

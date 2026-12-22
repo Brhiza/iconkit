@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 
-from product import SMARTISAN_DEFAULT_STYLES
+from product import BACKDROP_DEFAULT_STYLES, SMARTISAN_DEFAULT_STYLES
 
 ROOT = Path(__file__).resolve().parents[1]
 STYLE_RE = re.compile(r'[a-z][a-z0-9_]*')
@@ -86,10 +86,15 @@ def _manifest_xml(package, name):
     )
 
 
-def _readme_md(style, name, description, smartisan, release_mode='on_demand'):
+def _readme_md(style, name, description, smartisan, backdrop=False, release_mode='on_demand'):
     priority = '`手选 > 启用系列 > 锤子原版 > 吐司默认`' if smartisan else '`手选 > 启用系列 > 吐司默认`'
     replace_src = '本套图标、锤子原版或自选导入图' if smartisan else '本套图标或自选导入图'
     copyright_tail = '，锤子原版图标版权归锤子科技所有' if smartisan else ''
+    appearance_desc = (
+        '支持设置统一「图标底板」（曜石暗 / 浅混搭 / 液态玻璃 / 清透原彩等预设，可调圆角、超椭圆连续曲率、玻璃光学、配色、明度反差、柔光落影、前景材质、图标大小、边距与适用来源）、全局图标微调与系列图标'
+        if backdrop
+        else '支持全局图标微调（大小、亮度、冷暖、饱和度、对比度）与系列图标'
+    )
     mode_desc = (
         f'采用常用表先行 + 邮件按需适配模式：完成常用 T1 核心定稿及来源核验即可正式发布，其余应用随用户邮件反馈持续补齐。[图标来源](design/{style}-sources.tsv)'
         if release_mode == 'on_demand'
@@ -104,8 +109,8 @@ def _readme_md(style, name, description, smartisan, release_mode='on_demand'):
         f'{mode_desc}\n\n'
         '## 使用\n\n'
         f'1. 安装后，在桌面设置中选择「{name}」。\n'
-        f'2. 「本机」页展示已安装应用的适配状态，可替换图标（{replace_src}）、单枚微调、重绘反馈与适配反馈。\n'
-        f'3. 「导出」页支持设置统一「图标底板」（曜石暗 / 浅混搭 / 液态玻璃 / 清透原彩 4 套预设及纯白 / 柔灰 / 柔彩兼容项，可调圆角、超椭圆连续曲率、玻璃光学、配色、明度反差、柔光落影、前景材质、图标大小、边距与适用来源）、全局图标微调与系列图标，并可导出个性版 APK（「{name} · 自选」）、五大厂商主题壳、Magisk 模块与透明 PNG 包。\n\n'
+        f'2. 默认先看「本机应用」适配状态，可替换图标（{replace_src}）、单枚微调、重绘反馈与适配反馈，也可一键切到「全部图库」。\n'
+        f'3. 顶部{appearance_desc}，底部常驻一键导出个性版 APK（「{name} · 自选」）、五大厂商主题壳、Magisk 模块与透明 PNG 包。\n\n'
         f'匹配优先级为 {priority}。\n\n'
         '## 构建\n\n'
         f'检出 `pack/{style}`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。\n\n'
@@ -215,6 +220,7 @@ def create_pack(
     description='',
     grade=False,
     smartisan=None,
+    backdrop=None,
     release_mode='on_demand',
     worktree=None,
     launcher=None,
@@ -231,6 +237,7 @@ def create_pack(
     if not name.startswith('吐司') or len(name) <= 2 or not name.isalnum():
         raise ValueError('产品名称须以「吐司」开头且不含标点/空格')
     use_smartisan = (style in SMARTISAN_DEFAULT_STYLES) if smartisan is None else bool(smartisan)
+    use_backdrop = (style in BACKDROP_DEFAULT_STYLES) if backdrop is None else bool(backdrop)
     package = f'com.alice.toast.{style}'
     branch = f'pack/{style}'
     if worktree:
@@ -258,7 +265,7 @@ def create_pack(
 
     if dry_run:
         print(f'[干跑] 将从 main 创建分支 {branch} 到 {target}')
-        print(f'[干跑] pack.json: style={style}, updates=toast-{style}, grade={grade}, smartisan={use_smartisan}')
+        print(f'[干跑] pack.json: style={style}, updates=toast-{style}, grade={grade}, smartisan={use_smartisan}, backdrop={use_backdrop}')
         print(f'[干跑] 启动图: {launcher_path}')
         if use_smartisan:
             print(f'[干跑] 将复制锤子原版资源自: {sm_src}')
@@ -268,12 +275,13 @@ def create_pack(
     try:
         (target / 'pack.json').write_text(
             json.dumps({'style': style, 'updates': f'toast-{style}', 'grade': bool(grade),
-                        'smartisan': use_smartisan, 'release_mode': release_mode},
+                        'smartisan': use_smartisan, 'backdrop': use_backdrop,
+                        'release_mode': release_mode},
                        ensure_ascii=False) + '\n',
             encoding='utf-8',
         )
         (target / 'AndroidManifest.xml').write_text(_manifest_xml(package, name), encoding='utf-8')
-        (target / 'README.md').write_text(_readme_md(style, name, description or f'{name}独立图标包。', use_smartisan, release_mode=release_mode), encoding='utf-8')
+        (target / 'README.md').write_text(_readme_md(style, name, description or f'{name}独立图标包。', use_smartisan, backdrop=use_backdrop, release_mode=release_mode), encoding='utf-8')
         (target / 'assets/NOTICE.txt').write_text(_notice_txt(name, use_smartisan), encoding='utf-8')
         (target / 'design' / f'{style}-sources.tsv').write_text('', encoding='utf-8')
         (target / 'res/mipmap-xxhdpi').mkdir(parents=True, exist_ok=True)
@@ -322,7 +330,9 @@ def main():
     parser.add_argument('--description', default='', help='README 与工作室简要风格说明')
     parser.add_argument('--grade', action='store_true', help='启用去黄提亮校色')
     parser.add_argument('--smartisan', action=argparse.BooleanOptionalAction, default=None,
-                        help='是否启用锤子原版图标（默认仅 light 为 true）')
+                        help='是否启用锤子原版图标（默认仅 toast/light 为 true）')
+    parser.add_argument('--backdrop', action=argparse.BooleanOptionalAction, default=None,
+                        help='是否启用图标底板功能（默认仅 glass 为 true）')
     parser.add_argument('--release-mode', choices=('on_demand', 'full'), default='on_demand',
                         help='发版模式：on_demand（常用表先行+邮件按需，默认）或 full（全目录）')
     parser.add_argument('--worktree', type=Path, help='新工作区目录，默认优先 ../toast-worktrees/<style>')
@@ -340,6 +350,7 @@ def main():
         description=args.description,
         grade=args.grade,
         smartisan=args.smartisan,
+        backdrop=args.backdrop,
         release_mode=args.release_mode,
         worktree=args.worktree,
         launcher=args.launcher,
