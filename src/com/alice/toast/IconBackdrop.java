@@ -2,6 +2,7 @@ package com.alice.toast;
 
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -508,7 +509,7 @@ final class IconBackdrop {
                 float tone = smoothStep(35f, 230f, lightness);
                 if (hasTonalLayers) {
                     float rel = Math.max(0f, Math.min(1f, (lightness - p10) / span));
-                    opacity = .42f + .58f * smoothStep(0f, 1f, rel);
+                    opacity = .68f + .32f * smoothStep(0f, 1f, rel);
                     tone = rel;
                 }
                 if (recessDark) {
@@ -525,9 +526,9 @@ final class IconBackdrop {
                     int color = effFgStyle == FG_MONO_WHITE ? Color.WHITE : CHARCOAL;
                     pixels[index] = withAlpha(color, Math.round(alpha * opacity));
                 } else {
-                    int pearl = Math.round(196 + 59 * tone - 12 * sheen);
-                    pixels[index] = Color.argb(Math.round(alpha * opacity * .98f), pearl,
-                            Math.min(255, pearl + 4), Math.min(255, pearl + 9));
+                    int pearl = Math.round(214 + 41 * tone - 10 * sheen);
+                    pixels[index] = Color.argb(Math.round(alpha * opacity), pearl,
+                            Math.min(255, pearl + 3), Math.min(255, pearl + 7));
                 }
             }
         }
@@ -536,14 +537,19 @@ final class IconBackdrop {
         return result;
     }
 
-    /** Lifts dark foregrounds (including mixed dark-body + bright-accent marks) on obsidian plates. */
-    private static Bitmap liftDarkForeground(Bitmap source) {
-        if (source == null || source.isRecycled()) return source;
+    private static final int DARK_FG_NONE = 0;
+    private static final int DARK_FG_UNIFORM = 1;
+    private static final int DARK_FG_MIXED_ACCENT = 2;
+    private static final int DARK_FG_MIXED_MASCOT = 3;
+
+    /** Classifies dark marks: uniform monochrome, dark+vivid neon (e.g. Douyin), or dark+white mascot (e.g. QQ). */
+    private static int classifyDarkForeground(Bitmap source) {
+        if (source == null || source.isRecycled()) return DARK_FG_NONE;
         int width = source.getWidth(), height = source.getHeight();
         int[] pixels = new int[width * height];
         source.getPixels(pixels, 0, width, 0, 0, width, height);
         int grid = 24;
-        int lumCount = 0, darkCount = 0;
+        int lumCount = 0, darkCount = 0, brightWhiteCount = 0;
         float[] lums = new float[grid * grid];
         for (int row = 0; row < grid; row++) {
             int offset = sampleCoordinate(row, height, grid) * width;
@@ -551,18 +557,65 @@ final class IconBackdrop {
                 int pixel = pixels[offset + sampleCoordinate(col, width, grid)];
                 if (Color.alpha(pixel) < 96) continue;
                 float lum = luminance(pixel);
+                int ch = chroma(pixel);
                 lums[lumCount++] = lum;
                 if (lum < 60f) darkCount++;
+                if (lum > 205f && ch < 50) brightWhiteCount++;
+            }
+        }
+        if (lumCount == 0) return DARK_FG_NONE;
+        Arrays.sort(lums, 0, lumCount);
+        float p50 = lums[lumCount / 2];
+        float p85 = lums[(int) (lumCount * .85f)];
+        float darkFrac = darkCount / (float) lumCount;
+        float whiteFrac = brightWhiteCount / (float) lumCount;
+        if (p50 < 116f && p85 < 142f && whiteFrac < .10f) return DARK_FG_UNIFORM;
+        if (p50 < 88f && darkFrac >= .40f) {
+            return whiteFrac >= .08f ? DARK_FG_MIXED_MASCOT : DARK_FG_MIXED_ACCENT;
+        }
+        return DARK_FG_NONE;
+    }
+
+    /** Lifts dark foregrounds on obsidian plates while keeping black-and-white mascots (e.g. QQ) authentic. */
+    private static Bitmap liftDarkForeground(Bitmap source, int darkClass) {
+        if (source == null || source.isRecycled() || darkClass == DARK_FG_NONE) return source;
+        int width = source.getWidth(), height = source.getHeight();
+        int[] pixels = new int[width * height];
+        source.getPixels(pixels, 0, width, 0, 0, width, height);
+        if (darkClass == DARK_FG_MIXED_MASCOT) {
+            float[] hsv = new float[3];
+            for (int i = 0; i < pixels.length; i++) {
+                int pixel = pixels[i];
+                int alpha = Color.alpha(pixel);
+                if (alpha == 0) continue;
+                float lum = luminance(pixel);
+                if (lum >= 44f) continue;
+                Color.colorToHSV(pixel, hsv);
+                if (hsv[1] >= .36f) continue;
+                float w = 1f - smoothStep(18f, 44f, lum);
+                if (w > .01f) {
+                    pixels[i] = mixRgb(pixel, 0xFF28303E, .18f * w, alpha);
+                }
+            }
+            Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            result.setPixels(pixels, 0, width, 0, 0, width, height);
+            return result;
+        }
+        int grid = 24;
+        int lumCount = 0;
+        float[] lums = new float[grid * grid];
+        for (int row = 0; row < grid; row++) {
+            int offset = sampleCoordinate(row, height, grid) * width;
+            for (int col = 0; col < grid; col++) {
+                int pixel = pixels[offset + sampleCoordinate(col, width, grid)];
+                if (Color.alpha(pixel) < 96) continue;
+                lums[lumCount++] = luminance(pixel);
             }
         }
         if (lumCount == 0) return source;
         Arrays.sort(lums, 0, lumCount);
         float p50 = lums[lumCount / 2];
-        float p85 = lums[(int) (lumCount * .85f)];
-        float darkFrac = darkCount / (float) lumCount;
-        boolean uniformDark = p50 < 116f && p85 < 142f;
-        boolean mixedDark = !uniformDark && p50 < 88f && darkFrac >= 0.42f;
-        if (!uniformDark && !mixedDark) return source;
+        boolean mixedDark = darkClass == DARK_FG_MIXED_ACCENT;
         float lift = Math.max(.26f, Math.min(.78f, (168f - p50) / Math.max(1f, 255f - p50)));
         float silverLift = Math.min(.88f, lift + .22f);
         float[] hsv = new float[3];
@@ -573,13 +626,15 @@ final class IconBackdrop {
             float w = mixedDark ? (1f - smoothStep(48f, 132f, luminance(pixel))) : 1f;
             if (w <= .01f) continue;
             Color.colorToHSV(pixel, hsv);
-            if (hsv[1] < .36f) {
-                pixels[i] = mixRgb(pixel, 0xFFE2ECF8, silverLift * w, alpha);
-            } else if (hsv[2] < .96f) {
+            float silverW = 1f - smoothStep(.22f, .50f, hsv[1]);
+            int silverColor = mixRgb(pixel, 0xFFE2ECF8, silverLift * w, alpha);
+            int hueColor = pixel;
+            if (hsv[2] < .96f) {
                 hsv[2] = Math.min(.96f, hsv[2] + (1f - hsv[2]) * lift * w);
                 hsv[1] = Math.min(1f, hsv[1] * (1f - .10f * w));
-                pixels[i] = withAlpha(Color.HSVToColor(hsv), alpha);
+                hueColor = withAlpha(Color.HSVToColor(hsv), alpha);
             }
+            pixels[i] = mixRgb(hueColor, silverColor, silverW, alpha);
         }
         Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         result.setPixels(pixels, 0, width, 0, 0, width, height);
@@ -731,8 +786,10 @@ final class IconBackdrop {
             lightShadow = lightGuard[1];
         }
         Bitmap foreground;
+        int darkClass = DARK_FG_NONE;
         if (b.style == STYLE_DARK && (fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO)) {
-            foreground = liftDarkForeground(source);
+            darkClass = classifyDarkForeground(source);
+            foreground = liftDarkForeground(source, darkClass);
         } else if (lightTone) {
             foreground = toneLightForeground(source);
         } else {
@@ -754,6 +811,28 @@ final class IconBackdrop {
             if (dest.width() >= 16f && foreground.getWidth() > dest.width() * 2.1f && foreground.getHeight() > dest.height() * 2.1f) {
                 drawn = Bitmap.createScaledBitmap(foreground, Math.max(1, foreground.getWidth() / 2),
                         Math.max(1, foreground.getHeight() / 2), true);
+            }
+            if (darkClass == DARK_FG_MIXED_MASCOT && dest.width() >= 16f) {
+                float haloRadius = Math.max(2f, drawn.getWidth() * .042f);
+                Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                blurPaint.setMaskFilter(new BlurMaskFilter(haloRadius, BlurMaskFilter.Blur.NORMAL));
+                int[] haloOffset = new int[2];
+                Bitmap halo = drawn.extractAlpha(blurPaint, haloOffset);
+                if (halo != null) {
+                    try {
+                        float drawScale = dest.width() / Math.max(1f, drawn.getWidth());
+                        RectF haloDest = new RectF(
+                                dest.left + haloOffset[0] * drawScale,
+                                dest.top + haloOffset[1] * drawScale,
+                                dest.left + (haloOffset[0] + halo.getWidth()) * drawScale,
+                                dest.top + (haloOffset[1] + halo.getHeight()) * drawScale);
+                        Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                        haloPaint.setColor(0x66DCE8FF);
+                        canvas.drawBitmap(halo, null, haloDest, haloPaint);
+                    } finally {
+                        halo.recycle();
+                    }
+                }
             }
             Paint paint = new Paint(fgPaint);
             paint.setColorFilter(tone == null ? null : tone.filter);
