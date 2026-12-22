@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +62,7 @@ internal val GLASS_TINTS = listOf(
     "冰蓝" to IconBackdrop.GLASS_TINT_ICE,
     "烟熏" to IconBackdrop.GLASS_TINT_SMOKE,
     "微染" to IconBackdrop.GLASS_TINT_BRAND,
+    "自选色" to IconBackdrop.GLASS_TINT_CUSTOM,
 )
 
 internal val BRAND_MODES = listOf(
@@ -69,13 +75,17 @@ internal val BRAND_MODES = listOf(
 
 internal val BRAND_COLORS = listOf(
     "群青蓝" to IconBackdrop.DEFAULT_CUSTOM_COLOR,
-    "曜石黑" to 0xFF1C2029.toInt(),
-    "陶瓷白" to 0xFFF2F5FA.toInt(),
+    "冰晶青" to 0xFF38BDF8.toInt(),
+    "薄荷绿" to 0xFF2DD4BF.toInt(),
     "翡翠绿" to 0xFF14B864.toInt(),
-    "绯红" to 0xFFE83D4F.toInt(),
+    "流金黄" to 0xFFFACC15.toInt(),
     "琥珀橙" to 0xFFF5821F.toInt(),
+    "绯红" to 0xFFE83D4F.toInt(),
+    "樱花粉" to 0xFFF472B6.toInt(),
     "香芋紫" to 0xFF7C5CE6.toInt(),
+    "曜石黑" to 0xFF1C2029.toInt(),
     "暮光灰" to 0xFF687385.toInt(),
+    "陶瓷白" to 0xFFF2F5FA.toInt(),
 )
 
 internal val FOREGROUND_MATERIALS = listOf(
@@ -84,6 +94,7 @@ internal val FOREGROUND_MATERIALS = listOf(
     "霜白" to IconBackdrop.FG_FROSTED_WHITE,
     "淡彩" to IconBackdrop.FG_TINTED_GLASS,
     "纯白" to IconBackdrop.FG_MONO_WHITE,
+    "深炭" to IconBackdrop.FG_MONO_CHARCOAL,
 )
 
 internal data class BackdropShape(val label: String, val corner: Int, val squircle: Boolean = false)
@@ -131,10 +142,28 @@ internal fun IconBackdrop.copy(
     plateGradient: Int = this.plateGradient,
     innerGlow: Int = this.innerGlow,
     shadow: Int = this.shadow,
+    lightAngle: Int = this.lightAngle,
+    rimWidth: Int = this.rimWidth,
+    fgOpacity: Int = this.fgOpacity,
+    fgTint: Int = this.fgTint,
+    fgShadow: Int = this.fgShadow,
 ): IconBackdrop = IconBackdrop(
     style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
     glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
+    lightAngle, rimWidth, fgOpacity, fgTint, fgShadow,
 )
+
+internal fun formatAngleLabel(angle: Int): String = when (((angle % 360) + 360) % 360) {
+    0 -> "0° 上"
+    45 -> "45° 右上"
+    90 -> "90° 右"
+    135 -> "135° 右下"
+    180 -> "180° 下"
+    225 -> "225° 左下"
+    270 -> "270° 左"
+    315 -> "315° 左上"
+    else -> "${((angle % 360) + 360) % 360}°"
+}
 
 @Composable
 internal fun BackdropSectionTitle(label: String) {
@@ -195,6 +224,55 @@ internal fun BackdropColorSwatches(selected: Int, onSelect: (Int) -> Unit) {
                         .border(1.dp, colors.textPrimary.copy(alpha = .20f), CircleShape),
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun BackdropColorPicker(selected: Int, defaultColor: Int = IconBackdrop.DEFAULT_CUSTOM_COLOR, onSelect: (Int) -> Unit) {
+    val colors = OrangeTheme.colors
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(selected, hsv)
+    val defHsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(defaultColor, defHsv)
+    var savedHue by remember { mutableFloatStateOf(hsv[0]) }
+    if (hsv[1] > 0.02f) savedHue = hsv[0]
+    val displayHue = if (hsv[1] > 0.02f) hsv[0] else savedHue
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        BackdropColorSwatches(selected) { swatch ->
+            val nextHsv = FloatArray(3)
+            android.graphics.Color.colorToHSV(swatch, nextHsv)
+            if (nextHsv[1] > 0.02f) savedHue = nextHsv[0]
+            onSelect(swatch)
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(18.dp)
+                    .background(Color(selected), CircleShape)
+                    .border(1.dp, colors.textPrimary.copy(alpha = .24f), CircleShape),
+            )
+            OrangeText(
+                String.format("#%06X", selected and 0xFFFFFF),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.textSecondary,
+            )
+        }
+        ToneSliderRow("色相", "${displayHue.roundToInt()}°", displayHue, 0f..360f, defHsv[0]) { h ->
+            savedHue = h
+            onSelect(android.graphics.Color.HSVToColor(floatArrayOf(h, hsv[1].coerceAtLeast(0.08f), hsv[2].coerceAtLeast(0.10f))))
+        }
+        ToneSliderRow("饱和度", "${(hsv[1] * 100f).roundToInt()}%", hsv[1] * 100f, 0f..100f, defHsv[1] * 100f) { s ->
+            onSelect(android.graphics.Color.HSVToColor(floatArrayOf(displayHue, s / 100f, hsv[2])))
+        }
+        ToneSliderRow("明度", "${(hsv[2] * 100f).roundToInt()}%", hsv[2] * 100f, 10f..100f, defHsv[2] * 100f) { v ->
+            onSelect(android.graphics.Color.HSVToColor(floatArrayOf(displayHue, hsv[1], v / 100f)))
         }
     }
 }
