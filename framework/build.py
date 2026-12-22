@@ -58,6 +58,9 @@ def validate(product, release):
     if not product.base:
         check = ['tools/check_pack_sources.py', product.style]
         run(sys.executable, *check, *(['--require-release'] if release else []))
+    if release:
+        import canvas_check
+        canvas_check.verify_pack(ROOT, product)
     if release and '-' in product.version:
         raise ValueError('开发版本不能直接正式签名，请先设置正式版本号')
 
