@@ -308,20 +308,35 @@ internal fun IconDetailPanel(
                 .fillMaxWidth()
                 .height(148.dp)
                 .clip(G2RoundedCornerShape(20.dp))
-                .then(
-                    if (detailGlass) Modifier.background(GlassShowcaseBrush)
-                    else Modifier.background(colors.buttonGrayFill),
-                ),
+                .then(if (detailGlass) Modifier else Modifier.background(colors.buttonGrayFill)),
             contentAlignment = Alignment.Center,
         ) {
-            ToastIconImage(
-                loader = state.iconLoader,
-                key = previewKey,
-                tone = tone,
-                size = 112.dp,
-                fullRes = true,
-                backdrop = detailBackdrop,
-            )
+            if (detailGlass) {
+                GlassShowcaseSurface(
+                    state = state,
+                    allowLiveWindow = false,
+                    modifier = Modifier.matchParentSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ToastIconImage(
+                        loader = state.iconLoader,
+                        key = previewKey,
+                        tone = tone,
+                        size = 112.dp,
+                        fullRes = true,
+                        backdrop = detailBackdrop,
+                    )
+                }
+            } else {
+                ToastIconImage(
+                    loader = state.iconLoader,
+                    key = previewKey,
+                    tone = tone,
+                    size = 112.dp,
+                    fullRes = true,
+                    backdrop = detailBackdrop,
+                )
+            }
         }
 
         if (onDismiss == null) {
@@ -502,22 +517,33 @@ private fun IconVariantStrip(
                     Box(
                         modifier = Modifier
                             .size(48.dp)
-                            .then(
-                                if (glass) {
-                                    Modifier
-                                        .clip(G2RoundedCornerShape(12.dp))
-                                        .background(GlassShowcaseBrush)
-                                } else Modifier,
-                            ),
+                            .then(if (glass) Modifier.clip(G2RoundedCornerShape(12.dp)) else Modifier),
                         contentAlignment = Alignment.Center,
                     ) {
-                        ToastIconImage(
-                            loader = state.iconLoader,
-                            key = variant.key,
-                            tone = state.effectiveToneFor(variant.key),
-                            size = if (glass) 42.dp else 46.dp,
-                            backdrop = backdrop,
-                        )
+                        if (glass) {
+                            GlassShowcaseSurface(
+                                state = state,
+                                allowLiveWindow = false,
+                                modifier = Modifier.matchParentSize(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                ToastIconImage(
+                                    loader = state.iconLoader,
+                                    key = variant.key,
+                                    tone = state.effectiveToneFor(variant.key),
+                                    size = 42.dp,
+                                    backdrop = backdrop,
+                                )
+                            }
+                        } else {
+                            ToastIconImage(
+                                loader = state.iconLoader,
+                                key = variant.key,
+                                tone = state.effectiveToneFor(variant.key),
+                                size = 46.dp,
+                                backdrop = backdrop,
+                            )
+                        }
                     }
                     Spacer(Modifier.height(5.dp))
                     OrangeText(
@@ -550,11 +576,12 @@ internal fun AppEntryIcon(
     if (key != null) {
         val backdrop = state.effectiveBackdropFor(key)
         if (backdrop.useGlassShowcase()) {
-            Box(
+            GlassShowcaseSurface(
+                state = state,
+                allowLiveWindow = false,
                 modifier = Modifier
                     .size(showcaseSize)
-                    .clip(G2RoundedCornerShape(showcaseCorner))
-                    .background(GlassShowcaseBrush),
+                    .clip(G2RoundedCornerShape(showcaseCorner)),
                 contentAlignment = Alignment.Center,
             ) {
                 ToastIconImage(
