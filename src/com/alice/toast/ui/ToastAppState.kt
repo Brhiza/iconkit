@@ -92,6 +92,8 @@ data class ToastIconEntry(
 
 data class SingleToneTarget(val key: String, val label: String)
 data class RedrawTarget(val iconId: String, val iconName: String, val component: String, val appLabel: String)
+@Immutable
+internal data class IconVariantOption(val key: String, val label: String)
 data class FeedbackSession(
     val redrawOnly: Boolean,
     val focusedAppId: String? = null,
@@ -134,6 +136,11 @@ internal class ToastAppState(
     var library by mutableStateOf<List<ToastIconEntry>>(emptyList())
         private set
     private var libraryIds: Set<String> = emptySet()
+    private var libraryById: Map<String, ToastIconEntry> = emptyMap()
+    private var aliasToBase: Map<String, String> = emptyMap()
+    private var altVariantsByBaseId: Map<String, List<ToastIconEntry>> = emptyMap()
+    private var baseByAltId: Map<String, ToastIconEntry> = emptyMap()
+    private var officialByPkg: Map<String, List<ToastIconEntry>> = emptyMap()
     private var keyLabels: Map<String, String> = emptyMap()
     var defaultOriginalReady by mutableStateOf(false)
         private set
@@ -339,18 +346,59 @@ internal class ToastAppState(
                         }
                     }
                 }
+                val aliasMap = HashMap<String, String>()
+                try {
+                    BufferedReader(InputStreamReader(appContext.assets.open("aliases.tsv"), StandardCharsets.UTF_8)).use { r ->
+                        var row = r.readLine()
+                        while (row != null) {
+                            if (row.isNotEmpty()) {
+                                val f = row.split('\t')
+                                if (f.size >= 2 && f[0].isNotEmpty() && f[1].isNotEmpty()) {
+                                    aliasMap[f[0]] = f[1]
+                                }
+                            }
+                            row = r.readLine()
+                        }
+                    }
+                } catch (_: IOException) {}
                 val ids = HashSet<String>()
+                val byId = HashMap<String, ToastIconEntry>()
+                val primaryByName = HashMap<String, ToastIconEntry>()
                 val labels = HashMap<String, String>()
                 val secs = TreeSet<String>(Collator.getInstance(Locale.CHINA))
+                val offByPkg = HashMap<String, MutableList<ToastIconEntry>>()
                 for (icon in data) {
                     if (!icon.officialOnly) {
                         ids.add(icon.id)
+                        byId[icon.id] = icon
                         labels.putIfAbsent("t/${icon.id}", icon.name)
+                        if (!icon.name.contains(" · 备选") && !icon.id.contains("_v")) {
+                            primaryByName.putIfAbsent(icon.name, icon)
+                        }
+                    } else if (Product.SMARTISAN) {
+                        icon.packages.split(' ').forEach { pkg ->
+                            if (pkg.isNotEmpty()) offByPkg.getOrPut(pkg) { ArrayList() }.add(icon)
+                        }
                     }
                     if (icon.original.isNotEmpty()) {
                         labels.putIfAbsent("s/${icon.original}", icon.name)
                     }
                     secs.add(icon.section)
+                }
+                val altsByBase = HashMap<String, MutableList<ToastIconEntry>>()
+                val baseByAlt = HashMap<String, ToastIconEntry>()
+                val altSuffix = Regex("^(.+)_v[0-9a-zA-Z]+$")
+                for (icon in data) {
+                    if (icon.officialOnly) continue
+                    val idMatch = altSuffix.matchEntire(icon.id)?.groupValues?.get(1)
+                    val baseFromId = idMatch?.let { byId[it] }
+                    val baseFromName = if (baseFromId == null && icon.name.contains(" · 备选")) {
+                        primaryByName[icon.name.substringBefore(" · 备选")]
+                    } else null
+                    val base = (baseFromId ?: baseFromName)?.takeIf { it.id != icon.id } ?: continue
+                    val list = altsByBase.getOrPut(base.id) { ArrayList() }
+                    if (list.none { it.id == icon.id }) list.add(icon)
+                    baseByAlt.putIfAbsent(icon.id, base)
                 }
                 secs.add(TOAST_NO_LAUNCHER)
                 val loadedSeries = try {
@@ -358,10 +406,19 @@ internal class ToastAppState(
                 } catch (_: IOException) {
                     SeriesIcons.EMPTY
                 }
+                for (entry in loadedSeries.entries()) {
+                    val baseName = labels["t/${entry.iconId}"] ?: entry.iconId
+                    labels.putIfAbsent("r/${entry.targetId}", "$baseName · ${entry.seriesName}系列")
+                }
                 val defOrigReady = Product.SMARTISAN && iconLoader.hasOriginalAsset("s_7c5bef4db09e4f29884bbba9eb28469c")
                 runOnMain {
                     library = data
                     libraryIds = ids
+                    libraryById = byId
+                    aliasToBase = aliasMap
+                    altVariantsByBaseId = altsByBase
+                    baseByAltId = baseByAlt
+                    officialByPkg = offByPkg
                     keyLabels = labels
                     seriesIcons = loadedSeries
                     defaultOriginalReady = defOrigReady
@@ -642,6 +699,121 @@ internal class ToastAppState(
         if (isOriginal(icon)) return "s/${icon.original}"
         val series = librarySeriesEntry(icon)
         return if (series != null) "r/${series.targetId}" else "t/${icon.id}"
+    }
+
+    fun resolveBaseId(rawId: String?): String? {
+        if (rawId == null) return null
+        return aliasToBase[rawId] ?: rawId
+    }
+
+    private fun appendAltVariants(out: LinkedHashMap<String, String>, baseId: String) {
+        val alts = altVariantsByBaseId[baseId].orEmpty()
+        alts.forEachIndexed { idx, alt ->
+            val rawLabel = if (alt.name.contains(" · ")) alt.name.substringAfter(" · ") else "备选"
+            val label = if (alts.size > 1 && rawLabel == "备选") "备选 ${idx + 1}" else rawLabel
+            out.putIfAbsent("t/${alt.id}", label)
+        }
+    }
+
+    private fun appendOfficialVariants(
+        out: LinkedHashMap<String, String>,
+        primaryOriginal: String?,
+        fallbackOriginal: String?,
+        pkgs: Iterable<String>,
+    ) {
+        if (!Product.SMARTISAN) return
+        var offCount = 0
+        fun addOfficial(orig: String?, entryName: String? = null) {
+            if (orig.isNullOrEmpty()) return
+            val key = "s/$orig"
+            if (key in out) return
+            offCount++
+            val label = when {
+                offCount == 1 -> "锤子原版"
+                entryName != null && entryName.contains(" · ") -> entryName.substringAfter(" · ")
+                else -> "原版 $offCount"
+            }
+            out[key] = label
+        }
+        addOfficial(primaryOriginal)
+        addOfficial(fallbackOriginal)
+        for (pkg in pkgs) {
+            if (pkg.isEmpty()) continue
+            officialByPkg[pkg]?.forEach { entry ->
+                addOfficial(entry.original, entry.name)
+            }
+        }
+    }
+
+    fun variantsForApp(app: CustomUiApps.Entry): List<IconVariantOption> {
+        val out = LinkedHashMap<String, String>()
+        val rawToast = app.toast
+        val baseId = resolveBaseId(rawToast)
+        if (rawToast != null) {
+            val primaryKey = if (baseId != null && baseId in libraryIds) "t/$baseId" else "t/$rawToast"
+            out.putIfAbsent(primaryKey, "吐司原创")
+        }
+        if (baseId != null) {
+            appendAltVariants(out, baseId)
+        }
+        if (app.seriesTarget != null) {
+            val sLabel = if (!app.seriesName.isNullOrEmpty()) "${app.seriesName}系列" else "系列"
+            out.putIfAbsent("r/${app.seriesTarget}", sLabel)
+        } else if (baseId != null) {
+            seriesIcons.entryFor(baseId)?.let { se ->
+                out.putIfAbsent("r/${se.targetId}", "${se.seriesName}系列")
+            }
+        }
+        val appPkg = app.id.substringBefore('/')
+        appendOfficialVariants(
+            out = out,
+            primaryOriginal = app.original,
+            fallbackOriginal = baseId?.let { libraryById[it]?.original },
+            pkgs = listOf(appPkg),
+        )
+        return out.map { (k, v) -> IconVariantOption(k, v) }
+    }
+
+    fun variantsForIcon(icon: ToastIconEntry): List<IconVariantOption> {
+        val base = when {
+            icon.id in baseByAltId -> baseByAltId[icon.id]!!
+            icon.officialOnly -> {
+                val pkgs = icon.packages.split(' ').filter { it.isNotEmpty() }.toSet()
+                library.firstOrNull { entry ->
+                    !entry.officialOnly && pkgs.isNotEmpty() &&
+                        entry.packages.split(' ').any { it in pkgs }
+                } ?: icon
+            }
+            else -> icon
+        }
+        val out = LinkedHashMap<String, String>()
+        if (!base.officialOnly) {
+            out.putIfAbsent("t/${base.id}", "吐司原创")
+            appendAltVariants(out, base.id)
+            seriesIcons.entryFor(base.id)?.let { se ->
+                out.putIfAbsent("r/${se.targetId}", "${se.seriesName}系列")
+            }
+        }
+        val pkgs = (base.packages.split(' ') + icon.packages.split(' ')).filter { it.isNotEmpty() }.distinct()
+        appendOfficialVariants(
+            out = out,
+            primaryOriginal = base.original.takeIf { it.isNotEmpty() },
+            fallbackOriginal = icon.original.takeIf { it.isNotEmpty() },
+            pkgs = pkgs,
+        )
+        return out.map { (k, v) -> IconVariantOption(k, v) }
+    }
+
+    fun matchedAppForIcon(icon: ToastIconEntry): CustomUiApps.Entry? {
+        val loaded = apps?.entries ?: return null
+        val base = baseByAltId[icon.id] ?: icon
+        val pkgs = (base.packages.split(' ') + icon.packages.split(' ')).filter { it.isNotEmpty() }.toSet()
+        return loaded.firstOrNull { entry ->
+            val resolved = resolveBaseId(entry.toast)
+            (resolved != null && resolved == base.id) ||
+                (!base.officialOnly && entry.toast == icon.id) ||
+                (pkgs.isNotEmpty() && entry.id.substringBefore('/') in pkgs)
+        }
     }
 
     fun saveBackdrop(next: IconBackdrop, message: String = "图标底板已保存") {
