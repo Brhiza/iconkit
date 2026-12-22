@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Brush
 import java.io.BufferedReader
 import java.io.File
 import java.io.IOException
@@ -105,7 +106,14 @@ internal sealed class AppSubPage {
     data class InstalledPackPicker(val target: CustomUiApps.Entry) : AppSubPage()
 }
 data class LocalConfirmState(val bitmap: Bitmap, val entryId: String, val entryLabel: String)
-data class ExportResultState(val failed: Boolean, val message: String)
+data class ExportResultState(
+    val failed: Boolean,
+    val message: String,
+    val installApkFile: File? = null,
+    val needsInstallPermission: Boolean = false,
+    val savedUri: Uri? = null,
+    val savedMime: String? = null,
+)
 
 internal class ToastAppState(
     context: Context,
@@ -202,7 +210,19 @@ internal class ToastAppState(
     var browsingPackIcons by mutableStateOf<Pair<String, IconSources.PackIcons>?>(null)
     var localConfirm by mutableStateOf<LocalConfirmState?>(null)
     var exportResult by mutableStateOf<ExportResultState?>(null)
+    var pendingInstallApk by mutableStateOf<File?>(null)
     var updateDialogData by mutableStateOf<JSONObject?>(null)
+
+    var previewBackdropMode by mutableStateOf(loadPreviewBackdropMode())
+        private set
+    var customWallpaperBitmap by mutableStateOf<Bitmap?>(null)
+        private set
+    var systemWallpaperBrush by mutableStateOf<Brush>(GlassShowcaseBrush)
+        private set
+
+    val liveSystemWallpaperActive: Boolean
+        get() = !picking && activeSubPage == null && effectiveBackdrop().useGlassShowcase() &&
+            previewBackdropMode == PreviewBackdropMode.SYSTEM
 
     // Export background job state
     var exportBusy by mutableStateOf(false)
@@ -271,15 +291,52 @@ internal class ToastAppState(
         return if (parsed == ExportDialog.COMPAT) ExportDialog.VIVO else parsed
     }
 
+    private fun loadPreviewBackdropMode(): PreviewBackdropMode =
+        PreviewBackdropMode.fromPref(packPrefs.getString("preview_backdrop_mode", null))
+
+    fun setPreviewBackdropModeValue(mode: PreviewBackdropMode) {
+        previewBackdropMode = mode
+        packPrefs.edit().putString("preview_backdrop_mode", mode.prefValue).apply()
+    }
+
+    fun loadCustomWallpaperAsync() {
+        appScope.launch {
+            val bmp = withContext(Dispatchers.IO) { PreviewWallpaper.loadCustom(appContext) }
+            if (bmp != null) {
+                customWallpaperBitmap = bmp
+            } else if (previewBackdropMode == PreviewBackdropMode.CUSTOM) {
+                setPreviewBackdropModeValue(PreviewBackdropMode.SYSTEM)
+            }
+        }
+    }
+
+    fun refreshSystemWallpaperColors() {
+        appScope.launch {
+            systemWallpaperBrush = withContext(Dispatchers.IO) { PreviewWallpaper.readSystemColors(appContext) }
+        }
+    }
+
+    fun importPreviewWallpaper(uri: Uri) {
+        appScope.launch {
+            val bmp = withContext(Dispatchers.IO) { PreviewWallpaper.importFromUri(appContext, uri) }
+            if (bmp == null) {
+                toast("无法读取壁纸图片，请选择 PNG、JPEG 或 WebP")
+            } else {
+                customWallpaperBitmap = bmp
+                setPreviewBackdropModeValue(PreviewBackdropMode.CUSTOM)
+                toast("已切换相册预览壁纸")
+            }
+        }
+    }
+
     fun rememberExportPreference(format: ExportDialog, deviceOnly: Boolean) {
         val normalized = if (format == ExportDialog.COMPAT) ExportDialog.VIVO else format
         preferredExportFormat = normalized
-        val editor = packPrefs.edit().putString("last_export_format", normalized.name)
-        if (normalized != ExportDialog.APK) {
-            preferredExportDeviceOnly = deviceOnly
-            editor.putBoolean("last_export_device_only", deviceOnly)
-        }
-        editor.apply()
+        preferredExportDeviceOnly = deviceOnly
+        packPrefs.edit()
+            .putString("last_export_format", normalized.name)
+            .putBoolean("last_export_device_only", deviceOnly)
+            .apply()
     }
 
     fun setPreferredExportDeviceOnlyValue(deviceOnly: Boolean) {
@@ -1026,6 +1083,44 @@ internal class ToastAppState(
         }
     }
 
+    fun startCustomApkInstall(deviceOnly: Boolean, onReadyToInstall: (File, Int) -> Unit) {
+        if (exportBusy) return
+        exportBusy = true
+        val token = AtomicBoolean(false)
+        exportCancelToken = token
+        exportStatus = if (deviceOnly) "正在准备本机应用图标…" else "正在准备完整图库…"
+        val choiceSnap = TreeMap(choices)
+        val smartisanSnap = Product.SMARTISAN && preferOriginals
+        val seriesSnap = seriesIcons.overridesFor(enabledSeries)
+        val toneSnap = toneProfile
+        appScope.launch {
+            try {
+                val onProgress = java.util.function.Consumer<String> { msg ->
+                    runOnMain { if (exportBusy) exportStatus = msg }
+                }
+                val target = UpdateProvider.customApkFile(appContext)
+                val iconCount = withContext(Dispatchers.IO) {
+                    CustomPack.exportToFile(
+                        appContext, target, deviceOnly, smartisanSnap, seriesSnap, choiceSnap,
+                        toneSnap, onProgress, token,
+                    )
+                }
+                exportBusy = false
+                clearPendingChanges()
+                onReadyToInstall(target, iconCount)
+            } catch (e: Exception) {
+                val detail = e.message
+                val msg = when {
+                    token.get() -> "已取消导出，未完成的临时文件已清理。"
+                    detail != null && detail.any { it in '\u4e00'..'\u9fff' } -> detail
+                    else -> "导出失败，请确认本机存储空间充足后重试。"
+                }
+                exportBusy = false
+                exportResult = ExportResultState(true, msg)
+            }
+        }
+    }
+
     fun startExport(uri: Uri, format: ExportDialog, deviceOnly: Boolean) {
         if (exportBusy) return
         exportBusy = true
@@ -1050,19 +1145,22 @@ internal class ToastAppState(
                     }
                     exportBusy = false
                     clearPendingChanges()
-                    exportResult = ExportResultState(false, msg)
+                    exportResult = ExportResultState(false, msg, savedUri = uri, savedMime = format.mimeType())
                 } else {
-                    withContext(Dispatchers.IO) {
+                    val iconCount = withContext(Dispatchers.IO) {
                         CustomPack.export(
-                            appContext, uri, smartisanSnap, seriesSnap, choiceSnap,
+                            appContext, uri, deviceOnly, smartisanSnap, seriesSnap, choiceSnap,
                             toneSnap, onProgress, token,
                         )
                     }
                     exportBusy = false
                     clearPendingChanges()
+                    val scopeText = if (deviceOnly) "仅本机应用" else "完整图库"
                     exportResult = ExportResultState(
-                        false,
-                        "请在文件管理中打开刚保存的 APK，安装后在桌面图标包设置中选择「${Product.CUSTOM}」。下次更改请重新导出并覆盖安装。",
+                        failed = false,
+                        message = "已按「$scopeText」打包 $iconCount 枚图标并保存。可直接点「立即安装」，或在文件管理中打开覆盖安装，桌面图标包设置中选择「${Product.CUSTOM}」。",
+                        savedUri = uri,
+                        savedMime = format.mimeType(),
                     )
                 }
             } catch (e: Exception) {

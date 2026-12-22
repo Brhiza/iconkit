@@ -305,7 +305,15 @@ final class ThemeExport implements ThemeArchive.Renderer {
         try {
             Canvas canvas=new Canvas(page);
             boolean darkHero = tone != null && tone.backdrop.needsDarkPreview();
-            canvas.drawColor(offset == 0 ? (darkHero ? 0xff131b26 : 0xfffaf5ee) : 0xff2c3039);
+            if (offset == 0 && darkHero) {
+                Paint heroPaint = new Paint(Paint.DITHER_FLAG);
+                heroPaint.setShader(new LinearGradient(0, 0, w, h,
+                        new int[]{0xff0e2356, 0xff144c72, 0xff156e7f, 0xff0e224f},
+                        null, Shader.TileMode.CLAMP));
+                canvas.drawRect(0, 0, w, h, heroPaint);
+            } else {
+                canvas.drawColor(offset == 0 ? 0xfffaf5ee : 0xff2c3039);
+            }
             int cell=Math.min(w/cols,h/rows), half=cell*36/100, clipHalf=cell/2;
             for(int i=0;i<cols*rows;i++) {
                 int x=(2*(i%cols)+1)*w/(2*cols), y=(2*(i/cols)+1)*h/(2*rows);

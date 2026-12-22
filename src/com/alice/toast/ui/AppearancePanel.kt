@@ -48,6 +48,7 @@ internal fun AppearanceLiveDock(
     startSafePadding: Dp,
     endSafePadding: Dp,
     bottomSafePadding: Dp,
+    onPickWallpaper: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val rawTab = state.inlineAppearanceTab ?: return
@@ -96,9 +97,10 @@ internal fun AppearanceLiveDock(
                 state.cancelInlineAppearance()
                 state.showOverridesSheet = true
             },
+            onPickWallpaper = onPickWallpaper,
             scrollableModifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = if (expandedAdvanced) 320.dp else 210.dp)
+                .heightIn(max = if (expandedAdvanced) 380.dp else 240.dp)
                 .verticalScroll(rememberScrollState())
                 .orangeOverScroll(),
         )
@@ -150,6 +152,7 @@ internal fun AppearanceLiveDock(
 @Composable
 internal fun AppearanceSidePane(
     state: ToastAppState,
+    onPickWallpaper: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = OrangeTheme.colors
@@ -197,6 +200,7 @@ internal fun AppearanceSidePane(
             expandedAdvanced = expandedAdvanced,
             onToggleAdvanced = { expandedAdvanced = !expandedAdvanced },
             onOpenOverrides = { state.showOverridesSheet = true },
+            onPickWallpaper = onPickWallpaper,
             scrollableModifier = Modifier.fillMaxWidth(),
         )
 
@@ -236,6 +240,7 @@ private fun AppearanceEditorContent(
     expandedAdvanced: Boolean,
     onToggleAdvanced: () -> Unit,
     onOpenOverrides: () -> Unit,
+    onPickWallpaper: () -> Unit,
     scrollableModifier: Modifier,
 ) {
     val colors = OrangeTheme.colors
@@ -283,7 +288,7 @@ private fun AppearanceEditorContent(
                             updateBackdrop(backdrop.copy(brandMode = mode))
                         }
                         if (backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM) {
-                            BackdropColorSwatches(backdrop.customColor) { color ->
+                            BackdropColorPicker(backdrop.customColor) { color ->
                                 updateBackdrop(backdrop.copy(customColor = color))
                             }
                         }
@@ -292,6 +297,44 @@ private fun AppearanceEditorContent(
                         BackdropChoiceRow(GLASS_TINTS, backdrop.glassTint) { tint ->
                             updateBackdrop(backdrop.copy(glassTint = tint))
                         }
+                        if (backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM) {
+                            BackdropColorPicker(backdrop.customColor) { color ->
+                                updateBackdrop(backdrop.copy(customColor = color))
+                            }
+                        }
+                        BackdropSectionTitle("预览壁纸")
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            PreviewBackdropMode.entries.forEach { mode ->
+                                OrangeChip(
+                                    label = mode.label,
+                                    selected = state.previewBackdropMode == mode,
+                                    minHeight = 32.dp,
+                                    onClick = {
+                                        if (mode == PreviewBackdropMode.CUSTOM && state.customWallpaperBitmap == null) {
+                                            onPickWallpaper()
+                                        } else {
+                                            state.setPreviewBackdropModeValue(mode)
+                                        }
+                                    },
+                                )
+                            }
+                            if (state.customWallpaperBitmap != null) {
+                                OrangeChip(
+                                    label = "换图",
+                                    minHeight = 32.dp,
+                                    onClick = onPickWallpaper,
+                                )
+                            }
+                        }
+                    }
+
+                    BackdropSectionTitle("前景材质")
+                    BackdropChoiceRow(FOREGROUND_MATERIALS, backdrop.fgStyle) { fg ->
+                        updateBackdrop(backdrop.copy(fgStyle = fg))
                     }
 
                     Spacer(Modifier.height(4.dp))
@@ -301,14 +344,65 @@ private fun AppearanceEditorContent(
                     BackdropSlider("图标大小", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
                         updateBackdrop(backdrop.copy(iconScale = it))
                     }
+                    if (backdrop.isGlass()) {
+                        BackdropSlider("染色浓度", backdrop.fillOpacity, preset.fillOpacity, IconBackdrop.MIN_FILL..IconBackdrop.MAX_FILL) {
+                            updateBackdrop(backdrop.copy(fillOpacity = it))
+                        }
+                    }
 
                     AdvancedExpandToggle(expanded = expandedAdvanced, onClick = onToggleAdvanced)
 
                     if (expandedAdvanced) {
-                        BackdropSectionTitle("前景材质")
-                        BackdropChoiceRow(FOREGROUND_MATERIALS, backdrop.fgStyle) { fg ->
-                            updateBackdrop(backdrop.copy(fgStyle = fg))
+                        BackdropSectionTitle("前景精调")
+                        BackdropSlider("前景透明", backdrop.fgOpacity, preset.fgOpacity, IconBackdrop.MIN_FG_OPACITY..IconBackdrop.MAX_FG_OPACITY) {
+                            updateBackdrop(backdrop.copy(fgOpacity = it))
                         }
+                        if (backdrop.fgStyle != IconBackdrop.FG_ORIGINAL) {
+                            BackdropSlider("材质融合", backdrop.fgTint, preset.fgTint) {
+                                updateBackdrop(backdrop.copy(fgTint = it))
+                            }
+                        }
+                        BackdropSlider("前景投影", backdrop.fgShadow, preset.fgShadow) {
+                            updateBackdrop(backdrop.copy(fgShadow = it))
+                        }
+
+                        BackdropSectionTitle(if (backdrop.isGlass()) "玻璃光学" else "实体底面")
+                        ToneSliderRow(
+                            "光向角度",
+                            formatAngleLabel(backdrop.lightAngle),
+                            backdrop.lightAngle.toFloat(),
+                            0f..360f,
+                            preset.lightAngle.toFloat(),
+                        ) { angle ->
+                            updateBackdrop(backdrop.copy(lightAngle = (angle.roundToInt() % 360 + 360) % 360))
+                        }
+                        if (backdrop.isGlass()) {
+                            BackdropSlider("渐变反差", backdrop.plateGradient, preset.plateGradient) {
+                                updateBackdrop(backdrop.copy(plateGradient = it))
+                            }
+                            BackdropSlider("棱边色散", backdrop.chromatic, preset.chromatic) {
+                                updateBackdrop(backdrop.copy(chromatic = it))
+                            }
+                        } else {
+                            if (backdrop.style == IconBackdrop.STYLE_DARK ||
+                                (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_WHITE)
+                            ) {
+                                BackdropSlider("底色明度", backdrop.plateLightness, preset.plateLightness) {
+                                    updateBackdrop(backdrop.copy(plateLightness = it))
+                                }
+                            }
+                            BackdropSlider("渐变反差", backdrop.plateGradient, preset.plateGradient) {
+                                updateBackdrop(backdrop.copy(plateGradient = it))
+                            }
+                        }
+
+                        BackdropSectionTitle("高光与立体")
+                        BackdropSlider("高光棱边", backdrop.rim, preset.rim) { updateBackdrop(backdrop.copy(rim = it)) }
+                        BackdropSlider("棱边粗细", backdrop.rimWidth, preset.rimWidth, IconBackdrop.MIN_RIM_WIDTH..IconBackdrop.MAX_RIM_WIDTH) {
+                            updateBackdrop(backdrop.copy(rimWidth = it))
+                        }
+                        BackdropSlider("内侧柔光", backdrop.innerGlow, preset.innerGlow) { updateBackdrop(backdrop.copy(innerGlow = it)) }
+                        BackdropSlider("底部落影", backdrop.shadow, preset.shadow) { updateBackdrop(backdrop.copy(shadow = it)) }
 
                         BackdropSectionTitle("形状与比例")
                         FlowRow(
@@ -337,33 +431,6 @@ private fun AppearanceEditorContent(
                                 updateBackdrop(backdrop.copy(squircle = it))
                             }
                         }
-
-                        if (backdrop.isGlass()) {
-                            BackdropSectionTitle("玻璃光学")
-                            BackdropSlider("染色浓度", backdrop.fillOpacity, preset.fillOpacity, IconBackdrop.MIN_FILL..IconBackdrop.MAX_FILL) {
-                                updateBackdrop(backdrop.copy(fillOpacity = it))
-                            }
-                            BackdropSlider("棱边色散", backdrop.chromatic, preset.chromatic) {
-                                updateBackdrop(backdrop.copy(chromatic = it))
-                            }
-                        } else {
-                            BackdropSectionTitle("实体底面")
-                            if (backdrop.style == IconBackdrop.STYLE_DARK ||
-                                (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_WHITE)
-                            ) {
-                                BackdropSlider("底色明度", backdrop.plateLightness, preset.plateLightness) {
-                                    updateBackdrop(backdrop.copy(plateLightness = it))
-                                }
-                            }
-                            BackdropSlider("渐变反差", backdrop.plateGradient, preset.plateGradient) {
-                                updateBackdrop(backdrop.copy(plateGradient = it))
-                            }
-                        }
-
-                        BackdropSectionTitle("高光与立体")
-                        BackdropSlider("高光棱边", backdrop.rim, preset.rim) { updateBackdrop(backdrop.copy(rim = it)) }
-                        BackdropSlider("内侧柔光", backdrop.innerGlow, preset.innerGlow) { updateBackdrop(backdrop.copy(innerGlow = it)) }
-                        BackdropSlider("底部落影", backdrop.shadow, preset.shadow) { updateBackdrop(backdrop.copy(shadow = it)) }
 
                         BackdropSectionTitle("适用范围")
                         if (Product.SMARTISAN) {

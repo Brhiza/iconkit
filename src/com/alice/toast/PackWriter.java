@@ -318,12 +318,23 @@ final class PackWriter {
     void build(String apk,File unsigned,boolean useOriginals,Map<String,String> seriesOverrides,
                Map<String,String> choices,Set<String> installed,Consumer<String> progress,
                Transform transform,File localDirectory,AtomicBoolean cancelled) throws Exception {
+        build(apk,unsigned,useOriginals,seriesOverrides,choices,installed,progress,transform,localDirectory,cancelled,false);
+    }
+
+    int build(String apk,File unsigned,boolean useOriginals,Map<String,String> seriesOverrides,
+              Map<String,String> choices,Set<String> installed,Consumer<String> progress,
+              Transform transform,File localDirectory,AtomicBoolean cancelled,boolean deviceOnly) throws Exception {
         Map<String,File> local=new LinkedHashMap<>();
         try(ZipFile source=new ZipFile(apk);
             CountingOutputStream counter=new CountingOutputStream(new BufferedOutputStream(new FileOutputStream(unsigned),65536));
             ZipOutputStream out=new ZipOutputStream(counter)) {
             checkCancel(cancelled);
+            if(deviceOnly && (installed==null || installed.isEmpty()) && (choices==null || choices.isEmpty()))
+                throw new IOException("未读取到本机应用列表，请改选「完整图库」或刷新应用列表后重试");
             PackMapping mapping=prepare(source,useOriginals,seriesOverrides,choices,installed,localDirectory,local);
+            if(deviceOnly) {
+                mapping.filterToInstalled(installed,choices!=null?choices.keySet():java.util.Collections.emptySet());
+            }
             // Preserve WebP when no transform is applied or the transform supports lossless WebP output.
             boolean hasWebpTemplate=source.getEntry("assets/custom_webp.dat")!=null;
             boolean packed=hasWebpTemplate && (transform==null || transform.supportsWebpLossless());
@@ -336,8 +347,32 @@ final class PackWriter {
             }
             entry(out,counter,"assets/appfilter.xml",mapping.textXml());
             entry(out,counter,"res/xml/appfilter.xml",mapping.binaryXml());
-            for(String path:new String[]{"assets/drawable.xml","res/xml/drawable.xml","assets/NOTICE.txt"}) {
-                try(InputStream in=open(source,path)) { entry(out,counter,path,bytes(in)); }
+            List<Map.Entry<String,String>> allIcons;
+            if(deviceOnly) {
+                Set<String> used=mapping.usedDrawables();
+                Set<String> needed=new java.util.LinkedHashSet<>();
+                for(String id:used) {
+                    if(images.containsKey(id)) needed.add(id);
+                    String base=aliasToBase.get(id);
+                    if(base!=null && images.containsKey(base)) needed.add(base);
+                }
+                allIcons=new ArrayList<>(needed.size());
+                for(Map.Entry<String,String> e:images.entrySet()) {
+                    if(needed.contains(e.getKey())) allIcons.add(e);
+                }
+                Set<String> listed=new java.util.LinkedHashSet<>();
+                for(String id:needed) {
+                    if(!id.startsWith("calendar_d")) listed.add(id);
+                }
+                listed.addAll(local.keySet());
+                entry(out,counter,"assets/drawable.xml",PackMapping.drawableTextXml(listed));
+                entry(out,counter,"res/xml/drawable.xml",PackMapping.drawableBinaryXml(listed));
+                try(InputStream in=open(source,"assets/NOTICE.txt")) { entry(out,counter,"assets/NOTICE.txt",bytes(in)); }
+            } else {
+                for(String path:new String[]{"assets/drawable.xml","res/xml/drawable.xml","assets/NOTICE.txt"}) {
+                    try(InputStream in=open(source,path)) { entry(out,counter,path,bytes(in)); }
+                }
+                allIcons=new ArrayList<>(images.entrySet());
             }
             // PNG and WebP are already compressed. Level 0 avoids recompressing placeholders and icons.
             out.setLevel(0);
@@ -359,7 +394,6 @@ final class PackWriter {
                     out.closeEntry();
                 } else entry(out,counter,path,java.nio.file.Files.readAllBytes(icon.getValue().toPath()));
             }
-            List<Map.Entry<String,String>> allIcons=new ArrayList<>(images.entrySet());
             if(transform==null) {
                 for(int i=0;i<allIcons.size();i++) {
                     checkCancel(cancelled);
@@ -418,6 +452,7 @@ final class PackWriter {
                     pool.shutdownNow();
                 }
             }
+            return allIcons.size()+local.size();
         }
     }
 }

@@ -377,6 +377,45 @@ public final class PackMapping {
 
     public Set<String> autoMatched() { return Collections.unmodifiableSet(autoMatched); }
 
+    /** Keep only mappings relevant to installed launcher components and explicit user choices. */
+    public void filterToInstalled(Set<String> installed, Set<String> explicitChoices) throws IOException {
+        Set<String> keepComponents=new HashSet<>();
+        Set<String> keepPackages=new HashSet<>();
+        if(installed!=null) {
+            for(String flat:installed) {
+                if(flat==null || flat.isEmpty()) continue;
+                String comp=normalize(flat);
+                keepComponents.add(comp);
+                keepPackages.add(pkg(comp));
+            }
+        }
+        if(explicitChoices!=null) {
+            for(String flat:explicitChoices) {
+                if(flat==null || flat.isEmpty()) continue;
+                String comp=normalize(flat);
+                keepComponents.add(comp);
+                keepPackages.add(pkg(comp));
+            }
+        }
+        items.keySet().retainAll(keepComponents);
+        calendars.keySet().retainAll(keepComponents);
+        packages.keySet().retainAll(keepPackages);
+        cachedRoot=null;
+    }
+
+    /** Return all drawable names referenced by active items, packages, calendars, and toast_self. */
+    public Set<String> usedDrawables() {
+        Set<String> used=new java.util.LinkedHashSet<>();
+        for(String v:items.values()) if(v!=null && !v.isEmpty()) used.add(v);
+        for(String v:packages.values()) if(v!=null && !v.isEmpty()) used.add(v);
+        for(String prefix:calendars.values()) {
+            if(prefix==null || prefix.isEmpty()) continue;
+            for(int d=1;d<=31;d++) used.add(prefix+d);
+        }
+        used.add("toast_self");
+        return used;
+    }
+
     public String drawableFor(String flat) {
         String component=normalizeOrNull(flat);
         return component==null?null:items.get(component);
@@ -401,6 +440,21 @@ public final class PackMapping {
     }
 
     public byte[] binaryXml() throws IOException { return BinaryXmlWriter.encode(root()); }
+
+    /** Encode a filtered drawable.xml resource table for device-only custom APKs. */
+    public static byte[] drawableBinaryXml(Iterable<String> names) throws IOException {
+        BinaryXmlWriter.Element built=new BinaryXmlWriter.Element("resources");
+        for(String name:names)
+            built.child(new BinaryXmlWriter.Element("item").attr("drawable",name));
+        return BinaryXmlWriter.encode(built);
+    }
+
+    public static byte[] drawableTextXml(Iterable<String> names) {
+        StringBuilder out=new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n");
+        for(String name:names)
+            out.append("    <item drawable=\"").append(escapeXml(name)).append("\" />\n");
+        return out.append("</resources>\n").toString().getBytes(StandardCharsets.UTF_8);
+    }
 
     private static String escapeXml(String raw) {
         StringBuilder sb=new StringBuilder(raw.length());
