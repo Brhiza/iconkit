@@ -2042,7 +2042,7 @@ os_secretshoot	取证拍拍	社交	com.weixikeji.secretshootV2
 os_sesame	芝麻粒-M	工具	io.github.aw1y2z.sesame	
 os_snowfund	雪球基金	金融	com.xueqiu.fund	
 os_sos	紧急呼叫组件	系统	com.vivo.sosappwidget	
-os_sydf	时月东方	生活服务	cc.sydf.app	
+os_sydf	时月东方	生活服务	cc.sydf.app org.chromium.webapk.aca86c329078bcff5_v2	
 os_symmetry	vivo摄影	摄影	com.vivo.symmetry	
 os_syzw	时月紫薇	生活服务	org.chromium.webapk.ae8c31d8bd94e8d1a_v2	
 os_szweather	深圳天气	生活服务	com.sz.china.weather	
@@ -2749,7 +2749,7 @@ toast_root_folksu	FolkSU	玩机工具	me.yuki.folk
 toast_root_cygisk	Cygisk	玩机工具	com.thehitman7.cygisk	
 toast_root_superuser	Superuser	玩机工具	com.koushikdutta.superuser	
 toast_root_phh	phh’s SuperUser	玩机工具	me.phh.superuser	
-toast_self	吐司图标包	个性化	com.alice.toast com.alice.toast.sugar com.alice.toast.voxel	
+toast_self	吐司图标包	个性化	com.alice.toast com.alice.toast.sugar com.alice.toast.voxel com.alice.toast.glass	
 toast_newpipe	NewPipe	娱乐	org.schabi.newpipe	
 toast_libretube	LibreTube	娱乐	com.github.libretube	
 toast_auxio	Auxio	娱乐	org.oxycblt.auxio	
@@ -3917,3 +3917,9 @@ app_hunan_tax_social_security	湘税社保	生活服务	com.powersi.zhsw
 app_xiaobugu	小布咕	教育	com.sinyee.babybus.story	
 app_so_novel	So Novel	新闻阅读	com.wang.sonovel	
 app_chogan	Chogan	游戏	io.github.choganhq.chogan	
+app_np_manager	NP管理器	工具	com.wn.app.np	
+app_chunxin_edge	叙说·琉璃	社交	com.chunxin.edge	
+app_google_antigravity	Antigravity	AI助手	com.google.android.apps.antigravity	
+app_orange_status_bar	橘子状态栏	个性化	com.vos.signallite	
+app_core_patch_n	核心破解 N	玩机工具	org.lsposed.corepatch	
+app_notdeveloper	我不是开发者	玩机工具	top.ltfan.notdeveloper	

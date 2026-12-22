@@ -1,13 +1,10 @@
 package com.alice.toast
 
-import android.graphics.Bitmap
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -20,35 +17,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.orange.core.shape.G2RoundedCornerShape
 import com.orange.core.theme.OrangeTheme
 import com.orange.ui.OrangeCheckbox
 import com.orange.ui.OrangeChip
 import com.orange.ui.OrangeSlider
 import com.orange.ui.OrangeText
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 internal data class TonePreset(val name: String, val tone: IconTone)
 
@@ -110,12 +95,6 @@ internal val CORNER_PRESETS = listOf(
     BackdropShape("正圆", 50),
 )
 
-internal enum class BackdropPreviewBackground(val label: String, val brush: Brush) {
-    Ocean("深海", Brush.linearGradient(listOf(Color(0xFF111C49), Color(0xFF164463), Color(0xFF176D77), Color(0xFF101E45)))),
-    Light("浅色", SolidColor(Color(0xFFECF0F5))),
-    Dark("深色", SolidColor(Color(0xFF141820))),
-}
-
 internal fun shortToneLabel(tone: IconTone): String = when {
     tone.isDefault -> "默认"
     tone.isColorDefault -> "${tone.scale}%"
@@ -123,28 +102,15 @@ internal fun shortToneLabel(tone: IconTone): String = when {
     else -> "已调色"
 }
 
-@Composable
-internal fun rememberSampleKeys(state: ToastAppState): List<String?> {
-    val localSample = remember(state.choices) {
-        state.choices.values.firstOrNull { it.startsWith("u/") }
-    }
-    return remember(state.library, localSample, state.defaultOriginalReady) {
-        val preferred = listOf("iconbe3df197", "iconc0cc5517", "icon9b94ba82", "cn_red", "cn_meituan", "icon98e57426", "icon23c27238", "icon2613de68")
-        val fallback = state.sampleToastKeys(8)
-        var fb = 0
-        preferred.mapIndexed { i, id ->
-            when {
-                i == 6 && Product.SMARTISAN -> {
-                    val defOrig = "s_7c5bef4db09e4f29884bbba9eb28469c"
-                    if (state.defaultOriginalReady) "s/$defOrig" else state.sampleOriginalKey()
-                }
-                i == 7 && localSample != null -> localSample
-                state.hasIcon(id) -> "t/$id"
-                fallback.isNotEmpty() -> fallback[(fb++) % fallback.size]
-                else -> null
-            }
-        }
-    }
+internal fun ExportDialog.shortTitle(vivoCompat192: Boolean): String = when (this) {
+    ExportDialog.APK -> "个性版 APK"
+    ExportDialog.VIVO, ExportDialog.COMPAT -> if (vivoCompat192) "vivo ITZ (192)" else "vivo ITZ"
+    ExportDialog.HUAWEI -> "华为 HWT"
+    ExportDialog.HONOR -> "荣耀 HNT"
+    ExportDialog.XIAOMI -> "小米 MTZ"
+    ExportDialog.OPPO -> "ColorOS 主题"
+    ExportDialog.MAGISK -> "Magisk 模块"
+    ExportDialog.PNG -> "透明 PNG 包"
 }
 
 internal fun IconBackdrop.copy(
@@ -169,85 +135,6 @@ internal fun IconBackdrop.copy(
     style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
     glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
 )
-
-@Composable
-internal fun PreviewStageGrid(
-    loader: IconLoader,
-    keys: List<String?>,
-    brush: Brush,
-    toneFor: (String?) -> IconTone?,
-    backdropFor: (String?) -> IconBackdrop?,
-    iconSize: Dp,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(G2RoundedCornerShape(16.dp))
-            .background(brush)
-            .padding(vertical = 10.dp, horizontal = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (rowIdx in 0..1) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                for (colIdx in 0..3) {
-                    val k = keys[rowIdx * 4 + colIdx]
-                    BackdropSampleIcon(
-                        loader = loader,
-                        key = k,
-                        tone = toneFor(k),
-                        backdrop = backdropFor(k),
-                        size = iconSize,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackdropSampleIcon(
-    loader: IconLoader,
-    key: String?,
-    tone: IconTone?,
-    backdrop: IconBackdrop?,
-    size: Dp = 48.dp,
-) {
-    if (key == null || backdrop == null) {
-        ToastIconImage(loader = loader, key = key, tone = tone, size = size)
-        return
-    }
-    val samplePx = 160
-    val source by produceState<Bitmap?>(null, loader, key) {
-        value = loader.getCachedThumbnail(key, samplePx) ?: withContext(Dispatchers.IO) {
-            loader.loadThumbnailSync(key, samplePx)
-        }
-    }
-    val original = source
-    val cacheKey = remember(key, tone?.encode(), backdrop.cacheKey()) {
-        "sample:$samplePx:$key|${tone?.encode().orEmpty()}|${backdrop.cacheKey()}"
-    }
-    val rendered by produceState<Bitmap?>(loader.getBackdropPreview(cacheKey), original, cacheKey) {
-        if (original == null || original.isRecycled) return@produceState
-        val hit = loader.getBackdropPreview(cacheKey)
-        if (hit != null) {
-            value = hit
-            return@produceState
-        }
-        delay(32L)
-        value = withContext(Dispatchers.Default) {
-            if (original.isRecycled) null
-            else IconTone.applyBitmap(original, tone, backdrop).also {
-                loader.putBackdropPreview(cacheKey, it)
-            }
-        }
-    }
-    val image = rendered
-    if (image == null) {
-        Box(Modifier.size(size))
-    } else {
-        Image(image.asImageBitmap(), contentDescription = null, modifier = Modifier.size(size), contentScale = ContentScale.Fit)
-    }
-}
 
 @Composable
 internal fun BackdropSectionTitle(label: String) {

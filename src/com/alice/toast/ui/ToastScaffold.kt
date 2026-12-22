@@ -29,8 +29,6 @@ import com.orange.core.theme.readSystemTouchLightEnabled
 import com.orange.glass.LocalOrangeGlassQuality
 import com.orange.glass.OrangeGlassQuality
 import com.orange.navigation.OrangeCenteredContent
-import com.orange.ui.OrangeBannerTip
-import com.orange.ui.OrangeBannerTone
 import com.orange.ui.OrangeIconButton
 import com.orange.ui.OrangeTopAppBar
 
@@ -113,21 +111,4 @@ internal fun SubPageScaffold(
             }
         }
     }
-}
-
-/** Compact one-line banner guiding users to export after changing appearance or choices. */
-@Composable
-internal fun PendingChangesBanner(
-    state: ToastAppState,
-    onExportApk: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (!state.hasPendingChanges || state.exportBusy) return
-    OrangeBannerTip(
-        message = "外观或自选已更新 · 导出 APK 生效",
-        tone = OrangeBannerTone.Info,
-        actionText = "导出",
-        onAction = onExportApk,
-        modifier = modifier,
-    )
 }

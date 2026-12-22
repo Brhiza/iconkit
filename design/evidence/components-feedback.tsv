@@ -1017,3 +1017,11 @@ app_hunan_tax_social_security	com.powersi.zhsw	com.powersi.powerapp.activity.Spl
 app_xiaobugu	com.sinyee.babybus.story	com.sinyee.babybus.android.privacy.LaunchActivity	用户反馈 5.8.0 · 启动入口 · 待真机复核
 app_so_novel	com.wang.sonovel	com.wang.sonovel.MainActivity	用户反馈 1.0.0 · 启动入口 · 待真机复核
 app_chogan	io.github.choganhq.chogan	io.github.choganhq.chogan.MainActivity	用户反馈 1.2.0 · 启动入口 · 待真机复核
+toast_self	com.alice.toast.glass	com.alice.toast.MainActivity	反馈 0.1.0-dev；本地 glass Manifest 核对启动类，附图对应历史启动图
+app_np_manager	com.wn.app.np	player.normal.np.activity.NPMainActivity	反馈 3.2.22，按反馈名称、包名、启动类与附图适配；未独立核验设备
+app_chunxin_edge	com.chunxin.edge	com.chunxin.edge.MainActivity	反馈 1.0.0，按反馈名称、包名、启动类与附图适配；未独立核验设备
+app_google_antigravity	com.google.android.apps.antigravity	com.google.android.apps.antigravity.mobile.MobileMainActivity	反馈 2026.12.18.1048586977，按反馈名称、包名、启动类与附图适配；未独立核验设备
+app_orange_status_bar	com.vos.signallite	com.vos.signallite.Launcher	反馈 1.2.3，按反馈名称、包名、启动类与附图适配；未独立核验设备
+app_core_patch_n	org.lsposed.corepatch	org.lsposed.corepatch.LauncherAlias	反馈 1.1，按反馈名称、包名、启动类与附图适配；未独立核验设备
+os_sydf	org.chromium.webapk.aca86c329078bcff5_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1，Chrome WebAPK 实机入口；复用已有时月东方图标
+app_notdeveloper	top.ltfan.notdeveloper	top.ltfan.notdeveloper.ui.activity.MainActivity	反馈 1.7.0，按反馈名称、包名、启动类与附图适配；未独立核验设备

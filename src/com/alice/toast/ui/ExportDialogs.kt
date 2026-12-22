@@ -1,7 +1,6 @@
 package com.alice.toast
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -40,11 +38,8 @@ import com.orange.core.theme.OrangeTheme
 import com.orange.ui.OrangeBottomSheet
 import com.orange.ui.OrangeButton
 import com.orange.ui.OrangeButtonStyle
-import com.orange.ui.OrangeCheckbox
 import com.orange.ui.OrangeDialog
 import com.orange.ui.OrangeFilterChip
-import com.orange.ui.OrangeTag
-import com.orange.ui.OrangeTagTone
 import com.orange.ui.OrangeText
 import com.orange.ui.OrangeTextArea
 @OptIn(ExperimentalLayoutApi::class)
@@ -170,79 +165,6 @@ internal fun RedrawSheet(state: ToastAppState) {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     OrangeText("取消这条重绘标记", color = colors.destructive, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun ExportConfirmSheet(
-    state: ToastAppState,
-    onRequestCreateFile: (ExportDialog, Boolean) -> Unit,
-) {
-    val confirm = state.exportConfirm ?: return
-    val target = confirm.format
-    val colors = OrangeTheme.colors
-    val compat192 = state.vivoCompat192
-
-    OrangeBottomSheet(
-        visible = true,
-        onDismissRequest = { state.exportConfirm = null },
-        title = target.label,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            OrangeTag(text = state.exportSummary(), tone = OrangeTagTone.Primary)
-            Spacer(Modifier.height(10.dp))
-            OrangeText(target.formatNote(), fontSize = 13.sp, color = colors.textPrimary)
-            if (target == ExportDialog.VIVO) {
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable { state.setVivoCompat192Value(!compat192) }.padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OrangeCheckbox(checked = compat192, onCheckedChange = { state.setVivoCompat192Value(it) })
-                    Spacer(Modifier.width(8.dp))
-                    OrangeText("兼容模式 · 192 px（无额外留边）", fontSize = 13.sp, color = colors.textPrimary)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            OrangeText(target.scopeHint(), fontSize = 12.sp, color = colors.textSecondary)
-            Spacer(Modifier.height(16.dp))
-            val resolved = if (target == ExportDialog.VIVO && compat192) ExportDialog.COMPAT else target
-            if (target == ExportDialog.APK) {
-                OrangeButton(
-                    onClick = {
-                        state.exportConfirm = null
-                        onRequestCreateFile(resolved, false)
-                    },
-                    style = OrangeButtonStyle.Primary,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    OrangeText("选择保存位置", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
-                }
-            } else {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OrangeButton(
-                        onClick = {
-                            state.exportConfirm = null
-                            onRequestCreateFile(resolved, false)
-                        },
-                        style = OrangeButtonStyle.Secondary,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        OrangeText("完整图库", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
-                    }
-                    OrangeButton(
-                        onClick = {
-                            state.exportConfirm = null
-                            onRequestCreateFile(resolved, true)
-                        },
-                        style = OrangeButtonStyle.Primary,
-                        modifier = Modifier.weight(1.3f),
-                    ) {
-                        OrangeText("仅本机应用", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
-                    }
                 }
             }
         }
