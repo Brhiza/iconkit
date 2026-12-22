@@ -43,6 +43,8 @@ import com.orange.ui.OrangeText
 import java.io.File
 import java.io.IOException
 import java.util.Arrays
+import java.util.Locale
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Orange UI screen for downloading and verifying an explicitly requested update APK. */
@@ -55,6 +57,9 @@ class UpdateActivity : ComponentActivity() {
             a.startActivity(
                 Intent(a, UpdateActivity::class.java)
                     .putExtra("url", data.optString("apkUrl"))
+                    .putExtra("fallbackUrl", data.optString("fallbackUrl"))
+                    .putExtra("fileName", data.optString("fileName"))
+                    .putExtra("mirrors", data.optJSONArray("mirrors")?.toString().orEmpty())
                     .putExtra("hash", data.optString("sha256"))
                     .putExtra("size", data.optLong("apkSize"))
                     .putExtra("code", data.optInt("versionCode"))
@@ -83,6 +88,7 @@ class UpdateActivity : ComponentActivity() {
     private var statusText by mutableStateOf("正在连接下载源…")
     private var progressPercent by mutableIntStateOf(0)
     private var showProgress by mutableStateOf(true)
+    private var canSwitchSource by mutableStateOf(false)
     private var actionLabel by mutableStateOf<String?>(null)
     private var actionHandler: (() -> Unit)? = null
 
@@ -140,6 +146,18 @@ class UpdateActivity : ComponentActivity() {
                                     ) {
                                         OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
                                     }
+                                    if (canSwitchSource && showProgress) {
+                                        OrangeButton(
+                                            onClick = {
+                                                statusText = "正在切换其他线路…"
+                                                Thread(transfer::switchSource, "toast-switch").start()
+                                            },
+                                            style = OrangeButtonStyle.Secondary,
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            OrangeText("换线路", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                                        }
+                                    }
                                     val act = actionLabel
                                     if (act != null && actionHandler != null) {
                                         OrangeButton(
@@ -163,6 +181,7 @@ class UpdateActivity : ComponentActivity() {
     private fun begin() {
         actionLabel = null
         actionHandler = null
+        canSwitchSource = false
         showProgress = true
         progressPercent = 0
         statusText = "正在连接下载源…"
@@ -204,16 +223,46 @@ class UpdateActivity : ComponentActivity() {
             }
         }
         if (!apk.exists()) {
-            transfer.receive(intent.getStringExtra("url"), partial, size) { value ->
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    statusText = "正在下载  $value%"
-                    progressPercent = value
-                }
-            }
+            val remoteMirrors = parseMirrors(intent.getStringExtra("mirrors"))
+            val candidates = UpdatePolicy.candidateSources(
+                intent.getStringExtra("url"),
+                intent.getStringExtra("fallbackUrl"),
+                intent.getStringExtra("fileName"),
+                remoteMirrors,
+            )
+            transfer.receive(
+                candidates,
+                partial,
+                size,
+                object : UpdateFile.Listener {
+                    override fun onPhase(message: String) {
+                        runOnUiThread {
+                            if (isFinishing || isDestroyed) return@runOnUiThread
+                            statusText = message
+                        }
+                    }
+
+                    override fun onProgress(percent: Int, bytesPerSec: Long, sourceName: String, hasAlternate: Boolean) {
+                        runOnUiThread {
+                            if (isFinishing || isDestroyed) return@runOnUiThread
+                            progressPercent = percent
+                            canSwitchSource = hasAlternate
+                            val speed = formatSpeed(bytesPerSec)
+                            statusText = if (speed.isNotEmpty()) {
+                                "正在通过 $sourceName 下载  $percent% · $speed"
+                            } else {
+                                "正在通过 $sourceName 下载  $percent%"
+                            }
+                        }
+                    }
+                },
+            )
         }
         runOnUiThread {
-            if (!isFinishing && !isDestroyed) statusText = "正在校验安装包…"
+            if (!isFinishing && !isDestroyed) {
+                canSwitchSource = false
+                statusText = "正在校验安装包…"
+            }
         }
         val file = if (apk.exists()) apk else partial
         UpdateFile.verify(file, size, hash)
@@ -242,11 +291,40 @@ class UpdateActivity : ComponentActivity() {
         return apk
     }
 
+    private fun parseMirrors(raw: String?): List<UpdatePolicy.Source> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            val list = ArrayList<UpdatePolicy.Source>()
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val name = obj.optString("name").trim()
+                val prefix = obj.optString("prefix").trim()
+                if (name.isNotEmpty() && UpdatePolicy.validMirrorPrefix(prefix)) {
+                    list.add(UpdatePolicy.Source(name, prefix, true))
+                }
+            }
+            list
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun formatSpeed(bytesPerSec: Long): String {
+        if (bytesPerSec <= 0L) return ""
+        return if (bytesPerSec >= 1048576L) {
+            String.format(Locale.ROOT, "%.1f MB/s", bytesPerSec / 1048576.0)
+        } else {
+            "${Math.max(1L, bytesPerSec / 1024L)} KB/s"
+        }
+    }
+
     private fun failed(text: String, retry: Boolean) {
         runOnUiThread {
             if (isFinishing || isDestroyed) return@runOnUiThread
             statusText = text
             showProgress = false
+            canSwitchSource = false
             if (retry) {
                 actionLabel = "重试"
                 actionHandler = { begin() }
