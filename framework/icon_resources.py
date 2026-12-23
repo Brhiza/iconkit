@@ -1,4 +1,4 @@
-"""Lossless Android drawable packaging. Source images stay outside the APK staging folder."""
+"""Android drawable packaging with high-quality WebP (q=92). Source images stay outside the APK staging folder."""
 import argparse
 import hashlib
 import os
@@ -9,7 +9,7 @@ from pathlib import Path
 from shutil import copyfile
 from zipfile import ZipFile
 
-from PIL import Image, features
+from PIL import Image, ImageChops, ImageStat, features
 
 try:
     from cache import PNG_SKIP
@@ -17,11 +17,31 @@ except ImportError:
     PNG_SKIP = object()
 
 PREFIX = 'res/drawable-nodpi-v4/'
+WEBP_QUALITY = 92
+MAX_RGB_RMS = 10.0
+MAX_ALPHA_RMS = 1.0
 
 
 def pixels(image):
     rgba = image if image.mode == 'RGBA' else image.convert('RGBA')
     return rgba.size, rgba.tobytes()
+
+
+def quality_ok(original, result):
+    orig = original if original.mode == 'RGBA' else original.convert('RGBA')
+    res = result if result.mode == 'RGBA' else result.convert('RGBA')
+    if orig.size != res.size:
+        return False
+    orig_a = orig.getchannel('A')
+    res_a = res.getchannel('A')
+    if ImageStat.Stat(ImageChops.difference(orig_a, res_a)).rms[0] > MAX_ALPHA_RMS:
+        return False
+    bg = Image.new('RGB', orig.size, (128, 128, 128))
+    c1 = bg.copy()
+    c1.paste(orig, mask=orig_a)
+    c2 = bg.copy()
+    c2.paste(res, mask=res_a)
+    return max(ImageStat.Stat(ImageChops.difference(c1, c2)).rms) <= MAX_RGB_RMS
 
 
 def pack(source, output, cache=None, apk_prefix=PREFIX):
@@ -46,10 +66,11 @@ def pack(source, output, cache=None, apk_prefix=PREFIX):
                 with Image.open(BytesIO(raw)) as im:
                     rgba = im.convert('RGBA')
                     encoded = BytesIO()
-                    rgba.save(encoded, 'WEBP', lossless=True, exact=True, method=4)
+                    rgba.save(encoded, 'WEBP', lossless=False, quality=WEBP_QUALITY, method=4)
                     if encoded.tell() < len(raw):
+                        encoded.seek(0)
                         with Image.open(encoded) as result:
-                            if pixels(rgba) == pixels(result):
+                            if quality_ok(rgba, result):
                                 data = encoded.getvalue()
             if data is not None:
                 (output / name).write_bytes(data)
@@ -66,7 +87,7 @@ def pack(source, output, cache=None, apk_prefix=PREFIX):
     with ThreadPoolExecutor(workers) as pool:
         stats = list(pool.map(encode, images))
     count = len(stats) - stats.count(0)
-    print(f'无损 WebP {count} 枚，保留 PNG {len(images) - count} 枚，复用 {stats.count(2)} 枚', flush=True)
+    print(f'WebP(q={WEBP_QUALITY}) {count} 枚，保留 PNG {len(images) - count} 枚，复用 {stats.count(2)} 枚', flush=True)
     return stats.count(2)
 
 
@@ -94,8 +115,14 @@ def verify(apk, source):
         path = source / (Path(name).stem + '.png')
         data = thread_zip().read(name)
         with Image.open(path) as original, Image.open(BytesIO(data)) as result:
-            if result.format != Path(name).suffix[1:].upper() or pixels(original) != pixels(result):
-                raise ValueError(f'尺寸、格式或 RGBA 像素不一致 {name}')
+            ext = Path(name).suffix[1:].upper()
+            if result.format != ext:
+                raise ValueError(f'格式不一致 {name}')
+            if ext == 'WEBP':
+                if not quality_ok(original, result):
+                    raise ValueError(f'尺寸或画质校验未通过 {name}')
+            elif pixels(original) != pixels(result):
+                raise ValueError(f'尺寸或 RGBA 像素不一致 {name}')
 
     workers = min(os.cpu_count() or 4, 12)
     try:
@@ -104,7 +131,7 @@ def verify(apk, source):
     finally:
         for z in opened:
             z.close()
-    print(f'APK 逐像素验证通过 {len(paths)} 枚')
+    print(f'APK 图像验证通过 {len(paths)} 枚')
 
 
 if __name__ == '__main__':

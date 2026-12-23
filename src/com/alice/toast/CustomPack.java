@@ -81,7 +81,7 @@ final class CustomPack {
                 }
             }
             int iconCount=new PackWriter(labels).build(context.getApplicationInfo().sourceDir,tmp,useOriginals,
-                    seriesOverrides,safeChoices,labels.entries.keySet(),progress,tone!=null && tone.hasAny()?tone:null,
+                    seriesOverrides,safeChoices,labels.entries.keySet(),progress,IconTone.Profile.forCustomExport(tone),
                     LocalIcons.directory(context),cancelled,deviceOnly);
             if(cancelled!=null && cancelled.get()) throw new InterruptedIOException("已取消导出");
             progress.accept("正在使用本机密钥签名并保存");

@@ -181,7 +181,13 @@ internal fun SingleToneSheet(state: ToastAppState) {
             }
 
             Spacer(Modifier.height(10.dp))
-            ToneSliderRow("大小", "$scale%", scale.toFloat(), 70f..150f, 100f) { scale = it.roundToInt() }
+            ToneSliderRow(
+                "大小",
+                "$scale%",
+                scale.toFloat(),
+                IconTone.MIN_SCALE.toFloat()..IconTone.MAX_SCALE.toFloat(),
+                IconTone.DEFAULT_SCALE.toFloat(),
+            ) { scale = it.roundToInt() }
             ToneSliderRow("亮度", "${if (brightness > 0) "+" else ""}$brightness", brightness.toFloat(), -30f..30f, 0f) { brightness = it.roundToInt() }
             ToneSliderRow("冷暖", if (warmth == 0) "0" else if (warmth < 0) "冷 ${-warmth}" else "暖 $warmth", warmth.toFloat(), -40f..40f, 0f) { warmth = it.roundToInt() }
             ToneSliderRow("饱和度", "$saturation%", saturation.toFloat(), 0f..160f, 100f) { saturation = it.roundToInt() }
