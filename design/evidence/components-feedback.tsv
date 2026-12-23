@@ -15,7 +15,7 @@ icona4e70cd3	im.xingzhe	im.xingzhe.activity.PrivacyActivity	用户反馈 3.29.1 
 toast_breezy	org.breezyweather	org.breezyweather.main.MainActivity	用户反馈 5.2.6 · 启动入口 · 待真机复核
 icon51f29e09	com.ct.client	com.ct.client.activity.SplashActivity	用户反馈 13.5.0 / 14.0.0 · 启动入口 · 待真机复核
 icon8c22dba8	com.haier.uhome.uplus	com.haier.uhome.uplus.main.MainActivity	用户反馈 10.27.0 · 启动入口 · 待真机复核
-iconbd70b8de	com.mihoyo.hyperion	com.mihoyo.hyperion.splash.SplashActivity	用户反馈 2.117.0 · 启动入口 · 待真机复核
+icon8ffbaf18	com.mihoyo.hyperion	com.mihoyo.hyperion.splash.SplashActivity	用户反馈 2.117.0 · 启动入口 · 待真机复核
 icon23752843	com.opera.max.global	com.opera.max.ui.v2.UltraLauncherActivity	用户反馈 4.0.151 · 启动入口 · 待真机复核
 icon6c9275ae	com.samsung.android.app.tips	com.samsung.android.app.tips.TipsMainActivity	用户反馈 8.5.02.1 · 启动入口 · 待真机复核
 icon35b8380b	com.sec.android.easyMover	com.sec.android.easyMover.ui.launch.LauncherActivity	用户反馈 3.7.74.7 · 启动入口 · 待真机复核
@@ -194,9 +194,9 @@ toast_mail_b47637f186	idm.internet.download.manager.plus	idm.internet.download.m
 toast_mail_8d0bf6d3e0	idm.internet.download.manager.plus	acr.browser.lightning.activity.MainActivityLauncher	反馈 18.2，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_d46d11946a	com.panpandada.pure	com.panpandada.pure.MainActivity	反馈 31.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 icon5d5fbb41	com.ktls.fileinfo	com.ktls.fileinfo.O000OO00O0OOO00OO00.O0000O00O0OOO00OO0O	反馈 5.5.2，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-toast_mail_11b18adb2b	com.samsung.android.ruler	com.android.camera.CameraLauncher	反馈 8.4.300.414775575.18，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon0f7ec9a9	com.samsung.android.ruler	com.android.camera.CameraLauncher	反馈 8.4.300.414775575.18，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_182de8d750	com.oneui7.darkplan	cn.ommiao.iconpacktemplate.SplashActivity	反馈 1.0.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-toast_mail_6305717c9c	com.hinnka.mycamera.reconstruction.debug	com.hinnka.mycamera.MainActivity	反馈 1.28.7.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_feedback_photoncamera	com.hinnka.mycamera.reconstruction.debug	com.hinnka.mycamera.MainActivity	反馈 1.28.7.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_2081a7fecf	com.mangshe.tvdown	com.mangshe.tvdown.ad.chuanshanjia.SplashActivity_csj	反馈 2.9，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_9bb95a1705	all.in.one.calculator	io.flutter.embedding.android.FlutterActivity	反馈 3.4.4，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_77b133dd9f	com.opaldnay.icons	cn.ommiao.iconpacktemplate.MainActivity	反馈 5.5，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -339,7 +339,7 @@ icon6058bc00	com.bankcomm.Bankcomm	com.bankcomm.module.biz.home.MainActivity	反
 toast_mail_f6daa08d82	com.galaxy.stock	cn.com.chinastock.StartActivity	反馈 6.9.9，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_71f5288b73	com.doubao.hidecelltype	com.doubao.hidecelltype.SettingsActivity2	反馈 6.4.8，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_602dbd5c5d	com.colo.statusbar	com.colo.statusbar.SplashActivity	反馈 3.373，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-toast_mail_72e670e646	com.colo.statusbar2	com.colo.statusbar2.ui.page.ProbeActivity	反馈 0.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_602dbd5c5d	com.colo.statusbar2	com.colo.statusbar2.ui.page.ProbeActivity	反馈 0.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_fc91f4a34f	com.trkdog.flutter_gps_tracker	com.trkdog.flutter_gps_tracker.MainActivity	反馈 2.1.4，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_ef7f9979eb	com.andromeda.androbench2	com.andromeda.androbench2.main	反馈 5.0.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_9a768bc547	com.truedevelopersstudio.automatictap.autoclicker	com.truedevelopersstudio.autoclicker.activities.SplashActivity	反馈 1.6.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -473,7 +473,7 @@ toast_mail_9270616fa7	com.github.jing332.tts_server_android.hev	com.github.jing3
 toast_mail_93c8a35501	com.huawei.photoassistant	com.huawei.photoassistant.MainActivity	反馈 2.0.1，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_93c8a35501	com.huawei.photoassistant	com.huawei.photoassistant.ui.ads.SplashActivity	反馈 4.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_93e66d1ec6	com.star.channel.rudy	com.star.MainActivity	反馈 1.6.11，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-toast_mail_960bb560f6	tv.danmaku.bilu	tv.danmaku.bili.MainActivityV2	反馈 7.2.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon2613de68	tv.danmaku.bilu	tv.danmaku.bili.MainActivityV2	反馈 7.2.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_97b90ddfbd	com.haokavip.mobile	io.dcloud.PandoraEntry	反馈 1.1.9，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_9b29301441	com.oneui.eraser	cn.ommiao.iconpacktemplate.SplashActivity	反馈 1.0.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_9b72bf7bf4	com.lion.market	com.lion.market.app.InitiateActivity	反馈 4.8.8.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -612,7 +612,7 @@ toast_mail_a3e03450c3	com.dyz.myas	com.dyz.myas.MainActivity	用户反馈 3.2.28
 toast_mail_a2161e5e8b	com.edifier.edifierconnect	com.edifier.edifierconnect.page.common.launcher.LauncherAc	用户反馈 8.5.7 · 启动入口 · 图像 SHA-256 4ae858ab7afdec79cd2503ffa349de48bd00c83feda1e3860c05f0436bfa2f0a · 待真机复核
 toast_mail_fa85133633	com.example.mycompose.ammusic	com.example.mycompose.ammusic.MainActivity	用户反馈 0.0.7 · 启动入口 · 图像 SHA-256 a128c71aafe7efdc26c64c12336b4b3e9eab9f7d67c94a064d9a01d59c118522 · 待真机复核
 toast_mail_767e59bd86	com.fenbi.megrez.parent	com.fenbi.megrez.parent.MainActivity	用户反馈 1.27.0 · 启动入口 · 图像 SHA-256 f3b50a9fdab8b42c217f9540b8da1bd54fca3ca910b05e2742fefa588e80532e · 待真机复核
-toast_mail_69f596967c	com.fungus.iconpack.sense	com.fungus.iconpack.sense.activities.MainActivity	用户反馈 1.0.8 · 启动入口 · 图像 SHA-256 bb6ac62a9b4227c4168804b1936b6173a21e197ae6a2336bfad433334be3a720 · 待真机复核
+iconf1e74a16	com.fungus.iconpack.sense	com.fungus.iconpack.sense.activities.MainActivity	用户反馈 1.0.8 · 启动入口 · 图像 SHA-256 bb6ac62a9b4227c4168804b1936b6173a21e197ae6a2336bfad433334be3a720 · 待真机复核
 toast_mail_798f0a43a4	com.idaodan.video.factory	com.idaodan.video.factory.ui.activity.SplashActivity	用户反馈 2.4.3 · 启动入口 · 图像 SHA-256 142ddb9a3b409680e782671a2c15b5a8ef18f38ff359feaa7fe40b6cde66b62a · 待真机复核
 icon2f152e95	com.kapp.ifont	com.kapp.ifont.ui.SplashScreenActivity	用户反馈 5.9.8.1121 · 启动入口 · 图像 SHA-256 5638e5be1ac7cd41e837ea1d13f889daf2578b45ff9cc198c0d35186e1365640 · 待真机复核
 toast_mail_b36e372372	com.kdweibo.client	com.kdweibo.android.ui.activity.StartActivity	用户反馈 11.0.13 · 启动入口 · 图像 SHA-256 3098fd66bec1a94fa7a064c24687a60de94d487ab1ff4a1b2d231094052ff091 · 待真机复核
@@ -620,7 +620,7 @@ toast_mail_6572966ebb	com.lily.stu	com.lily.stu.ui.activity.SplashActivity	用�
 toast_mail_787189c960	com.microsoft.rdc.android	com.microsoft.rdc.ui.activities.HomeActivity	用户反馈 8.1.75.406 · 启动入口 · 图像 SHA-256 27fff770a05bda2db2f032d3a65e199562f55241c1ce3439cea419be04a00fec · 待真机复核
 toast_mail_6a13a01d3c	com.miku.tool	app.video.guoguo.SplashActivity	用户反馈 1.5.7.0 · 启动入口 · 图像 SHA-256 2f67d1588645bcfc5373a8b833f560b0a45819c01a9b19f3c55570693cae24af · 待真机复核
 toast_mail_18f242ee92	com.ningway.app	com.ningway.app.MainActivity	用户反馈 2.2.2 · 启动入口 · 图像 SHA-256 af12a0f1ec952438ab7c6b080efea3a6d8ec7ccafce33f9fb7a56b8a53068480 · 待真机复核
-toast_mail_4231c6e409	com.ningway.me	com.ningway.me.MainActivity	用户反馈 3.0.5 · 启动入口 · 图像 SHA-256 14f97af1818b7defc4575c43cb5e221469eabf879243bcee1ff87df5b7a0a816 · 待真机复核
+toast_mail_18f242ee92	com.ningway.me	com.ningway.me.MainActivity	用户反馈 3.0.5 · 启动入口 · 图像 SHA-256 14f97af1818b7defc4575c43cb5e221469eabf879243bcee1ff87df5b7a0a816 · 待真机复核
 toast_mail_34205bbf2d	com.nx.nxapp	com.nx.nxapp.Login.LaunchActivity	用户反馈 2.6.2.0 · 启动入口 · 图像 SHA-256 33ac7cd667626ce88e653ac2acabef061d630147d4c3d6a91f0d2850519b4c55 · 待真机复核
 toast_mail_c93caeab4b	com.poooli.printer	com.poooli.wonderfulprinter.activity.WelcomeActivity	用户反馈 3.9.4 · 启动入口 · 图像 SHA-256 8047bf78334a963a6674323230cea18f0605e62acf723abd491706209f5d5629 · 待真机复核
 toast_mail_e104d49d73	com.positron_it.zlib	com.positron_it.zlib.ui.splash.SplashActivity	用户反馈 1.11.4 · 启动入口 · 图像 SHA-256 43a34cd5d2882f3705988d3d5eb8ac611ed224a1b169df78412413283f7007a7 · 待真机复核
@@ -684,7 +684,7 @@ toast_mail_cc6b6ded98	cn.trinea.android.developertools.pro	c.b.a	用户反馈 10
 toast_mail_2876162a85	cn.walmart.app	cn.walmart.app.SplashActivity	用户反馈 1.32.0 · 启动入口 · 图像 SHA-256 08067a9a1f085c5d81ba075d621a1cd2ade7021d92397e2e019b7da598dcc49c · 待独立 APK 与真机复核
 toast_mail_9fb09f1a81	cn.wt3.weconds	cn.wt3.weconds.MainActivity	用户反馈 3.1 · 启动入口 · 图像 SHA-256 991c3d1506f85ce103968e38c65d5912fd781690a614ffc5cc01dcb1c8598f15 · 待独立 APK 与真机复核
 toast_mail_e321b1ae9c	com.VisualConcepts.MyNBASherpa	com.clevertap.unity.CleverTapOverrideActivity	用户反馈 1.1.59 · 启动入口 · 图像 SHA-256 f4ec36f9d08d9f735c013b71176bbd990ea441a150833a5e64e7dbb8792ad6ca · 待独立 APK 与真机复核
-toast_mail_57369c8f0a	com.a7m3p9xv.t6qk2z8.app	com.a7m3p9xv.t6qk2z8.app.MainActivity	用户反馈 2.1.12 · 启动入口 · 图像 SHA-256 cb5be700d289bc0d094762e0fc8448d33a033933eaacb95ca280edc583aa851a · 待独立 APK 与真机复核
+toast_feedback_jmcomic	com.a7m3p9xv.t6qk2z8.app	com.a7m3p9xv.t6qk2z8.app.MainActivity	用户反馈 2.1.12 · 启动入口 · 图像 SHA-256 cb5be700d289bc0d094762e0fc8448d33a033933eaacb95ca280edc583aa851a · 待独立 APK 与真机复核
 toast_mail_e9b91eedb3	com.aeonbuy.app.aeonclient	com.lingzhi.retail.aeonclient.ui.EmptyActivity	用户反馈 2.4.10 · 启动入口 · 图像 SHA-256 e76beaa3405eee11211b51e26db43187bed9e41a7f870220f73a3c430489b832 · 待独立 APK 与真机复核
 toast_mail_5fb6f2a3c3	com.aijiangicon.cc	com.aijiangicon.cc.MainActivity	用户反馈 1.3.0 · 启动入口 · 图像 SHA-256 fbec34e8ef6ebd3b25ddb65d2f5f3f9af446c759c6993fa60febc5b86ffd4f96 · 待独立 APK 与真机复核
 toast_mail_24cd5c9456	com.airoha.twshelper	com.airoha.utapp.sdk.MainActivity	用户反馈 2.0.35 · 启动入口 · 图像 SHA-256 df8816c13bcc20bc942c194a6fe6a9ddf6f3e8150087c401dabb24fee9fd21ed · 待独立 APK 与真机复核
@@ -697,7 +697,7 @@ toast_mail_d0fa9422e5	com.app.zhueb36ng5ae	com.app.zhueb36ng5ae.FirstActivity	�
 toast_mail_a97c3fb342	com.atour.atourlife	com.atour.atourlife.activity.LaunchActivity	用户反馈 4.17.0 · 启动入口 · 图像 SHA-256 79f0ef3a21197fcc5394307f5748f2b099bfc38f57996b24f6b1e09e95a89cb9 · 待独立 APK 与真机复核
 toast_mail_de4270b397	com.avast.android.cleaner	com.avast.android.cleaner.activity.StartActivity	用户反馈 26.16.1 · 启动入口 · 图像 SHA-256 91d64086c0ab8058dbdb09a5c9cf9ac5d79363317606878cab6c4f10c1c8fa0f · 待独立 APK 与真机复核
 toast_mail_0c28cc2e45	com.babytree.apps.lama	com.babytree.apps.page.splash.WelcomeActivity	用户反馈 9.64.3 · 启动入口 · 图像 SHA-256 49b6f105db4c793d457515b4e4e9f84ddfa5cb5346a89a870d81c2bf07ccf7c3 · 待独立 APK 与真机复核
-toast_mail_2c4ab5741e	com.baidu.drive.app	com.baidu.netdisk.ui.DefaultMainActivity	用户反馈 13.11.16 · 启动入口 · 图像 SHA-256 d075a742f548873ce036a243e73d6f676a282c0a4064db83d574c8d0fea49087 · 待独立 APK 与真机复核
+icon0dee6e89	com.baidu.drive.app	com.baidu.netdisk.ui.DefaultMainActivity	用户反馈 13.11.16 · 启动入口 · 图像 SHA-256 d075a742f548873ce036a243e73d6f676a282c0a4064db83d574c8d0fea49087 · 待独立 APK 与真机复核
 toast_mail_cc60a9eee7	com.baijiayun.wenchaoedu	com.bjywxapp.SplashActivity	用户反馈 1.2.1 · 启动入口 · 图像 SHA-256 0e6af57277c92dfc1d81f3a9e95f59cb6904c5fbe0fbf88ee16896e85a572a03 · 待独立 APK 与真机复核
 toast_mail_1210251f48	com.baipiaozhe	com.aimovie.mobile.MainActivity	用户反馈 0.1.15 · 启动入口 · 图像 SHA-256 f8bb1a6a3347ae0549ba1fb9f5d668b8d3c5122fdd477fe2170d94fd7ca4e19d · 待独立 APK 与真机复核
 toast_mail_fd3bec97c8	com.bc.edu2	io.dcloud.PandoraEntry	用户反馈 4.15.20 · 启动入口 · 图像 SHA-256 bffa26d3d18e6e3257ab42bbeffce9e35aeaca9e0881de9aa6c7ea7c4b05dbab · 待独立 APK 与真机复核
@@ -717,7 +717,7 @@ toast_mail_2027e5702b	com.ctripcorp.htkjtrip	com.ctripcorp.group.ui.activity.Lau
 toast_mail_d3b4e922dd	com.cungen.cungen	com.cungen.cungen.MainActivity	用户反馈 0.8.6.1 · 启动入口 · 图像 SHA-256 4ffc28c06d23bb70986d7a8db210f551a207eb383476806dd728385b33148d0f · 待独立 APK 与真机复核
 toast_mail_84ceaa7635	com.dengziwl.bk	com.takeray.nativeapp.MainActivity	用户反馈 4.0.10 · 启动入口 · 图像 SHA-256 134c5f254b6af047b5f3f0c53d6a41b691d0aa32cc1223e12341ef9a6634bc0c · 待独立 APK 与真机复核
 toast_mail_1d3bd322b3	com.drealab.themekit	com.drealab.thememanager.MainActivity	用户反馈 2.26.5 · 启动入口 · 图像 SHA-256 2f770c0d91898fa13a71b509a8910559d4b5f5cc5ddce950be53ba11e00d1299 · 待独立 APK 与真机复核
-toast_mail_42356b461f	com.dsmod.deepseek	com.deepseek.chat.MainActivity	用户反馈 2.5.2-v10.9 · 启动入口 · 图像 SHA-256 72a10c20a6affb29b8ca87e7ad3a089c81cc63141006d59c63780d9b03af8366 · 待独立 APK 与真机复核
+icon3b4ed28f	com.dsmod.deepseek	com.deepseek.chat.MainActivity	用户反馈 2.5.2-v10.9 · 启动入口 · 图像 SHA-256 72a10c20a6affb29b8ca87e7ad3a089c81cc63141006d59c63780d9b03af8366 · 待独立 APK 与真机复核
 toast_mail_59980d2ea2	com.duqvqg.rztibhif	com.duqvqg.rztibhif.MainActivity	用户反馈 2.0.0 · 启动入口 · 图像 SHA-256 2893af48607a004d97d4c03e9884639032323638a151c7f5afe93238812b39e9 · 待独立 APK 与真机复核
 toast_mail_19ed8138ae	com.ecology.view	com.ecology.view.WelcomeActivity	用户反馈 6.6.11 · 启动入口 · 图像 SHA-256 0be36a46f4589c05b3cdb1ed48dc0f7bcc70c4c00034a115219d4b0f4665ff9a · 待独立 APK 与真机复核
 toast_mail_adc4faaebc	com.elementagames.silverpalace.google	com.epicgames.unreal.GameActivity	用户反馈 1.0.0.0 · 启动入口 · 图像 SHA-256 4582c1869917d62b3e16628f320ef294e4b86817adee7118b9848d7013ed47df · 待独立 APK 与真机复核
@@ -786,7 +786,7 @@ toast_mail_f6912a5685	com.pwrd.htassistant	com.pwrd.htassistant.MainActivity	用
 toast_mail_20b2c75e4e	com.qh.tesla	com.qh.tesla.splash.SplashActivity	用户反馈 6.11.02 · 启动入口 · 图像 SHA-256 e07bc71672a08518d5b9dc9d93289001af52704f991931e37ec93f467d1d0abd · 待独立 APK 与真机复核
 toast_mail_8857785374	com.qianzuchong.client	com.qianzuchong.app.MainActivity	用户反馈 0.4.0-rc10 · 启动入口 · 图像 SHA-256 4b5bbb8d161f5af8e19aa1fcd1f904725b4d6ee264455b715f693c902b5352ab · 待独立 APK 与真机复核
 toast_mail_c6efcdb18f	com.qixiang.xrunning	com.qix.running.main.StartActivity	用户反馈 V1.4.3 · 启动入口 · 图像 SHA-256 df3d86639b3a7a719885a59710cf36860f456ce45ef03569d179b299beb442a5 · 待独立 APK 与真机复核
-toast_mail_3cc7c2f216	com.qksyih.fuo	com.tunnet.client.MainActivity	用户反馈 0.2.20 · 启动入口 · 图像 SHA-256 09c2cbe3f255f7abb819447e892be7cc8d8159d81099302b0f664fa4a5d534c1 · 待独立 APK 与真机复核
+toast_mail_8f82124394	com.qksyih.fuo	com.tunnet.client.MainActivity	用户反馈 0.2.20 · 启动入口 · 图像 SHA-256 09c2cbe3f255f7abb819447e892be7cc8d8159d81099302b0f664fa4a5d534c1 · 待独立 APK 与真机复核
 toast_mail_ea543703fd	com.quanmai.meiyu.mg.gm	com.quanmai.meiyu.mg.gm.MainActivity	用户反馈 1.0.1 · 启动入口 · 图像 SHA-256 bf697403bd8ba2ec454c5e6533598fbb68649a7127809e82a99ef146d876aa07 · 待独立 APK 与真机复核
 toast_mail_1faff3509c	com.readin.app	com.readin.app.page.splashscreen.SplashActivity	用户反馈 3.4.2 · 启动入口 · 图像 SHA-256 f6c9497953b28884b960942bec20e2ced420a46df6ae3adcb1d9df96ca9d9779 · 待独立 APK 与真机复核
 toast_mail_9f86775688	com.rookiestudio.perfectviewer	com.rookiestudio.perfectviewer.TStartup	用户反馈 5.0.4.5 · 启动入口 · 图像 SHA-256 9479e77c163b38dae28f68153043a291d5fb4d234f179da333fa8e7db80555f7 · 待独立 APK 与真机复核
@@ -837,11 +837,11 @@ toast_mail_ca2da2ee9f	fork.risin42.nagramx	org.telegram.messenger.DarkBlueIcon	�
 toast_mail_cb14eece6e	free.vpn.unblock.proxy.rarevpn	free.vpn.unblock.proxy.rarevpn.ui.SplashActivity	用户反馈 1.3.7 · 启动入口 · 图像 SHA-256 88470b50e7ee662a461b8fb93ef0e02fd50f196c172fed8c2f9854828d85abb4 · 待独立 APK 与真机复核
 toast_mail_790adbab30	ijsr6.fjk4jj90.b01	com.ttsport.dev.MainActivity	用户反馈 4.16.6 · 启动入口 · 图像 SHA-256 e8996f22810fd7e8e3fbf62622788aefca6e3661f13307dd90505eb34b297553 · 待独立 APK 与真机复核
 toast_mail_238a3f3c30	intldm.i6zgr.ds2a.mlum6.d1781163226151153346	com.grass.mh.SplashActivity	用户反馈 3.1.2 · 启动入口 · 图像 SHA-256 88fb5ed67dbe65738c57270ed7680e35e63d8a7f9c91b3d7cc4988ffd2e88631 · 待独立 APK 与真机复核
-toast_mail_b1849f8a53	io.legato.kazusa.debug	io.legado.app.ui.main.MainActivity	用户反馈 MD3-3.26.32二改-202612011843 · 启动入口 · 图像 SHA-256 7274341be0149e81dd6463e7bf3fe82744680fa7be76c3e8698c9a7e56efc564 · 待独立 APK 与真机复核
+toast_feedback_legado	io.legato.kazusa.debug	io.legado.app.ui.main.MainActivity	用户反馈 MD3-3.26.32二改-202612011843 · 启动入口 · 图像 SHA-256 7274341be0149e81dd6463e7bf3fe82744680fa7be76c3e8698c9a7e56efc564 · 待独立 APK 与真机复核
 toast_mail_c4ae5a7a46	io.vi.hypertheme	io.vi.hypertheme.MainActivity	用户反馈 1.1.22 · 启动入口 · 图像 SHA-256 af09ea8140748a733b341a033d568148882b353d475002f673f5514bbad290e0 · 待独立 APK 与真机复核
 toast_mail_9f9576021d	moe.ouom.neriplayer	moe.ouom.neriplayer.activity.MainActivity	用户反馈 538a8d56.08210424 · 启动入口 · 图像 SHA-256 ab42aa5f2b64aca99f65c1c199b57f92fb261f15155e90b84433a2c4ba62772f · 待独立 APK 与真机复核
 toast_mail_fbd72317b5	net.onething.nast	net.onething.nast.MainActivity	用户反馈 1.8.1 · 启动入口 · 图像 SHA-256 5e0e2d92e4a387a1edc028d0e48572195c2af3230de4a4eaa88a149435a28d92 · 待独立 APK 与真机复核
-toast_mail_5ab3b3d284	net.quetta.browser.official	com.google.android.apps.chrome.Main	用户反馈 2.2.5 · 启动入口 · 图像 SHA-256 c757a09d5007ba68d966e1cd054bf0535b552a30fab700551875d6aa67765935 · 待独立 APK 与真机复核
+toast_mail_dbf937ee3a	net.quetta.browser.official	com.google.android.apps.chrome.Main	用户反馈 2.2.5 · 启动入口 · 图像 SHA-256 c757a09d5007ba68d966e1cd054bf0535b552a30fab700551875d6aa67765935 · 待独立 APK 与真机复核
 toast_mail_1bd07704b7	net.whty.app.eyu	net.whty.app.eyu.ui.LaunchActivity	用户反馈 7.4.3 · 启动入口 · 图像 SHA-256 9b7c466cfe7bdb2f6adec7442f117b117a40d47e14dc69a8b6dbc13818d97013 · 待独立 APK 与真机复核
 toast_mail_5e44134778	org.drkae.drshxx	com.antvpn.app.ui.splash.SplashActivity	用户反馈 2.8.0 · 启动入口 · 图像 SHA-256 4a165f79cfdc83d013241520adda8f017655ac2991a3253dd30b11c992e027a0 · 待独立 APK 与真机复核
 toast_mail_25b8f361e4	org.photoall.film	org.photoall.film.camera.CameraActivity	用户反馈 0.3.1-beta3 · 启动入口 · 图像 SHA-256 9357ed5b1211e5e6a7c25666a8106c4d2dc11be6b2a974f2401f579442339429 · 待独立 APK 与真机复核
@@ -849,9 +849,9 @@ toast_mail_fe3f39c6fa	org.yy.electrician	org.yy.electrician.SplashActivity	用�
 toast_mail_2977c419f0	pdf.tap.scanner	pdf.tap.scanner.features.main.main.presentation.MainActivity	用户反馈 3.1.30 · 启动入口 · 图像 SHA-256 e05f28a10587114ed531760c1e4cd8b3a83d8569b0040ce600938a35d93b2ffc · 待独立 APK 与真机复核
 toast_mail_a043710c05	tech.pingx.watchface	io.dcloud.PandoraEntry	用户反馈 6.5.2 · 启动入口 · 图像 SHA-256 4a31bf771ee8a3656324982ea56c83cb8bbc6b11a39a4e6545b8e86c960eaa4d · 待独立 APK 与真机复核
 toast_mail_d738eafc86	videotoaudio.mp3converter.videotomp3.mp3extractor	video.mp3.converter.ui.SplashActivity	用户反馈 1.0.9 · 启动入口 · 图像 SHA-256 5d9a19fc3b26a871325d379d5c3ff5629d2bfca76e3d58571e49392297a4865a · 待独立 APK 与真机复核
-toast_mail_2c11be8b6b	vip.laowang.app2_0_6	com.laowang.forum.ui.launch.LaunchActivity	用户反馈 2.0.6 · 启动入口 · 图像 SHA-256 317a34e12d0d7b5dd3fb16de1546dbec28a808b1bc84ecf7181e633b9ef401f0 · 待独立 APK 与真机复核
+toast_mail_5de87029e0	vip.laowang.app2_0_6	com.laowang.forum.ui.launch.LaunchActivity	用户反馈 2.0.6 · 启动入口 · 图像 SHA-256 317a34e12d0d7b5dd3fb16de1546dbec28a808b1bc84ecf7181e633b9ef401f0 · 待独立 APK 与真机复核
 toast_mail_2ece0def5a	yos.music.player	yos.music.player.MainActivity	用户反馈 1.0.0-2610021247 · 启动入口 · 图像 SHA-256 500eb6ba6f69b1f19395a826739c0ac1a7ea6ec2bae87c457f43074afd9315fc · 待独立 APK 与真机复核
-toast_mail_323c7b0f70	com.hihanhan.one.rt45	com.hihanhan.one.ui.page.splash.SplashActivity	用户反馈 2.6.2 · 启动入口 · 图像 SHA-256 821a49fbf1606373c9966b531268571f51c1bee6aaa795334e0e9940ebf146b9 · 待独立 APK 与真机复核
+icon217138ee	com.hihanhan.one.rt45	com.hihanhan.one.ui.page.splash.SplashActivity	用户反馈 2.6.2 · 启动入口 · 图像 SHA-256 821a49fbf1606373c9966b531268571f51c1bee6aaa795334e0e9940ebf146b9 · 待独立 APK 与真机复核
 toast_mail_05f4b0e771	feeling.xp.com	com.feeling.xp.activity.MainActivityAlias	用户反馈 1.42.4 · 启动入口 · 图像 SHA-256 cac9a3ff52bbb7b4c90ade7aefae66fc82adecb2d075b18b8b99fda65ef080b2 · 待独立 APK 与真机复核
 toast_mail_c7e57b6670	me.yidui	com.zcshou.gogogo.WelcomeActivity	用户反馈 1.11.7 · 启动入口 · 图像 SHA-256 527e781defbb25d79d30cda10a8f89b47add70cc52eb68e26210edeffdbdd4ae · 待独立 APK 与真机复核
 toast13_2_18	com.ajeeyoo.game567.gf	com.hero.herousdkunitysupport.HeroUSDKSplashActivity	用户反馈 1.0.3 · 启动入口 · 图像 SHA-256 5a7a4630ba8b6cb2df6594353cb09a4e151d93c8e3fefb9bc87721535280fda9 · 待独立 APK 与真机复核
@@ -885,7 +885,7 @@ toast_mail_fc8c4b7d15	com.hkanC300000V260705.T155858	com.salmon.film.main.ui.Spl
 toast_mail_8f131deea6	com.huanxi.uplrxjy	cn.ommiao.iconpacktemplate.SplashActivity	反馈 1.0.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_0180b2f7e4	com.lc.miniwatt.minicharge	com.lc.miniwatt.minicharge.MainActivity	反馈 1.4.15，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 toast_mail_07fe30340d	com.ruoshui.jm	com.ruoshui.jm.splash.SplashActivity	反馈 1.1.3，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-toast_mail_574ab8371e	com.zdanjian.zdanjian	com.zdanjian.zdanjian.activities.start.StartActivity	反馈 26.5.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_20cbdeb62f	com.zdanjian.zdanjian	com.zdanjian.zdanjian.activities.start.StartActivity	反馈 26.5.0，按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 icon858d9ed4	cn.ninegame.gamemanager	cn.ninegame.gamemanager.modules.main.IconDefault	用户反馈 8.5.3.0 · 启动入口 · 图像 SHA-256 239ac02eee4443d9bc2868d2e97f2edb3863014f2206a8b7e0637c220593fdfb · 待独立 APK 与真机复核
 iconf486fab3	com.amazon.kindle	com.amazon.kindle.UpgradePage	用户反馈 8.161.0.100(2.0.127636.0) · 启动入口 · 图像 SHA-256 18063b12e92d90107cb8bdd4a88b4249ca5f3f2b132ec76cbff2c54635d8a4b9 · 待独立 APK 与真机复核
 toast_mail_32e5c10031	app.pachli	app.pachli.feature.intentrouter.IntentRouterActivity	用户反馈 3.11.0 · 启动入口 · 图像 SHA-256 892a22e02f17461f344638bc02b7bc67b1e1b79482543e86febed376e15edf56 · 待独立 APK 与真机复核
@@ -1157,7 +1157,7 @@ app_iconpackt_wmgz	cn.ommiao.iconpackt.wmgz	cn.ommiao.iconpacktemplate.SplashAct
 app_ottohub_stc	cn.ottohub.stc	cn.ottohub.stc.MainActivity	maildec23a feedback 100
 app_tbzzs_iconpacktempla	cn.tbzzs.iconpacktemplate	cn.ommiao.iconpacktemplate.SplashActivity	maildec23a feedback 87
 app_tbzzs05_iconpacktemp	cn.tbzzs05.iconpacktemplate	cn.ommiao.iconpacktemplate.SplashActivity	maildec23a feedback 87
-app_trinea_developertool	cn.trinea.android.developertools	c.b.a	maildec23a feedback 98
+toast_mail_cc6b6ded98	cn.trinea.android.developertools	c.b.a	maildec23a feedback 98
 app_bladerush_soloprevie	cn.wuling.bladerush.solopreview	cn.wuling.bladerush.solopreview.RaceActivity	maildec23a feedback 93
 app_co_slidebox	co.slidebox	co.slidebox.ui.root.RootActivity	maildec23a feedback 103
 app_c7jui_rfhrr	com.C7JuI.RFHRR	com.base.chat.feature.splash.SplashActivity	maildec23a feedback 95
@@ -1230,7 +1230,7 @@ app_large_iconpack	com.ethereal.large.iconpack	cn.ommiao.iconpacktemplate.Splash
 app_largedark_iconpack	com.ethereal.largedark.iconpack	cn.ommiao.iconpacktemplate.SplashActivity	maildec23a feedback 92
 app_pebble_iconpack	com.ethereal.pebble.iconpack	cn.ommiao.iconpacktemplate.SplashActivity	maildec23a feedback 92
 app_eurekastudio_superpr	com.eurekastudio.superprisonescape	com.unity3d.player.UnityPlayerActivity	maildec23a feedback 87
-app_example_flymelite	com.example.flymelite	com.template.iconpack.MainActivity	maildec23a feedback 87
+app_flyme_qingying	com.example.flymelite	com.template.iconpack.MainActivity	maildec23a feedback 87
 app_example_freedock	com.example.freedock	com.example.freedock.MainActivity	maildec23a feedback 103
 app_example_myiconpack	com.example.myiconpack	com.template.iconpack.MainActivity	maildec23a feedback 103
 app_example_myiconpack32	com.example.myiconpack325454514	com.template.iconpack.MainActivity	maildec23a feedback 90
@@ -1299,7 +1299,7 @@ app_converted_p202609111_5238da	com.iconpacker.converted.p20260911171854	com.tem
 app_converted_p202609111_18c586	com.iconpacker.converted.p20260911173020	com.template.iconpack.MainActivity	maildec23a feedback 87
 app_converted_p202609171	com.iconpacker.converted.p20260917101610	com.template.iconpack.MainActivity	maildec23a feedback 87
 app_converted_p202609201	com.iconpacker.converted.p20260920102424	com.template.iconpack.MainActivity	maildec23a feedback 87
-app_converted_p202611151	com.iconpacker.converted.p20261115160333	com.template.iconpack.MainActivity	maildec23a feedback 87
+app_iconpack_chaoniyuan	com.iconpacker.converted.p20261115160333	com.template.iconpack.MainActivity	maildec23a feedback 87
 app_converted_p202612031	com.iconpacker.converted.p20261203111701	com.template.iconpack.MainActivity	maildec23a feedback 87
 app_converted_p202612161	com.iconpacker.converted.p20261216163721	com.template.iconpack.MainActivity	maildec23a feedback 103
 app_iconpacker_flymewuji	com.iconpacker.flymewujie	com.template.iconpack.MainActivity	maildec23a feedback 87
@@ -1457,7 +1457,7 @@ app_hy_mc	com.xuzly.hy.mc.app	com.xuzly.hy.mc.app.MainActivity	maildec23a feedba
 app_xychr_ghostdownloade	com.xychr.ghostdownloader	com.xychr.ghostdownloader.MainActivity	maildec23a feedback 90
 app_xztheme_muran	com.xztheme.muran	com.xztheme.muran.activities.MainActivity	maildec23a feedback 87
 app_yangyanghuzhou_duoba	com.yangyanghuzhou.duobaan	cn.ommiao.iconpacktemplate.SplashActivity	maildec23a feedback 87
-app_yangyanghuzhou_newdu	com.yangyanghuzhou.newduobaan	com.yangyanghuzhou.newduobaan.activities.MainActivity	maildec23a feedback 87
+app_yangyanghuzhou_duoba	com.yangyanghuzhou.newduobaan	com.yangyanghuzhou.newduobaan.activities.MainActivity	maildec23a feedback 87
 app_yangyx_adbhelper	com.yangyx.adbhelper	com.yangyx.adbhelper.MainActivity	maildec23a feedback 97
 app_ybblab_jiumi	com.ybblab.jiumi	com.ybblab.jiumi.MainActivity	maildec23a feedback 100
 app_ydgn_doka	com.ydgn.doka	com.ydgn.doka.activity.SplashActivity	maildec23a feedback 103
@@ -1472,7 +1472,7 @@ app_yyh_orbitv	com.yyh.orbitv	com.yyh.orbitv.MainActivity	maildec23a feedback 91
 app_yyh_qwf	com.yyh.qwf	com.yyh.qwf.MainActivity	maildec23a feedback 91
 app_zcshou_gogogo	com.zcshou.gogogo	com.zcshou.gogogo.WelcomeActivity	maildec23a feedback 88
 app_zhixinyu_aiicon	com.zhixinyu.aiicon	cn.ommiao.iconpacktemplate.SplashActivity	maildec23a feedback 87
-app_zhixinyu_bubbleicon	com.zhixinyu.bubbleicon	cn.ommiao.iconpacktemplate.SplashActivity	maildec23a feedback 87
+app_zhixinyu_iconpack_0e66f8	com.zhixinyu.bubbleicon	cn.ommiao.iconpacktemplate.SplashActivity	maildec23a feedback 87
 app_zhixinyu_moyuicon	com.zhixinyu.moyuicon	cn.ommiao.iconpacktemplate.SplashActivity	maildec23a feedback 87
 app_zhuoyi_browser	com.zhuoyi.browser	com.zhuoyi.browser.App	maildec23a feedback 100
 app_zsnet_xymedia	com.zsnet.xymedia	com.zsnet.xymedia.InitActivity	maildec23a feedback 91
@@ -1527,7 +1527,7 @@ icondfa03de8	com.eusoft.ting.en	com.eusoft.ting.ui.v2.TabActivityV2	maildec23b f
 app_tbzzs05_iconpacktemp	com.example.ruantang	com.template.iconpack.MainActivity	maildec23b feedback 118 verified same app
 toast_flclash	com.fclash.app	com.follow.clash.MainActivity	maildec23b feedback 136 verified same app
 toast_mail_ab1ffc1985	com.fungus.iconpack.sense2	com.fungus.iconpack.sense2.activities.MainActivity	maildec23b feedback 112 verified same app
-toast_mail_323c7b0f70	com.g9983f54b8.b6ac905363.r10ffc6e4020261223.rt45	com.sad6669478.v335c7188c.ui.page.splash.SplashActivity	maildec23b feedback 134 verified same app
+icon217138ee	com.g9983f54b8.b6ac905363.r10ffc6e4020261223.rt45	com.sad6669478.v335c7188c.ui.page.splash.SplashActivity	maildec23b feedback 134 verified same app
 toast_flclash	com.go.class	com.follow.clash.MainActivity	maildec23b feedback 120 verified same app
 toast_mail_c1d130314e	com.gwm.fusion	com.gwm.fusion.LauncherAliasDefault	maildec23b feedback 112 verified same app
 toast_mail_fe31d293ef	com.hehefankuai.app	com.example.qingcheng.MainActivity	maildec23b feedback 134 verified same app
@@ -1626,7 +1626,7 @@ app_houvven_guise	com.houvven.guise	com.houvven.guise.ui.MainActivityAlias	maild
 app_hsslive_billddeskflu	com.hsslive.billd_desk_flutter_pro	com.hsslive.billd_desk_flutter_pro.MainActivity	maildec23b feedback 134
 app_huaban	com.huaban.android	com.huaban.android.ui.SplashActivity	maildec23b feedback 125
 app_converted_p202606171	com.iconpacker.converted.p20260617155453	com.template.iconpack.MainActivity	maildec23b feedback 118
-app_converted_p202606232	com.iconpacker.converted.p20260623203350	com.template.iconpack.MainActivity	maildec23b feedback 118
+app_anthony_ios27	com.iconpacker.converted.p20260623203350	com.template.iconpack.MainActivity	maildec23b feedback 118
 app_converted_p202607102	com.iconpacker.converted.p20260710201911	com.template.iconpack.MainActivity	maildec23b feedback 118
 app_converted_p202607280	com.iconpacker.converted.p20260728005046	com.template.iconpack.MainActivity	maildec23b feedback 118
 app_converted_p202608111	com.iconpacker.converted.p20260811104513	com.template.iconpack.MainActivity	maildec23b feedback 118
@@ -1670,7 +1670,7 @@ app_nms_port	com.nms.port	com.nms.port.MainActivity	maildec23b feedback 116
 app_accelerator_box	com.nn.accelerator.box	com.nn.accelerator.box.activity.WelcomeActivity	maildec23b feedback 105
 app_nyehueh_noactivemast	com.nyehueh.noactivemastersetting	com.nyehueh.noactivemastersetting.SplashActivity	maildec23b feedback 129
 app_onion_one	com.onion.one	com.onion.one.activity.StartPageActivity	maildec23b feedback 126
-app_browser_beta	com.opera.browser.beta	com.opera.Opera	maildec23b feedback 113
+iconddb819c2	com.opera.browser.beta	com.opera.Opera	maildec23b feedback 113
 app_yl_health	com.paic.yl.health	com.paic.yl.health.platform.ctrlview.AppCommonAliasActivity	maildec23b feedback 125
 app_pangqing_weiqi101app	com.pangqing.weiqi101app	com.pangqing.weiqi101app.MainActivity	maildec23b feedback 130
 app_cute_pay	com.panpandada.cute.pay	com.panpandada.cute.pay.MainActivity	maildec23b feedback 118
@@ -1851,7 +1851,7 @@ app_kobbin_leica	com.kobbin.leica	com.android.camera.Camera	maildec23c feedback 
 app_kuan_frontpro	com.kuan.frontpro	com.kuan.frontpro.MainActivity	maildec23c feedback 154
 app_kvadgroup_photostudi	com.kvadgroup.photostudio_pro	com.kvadgroup.photostudio.visual.MainActivity	maildec23c feedback 154
 app_lcw_daodaopic	com.lcw.daodaopic	com.lcw.daodaopic.activity.SplashActivity	maildec23c feedback 156
-app_legado_debug	com.legado.app.debug	io.legado.app.ui.welcome.WelcomeActivity	maildec23c feedback 146
+icon51cde75c	com.legado.app.debug	io.legado.app.ui.welcome.WelcomeActivity	maildec23c feedback 146
 app_lilithgame_igame	com.lilithgame.igame.android.cn	com.farlightgames.igame.SplashActivity	maildec23c feedback 139
 app_electric_charge	com.longshine.nanwang.electric.charge	com.longshine.nanwang.electric.charge.StartActivity	maildec23c feedback 156
 app_ltzk_mbsf	com.ltzk.mbsf	com.ltzk.mbsf.activity.WelcomeActivity	maildec23c feedback 156
@@ -1864,7 +1864,7 @@ app_monet_liquidglasspho	com.monet.liquidglassphoto	com.monet.liquidglassphoto.M
 app_monetcarlos_supermon	com.monetcarlos.supermonet	com.monetcarlos.supermonet.StudioActivity	maildec23c feedback 154
 app_moyureader_reader	com.moyureader.reader	com.moyureader.reader.MainActivity	maildec23c feedback 154
 app_operit_sakuraread	com.operit.sakuraread	com.example.operit_flutter_project.MainActivity	maildec23c feedback 154
-app_origo_pro	com.origo.pro	com.niki.xxread.AppIconDefault	maildec23c feedback 154
+toast_mail_kaiyuan	com.origo.pro	com.niki.xxread.AppIconDefault	maildec23c feedback 154
 app_qlscupgrade	com.qlscupgrade	com.zztzt.android.simple.activity.tztCommHeadPageActivity	maildec23c feedback 146
 app_realtimemonitor	com.realtimeMonitor.app	io.dcloud.PandoraEntry	maildec23c feedback 146
 app_seagull_apkvertool	com.seagull.apkvertool	com.seagull.avt.app.MainActivity	maildec23c feedback 154
@@ -1962,7 +1962,7 @@ rank_151419034f	com.iflytek.oshall.ahzwfw	com.iflytek.oshall.ahzwfw.ui.activity.
 icon4782d543	com.instagram.android	app.morphe.extension.instagram.launcher.original	反馈 458.0.0.58.163（maildec24a 可补入口），按反馈入口补齐；未独立核验 APK 或设备
 toast_lenovo_eye	com.jooan.smarteye.lenovo	com.jooan.qiaoanzhilian.DefaultSplash	反馈 5.3.19.01（maildec24a 可补入口），按反馈入口补齐；未独立核验 APK 或设备
 cn_identity	com.netease.dwrg.m4399	com.netease.ntunisdk.external.protocol.ProtocolLauncher	反馈 2026.1105.2156（maildec24a 可补入口），按反馈入口补齐；未独立核验 APK 或设备
-icon4f4e7f56	com.nxy.mobilebank.gx	com.yitong.mbank.app.android.activity.SplashActivity	反馈 3.1.9（maildec24a 可补入口），按反馈入口补齐；未独立核验 APK 或设备
+toast_feedback_gxbank	com.nxy.mobilebank.gx	com.yitong.mbank.app.android.activity.SplashActivity	反馈 3.1.9（maildec24a 可补入口），按反馈入口补齐；未独立核验 APK 或设备
 toast_mail_2e1919fdfa	com.ss.android.ugc.sicily_cm	com.light.beauty.mainpage.MainActivity	反馈 16.4.1（maildec24a 可补入口），按反馈入口补齐；未独立核验 APK 或设备
 app_xiangtian_pixcake	com.xiangtian.pixcake	com.xiangtian.pixcake.ui.MainActivity	反馈 1.4.1（maildec24a 可补入口），按反馈入口补齐；未独立核验 APK 或设备
 icon84ea1c78	com.ygkj.chelaile.standard	cn.net.chelaile.android.app.splash.SplashActivity	反馈 7.7.5（maildec24a 可补入口），按反馈入口补齐；未独立核验 APK 或设备
@@ -1997,7 +1997,7 @@ app_luze0y_fucsuperx_49a4ad	io.github.luze0y.fucsuperx	io.github.luze0y.fucsuper
 app_nairain_hook_a54881	love.nairain.hook	love.nairain.hook.LauncherActivity	反馈 1.2.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_yangfentuozi_battery_3aba2a	yangfentuozi.batteryrecorder	yangfentuozi.batteryrecorder.app.MainActivity	反馈 2.3.1-release（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_benchmark_full_e92b14	com.antutu.benchmark.full	com.android.module.graphics.app.MainActivity	反馈 11.0.3-OB3 / 12.0.4（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_agc_gcamtools_5433f6	com.agc.gcam_tools	com.agc.gcam_tools.MainActivity	反馈 7.8.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_9150766ccf	com.agc.gcam_tools	com.agc.gcam_tools.MainActivity	反馈 7.8.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zdazz_17d1c4	com.camera.zdazz	com.camera.zdazz.DefaultAlias	反馈 2.4.4 / 2.4.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_chatmind_chatmind_c04ff6	com.chatmind.chat_mind	com.chatmind.chat_mind.MainActivity	反馈 1.2.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_cheku_recovery_40d873	com.cheku.recovery	com.cheku.app.MainActivity	反馈 v1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2021,9 +2021,9 @@ app_uusense_speed_8e3eab	com.uusense.speed	com.uusense.uuspeed.ui.activity.Guide
 app_yongyou_youpu_81db3c	com.yongyou.youpu	com.yongyou.youpu.WelcomeActivity	反馈 8.5.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_ave_platform_053172	ai.ave.platform	ai.ave.platform.ui.WelcomeActivity	反馈 2.4.05（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_matter_jarvis_bf9963	ai.matter.jarvis	ai.matter.jarvis.MainActivity	反馈 0.8.4-beta1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_smartisanmusic_reviv_62a01e	app.smartisanmusic.revived	com.smartisan.music.launcher.ModernIconAlias	反馈 0.2.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_smartisanweather_rev_aa7ec9	app.smartisanweather.revived	com.smartisan.weather.MainActivity	反馈 0.1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_pvrsyw_uzklol_4e1bb1	bpybjk.pvrsyw.uzklol	com.moviehunter.app.ui.SplashActivity2	反馈 3.1.1.4（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+iconeb4af34d	app.smartisanmusic.revived	com.smartisan.music.launcher.ModernIconAlias	反馈 0.2.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icone913221f	app.smartisanweather.revived	com.smartisan.weather.MainActivity	反馈 0.1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_22de64bf3c	bpybjk.pvrsyw.uzklol	com.moviehunter.app.ui.SplashActivity2	反馈 3.1.1.4（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_swift_cnu_ecf459	cc.cnu.swift.cnu	cc.cnu.swift.cnu.MainActivity	反馈 3.0.10（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_li4_zhentibanlv_7545a5	cn.li4.zhentibanlv	cn.li4.zhentibanlv.MainActivity	反馈 4.4.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_apricotforestepocket_6d83cd	com.Apricotforest_epocket	com.xsl.epocket.features.launch.LaunchActivity	反馈 7.24.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2036,18 +2036,18 @@ app_bosemusic_china_23761f	com.bose.bosemusic.china	com.bose.bosemusic.china.bas
 app_yilianlife_sd_5466d0	com.bz.yilianlife.sd	com.deep.search.SplashActivity	反馈 5.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_caij_puremusic_95f24d	com.caij.puremusic	com.caij.puremusic.activity.MainComposeActivity	反馈 6.1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_cashewteam_novatext_492fa8	com.cashewteam.novatext.android	com.cashewteam.novatext.android.LauncherLegacyAlias	反馈 1.14.29（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_catxk_n14_ee7905	com.catxk.n14	com.salmon.film.main.ui.SplashActivity	反馈 3.2.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_cerdillac_persetforl_95423b	com.cerdillac.persetforlightroom	com.lightcone.cerdillac.koloro.activity.SplashActivity	反馈 6.1.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_feedback_ncat	com.catxk.n14	com.salmon.film.main.ui.SplashActivity	反馈 3.2.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+iconf60d09da	com.cerdillac.persetforlightroom	com.lightcone.cerdillac.koloro.activity.SplashActivity	反馈 6.1.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_cjtec_remoteassis_abe6a7	com.cjtec.remoteassis	com.cjtec.remoteassis.mvp.activity.SplashActivity	反馈 3.5.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_coinglass_e8c3e4	com.coinglass.android	com.coinglass.androidapp.SplashActivity	反馈 1.1.8.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_defianttech_diskdigg_b58239	com.defianttech.diskdigger	com.defianttech.diskdiggerpro.DiskDiggerActivity	反馈 1.0-2026-08-21（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_defianttech_diskdigg_30b65a	com.defianttech.diskdiggerpro	com.defianttech.diskdiggerpro.DiskDiggerActivity	反馈 1.0-pro-2018-12-07（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_defianttech_diskdigg_b58239	com.defianttech.diskdiggerpro	com.defianttech.diskdiggerpro.DiskDiggerActivity	反馈 1.0-pro-2018-12-07（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_dreame_smartlife_9a4e2b	com.dreame.smartlife	com.dreame.smartlife.ui.activity.SplashActivity	反馈 2.6.8.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_chargeguard_6a450f	com.example.chargeguard	com.example.chargeguard.MainActivity	反馈 4.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_farplace_todonote_5fb184	com.farplace.todonote	com.farplace.todonote.MainActivity	反馈 1.3.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_flash_download_b03e9f	com.flash.download	com.example.dwd.myapplication.activity.SplashActivity	反馈 2.0.3.1.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_ctangxin_wn0e2j_6b24ce	com.flutter3.ctangxin.wn0e2j	com.example.flutter3_frame.MainActivity	反馈 4.4.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_ctangxin_oq0edk_0162fe	com.flutter324.ctangxin.oq0edk	com.example.flutter3_frame.MainActivity	反馈 4.5.4（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_ctangxin_wn0e2j_6b24ce	com.flutter324.ctangxin.oq0edk	com.example.flutter3_frame.MainActivity	反馈 4.5.4（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_focusmatrix_lite_4b0a5e	com.focusmatrix.lite	com.focusmatrix.lite.MainActivity	反馈 1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_frowhy_smartisan_906169	com.frowhy.smartisan	com.afollestad.polar.ui.SplashScreen	反馈 4.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_gbox_01524d	com.gbox.android	com.gbox.android.SplashActivity	反馈 1.6.3.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2061,7 +2061,7 @@ app_guoqi365_oopsexpired_078a3d	com.guoqi365.oopsexpired	com.guoqi365.oopsexpire
 app_guosen_835257	com.guosen.android	com.guosen.app.goldsun.ui.UserLoginFlashAct	反馈 8.9.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_gxz_stepcheck_0f11af	com.gxz.stepcheck	com.gxz.stepcheck.MainActivity	反馈 1.0.33（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_happproxy_6c6c8a	com.happproxy	com.happproxy.feature.main.MainActivity	反馈 4.8.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_hhk_hh2_4ff0b6	com.hhk.hh2	com.salmon.film.main.ui.SplashActivity	反馈 3.2.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_fc8c4b7d15	com.hhk.hh2	com.salmon.film.main.ui.SplashActivity	反馈 3.2.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_hjj_notepad_72a5e3	com.hjj.notepad	fluttermobile.moontv.com.moontv_flutter_moblile.MainActivity	反馈 1.3.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_horix_oplusnotif_6088d0	com.horix.oplusnotif	com.horix.oplusnotif.LauncherAlias	反馈 1.65-test9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_hupo_scanner_27dfcd	com.hupo.scanner	com.wibo.bigbang.ocr.ui.SplashActivity	反馈 2.0.5.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2089,8 +2089,8 @@ app_qiuyue_moonhook_6dba37	com.qiuyue.moonhook	com.qiuyue.moonhook.MainActivity	
 app_rameter_8ae9c6	com.rameter.app	com.rameter.app.MainActivity	反馈 1.0.28（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_renyun_wifikc_642c8f	com.renyun.wifikc	com.renyun.wifikc.ui.activity.SplashActivity	反馈 3.3.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_rootmyvivo_bf1e6b	com.rootmyvivo	com.rootmyvivo.MainActivity	反馈 1.3.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_sbskk_k14_77b668	com.sbskk.k14	com.salmon.film.main.ui.SplashActivity	反馈 3.2.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_sbskk_k16_98192c	com.sbskk.k16	com.salmon.film.main.ui.SplashActivity	反馈 3.2.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_kkdyc1v261205_t00021	com.sbskk.k14	com.salmon.film.main.ui.SplashActivity	反馈 3.2.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_kkdyc1v261205_t00021	com.sbskk.k16	com.salmon.film.main.ui.SplashActivity	反馈 3.2.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_sevenpig_msg_047c4a	com.sevenpig.msg	com.sevenpig.msg.MainActivity	反馈 3.5.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_spotlightor_candlema_5626f0	com.spotlightor.candleman	com.unity3d.player.UnityPlayerActivity	反馈 3.3.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_cc_sgdbzzz8_fc574b	com.sqw.cc.sgdbz_zz8	org.cocos2dx.javascript.SplashCnActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2102,14 +2102,14 @@ app_truedian_dragon_47d270	com.truedian.dragon	com.truedian.dragon.activity.Laun
 app_truthsocial_6d6dec	com.truthsocial.android.app	com.truthsocial.app.LauncherActivity	反馈 0.1.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_urbandroid_kinestop_1c308d	com.urbandroid.kinestop	com.urbandroid.kinestop.MainActivity	反馈 5.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_waimaiii_waimaiii_4e7a91	com.waimaiii.waimaiii	com.waimaiii.waimaiii.MainActivity	反馈 1.1.226（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_secretshoot_googlev2_cd03df	com.weixikeji.secretshoot.googleV2	com.weixikeji.secretshoot.DefaultEntry	反馈 4.4.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+os_secretshoot	com.weixikeji.secretshoot.googleV2	com.weixikeji.secretshoot.DefaultEntry	反馈 4.4.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_cqyth_ydzsrs_5876cb	com.wondersgroup.app.cqyth.ydzsrs	com.wondersgroup.app.cqyth.ydzsrs.controller.entrance.WelcomeActivity	反馈 4.2.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_xjidong_4a6618	com.xjidong.app	com.xjidong.app.module.splash.SplashActivity	反馈 1.2.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_signdata_nex_ee9438	com.xlq.signdata.nex	com.xlq.signdata.nex.MainActivity	反馈 3.29（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_xohecxb_ecdwtisn_471f52	com.xohecxb.ecdwtisn	com.camera.zdazz.ui.splash.SplashActivity	反馈 1.4.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_zdazz_17d1c4	com.xohecxb.ecdwtisn	com.camera.zdazz.ui.splash.SplashActivity	反馈 1.4.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_hbzk_student_ebcc26	com.xunw.hbzk.student	io.dcloud.PandoraEntry	反馈 2.3.4（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_ydatong_v2ex_9f0be1	com.ydatong.v2ex	com.ydatong.v2ex.Main.MainTabBarActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_yur_iqootools_fb1c36	com.yur.iqootools	com.yur.iqootools.MainActivity	反馈 1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_49fd1d9e9a	com.yur.iqootools	com.yur.iqootools.MainActivity	反馈 1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_ljtq_ljweather_10987f	com.zdbq.ljtq.ljweather	com.zdbq.ljtq.ljweather.FirstActivity	反馈 2.0.25（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zryadj_javainterview_81cf52	com.zryadj.javainterview	com.zryadj.javainterview.MainActivity	反馈 1.2.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zryadj_ledger_b22d45	com.zryadj.ledger	com.zryadj.ledger.MainAlias	反馈 2.2.16（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2117,7 +2117,7 @@ app_zsz_zlivephoto_cac1c1	com.zsz.zlivephoto	com.zsz.zlivephoto.MainActivity	反
 app_shizuku_izt_e20303	hlwy.shizuku.izt	hlwy.shizuku.izt.MainActivity	反馈 1.1-Beta（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_aiapps_mom_669db1	i.aiapps.mom	io.dcloud.PandoraEntry	反馈 1.1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_passport_portrait_1c3313	idphoto.passport.portrait	com.coocent.photos.id.activity.LaunchActivity	反馈 1.3.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_portrait_pro_59d0e4	idphoto.passport.portrait.pro	com.coocent.photos.id.activity.LaunchActivity	反馈 1.1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_passport_portrait_1c3313	idphoto.passport.portrait.pro	com.coocent.photos.id.activity.LaunchActivity	反馈 1.1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_flyun_chatair_9a92cd	info.flyun.chatair	org.telegram.messenger.DefaultIcon	反馈 1.0.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_devriesl_refreshrate_7ae642	io.github.devriesl.refreshratetester	io.github.devriesl.refreshratetester.MainActivity	反馈 1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_yishisanren_panes_7b9285	io.github.yishisanren.panes	io.github.lujinxin.nextep.config.MainActivity	反馈 3.2.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2130,11 +2130,11 @@ app_me_mepai_333c9b	me.www.mepai	io.dcloud.PandoraEntry	反馈 5.6.0（maildec24
 app_xzr_fivegtile_3e1cf4	moe.xzr.fivegtile	moe.xzr.fivegtile.MainActivity	反馈 1.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_chinaedu_alioth_6b780b	net.chinaedu.alioth	net.chinaedu.alioth.module.web.WebActivity	反馈 9.32.30（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_imknown_forefrontinf_0cf60c	net.imknown.android.forefrontinfo	net.imknown.android.forefrontinfo.ui.MainActivity	反馈 1.10.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_webapk_a05fa3d75fbd3_9b742a	org.chromium.webapk.a05fa3d75fbd3c674_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon2c8a8970	org.chromium.webapk.a05fa3d75fbd3c674_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_webapk_a6fb3c762e202_9aac60	org.chromium.webapk.a6fb3c762e202a256_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_webapk_a9d4929ccd0ea_fa16f1	org.chromium.webapk.a9d4929ccd0ead00a_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_webapk_aec49b1c5a17e_6cfea0	org.chromium.webapk.aec49b1c5a17e80f3_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_webapk_aee9cddd20047_be3f02	org.chromium.webapk.aee9cddd20047211f_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon686d7b9d	org.chromium.webapk.aee9cddd20047211f_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_webapk_af9643564812b_25e58e	org.chromium.webapk.af9643564812bbb3c_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zydz_tools_aa4b2b	org.zydz.tools	org.zydz.tools.MainActivity	反馈 4.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_archiemeng_waifu2x_74482a	pro.archiemeng.waifu2x	pro.archiemeng.waifu2x.views.MainActivity	反馈 2.4.11-free（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2168,21 +2168,21 @@ app_iguopin_582f0e	com.iguopin.app	com.iguopin.app.launch.GPLauncherActivity	反
 app_juqing_cesuwang_5fa709	com.juqing.cesuwang	com.juqing.cesuwang.welcome.WelcomeActivity	反馈 2.3.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_jushuitan_justerp_c87928	com.jushuitan.JustErp	com.jushuitan.JustErp.LaunchActivity	反馈 3.2.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_kimger_floattime_e57ecd	com.kimger.floattime	com.kimger.floattime.SplashActivity	反馈 R-3.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_kkdyc1v260821_t18021_cf5a0e	com.kkdyC1V260821.T180216	com.salmon.film.main.ui.SplashActivity	反馈 3.5.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_kkdyc1v261205_t00021	com.kkdyC1V260821.T180216	com.salmon.film.main.ui.SplashActivity	反馈 3.5.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_lerist_andvm_4358b9	com.lerist.andvm	a.i.b	反馈 0.0.10 BETA / 0.0.12 BETA（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_magicmagnet_f5eff4	com.magicmagnet	com.magicmagnet.common.activity.SplashActivity	反馈 4.3.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_mehood_79a507	com.mehood	com.mehood.MainActivity	反馈 1.0.16（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_inputmethod_hyper_fd0e40	com.monet.inputmethod.hyper	com.monet.inputmethod.hyper.WeTypeHookLauncherActivity	反馈 3.3.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_inputmethod_hyper_cee13d	com.monet.inputmethod.hyper	com.tencent.wetype.plugin.hld.reactnative.activity.ImeMainSettingActivity	反馈 3.3.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+cn_wetype	com.monet.inputmethod.hyper	com.monet.inputmethod.hyper.WeTypeHookLauncherActivity	反馈 3.3.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+cn_wetype	com.monet.inputmethod.hyper	com.tencent.wetype.plugin.hld.reactnative.activity.ImeMainSettingActivity	反馈 3.3.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_onepuppy_time7_1904a4	com.onepuppy.time7	cn.ommiao.iconpacktemplate.MainActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_op1us_keyboard_8a09b5	com.op1us.keyboard	com.oplus.keyboard.LauncherEntry	反馈 1.9.25.17-mkt（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_parallel_network_a0ac84	com.parallel.network	com.follow.clash.MainActivity	反馈 2.2.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_photokit_gifmaker_63c892	com.photokit.gifmaker	com.photokit.gifmaker.SplashActivity	反馈 1.3.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_qima_kdt_4c71dd	com.qima.kdt	com.qima.kdt.business.main.ui.SplashProxyActivity	反馈 5.84.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_sony_playmemories_d5f046	com.sony.playmemories.mobile	com.sony.playmemories.mobile.splash.SplashActivity	反馈 7.8.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_starry_leica_44df72	com.starry.leica	com.codex.leicaapp.CameraLauncher	反馈 R2.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_4424b15a55	com.starry.leica	com.codex.leicaapp.CameraLauncher	反馈 R2.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_supalink_7c7226	com.supalink.app	com.superfast.rocket010.MainActivity	反馈 2.11.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_tbg_wjapp_75d562	com.tbieg.tbg.wjapp	com.tbieg.tbg.wjapp.LauncherActivity	反馈 4.2.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+os_tegou	com.tbieg.tbg.wjapp	com.tbieg.tbg.wjapp.LauncherActivity	反馈 4.2.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_tencent_ecshelper_afe602	com.tencent.ecshelper	com.tencent.ecshelper.MainActivity	反馈 1.6.19（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_thel_4dd1d4	com.thel	com.thel.modules.welcome.WelcomeActivity	反馈 5.63.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_tvbc_maiduidui_354b91	com.tvbc.maiduidui	com.tvbc.maiduidui.WelcomeActivity	反馈 5.8.71（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2203,8 +2203,8 @@ app_arruler_birdmanstudi_0e6df7	ARRuler.BirdmanStudio.net	com.epicgames.ue4.Spla
 app_lazy4_apk_c564e1	LAZY4.apk	cn.ommiao.iconpacktemplate.SplashActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_calc991_plus_67c9bb	advanced.scientific.calculator.calc991.plus	advanced.scientific.calculator.calc991.plus.splash.ytivitcAneercShsalpS_ksvLWSZxEDOdvwaxbGtYQvBnIcAGr_	反馈 7.2.0.118（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_perplexity_comet_d082be	ai.perplexity.comet	ai.perplexity.comet.ui.CometActivity	反馈 1.40.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_apps_youtube_d69284	app.morphe.android.apps.youtube.music	app.morphe.android.apps.youtube.music.morphe_original_1	反馈 9.51.51（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_morphe_youtube_3005ab	app.morphe.android.youtube	app.morphe.android.youtube.morphe_original_1	反馈 21.50.524（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon4d061049	app.morphe.android.apps.youtube.music	app.morphe.android.apps.youtube.music.morphe_original_1	反馈 9.51.51（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon98e57426	app.morphe.android.youtube	app.morphe.android.youtube.morphe_original_1	反馈 21.50.524（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_morphe_manager_a0b346	app.morphe.manager	app.morphe.manager.MainActivity_Dark_2	反馈 2.12.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_xshndwx_mpv_47a9e9	app.xshndwx.mpv.android	app.marlboroadvance.mpvex.MainActivity	反馈 1.4.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_yixiaotong_60843b	client.android.yixiaotong	client.android.yixiaotong.ui.WelcomeActivity	反馈 4.4.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2217,9 +2217,9 @@ app_gliner_driverbookeep_31b5e3	cn.gliner.driverbookeeping	io.dcloud.PandoraEntr
 app_jgswj_glpt_3ccdd4	cn.gov.hunan.jgswj.glpt	io.dcloud.PandoraEntry	反馈 1.2.90（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_hsa_neimenggu_ac3025	cn.hsa.app.neimenggu	cn.hsa.app.neimenggu.ui.SplashActivity	反馈 1.0.19（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_nearme_gamecenter_5fa452	cn.jj.log.nearme.gamecenter	cn.jj.gag.sdk.LaunchScreenActivity	反馈 1.1.15.0.39（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_kuwo_kwmusichd_f57cb5	cn.kuwo.kwmusichd	cn.kuwo.player.activities.EntryActivity	反馈 8.5.4.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+iconbb2b51a9	cn.kuwo.kwmusichd	cn.kuwo.player.activities.EntryActivity	反馈 8.5.4.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_icons_coloros_d5fac2	cn.leon.skeuoalpha.icons.coloros	cn.leon.skeuoalpha.icons.coloros.MainActivity	反馈 0.1.56（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_coloros_replacements_36ff67	cn.leon.skeuoalpha.icons.coloros.replacements	cn.leon.skeuoalpha.icons.coloros.replacements.MainActivity	反馈 0.1.11（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_icons_coloros_d5fac2	cn.leon.skeuoalpha.icons.coloros.replacements	cn.leon.skeuoalpha.icons.coloros.replacements.MainActivity	反馈 0.1.11（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_missuo_allmap_f82889	cn.missuo.allmap	cn.missuo.allmap.MainActivity	反馈 3.1.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_iconpack_cwj_8a4d17	cn.ommiao.iconpack.cwj	cn.ommiao.iconpacktemplate.SplashActivity	反馈 1.0.30（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_qwenwork_9e9b5b	cn.qwenwork.mobile.android	cn.qwenwork.mobile.android.biz.splash.SplashActivity	反馈 2.4.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2227,7 +2227,7 @@ app_yhc_icon_d390d6	cn.yhc.icon	cn.ommiao.iconpacktemplate.SplashActivity	反馈
 app_zyrf_zyygb_bdf915	cnpc.zyrf.zyygb	com.richfit.cnpchr.activity.WelcomeActivity	反馈 2.1.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_abdurazaaqmohammed_a_8e10f5	com.abdurazaaqmohammed.AntiSplit	com.abdurazaaqmohammed.AntiSplit.main.MainActivity	反馈 2.3.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_abhlvcha_d0f536	com.abhlvcha.main	com.lvcha.main.read	反馈 2.6.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_gcam96_dev_b9f42c	com.agc.gcam96.dev	com.android.camera.CameraLauncher	反馈 9.6.080.695519101.19（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_34b4c5ee8c	com.agc.gcam96.dev	com.android.camera.CameraLauncher	反馈 9.6.080.695519101.19（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_agent_idcode_27c999	com.agent.idcode	com.agent.idcode.MainActivity	反馈 1.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_china_youbanghealth_cf6811	com.aia.china.YoubangHealth	com.aia.china.YoubangHealth.wellness_main.activity.WelcomeActivity	反馈 6.9.35（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_rimet_hmjt_7d4a6d	com.alibaba.android.rimet.hmjt	com.alibaba.android.rimet.biz.LaunchHomeActivity	反馈 8.5.5.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2238,7 +2238,7 @@ app_tiancity_mobilesecur_c68f0e	com.android.tiancity.mobilesecurity	com.android.
 app_apnet_base_67335e	com.apnet.base	com.example.flutter_ap.MainActivity	反馈 2.1.71（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_baokemeng_4dba25	com.app.BaoKeMeng	com.follow.clash.MainActivity	反馈 3.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_arcane_1c6013	com.arcane.android	com.arcane.android.MainActivity	反馈 1.0.62-beta.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_aritxonly_hyperpilip_f8a6ff	com.aritxonly.hyperpiliplus	com.aritxonly.hyperpiliplus.LauncherSystem	反馈 2.2.0.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_piliplus	com.aritxonly.hyperpiliplus	com.aritxonly.hyperpiliplus.LauncherSystem	反馈 2.2.0.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_audio_tingting_6b9c2b	com.audio.tingting	com.audio.tingting.ui.activity.SplashActivity	反馈 6.6.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_auramarker_varlens_f7a9da	com.auramarker.varlens	com.varlens.camera.launch.CameraActivity	反馈 5.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_autohome_usedcar_ec334d	com.autohome.usedcar	com.autohome.usedcar.funcmodule.launch.LaunchActivity	反馈 8.90.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2250,10 +2250,10 @@ app_baozimh_appgb_b9558e	com.baozimh.appgb	com.baozimh.app.MainActivity	反馈 1
 app_betafish_adblocksbro_afc340	com.betafish.adblocksbrowser	org.adblockplus.adblockplussbrowser.app.ui.LauncherActivity	反馈 3.4.10（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_bjbdc_jingtong_0ea3aa	com.bjbdc.jingtong	com.bjbdc.jingtong.StartActivity	反馈 1.0.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_bjgas_cd4851	com.bjgas.shop	com.bjgas.shop.MainActivity	反馈 2.10.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_hearthstone_baidusem_6b0877	com.blizzard.wtcg.hearthstone.cn.baidu_sem_dev	com.blizzard.wtcg.hearthstone.HearthstoneActivity	反馈 37.0.255790（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+iconb3c082c4	com.blizzard.wtcg.hearthstone.cn.baidu_sem_dev	com.blizzard.wtcg.hearthstone.HearthstoneActivity	反馈 37.0.255790（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_blueicon_pack_354379	com.blueicon.pack	com.blueicon.pack.MainActivity	反馈 1.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_caacsri_ytxz_56ec94	com.caacsri.ytxz	com.caacsri.ytxz.MainActivity	反馈 1.2.13（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_catxk_n23_cab2f2	com.catxk.n23	com.salmon.film.main.ui.SplashActivity	反馈 3.3.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_feedback_ncat	com.catxk.n23	com.salmon.film.main.ui.SplashActivity	反馈 3.3.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_ssc_cookbook_0e2a71	com.changhong.ssc.cookbook	com.changhong.superapp.main.MainActivity	反馈 V8.6.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_chinaath_szxd_e0c299	com.chinaath.szxd	com.chinaath.szxd.z_new_szxd.splash.SplashActivity	反馈 5.95.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_chinalifepi_gsc_8996c7	com.chinalifepi.gsc	com.chinalifepi.gsc.activity.SplashActivity	反馈 5.5.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2264,7 +2264,7 @@ app_coloros_phoneclonedo_a6665c	com.coloros.phoneclonedownloader	com.coloros.pho
 app_comingx_zanao_dc7446	com.comingx.zanao	com.comingx.zanao.presentation.eGuideActivity	反馈 3.1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_cupidapp_live_143c17	com.cupidapp.live	com.cupidapp.live.FKStartupAliasActivity	反馈 8.18.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_daxiaamu_dbdown_5dfdab	com.daxiaamu.dbdown	com.daxiaamu.dbdown.MainActivity	反馈 0.6.22（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_nearme_gamecenter_01afa7	com.denachina.g13002010.nearme.gamecenter	com.xzz.plugins.ui.GameActivity	反馈 33.0.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icondb07c32c	com.denachina.g13002010.nearme.gamecenter	com.xzz.plugins.ui.GameActivity	反馈 33.0.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_denglin_moji_65a0f1	com.denglin.moji	com.denglin.moji.view.splash.WelcomeActivity	反馈 3.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_dicos_prod_37356b	com.dicos.prod	io.dcloud.PandoraEntry	反馈 2.0.34（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_digitalmall_chery_81bae2	com.digitalmall.chery	com.digitalmall.chery.launch.LaunchActivity	反馈 3.8.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2283,32 +2283,32 @@ app_example_gameboost_1a700d	com.example.gameboost	com.example.gameboost.MainAct
 app_example_myiconpack08_8c40e2	com.example.myiconpack08	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_myiconpack10_1ede67	com.example.myiconpack108	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_myiconpack11_8d1e52	com.example.myiconpack1112	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example_myiconpack35_781a82	com.example.myiconpack351	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_lazy4_apk_c564e1	com.example.myiconpack351	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_myiconpack70_920a0a	com.example.myiconpack706	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example_myiconpack71_ca9a3e	com.example.myiconpack719	com.template.iconpack.MainActivity	反馈 1.0.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_iconpack_yetipengpai	com.example.myiconpack719	com.template.iconpack.MainActivity	反馈 1.0.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_myiconpack77_9e1078	com.example.myiconpack7777	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_myiconpack90_d9d76e	com.example.myiconpack90	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_myiconpackcj_1cf5cd	com.example.myiconpackcjggn	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example_myiconpackcz_157edd	com.example.myiconpackcz	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icond33c6912	com.example.myiconpackcz	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_myiconpackfy_788c19	com.example.myiconpackfy	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_myiconpackjz_91515f	com.example.myiconpackjzs	com.template.iconpack.MainActivity	反馈 1.0.15（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example_myiconpackla_fcdf3e	com.example.myiconpacklacx	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example_myiconpackla_6f0228	com.example.myiconpacklanw	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example_myiconpackre_57000a	com.example.myiconpackreal	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_lazy6_apk	com.example.myiconpacklacx	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_e2a52d65a0	com.example.myiconpacklanw	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_example_myiconpack32	com.example.myiconpackreal	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_resume_3adf6b	com.example.resume	com.example.resume.MainActivity	反馈 3.6.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example_textapp_42696f	com.example.textapp	com.example.textapp.LoginActivity	反馈 1.1.82（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_weatherapp_userapi_010859	com.example.weatherapp.userapi	com.example.weatherapp.MainActivity	反馈 1.7-userapi（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example01_myiconpack_6d9703	com.example01.myiconpack01	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example1_myiconpack_77a9bf	com.example1.myiconpack	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example1_myiconpack1_3754d2	com.example1.myiconpack1	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example1_myiconpack7_0613b7	com.example1.myiconpack7	com.template.iconpack.MainActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example1_myiconpack7_53b9e5	com.example1.myiconpack719	com.template.iconpack.MainActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_example_myiconpack12	com.example1.myiconpack7	com.template.iconpack.MainActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_7f67f0e598	com.example1.myiconpack719	com.template.iconpack.MainActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_example301_myiconpac_053075	com.example301.myiconpack	com.template.iconpack.MainActivity	反馈 1.0.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example7_myiconpack2_406f45	com.example7.myiconpack200	com.template.iconpack.MainActivity	反馈 1.0.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_7f67f0e598	com.example7.myiconpack200	com.template.iconpack.MainActivity	反馈 1.0.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_examplefx_myiconpack_d74280	com.examplefx.myiconpack	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_examplegzy_myiconpac_5abeae	com.examplegzy.myiconpack	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_iconpack_guangzhiyi3	com.examplegzy.myiconpack	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_f6car_1e07c3	com.f6car.mobile	com.f6car.mobile.RootActivity	反馈 3.1.18（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_nearme_gamecenter_0d3d46	com.feiyu.luobo4.nearme.gamecenter	com.u8.sdk.permission.U8PermissionActivity	反馈 1.4.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_4150cb3594	com.feiyu.luobo4.nearme.gamecenter	com.u8.sdk.permission.U8PermissionActivity	反馈 1.4.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_fenbi_kyzz_6da3cb	com.fenbi.android.kyzz	com.fenbi.android.module.welcome.WelcomeActivity	反馈 6.6.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_fengwo_reading_d4c398	com.fengwo.reading	com.fengwo.reading.SplashActivity	反馈 7.18.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_fewwind_flowmark_8ea062	com.fewwind.flowmark	com.fewwind.flowmark.MainActivity	反馈 3.9.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2317,7 +2317,7 @@ app_gangz1o_omniread_8b950e	com.gangz1o.omniread	io.legado.app.ui.welcome.Welcom
 app_generalichina_epolic_979f75	com.generalichina.ePolicy	com.generalichina.ePolicy.MainActivity	反馈 13.1.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_gh_gamecenter_f8420c	com.gh.gamecenter	com.gh.gamecenter.SplashScreenActivity	反馈 5.48.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_mytv_dv_5cc2c3	com.github.mytv.dv	com.github.mytv.dv.MainActivity	反馈 2.5.60（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_osc_tk_4a93a8	com.github.tvbox.osc.tk	com.github.tvbox.osc.ui.activity.HomeActivity	反馈 1.0.20260227-1116（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_74cb8e641f	com.github.tvbox.osc.tk	com.github.tvbox.osc.ui.activity.HomeActivity	反馈 1.0.20260227-1116（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_accessibility_scribe_ab4522	com.google.audio.hearing.visualization.accessibility.scribe	com.google.audio.hearing.visualization.accessibility.scribe.LauncherActivity	反馈 9.1.1003586907（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_guigugame_guigubahua_2814c9	com.guigugame.guigubahuang	com.unity3d.player.PrivacyActivity	反馈 1.1.331（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_neatreader_r2_d2d615	com.gzhi.neatreader.r2.main	com.gzhi.neatreader.r2.ui.SplashActivity	反馈 8.2.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2331,8 +2331,8 @@ app_hongbeibang_24b665	com.hongbeibang.app	com.hongbeibang.app.StartActivity	反
 app_hp_printercontrol_768953	com.hp.printercontrol	com.hp.printercontrol.hpx.PrinterControlWrapperActivity	反馈 26.5.0.7073（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_htetz_font2mtz_d65d7c	com.htetz.font2mtz	com.htetz.font2mtz.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_huawei_acceptance_78ecd2	com.huawei.acceptance	com.huawei.acceptance.PrivatePolicyMainActivity	反馈 3.26.8.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_huawei_himovceie_3f5d59	com.huawei.himovceie	com.github.tvbox.osc.ui.activity.HomeActivity	反馈 6.1.4.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_huaweinova10_602492	com.huaweinova10.com	com.pp.assistant.activity.PPMainActivity	反馈 9.9.9.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon08c2ed90	com.huawei.himovceie	com.github.tvbox.osc.ui.activity.HomeActivity	反馈 6.1.4.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon45e8d59e	com.huaweinova10.com	com.pp.assistant.activity.PPMainActivity	反馈 9.9.9.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_huicunjun_bbrowser_76d3e2	com.huicunjun.bbrowser	com.huicunjun.bbrowser.AppIconAlias_default	反馈 4.3.11（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_hxdsw_brc_f69a30	com.hxdsw.brc	com.bgy.fhh.SplashActivity	反馈 4.7.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_hy_p_c31927	com.hy.p	com.hy.p.activity.LauncherActivity	反馈 1.5.75（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2341,22 +2341,22 @@ app_converted_p202607111_6e7a3e	com.iconpacker.converted.p20260711151420	com.tem
 app_converted_p202607131_39175d	com.iconpacker.converted.p20260713160729	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202607201_d95588	com.iconpacker.converted.p20260720140647	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202607202_7ed964	com.iconpacker.converted.p20260720204112	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_converted_p202607211_8e66e3	com.iconpacker.converted.p20260721153308	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_converted_p202607280_978531	com.iconpacker.converted.p20260728012303	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_converted_p202607281_8b2450	com.iconpacker.converted.p20260728130334	com.template.iconpack.MainActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_converted_p202612031	com.iconpacker.converted.p20260721153308	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_example_myiconpack70_920a0a	com.iconpacker.converted.p20260728012303	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_mt_luna	com.iconpacker.converted.p20260728130334	com.template.iconpack.MainActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202608031_d26d5e	com.iconpacker.converted.p20260803111444	com.template.iconpack.MainActivity	反馈 1.0.12（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202608031_8673c4	com.iconpacker.converted.p20260803181312	com.template.iconpack.MainActivity	反馈 1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202608051_66bf2e	com.iconpacker.converted.p20260805160835	com.template.iconpack.MainActivity	反馈 1.0.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202608071_5823f0	com.iconpacker.converted.p20260807181658	com.template.iconpack.MainActivity	反馈 1.0.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202608121_3ea160	com.iconpacker.converted.p20260812143513	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_converted_p202608121_afec4e	com.iconpacker.converted.p20260812154230	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_iconpack_xunying	com.iconpacker.converted.p20260812154230	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202608142_7d292e	com.iconpacker.converted.p20260814233344	com.template.iconpack.MainActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202608191_d7dda8	com.iconpacker.converted.p20260819151633	com.template.iconpack.MainActivity	反馈 1.0.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_converted_p202608201_b8e0c5	com.iconpacker.converted.p20260820163707	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_converted_p202607102	com.iconpacker.converted.p20260820163707	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202610252_54c0c7	com.iconpacker.converted.p20261025215245	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_converted_p202611042_2393ac	com.iconpacker.converted.p20261104215139	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_converted_p202611091_26e65a	com.iconpacker.converted.p20261109192216	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_converted_p202611111_bc4772	com.iconpacker.converted.p20261111155239	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_iconpacker_moli	com.iconpacker.converted.p20261104215139	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_converted_p202608071_5823f0	com.iconpacker.converted.p20261109192216	com.template.iconpack.MainActivity	反馈 1.0.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_converted_p202608142_7d292e	com.iconpacker.converted.p20261111155239	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202611180_5471c8	com.iconpacker.converted.p20261118000526	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202611201_3f0626	com.iconpacker.converted.p20261120152934	com.template.iconpack.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_converted_p202611262_eaa1f4	com.iconpacker.converted.p20261126202137	com.template.iconpack.MainActivity	反馈 1.0.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2373,7 +2373,7 @@ app_jbl_oneapp_611750	com.jbl.oneapp	com.wifiaudio.app.Splash2Activity	反馈 2.
 app_mt_smartrouter_9fbdc6	com.jdcloud.mt.smartrouter	com.jdcloud.mt.smartrouter.IconDefault	反馈 4.13.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_jhyan_yan_ddbe29	com.jhyan.yan	com.jasonhan.GongMing.UI.Activity.Launch.YYLaunchScreenActivity	反馈 5.51（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_jieshun_jsservice_cab4fe	com.jieshun.jsservice	com.jieshun.jsservice.activity.LoadingActivity	反馈 V4.3.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_jkaajo_bauzgubr_a636cf	com.jkaajo.bauzgubr	com.jkaajo.bauzgubr.MainActivity	反馈 2.0.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_59980d2ea2	com.jkaajo.bauzgubr	com.jkaajo.bauzgubr.MainActivity	反馈 2.0.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_jmcomiccu_aa57e7	com.jmcomiccu	com.jmcomiccu.MainActivityLauncher	反馈 0.1.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_juhe_musicplayer_ad6d67	com.juhe.musicplayer	com.musicplayer.ui.SplashActivity	反馈 1.2.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_cloud_roomtest_71e5cc	com.juphoon.cloud.roomtest	com.example.mycamera.LoginActivity	反馈 1.1.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2384,7 +2384,7 @@ app_kyscgenuiphone_506531	com.kyscgenuiphone	com.tztzf.app.base.tztZFHeadPageAct
 app_lab1327_sigma_66f203	com.lab1327.sigma	com.lab1327.sigma.EntryActivity	反馈 2.35.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_lanjingren_ivwen_a1c957	com.lanjingren.ivwen	com.lanjingren.ivwen.ui.advertising.OpeningScreenAdvertisingActivity	反馈 11.2.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_lcbh_wcbkc_270b8e	com.lcbh.wcbkc	io.dcloud.PandoraEntry	反馈 1.5.4（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_leiting_lt1779059953_fea315	com.leiting.lt1779059953	com.leiting.lt1779059953.ui.SplashActivity	反馈 3.17790.59953（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icone8787249	com.leiting.lt1779059953	com.leiting.lt1779059953.ui.SplashActivity	反馈 3.17790.59953（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_lele_llpower_0edb77	com.lele.llpower	com.lele.llpower.LauncherAliasEDark	反馈 2.0.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_lemoncalf_littlemont_5ee99d	com.lemoncalf.littlemonth	com.lemoncalf.littlemonth.MainActivity	反馈 5.5.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_lgeha_nuts_bf89c3	com.lgeha.nuts	com.lgeha.nuts.MainActivity	反馈 5.2.16232（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2396,15 +2396,15 @@ app_lkong_lkongapp_1fe14d	com.lkong.lkong_app	com.lkong.lkong_app.MainActivity	�
 app_looptry_guiwu_8fb844	com.looptry.guiwu	com.looptry.guiwu.MainActivity	反馈 3.9.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_ltj_myplayer_41dd68	com.ltj.myplayer	com.example.videoplayer.activities.SplashScreenActivity	反馈 1.5.4（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_ly_tire_fa31f3	com.ly.tire	com.ly.tire.ui.activity.WaterHomeActivity	反馈 1.12（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_lyy_lantu_55e25d	com.lyy.lantu	com.godimage.knockout.WelcomeActivity	反馈 3.5.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+rank_37d07b60a9	com.lyy.lantu	com.godimage.knockout.WelcomeActivity	反馈 3.5.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_magicalstory_install_4fd25c	com.magicalstory.installer	com.magicalstory.installer.MainActivity	反馈 1.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_magicpoint_7c352f	com.magicpoint.mobile.bank	com.cqrcb.smartbank.LauncherActivity	反馈 8.0.3.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_miui_password_bc1bac	com.miui.password	com.miui.password.PasswordActivity	反馈 1.0.15（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_modian_a790c9	com.modian.app	com.modian.app.ui.activity.SplashActivity	反馈 6.26.1215（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_monect_portable_9ee144	com.monect.portable	com.monect.core.ui.main.MainActivity	反馈 7.5.14_website（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_mxbrowser_9ea898	com.mxbrowser	com.mxbrowser.MainActivity	反馈 3.1.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_ncatc200000v251231_t_2a4c6d	com.ncatC200000V251231.T120312	com.salmon.film.main.ui.SplashActivity	反馈 3.4.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_ncatc200000v261209_t_bdec00	com.ncatC200000V261209.T120628	com.salmon.film.main.ui.SplashActivity	反馈 3.5.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_feedback_ncat	com.ncatC200000V251231.T120312	com.salmon.film.main.ui.SplashActivity	反馈 3.4.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_feedback_ncat	com.ncatC200000V261209.T120628	com.salmon.film.main.ui.SplashActivity	反馈 3.5.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_nenlystudio_qunxiasu_c35be4	com.nenlystudio.qunxiasurvivor.cn	com.godot.game.GodotAppLauncher	反馈 0.2.4.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_netease_community_2a7f3a	com.netease.community	com.netease.community.biz.splash.SplashActivity	反馈 2.50.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_netease_mhxyhtb_50d547	com.netease.mhxyhtb	com.netease.ntunisdk.external.protocol.ProtocolLauncher	反馈 2.7.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2417,7 +2417,7 @@ app_nintendo_znej_199910	com.nintendo.znej	jp.co.nintendo.entry.ui.bootsequence.
 app_nintendo_znsa_2bbf47	com.nintendo.znsa	com.nintendo.aquavast.MainActivity	反馈 5.0.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_nivii_4087d3	com.nivii.app	com.nivii.app.ui.activity.HomeActivity	反馈 1.0.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_nomeme_phoenixes_3734ce	com.nomeme.phoenixes	com.godot.game.GodotAppLauncher	反馈 0.18.0.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_sc893f6d71_ae3de5f33_c5ddcc	com.o066ea2d5d.sc893f6d71.ae3de5f33d20261214	com.g3e7996c24.z1110f6315.activity.splash.SplashActivity	反馈 3.0.6.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_feedback_guazi	com.o066ea2d5d.sc893f6d71.ae3de5f33d20261214	com.g3e7996c24.z1110f6315.activity.splash.SplashActivity	反馈 3.0.6.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_iconpack_preview_5fff3b	com.oblatum.iconpack.preview	com.oblatum.iconpack.MainActivity	反馈 4.0.0-preview（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_omofuns_e79c3a	com.omofuns.com	com.future.anime.MainActivity	反馈 1.1.78（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_onedays_syfedaily_978f78	com.onedays.syfedaily	com.countdown.syfedaily.ui.splash.SplashActivity	反馈 2.2.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2469,7 +2469,7 @@ app_suhulei_ta_c3a6cd	com.suhulei.ta	com.suhulei.ta.main.activity.WelcomeActivit
 app_qm_qmandroid_620fc5	com.sunao.qm.qm_android	com.qiming.hqzl.app.RootActivity	反馈 6.1.01（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_superace_updf_1c81d1	com.superace.updf	com.superace.updf.features.launcher.LauncherActivity	反馈 2.2.12（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_sw_oa_d12d12	com.sw.oa	com.sw.oa.activity.LoginActivity	反馈 3.3.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_sxtv_mb64_454fd0	com.sxtv.mb64	com.fongmi.android.tv.ui.activity.HomeActivity	反馈 5.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_sxtv_mob_cc3d76	com.sxtv.mb64	com.fongmi.android.tv.ui.activity.HomeActivity	反馈 5.9（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_sxtv_mob_cc3d76	com.sxtv.mob	com.sxbox.tv.ui.activity.HomeActivity	反馈 尊享版v6.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_syyh_deviceinfo_05746b	com.syyh.deviceinfo	com.syyh.deviceinfo.kmp.android.MainActivity	反馈 3.1.10（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_szlangpai_hdcardvr_2fdcdd	com.szlangpai.hdcardvr	com.rxt.shhcdvcam.ui.activity.StartUpActivity	反馈 1.87.20260114（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2484,11 +2484,11 @@ app_tongbingshunag_creat_79f7db	com.tongbingshunag.createpdf	com.tongbingshunag.
 app_topnet_trainexpress_4912c0	com.topnet.trainexpress	com.farwolf.weex.activity.SplashActivity_	反馈 2.8.41（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_trantor_genesis_713fcf	com.trantor.genesis	com.trantor.genesis.activity.FlashActivity	反馈 1.5.28.03（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_ebus_tangshanxing_9a2be6	com.tuniondata.ebus.tangshanxing	com.example.myuuu.MainActivity	反馈 1.4.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_twitter_piko_accc58	com.twitter.android.piko	com.x.android.main.MainActivity	反馈 12.53.0-prod.01（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+iconee382298	com.twitter.android.piko	com.x.android.main.MainActivity	反馈 12.53.0-prod.01（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_mhxzx_new0_1fbfd2	com.tzy.mhxzx.new0	com.pwrd.tzyxmznew.MainActivity	反馈 1.235.1254（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_ysjyl_vivo_d2bb53	com.udzlx.ysjyl.vivo	com.udzlx.ysjyl.vivo.StartAct	反馈 1.07（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_uzvideo_uzvideo_dc2d1c	com.uzvideo.uz_video	com.uzvideo.uz_video.MainActivity	反馈 1.6.78（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_ang_fdroid_93aaef	com.v2ray.ang.fdroid	com.v2ray.ang.ui.MainActivity	反馈 2.1.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon9c3f85d4	com.v2ray.ang.fdroid	com.v2ray.ang.ui.MainActivity	反馈 2.1.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_videoplayer_arcplaye_6bfe7d	com.videoplayer.arcplayer	com.teeter.videoplayer.SplashActivity	反馈 1.4.0.139（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_vyitec_ruima_6dae55	com.vyitec.ruima	com.vyitec.ruima.MainActivity	反馈 0.5.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_w_screenf_fc4e45	com.w.screen_f	com.w.screen_f.MainActivity	反馈 2.5.0801（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2518,18 +2518,18 @@ app_nearme_gamecenter_c59afc	com.yy.mzlqjmzd.nearme.gamecenter	keysports.SplashA
 app_zcbl_airport_e96859	com.zcbl.airport	com.zcbl.airport.MainActivity	反馈 4.3.4（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zerone_iscreen_6db0d0	com.zerone.iscreen	com.zerone.iscreen.ui.splash.SplashActivity	反馈 3.0.35（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zgczw_chezhiwang_a8a40e	com.zgczw.chezhiwang	com.zgczw.chezhiwang2.WelcomeActivity	反馈 4.7.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_benben_qq_626466	com.zhangcaixiong.benben.qq	com.qingsong.anime.SplashActivity	反馈 1.6.2.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_feedback_anich	com.zhangcaixiong.benben.qq	com.qingsong.anime.SplashActivity	反馈 1.6.2.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zhiming_xiazmappicon_eb2a12	com.zhiming.xiazmappicon	com.zhiming.xiazmappicon.AD.FirstActivity	反馈 V1.0.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zhongli_weather_a054b3	com.zhongli.weather	com.zhongli.weather.StartActivity	反馈 1.3.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zjzy_calendartime_23a962	com.zjzy.calendartime	com.zjzy.calendartime.default	反馈 9.3.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zyydxs_likejz_65260f	com.zyydxs.likejz	com.zyydxs.cost.LauncherLight	反馈 2.0.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_dingstock_running_329c2a	cool.dingstock.running	cool.dingstock.running.ui.splash.SplashActivity	反馈 2.7.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_example_clearshadow_c64508	cscom.example.ClearShadow	cscom.example.ClearShadow.MainActivity	反馈 5.6.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_converted_p202608220	cscom.example.ClearShadow	cscom.example.ClearShadow.MainActivity	反馈 5.6.3（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_gmail_adskipper_9db382	decemberpei.gmail.adskipper	decemberpei.gmail.adskipper.AdSkipperMainActivity	反馈 5.1.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_tokenteam_iwut_e175bb	dev.tokenteam.iwut	dev.tokenteam.iwut.MainActivity	反馈 0.3.31（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_enfc_metro_8ed8a0	enfc.metro	enfc.metro.main.StartActivity	反馈 6.3.8（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_fileexplorer_fileman_de5aed	files.fileexplorer.filemanager	filemanger.manager.iostudio.manager.SplashActivity	反馈 1.5.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_xwj_musicfree_9056a9	fun.xwj.musicfree	fun.xwj.musicfree.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_05c846b0f7	fun.xwj.musicfree	fun.xwj.musicfree.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_hexatail_agent17_3514ca	hexatail.agent17	org.renpy.android.PythonSDLActivity	反馈 0.26.10（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_hprt_hmark_0ed3fe	hprt.com.hmark.release	hmark.ui.splash.main.SplashActivity	反馈 3.7.6-cn（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_azukireader_064775	io.azukireader.app	io.legado.app.ui.main.MainActivity	反馈 1.00.15（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
@@ -2552,10 +2552,14 @@ app_hyper_home_cf624b	os.kei.hyper.home	os.kei.hyper.home.LauncherEntry	反馈 1
 app_cnpc_conference_3aec41	petrochina.cnpc.conference	com.ainemo.android.activity.SplashActivity	反馈 102.0.5（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_unicorn_cloud_a494a6	platform.unicorn.cloud	io.atlas.app.MainActivity	反馈 1.45.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_sf_tiaotiaohu_e4c00e	sf.tiaotiaohu.app	sf.tiaotiaohu.app.MainActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_easelink_lcg_6a27ec	top.easelink.lcg	top.easelink.lcg.ui.splash.view.SplashActivity	反馈 1.9.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_2334c168f4	top.easelink.lcg	top.easelink.lcg.ui.splash.view.SplashActivity	反馈 1.9.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_auto_tasks_4f5b2a	ts.auto.tasks	ts.auto.tasks.activities.SplashActivity	反馈 1.0（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_uni_uni7045501_799aeb	uni.UNI7045501	io.dcloud.PandoraEntry	反馈 2.25.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_uni_uni570411f_cf6ef1	uni.app.UNI570411F	io.dcloud.PandoraEntry	反馈 1.2.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_uni_uni5abb5f5_9958f7	uni.app.UNI5ABB5F5	io.dcloud.uniapp.UniAppActivity	反馈 1.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
-app_llqt_themetool_289f00	xyz.llqt.themetool	xyz.llqt.themetool.app.MainActivity	反馈 3.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+toast_mail_eb5598bc7f	xyz.llqt.themetool	xyz.llqt.themetool.app.MainActivity	反馈 3.2（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
 app_zmn_aac1db	zmn.android	io.dcloud.PandoraEntry	反馈 3.8.7（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon77d07c62	cn.litiaotiao.app	com.litiaotiao.app.LauncherActivity	反馈 派大星2.01（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+icon5c4ac32d	com.liulishuo.engzo	com.liulishuo.lingodarwin.app.LauncherActivity	反馈 10.5.23（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_starcatzx_starcat_cfe104	com.starcatzx.starcat	com.starcatzx.starcat.ui.launcher.LauncherActivity	反馈 3.9.6（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
+app_airportal_fb9c99	cn.airportal	cn.airportal.MainActivity	反馈 8.0.1（maildec24a），按反馈名称、包名、启动类与附图适配；未独立核验 APK 或设备
