@@ -15,8 +15,6 @@ co.vine.android	co.vine.android.StartActivity	delta
 com.abercrombie.hollister	com.abercrombie.abercrombie.ui.splash.SplashScreenActivity	delta
 com.acp.main	com.acp.main.BootUI	iuni
 com.aibang.abbus.bus	com.aibang.abbus.bus.BootActivity	iuni
-com.alensw.PicFolder	com.alensw.PicFolder.GalleryActivity	arc,delta,iuni,lawn,mist
-com.alensw.PicFolder	com.alensw.PicFolder.MainActivity	arc,delta,lawn
 com.amazon.mShop.android	com.amazon.mShop.home.HomeActivity	arc,delta
 com.android.cheyooh	com.android.cheyooh.activity.LoadingActivity	iuni
 com.androidesk	com.adesk.picasso.view.MainActivity	iuni,mist
@@ -65,7 +63,6 @@ com.feinno.felio	com.feinno.felio.ui.activity.LauncherActivity	iuni
 com.fivehundredpx.viewer	com.app.mobile.RootActivity	lawn
 com.fivehundredpx.viewer	com.fivehundredpx.viewer.RootActivity	delta,lawn
 com.fivehundredpx.viewer	com.fivehundredpx.viewer.main.RootActivity	delta,mist
-com.fivehundredpx.viewer.main	com.fivehundredpx.viewer.main.RootActivity	lawn,mist
 com.fone.player	com.fone.player.Loading	iuni
 com.forthblue.pool	com.forthblue.pool.Main	arc
 com.foursquare.robin	com.foursquare.robin.activities.MainActivity	delta,lawn
@@ -395,7 +392,6 @@ com.brixd.wallpager	com.zuimeia.wallpaper.ui.activity.SplashScreenActivity	apk,x
 com.budejie.mimi	com.budejie.mimi.SplashScreenActivity	apk
 com.budejie.mimi	com.budejie.www.activity.LaucherActivity	apk
 com.bugua.fight	com.yuelian.qqemotion.splash.SplashActivity	xml_9bf1e5f454
-com.businessvalue.android.app	com.businessvalue.android.activities.ADsplashActivity	apk
 com.byb.patient	com.byb.patient.activity.login.activity.StartAct	apk
 com.byread.reader	com.byread.reader.MainActivity	apk
 com.caimi.moneymgr	com.caimi.moneymgr.app.act.LaunchActivity	apk
