@@ -134,3 +134,42 @@ class PackDataTest(unittest.TestCase):
         (design / 'smartisan-preferences.tsv').write_text('', encoding='utf-8')
         mat = materialize(root, Product(root))
         self.assertEqual(mat.smartisan_refs, frozenset({'s_a'}))
+
+    def test_custom_originals_tsv_isolates_smartisan_refs(self):
+        import hashlib
+        from custom_originals import load_custom_originals
+        root = self._setup_repo(smartisan=True)
+        sm_dir = root / 'assets/smartisan'
+        sm_dir.mkdir(parents=True)
+        raw_a = b'\x89PNG\r\n\x1a\ncustom_orig_a'
+        raw_v = b'\x89PNG\r\n\x1a\ncustom_orig_archive'
+        ref_a = 's_' + hashlib.md5(raw_a).hexdigest()
+        sha_a = hashlib.sha256(raw_a).hexdigest()
+        ref_v = 's_' + hashlib.md5(raw_v).hexdigest()
+        sha_v = hashlib.sha256(raw_v).hexdigest()
+        (sm_dir / f'{ref_a}.png').write_bytes(raw_a)
+        (sm_dir / f'{ref_v}.png').write_bytes(raw_v)
+        commit = 'a' * 40
+        (root / 'design/originals.tsv').write_text(
+            f'app_a\t{ref_a}\t应用甲原版\t工具\tcom.example.a\thttps://github.com/org/repo/blob/{commit}/a.png\t{sha_a}\n'
+            f'-\t{ref_v}\t典藏原版\t工具\t-\thttps://github.com/org/repo/blob/{commit}/v.png\t{sha_v}\n',
+            encoding='utf-8',
+        )
+        # Validate strict digest checks
+        c_refs, c_vars, c_pref, all_refs = load_custom_originals(root, verify=True)
+        self.assertEqual(c_refs, {'app_a': ref_a})
+        self.assertEqual(len(c_vars), 1)
+        self.assertEqual(all_refs, {ref_a, ref_v})
+
+        product = Product(root)
+        self.assertTrue(product.has_custom_originals())
+        self.assertTrue(product.has_originals_data())
+        mat = materialize(root, product)
+        cat_refs = {r[0]: r[4] for r in mat.catalog_rows}
+        # Must NOT leak master catalog's Smartisan s_a / s_b refs!
+        self.assertEqual(cat_refs['app_a'], ref_a)
+        self.assertEqual(cat_refs['toast_self'], '')
+        self.assertEqual(mat.alias_rows[0][2], ref_a)
+        self.assertEqual(mat.smartisan_refs, frozenset({ref_a, ref_v}))
+        self.assertEqual(len(mat.official_variants), 1)
+        self.assertEqual(mat.official_preferred, {'app_a': ref_a})
