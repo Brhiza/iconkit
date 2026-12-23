@@ -1128,7 +1128,7 @@ icon0dee6e89	com.baidu.netdisk_ss	com.baidu.netdisk.ui.Navigate	by-syk_NanoIconP
 icon0dee6e89	com.baidu.cloud	com.baidu.netdisk.ui.Navigate	names	1.4.0
 icon733f4d97	com.baidu.tbflutterlite	com.baidu.tbflutterlite.MainActivity	names	1.4.0
 icone4eb4985	com.baidu.tieba_hd	com.baidu.tieba.LogoActivity	by-syk_NanoIconPack	1.4.0
-icond1969c1e	com.tencent.qqlivei18n.tw	com.tencent.qqliveinternational.base.MainActivity	arc-new	1.4.0
+cn_tencentvideo	com.tencent.qqlivei18n.tw	com.tencent.qqliveinternational.base.MainActivity	arc-new	1.4.0
 iconb24fea5f	com.ss.android.ugc.tiktok.lite	com.ss.android.ugc.aweme.splash.SplashActivity	arc-new	1.4.0
 iconb24fea5f	com.ss.android.ugc.trill.go	com.ss.android.ugc.aweme.splash.SplashActivity	dongpingwang_WithYouIconPack	1.4.0
 cn_dingtalk	com.alibaba.dingtalk.global	com.alibaba.android.rimet.biz.LaunchHomeActivity	dongpingwang_WithYouIconPack	1.4.0
@@ -2241,7 +2241,7 @@ rank_3b52a434cc	com.ShengHe.wzcq.aligames	com.ShengHe.wzcq.aligames.AgreementAct
 toast13_2_09	com.aligames.sgzzlb.aligames	com.ejoy2dx.s3client.S3Activity	activity · manifests-1.4.4	1.4.4
 rank_2f8b6a071b	com.bairimeng.dmmdzz.wdj	com.brm.sdk.privateprotocol.BRMPrivateProtocolActivity	activity · manifests-1.4.4	1.4.4
 toast13_2_13	com.bilibili.blhx.uc	com.manjuu.azurlane.SplashActivity	activity · manifests-1.4.4	1.4.4
-iconfd7ba5fd	com.github.tvbox.osc	com.github.tvbox.osc.ui.activity.HomeActivity	activity · manifests-1.4.4	1.4.4
+toast_mail_74cb8e641f	com.github.tvbox.osc	com.github.tvbox.osc.ui.activity.HomeActivity	activity · manifests-1.4.4	1.4.4
 icon1b52efce	com.ids.templerun01	com.ms.sdk.plugin.explain.ExplainActivity	activity · manifests-1.4.4	1.4.4
 icon71d63866	com.knight.union.wdj	com.tpf.sdk.activity.TPFSplashActivity	activity · manifests-1.4.4	1.4.4
 os_qimen	com.lingji.qimen	com.lingji.qimen.MainActivity	activity · manifests-1.4.4	1.4.4
@@ -2970,11 +2970,11 @@ icon274d3693	com.honeybee.network	com.honeybee.network.ui.SplashActivity	蜜蜂�
 icone8787249	com.leiting.network	com.leiting.network.ui.SplashActivity	雷霆加速器 1.0.2 (5230251) 与 1.1.8 (19357118) · 历史样本、APKPure 局部清单与 Google Play 包名交叉核对	accelerators-legacy
 toast13_6_01	com.amazon.venezia	com.amazon.venezia.grid.AppsGridLauncherActivity	Fire TV 430082710 发布 APK 清单 MAIN + LAUNCHER，manifest SHA-256 bcdf99b9de051b238e508ae5b8260f060fa10e8ec2a1736d6ef463272e6cbb7c	amazon-firetv-430082710
 icon75cd2b83	com.gameloft.android.ANMP.GloftDMCN	com.gameloft.android.ANMP.GloftDMCN.Game	当快 Android 168825 果酱工厂版 4.1.3（4130000）APK 清单，SHA-256 983448ff0a1fc961a707688968a7fd5e9c51bcc54e5fc07b1022d858d11cb1cb，v1 签名证书 SHA-256 58ae79127fc6fc736215bc6c650d94486a14a55d890e029790b4c0a3192c60e6，https://www.downkuai.com/android/168825.html	despicable-me-jam-4.1.3
-icone391791f	com.ss.android.ugc.awemf	com.ss.android.ugc.aweme.carplay.main.CarPlayMainActivity	共存版第三方目录 9.9.2002（9902002）签名 APK 清单 MAIN + LAUNCHER，manifest SHA-256 6f5e36dcb84949a82f50cb7d03113c220b967b5c9b0c211e87393fa59f9bbd5b	douyin-awemf-9.9.2002
+cn_douyin	com.ss.android.ugc.awemf	com.ss.android.ugc.aweme.carplay.main.CarPlayMainActivity	共存版第三方目录 9.9.2002（9902002）签名 APK 清单 MAIN + LAUNCHER，manifest SHA-256 6f5e36dcb84949a82f50cb7d03113c220b967b5c9b0c211e87393fa59f9bbd5b	douyin-awemf-9.9.2002
 toast_new42	com.google.android.apps.walletnfcrel	com.google.commerce.tapandpay.android.cardlist.CardListActivity	Google 签名 Google Pay 2.96.264233179（930183162）清单 MAIN/LAUNCHER 别名，APK SHA-256 240d07cd00dae6c38f835d688395d128a2a6ceb75a3a797e720b226d4ae66aa8，证书 SHA-256 1d47e51f53eb11c38b699400f518bdb6d6d27a1d61cc51e2a69ea828c3a2dbe8；旧图标 ID icone469781b 为手选，保留既有 Wallet 自动映射。https://www.apkmirror.com/apk/google-inc/google-pay/google-pay-2-96-264233179-release/google-pay-2-96-264233179-android-apk-download/	google-pay-2.96
 iconc9482436	top.linesoft.kiryuu.pandownload	top.linesoft.kiryuu.pandownload.StartActivity	安装包 1.2.9 (40) · v1 签名 · MAIN/LAUNCHER · APK SHA-256 07fc9f9133869eebeb6a56716bcd5799c97ec8584a9c8d72aaa8871129d31364	pandownload-1.2.9
 icond92bfb02	com.smartisanos.writer	com.smartisanos.notes.NotesActivity	坚果 R2 Smartisan OS 8.5.3 system/app/Write/Write.apk · 写作 Beta 1.1.0 (2) · v2/v3 Smartisan 证书 · SHA-256 a9b0ec65b911086b5935a1da0dfe1df44bcd3b40e1cca0f63f670bdfe2c2fe18 · https://sourceforge.net/projects/rommerfy-archive/files/Other%20stuff/8.5.3-202207181710-user-drw-afb56dfbfc.zip/download	smartisan-r2-8.5.3
-icon43057451	com.sjz.ss	com.androlua.Welcome	安装包 1.3.7 (1370) · v2/v3 签名 · MAIN/LAUNCHER · APK SHA-256 862d34371d079a6904b159745da7e04918f866878ce54689e2e2b0f6ce4c44ae	sousuo-1.3.7
+toast_mail_98b83b6022	com.sjz.ss	com.androlua.Welcome	安装包 1.3.7 (1370) · v2/v3 签名 · MAIN/LAUNCHER · APK SHA-256 862d34371d079a6904b159745da7e04918f866878ce54689e2e2b0f6ce4c44ae	sousuo-1.3.7
 icon2b8d3e66	com.pamirs.taoBaoLing	com.pamirs.taoBaoLing.activity.IndexActivity	淘宝官方 3.3 (8) · 同组 MAIN/LAUNCHER · v1 淘宝证书 · APK SHA-256 6f6b840bb134b7edc70b756a032948bcbbcf09fe92c2213e51edf540425217f9 · https://web.archive.org/web/20150201163159id_/http://download.taobaocdn.com:80/tbsc/mobile/TBSecurityCenter3.3.apk · 3.5 历史清单同入口 · 清单 SHA-256 b4f2de842d9748a0568e6ffb1aeb4c592f562b362c449e7686842cacb9498d67 · https://m.shouji.360tpcdn.com/140728/6432e10b86c58d0715430f674292c2e8/com.pamirs.taoBaoLing_10.apk · 名称索引 360Category.txt | TaobaoCategory | 360/360-系统安全.txt	taobao-security-3.3
 os_twoyi	io.twoyi	io.twoyi.Render2Activity	开发者 GitHub Release 0.5.4-03211927（10354）APK 清单，SHA-256 d30647e08a1ed135148b67587e99b3e9c11d0dd8441f0656d9fb9a29ae201527	twoyi-0.5.4
 rank_f5adf9df17	com.kingkr.keqiaoling	com.bslyun.app.activity.MainActivity	APKPure 8.7.16 (127) · 实际 MAIN/LAUNCHER · v1/v2 验签 · APK SHA-256 ffe32af8c38c4a7bfbd9c9be6d87899aab7fa9e3d9b8a556dd52c7d7574f6789 · https://apkpure.net/xian-yu/com.kingkr.keqiaoling/download	xianyusou-8.7.16

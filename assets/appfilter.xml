@@ -164,9 +164,9 @@
   <item component="ComponentInfo{com.alibaba.android.rimet/com.alibaba.android.rimet.biz.LaunchHomeActivity}" drawable="cn_dingtalk" />
   <item component="ComponentInfo{com.ss.android.ugc.aweme/com.ss.android.ugc.aweme.splash.SplashActivity}" drawable="cn_douyin" />
   <item component="ComponentInfo{com.zhiliaoapp.musically/com.ss.android.ugc.aweme.splash.SplashActivity}" drawable="iconb24fea5f" />
-  <item component="ComponentInfo{com.ss.android.ugc.awemf/com.ss.android.ugc.aweme.splash.SplashActivity}" drawable="icone391791f" />
+  <item component="ComponentInfo{com.ss.android.ugc.awemf/com.ss.android.ugc.aweme.splash.SplashActivity}" drawable="cn_douyin" />
   <item component="ComponentInfo{com.ss.android.ugc.aweme/com.ss.android.ugc.aweme.carplay.main.CarPlayMainActivity}" drawable="cn_douyin" />
-  <item component="ComponentInfo{com.ss.android.ugc.awemf/com.ss.android.ugc.aweme.carplay.main.CarPlayMainActivity}" drawable="icone391791f" />
+  <item component="ComponentInfo{com.ss.android.ugc.awemf/com.ss.android.ugc.aweme.carplay.main.CarPlayMainActivity}" drawable="cn_douyin" />
   <item component="ComponentInfo{com.dragon.read/com.dragon.read.pages.splash.SplashActivity}" drawable="icon4d69d827" />
   <item component="ComponentInfo{me.ele/me.ele.Launcher}" drawable="cn_flash" />
   <item component="ComponentInfo{com.kk.poem/com.kk.poem.activity.SplashActivity}" drawable="icone3cdc004" />
@@ -546,10 +546,10 @@
   <item component="ComponentInfo{com.tmri.app.main/com.tmri.app.ui.activity.main.TmriNewActivity}" drawable="icon1651c3b1" />
   <item component="ComponentInfo{com.xiaomi.mico/com.xiaomi.mico.splash.SplashActivity}" drawable="icon41c08397" />
   <item component="ComponentInfo{com.wpengapp.lightstart/com.wpengapp.support.activity.LauncherActivity}" drawable="icon7197ce4e" />
-  <item component="ComponentInfo{com.whatsbug.litiaotiao/com.whatsbug.litiaotiao.MainActivity}" drawable="icon978f6d7e" />
-  <item component="ComponentInfo{com.litiaotiao.app/com.litiaotiao.app.MainActivity}" drawable="icon978f6d7e" />
-  <item component="ComponentInfo{com.litiaotiao.realfriends/com.litiaotiao.realfriends.MainActivity}" drawable="icon978f6d7e" />
-  <item component="ComponentInfo{cn.litiaotiao.app/com.litiaotiao.app.LauncherActivity}" drawable="icon978f6d7e" />
+  <item component="ComponentInfo{com.whatsbug.litiaotiao/com.whatsbug.litiaotiao.MainActivity}" drawable="icon77d07c62" />
+  <item component="ComponentInfo{com.litiaotiao.app/com.litiaotiao.app.MainActivity}" drawable="icon77d07c62" />
+  <item component="ComponentInfo{com.litiaotiao.realfriends/com.litiaotiao.realfriends.MainActivity}" drawable="icon77d07c62" />
+  <item component="ComponentInfo{cn.litiaotiao.app/com.litiaotiao.app.LauncherActivity}" drawable="icon77d07c62" />
   <item component="ComponentInfo{com.qqgame.hlddz/com.tencent.gcloud.msdk.core.policy.MSDKPolicyActivity}" drawable="icon26b23381" />
   <item component="ComponentInfo{com.qqgame.hlddz/org.cocos2dx.javascript.AppActivity}" drawable="icon26b23381" />
   <item component="ComponentInfo{com.qqgame.hlddz/com.qqgame.hlddz.NewHLDDZ}" drawable="icon26b23381" />
@@ -902,7 +902,7 @@
   <item component="ComponentInfo{com.intsig.camscanner/com.intsig.camscanner.WelcomeActivity}" drawable="icon415fc4aa" />
   <item component="ComponentInfo{com.intsig.camscanner/com.intsig.camscanner.launcher.WelcomeDefaultActivity}" drawable="icon415fc4aa" />
   <item component="ComponentInfo{com.intsig.camscanner/com.intsig.camscanner.mainmenu.mainactivity.MainActivity}" drawable="icon415fc4aa" />
-  <item component="ComponentInfo{com.sscience.stopapp/web1n.stopapp.activity.MainActivity}" drawable="icon584d730c" />
+  <item component="ComponentInfo{com.sscience.stopapp/web1n.stopapp.activity.MainActivity}" drawable="iconc2cc3b66" />
   <item component="ComponentInfo{com.catchingnow.icebox/com.catchingnow.icebox.activity.mainActivity.MainAppActivity}" drawable="icon46e64c1a" />
   <item component="ComponentInfo{me.piebridge.brevent/me.piebridge.brevent.ui.BreventActivity}" drawable="icona2932a79" />
   <item component="ComponentInfo{com.maimemo.android.momo/com.maimemo.android.momo.ui.MainActivity}" drawable="icondf20df21" />
@@ -1153,7 +1153,7 @@
   <item component="ComponentInfo{one.hh.oneclient/one.hh.oneclient.activitys.OneClient}" drawable="icon217138ee" />
   <item component="ComponentInfo{com.flomo.app/com.flomo.app.ui.activity.SplashActivity}" drawable="icon64b23567" />
   <item component="ComponentInfo{com.citic21.user/com.uc.platform.sample.LauncherActivity}" drawable="icon97a44d6d" />
-  <item component="ComponentInfo{com.accordion.analogcam.cn/com.lightcone.analogcam.activity.SplashActivity}" drawable="icon0a7d81fe" />
+  <item component="ComponentInfo{com.accordion.analogcam.cn/com.lightcone.analogcam.activity.SplashActivity}" drawable="os_oldroll" />
   <item component="ComponentInfo{com.oppo.community/com.oppo.community.InitActivity}" drawable="icon7bd02b8f" />
   <item component="ComponentInfo{air.com.tencent.qqfarmios/air.com.tencent.qqfarmios.AppEntry}" drawable="iconefda879a" />
   <item component="ComponentInfo{air.stellio.player/air.stellio.player.MainActivity}" drawable="icond3d287f9" />
@@ -1413,7 +1413,7 @@
   <item component="ComponentInfo{com.huawei.bone/com.huawei.bone.ui.SplashActivity}" drawable="icon8b1bd7f7" />
   <item component="ComponentInfo{com.huawei.fans/com.huawei.fans.SplashActivity}" drawable="icon0ff90b13" />
   <item component="ComponentInfo{com.huawei.fans/com.huawei.fans.activity.MainActivity}" drawable="icon0ff90b13" />
-  <item component="ComponentInfo{com.huawei.health/com.huawei.healthcloud.cardui.MainActivity}" drawable="icon24afaa93" />
+  <item component="ComponentInfo{com.huawei.health/com.huawei.healthcloud.cardui.MainActivity}" drawable="icon2ee81f0d" />
   <item component="ComponentInfo{com.hujiang.cctalk/com.hujiang.cctalk.LoadingActivity}" drawable="icon6e63f757" />
   <item component="ComponentInfo{com.hujiang.dict/com.hujiang.dict.ui.activity.WelcomeActivity}" drawable="icon150f4069" />
   <item component="ComponentInfo{com.hj.dict/com.hujiang.dict.ui.activity.WelcomeActivity}" drawable="icon150f4069_9728e07" />
@@ -1585,7 +1585,7 @@
   <item component="ComponentInfo{com.niu.cloud/com.niu.cloud.launch.WelComeActivity}" drawable="icon2f644d0e" />
   <item component="ComponentInfo{com.nuomi/com.baidu.bainuo.dex.InstallDexActivity}" drawable="iconee6b7827" />
   <item component="ComponentInfo{com.nuomi/com.baidu.bainuo.splash.SplashActivity}" drawable="iconee6b7827" />
-  <item component="ComponentInfo{com.nxy.mobilebank.gx/com.nxy.mobilebank.activity.SplashActivity}" drawable="icon4f4e7f56" />
+  <item component="ComponentInfo{com.nxy.mobilebank.gx/com.nxy.mobilebank.activity.SplashActivity}" drawable="toast_feedback_gxbank" />
   <item component="ComponentInfo{com.nxy.mobilebank.gz/com.nxy.mobilebank.activity.SplashActivity}" drawable="icona663344c" />
   <item component="ComponentInfo{com.nxy.mobilebank.nm/com.nxy.mobilebank.activity.SplashActivity}" drawable="icone0de0850" />
   <item component="ComponentInfo{com.csii.mobilebank/com.csii.mobilebank.MainActivity}" drawable="icone0de0850" />
@@ -1662,8 +1662,8 @@
   <item component="ComponentInfo{com.quvideo.xiaoying/com.quvideo.xiaoying.app.splash.SplashActivity}" drawable="icon277330f6" />
   <item component="ComponentInfo{com.quvideo.xiaoying.pro/com.quvideo.xiaoying.app.splash.SplashActivity}" drawable="icon277330f6_6d5a6ae" />
   <item component="ComponentInfo{com.quvideo.xiaoying/com.quvideo.slideplus.app.splash.SplashActivity_fake}" drawable="icon277330f6" />
-  <item component="ComponentInfo{com.qy.wifi/com.lantern.launcher.ui.MainActivityICS}" drawable="icon1a18c4f6" />
-  <item component="ComponentInfo{com.qy.wifi/com.lantern.launcher.ui.MainActivity}" drawable="icon1a18c4f6" />
+  <item component="ComponentInfo{com.qy.wifi/com.lantern.launcher.ui.MainActivityICS}" drawable="toast_mail_33080d1239" />
+  <item component="ComponentInfo{com.qy.wifi/com.lantern.launcher.ui.MainActivity}" drawable="toast_mail_33080d1239" />
   <item component="ComponentInfo{com.reddit.frontpage/launcher.default}" drawable="icon1d297775" />
   <item component="ComponentInfo{com.reddit.frontpage/com.reddit.frontpage.StartActivity}" drawable="icon1d297775" />
   <item component="ComponentInfo{com.reddit.frontpage/launcher.wallstreet}" drawable="icon1d297775" />
@@ -1934,7 +1934,7 @@
   <item component="ComponentInfo{com.xt.retouch/com.xt.retouch.uilauncher.LaunchActivity}" drawable="cn_xingtu" />
   <item component="ComponentInfo{com.linroid.zlive/com.linroid.zlive.screen.host.HostActivity}" drawable="icon707b996e" />
   <item component="ComponentInfo{com.yaya.zone/cn.me.android.splash.activity.SplashActivity}" drawable="icon250c2753" />
-  <item component="ComponentInfo{idm.internet.download.manager/idm.internet.download.manager.MainActivity}" drawable="iconc5f6be4a" />
+  <item component="ComponentInfo{idm.internet.download.manager/idm.internet.download.manager.MainActivity}" drawable="toast_mail_b47637f186" />
   <item component="ComponentInfo{com.x7890.shortcutcreator/com.x7890.shortcutcreator.AppListActivity}" drawable="icon6894e171" />
   <item component="ComponentInfo{com.bwton.tjmetro/com.bwton.tjmetro.activity.ad.AdSplashActivity}" drawable="icon7e3ca3c0" />
   <item component="ComponentInfo{com.fenbi.android.solar/com.fenbi.android.solar.activity.RouterActivity}" drawable="icon4cd67cdf" />
@@ -1943,7 +1943,7 @@
   <item component="ComponentInfo{com.facebook.katana/com.facebook.katana.LoginActivity}" drawable="icon1273366c" />
   <item component="ComponentInfo{tv.twitch.android.app/tv.twitch.android.app.core.LandingActivity}" drawable="iconddc5a827" />
   <item component="ComponentInfo{org.zwanoo.android.speedtest/com.ookla.mobile4.screens.main.MainActivity}" drawable="icon19679acb" />
-  <item component="ComponentInfo{com.picacomic.fregata/com.picacomic.fregata.activities.SplashActivity}" drawable="icon4b9de174" />
+  <item component="ComponentInfo{com.picacomic.fregata/com.picacomic.fregata.activities.SplashActivity}" drawable="toast_mail_6bad59b479" />
   <item component="ComponentInfo{com.dv.adm/com.dv.get.Main}" drawable="icon292155bc" />
   <item component="ComponentInfo{com.netflix.mediaclient/com.netflix.mediaclient.ui.launch.UIWebViewActivity}" drawable="icon57daa948" />
   <item component="ComponentInfo{com.hiby.music/com.hiby.music.Activity.StartActivity}" drawable="icon0943983b" />
@@ -2021,8 +2021,8 @@
   <item component="ComponentInfo{com.kuaiduizuoye.scan/com.kuaiduizuoye.scan.activity.init.InitActivity}" drawable="iconb173dcbb" />
   <item component="ComponentInfo{com.qingqikeji.blackhorse.passenger/com.qingqikeji.blackhorse.LaunchActivity}" drawable="icon667f2aee" />
   <item component="ComponentInfo{com.cnvcs.xiangqi/com.cnvcs.App}" drawable="icon89d570ae" />
-  <item component="ComponentInfo{com.csii.gdnx.mobilebank/com.alipay.mobile.quinox.LauncherActivity}" drawable="iconac95443c" />
-  <item component="ComponentInfo{com.haier.uhome.uplus/com.haier.uhome.uplus.cms.presentation.welcome.presentation.WelcomeActivity}" drawable="icon5ba4253f" />
+  <item component="ComponentInfo{com.csii.gdnx.mobilebank/com.alipay.mobile.quinox.LauncherActivity}" drawable="iconb8466aa2" />
+  <item component="ComponentInfo{com.haier.uhome.uplus/com.haier.uhome.uplus.cms.presentation.welcome.presentation.WelcomeActivity}" drawable="icon8c22dba8" />
   <item component="ComponentInfo{com.sunboxsoft.oilforgdandroid/net.sourceforge.simcpux.activity.MainActivity}" drawable="iconee83d001" />
   <item component="ComponentInfo{com.jd.jdlite/com.jd.jdlite.MainActivity}" drawable="icon1f084edc" />
   <item component="ComponentInfo{com.pcmehanik.smarttoolkit/com.pcmehanik.smarttoolkit.MainActivity}" drawable="icon092fb726" />
@@ -2176,7 +2176,7 @@
   <item component="ComponentInfo{com.samsung.android.arzone/com.samsung.android.arzone.ARZoneLauncher}" drawable="icon36ee0142" />
   <item component="ComponentInfo{com.samsung.android.galaxycontinuity/com.samsung.android.galaxycontinuity.SplashActivity}" drawable="icond522e80b" />
   <item component="ComponentInfo{com.samsung.android.globalroaming/com.samsung.android.globalroaming.activity.StartingActivity}" drawable="icon62304757" />
-  <item component="ComponentInfo{org.adblockplus.adblockplussbrowser.cn/org.adblockplus.sbrowser.contentblocker.MainPreferences}" drawable="iconf88d41dc" />
+  <item component="ComponentInfo{org.adblockplus.adblockplussbrowser.cn/org.adblockplus.sbrowser.contentblocker.MainPreferences}" drawable="app_adblockplus_adblockp" />
   <item component="ComponentInfo{com.rsupport.rs.activity.mcn.sec/com.rsupport.rs.activity.edit.IntroActivity}" drawable="icon7ccc5cb4" />
   <item component="ComponentInfo{fm.qingting.customize.samsung/fm.qingting.customize.samsung.SplashActivity}" drawable="iconc8f592a2" />
   <item component="ComponentInfo{com.samsung.android.app.watchmanager/com.samsung.android.app.watchmanager.setupwizard.SetupWizardWelcomeActivity}" drawable="icon87c17fa8" />
@@ -2258,7 +2258,7 @@
   <item component="ComponentInfo{com.hustzp.xichuangzhu.lean/com.hustzp.com.xichuangzhu.SplashActivity}" drawable="icon3a988d8c" />
   <item component="ComponentInfo{com.xiaopeng.mycarinfo/com.xiaopeng.mycarinfo.core.splashscreen.SplashEmptyActivity}" drawable="icon043705ba" />
   <item component="ComponentInfo{com.tencent.qqmusicpad/com.tencent.qqmusicpad.activity.AppStarterActivity}" drawable="icon62be38c1" />
-  <item component="ComponentInfo{com.supercell.boombeach.landing/com.supercell.titan.kunlun.GameAppKunlun}" drawable="icond447b229" />
+  <item component="ComponentInfo{com.supercell.boombeach.landing/com.supercell.titan.kunlun.GameAppKunlun}" drawable="iconf90797a2" />
   <item component="ComponentInfo{com.ss.android.article.lite/com.ss.android.article.lite.activity.SplashActivity}" drawable="icon7b45b5f0" />
   <item component="ComponentInfo{com.sinovatech.gxmobile.ui/com.sinovatech.gxmobile.ui.WelcomeActivity}" drawable="icond2edd653" />
   <item component="ComponentInfo{com.sh.cm.shydhn/com.richeninfo.cm.shydhn.SplashActivity}" drawable="icon71e1fc90" />
@@ -2484,7 +2484,7 @@
   <item component="ComponentInfo{com.to8to.housekeeper/com.to8to.housekeeper.TLaunchActivity}" drawable="icon4dc31dce" />
   <item component="ComponentInfo{com.intsig.BizCardReader/com.intsig.camcard.BcrFirstLaunchGuide}" drawable="icona28086c7" />
   <item component="ComponentInfo{com.iflytek.elpmobile.smartlearning/com.iflytek.elpmobile.smartlearning.ui.SplashActivity}" drawable="iconfcd5d5a1" />
-  <item component="ComponentInfo{com.guazi.newcar/com.guazi.nc.splash.SplashActivity}" drawable="iconb4d9a014" />
+  <item component="ComponentInfo{com.guazi.newcar/com.guazi.nc.splash.SplashActivity}" drawable="icon23849545" />
   <item component="ComponentInfo{com.cainiao.cs/com.cainiao.cs.home.ForeWelcomeActivity}" drawable="icon6de06590" />
   <item component="ComponentInfo{com.chaozh.iReaderFree15/com.chaozh.iReader.ui.activity.WelcomeActivity}" drawable="iconfb0a056d" />
   <item component="ComponentInfo{com.jd.paipai.ppershou/com.jd.paipai.ppershou.activity.LauncherActivity}" drawable="icon38f846a0" />
@@ -2502,7 +2502,7 @@
   <item component="ComponentInfo{com.tencent.wetype/com.tencent.wetype.plugin.hld.reactnative.activity.ImeMainSettingActivity}" drawable="cn_wetype" />
   <item component="ComponentInfo{com.coloros.translate/com.coloros.translate.ui.MainActivity}" drawable="icon7bc18e85" />
   <item component="ComponentInfo{hello.litiaotiao.app/hello.litiaotiao.app.MainActivity}" drawable="icon77d07c62" />
-  <package name="com.xingin.eva" drawable="iconb5dde37c" />
+  <package name="com.xingin.eva" drawable="icon70b8f4ee" />
   <item component="ComponentInfo{com.petkit.android/com.petkit.android.activities.registe.SplashActivity}" drawable="icon346ab5cd" />
   <package name="com.oplus.games" drawable="iconfe909574" />
   <item component="ComponentInfo{com.oneplus.member/com.oppo.usercenter.vip.UCVIPMainActivity}" drawable="icon0e5540ee" />
@@ -2521,7 +2521,7 @@
   <item component="ComponentInfo{com.qingmusic.changqing/com.qingmusic.changqing.MainActivity}" drawable="icon9e327b9b" />
   <item component="ComponentInfo{com.oplus.consumerIRApp/com.oplus.consumerIRApp.navigation.HomeActivity}" drawable="icon9b641467" />
   <item component="ComponentInfo{com.roborock.smart/com.roborock.smart.refactor.ui.splash.SplashActivity}" drawable="icondf74daa3" />
-  <item component="ComponentInfo{chyu.ciyu.bizi/flc.ast.SplashActivity}" drawable="icon01d7fc1a" />
+  <item component="ComponentInfo{chyu.ciyu.bizi/flc.ast.SplashActivity}" drawable="toast_mail_fc8c4b7d15" />
   <item component="ComponentInfo{com.taikang.tkdoctor/com.taikang.tkdoctor.activity.SplashFirstActivity}" drawable="iconc55f5f6a" />
   <item component="ComponentInfo{com.taikang.tailife/com.taikang.tailife.activity.StartActivity}" drawable="icond6d59e91" />
   <item component="ComponentInfo{com.samsung.agc.gcam92/com.android.camera.CameraLauncher}" drawable="icon2d21a838" />
@@ -2540,16 +2540,16 @@
   <item component="ComponentInfo{com.wedevote/com.wdbible.app.wedevotebible.base.LoadingActivity}" drawable="iconb0920467" />
   <item component="ComponentInfo{com.cz.hymn/com.cz.hymn.ui.load.LoadActivity}" drawable="iconfd25002b" />
   <item component="ComponentInfo{com.tencent.hunyuan.app.chat/com.tencent.hunyuan.app.chat.biz.login.v2.HYLoginMainActivity}" drawable="icon42342736" />
-  <item component="ComponentInfo{cn.com.weilaihui3/com.nio.nioapp.cn.helper.ui.activity.SplashActivity}" drawable="iconc27b6f56" />
+  <item component="ComponentInfo{cn.com.weilaihui3/com.nio.nioapp.cn.helper.ui.activity.SplashActivity}" drawable="iconf9706132" />
   <item component="ComponentInfo{com.lynkco.customer/com.geely.lynkco.main.activity.LynkCoEntranceActivity}" drawable="iconff6229d6" />
   <item component="ComponentInfo{com.mi.car.mobile/com.mi.car.mobile.LauncherActivity}" drawable="icon5c01d59f" />
   <item component="ComponentInfo{com.byd.denzadilink/com.byd.aeri.splash.module_splash.activity.LaunchActivity}" drawable="icon79e13b91" />
-  <item component="ComponentInfo{cn.samsclub.app/cn.samsclub.app.ui.SplashActivity}" drawable="icon59fb8d8d" />
+  <item component="ComponentInfo{cn.samsclub.app/cn.samsclub.app.ui.SplashActivity}" drawable="iconbd0df749" />
   <item component="ComponentInfo{com.bytedance.dreamina/com.bytedance.dreamina.main.MainActivity}" drawable="iconc9528fb3" />
   <item component="ComponentInfo{app.huawei.motor/app.huawei.auto.privacyagreement.PrivacyAgreementActivity}" drawable="icone9ccd822" />
   <item component="ComponentInfo{com.zentraedi.zspace/com.zentraedi.zspace.activity.SplashActivity}" drawable="iconcd35b51a" />
-  <item component="ComponentInfo{com.sjz.ss/com.example.untitled.MainActivity}" drawable="icon43057451" />
-  <item component="ComponentInfo{com.sjz.ss/com.androlua.Welcome}" drawable="icon43057451" />
+  <item component="ComponentInfo{com.sjz.ss/com.example.untitled.MainActivity}" drawable="toast_mail_98b83b6022" />
+  <item component="ComponentInfo{com.sjz.ss/com.androlua.Welcome}" drawable="toast_mail_98b83b6022" />
   <item component="ComponentInfo{com.opluskgd.onetaplocking/com.oplus.onetaplocking.OneTapLockingActivity}" drawable="iconaa3922d7" />
   <item component="ComponentInfo{com.tencent.mp/com.tencent.mp.feature.launcher.ui.LauncherActivity}" drawable="icon37377ee8" />
   <item component="ComponentInfo{com.zeekrlife.mobile/com.zeekrlife.main.SplashActivity}" drawable="icon8ed98c30" />
@@ -2559,8 +2559,8 @@
   <package name="cn.erduoshuku.qieting" drawable="icon55f93abc" />
   <item component="ComponentInfo{com.nearme.fusionplay/com.nearme.fusionplay.SplashScreenActivity}" drawable="iconfba3fec9" />
   <package name="com.cloudpower.netsale.activity" drawable="icon3e71a93f" />
-  <package name="net.evecom.android.mztapp" drawable="icon93bc911e" />
-  <package name="com.mihoyo.hyperion" drawable="iconbd70b8de" />
+  <package name="net.evecom.android.mztapp" drawable="icon7284985b" />
+  <package name="com.mihoyo.hyperion" drawable="icon8ffbaf18" />
   <package name="com.cmbchina.xft" drawable="icon9072a22c" />
   <package name="cn.com.livelab" drawable="icon3d4e3c48" />
   <package name="com.wibo.bigbang.ocr" drawable="icon14c29027" />
@@ -2570,10 +2570,10 @@
   <package name="com.switchplan.esim" drawable="iconfc6cf14c" />
   <package name="com.openai.chatgpt" drawable="icon2c8a8970" />
   <item component="ComponentInfo{com.rezvorck.tiktokplugin/com.rezvorck.tiktokplugin.MainActivity}" drawable="iconb24fea5f" />
-  <package name="com.tencent.tim" drawable="icon6153414c" />
+  <package name="com.tencent.tim" drawable="iconf0896594" />
   <package name="com.csii.gdnx.mobilebank" drawable="iconb8466aa2" />
   <item component="ComponentInfo{com.csii.gdnx.mobilebank/com.csii.gdnx.mobilebank.GdrcuActivity}" drawable="iconb8466aa2" />
-  <package name="com.zentraedi.zspace" drawable="icon31c700f8" />
+  <package name="com.zentraedi.zspace" drawable="iconcd35b51a" />
   <package name="com.seetong.app" drawable="icon94950ef4" />
   <item component="ComponentInfo{com.seetong.app.seetong/com.seetong.app.seetong.ui.WelcomeActivity}" drawable="icon94950ef4" />
   <item component="ComponentInfo{com.yupao.gongdijigong/com.yupao.site_record.ui.WelcomeActivity}" drawable="iconecdbb5de" />
@@ -2588,28 +2588,28 @@
   <package name="com.shineyue.sjgjj" drawable="icon1f9bdf97" />
   <package name="com.netease.pes" drawable="iconb90e0b77" />
   <package name="cn.srbank.zyx" drawable="iconc5cb9793" />
-  <package name="com.seeyon.cmp" drawable="icon14163e9e" />
-  <package name="app.podcast.cosmos" drawable="icon790a31bc" />
+  <package name="com.seeyon.cmp" drawable="icon8a8c0860" />
+  <package name="app.podcast.cosmos" drawable="icon977f5e12" />
   <package name="com.ccb.ecpmobile.ecp" drawable="icon3ea4f68a" />
-  <package name="com.chehejia.oc.m01" drawable="icon1d67cd6b" />
-  <package name="cn.com.weilaihui3" drawable="iconda4097d5" />
+  <package name="com.chehejia.oc.m01" drawable="icon5d24e88d" />
+  <package name="cn.com.weilaihui3" drawable="iconf9706132" />
   <package name="com.tencent.nikke" drawable="icond0f98041" />
   <package name="com.leisu.sports" drawable="icon8028c948" />
   <package name="com.lolaage.tbulu.tools" drawable="icon5978936c" />
   <package name="com.tencent.tmgp.dfm" drawable="icon65d34898" />
   <package name="com.bytedance.dreamina" drawable="iconc9528fb3" />
-  <package name="com.jd.app.reader" drawable="icon311393c7" />
+  <package name="com.jd.app.reader" drawable="iconadacc402" />
   <package name="com.sdt.weworklocal" drawable="iconcc35065f" />
   <package name="com.cfmoto" drawable="icon402b9657" />
-  <package name="com.bilibili.comic" drawable="icone90e56b9" />
+  <package name="com.bilibili.comic" drawable="icon0b3f1a3a" />
   <package name="com.tencent.fortuneplat" drawable="icon88d19dba" />
   <package name="com.tencent.hhw" drawable="icon753b6775" />
   <package name="com.alibaba.android.rimet.aliding" drawable="iconeea1b2ea" />
   <package name="com.hsbank.mobilebank" drawable="icone6d625ed" />
   <package name="com.trim.app" drawable="icon2ce0115f" />
-  <package name="com.zeekrlife.mobile" drawable="icon05af9f2d" />
+  <package name="com.zeekrlife.mobile" drawable="icon8ed98c30" />
   <package name="com.ai.marki" drawable="icon56421722" />
-  <package name="com.hlg.daydaytobusiness" drawable="icon856c7766" />
+  <package name="com.hlg.daydaytobusiness" drawable="icon5030688b" />
   <package name="com.sgcc.evs.echarge" drawable="icond094484d" />
   <package name="com.jovetech.CloudSee.temp" drawable="iconc3571966" />
   <package name="com.vidure.app" drawable="icon2ce04de0" />
@@ -2617,13 +2617,13 @@
   <package name="com.ss.android.yumme.video" drawable="iconc55a8253" />
   <package name="com.sspai.cuto.android" drawable="icon1051b337" />
   <package name="li.songe.gkd" drawable="iconc6739f3e" />
-  <package name="com.github.tvbox.osc" drawable="iconfd7ba5fd" />
-  <package name="cn.ninebot.ninebot" drawable="iconaf02b2e3" />
+  <package name="com.github.tvbox.osc" drawable="toast_mail_74cb8e641f" />
+  <package name="cn.ninebot.ninebot" drawable="icon7043d23d" />
   <package name="cn.samsclub.app" drawable="iconbd0df749" />
-  <package name="app.huawei.auto" drawable="iconb4ed6694" />
-  <package name="com.tplink.ipc" drawable="icone8e351ce" />
-  <package name="com.chaoxing.mobile" drawable="iconfe0e7747" />
-  <package name="com.ss.android.merchant" drawable="icon3105ff90" />
+  <package name="app.huawei.auto" drawable="icondd484146" />
+  <package name="com.tplink.ipc" drawable="icona881a0dc" />
+  <package name="com.chaoxing.mobile" drawable="iconfbf419c6" />
+  <package name="com.ss.android.merchant" drawable="iconcd83792a" />
   <package name="com.dayunlinks.cloudbirds" drawable="icon5e4e27c7" />
   <package name="com.dsm.secondlock" drawable="icondae4dfd5" />
   <package name="com.leoao.fitness" drawable="icon84382d3c" />
@@ -2636,9 +2636,9 @@
   <package name="com.gree.salessystem" drawable="icon3509d00c" />
   <package name="com.srcbox.file" drawable="icon61e035b5" />
   <package name="com.hlyt.gamehlythz.yscsp" drawable="icon08c2ed90" />
-  <package name="com.lucky.luckyclient" drawable="icon1d84a2f5" />
+  <package name="com.lucky.luckyclient" drawable="iconfaaaf008" />
   <package name="com.haier.uhome.uplus" drawable="icon8c22dba8" />
-  <package name="com.plan.kot32.tomatotime" drawable="icon4b73bc2b" />
+  <package name="com.plan.kot32.tomatotime" drawable="icon7d1206ff" />
   <package name="com.cotticoffee.cotticlient" drawable="iconabf20f18" />
   <package name="com.duole.guandanhd.mi" drawable="icon0faa1cca" />
   <package name="com.xiaomi.superhexa" drawable="icon2e871400" />
@@ -2659,7 +2659,7 @@
   <package name="com.xs.app.user" drawable="iconef29f55a" />
   <package name="com.wjmt.longtu.mi" drawable="icon5531845c" />
   <package name="com.gtmc.nevapp" drawable="icon7c59643c" />
-  <package name="cn.yonghui.hyd" drawable="iconece5dab4" />
+  <package name="cn.yonghui.hyd" drawable="icond48f654d" />
   <package name="com.qdtevc.teld.app" drawable="icon813619d7" />
   <item component="ComponentInfo{pro.easybox.open/one.easybox.app.ui.activity.SplashActivity}" drawable="icon11931503" />
   <package name="com.miHoYo.hkrpg" drawable="icon4e339104" />
@@ -2863,8 +2863,8 @@
   <item component="ComponentInfo{com.sina.weibolite/com.sina.weibolite.appicon_white}" drawable="icon9748b760_84347f9" />
   <item component="ComponentInfo{com.sina.weibocare/com.weico.international.activity.LogoActivity}" drawable="icon61fadfa8_58c188f" />
   <item component="ComponentInfo{com.hihonor.cloudmusic/com.netease.cloudmusic.activity.MainActivity}" drawable="icona348903a_f10ca59" />
-  <item component="ComponentInfo{com.tencent.qqlivei18n/com.tencent.qqliveinternational.base.MainActivity}" drawable="icond1969c1e" />
-  <item component="ComponentInfo{com.tencent.qqlivei18n.us/com.tencent.qqliveinternational.base.MainActivity}" drawable="icond1969c1e" />
+  <item component="ComponentInfo{com.tencent.qqlivei18n/com.tencent.qqliveinternational.base.MainActivity}" drawable="cn_tencentvideo" />
+  <item component="ComponentInfo{com.tencent.qqlivei18n.us/com.tencent.qqliveinternational.base.MainActivity}" drawable="cn_tencentvideo" />
   <item component="ComponentInfo{com.tencent.qqlivehd/com.tencent.qqlivehd.activity.WelcomeActivity}" drawable="icon7e77ab53" />
   <item component="ComponentInfo{com.larksuite.suite/com.ss.android.lark.main.app.MainActivity}" drawable="icon0f9efefb" />
   <item component="ComponentInfo{com.zhiliaoapp.musically.go/com.zhiliaoapp.musically.go.mini.MainActivity}" drawable="iconb24fea5f" />
@@ -3220,7 +3220,7 @@
   <item component="ComponentInfo{com.vivo.wpslauncher/com.vivo.wpslauncher.activity.SplashActivity}" drawable="os_wpsoffice" />
   <package name="air.com.ziwei001.zwmobilepro" drawable="os_zwmobile" />
   <package name="app.landrop.landrop_flutter" drawable="os_landrop" />
-  <package name="app.morphe.android.apps.photos" drawable="os_morphe" />
+  <package name="app.morphe.android.apps.photos" drawable="icona6cf8449" />
   <package name="app.revanced.android.gms" drawable="os_microg" />
   <package name="cc.aov.jiexi" drawable="os_jiexi" />
   <package name="cc.aov.mingyu" drawable="os_mingyu" />
@@ -3364,7 +3364,7 @@
   <item component="ComponentInfo{app.revanced.android.gms/org.microg.gms.ui.MainSettingsActivity}" drawable="os_microg" />
   <item component="ComponentInfo{app.revanced.android.gms/org.microg.gms.ui.SettingsActivityLauncher}" drawable="os_microg" />
   <item component="ComponentInfo{app.revanced.android.gms/org.microg.gms.ui.SettingsActivity}" drawable="os_microg" />
-  <item component="ComponentInfo{app.morphe.android.apps.photos/com.google.android.apps.photos.home.HomeActivity}" drawable="os_morphe" />
+  <item component="ComponentInfo{app.morphe.android.apps.photos/com.google.android.apps.photos.home.HomeActivity}" drawable="icona6cf8449" />
   <item component="ComponentInfo{com.oplus.member/com.oppo.usercenter.vip.UCVIPMainActivity}" drawable="icon0e5540ee" />
   <item component="ComponentInfo{nu.gpu.nagram/org.telegram.messenger.GoogleIcon}" drawable="os_nagram" />
   <item component="ComponentInfo{nu.gpu.nagram/org.telegram.messenger.DarkGreenIcon}" drawable="os_nagram" />
@@ -4619,7 +4619,7 @@
   <item component="ComponentInfo{com.baidu.cloud/com.baidu.netdisk.ui.Navigate}" drawable="icon0dee6e89_e2ba76d" />
   <item component="ComponentInfo{com.baidu.tbflutterlite/com.baidu.tbflutterlite.MainActivity}" drawable="icon733f4d97_region" />
   <item component="ComponentInfo{com.baidu.tieba_hd/com.baidu.tieba.LogoActivity}" drawable="icone4eb4985_region" />
-  <item component="ComponentInfo{com.tencent.qqlivei18n.tw/com.tencent.qqliveinternational.base.MainActivity}" drawable="icond1969c1e" />
+  <item component="ComponentInfo{com.tencent.qqlivei18n.tw/com.tencent.qqliveinternational.base.MainActivity}" drawable="cn_tencentvideo" />
   <item component="ComponentInfo{com.ss.android.ugc.tiktok.lite/com.ss.android.ugc.aweme.splash.SplashActivity}" drawable="iconb24fea5f" />
   <item component="ComponentInfo{com.ss.android.ugc.trill.go/com.ss.android.ugc.aweme.splash.SplashActivity}" drawable="iconb24fea5f" />
   <item component="ComponentInfo{com.alibaba.dingtalk.global/com.alibaba.android.rimet.biz.LaunchHomeActivity}" drawable="cn_dingtalk_region" />
@@ -5755,7 +5755,7 @@
   <item component="ComponentInfo{com.aligames.sgzzlb.aligames/com.ejoy2dx.s3client.S3Activity}" drawable="toast13_2_09" />
   <item component="ComponentInfo{com.bairimeng.dmmdzz.wdj/com.brm.sdk.privateprotocol.BRMPrivateProtocolActivity}" drawable="rank_2f8b6a071b" />
   <item component="ComponentInfo{com.bilibili.blhx.uc/com.manjuu.azurlane.SplashActivity}" drawable="toast13_2_13" />
-  <item component="ComponentInfo{com.github.tvbox.osc/com.github.tvbox.osc.ui.activity.HomeActivity}" drawable="iconfd7ba5fd" />
+  <item component="ComponentInfo{com.github.tvbox.osc/com.github.tvbox.osc.ui.activity.HomeActivity}" drawable="toast_mail_74cb8e641f" />
   <item component="ComponentInfo{com.ids.templerun01/com.ms.sdk.plugin.explain.ExplainActivity}" drawable="icon1b52efce_intl" />
   <item component="ComponentInfo{com.knight.union.wdj/com.tpf.sdk.activity.TPFSplashActivity}" drawable="icon71d63866" />
   <item component="ComponentInfo{com.lingji.qimen/com.lingji.qimen.MainActivity}" drawable="os_qimen" />
@@ -6791,7 +6791,7 @@
   <item component="ComponentInfo{org.breezyweather/org.breezyweather.main.MainActivity}" drawable="toast_breezy" />
   <item component="ComponentInfo{com.ct.client/com.ct.client.activity.SplashActivity}" drawable="icon51f29e09" />
   <item component="ComponentInfo{com.haier.uhome.uplus/com.haier.uhome.uplus.main.MainActivity}" drawable="icon8c22dba8" />
-  <item component="ComponentInfo{com.mihoyo.hyperion/com.mihoyo.hyperion.splash.SplashActivity}" drawable="iconbd70b8de" />
+  <item component="ComponentInfo{com.mihoyo.hyperion/com.mihoyo.hyperion.splash.SplashActivity}" drawable="icon8ffbaf18" />
   <item component="ComponentInfo{com.opera.max.global/com.opera.max.ui.v2.UltraLauncherActivity}" drawable="icon23752843" />
   <item component="ComponentInfo{com.samsung.android.app.tips/com.samsung.android.app.tips.TipsMainActivity}" drawable="icon6c9275ae" />
   <item component="ComponentInfo{com.sec.android.easyMover/com.sec.android.easyMover.ui.launch.LauncherActivity}" drawable="icon35b8380b" />
@@ -6993,9 +6993,9 @@
   <item component="ComponentInfo{idm.internet.download.manager.plus/acr.browser.lightning.activity.MainActivityLauncher}" drawable="toast_mail_8d0bf6d3e0" />
   <item component="ComponentInfo{com.panpandada.pure/com.panpandada.pure.MainActivity}" drawable="toast_mail_d46d11946a" />
   <item component="ComponentInfo{com.ktls.fileinfo/com.ktls.fileinfo.O000OO00O0OOO00OO00.O0000O00O0OOO00OO0O}" drawable="icon5d5fbb41" />
-  <item component="ComponentInfo{com.samsung.android.ruler/com.android.camera.CameraLauncher}" drawable="toast_mail_11b18adb2b" />
+  <item component="ComponentInfo{com.samsung.android.ruler/com.android.camera.CameraLauncher}" drawable="icon0f7ec9a9" />
   <item component="ComponentInfo{com.oneui7.darkplan/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_182de8d750" />
-  <item component="ComponentInfo{com.hinnka.mycamera.reconstruction.debug/com.hinnka.mycamera.MainActivity}" drawable="toast_mail_6305717c9c" />
+  <item component="ComponentInfo{com.hinnka.mycamera.reconstruction.debug/com.hinnka.mycamera.MainActivity}" drawable="toast_feedback_photoncamera" />
   <item component="ComponentInfo{com.mangshe.tvdown/com.mangshe.tvdown.ad.chuanshanjia.SplashActivity_csj}" drawable="toast_mail_2081a7fecf" />
   <item component="ComponentInfo{all.in.one.calculator/io.flutter.embedding.android.FlutterActivity}" drawable="toast_mail_9bb95a1705" />
   <item component="ComponentInfo{com.opaldnay.icons/cn.ommiao.iconpacktemplate.MainActivity}" drawable="toast_mail_77b133dd9f" />
@@ -7137,7 +7137,7 @@
   <item component="ComponentInfo{com.galaxy.stock/cn.com.chinastock.StartActivity}" drawable="toast_mail_f6daa08d82" />
   <item component="ComponentInfo{com.doubao.hidecelltype/com.doubao.hidecelltype.SettingsActivity2}" drawable="toast_mail_71f5288b73" />
   <item component="ComponentInfo{com.colo.statusbar/com.colo.statusbar.SplashActivity}" drawable="toast_mail_602dbd5c5d" />
-  <item component="ComponentInfo{com.colo.statusbar2/com.colo.statusbar2.ui.page.ProbeActivity}" drawable="toast_mail_72e670e646" />
+  <item component="ComponentInfo{com.colo.statusbar2/com.colo.statusbar2.ui.page.ProbeActivity}" drawable="toast_mail_602dbd5c5d" />
   <item component="ComponentInfo{com.trkdog.flutter_gps_tracker/com.trkdog.flutter_gps_tracker.MainActivity}" drawable="toast_mail_fc91f4a34f" />
   <item component="ComponentInfo{com.andromeda.androbench2/com.andromeda.androbench2.main}" drawable="toast_mail_ef7f9979eb" />
   <item component="ComponentInfo{com.truedevelopersstudio.automatictap.autoclicker/com.truedevelopersstudio.autoclicker.activities.SplashActivity}" drawable="toast_mail_9a768bc547" />
@@ -7761,7 +7761,7 @@
   <item component="ComponentInfo{net.quetta.browser/com.google.android.apps.chrome.Main}" drawable="toast_mail_dbf937ee3a" />
   <item component="ComponentInfo{sh.hnet.comfychair/sh.hnet.comfychair.MainActivity}" drawable="toast_mail_894cc601a9" />
   <item component="ComponentInfo{sun.jyc.cwm/sun.jyc.cwm.MainActivity}" drawable="toast_mail_899b710876" />
-  <item component="ComponentInfo{tv.danmaku.bilu/tv.danmaku.bili.MainActivityV2}" drawable="toast_mail_960bb560f6" />
+  <item component="ComponentInfo{tv.danmaku.bilu/tv.danmaku.bili.MainActivityV2}" drawable="icon2613de68" />
   <item component="ComponentInfo{uni.UNI3DFAFCD/com.android.wuyin.ui.MainActivity}" drawable="toast_mail_6a3897015f" />
   <item component="ComponentInfo{vip.laowang.app/com.laowang.forum.ui.launch.LaunchActivity}" drawable="toast_mail_5de87029e0" />
   <item component="ComponentInfo{world.letsgo.booster.android.pro/world.letsgo.booster.android.pages.guide.GuideActivity}" drawable="toast_mail_54c9495b7b" />
@@ -7850,7 +7850,7 @@
   <item component="ComponentInfo{com.edifier.edifierconnect/com.edifier.edifierconnect.page.common.launcher.LauncherAc}" drawable="toast_mail_a2161e5e8b" />
   <item component="ComponentInfo{com.example.mycompose.ammusic/com.example.mycompose.ammusic.MainActivity}" drawable="toast_mail_fa85133633" />
   <item component="ComponentInfo{com.fenbi.megrez.parent/com.fenbi.megrez.parent.MainActivity}" drawable="toast_mail_767e59bd86" />
-  <item component="ComponentInfo{com.fungus.iconpack.sense/com.fungus.iconpack.sense.activities.MainActivity}" drawable="toast_mail_69f596967c" />
+  <item component="ComponentInfo{com.fungus.iconpack.sense/com.fungus.iconpack.sense.activities.MainActivity}" drawable="iconf1e74a16" />
   <item component="ComponentInfo{com.idaodan.video.factory/com.idaodan.video.factory.ui.activity.SplashActivity}" drawable="toast_mail_798f0a43a4" />
   <item component="ComponentInfo{com.kapp.ifont/com.kapp.ifont.ui.SplashScreenActivity}" drawable="icon2f152e95" />
   <item component="ComponentInfo{com.kdweibo.client/com.kdweibo.android.ui.activity.StartActivity}" drawable="toast_mail_b36e372372" />
@@ -7858,7 +7858,7 @@
   <item component="ComponentInfo{com.microsoft.rdc.android/com.microsoft.rdc.ui.activities.HomeActivity}" drawable="toast_mail_787189c960" />
   <item component="ComponentInfo{com.miku.tool/app.video.guoguo.SplashActivity}" drawable="toast_mail_6a13a01d3c" />
   <item component="ComponentInfo{com.ningway.app/com.ningway.app.MainActivity}" drawable="toast_mail_18f242ee92" />
-  <item component="ComponentInfo{com.ningway.me/com.ningway.me.MainActivity}" drawable="toast_mail_4231c6e409" />
+  <item component="ComponentInfo{com.ningway.me/com.ningway.me.MainActivity}" drawable="toast_mail_18f242ee92" />
   <item component="ComponentInfo{com.nx.nxapp/com.nx.nxapp.Login.LaunchActivity}" drawable="toast_mail_34205bbf2d" />
   <item component="ComponentInfo{com.poooli.printer/com.poooli.wonderfulprinter.activity.WelcomeActivity}" drawable="toast_mail_c93caeab4b" />
   <item component="ComponentInfo{com.positron_it.zlib/com.positron_it.zlib.ui.splash.SplashActivity}" drawable="toast_mail_e104d49d73" />
@@ -7922,7 +7922,7 @@
   <item component="ComponentInfo{cn.walmart.app/cn.walmart.app.SplashActivity}" drawable="toast_mail_2876162a85" />
   <item component="ComponentInfo{cn.wt3.weconds/cn.wt3.weconds.MainActivity}" drawable="toast_mail_9fb09f1a81" />
   <item component="ComponentInfo{com.VisualConcepts.MyNBASherpa/com.clevertap.unity.CleverTapOverrideActivity}" drawable="toast_mail_e321b1ae9c" />
-  <item component="ComponentInfo{com.a7m3p9xv.t6qk2z8.app/com.a7m3p9xv.t6qk2z8.app.MainActivity}" drawable="toast_mail_57369c8f0a" />
+  <item component="ComponentInfo{com.a7m3p9xv.t6qk2z8.app/com.a7m3p9xv.t6qk2z8.app.MainActivity}" drawable="toast_feedback_jmcomic" />
   <item component="ComponentInfo{com.aeonbuy.app.aeonclient/com.lingzhi.retail.aeonclient.ui.EmptyActivity}" drawable="toast_mail_e9b91eedb3" />
   <item component="ComponentInfo{com.aijiangicon.cc/com.aijiangicon.cc.MainActivity}" drawable="toast_mail_5fb6f2a3c3" />
   <item component="ComponentInfo{com.airoha.twshelper/com.airoha.utapp.sdk.MainActivity}" drawable="toast_mail_24cd5c9456" />
@@ -7935,7 +7935,7 @@
   <item component="ComponentInfo{com.atour.atourlife/com.atour.atourlife.activity.LaunchActivity}" drawable="toast_mail_a97c3fb342" />
   <item component="ComponentInfo{com.avast.android.cleaner/com.avast.android.cleaner.activity.StartActivity}" drawable="toast_mail_de4270b397" />
   <item component="ComponentInfo{com.babytree.apps.lama/com.babytree.apps.page.splash.WelcomeActivity}" drawable="toast_mail_0c28cc2e45" />
-  <item component="ComponentInfo{com.baidu.drive.app/com.baidu.netdisk.ui.DefaultMainActivity}" drawable="toast_mail_2c4ab5741e" />
+  <item component="ComponentInfo{com.baidu.drive.app/com.baidu.netdisk.ui.DefaultMainActivity}" drawable="icon0dee6e89" />
   <item component="ComponentInfo{com.baijiayun.wenchaoedu/com.bjywxapp.SplashActivity}" drawable="toast_mail_cc60a9eee7" />
   <item component="ComponentInfo{com.baipiaozhe/com.aimovie.mobile.MainActivity}" drawable="toast_mail_1210251f48" />
   <item component="ComponentInfo{com.bc.edu2/io.dcloud.PandoraEntry}" drawable="toast_mail_fd3bec97c8" />
@@ -7955,7 +7955,7 @@
   <item component="ComponentInfo{com.cungen.cungen/com.cungen.cungen.MainActivity}" drawable="toast_mail_d3b4e922dd" />
   <item component="ComponentInfo{com.dengziwl.bk/com.takeray.nativeapp.MainActivity}" drawable="toast_mail_84ceaa7635" />
   <item component="ComponentInfo{com.drealab.themekit/com.drealab.thememanager.MainActivity}" drawable="toast_mail_1d3bd322b3" />
-  <item component="ComponentInfo{com.dsmod.deepseek/com.deepseek.chat.MainActivity}" drawable="toast_mail_42356b461f" />
+  <item component="ComponentInfo{com.dsmod.deepseek/com.deepseek.chat.MainActivity}" drawable="icon3b4ed28f" />
   <item component="ComponentInfo{com.duqvqg.rztibhif/com.duqvqg.rztibhif.MainActivity}" drawable="toast_mail_59980d2ea2" />
   <item component="ComponentInfo{com.ecology.view/com.ecology.view.WelcomeActivity}" drawable="toast_mail_19ed8138ae" />
   <item component="ComponentInfo{com.elementagames.silverpalace.google/com.epicgames.unreal.GameActivity}" drawable="toast_mail_adc4faaebc" />
@@ -8024,7 +8024,7 @@
   <item component="ComponentInfo{com.qh.tesla/com.qh.tesla.splash.SplashActivity}" drawable="toast_mail_20b2c75e4e" />
   <item component="ComponentInfo{com.qianzuchong.client/com.qianzuchong.app.MainActivity}" drawable="toast_mail_8857785374" />
   <item component="ComponentInfo{com.qixiang.xrunning/com.qix.running.main.StartActivity}" drawable="toast_mail_c6efcdb18f" />
-  <item component="ComponentInfo{com.qksyih.fuo/com.tunnet.client.MainActivity}" drawable="toast_mail_3cc7c2f216" />
+  <item component="ComponentInfo{com.qksyih.fuo/com.tunnet.client.MainActivity}" drawable="toast_mail_8f82124394" />
   <item component="ComponentInfo{com.quanmai.meiyu.mg.gm/com.quanmai.meiyu.mg.gm.MainActivity}" drawable="toast_mail_ea543703fd" />
   <item component="ComponentInfo{com.readin.app/com.readin.app.page.splashscreen.SplashActivity}" drawable="toast_mail_1faff3509c" />
   <item component="ComponentInfo{com.rookiestudio.perfectviewer/com.rookiestudio.perfectviewer.TStartup}" drawable="toast_mail_9f86775688" />
@@ -8075,11 +8075,11 @@
   <item component="ComponentInfo{free.vpn.unblock.proxy.rarevpn/free.vpn.unblock.proxy.rarevpn.ui.SplashActivity}" drawable="toast_mail_cb14eece6e" />
   <item component="ComponentInfo{ijsr6.fjk4jj90.b01/com.ttsport.dev.MainActivity}" drawable="toast_mail_790adbab30" />
   <item component="ComponentInfo{intldm.i6zgr.ds2a.mlum6.d1781163226151153346/com.grass.mh.SplashActivity}" drawable="toast_mail_238a3f3c30" />
-  <item component="ComponentInfo{io.legato.kazusa.debug/io.legado.app.ui.main.MainActivity}" drawable="toast_mail_b1849f8a53" />
+  <item component="ComponentInfo{io.legato.kazusa.debug/io.legado.app.ui.main.MainActivity}" drawable="toast_feedback_legado" />
   <item component="ComponentInfo{io.vi.hypertheme/io.vi.hypertheme.MainActivity}" drawable="toast_mail_c4ae5a7a46" />
   <item component="ComponentInfo{moe.ouom.neriplayer/moe.ouom.neriplayer.activity.MainActivity}" drawable="toast_mail_9f9576021d" />
   <item component="ComponentInfo{net.onething.nast/net.onething.nast.MainActivity}" drawable="toast_mail_fbd72317b5" />
-  <item component="ComponentInfo{net.quetta.browser.official/com.google.android.apps.chrome.Main}" drawable="toast_mail_5ab3b3d284" />
+  <item component="ComponentInfo{net.quetta.browser.official/com.google.android.apps.chrome.Main}" drawable="toast_mail_dbf937ee3a" />
   <item component="ComponentInfo{net.whty.app.eyu/net.whty.app.eyu.ui.LaunchActivity}" drawable="toast_mail_1bd07704b7" />
   <item component="ComponentInfo{org.drkae.drshxx/com.antvpn.app.ui.splash.SplashActivity}" drawable="toast_mail_5e44134778" />
   <item component="ComponentInfo{org.photoall.film/org.photoall.film.camera.CameraActivity}" drawable="toast_mail_25b8f361e4" />
@@ -8087,9 +8087,9 @@
   <item component="ComponentInfo{pdf.tap.scanner/pdf.tap.scanner.features.main.main.presentation.MainActivity}" drawable="toast_mail_2977c419f0" />
   <item component="ComponentInfo{tech.pingx.watchface/io.dcloud.PandoraEntry}" drawable="toast_mail_a043710c05" />
   <item component="ComponentInfo{videotoaudio.mp3converter.videotomp3.mp3extractor/video.mp3.converter.ui.SplashActivity}" drawable="toast_mail_d738eafc86" />
-  <item component="ComponentInfo{vip.laowang.app2_0_6/com.laowang.forum.ui.launch.LaunchActivity}" drawable="toast_mail_2c11be8b6b" />
+  <item component="ComponentInfo{vip.laowang.app2_0_6/com.laowang.forum.ui.launch.LaunchActivity}" drawable="toast_mail_5de87029e0" />
   <item component="ComponentInfo{yos.music.player/yos.music.player.MainActivity}" drawable="toast_mail_2ece0def5a" />
-  <item component="ComponentInfo{com.hihanhan.one.rt45/com.hihanhan.one.ui.page.splash.SplashActivity}" drawable="toast_mail_323c7b0f70" />
+  <item component="ComponentInfo{com.hihanhan.one.rt45/com.hihanhan.one.ui.page.splash.SplashActivity}" drawable="icon217138ee" />
   <item component="ComponentInfo{feeling.xp.com/com.feeling.xp.activity.MainActivityAlias}" drawable="toast_mail_05f4b0e771" />
   <item component="ComponentInfo{me.yidui/com.zcshou.gogogo.WelcomeActivity}" drawable="toast_mail_c7e57b6670" />
   <item component="ComponentInfo{com.ajeeyoo.game567.gf/com.hero.herousdkunitysupport.HeroUSDKSplashActivity}" drawable="toast13_2_18" />
@@ -8123,7 +8123,7 @@
   <item component="ComponentInfo{com.huanxi.uplrxjy/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="toast_mail_8f131deea6" />
   <item component="ComponentInfo{com.lc.miniwatt.minicharge/com.lc.miniwatt.minicharge.MainActivity}" drawable="toast_mail_0180b2f7e4" />
   <item component="ComponentInfo{com.ruoshui.jm/com.ruoshui.jm.splash.SplashActivity}" drawable="toast_mail_07fe30340d" />
-  <item component="ComponentInfo{com.zdanjian.zdanjian/com.zdanjian.zdanjian.activities.start.StartActivity}" drawable="toast_mail_574ab8371e" />
+  <item component="ComponentInfo{com.zdanjian.zdanjian/com.zdanjian.zdanjian.activities.start.StartActivity}" drawable="toast_mail_20cbdeb62f" />
   <item component="ComponentInfo{cn.ninegame.gamemanager/cn.ninegame.gamemanager.modules.main.IconDefault}" drawable="icon858d9ed4" />
   <item component="ComponentInfo{com.amazon.kindle/com.amazon.kindle.UpgradePage}" drawable="iconf486fab3_region" />
   <item component="ComponentInfo{app.pachli/app.pachli.feature.intentrouter.IntentRouterActivity}" drawable="toast_mail_32e5c10031" />
@@ -8402,7 +8402,7 @@
   <item component="ComponentInfo{cn.ottohub.stc/cn.ottohub.stc.MainActivity}" drawable="app_ottohub_stc" />
   <item component="ComponentInfo{cn.tbzzs.iconpacktemplate/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_tbzzs_iconpacktempla" />
   <item component="ComponentInfo{cn.tbzzs05.iconpacktemplate/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_tbzzs05_iconpacktemp" />
-  <item component="ComponentInfo{cn.trinea.android.developertools/c.b.a}" drawable="app_trinea_developertool" />
+  <item component="ComponentInfo{cn.trinea.android.developertools/c.b.a}" drawable="toast_mail_cc6b6ded98" />
   <item component="ComponentInfo{cn.wuling.bladerush.solopreview/cn.wuling.bladerush.solopreview.RaceActivity}" drawable="app_bladerush_soloprevie" />
   <item component="ComponentInfo{co.slidebox/co.slidebox.ui.root.RootActivity}" drawable="app_co_slidebox" />
   <item component="ComponentInfo{com.C7JuI.RFHRR/com.base.chat.feature.splash.SplashActivity}" drawable="app_c7jui_rfhrr" />
@@ -8475,7 +8475,7 @@
   <item component="ComponentInfo{com.ethereal.largedark.iconpack/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_largedark_iconpack" />
   <item component="ComponentInfo{com.ethereal.pebble.iconpack/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_pebble_iconpack" />
   <item component="ComponentInfo{com.eurekastudio.superprisonescape/com.unity3d.player.UnityPlayerActivity}" drawable="app_eurekastudio_superpr" />
-  <item component="ComponentInfo{com.example.flymelite/com.template.iconpack.MainActivity}" drawable="app_example_flymelite" />
+  <item component="ComponentInfo{com.example.flymelite/com.template.iconpack.MainActivity}" drawable="app_flyme_qingying" />
   <item component="ComponentInfo{com.example.freedock/com.example.freedock.MainActivity}" drawable="app_example_freedock" />
   <item component="ComponentInfo{com.example.myiconpack/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack" />
   <item component="ComponentInfo{com.example.myiconpack325454514/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack32" />
@@ -8544,7 +8544,7 @@
   <item component="ComponentInfo{com.iconpacker.converted.p20260911173020/com.template.iconpack.MainActivity}" drawable="app_converted_p202609111_18c586" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260917101610/com.template.iconpack.MainActivity}" drawable="app_converted_p202609171" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260920102424/com.template.iconpack.MainActivity}" drawable="app_converted_p202609201" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20261115160333/com.template.iconpack.MainActivity}" drawable="app_converted_p202611151" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20261115160333/com.template.iconpack.MainActivity}" drawable="app_iconpack_chaoniyuan" />
   <item component="ComponentInfo{com.iconpacker.converted.p20261203111701/com.template.iconpack.MainActivity}" drawable="app_converted_p202612031" />
   <item component="ComponentInfo{com.iconpacker.converted.p20261216163721/com.template.iconpack.MainActivity}" drawable="app_converted_p202612161" />
   <item component="ComponentInfo{com.iconpacker.flymewujie/com.template.iconpack.MainActivity}" drawable="app_iconpacker_flymewuji" />
@@ -8702,7 +8702,7 @@
   <item component="ComponentInfo{com.xychr.ghostdownloader/com.xychr.ghostdownloader.MainActivity}" drawable="app_xychr_ghostdownloade" />
   <item component="ComponentInfo{com.xztheme.muran/com.xztheme.muran.activities.MainActivity}" drawable="app_xztheme_muran" />
   <item component="ComponentInfo{com.yangyanghuzhou.duobaan/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_yangyanghuzhou_duoba" />
-  <item component="ComponentInfo{com.yangyanghuzhou.newduobaan/com.yangyanghuzhou.newduobaan.activities.MainActivity}" drawable="app_yangyanghuzhou_newdu" />
+  <item component="ComponentInfo{com.yangyanghuzhou.newduobaan/com.yangyanghuzhou.newduobaan.activities.MainActivity}" drawable="app_yangyanghuzhou_duoba" />
   <item component="ComponentInfo{com.yangyx.adbhelper/com.yangyx.adbhelper.MainActivity}" drawable="app_yangyx_adbhelper" />
   <item component="ComponentInfo{com.ybblab.jiumi/com.ybblab.jiumi.MainActivity}" drawable="app_ybblab_jiumi" />
   <item component="ComponentInfo{com.ydgn.doka/com.ydgn.doka.activity.SplashActivity}" drawable="app_ydgn_doka" />
@@ -8717,7 +8717,7 @@
   <item component="ComponentInfo{com.yyh.qwf/com.yyh.qwf.MainActivity}" drawable="app_yyh_qwf" />
   <item component="ComponentInfo{com.zcshou.gogogo/com.zcshou.gogogo.WelcomeActivity}" drawable="app_zcshou_gogogo" />
   <item component="ComponentInfo{com.zhixinyu.aiicon/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_zhixinyu_aiicon" />
-  <item component="ComponentInfo{com.zhixinyu.bubbleicon/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_zhixinyu_bubbleicon" />
+  <item component="ComponentInfo{com.zhixinyu.bubbleicon/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_zhixinyu_iconpack_0e66f8" />
   <item component="ComponentInfo{com.zhixinyu.moyuicon/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_zhixinyu_moyuicon" />
   <item component="ComponentInfo{com.zhuoyi.browser/com.zhuoyi.browser.App}" drawable="app_zhuoyi_browser" />
   <item component="ComponentInfo{com.zsnet.xymedia/com.zsnet.xymedia.InitActivity}" drawable="app_zsnet_xymedia" />
@@ -8772,7 +8772,7 @@
   <item component="ComponentInfo{com.example.ruantang/com.template.iconpack.MainActivity}" drawable="app_tbzzs05_iconpacktemp" />
   <item component="ComponentInfo{com.fclash.app/com.follow.clash.MainActivity}" drawable="toast_flclash" />
   <item component="ComponentInfo{com.fungus.iconpack.sense2/com.fungus.iconpack.sense2.activities.MainActivity}" drawable="toast_mail_ab1ffc1985" />
-  <item component="ComponentInfo{com.g9983f54b8.b6ac905363.r10ffc6e4020261223.rt45/com.sad6669478.v335c7188c.ui.page.splash.SplashActivity}" drawable="toast_mail_323c7b0f70" />
+  <item component="ComponentInfo{com.g9983f54b8.b6ac905363.r10ffc6e4020261223.rt45/com.sad6669478.v335c7188c.ui.page.splash.SplashActivity}" drawable="icon217138ee" />
   <item component="ComponentInfo{com.go.class/com.follow.clash.MainActivity}" drawable="toast_flclash" />
   <item component="ComponentInfo{com.gwm.fusion/com.gwm.fusion.LauncherAliasDefault}" drawable="toast_mail_c1d130314e" />
   <item component="ComponentInfo{com.hehefankuai.app/com.example.qingcheng.MainActivity}" drawable="toast_mail_fe31d293ef" />
@@ -8871,7 +8871,7 @@
   <item component="ComponentInfo{com.hsslive.billd_desk_flutter_pro/com.hsslive.billd_desk_flutter_pro.MainActivity}" drawable="app_hsslive_billddeskflu" />
   <item component="ComponentInfo{com.huaban.android/com.huaban.android.ui.SplashActivity}" drawable="app_huaban" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260617155453/com.template.iconpack.MainActivity}" drawable="app_converted_p202606171" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20260623203350/com.template.iconpack.MainActivity}" drawable="app_converted_p202606232" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20260623203350/com.template.iconpack.MainActivity}" drawable="app_anthony_ios27" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260710201911/com.template.iconpack.MainActivity}" drawable="app_converted_p202607102" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260728005046/com.template.iconpack.MainActivity}" drawable="app_converted_p202607280" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260811104513/com.template.iconpack.MainActivity}" drawable="app_converted_p202608111" />
@@ -8915,7 +8915,7 @@
   <item component="ComponentInfo{com.nn.accelerator.box/com.nn.accelerator.box.activity.WelcomeActivity}" drawable="app_accelerator_box" />
   <item component="ComponentInfo{com.nyehueh.noactivemastersetting/com.nyehueh.noactivemastersetting.SplashActivity}" drawable="app_nyehueh_noactivemast" />
   <item component="ComponentInfo{com.onion.one/com.onion.one.activity.StartPageActivity}" drawable="app_onion_one" />
-  <item component="ComponentInfo{com.opera.browser.beta/com.opera.Opera}" drawable="app_browser_beta" />
+  <item component="ComponentInfo{com.opera.browser.beta/com.opera.Opera}" drawable="iconddb819c2" />
   <item component="ComponentInfo{com.paic.yl.health/com.paic.yl.health.platform.ctrlview.AppCommonAliasActivity}" drawable="app_yl_health" />
   <item component="ComponentInfo{com.pangqing.weiqi101app/com.pangqing.weiqi101app.MainActivity}" drawable="app_pangqing_weiqi101app" />
   <item component="ComponentInfo{com.panpandada.cute.pay/com.panpandada.cute.pay.MainActivity}" drawable="app_cute_pay" />
@@ -9096,7 +9096,7 @@
   <item component="ComponentInfo{com.kuan.frontpro/com.kuan.frontpro.MainActivity}" drawable="app_kuan_frontpro" />
   <item component="ComponentInfo{com.kvadgroup.photostudio_pro/com.kvadgroup.photostudio.visual.MainActivity}" drawable="app_kvadgroup_photostudi" />
   <item component="ComponentInfo{com.lcw.daodaopic/com.lcw.daodaopic.activity.SplashActivity}" drawable="app_lcw_daodaopic" />
-  <item component="ComponentInfo{com.legado.app.debug/io.legado.app.ui.welcome.WelcomeActivity}" drawable="app_legado_debug" />
+  <item component="ComponentInfo{com.legado.app.debug/io.legado.app.ui.welcome.WelcomeActivity}" drawable="icon51cde75c" />
   <item component="ComponentInfo{com.lilithgame.igame.android.cn/com.farlightgames.igame.SplashActivity}" drawable="app_lilithgame_igame" />
   <item component="ComponentInfo{com.longshine.nanwang.electric.charge/com.longshine.nanwang.electric.charge.StartActivity}" drawable="app_electric_charge" />
   <item component="ComponentInfo{com.ltzk.mbsf/com.ltzk.mbsf.activity.WelcomeActivity}" drawable="app_ltzk_mbsf" />
@@ -9109,7 +9109,7 @@
   <item component="ComponentInfo{com.monetcarlos.supermonet/com.monetcarlos.supermonet.StudioActivity}" drawable="app_monetcarlos_supermon" />
   <item component="ComponentInfo{com.moyureader.reader/com.moyureader.reader.MainActivity}" drawable="app_moyureader_reader" />
   <item component="ComponentInfo{com.operit.sakuraread/com.example.operit_flutter_project.MainActivity}" drawable="app_operit_sakuraread" />
-  <item component="ComponentInfo{com.origo.pro/com.niki.xxread.AppIconDefault}" drawable="app_origo_pro" />
+  <item component="ComponentInfo{com.origo.pro/com.niki.xxread.AppIconDefault}" drawable="toast_mail_kaiyuan" />
   <item component="ComponentInfo{com.qlscupgrade/com.zztzt.android.simple.activity.tztCommHeadPageActivity}" drawable="app_qlscupgrade" />
   <item component="ComponentInfo{com.realtimeMonitor.app/io.dcloud.PandoraEntry}" drawable="app_realtimemonitor" />
   <item component="ComponentInfo{com.seagull.apkvertool/com.seagull.avt.app.MainActivity}" drawable="app_seagull_apkvertool" />
@@ -9207,7 +9207,7 @@
   <item component="ComponentInfo{com.instagram.android/app.morphe.extension.instagram.launcher.original}" drawable="icon4782d543" />
   <item component="ComponentInfo{com.jooan.smarteye.lenovo/com.jooan.qiaoanzhilian.DefaultSplash}" drawable="toast_lenovo_eye" />
   <item component="ComponentInfo{com.netease.dwrg.m4399/com.netease.ntunisdk.external.protocol.ProtocolLauncher}" drawable="cn_identity" />
-  <item component="ComponentInfo{com.nxy.mobilebank.gx/com.yitong.mbank.app.android.activity.SplashActivity}" drawable="icon4f4e7f56" />
+  <item component="ComponentInfo{com.nxy.mobilebank.gx/com.yitong.mbank.app.android.activity.SplashActivity}" drawable="toast_feedback_gxbank" />
   <item component="ComponentInfo{com.ss.android.ugc.sicily_cm/com.light.beauty.mainpage.MainActivity}" drawable="toast_mail_2e1919fdfa" />
   <item component="ComponentInfo{com.xiangtian.pixcake/com.xiangtian.pixcake.ui.MainActivity}" drawable="app_xiangtian_pixcake" />
   <item component="ComponentInfo{com.ygkj.chelaile.standard/cn.net.chelaile.android.app.splash.SplashActivity}" drawable="icon84ea1c78" />
@@ -9242,7 +9242,7 @@
   <item component="ComponentInfo{love.nairain.hook/love.nairain.hook.LauncherActivity}" drawable="app_nairain_hook_a54881" />
   <item component="ComponentInfo{yangfentuozi.batteryrecorder/yangfentuozi.batteryrecorder.app.MainActivity}" drawable="app_yangfentuozi_battery_3aba2a" />
   <item component="ComponentInfo{com.antutu.benchmark.full/com.android.module.graphics.app.MainActivity}" drawable="app_benchmark_full_e92b14" />
-  <item component="ComponentInfo{com.agc.gcam_tools/com.agc.gcam_tools.MainActivity}" drawable="app_agc_gcamtools_5433f6" />
+  <item component="ComponentInfo{com.agc.gcam_tools/com.agc.gcam_tools.MainActivity}" drawable="toast_mail_9150766ccf" />
   <item component="ComponentInfo{com.camera.zdazz/com.camera.zdazz.DefaultAlias}" drawable="app_zdazz_17d1c4" />
   <item component="ComponentInfo{com.chatmind.chat_mind/com.chatmind.chat_mind.MainActivity}" drawable="app_chatmind_chatmind_c04ff6" />
   <item component="ComponentInfo{com.cheku.recovery/com.cheku.app.MainActivity}" drawable="app_cheku_recovery_40d873" />
@@ -9266,9 +9266,9 @@
   <item component="ComponentInfo{com.yongyou.youpu/com.yongyou.youpu.WelcomeActivity}" drawable="app_yongyou_youpu_81db3c" />
   <item component="ComponentInfo{ai.ave.platform/ai.ave.platform.ui.WelcomeActivity}" drawable="app_ave_platform_053172" />
   <item component="ComponentInfo{ai.matter.jarvis/ai.matter.jarvis.MainActivity}" drawable="app_matter_jarvis_bf9963" />
-  <item component="ComponentInfo{app.smartisanmusic.revived/com.smartisan.music.launcher.ModernIconAlias}" drawable="app_smartisanmusic_reviv_62a01e" />
-  <item component="ComponentInfo{app.smartisanweather.revived/com.smartisan.weather.MainActivity}" drawable="app_smartisanweather_rev_aa7ec9" />
-  <item component="ComponentInfo{bpybjk.pvrsyw.uzklol/com.moviehunter.app.ui.SplashActivity2}" drawable="app_pvrsyw_uzklol_4e1bb1" />
+  <item component="ComponentInfo{app.smartisanmusic.revived/com.smartisan.music.launcher.ModernIconAlias}" drawable="iconeb4af34d" />
+  <item component="ComponentInfo{app.smartisanweather.revived/com.smartisan.weather.MainActivity}" drawable="icone913221f" />
+  <item component="ComponentInfo{bpybjk.pvrsyw.uzklol/com.moviehunter.app.ui.SplashActivity2}" drawable="toast_mail_22de64bf3c" />
   <item component="ComponentInfo{cc.cnu.swift.cnu/cc.cnu.swift.cnu.MainActivity}" drawable="app_swift_cnu_ecf459" />
   <item component="ComponentInfo{cn.li4.zhentibanlv/cn.li4.zhentibanlv.MainActivity}" drawable="app_li4_zhentibanlv_7545a5" />
   <item component="ComponentInfo{com.Apricotforest_epocket/com.xsl.epocket.features.launch.LaunchActivity}" drawable="app_apricotforestepocket_6d83cd" />
@@ -9281,18 +9281,18 @@
   <item component="ComponentInfo{com.bz.yilianlife.sd/com.deep.search.SplashActivity}" drawable="app_yilianlife_sd_5466d0" />
   <item component="ComponentInfo{com.caij.puremusic/com.caij.puremusic.activity.MainComposeActivity}" drawable="app_caij_puremusic_95f24d" />
   <item component="ComponentInfo{com.cashewteam.novatext.android/com.cashewteam.novatext.android.LauncherLegacyAlias}" drawable="app_cashewteam_novatext_492fa8" />
-  <item component="ComponentInfo{com.catxk.n14/com.salmon.film.main.ui.SplashActivity}" drawable="app_catxk_n14_ee7905" />
-  <item component="ComponentInfo{com.cerdillac.persetforlightroom/com.lightcone.cerdillac.koloro.activity.SplashActivity}" drawable="app_cerdillac_persetforl_95423b" />
+  <item component="ComponentInfo{com.catxk.n14/com.salmon.film.main.ui.SplashActivity}" drawable="toast_feedback_ncat" />
+  <item component="ComponentInfo{com.cerdillac.persetforlightroom/com.lightcone.cerdillac.koloro.activity.SplashActivity}" drawable="iconf60d09da" />
   <item component="ComponentInfo{com.cjtec.remoteassis/com.cjtec.remoteassis.mvp.activity.SplashActivity}" drawable="app_cjtec_remoteassis_abe6a7" />
   <item component="ComponentInfo{com.coinglass.android/com.coinglass.androidapp.SplashActivity}" drawable="app_coinglass_e8c3e4" />
   <item component="ComponentInfo{com.defianttech.diskdigger/com.defianttech.diskdiggerpro.DiskDiggerActivity}" drawable="app_defianttech_diskdigg_b58239" />
-  <item component="ComponentInfo{com.defianttech.diskdiggerpro/com.defianttech.diskdiggerpro.DiskDiggerActivity}" drawable="app_defianttech_diskdigg_30b65a" />
+  <item component="ComponentInfo{com.defianttech.diskdiggerpro/com.defianttech.diskdiggerpro.DiskDiggerActivity}" drawable="app_defianttech_diskdigg_b58239" />
   <item component="ComponentInfo{com.dreame.smartlife/com.dreame.smartlife.ui.activity.SplashActivity}" drawable="app_dreame_smartlife_9a4e2b" />
   <item component="ComponentInfo{com.example.chargeguard/com.example.chargeguard.MainActivity}" drawable="app_example_chargeguard_6a450f" />
   <item component="ComponentInfo{com.farplace.todonote/com.farplace.todonote.MainActivity}" drawable="app_farplace_todonote_5fb184" />
   <item component="ComponentInfo{com.flash.download/com.example.dwd.myapplication.activity.SplashActivity}" drawable="app_flash_download_b03e9f" />
   <item component="ComponentInfo{com.flutter3.ctangxin.wn0e2j/com.example.flutter3_frame.MainActivity}" drawable="app_ctangxin_wn0e2j_6b24ce" />
-  <item component="ComponentInfo{com.flutter324.ctangxin.oq0edk/com.example.flutter3_frame.MainActivity}" drawable="app_ctangxin_oq0edk_0162fe" />
+  <item component="ComponentInfo{com.flutter324.ctangxin.oq0edk/com.example.flutter3_frame.MainActivity}" drawable="app_ctangxin_wn0e2j_6b24ce" />
   <item component="ComponentInfo{com.focusmatrix.lite/com.focusmatrix.lite.MainActivity}" drawable="app_focusmatrix_lite_4b0a5e" />
   <item component="ComponentInfo{com.frowhy.smartisan/com.afollestad.polar.ui.SplashScreen}" drawable="app_frowhy_smartisan_906169" />
   <item component="ComponentInfo{com.gbox.android/com.gbox.android.SplashActivity}" drawable="app_gbox_01524d" />
@@ -9306,7 +9306,7 @@
   <item component="ComponentInfo{com.guosen.android/com.guosen.app.goldsun.ui.UserLoginFlashAct}" drawable="app_guosen_835257" />
   <item component="ComponentInfo{com.gxz.stepcheck/com.gxz.stepcheck.MainActivity}" drawable="app_gxz_stepcheck_0f11af" />
   <item component="ComponentInfo{com.happproxy/com.happproxy.feature.main.MainActivity}" drawable="app_happproxy_6c6c8a" />
-  <item component="ComponentInfo{com.hhk.hh2/com.salmon.film.main.ui.SplashActivity}" drawable="app_hhk_hh2_4ff0b6" />
+  <item component="ComponentInfo{com.hhk.hh2/com.salmon.film.main.ui.SplashActivity}" drawable="toast_mail_fc8c4b7d15" />
   <item component="ComponentInfo{com.hjj.notepad/fluttermobile.moontv.com.moontv_flutter_moblile.MainActivity}" drawable="app_hjj_notepad_72a5e3" />
   <item component="ComponentInfo{com.horix.oplusnotif/com.horix.oplusnotif.LauncherAlias}" drawable="app_horix_oplusnotif_6088d0" />
   <item component="ComponentInfo{com.hupo.scanner/com.wibo.bigbang.ocr.ui.SplashActivity}" drawable="app_hupo_scanner_27dfcd" />
@@ -9334,8 +9334,8 @@
   <item component="ComponentInfo{com.rameter.app/com.rameter.app.MainActivity}" drawable="app_rameter_8ae9c6" />
   <item component="ComponentInfo{com.renyun.wifikc/com.renyun.wifikc.ui.activity.SplashActivity}" drawable="app_renyun_wifikc_642c8f" />
   <item component="ComponentInfo{com.rootmyvivo/com.rootmyvivo.MainActivity}" drawable="app_rootmyvivo_bf1e6b" />
-  <item component="ComponentInfo{com.sbskk.k14/com.salmon.film.main.ui.SplashActivity}" drawable="app_sbskk_k14_77b668" />
-  <item component="ComponentInfo{com.sbskk.k16/com.salmon.film.main.ui.SplashActivity}" drawable="app_sbskk_k16_98192c" />
+  <item component="ComponentInfo{com.sbskk.k14/com.salmon.film.main.ui.SplashActivity}" drawable="app_kkdyc1v261205_t00021" />
+  <item component="ComponentInfo{com.sbskk.k16/com.salmon.film.main.ui.SplashActivity}" drawable="app_kkdyc1v261205_t00021" />
   <item component="ComponentInfo{com.sevenpig.msg/com.sevenpig.msg.MainActivity}" drawable="app_sevenpig_msg_047c4a" />
   <item component="ComponentInfo{com.spotlightor.candleman/com.unity3d.player.UnityPlayerActivity}" drawable="app_spotlightor_candlema_5626f0" />
   <item component="ComponentInfo{com.sqw.cc.sgdbz_zz8/org.cocos2dx.javascript.SplashCnActivity}" drawable="app_cc_sgdbzzz8_fc574b" />
@@ -9347,14 +9347,14 @@
   <item component="ComponentInfo{com.truthsocial.android.app/com.truthsocial.app.LauncherActivity}" drawable="app_truthsocial_6d6dec" />
   <item component="ComponentInfo{com.urbandroid.kinestop/com.urbandroid.kinestop.MainActivity}" drawable="app_urbandroid_kinestop_1c308d" />
   <item component="ComponentInfo{com.waimaiii.waimaiii/com.waimaiii.waimaiii.MainActivity}" drawable="app_waimaiii_waimaiii_4e7a91" />
-  <item component="ComponentInfo{com.weixikeji.secretshoot.googleV2/com.weixikeji.secretshoot.DefaultEntry}" drawable="app_secretshoot_googlev2_cd03df" />
+  <item component="ComponentInfo{com.weixikeji.secretshoot.googleV2/com.weixikeji.secretshoot.DefaultEntry}" drawable="os_secretshoot" />
   <item component="ComponentInfo{com.wondersgroup.app.cqyth.ydzsrs/com.wondersgroup.app.cqyth.ydzsrs.controller.entrance.WelcomeActivity}" drawable="app_cqyth_ydzsrs_5876cb" />
   <item component="ComponentInfo{com.xjidong.app/com.xjidong.app.module.splash.SplashActivity}" drawable="app_xjidong_4a6618" />
   <item component="ComponentInfo{com.xlq.signdata.nex/com.xlq.signdata.nex.MainActivity}" drawable="app_signdata_nex_ee9438" />
-  <item component="ComponentInfo{com.xohecxb.ecdwtisn/com.camera.zdazz.ui.splash.SplashActivity}" drawable="app_xohecxb_ecdwtisn_471f52" />
+  <item component="ComponentInfo{com.xohecxb.ecdwtisn/com.camera.zdazz.ui.splash.SplashActivity}" drawable="app_zdazz_17d1c4" />
   <item component="ComponentInfo{com.xunw.hbzk.student/io.dcloud.PandoraEntry}" drawable="app_hbzk_student_ebcc26" />
   <item component="ComponentInfo{com.ydatong.v2ex/com.ydatong.v2ex.Main.MainTabBarActivity}" drawable="app_ydatong_v2ex_9f0be1" />
-  <item component="ComponentInfo{com.yur.iqootools/com.yur.iqootools.MainActivity}" drawable="app_yur_iqootools_fb1c36" />
+  <item component="ComponentInfo{com.yur.iqootools/com.yur.iqootools.MainActivity}" drawable="toast_mail_49fd1d9e9a" />
   <item component="ComponentInfo{com.zdbq.ljtq.ljweather/com.zdbq.ljtq.ljweather.FirstActivity}" drawable="app_ljtq_ljweather_10987f" />
   <item component="ComponentInfo{com.zryadj.javainterview/com.zryadj.javainterview.MainActivity}" drawable="app_zryadj_javainterview_81cf52" />
   <item component="ComponentInfo{com.zryadj.ledger/com.zryadj.ledger.MainAlias}" drawable="app_zryadj_ledger_b22d45" />
@@ -9362,7 +9362,7 @@
   <item component="ComponentInfo{hlwy.shizuku.izt/hlwy.shizuku.izt.MainActivity}" drawable="app_shizuku_izt_e20303" />
   <item component="ComponentInfo{i.aiapps.mom/io.dcloud.PandoraEntry}" drawable="app_aiapps_mom_669db1" />
   <item component="ComponentInfo{idphoto.passport.portrait/com.coocent.photos.id.activity.LaunchActivity}" drawable="app_passport_portrait_1c3313" />
-  <item component="ComponentInfo{idphoto.passport.portrait.pro/com.coocent.photos.id.activity.LaunchActivity}" drawable="app_portrait_pro_59d0e4" />
+  <item component="ComponentInfo{idphoto.passport.portrait.pro/com.coocent.photos.id.activity.LaunchActivity}" drawable="app_passport_portrait_1c3313" />
   <item component="ComponentInfo{info.flyun.chatair/org.telegram.messenger.DefaultIcon}" drawable="app_flyun_chatair_9a92cd" />
   <item component="ComponentInfo{io.github.devriesl.refreshratetester/io.github.devriesl.refreshratetester.MainActivity}" drawable="app_devriesl_refreshrate_7ae642" />
   <item component="ComponentInfo{io.github.yishisanren.panes/io.github.lujinxin.nextep.config.MainActivity}" drawable="app_yishisanren_panes_7b9285" />
@@ -9375,11 +9375,11 @@
   <item component="ComponentInfo{moe.xzr.fivegtile/moe.xzr.fivegtile.MainActivity}" drawable="app_xzr_fivegtile_3e1cf4" />
   <item component="ComponentInfo{net.chinaedu.alioth/net.chinaedu.alioth.module.web.WebActivity}" drawable="app_chinaedu_alioth_6b780b" />
   <item component="ComponentInfo{net.imknown.android.forefrontinfo/net.imknown.android.forefrontinfo.ui.MainActivity}" drawable="app_imknown_forefrontinf_0cf60c" />
-  <item component="ComponentInfo{org.chromium.webapk.a05fa3d75fbd3c674_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="app_webapk_a05fa3d75fbd3_9b742a" />
+  <item component="ComponentInfo{org.chromium.webapk.a05fa3d75fbd3c674_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="icon2c8a8970" />
   <item component="ComponentInfo{org.chromium.webapk.a6fb3c762e202a256_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="app_webapk_a6fb3c762e202_9aac60" />
   <item component="ComponentInfo{org.chromium.webapk.a9d4929ccd0ead00a_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="app_webapk_a9d4929ccd0ea_fa16f1" />
   <item component="ComponentInfo{org.chromium.webapk.aec49b1c5a17e80f3_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="app_webapk_aec49b1c5a17e_6cfea0" />
-  <item component="ComponentInfo{org.chromium.webapk.aee9cddd20047211f_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="app_webapk_aee9cddd20047_be3f02" />
+  <item component="ComponentInfo{org.chromium.webapk.aee9cddd20047211f_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="icon686d7b9d" />
   <item component="ComponentInfo{org.chromium.webapk.af9643564812bbb3c_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="app_webapk_af9643564812b_25e58e" />
   <item component="ComponentInfo{org.zydz.tools/org.zydz.tools.MainActivity}" drawable="app_zydz_tools_aa4b2b" />
   <item component="ComponentInfo{pro.archiemeng.waifu2x/pro.archiemeng.waifu2x.views.MainActivity}" drawable="app_archiemeng_waifu2x_74482a" />
@@ -9413,21 +9413,21 @@
   <item component="ComponentInfo{com.juqing.cesuwang/com.juqing.cesuwang.welcome.WelcomeActivity}" drawable="app_juqing_cesuwang_5fa709" />
   <item component="ComponentInfo{com.jushuitan.JustErp/com.jushuitan.JustErp.LaunchActivity}" drawable="app_jushuitan_justerp_c87928" />
   <item component="ComponentInfo{com.kimger.floattime/com.kimger.floattime.SplashActivity}" drawable="app_kimger_floattime_e57ecd" />
-  <item component="ComponentInfo{com.kkdyC1V260821.T180216/com.salmon.film.main.ui.SplashActivity}" drawable="app_kkdyc1v260821_t18021_cf5a0e" />
+  <item component="ComponentInfo{com.kkdyC1V260821.T180216/com.salmon.film.main.ui.SplashActivity}" drawable="app_kkdyc1v261205_t00021" />
   <item component="ComponentInfo{com.lerist.andvm/a.i.b}" drawable="app_lerist_andvm_4358b9" />
   <item component="ComponentInfo{com.magicmagnet/com.magicmagnet.common.activity.SplashActivity}" drawable="app_magicmagnet_f5eff4" />
   <item component="ComponentInfo{com.mehood/com.mehood.MainActivity}" drawable="app_mehood_79a507" />
-  <item component="ComponentInfo{com.monet.inputmethod.hyper/com.monet.inputmethod.hyper.WeTypeHookLauncherActivity}" drawable="app_inputmethod_hyper_fd0e40" />
-  <item component="ComponentInfo{com.monet.inputmethod.hyper/com.tencent.wetype.plugin.hld.reactnative.activity.ImeMainSettingActivity}" drawable="app_inputmethod_hyper_cee13d" />
+  <item component="ComponentInfo{com.monet.inputmethod.hyper/com.monet.inputmethod.hyper.WeTypeHookLauncherActivity}" drawable="cn_wetype" />
+  <item component="ComponentInfo{com.monet.inputmethod.hyper/com.tencent.wetype.plugin.hld.reactnative.activity.ImeMainSettingActivity}" drawable="cn_wetype" />
   <item component="ComponentInfo{com.onepuppy.time7/cn.ommiao.iconpacktemplate.MainActivity}" drawable="app_onepuppy_time7_1904a4" />
   <item component="ComponentInfo{com.op1us.keyboard/com.oplus.keyboard.LauncherEntry}" drawable="app_op1us_keyboard_8a09b5" />
   <item component="ComponentInfo{com.parallel.network/com.follow.clash.MainActivity}" drawable="app_parallel_network_a0ac84" />
   <item component="ComponentInfo{com.photokit.gifmaker/com.photokit.gifmaker.SplashActivity}" drawable="app_photokit_gifmaker_63c892" />
   <item component="ComponentInfo{com.qima.kdt/com.qima.kdt.business.main.ui.SplashProxyActivity}" drawable="app_qima_kdt_4c71dd" />
   <item component="ComponentInfo{com.sony.playmemories.mobile/com.sony.playmemories.mobile.splash.SplashActivity}" drawable="app_sony_playmemories_d5f046" />
-  <item component="ComponentInfo{com.starry.leica/com.codex.leicaapp.CameraLauncher}" drawable="app_starry_leica_44df72" />
+  <item component="ComponentInfo{com.starry.leica/com.codex.leicaapp.CameraLauncher}" drawable="toast_mail_4424b15a55" />
   <item component="ComponentInfo{com.supalink.app/com.superfast.rocket010.MainActivity}" drawable="app_supalink_7c7226" />
-  <item component="ComponentInfo{com.tbieg.tbg.wjapp/com.tbieg.tbg.wjapp.LauncherActivity}" drawable="app_tbg_wjapp_75d562" />
+  <item component="ComponentInfo{com.tbieg.tbg.wjapp/com.tbieg.tbg.wjapp.LauncherActivity}" drawable="os_tegou" />
   <item component="ComponentInfo{com.tencent.ecshelper/com.tencent.ecshelper.MainActivity}" drawable="app_tencent_ecshelper_afe602" />
   <item component="ComponentInfo{com.thel/com.thel.modules.welcome.WelcomeActivity}" drawable="app_thel_4dd1d4" />
   <item component="ComponentInfo{com.tvbc.maiduidui/com.tvbc.maiduidui.WelcomeActivity}" drawable="app_tvbc_maiduidui_354b91" />
@@ -9448,8 +9448,8 @@
   <item component="ComponentInfo{LAZY4.apk/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_lazy4_apk_c564e1" />
   <item component="ComponentInfo{advanced.scientific.calculator.calc991.plus/advanced.scientific.calculator.calc991.plus.splash.ytivitcAneercShsalpS_ksvLWSZxEDOdvwaxbGtYQvBnIcAGr_}" drawable="app_calc991_plus_67c9bb" />
   <item component="ComponentInfo{ai.perplexity.comet/ai.perplexity.comet.ui.CometActivity}" drawable="app_perplexity_comet_d082be" />
-  <item component="ComponentInfo{app.morphe.android.apps.youtube.music/app.morphe.android.apps.youtube.music.morphe_original_1}" drawable="app_apps_youtube_d69284" />
-  <item component="ComponentInfo{app.morphe.android.youtube/app.morphe.android.youtube.morphe_original_1}" drawable="app_morphe_youtube_3005ab" />
+  <item component="ComponentInfo{app.morphe.android.apps.youtube.music/app.morphe.android.apps.youtube.music.morphe_original_1}" drawable="icon4d061049" />
+  <item component="ComponentInfo{app.morphe.android.youtube/app.morphe.android.youtube.morphe_original_1}" drawable="icon98e57426" />
   <item component="ComponentInfo{app.morphe.manager/app.morphe.manager.MainActivity_Dark_2}" drawable="app_morphe_manager_a0b346" />
   <item component="ComponentInfo{app.xshndwx.mpv.android/app.marlboroadvance.mpvex.MainActivity}" drawable="app_xshndwx_mpv_47a9e9" />
   <item component="ComponentInfo{client.android.yixiaotong/client.android.yixiaotong.ui.WelcomeActivity}" drawable="app_yixiaotong_60843b" />
@@ -9462,9 +9462,9 @@
   <item component="ComponentInfo{cn.gov.hunan.jgswj.glpt/io.dcloud.PandoraEntry}" drawable="app_jgswj_glpt_3ccdd4" />
   <item component="ComponentInfo{cn.hsa.app.neimenggu/cn.hsa.app.neimenggu.ui.SplashActivity}" drawable="app_hsa_neimenggu_ac3025" />
   <item component="ComponentInfo{cn.jj.log.nearme.gamecenter/cn.jj.gag.sdk.LaunchScreenActivity}" drawable="app_nearme_gamecenter_5fa452" />
-  <item component="ComponentInfo{cn.kuwo.kwmusichd/cn.kuwo.player.activities.EntryActivity}" drawable="app_kuwo_kwmusichd_f57cb5" />
+  <item component="ComponentInfo{cn.kuwo.kwmusichd/cn.kuwo.player.activities.EntryActivity}" drawable="iconbb2b51a9" />
   <item component="ComponentInfo{cn.leon.skeuoalpha.icons.coloros/cn.leon.skeuoalpha.icons.coloros.MainActivity}" drawable="app_icons_coloros_d5fac2" />
-  <item component="ComponentInfo{cn.leon.skeuoalpha.icons.coloros.replacements/cn.leon.skeuoalpha.icons.coloros.replacements.MainActivity}" drawable="app_coloros_replacements_36ff67" />
+  <item component="ComponentInfo{cn.leon.skeuoalpha.icons.coloros.replacements/cn.leon.skeuoalpha.icons.coloros.replacements.MainActivity}" drawable="app_icons_coloros_d5fac2" />
   <item component="ComponentInfo{cn.missuo.allmap/cn.missuo.allmap.MainActivity}" drawable="app_missuo_allmap_f82889" />
   <item component="ComponentInfo{cn.ommiao.iconpack.cwj/cn.ommiao.iconpacktemplate.SplashActivity}" drawable="app_iconpack_cwj_8a4d17" />
   <item component="ComponentInfo{cn.qwenwork.mobile.android/cn.qwenwork.mobile.android.biz.splash.SplashActivity}" drawable="app_qwenwork_9e9b5b" />
@@ -9472,7 +9472,7 @@
   <item component="ComponentInfo{cnpc.zyrf.zyygb/com.richfit.cnpchr.activity.WelcomeActivity}" drawable="app_zyrf_zyygb_bdf915" />
   <item component="ComponentInfo{com.abdurazaaqmohammed.AntiSplit/com.abdurazaaqmohammed.AntiSplit.main.MainActivity}" drawable="app_abdurazaaqmohammed_a_8e10f5" />
   <item component="ComponentInfo{com.abhlvcha.main/com.lvcha.main.read}" drawable="app_abhlvcha_d0f536" />
-  <item component="ComponentInfo{com.agc.gcam96.dev/com.android.camera.CameraLauncher}" drawable="app_gcam96_dev_b9f42c" />
+  <item component="ComponentInfo{com.agc.gcam96.dev/com.android.camera.CameraLauncher}" drawable="toast_mail_34b4c5ee8c" />
   <item component="ComponentInfo{com.agent.idcode/com.agent.idcode.MainActivity}" drawable="app_agent_idcode_27c999" />
   <item component="ComponentInfo{com.aia.china.YoubangHealth/com.aia.china.YoubangHealth.wellness_main.activity.WelcomeActivity}" drawable="app_china_youbanghealth_cf6811" />
   <item component="ComponentInfo{com.alibaba.android.rimet.hmjt/com.alibaba.android.rimet.biz.LaunchHomeActivity}" drawable="app_rimet_hmjt_7d4a6d" />
@@ -9483,7 +9483,7 @@
   <item component="ComponentInfo{com.apnet.base/com.example.flutter_ap.MainActivity}" drawable="app_apnet_base_67335e" />
   <item component="ComponentInfo{com.app.BaoKeMeng/com.follow.clash.MainActivity}" drawable="app_baokemeng_4dba25" />
   <item component="ComponentInfo{com.arcane.android/com.arcane.android.MainActivity}" drawable="app_arcane_1c6013" />
-  <item component="ComponentInfo{com.aritxonly.hyperpiliplus/com.aritxonly.hyperpiliplus.LauncherSystem}" drawable="app_aritxonly_hyperpilip_f8a6ff" />
+  <item component="ComponentInfo{com.aritxonly.hyperpiliplus/com.aritxonly.hyperpiliplus.LauncherSystem}" drawable="toast_piliplus" />
   <item component="ComponentInfo{com.audio.tingting/com.audio.tingting.ui.activity.SplashActivity}" drawable="app_audio_tingting_6b9c2b" />
   <item component="ComponentInfo{com.auramarker.varlens/com.varlens.camera.launch.CameraActivity}" drawable="app_auramarker_varlens_f7a9da" />
   <item component="ComponentInfo{com.autohome.usedcar/com.autohome.usedcar.funcmodule.launch.LaunchActivity}" drawable="app_autohome_usedcar_ec334d" />
@@ -9495,10 +9495,10 @@
   <item component="ComponentInfo{com.betafish.adblocksbrowser/org.adblockplus.adblockplussbrowser.app.ui.LauncherActivity}" drawable="app_betafish_adblocksbro_afc340" />
   <item component="ComponentInfo{com.bjbdc.jingtong/com.bjbdc.jingtong.StartActivity}" drawable="app_bjbdc_jingtong_0ea3aa" />
   <item component="ComponentInfo{com.bjgas.shop/com.bjgas.shop.MainActivity}" drawable="app_bjgas_cd4851" />
-  <item component="ComponentInfo{com.blizzard.wtcg.hearthstone.cn.baidu_sem_dev/com.blizzard.wtcg.hearthstone.HearthstoneActivity}" drawable="app_hearthstone_baidusem_6b0877" />
+  <item component="ComponentInfo{com.blizzard.wtcg.hearthstone.cn.baidu_sem_dev/com.blizzard.wtcg.hearthstone.HearthstoneActivity}" drawable="iconb3c082c4" />
   <item component="ComponentInfo{com.blueicon.pack/com.blueicon.pack.MainActivity}" drawable="app_blueicon_pack_354379" />
   <item component="ComponentInfo{com.caacsri.ytxz/com.caacsri.ytxz.MainActivity}" drawable="app_caacsri_ytxz_56ec94" />
-  <item component="ComponentInfo{com.catxk.n23/com.salmon.film.main.ui.SplashActivity}" drawable="app_catxk_n23_cab2f2" />
+  <item component="ComponentInfo{com.catxk.n23/com.salmon.film.main.ui.SplashActivity}" drawable="toast_feedback_ncat" />
   <item component="ComponentInfo{com.changhong.ssc.cookbook/com.changhong.superapp.main.MainActivity}" drawable="app_ssc_cookbook_0e2a71" />
   <item component="ComponentInfo{com.chinaath.szxd/com.chinaath.szxd.z_new_szxd.splash.SplashActivity}" drawable="app_chinaath_szxd_e0c299" />
   <item component="ComponentInfo{com.chinalifepi.gsc/com.chinalifepi.gsc.activity.SplashActivity}" drawable="app_chinalifepi_gsc_8996c7" />
@@ -9509,7 +9509,7 @@
   <item component="ComponentInfo{com.comingx.zanao/com.comingx.zanao.presentation.eGuideActivity}" drawable="app_comingx_zanao_dc7446" />
   <item component="ComponentInfo{com.cupidapp.live/com.cupidapp.live.FKStartupAliasActivity}" drawable="app_cupidapp_live_143c17" />
   <item component="ComponentInfo{com.daxiaamu.dbdown/com.daxiaamu.dbdown.MainActivity}" drawable="app_daxiaamu_dbdown_5dfdab" />
-  <item component="ComponentInfo{com.denachina.g13002010.nearme.gamecenter/com.xzz.plugins.ui.GameActivity}" drawable="app_nearme_gamecenter_01afa7" />
+  <item component="ComponentInfo{com.denachina.g13002010.nearme.gamecenter/com.xzz.plugins.ui.GameActivity}" drawable="icondb07c32c" />
   <item component="ComponentInfo{com.denglin.moji/com.denglin.moji.view.splash.WelcomeActivity}" drawable="app_denglin_moji_65a0f1" />
   <item component="ComponentInfo{com.dicos.prod/io.dcloud.PandoraEntry}" drawable="app_dicos_prod_37356b" />
   <item component="ComponentInfo{com.digitalmall.chery/com.digitalmall.chery.launch.LaunchActivity}" drawable="app_digitalmall_chery_81bae2" />
@@ -9528,32 +9528,32 @@
   <item component="ComponentInfo{com.example.myiconpack08/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack08_8c40e2" />
   <item component="ComponentInfo{com.example.myiconpack108/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack10_1ede67" />
   <item component="ComponentInfo{com.example.myiconpack1112/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack11_8d1e52" />
-  <item component="ComponentInfo{com.example.myiconpack351/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack35_781a82" />
+  <item component="ComponentInfo{com.example.myiconpack351/com.template.iconpack.MainActivity}" drawable="app_lazy4_apk_c564e1" />
   <item component="ComponentInfo{com.example.myiconpack706/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack70_920a0a" />
-  <item component="ComponentInfo{com.example.myiconpack719/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack71_ca9a3e" />
+  <item component="ComponentInfo{com.example.myiconpack719/com.template.iconpack.MainActivity}" drawable="app_iconpack_yetipengpai" />
   <item component="ComponentInfo{com.example.myiconpack7777/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack77_9e1078" />
   <item component="ComponentInfo{com.example.myiconpack90/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack90_d9d76e" />
   <item component="ComponentInfo{com.example.myiconpackcjggn/com.template.iconpack.MainActivity}" drawable="app_example_myiconpackcj_1cf5cd" />
-  <item component="ComponentInfo{com.example.myiconpackcz/com.template.iconpack.MainActivity}" drawable="app_example_myiconpackcz_157edd" />
+  <item component="ComponentInfo{com.example.myiconpackcz/com.template.iconpack.MainActivity}" drawable="icond33c6912" />
   <item component="ComponentInfo{com.example.myiconpackfy/com.template.iconpack.MainActivity}" drawable="app_example_myiconpackfy_788c19" />
   <item component="ComponentInfo{com.example.myiconpackjzs/com.template.iconpack.MainActivity}" drawable="app_example_myiconpackjz_91515f" />
-  <item component="ComponentInfo{com.example.myiconpacklacx/com.template.iconpack.MainActivity}" drawable="app_example_myiconpackla_fcdf3e" />
-  <item component="ComponentInfo{com.example.myiconpacklanw/com.template.iconpack.MainActivity}" drawable="app_example_myiconpackla_6f0228" />
-  <item component="ComponentInfo{com.example.myiconpackreal/com.template.iconpack.MainActivity}" drawable="app_example_myiconpackre_57000a" />
+  <item component="ComponentInfo{com.example.myiconpacklacx/com.template.iconpack.MainActivity}" drawable="app_lazy6_apk" />
+  <item component="ComponentInfo{com.example.myiconpacklanw/com.template.iconpack.MainActivity}" drawable="toast_mail_e2a52d65a0" />
+  <item component="ComponentInfo{com.example.myiconpackreal/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack32" />
   <item component="ComponentInfo{com.example.resume/com.example.resume.MainActivity}" drawable="app_example_resume_3adf6b" />
   <item component="ComponentInfo{com.example.textapp/com.example.textapp.LoginActivity}" drawable="app_example_textapp_42696f" />
   <item component="ComponentInfo{com.example.weatherapp.userapi/com.example.weatherapp.MainActivity}" drawable="app_weatherapp_userapi_010859" />
   <item component="ComponentInfo{com.example01.myiconpack01/com.template.iconpack.MainActivity}" drawable="app_example01_myiconpack_6d9703" />
   <item component="ComponentInfo{com.example1.myiconpack/com.template.iconpack.MainActivity}" drawable="app_example1_myiconpack_77a9bf" />
   <item component="ComponentInfo{com.example1.myiconpack1/com.template.iconpack.MainActivity}" drawable="app_example1_myiconpack1_3754d2" />
-  <item component="ComponentInfo{com.example1.myiconpack7/com.template.iconpack.MainActivity}" drawable="app_example1_myiconpack7_0613b7" />
-  <item component="ComponentInfo{com.example1.myiconpack719/com.template.iconpack.MainActivity}" drawable="app_example1_myiconpack7_53b9e5" />
+  <item component="ComponentInfo{com.example1.myiconpack7/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack12" />
+  <item component="ComponentInfo{com.example1.myiconpack719/com.template.iconpack.MainActivity}" drawable="toast_mail_7f67f0e598" />
   <item component="ComponentInfo{com.example301.myiconpack/com.template.iconpack.MainActivity}" drawable="app_example301_myiconpac_053075" />
-  <item component="ComponentInfo{com.example7.myiconpack200/com.template.iconpack.MainActivity}" drawable="app_example7_myiconpack2_406f45" />
+  <item component="ComponentInfo{com.example7.myiconpack200/com.template.iconpack.MainActivity}" drawable="toast_mail_7f67f0e598" />
   <item component="ComponentInfo{com.examplefx.myiconpack/com.template.iconpack.MainActivity}" drawable="app_examplefx_myiconpack_d74280" />
-  <item component="ComponentInfo{com.examplegzy.myiconpack/com.template.iconpack.MainActivity}" drawable="app_examplegzy_myiconpac_5abeae" />
+  <item component="ComponentInfo{com.examplegzy.myiconpack/com.template.iconpack.MainActivity}" drawable="app_iconpack_guangzhiyi3" />
   <item component="ComponentInfo{com.f6car.mobile/com.f6car.mobile.RootActivity}" drawable="app_f6car_1e07c3" />
-  <item component="ComponentInfo{com.feiyu.luobo4.nearme.gamecenter/com.u8.sdk.permission.U8PermissionActivity}" drawable="app_nearme_gamecenter_0d3d46" />
+  <item component="ComponentInfo{com.feiyu.luobo4.nearme.gamecenter/com.u8.sdk.permission.U8PermissionActivity}" drawable="toast_mail_4150cb3594" />
   <item component="ComponentInfo{com.fenbi.android.kyzz/com.fenbi.android.module.welcome.WelcomeActivity}" drawable="app_fenbi_kyzz_6da3cb" />
   <item component="ComponentInfo{com.fengwo.reading/com.fengwo.reading.SplashActivity}" drawable="app_fengwo_reading_d4c398" />
   <item component="ComponentInfo{com.fewwind.flowmark/com.fewwind.flowmark.MainActivity}" drawable="app_fewwind_flowmark_8ea062" />
@@ -9562,7 +9562,7 @@
   <item component="ComponentInfo{com.generalichina.ePolicy/com.generalichina.ePolicy.MainActivity}" drawable="app_generalichina_epolic_979f75" />
   <item component="ComponentInfo{com.gh.gamecenter/com.gh.gamecenter.SplashScreenActivity}" drawable="app_gh_gamecenter_f8420c" />
   <item component="ComponentInfo{com.github.mytv.dv/com.github.mytv.dv.MainActivity}" drawable="app_mytv_dv_5cc2c3" />
-  <item component="ComponentInfo{com.github.tvbox.osc.tk/com.github.tvbox.osc.ui.activity.HomeActivity}" drawable="app_osc_tk_4a93a8" />
+  <item component="ComponentInfo{com.github.tvbox.osc.tk/com.github.tvbox.osc.ui.activity.HomeActivity}" drawable="toast_mail_74cb8e641f" />
   <item component="ComponentInfo{com.google.audio.hearing.visualization.accessibility.scribe/com.google.audio.hearing.visualization.accessibility.scribe.LauncherActivity}" drawable="app_accessibility_scribe_ab4522" />
   <item component="ComponentInfo{com.guigugame.guigubahuang/com.unity3d.player.PrivacyActivity}" drawable="app_guigugame_guigubahua_2814c9" />
   <item component="ComponentInfo{com.gzhi.neatreader.r2.main/com.gzhi.neatreader.r2.ui.SplashActivity}" drawable="app_neatreader_r2_d2d615" />
@@ -9576,8 +9576,8 @@
   <item component="ComponentInfo{com.hp.printercontrol/com.hp.printercontrol.hpx.PrinterControlWrapperActivity}" drawable="app_hp_printercontrol_768953" />
   <item component="ComponentInfo{com.htetz.font2mtz/com.htetz.font2mtz.MainActivity}" drawable="app_htetz_font2mtz_d65d7c" />
   <item component="ComponentInfo{com.huawei.acceptance/com.huawei.acceptance.PrivatePolicyMainActivity}" drawable="app_huawei_acceptance_78ecd2" />
-  <item component="ComponentInfo{com.huawei.himovceie/com.github.tvbox.osc.ui.activity.HomeActivity}" drawable="app_huawei_himovceie_3f5d59" />
-  <item component="ComponentInfo{com.huaweinova10.com/com.pp.assistant.activity.PPMainActivity}" drawable="app_huaweinova10_602492" />
+  <item component="ComponentInfo{com.huawei.himovceie/com.github.tvbox.osc.ui.activity.HomeActivity}" drawable="icon08c2ed90" />
+  <item component="ComponentInfo{com.huaweinova10.com/com.pp.assistant.activity.PPMainActivity}" drawable="icon45e8d59e" />
   <item component="ComponentInfo{com.huicunjun.bbrowser/com.huicunjun.bbrowser.AppIconAlias_default}" drawable="app_huicunjun_bbrowser_76d3e2" />
   <item component="ComponentInfo{com.hxdsw.brc/com.bgy.fhh.SplashActivity}" drawable="app_hxdsw_brc_f69a30" />
   <item component="ComponentInfo{com.hy.p/com.hy.p.activity.LauncherActivity}" drawable="app_hy_p_c31927" />
@@ -9586,22 +9586,22 @@
   <item component="ComponentInfo{com.iconpacker.converted.p20260713160729/com.template.iconpack.MainActivity}" drawable="app_converted_p202607131_39175d" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260720140647/com.template.iconpack.MainActivity}" drawable="app_converted_p202607201_d95588" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260720204112/com.template.iconpack.MainActivity}" drawable="app_converted_p202607202_7ed964" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20260721153308/com.template.iconpack.MainActivity}" drawable="app_converted_p202607211_8e66e3" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20260728012303/com.template.iconpack.MainActivity}" drawable="app_converted_p202607280_978531" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20260728130334/com.template.iconpack.MainActivity}" drawable="app_converted_p202607281_8b2450" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20260721153308/com.template.iconpack.MainActivity}" drawable="app_converted_p202612031" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20260728012303/com.template.iconpack.MainActivity}" drawable="app_example_myiconpack70_920a0a" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20260728130334/com.template.iconpack.MainActivity}" drawable="app_mt_luna" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260803111444/com.template.iconpack.MainActivity}" drawable="app_converted_p202608031_d26d5e" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260803181312/com.template.iconpack.MainActivity}" drawable="app_converted_p202608031_8673c4" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260805160835/com.template.iconpack.MainActivity}" drawable="app_converted_p202608051_66bf2e" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260807181658/com.template.iconpack.MainActivity}" drawable="app_converted_p202608071_5823f0" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260812143513/com.template.iconpack.MainActivity}" drawable="app_converted_p202608121_3ea160" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20260812154230/com.template.iconpack.MainActivity}" drawable="app_converted_p202608121_afec4e" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20260812154230/com.template.iconpack.MainActivity}" drawable="app_iconpack_xunying" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260814233344/com.template.iconpack.MainActivity}" drawable="app_converted_p202608142_7d292e" />
   <item component="ComponentInfo{com.iconpacker.converted.p20260819151633/com.template.iconpack.MainActivity}" drawable="app_converted_p202608191_d7dda8" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20260820163707/com.template.iconpack.MainActivity}" drawable="app_converted_p202608201_b8e0c5" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20260820163707/com.template.iconpack.MainActivity}" drawable="app_converted_p202607102" />
   <item component="ComponentInfo{com.iconpacker.converted.p20261025215245/com.template.iconpack.MainActivity}" drawable="app_converted_p202610252_54c0c7" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20261104215139/com.template.iconpack.MainActivity}" drawable="app_converted_p202611042_2393ac" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20261109192216/com.template.iconpack.MainActivity}" drawable="app_converted_p202611091_26e65a" />
-  <item component="ComponentInfo{com.iconpacker.converted.p20261111155239/com.template.iconpack.MainActivity}" drawable="app_converted_p202611111_bc4772" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20261104215139/com.template.iconpack.MainActivity}" drawable="app_iconpacker_moli" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20261109192216/com.template.iconpack.MainActivity}" drawable="app_converted_p202608071_5823f0" />
+  <item component="ComponentInfo{com.iconpacker.converted.p20261111155239/com.template.iconpack.MainActivity}" drawable="app_converted_p202608142_7d292e" />
   <item component="ComponentInfo{com.iconpacker.converted.p20261118000526/com.template.iconpack.MainActivity}" drawable="app_converted_p202611180_5471c8" />
   <item component="ComponentInfo{com.iconpacker.converted.p20261120152934/com.template.iconpack.MainActivity}" drawable="app_converted_p202611201_3f0626" />
   <item component="ComponentInfo{com.iconpacker.converted.p20261126202137/com.template.iconpack.MainActivity}" drawable="app_converted_p202611262_eaa1f4" />
@@ -9618,7 +9618,7 @@
   <item component="ComponentInfo{com.jdcloud.mt.smartrouter/com.jdcloud.mt.smartrouter.IconDefault}" drawable="app_mt_smartrouter_9fbdc6" />
   <item component="ComponentInfo{com.jhyan.yan/com.jasonhan.GongMing.UI.Activity.Launch.YYLaunchScreenActivity}" drawable="app_jhyan_yan_ddbe29" />
   <item component="ComponentInfo{com.jieshun.jsservice/com.jieshun.jsservice.activity.LoadingActivity}" drawable="app_jieshun_jsservice_cab4fe" />
-  <item component="ComponentInfo{com.jkaajo.bauzgubr/com.jkaajo.bauzgubr.MainActivity}" drawable="app_jkaajo_bauzgubr_a636cf" />
+  <item component="ComponentInfo{com.jkaajo.bauzgubr/com.jkaajo.bauzgubr.MainActivity}" drawable="toast_mail_59980d2ea2" />
   <item component="ComponentInfo{com.jmcomiccu/com.jmcomiccu.MainActivityLauncher}" drawable="app_jmcomiccu_aa57e7" />
   <item component="ComponentInfo{com.juhe.musicplayer/com.musicplayer.ui.SplashActivity}" drawable="app_juhe_musicplayer_ad6d67" />
   <item component="ComponentInfo{com.juphoon.cloud.roomtest/com.example.mycamera.LoginActivity}" drawable="app_cloud_roomtest_71e5cc" />
@@ -9629,7 +9629,7 @@
   <item component="ComponentInfo{com.lab1327.sigma/com.lab1327.sigma.EntryActivity}" drawable="app_lab1327_sigma_66f203" />
   <item component="ComponentInfo{com.lanjingren.ivwen/com.lanjingren.ivwen.ui.advertising.OpeningScreenAdvertisingActivity}" drawable="app_lanjingren_ivwen_a1c957" />
   <item component="ComponentInfo{com.lcbh.wcbkc/io.dcloud.PandoraEntry}" drawable="app_lcbh_wcbkc_270b8e" />
-  <item component="ComponentInfo{com.leiting.lt1779059953/com.leiting.lt1779059953.ui.SplashActivity}" drawable="app_leiting_lt1779059953_fea315" />
+  <item component="ComponentInfo{com.leiting.lt1779059953/com.leiting.lt1779059953.ui.SplashActivity}" drawable="icone8787249" />
   <item component="ComponentInfo{com.lele.llpower/com.lele.llpower.LauncherAliasEDark}" drawable="app_lele_llpower_0edb77" />
   <item component="ComponentInfo{com.lemoncalf.littlemonth/com.lemoncalf.littlemonth.MainActivity}" drawable="app_lemoncalf_littlemont_5ee99d" />
   <item component="ComponentInfo{com.lgeha.nuts/com.lgeha.nuts.MainActivity}" drawable="app_lgeha_nuts_bf89c3" />
@@ -9641,15 +9641,15 @@
   <item component="ComponentInfo{com.looptry.guiwu/com.looptry.guiwu.MainActivity}" drawable="app_looptry_guiwu_8fb844" />
   <item component="ComponentInfo{com.ltj.myplayer/com.example.videoplayer.activities.SplashScreenActivity}" drawable="app_ltj_myplayer_41dd68" />
   <item component="ComponentInfo{com.ly.tire/com.ly.tire.ui.activity.WaterHomeActivity}" drawable="app_ly_tire_fa31f3" />
-  <item component="ComponentInfo{com.lyy.lantu/com.godimage.knockout.WelcomeActivity}" drawable="app_lyy_lantu_55e25d" />
+  <item component="ComponentInfo{com.lyy.lantu/com.godimage.knockout.WelcomeActivity}" drawable="rank_37d07b60a9" />
   <item component="ComponentInfo{com.magicalstory.installer/com.magicalstory.installer.MainActivity}" drawable="app_magicalstory_install_4fd25c" />
   <item component="ComponentInfo{com.magicpoint.mobile.bank/com.cqrcb.smartbank.LauncherActivity}" drawable="app_magicpoint_7c352f" />
   <item component="ComponentInfo{com.miui.password/com.miui.password.PasswordActivity}" drawable="app_miui_password_bc1bac" />
   <item component="ComponentInfo{com.modian.app/com.modian.app.ui.activity.SplashActivity}" drawable="app_modian_a790c9" />
   <item component="ComponentInfo{com.monect.portable/com.monect.core.ui.main.MainActivity}" drawable="app_monect_portable_9ee144" />
   <item component="ComponentInfo{com.mxbrowser/com.mxbrowser.MainActivity}" drawable="app_mxbrowser_9ea898" />
-  <item component="ComponentInfo{com.ncatC200000V251231.T120312/com.salmon.film.main.ui.SplashActivity}" drawable="app_ncatc200000v251231_t_2a4c6d" />
-  <item component="ComponentInfo{com.ncatC200000V261209.T120628/com.salmon.film.main.ui.SplashActivity}" drawable="app_ncatc200000v261209_t_bdec00" />
+  <item component="ComponentInfo{com.ncatC200000V251231.T120312/com.salmon.film.main.ui.SplashActivity}" drawable="toast_feedback_ncat" />
+  <item component="ComponentInfo{com.ncatC200000V261209.T120628/com.salmon.film.main.ui.SplashActivity}" drawable="toast_feedback_ncat" />
   <item component="ComponentInfo{com.nenlystudio.qunxiasurvivor.cn/com.godot.game.GodotAppLauncher}" drawable="app_nenlystudio_qunxiasu_c35be4" />
   <item component="ComponentInfo{com.netease.community/com.netease.community.biz.splash.SplashActivity}" drawable="app_netease_community_2a7f3a" />
   <item component="ComponentInfo{com.netease.mhxyhtb/com.netease.ntunisdk.external.protocol.ProtocolLauncher}" drawable="app_netease_mhxyhtb_50d547" />
@@ -9662,7 +9662,7 @@
   <item component="ComponentInfo{com.nintendo.znsa/com.nintendo.aquavast.MainActivity}" drawable="app_nintendo_znsa_2bbf47" />
   <item component="ComponentInfo{com.nivii.app/com.nivii.app.ui.activity.HomeActivity}" drawable="app_nivii_4087d3" />
   <item component="ComponentInfo{com.nomeme.phoenixes/com.godot.game.GodotAppLauncher}" drawable="app_nomeme_phoenixes_3734ce" />
-  <item component="ComponentInfo{com.o066ea2d5d.sc893f6d71.ae3de5f33d20261214/com.g3e7996c24.z1110f6315.activity.splash.SplashActivity}" drawable="app_sc893f6d71_ae3de5f33_c5ddcc" />
+  <item component="ComponentInfo{com.o066ea2d5d.sc893f6d71.ae3de5f33d20261214/com.g3e7996c24.z1110f6315.activity.splash.SplashActivity}" drawable="toast_feedback_guazi" />
   <item component="ComponentInfo{com.oblatum.iconpack.preview/com.oblatum.iconpack.MainActivity}" drawable="app_iconpack_preview_5fff3b" />
   <item component="ComponentInfo{com.omofuns.com/com.future.anime.MainActivity}" drawable="app_omofuns_e79c3a" />
   <item component="ComponentInfo{com.onedays.syfedaily/com.countdown.syfedaily.ui.splash.SplashActivity}" drawable="app_onedays_syfedaily_978f78" />
@@ -9714,7 +9714,7 @@
   <item component="ComponentInfo{com.sunao.qm.qm_android/com.qiming.hqzl.app.RootActivity}" drawable="app_qm_qmandroid_620fc5" />
   <item component="ComponentInfo{com.superace.updf/com.superace.updf.features.launcher.LauncherActivity}" drawable="app_superace_updf_1c81d1" />
   <item component="ComponentInfo{com.sw.oa/com.sw.oa.activity.LoginActivity}" drawable="app_sw_oa_d12d12" />
-  <item component="ComponentInfo{com.sxtv.mb64/com.fongmi.android.tv.ui.activity.HomeActivity}" drawable="app_sxtv_mb64_454fd0" />
+  <item component="ComponentInfo{com.sxtv.mb64/com.fongmi.android.tv.ui.activity.HomeActivity}" drawable="app_sxtv_mob_cc3d76" />
   <item component="ComponentInfo{com.sxtv.mob/com.sxbox.tv.ui.activity.HomeActivity}" drawable="app_sxtv_mob_cc3d76" />
   <item component="ComponentInfo{com.syyh.deviceinfo/com.syyh.deviceinfo.kmp.android.MainActivity}" drawable="app_syyh_deviceinfo_05746b" />
   <item component="ComponentInfo{com.szlangpai.hdcardvr/com.rxt.shhcdvcam.ui.activity.StartUpActivity}" drawable="app_szlangpai_hdcardvr_2fdcdd" />
@@ -9729,11 +9729,11 @@
   <item component="ComponentInfo{com.topnet.trainexpress/com.farwolf.weex.activity.SplashActivity_}" drawable="app_topnet_trainexpress_4912c0" />
   <item component="ComponentInfo{com.trantor.genesis/com.trantor.genesis.activity.FlashActivity}" drawable="app_trantor_genesis_713fcf" />
   <item component="ComponentInfo{com.tuniondata.ebus.tangshanxing/com.example.myuuu.MainActivity}" drawable="app_ebus_tangshanxing_9a2be6" />
-  <item component="ComponentInfo{com.twitter.android.piko/com.x.android.main.MainActivity}" drawable="app_twitter_piko_accc58" />
+  <item component="ComponentInfo{com.twitter.android.piko/com.x.android.main.MainActivity}" drawable="iconee382298" />
   <item component="ComponentInfo{com.tzy.mhxzx.new0/com.pwrd.tzyxmznew.MainActivity}" drawable="app_mhxzx_new0_1fbfd2" />
   <item component="ComponentInfo{com.udzlx.ysjyl.vivo/com.udzlx.ysjyl.vivo.StartAct}" drawable="app_ysjyl_vivo_d2bb53" />
   <item component="ComponentInfo{com.uzvideo.uz_video/com.uzvideo.uz_video.MainActivity}" drawable="app_uzvideo_uzvideo_dc2d1c" />
-  <item component="ComponentInfo{com.v2ray.ang.fdroid/com.v2ray.ang.ui.MainActivity}" drawable="app_ang_fdroid_93aaef" />
+  <item component="ComponentInfo{com.v2ray.ang.fdroid/com.v2ray.ang.ui.MainActivity}" drawable="icon9c3f85d4" />
   <item component="ComponentInfo{com.videoplayer.arcplayer/com.teeter.videoplayer.SplashActivity}" drawable="app_videoplayer_arcplaye_6bfe7d" />
   <item component="ComponentInfo{com.vyitec.ruima/com.vyitec.ruima.MainActivity}" drawable="app_vyitec_ruima_6dae55" />
   <item component="ComponentInfo{com.w.screen_f/com.w.screen_f.MainActivity}" drawable="app_w_screenf_fc4e45" />
@@ -9763,18 +9763,18 @@
   <item component="ComponentInfo{com.zcbl.airport/com.zcbl.airport.MainActivity}" drawable="app_zcbl_airport_e96859" />
   <item component="ComponentInfo{com.zerone.iscreen/com.zerone.iscreen.ui.splash.SplashActivity}" drawable="app_zerone_iscreen_6db0d0" />
   <item component="ComponentInfo{com.zgczw.chezhiwang/com.zgczw.chezhiwang2.WelcomeActivity}" drawable="app_zgczw_chezhiwang_a8a40e" />
-  <item component="ComponentInfo{com.zhangcaixiong.benben.qq/com.qingsong.anime.SplashActivity}" drawable="app_benben_qq_626466" />
+  <item component="ComponentInfo{com.zhangcaixiong.benben.qq/com.qingsong.anime.SplashActivity}" drawable="toast_feedback_anich" />
   <item component="ComponentInfo{com.zhiming.xiazmappicon/com.zhiming.xiazmappicon.AD.FirstActivity}" drawable="app_zhiming_xiazmappicon_eb2a12" />
   <item component="ComponentInfo{com.zhongli.weather/com.zhongli.weather.StartActivity}" drawable="app_zhongli_weather_a054b3" />
   <item component="ComponentInfo{com.zjzy.calendartime/com.zjzy.calendartime.default}" drawable="app_zjzy_calendartime_23a962" />
   <item component="ComponentInfo{com.zyydxs.likejz/com.zyydxs.cost.LauncherLight}" drawable="app_zyydxs_likejz_65260f" />
   <item component="ComponentInfo{cool.dingstock.running/cool.dingstock.running.ui.splash.SplashActivity}" drawable="app_dingstock_running_329c2a" />
-  <item component="ComponentInfo{cscom.example.ClearShadow/cscom.example.ClearShadow.MainActivity}" drawable="app_example_clearshadow_c64508" />
+  <item component="ComponentInfo{cscom.example.ClearShadow/cscom.example.ClearShadow.MainActivity}" drawable="app_converted_p202608220" />
   <item component="ComponentInfo{decemberpei.gmail.adskipper/decemberpei.gmail.adskipper.AdSkipperMainActivity}" drawable="app_gmail_adskipper_9db382" />
   <item component="ComponentInfo{dev.tokenteam.iwut/dev.tokenteam.iwut.MainActivity}" drawable="app_tokenteam_iwut_e175bb" />
   <item component="ComponentInfo{enfc.metro/enfc.metro.main.StartActivity}" drawable="app_enfc_metro_8ed8a0" />
   <item component="ComponentInfo{files.fileexplorer.filemanager/filemanger.manager.iostudio.manager.SplashActivity}" drawable="app_fileexplorer_fileman_de5aed" />
-  <item component="ComponentInfo{fun.xwj.musicfree/fun.xwj.musicfree.MainActivity}" drawable="app_xwj_musicfree_9056a9" />
+  <item component="ComponentInfo{fun.xwj.musicfree/fun.xwj.musicfree.MainActivity}" drawable="toast_mail_05c846b0f7" />
   <item component="ComponentInfo{hexatail.agent17/org.renpy.android.PythonSDLActivity}" drawable="app_hexatail_agent17_3514ca" />
   <item component="ComponentInfo{hprt.com.hmark.release/hmark.ui.splash.main.SplashActivity}" drawable="app_hprt_hmark_0ed3fe" />
   <item component="ComponentInfo{io.azukireader.app/io.legado.app.ui.main.MainActivity}" drawable="app_azukireader_064775" />
@@ -9797,11 +9797,14 @@
   <item component="ComponentInfo{petrochina.cnpc.conference/com.ainemo.android.activity.SplashActivity}" drawable="app_cnpc_conference_3aec41" />
   <item component="ComponentInfo{platform.unicorn.cloud/io.atlas.app.MainActivity}" drawable="app_unicorn_cloud_a494a6" />
   <item component="ComponentInfo{sf.tiaotiaohu.app/sf.tiaotiaohu.app.MainActivity}" drawable="app_sf_tiaotiaohu_e4c00e" />
-  <item component="ComponentInfo{top.easelink.lcg/top.easelink.lcg.ui.splash.view.SplashActivity}" drawable="app_easelink_lcg_6a27ec" />
+  <item component="ComponentInfo{top.easelink.lcg/top.easelink.lcg.ui.splash.view.SplashActivity}" drawable="toast_mail_2334c168f4" />
   <item component="ComponentInfo{ts.auto.tasks/ts.auto.tasks.activities.SplashActivity}" drawable="app_auto_tasks_4f5b2a" />
   <item component="ComponentInfo{uni.UNI7045501/io.dcloud.PandoraEntry}" drawable="app_uni_uni7045501_799aeb" />
   <item component="ComponentInfo{uni.app.UNI570411F/io.dcloud.PandoraEntry}" drawable="app_uni_uni570411f_cf6ef1" />
   <item component="ComponentInfo{uni.app.UNI5ABB5F5/io.dcloud.uniapp.UniAppActivity}" drawable="app_uni_uni5abb5f5_9958f7" />
-  <item component="ComponentInfo{xyz.llqt.themetool/xyz.llqt.themetool.app.MainActivity}" drawable="app_llqt_themetool_289f00" />
+  <item component="ComponentInfo{xyz.llqt.themetool/xyz.llqt.themetool.app.MainActivity}" drawable="toast_mail_eb5598bc7f" />
   <item component="ComponentInfo{zmn.android/io.dcloud.PandoraEntry}" drawable="app_zmn_aac1db" />
+    <item component="ComponentInfo{com.liulishuo.engzo/com.liulishuo.lingodarwin.app.LauncherActivity}" drawable="icon5c4ac32d" />
+    <item component="ComponentInfo{com.starcatzx.starcat/com.starcatzx.starcat.ui.launcher.LauncherActivity}" drawable="app_starcatzx_starcat_cfe104" />
+    <item component="ComponentInfo{cn.airportal/cn.airportal.MainActivity}" drawable="app_airportal_fb9c99" />
 </resources>
