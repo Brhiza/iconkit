@@ -59,6 +59,13 @@ internal fun SingleToneSheet(state: ToastAppState) {
     val previewTone = remember(scale, brightness, warmth, saturation, contrast) {
         IconTone(brightness, warmth, saturation, contrast, scale, false, false)
     }
+    val previewRenderedTone = remember(previewTone, state.toneProfile.global, target.key) {
+        if (state.toneProfile.global.applies(target.key) && state.toneProfile.global.hasPixelEffect()) {
+            previewTone.withForegroundFrom(state.toneProfile.global)
+        } else {
+            previewTone
+        }
+    }
     val refKey = remember(state.library, target.key) {
         state.sampleToastKeys(4).firstOrNull { it != target.key } ?: target.key
     }
@@ -75,7 +82,7 @@ internal fun SingleToneSheet(state: ToastAppState) {
             )
         },
     ) {
-        val singleGlassWall = !darkBg && state.toneProfile.backdrop.useGlassShowcase()
+        val singleGlassWall = !darkBg && IconBackdrop.needsDarkPreview(state.toneProfile.backdrop, state.toneProfile.global)
         val singleDarkText = darkBg || singleGlassWall
         val stageContent: @Composable () -> Unit = {
             Row(
@@ -105,7 +112,7 @@ internal fun SingleToneSheet(state: ToastAppState) {
                     ToastIconImage(
                         state.iconLoader,
                         target.key,
-                        previewTone,
+                        previewRenderedTone,
                         68.dp,
                         backdrop = state.toneProfile.resolveBackdrop(target.key),
                     )
@@ -174,7 +181,13 @@ internal fun SingleToneSheet(state: ToastAppState) {
             }
 
             Spacer(Modifier.height(10.dp))
-            ToneSliderRow("大小", "$scale%", scale.toFloat(), 70f..150f, 100f) { scale = it.roundToInt() }
+            ToneSliderRow(
+                "大小",
+                "$scale%",
+                scale.toFloat(),
+                IconTone.MIN_SCALE.toFloat()..IconTone.MAX_SCALE.toFloat(),
+                IconTone.DEFAULT_SCALE.toFloat(),
+            ) { scale = it.roundToInt() }
             ToneSliderRow("亮度", "${if (brightness > 0) "+" else ""}$brightness", brightness.toFloat(), -30f..30f, 0f) { brightness = it.roundToInt() }
             ToneSliderRow("冷暖", if (warmth == 0) "0" else if (warmth < 0) "冷 ${-warmth}" else "暖 $warmth", warmth.toFloat(), -40f..40f, 0f) { warmth = it.roundToInt() }
             ToneSliderRow("饱和度", "$saturation%", saturation.toFloat(), 0f..160f, 100f) { saturation = it.roundToInt() }

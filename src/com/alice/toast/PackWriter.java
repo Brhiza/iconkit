@@ -299,7 +299,9 @@ final class PackWriter {
         default boolean applies(String key) { return key.startsWith("t/"); }
         void write(InputStream in,OutputStream out) throws IOException;
         default void write(String key,InputStream in,OutputStream out) throws IOException { write(in,out); }
-        default boolean supportsWebpLossless() { return false; }
+        default boolean supportsWebp() { return false; }
+        default boolean alwaysCompress() { return false; }
+        default String progressLabel() { return "正在微调并打包"; }
         default void writeWebp(String key,InputStream in,OutputStream out) throws IOException { write(key,in,out); }
     }
 
@@ -346,7 +348,7 @@ final class PackWriter {
             }
             // Preserve WebP when no transform is applied or the transform supports lossless WebP output.
             boolean hasWebpTemplate=source.getEntry("assets/custom_webp.dat")!=null;
-            boolean packed=hasWebpTemplate && (transform==null || transform.supportsWebpLossless());
+            boolean packed=hasWebpTemplate && (transform==null || transform.supportsWebp());
             String templateName=packed?"assets/custom_webp.dat":"assets/custom_base.dat";
             byte[][] placeholderHolder=new byte[1][];
             int[] placeholderCount=new int[1];
@@ -397,11 +399,22 @@ final class PackWriter {
                 checkCancel(cancelled);
                 String path=DRAWABLE+icon.getKey()+".png";
                 String selKey=selectionKey(icon.getKey());
-                if(transform!=null && transform.applies(selKey)) {
+                boolean doFilter=transform!=null && transform.applies(selKey);
+                boolean doCompress=transform!=null && transform.alwaysCompress();
+                if(doFilter) {
                     out.putNextEntry(new ZipEntry(path));
                     try(InputStream in=new java.io.FileInputStream(icon.getValue())) { transform.write(selKey,in,out); }
                     out.closeEntry();
-                } else entry(out,counter,path,java.nio.file.Files.readAllBytes(icon.getValue().toPath()));
+                } else {
+                    byte[] rawData=java.nio.file.Files.readAllBytes(icon.getValue().toPath());
+                    byte[] outputData=rawData;
+                    if(doCompress) {
+                        ByteArrayOutputStream encoded=new ByteArrayOutputStream(rawData.length);
+                        try(InputStream in=new java.io.ByteArrayInputStream(rawData)) { transform.write(selKey,in,encoded); }
+                        if(encoded.size()>0 && encoded.size()<rawData.length) outputData=encoded.toByteArray();
+                    }
+                    entry(out,counter,path,outputData);
+                }
             }
             if(transform==null) {
                 for(int i=0;i<allIcons.size();i++) {
@@ -423,13 +436,14 @@ final class PackWriter {
                 try {
                     for(int start=0;start<allIcons.size();start+=batchSize) {
                         checkCancel(cancelled);
-                        progress.accept("正在微调并打包 "+start+" / "+allIcons.size());
+                        progress.accept(transform.progressLabel()+" "+start+" / "+allIcons.size());
                         int end=Math.min(allIcons.size(),start+batchSize);
                         List<Future<byte[]>> pending=new ArrayList<>(end-start);
                         for(int i=start;i<end;i++) {
                             Map.Entry<String,String> icon=allIcons.get(i);
                             final String selKey=selectionKey(icon.getKey());
                             final boolean doFilter=transform.applies(selKey);
+                            final boolean doCompress=transform.alwaysCompress();
                             final String entryPath=icon.getValue();
                             final boolean srcWebp=entryPath.endsWith(".webp");
                             pending.add(pool.submit(()->{
@@ -437,14 +451,18 @@ final class PackWriter {
                                 synchronized(source) {
                                     try(InputStream in=open(source,entryPath)) { rawData=bytes(in); }
                                 }
-                                if(!doFilter && (packed || !srcWebp)) return rawData;
+                                if(!doFilter && !doCompress && (packed || !srcWebp)) return rawData;
                                 ByteArrayOutputStream encoded=new ByteArrayOutputStream(rawData.length);
                                 try(InputStream in=new java.io.ByteArrayInputStream(rawData)) {
-                                    if(!doFilter) transform.write(null,in,encoded);
-                                    else if(packed && srcWebp) transform.writeWebp(selKey,in,encoded);
-                                    else transform.write(selKey,in,encoded);
+                                    if(packed && srcWebp) transform.writeWebp(selKey,in,encoded);
+                                    else if(doFilter || doCompress) transform.write(selKey,in,encoded);
+                                    else transform.write(null,in,encoded);
                                 }
-                                return encoded.toByteArray();
+                                byte[] outBytes=encoded.toByteArray();
+                                if(!doFilter && (packed || !srcWebp)) {
+                                    return outBytes.length>0 && outBytes.length<rawData.length ? outBytes : rawData;
+                                }
+                                return outBytes;
                             }));
                         }
                         for(int i=start;i<end;i++) {

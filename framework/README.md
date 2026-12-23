@@ -10,7 +10,7 @@ Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘�
 
 在 macOS 或 Linux 准备 JDK 17、Python 3.9+ 和支持 WebP 的 Pillow 11+。在 main 统一使用 `./tusi check`（等价 `./build.sh check`）检查映射、主题、新 ID 规范和构建逻辑。打包另需 Android SDK 36（compileSdk 36 / minSdk 26 / targetSdk 34）、Gradle 8.14.3（内置 wrapper）及调试密钥，可用 ANDROID_HOME 指定 SDK。
 
-产品分支运行 `./build.sh debug`。构建共用 `dist/.images-cache.json` 复用内容未变的 WebP 与 PNG 判定结果（按包名隔离），并通过 `dist/.grade-cache.json` 与 `dist/.series-grade-cache.json` 对主图及系列校色产物（`dist/graded/`、`dist/series-graded/`）增量复用，仍对最终包逐张比对像素、抽样重算校色并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
+产品分支运行 `./build.sh debug`。构建共用 `dist/.images-cache.json` 复用内容未变的 WebP 与 PNG 判定结果（按包名隔离），并通过 `dist/.grade-cache.json` 与 `dist/.series-grade-cache.json` 对主图及系列校色产物（`dist/graded/`、`dist/series-graded/`）增量复用，仍对最终包逐张核验图像尺寸与画质、抽样重算校色并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
 
 渠道别名通过 `res/values/alias_icons.xml` 声明单跳资源引用，避免在主包与自选包重复存放相同图像。自选模板（`TPL1`）仅保留差异资源表、清单与 `classes.dex`，启动图标与 `res/xml/drawable.xml` 导出时直接复用主包字节以保持校色一致。
 
@@ -28,7 +28,7 @@ Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘�
 python3 framework/export_themes.py input.apk output.hwt --title 吐司拟物 --author Brhiza --version 1.9.8
 ```
 
-产物均写入完整 Local File Header（无 Data Descriptor）、DOS 属性与显式空目录项，并自动去重大小写冲突包名、读取 `assets/aliases.tsv` 归并渠道别名、按厂商上限控容（HNT ≤96 MiB、HWT ≤192 MiB、ITZ ≤2000 图 / ≤240 MiB、MTZ/THEME ≤240 MiB）。HWT、HNT、ITZ、MTZ 与 Magisk 额外按完整 Activity 类名救回同包多图应用（跨包共享 Activity 时仍保留各自包级兜底，拨号包优先电话图标）；四类厂商格式均自动补齐官方历史系统别名，按需包缺失厂商独立 ID 时自动用通用系统图标兜底（绝不覆盖已有专属图或用户手选），MTZ 与非 vivo Magisk 额外补齐桌面一键锁屏开关（`status_bar_toggle_lock`、`status_bar_toggle_lock_on`）。ColorOS 使用 `oppo_default_wallpaper.jpg`/`oppo_default_keyguard_wallpaper.jpg`、`<packageInfo>` 仅声明真实存在的 `icons` 与 `wallpaper` 模块，救回常用系统多图包，并支持 `--color-editor` 指定 `EditorVersion`（默认 `16000`，手机端自动读取 `ro.oplus.theme.version`）；MTZ 与 Magisk（非 vivo 320 px 模式下）输出 256 px、内嵌 `transform_config.xml` 并自动补齐 HyperOS 18 组历史系统别名（含 `com.android.phone`、`com.android.providers.contacts`、`CallLogProvider` 等），MTZ 额外写入最小空 ZIP `com.miui.home` 占位及 `en_US_*` 预览图；HWT/HNT 默认导出纯 ASCII 下划线文件名（防商店按时间戳重复新建），采用 2160×2160 方形主壁纸并补齐折叠屏/平板横屏与组件预览图，HNT 省略 `<screen>` 标签以兼容双屏；ITZ 默认 320 px（每边留 34 px），加 `--vivo-compat` 导出 192 px；可用 `--max-icons` 指定更小的图标数量上限。导出后导入系统并在「混搭」中只选「图标」。第三方主题包可能触发各厂商系统校验、试用限制或拦截，属系统限制，请自行搜索对应机型的导入教程。
+产物均写入完整 Local File Header（无 Data Descriptor）、DOS 属性与显式空目录项，并自动去重大小写冲突包名、读取 `assets/aliases.tsv` 归并渠道别名、按厂商上限控容（HNT ≤96 MiB、HWT ≤192 MiB、ITZ ≤2000 图 / ≤240 MiB、MTZ/THEME ≤240 MiB）。HWT、HNT、ITZ、MTZ 与 Magisk 额外按完整 Activity 类名救回同包多图应用（跨包共享 Activity 时仍保留各自包级兜底，拨号包优先电话图标）；四类厂商格式均自动补齐官方历史系统别名，按需包缺失厂商独立 ID 时自动用通用系统图标兜底（绝不覆盖已有专属图或用户手选），MTZ 与非 vivo Magisk 额外补齐桌面一键锁屏开关（`status_bar_toggle_lock`、`status_bar_toggle_lock_on`）。ColorOS 使用 `oppo_default_wallpaper.jpg`/`oppo_default_keyguard_wallpaper.jpg`、`<packageInfo>` 仅声明真实存在的 `icons` 与 `wallpaper` 模块，救回常用系统多图包，并支持 `--color-editor` 指定 `EditorVersion`（默认 `16000`，手机端自动读取 `ro.oplus.theme.version`）；MTZ 与 Magisk（非 vivo 320 px 模式下）输出 256 px、内嵌 `transform_config.xml` 并自动补齐 HyperOS 24 组历史系统别名（含 `com.android.phone`、`com.android.providers.contacts`、`CallLogProvider` 等），MTZ 额外写入最小空 ZIP `com.miui.home` 占位及 `en_US_*` 预览图；HWT/HNT 默认导出纯 ASCII 下划线文件名（防商店按时间戳重复新建），采用 2160×2160 方形主壁纸并补齐折叠屏/平板横屏与组件预览图，HNT 省略 `<screen>` 标签以兼容双屏；ITZ 默认 320 px（每边留 34 px），加 `--vivo-compat` 导出 192 px；可用 `--max-icons` 指定更小的图标数量上限。导出后导入系统并在「混搭」中只选「图标」。第三方主题包可能触发各厂商系统校验、试用限制或拦截，属系统限制，请自行搜索对应机型的导入教程。
 
 可用独立体检工具对导出包执行跨厂商合规检查（对标 HomeTint、VFont、originos-itz-theme-studio、android-theme-tool、miui-perfect-icons）：
 
@@ -42,9 +42,9 @@ python3 tools/audit_themes.py output.hwt output.itz output.mtz output.theme [--c
 
 在产品分支运行 `python3 tools/clean_dist.py` 预览待删的旧版 APK、临时实验目录与日志；确认后加 `--apply` 执行清理（保留当前版本正式/调试 APK、`.sha256`、`graded/`、`series-graded/`、图册与缓存索引）。
 
-## 无损图标压缩
+## 图标 WebP 压缩
 
-使用支持 WebP 的 Pillow 11+。运行 `python3 framework/icon_resources.py pack 校色后PNG目录 新的临时目录`，仅在体积更小且 RGBA 像素完全一致时使用 WebP。启动图 toast_self 保持 PNG。运行 `python3 framework/icon_resources.py verify 主包.apk 校色后PNG目录` 逐张检查最终资源。主题导出兼容两种格式，输出仍为 PNG。
+使用支持 WebP 的 Pillow 11+。运行 `python3 framework/icon_resources.py pack 校色后PNG目录 新的临时目录`，保留原始分辨率，仅在体积更小且透明通道与可见画质通过阈值校验时使用高质 WebP（`q=92`）。启动图 `toast_self` 与锤子原版保持 PNG。运行 `python3 framework/icon_resources.py verify 主包.apk 校色后PNG目录` 逐张检查最终资源。主题导出兼容两种格式，输出仍为 PNG。
 
 ## 厂商与原图核对
 

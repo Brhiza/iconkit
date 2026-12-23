@@ -16,13 +16,31 @@ import java.io.OutputStream;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
-/** Immutable tone parameters plus a per-icon override Profile shared across preview and export. */
+/** Immutable global tone + foreground material/effect parameters and per-icon override Profile. */
 final class IconTone implements PackWriter.Transform {
-    static final int MIN_SCALE = 70, MAX_SCALE = 150, DEFAULT_SCALE = 100;
+    static final int MIN_SCALE = 70, MAX_SCALE = 120, DEFAULT_SCALE = 100;
+    static final int CUSTOM_PACK_SIZE = 192;
+    static final int CUSTOM_WEBP_QUALITY = 90;
+
+    static final int FG_AUTO = 0;
+    static final int FG_ORIGINAL = 1;
+    static final int FG_FROSTED_WHITE = 2;
+    static final int FG_TINTED_GLASS = 3;
+    static final int FG_MONO_WHITE = 4;
+    static final int FG_MONO_CHARCOAL = 5;
+    static final int FG_MONO_CUSTOM = 6;
+
+    static final int MIN_FG_OPACITY = 25, MAX_FG_OPACITY = 100, DEFAULT_FG_OPACITY = 100;
+    static final int DEFAULT_FG_TINT = 50;
+    static final int FG_SHADOW_AUTO = -1;
+    static final int DEFAULT_FG_LIGHT_ANGLE = 315;
+    static final int DEFAULT_FG_CUSTOM_COLOR = 0xFF3B6DF6;
+
     static final IconTone DEFAULT = new IconTone(0, 0, 100, 0);
+
     final int brightness, warmth, saturation, contrast, scale;
+    final int fgStyle, fgCustomColor, fgOpacity, fgTint, fgEmboss, fgGlow, fgShadow, fgLightAngle;
     final ColorMatrix colorMatrix;
     final ColorMatrixColorFilter filter;
     final boolean official, local;
@@ -32,6 +50,14 @@ final class IconTone implements PackWriter.Transform {
     }
 
     IconTone(int brightness, int warmth, int saturation, int contrast, int scale, boolean official, boolean local) {
+        this(brightness, warmth, saturation, contrast, scale, official, local,
+                FG_AUTO, DEFAULT_FG_CUSTOM_COLOR, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT,
+                0, 0, FG_SHADOW_AUTO, DEFAULT_FG_LIGHT_ANGLE);
+    }
+
+    IconTone(int brightness, int warmth, int saturation, int contrast, int scale, boolean official, boolean local,
+             int fgStyle, int fgCustomColor, int fgOpacity, int fgTint,
+             int fgEmboss, int fgGlow, int fgShadow, int fgLightAngle) {
         this.official = official;
         this.local = local;
         this.brightness = limit(brightness, -30, 30);
@@ -39,6 +65,14 @@ final class IconTone implements PackWriter.Transform {
         this.saturation = limit(saturation, 0, 160);
         this.contrast = limit(contrast, -30, 30);
         this.scale = limit(scale, MIN_SCALE, MAX_SCALE);
+        this.fgStyle = limit(fgStyle, FG_AUTO, FG_MONO_CUSTOM);
+        this.fgCustomColor = (fgCustomColor & 0x00FFFFFF) | 0xFF000000;
+        this.fgOpacity = limit(fgOpacity, MIN_FG_OPACITY, MAX_FG_OPACITY);
+        this.fgTint = limit(fgTint, 0, 100);
+        this.fgEmboss = limit(fgEmboss, 0, 100);
+        this.fgGlow = limit(fgGlow, 0, 100);
+        this.fgShadow = fgShadow < 0 ? FG_SHADOW_AUTO : limit(fgShadow, 0, 100);
+        this.fgLightAngle = ((fgLightAngle % 360) + 360) % 360;
         ColorMatrix matrix = new ColorMatrix();
         matrix.setSaturation(this.saturation / 100f);
         float gain = 1 + this.contrast / 100f;
@@ -60,9 +94,62 @@ final class IconTone implements PackWriter.Transform {
 
     private static int limit(int n, int lo, int hi) { return Math.max(lo, Math.min(hi, n)); }
     boolean isColorDefault() { return brightness == 0 && warmth == 0 && saturation == 100 && contrast == 0; }
-    boolean isDefault() { return isColorDefault() && scale == DEFAULT_SCALE; }
+
+    boolean hasPixelEffect() {
+        return fgStyle > FG_ORIGINAL || fgOpacity < MAX_FG_OPACITY
+                || fgEmboss > 0 || fgGlow > 0 || fgShadow > 0;
+    }
+
+    boolean hasColorOrFx() { return !isColorDefault() || hasPixelEffect(); }
+    boolean isDefault() { return !hasColorOrFx() && scale == DEFAULT_SCALE; }
     float scaleFactor() { return scale / 100f; }
 
+    boolean needsDarkPreviewWithoutPlate() {
+        if (fgGlow > 0) return true;
+        if (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_TINTED_GLASS || fgStyle == FG_MONO_WHITE) {
+            return true;
+        }
+        return fgStyle == FG_MONO_CUSTOM && IconBackdrop.relativeLuminance(fgCustomColor) >= 0.42;
+    }
+
+    int resolvedFgShadow(IconBackdrop b) {
+        if (fgShadow >= 0) return fgShadow;
+        return (b != null && b.hasPlate()) ? IconBackdrop.defaultFgShadow(b.style) : 0;
+    }
+
+    int resolvedFgStyle(IconBackdrop b) {
+        if ((b == null || !b.hasPlate()) && fgStyle == FG_AUTO) return FG_ORIGINAL;
+        return fgStyle;
+    }
+
+    IconTone withForegroundFrom(IconTone source) {
+        if (source == null) return this;
+        return new IconTone(
+            brightness, warmth, saturation, contrast, scale, official, local,
+            source.fgStyle, source.fgCustomColor, source.fgOpacity, source.fgTint,
+            source.fgEmboss, source.fgGlow, source.fgShadow, source.fgLightAngle
+        );
+    }
+
+    boolean matchesPreset(IconTone other) {
+        if (other == null) return false;
+        return brightness == other.brightness && warmth == other.warmth
+                && saturation == other.saturation && contrast == other.contrast
+                && scale == other.scale && fgStyle == other.fgStyle
+                && fgCustomColor == other.fgCustomColor && fgOpacity == other.fgOpacity
+                && fgTint == other.fgTint && fgEmboss == other.fgEmboss
+                && fgGlow == other.fgGlow && fgShadow == other.fgShadow
+                && fgLightAngle == other.fgLightAngle;
+    }
+
+    String cacheKey() {
+        return brightness + "," + warmth + "," + saturation + "," + contrast + "," + scale
+                + ":" + official + ":" + local + ":" + fgStyle + ":" + fgCustomColor
+                + ":" + fgOpacity + ":" + fgTint + ":" + fgEmboss + ":" + fgGlow
+                + ":" + fgShadow + ":" + fgLightAngle;
+    }
+
+    /** Compact 5-field format used exclusively for per-icon tone overrides. */
     String encode() {
         return brightness + "," + warmth + "," + saturation + "," + contrast + "," + scale;
     }
@@ -85,9 +172,33 @@ final class IconTone implements PackWriter.Transform {
         }
     }
 
+    String fgStyleName() {
+        switch (fgStyle) {
+            case FG_FROSTED_WHITE: return "霜白";
+            case FG_TINTED_GLASS: return "淡彩";
+            case FG_MONO_WHITE: return "纯白";
+            case FG_MONO_CHARCOAL: return "深炭";
+            case FG_MONO_CUSTOM: return "纯色";
+            case FG_ORIGINAL: return "原彩";
+            case FG_AUTO:
+            default: return "自动";
+        }
+    }
+
+    String foregroundTag() {
+        if (fgStyle > FG_ORIGINAL) return fgStyleName();
+        if (fgGlow > 0) return "辉光";
+        if (fgEmboss > 0) return "浮雕";
+        if (fgOpacity < MAX_FG_OPACITY) return "透明 " + fgOpacity + "%";
+        if (fgShadow > 0) return "前景投影";
+        return "";
+    }
+
     String summary() {
         StringBuilder sb = new StringBuilder();
-        if (scale != DEFAULT_SCALE) sb.append("大小 ").append(scale).append("%");
+        String fgTag = foregroundTag();
+        if (!fgTag.isEmpty()) sb.append(fgTag);
+        if (scale != DEFAULT_SCALE) appendPart(sb, "大小 " + scale + "%");
         if (brightness != 0) appendPart(sb, "亮度 " + (brightness > 0 ? "+" : "") + brightness);
         if (warmth != 0) appendPart(sb, (warmth < 0 ? "偏冷 " : "偏暖 ") + Math.abs(warmth));
         if (saturation != 100) appendPart(sb, "饱和 " + saturation + "%");
@@ -101,14 +212,39 @@ final class IconTone implements PackWriter.Transform {
     }
 
     static IconTone load(SharedPreferences p) {
-        return new IconTone(
-            p.getInt("tone_light", 0),
-            p.getInt("tone_temp", 0),
-            p.getInt("tone_sat", 100),
-            p.getInt("tone_contrast", 0),
-            p.getInt("tone_scale", DEFAULT_SCALE),
-            p.getBoolean("tone_official", false),
-            p.getBoolean("tone_local", false));
+        int brightness = p.getInt("tone_light", 0);
+        int warmth = p.getInt("tone_temp", 0);
+        int saturation = p.getInt("tone_sat", 100);
+        int contrast = p.getInt("tone_contrast", 0);
+        int scale = p.getInt("tone_scale", DEFAULT_SCALE);
+        boolean official = p.getBoolean("tone_official", false);
+        boolean local = p.getBoolean("tone_local", false);
+        if (p.contains("tone_fg_style")) {
+            return new IconTone(
+                brightness, warmth, saturation, contrast, scale, official, local,
+                p.getInt("tone_fg_style", FG_AUTO),
+                p.getInt("tone_fg_custom_color", DEFAULT_FG_CUSTOM_COLOR),
+                p.getInt("tone_fg_opacity", DEFAULT_FG_OPACITY),
+                p.getInt("tone_fg_tint", DEFAULT_FG_TINT),
+                p.getInt("tone_fg_emboss", 0),
+                p.getInt("tone_fg_glow", 0),
+                p.getInt("tone_fg_shadow", FG_SHADOW_AUTO),
+                p.getInt("tone_fg_light_angle", DEFAULT_FG_LIGHT_ANGLE));
+        }
+        // One-time silent read migration from legacy backdrop_fg_* keys.
+        if (Product.BACKDROP && p.contains("backdrop_fg_style")) {
+            return new IconTone(
+                brightness, warmth, saturation, contrast, scale, official, local,
+                p.getInt("backdrop_fg_style", FG_AUTO),
+                p.getInt("backdrop_fg_custom_color", DEFAULT_FG_CUSTOM_COLOR),
+                p.getInt("backdrop_fg_opacity", DEFAULT_FG_OPACITY),
+                p.getInt("backdrop_fg_tint", DEFAULT_FG_TINT),
+                p.getInt("backdrop_fg_emboss", 0),
+                p.getInt("backdrop_fg_glow", 0),
+                p.getInt("backdrop_fg_shadow", FG_SHADOW_AUTO),
+                p.getInt("backdrop_light_angle", DEFAULT_FG_LIGHT_ANGLE));
+        }
+        return new IconTone(brightness, warmth, saturation, contrast, scale, official, local);
     }
 
     void save(SharedPreferences p) {
@@ -120,6 +256,14 @@ final class IconTone implements PackWriter.Transform {
             .putInt("tone_scale", scale)
             .putBoolean("tone_official", official)
             .putBoolean("tone_local", local)
+            .putInt("tone_fg_style", fgStyle)
+            .putInt("tone_fg_custom_color", fgCustomColor)
+            .putInt("tone_fg_opacity", fgOpacity)
+            .putInt("tone_fg_tint", fgTint)
+            .putInt("tone_fg_emboss", fgEmboss)
+            .putInt("tone_fg_glow", fgGlow)
+            .putInt("tone_fg_shadow", fgShadow)
+            .putInt("tone_fg_light_angle", fgLightAngle)
             .apply();
     }
 
@@ -132,7 +276,17 @@ final class IconTone implements PackWriter.Transform {
     private static final ThreadLocal<Paint> THREAD_PAINT = ThreadLocal.withInitial(Paint::new);
 
     static Bitmap applyBitmap(Bitmap source, IconTone t, IconBackdrop b) {
-        int w = source.getWidth(), h = source.getHeight();
+        return applyBitmap(source, t, b, 0);
+    }
+
+    static Bitmap applyBitmap(Bitmap source, IconTone t, IconBackdrop b, int maxSide) {
+        int sw = source.getWidth(), sh = source.getHeight();
+        int w = sw, h = sh;
+        if (maxSide > 0 && Math.max(sw, sh) > maxSide) {
+            float ratio = (float) maxSide / Math.max(sw, sh);
+            w = Math.max(1, Math.round(sw * ratio));
+            h = Math.max(1, Math.round(sh * ratio));
+        }
         Bitmap result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         result.setDensity(source.getDensity());
         Paint paint = THREAD_PAINT.get();
@@ -140,13 +294,14 @@ final class IconTone implements PackWriter.Transform {
         paint.setFilterBitmap(true);
         paint.setAntiAlias(true);
         Canvas canvas = new Canvas(result);
-        if (b != null && b.isEnabled()) {
+        if ((b != null && b.isEnabled()) || (t != null && t.hasPixelEffect())) {
             IconBackdrop.drawForegroundOnBackdrop(canvas, new RectF(0, 0, w, h), source, t, b, paint);
             return result;
         }
         paint.setColorFilter(t == null ? null : t.filter);
         if (t == null || t.scale == DEFAULT_SCALE) {
-            canvas.drawBitmap(source, 0, 0, paint);
+            if (w == sw && h == sh) canvas.drawBitmap(source, 0, 0, paint);
+            else canvas.drawBitmap(source, null, new RectF(0, 0, w, h), paint);
         } else {
             float f = t.scaleFactor(), hw = w * f / 2f, hh = h * f / 2f;
             canvas.drawBitmap(source, null, new RectF(w / 2f - hw, h / 2f - hh, w / 2f + hw, h / 2f + hh), paint);
@@ -154,22 +309,45 @@ final class IconTone implements PackWriter.Transform {
         return result;
     }
 
-    private static void encodeStream(InputStream in, OutputStream out, IconTone active, IconBackdrop backdrop, boolean webpLossless)
-            throws IOException {
+    @SuppressWarnings("deprecation")
+    private static boolean compressWebpLossy(Bitmap bitmap, int quality, OutputStream out) {
+        Bitmap.CompressFormat format = Build.VERSION.SDK_INT >= 30
+                ? Bitmap.CompressFormat.WEBP_LOSSY
+                : Bitmap.CompressFormat.WEBP;
+        return bitmap.compress(format, quality, out);
+    }
+
+    private static void encodeStream(InputStream in, OutputStream out, IconTone active, IconBackdrop backdrop,
+                                     boolean webpLossy, int maxSide) throws IOException {
+        boolean hasEffect = (active != null && !active.isDefault()) || (backdrop != null && backdrop.isEnabled());
+        if (!hasEffect && !webpLossy && maxSide > 0 && in instanceof java.io.ByteArrayInputStream) {
+            in.mark(0);
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeStream(in, null, bounds);
+            in.reset();
+            if (bounds.outWidth > 0 && bounds.outHeight > 0 && Math.max(bounds.outWidth, bounds.outHeight) <= maxSide) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                return;
+            }
+        }
         Bitmap source = BitmapFactory.decodeStream(in);
         if (source == null) throw new IOException("读取图标失败，请重新安装完整图标包");
         Bitmap result = null;
         try {
+            boolean needsResize = maxSide > 0 && Math.max(source.getWidth(), source.getHeight()) > maxSide;
             Bitmap target = source;
-            if ((active != null && !active.isDefault()) || (backdrop != null && backdrop.isEnabled())) {
-                result = applyBitmap(source, active, backdrop);
+            if (hasEffect || needsResize) {
+                result = applyBitmap(source, active, backdrop, maxSide);
                 target = result;
             }
-            Bitmap.CompressFormat format = (webpLossless && Build.VERSION.SDK_INT >= 30)
-                    ? Bitmap.CompressFormat.WEBP_LOSSLESS
-                    : Bitmap.CompressFormat.PNG;
-            if (!target.compress(format, 100, out)) {
-                throw new IOException("微调图标保存失败，请检查剩余空间");
+            boolean ok = webpLossy
+                    ? compressWebpLossy(target, CUSTOM_WEBP_QUALITY, out)
+                    : target.compress(Bitmap.CompressFormat.PNG, 100, out);
+            if (!ok) {
+                throw new IOException("图标压缩保存失败，请检查剩余空间");
             }
         } finally {
             if (result != null) result.recycle();
@@ -178,12 +356,13 @@ final class IconTone implements PackWriter.Transform {
     }
 
     @Override public void write(InputStream in, OutputStream out) throws IOException {
-        encodeStream(in, out, this, null, false);
+        encodeStream(in, out, this, null, false, CUSTOM_PACK_SIZE);
     }
 
-    /** Combined global tone, adjustable backdrop, and per-icon overrides. Single-icon overrides take precedence over global. */
+    /** Combined global tone, adjustable backdrop, and per-icon overrides. Single-icon overrides keep global foreground fx. */
     static final class Profile implements PackWriter.Transform {
         static final String OVERRIDE_PREFIX = "tone_item:";
+        static final Profile EXPORT_DEFAULT = new Profile(DEFAULT, IconBackdrop.NONE, Collections.emptyMap());
         final IconTone global;
         final IconBackdrop backdrop;
         final Map<String, IconTone> overrides;
@@ -241,7 +420,11 @@ final class IconTone implements PackWriter.Transform {
         IconTone resolve(String key) {
             if (key == null) return null;
             IconTone single = overrides.get(key);
-            if (single != null) return single;
+            if (single != null) {
+                return (global.applies(key) && global.hasPixelEffect())
+                        ? single.withForegroundFrom(global)
+                        : single;
+            }
             return global.applies(key) ? global : null;
         }
 
@@ -260,8 +443,20 @@ final class IconTone implements PackWriter.Transform {
             return resolve(key) != null || resolveBackdrop(key) != null;
         }
 
-        @Override public boolean supportsWebpLossless() {
-            return Build.VERSION.SDK_INT >= 30;
+        static Profile forCustomExport(Profile tone) {
+            return tone != null ? tone : EXPORT_DEFAULT;
+        }
+
+        @Override public boolean supportsWebp() {
+            return true;
+        }
+
+        @Override public boolean alwaysCompress() {
+            return true;
+        }
+
+        @Override public String progressLabel() {
+            return hasAny() ? "正在微调并打包" : "正在压缩并打包";
         }
 
         @Override public void write(InputStream in, OutputStream out) throws IOException {
@@ -269,11 +464,11 @@ final class IconTone implements PackWriter.Transform {
         }
 
         @Override public void write(String key, InputStream in, OutputStream out) throws IOException {
-            encodeStream(in, out, resolve(key), resolveBackdrop(key), false);
+            encodeStream(in, out, resolve(key), resolveBackdrop(key), false, CUSTOM_PACK_SIZE);
         }
 
         @Override public void writeWebp(String key, InputStream in, OutputStream out) throws IOException {
-            encodeStream(in, out, resolve(key), resolveBackdrop(key), true);
+            encodeStream(in, out, resolve(key), resolveBackdrop(key), true, CUSTOM_PACK_SIZE);
         }
     }
 }

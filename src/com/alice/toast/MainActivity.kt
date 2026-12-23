@@ -167,7 +167,7 @@ class MainActivity : ComponentActivity() {
                             appState.showIconDetailSheet = false
                             appState.showAppDetailSheet = false
                             appState.inlineAppearanceTab?.let { tab ->
-                                appState.sideAppearanceTab = if (Product.BACKDROP) tab else AppearanceTab.TONE
+                                appState.sideAppearanceTab = AppearanceTab.normalize(tab)
                                 appState.inlineAppearanceTab = null
                             }
                         }
@@ -342,6 +342,7 @@ class MainActivity : ComponentActivity() {
                             onExportFile = requestExportFile,
                         )
                         SeriesSheet(appState)
+                        AppearanceRecipeSheet(appState)
                         OverridesSheet(appState)
                         SettingsAboutSheet(appState)
                         SingleToneSheet(appState)
