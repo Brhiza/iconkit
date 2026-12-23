@@ -8781,7 +8781,7 @@
   <item component="ComponentInfo{com.kobbin.leica.wmrebuild/app.fangse.capture.CameraEntry}" drawable="toast_mail_4424b15a55" />
   <item component="ComponentInfo{com.laobai.freezerfont/com.laobai.appfreezer.LauncherDefault}" drawable="app_galaxy_font" />
   <item component="ComponentInfo{com.lucky.luckyclient/com.lucky.luckincoffee.splash.SplashActivity}" drawable="iconfaaaf008" />
-  <item component="ComponentInfo{com.meitu.meiyancamera/com.android.camera.Camera}" drawable="toast_mail_4424b15a55" />
+  <item component="ComponentInfo{com.meitu.meiyancamera/com.android.camera.Camera}" drawable="toast_mail_4424b15a55_leica" />
   <item component="ComponentInfo{com.moyu.zhixinyu.iconpack/com.moyu.zhixinyu.iconpack.MainActivity}" drawable="app_zhixinyu_moyuicon" />
   <item component="ComponentInfo{com.oppo.community/com.oppo.store.OFestivalLauncherActivity}" drawable="icon7bd02b8f" />
   <item component="ComponentInfo{com.rovio.baba/com.rovio.abba.vkquality.VkQualityActivity}" drawable="icondc21af21" />
