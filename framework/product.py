@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 
 NS = '{http://schemas.android.com/apk/res/android}'
 SMARTISAN_DEFAULT_STYLES = frozenset({'toast', 'light'})
-BACKDROP_DEFAULT_STYLES = frozenset({'glass'})
+BACKDROP_DEFAULT_STYLES = frozenset({'glass', 'toast', 'sugar', 'voxel', 'light'})
 DEFAULT_ORIGINALS_LABEL = '锤子原版'
 DEFAULT_ORIGINALS_COPYRIGHT = '锤子原版图标版权归锤子科技所有'
 RELEASE_MODES = frozenset({'full', 'on_demand'})
@@ -60,7 +60,7 @@ class Product:
         self.name = app.get(NS+'label','').removesuffix('图标包')
         if not self.name.startswith('吐司') or len(self.name) <= 2 or not self.name.isalnum():
             raise ValueError('请在清单填写完整产品名称')
-        self.custom = ('吐司' if self.base else self.name) + ' · 自选'
+        self.custom = self.name.removeprefix('吐司') + ' · 自选'
         if {p.get(NS+'authorities') for p in app.findall('provider')} != {
                 self.package+'.'+suffix for suffix in ('updates','feedback','icons')}:
             raise ValueError('内容提供器与应用包名不一致')
