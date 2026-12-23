@@ -313,6 +313,9 @@ def create_pack(
                 (target / 'assets/smartisan').mkdir(parents=True, exist_ok=True)
                 for fname in (
                     'smartisan.tsv',
+                    'smartisan-preferences.tsv',
+                    'smartisan-exclusions.tsv',
+                    'smartisan-roles.tsv',
                     'smartisan-library.tsv',
                     'smartisan-labels.tsv',
                     'smartisan-components.tsv',

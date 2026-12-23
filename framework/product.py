@@ -65,6 +65,16 @@ class Product:
                 self.package+'.'+suffix for suffix in ('updates','feedback','icons')}:
             raise ValueError('内容提供器与应用包名不一致')
 
+    def has_originals_data(self):
+        if not self.smartisan:
+            return False
+        if self.style in SMARTISAN_DEFAULT_STYLES:
+            return True
+        sm_table = self.root / 'design/smartisan.tsv'
+        if not sm_table.is_file():
+            return True
+        return bool(sm_table.read_text(encoding='utf-8').strip())
+
     def filename(self, mode):
         return f'{self.prefix}-icon-pack-{self.version}{"-debug" if mode=="debug" else ""}.apk'
 
