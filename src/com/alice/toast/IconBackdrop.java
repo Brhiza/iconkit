@@ -24,6 +24,7 @@ final class IconBackdrop {
     static final int STYLE_BRAND = 5;
     static final int STYLE_LIQUID_GLASS = 6;
     private static final int LEGACY_STYLE_CLEAR_GLASS = 7;
+    static final int STYLE_OUTLINE = 8;
 
     static final int FG_AUTO = 0;
     static final int FG_ORIGINAL = 1;
@@ -31,6 +32,7 @@ final class IconBackdrop {
     static final int FG_TINTED_GLASS = 3;
     static final int FG_MONO_WHITE = 4;
     static final int FG_MONO_CHARCOAL = 5;
+    static final int FG_MONO_CUSTOM = 6;
 
     static final int GLASS_TINT_CLEAR = 0;
     static final int GLASS_TINT_ICE = 1;
@@ -80,6 +82,22 @@ final class IconBackdrop {
     static final IconBackdrop SMOKE_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
             false, false, FG_FROSTED_WHITE, 82, true, GLASS_TINT_SMOKE, 48, 24, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
             50, 50, 48, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 55, 0);
+    static final IconBackdrop CRYSTAL_CAUSTICS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, FG_FROSTED_WHITE, 90, true, GLASS_TINT_ICE, 16, 46, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 54, 62, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 58, 0,
+            DEFAULT_CUSTOM_COLOR, 58, 0, 72, 64);
+    static final IconBackdrop MINIMAL_FRAME = new IconBackdrop(STYLE_OUTLINE, 25, 66, DEFAULT_INSET,
+            false, false, FG_ORIGINAL, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 36, 0,
+            DEFAULT_CUSTOM_COLOR, 0, 0, 0, 0);
+    static final IconBackdrop NEON_NO_PLATE = new IconBackdrop(STYLE_NONE, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, FG_ORIGINAL, 30, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 0, 0,
+            DEFAULT_CUSTOM_COLOR, 28, 72, 0, 0);
+    static final IconBackdrop MONET_MONO = new IconBackdrop(STYLE_NONE, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, FG_MONO_CUSTOM, 30, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, 56, 28, 0,
+            0xFF5B8DEF, 50, 0, 0, 0);
 
     private static final int CERAMIC_BOTTOM = 0xFFEFF3F8;
     private static final int FALLBACK_TINT = 0xFF8EA4C2;
@@ -89,6 +107,7 @@ final class IconBackdrop {
     final int glassTint, fillOpacity, chromatic, brandMode, customColor;
     final int plateLightness, plateGradient, innerGlow, shadow;
     final int lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, ambientGlow;
+    final int fgCustomColor, fgEmboss, fgGlow, caustics, specularSweep;
     final boolean official, local, squircle;
 
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local) {
@@ -128,13 +147,25 @@ final class IconBackdrop {
                  int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
                  int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
                  int lightAngle, int rimWidth, int fgOpacity, int fgTint, int fgShadow, int ambientGlow) {
+        this(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
+                glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient,
+                innerGlow, shadow, lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, ambientGlow,
+                DEFAULT_CUSTOM_COLOR, 0, 0, 0, 0);
+    }
+
+    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
+                 int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
+                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
+                 int lightAngle, int rimWidth, int fgOpacity, int fgTint, int fgShadow, int ambientGlow,
+                 int fgCustomColor, int fgEmboss, int fgGlow, int caustics, int specularSweep) {
         this.style = normalizeStyle(style);
         this.corner = limit(corner, MIN_CORNER, MAX_CORNER);
         this.iconScale = limit(iconScale, MIN_ICON_SCALE, MAX_ICON_SCALE);
         this.outerInset = limit(outerInset, MIN_INSET, MAX_INSET);
         this.official = official;
         this.local = local;
-        this.fgStyle = limit(fgStyle, FG_AUTO, FG_MONO_CHARCOAL);
+        int clampedFg = limit(fgStyle, FG_AUTO, FG_MONO_CUSTOM);
+        this.fgStyle = (this.style == STYLE_NONE && clampedFg == FG_AUTO) ? FG_ORIGINAL : clampedFg;
         this.rim = limit(rim, 0, 100);
         this.squircle = squircle;
         this.glassTint = limit(glassTint, GLASS_TINT_CLEAR, GLASS_TINT_CUSTOM);
@@ -152,6 +183,11 @@ final class IconBackdrop {
         this.fgTint = limit(fgTint, 0, 100);
         this.fgShadow = limit(fgShadow, 0, 100);
         this.ambientGlow = limit(ambientGlow, 0, 100);
+        this.fgCustomColor = withAlpha(fgCustomColor, 255);
+        this.fgEmboss = limit(fgEmboss, 0, 100);
+        this.fgGlow = limit(fgGlow, 0, 100);
+        this.caustics = limit(caustics, 0, 100);
+        this.specularSweep = limit(specularSweep, 0, 100);
     }
 
     private static int normalizeStyle(int rawStyle) {
@@ -159,6 +195,7 @@ final class IconBackdrop {
             case STYLE_DARK:
             case STYLE_BRAND:
             case STYLE_LIQUID_GLASS:
+            case STYLE_OUTLINE:
                 return rawStyle;
             case LEGACY_STYLE_WHITE:
             case LEGACY_STYLE_SOFT:
@@ -177,13 +214,16 @@ final class IconBackdrop {
 
     boolean isGlass() { return isGlass(style); }
 
+    boolean isOutline() { return style == STYLE_OUTLINE; }
+
     private static int defaultForeground(int style) {
         return style == STYLE_BRAND || style == STYLE_LIQUID_GLASS ? FG_AUTO : FG_ORIGINAL;
     }
 
     static int defaultRim(int style) {
         switch (style) {
-            case STYLE_LIQUID_GLASS: return 88;
+            case STYLE_LIQUID_GLASS:
+            case STYLE_OUTLINE: return 88;
             case STYLE_BRAND: return 24;
             default: return 30;
         }
@@ -225,12 +265,13 @@ final class IconBackdrop {
     }
 
     static int defaultLightAngle(int style) {
-        return style == STYLE_LIQUID_GLASS ? DEFAULT_LIGHT_ANGLE : 0;
+        return style == STYLE_LIQUID_GLASS || style == STYLE_OUTLINE ? DEFAULT_LIGHT_ANGLE : 0;
     }
 
     static int defaultFgShadow(int style) {
         switch (style) {
             case STYLE_LIQUID_GLASS: return 65;
+            case STYLE_OUTLINE: return 36;
             case STYLE_BRAND: return 35;
             default: return 0;
         }
@@ -241,6 +282,7 @@ final class IconBackdrop {
             case STYLE_DARK: return OBSIDIAN_ROUND;
             case STYLE_BRAND: return LIGHT_ADAPTIVE;
             case STYLE_LIQUID_GLASS: return HYPER_GLASS;
+            case STYLE_OUTLINE: return MINIMAL_FRAME;
             default: return NONE;
         }
     }
@@ -251,7 +293,8 @@ final class IconBackdrop {
                 + ":" + glassTint + ":" + fillOpacity + ":" + chromatic + ":" + brandMode + ":" + customColor
                 + ":" + plateLightness + ":" + plateGradient + ":" + innerGlow + ":" + shadow
                 + ":" + lightAngle + ":" + rimWidth + ":" + fgOpacity + ":" + fgTint + ":" + fgShadow
-                + ":" + ambientGlow;
+                + ":" + ambientGlow + ":" + fgCustomColor + ":" + fgEmboss + ":" + fgGlow
+                + ":" + caustics + ":" + specularSweep;
     }
 
     boolean matchesPreset(IconBackdrop other) {
@@ -265,15 +308,33 @@ final class IconBackdrop {
                 && innerGlow == other.innerGlow && shadow == other.shadow
                 && lightAngle == other.lightAngle && rimWidth == other.rimWidth
                 && fgOpacity == other.fgOpacity && fgTint == other.fgTint
-                && fgShadow == other.fgShadow && ambientGlow == other.ambientGlow;
+                && fgShadow == other.fgShadow && ambientGlow == other.ambientGlow
+                && fgCustomColor == other.fgCustomColor && fgEmboss == other.fgEmboss
+                && fgGlow == other.fgGlow && caustics == other.caustics
+                && specularSweep == other.specularSweep;
     }
 
     private static int limit(int n, int lo, int hi) { return Math.max(lo, Math.min(hi, n)); }
 
-    boolean isEnabled() { return style != STYLE_NONE; }
+    boolean hasPlate() { return style != STYLE_NONE; }
+
+    boolean hasForegroundEffect() {
+        return fgStyle > FG_ORIGINAL || fgOpacity < MAX_FG_OPACITY || fgShadow > 0
+                || fgEmboss > 0 || fgGlow > 0;
+    }
+
+    boolean isEnabled() { return hasPlate() || hasForegroundEffect(); }
+
+    private static boolean isLightForeground(int fgStyle, int fgCustomColor) {
+        if (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_TINTED_GLASS || fgStyle == FG_MONO_WHITE) {
+            return true;
+        }
+        return fgStyle == FG_MONO_CUSTOM && relativeLuminance(fgCustomColor) >= 0.42;
+    }
 
     boolean needsDarkPreview() {
-        return isEnabled() && style == STYLE_LIQUID_GLASS;
+        return style == STYLE_LIQUID_GLASS || style == STYLE_OUTLINE
+                || (!hasPlate() && (isLightForeground(fgStyle, fgCustomColor) || fgGlow > 0));
     }
 
     float iconScaleFactor() { return iconScale / 100f; }
@@ -296,13 +357,38 @@ final class IconBackdrop {
                     default: return "浅混搭";
                 }
             case STYLE_LIQUID_GLASS: return "液态玻璃";
+            case STYLE_OUTLINE: return "细框";
             case STYLE_NONE:
             default: return "无底板";
         }
     }
 
+    String fgStyleName() {
+        switch (fgStyle) {
+            case FG_FROSTED_WHITE: return "霜白";
+            case FG_TINTED_GLASS: return "淡彩";
+            case FG_MONO_WHITE: return "纯白";
+            case FG_MONO_CHARCOAL: return "深炭";
+            case FG_MONO_CUSTOM: return "纯色";
+            case FG_ORIGINAL: return "原彩";
+            case FG_AUTO:
+            default: return "自动";
+        }
+    }
+
+    String foregroundTag() {
+        if (fgStyle > FG_ORIGINAL) return fgStyleName();
+        if (fgGlow > 0) return "辉光";
+        if (fgEmboss > 0) return "浮雕";
+        if (fgOpacity < MAX_FG_OPACITY) return "透明 " + fgOpacity + "%";
+        if (fgShadow > 0) return "前景投影";
+        return "原彩";
+    }
+
     String shortTag() {
-        return isEnabled() ? styleName() + "底板" : "无底板";
+        if (hasPlate()) return styleName() + "底板";
+        if (hasForegroundEffect()) return "无底板 · " + foregroundTag();
+        return "无底板";
     }
 
     String cornerLabel() {
@@ -313,6 +399,7 @@ final class IconBackdrop {
 
     String summary() {
         if (!isEnabled()) return "关闭";
+        if (!hasPlate()) return "无底板 · " + foregroundTag();
         return styleName() + "底板 · " + cornerLabel() + " · 图标 " + iconScale + "%";
     }
 
@@ -371,7 +458,12 @@ final class IconBackdrop {
             p.getInt("backdrop_fg_opacity", defaults.fgOpacity),
             p.getInt("backdrop_fg_tint", defaults.fgTint),
             p.getInt("backdrop_fg_shadow", defaults.fgShadow),
-            p.getInt("backdrop_ambient_glow", defaults.ambientGlow)
+            p.getInt("backdrop_ambient_glow", defaults.ambientGlow),
+            p.getInt("backdrop_fg_custom_color", defaults.fgCustomColor),
+            p.getInt("backdrop_fg_emboss", defaults.fgEmboss),
+            p.getInt("backdrop_fg_glow", defaults.fgGlow),
+            p.getInt("backdrop_caustics", defaults.caustics),
+            p.getInt("backdrop_specular_sweep", defaults.specularSweep)
         );
     }
 
@@ -402,6 +494,11 @@ final class IconBackdrop {
             .putInt("backdrop_fg_tint", fgTint)
             .putInt("backdrop_fg_shadow", fgShadow)
             .putInt("backdrop_ambient_glow", ambientGlow)
+            .putInt("backdrop_fg_custom_color", fgCustomColor)
+            .putInt("backdrop_fg_emboss", fgEmboss)
+            .putInt("backdrop_fg_glow", fgGlow)
+            .putInt("backdrop_caustics", caustics)
+            .putInt("backdrop_specular_sweep", specularSweep)
             .apply();
     }
 
@@ -582,24 +679,29 @@ final class IconBackdrop {
     }
 
     static Bitmap transformForeground(Bitmap source, int effFgStyle) {
-        return transformForeground(source, effFgStyle, DEFAULT_FG_TINT);
+        return transformForeground(source, effFgStyle, DEFAULT_FG_TINT, DEFAULT_CUSTOM_COLOR);
     }
 
     static Bitmap transformForeground(Bitmap source, int effFgStyle, int fgTint) {
+        return transformForeground(source, effFgStyle, fgTint, DEFAULT_CUSTOM_COLOR);
+    }
+
+    static Bitmap transformForeground(Bitmap source, int effFgStyle, int fgTint, int fgCustomColor) {
         if (effFgStyle <= FG_ORIGINAL || source == null || source.isRecycled()) return source;
         float tintFactor = limit(fgTint, 0, 100) / 100f;
         int width = source.getWidth(), height = source.getHeight();
-        int[] pixels = new int[width * height];
-        source.getPixels(pixels, 0, width, 0, 0, width, height);
+        int[] srcPixels = new int[width * height];
+        int[] outPixels = new int[width * height];
+        source.getPixels(srcPixels, 0, width, 0, 0, width, height);
 
-        // A bounded sample measures tonal spread, dark accents, and white cutouts before the pixel pass.
+        // A bounded sample measures tonal spread, dark accents, and small white cutouts before the pixel pass.
         int grid = 24;
         int visible = 0, dark = 0, vivid = 0, white = 0, lumCount = 0;
         float[] lums = new float[grid * grid];
         for (int row = 0; row < grid; row++) {
             int offset = sampleCoordinate(row, height, grid) * width;
             for (int col = 0; col < grid; col++) {
-                int pixel = pixels[offset + sampleCoordinate(col, width, grid)];
+                int pixel = srcPixels[offset + sampleCoordinate(col, width, grid)];
                 if (Color.alpha(pixel) < 96) continue;
                 visible++;
                 float lum = luminance(pixel);
@@ -617,58 +719,154 @@ final class IconBackdrop {
             p10 = lums[(int) (lumCount * .10f)];
             p90 = lums[(int) (lumCount * .90f)];
         }
-        float span = p90 - p10;
-        boolean recessWhite = white > 0 && white <= visible * .38f && vivid >= visible * .32f;
-        boolean recessDark = !recessWhite && dark > 0 && dark <= visible * .28f && median >= 96f;
-        boolean hasTonalLayers = !recessWhite && span >= 42f;
-        float darkHigh = Math.min(92f, median - 20f);
-        float darkLow = Math.max(10f, darkHigh - 56f);
+        float span = Math.max(1f, p90 - p10);
+        boolean smallWhiteCutout = white > 0 && white <= visible * .16f && vivid >= visible * .32f;
+        boolean recessDark = !smallWhiteCutout && dark > 0 && dark <= visible * .28f && median >= 96f;
+        boolean hasTonalLayers = (p90 - p10) >= 42f;
+        float darkHigh = Math.min(72f, median - 28f);
+        float darkLow = Math.max(8f, darkHigh - 44f);
+        int seamStep = Math.max(1, Math.round(Math.min(width, height) * 0.008f));
+        float depth = 1f - 0.55f * tintFactor;
         for (int y = 0, index = 0; y < height; y++) {
             float sheen = y / (float) Math.max(1, height - 1);
             int tintPearl = Color.rgb(242 - Math.round(sheen * 15), 249 - Math.round(sheen * 10), 255);
             for (int x = 0; x < width; x++, index++) {
-                int pixel = pixels[index];
+                int pixel = srcPixels[index];
                 int alpha = Color.alpha(pixel);
                 if (alpha == 0) continue;
                 if (effFgStyle == FG_TINTED_GLASS) {
                     float mixRatio = .14f + .72f * tintFactor;
                     float alphaScale = .76f + .20f * tintFactor;
-                    pixels[index] = mixRgb(tintPearl, pixel, mixRatio, Math.round(alpha * alphaScale));
+                    outPixels[index] = mixRgb(tintPearl, pixel, mixRatio, Math.round(alpha * alphaScale));
                     continue;
                 }
 
                 float lightness = luminance(pixel);
-                float opacity = 1f;
-                float tone = smoothStep(35f, 230f, lightness);
-                if (hasTonalLayers) {
-                    float rel = Math.max(0f, Math.min(1f, (lightness - p10) / span));
-                    float baseOp = .46f + .44f * tintFactor;
-                    opacity = baseOp + (1f - baseOp) * smoothStep(0f, 1f, rel);
-                    tone = rel;
-                }
+                float tone = hasTonalLayers
+                        ? Math.max(0f, Math.min(1f, (lightness - p10) / span))
+                        : smoothStep(35f, 230f, lightness);
+                float cutout = 1f;
                 if (recessDark) {
-                    float darkCut = 1f - smoothStep(darkLow, Math.max(darkLow + 24f, darkHigh), lightness);
-                    opacity *= 1f - .92f * darkCut;
+                    float darkCut = 1f - smoothStep(darkLow, Math.max(darkLow + 20f, darkHigh), lightness);
+                    cutout *= 1f - .88f * darkCut;
                 }
-                if (recessWhite) {
+                if (smallWhiteCutout) {
                     int minChannel = Math.min(Color.red(pixel), Math.min(Color.green(pixel), Color.blue(pixel)));
-                    float whiteMark = smoothStep(72f, 228f, minChannel);
-                    opacity *= 1f - .86f * whiteMark;
+                    float whiteMark = smoothStep(175f, 238f, minChannel);
+                    cutout *= 1f - .82f * whiteMark;
                 }
-                opacity = Math.max(.05f, Math.min(1f, opacity));
-                if (effFgStyle == FG_MONO_WHITE || effFgStyle == FG_MONO_CHARCOAL) {
-                    int color = effFgStyle == FG_MONO_WHITE ? Color.WHITE : CHARCOAL;
-                    pixels[index] = withAlpha(color, Math.round(alpha * opacity));
+                if (alpha >= 160) {
+                    float maxJump = 0f;
+                    int r0 = Color.red(pixel), g0 = Color.green(pixel), b0 = Color.blue(pixel);
+                    if (x + seamStep < width) {
+                        int pr = srcPixels[index + seamStep];
+                        if (Color.alpha(pr) >= 160) {
+                            float diff = (Math.abs(r0 - Color.red(pr)) + Math.abs(g0 - Color.green(pr))
+                                    + Math.abs(b0 - Color.blue(pr))) / (3f * 255f);
+                            if (diff > maxJump) maxJump = diff;
+                        }
+                    }
+                    if (y + seamStep < height) {
+                        int pb = srcPixels[index + seamStep * width];
+                        if (Color.alpha(pb) >= 160) {
+                            float diff = (Math.abs(r0 - Color.red(pb)) + Math.abs(g0 - Color.green(pb))
+                                    + Math.abs(b0 - Color.blue(pb))) / (3f * 255f);
+                            if (diff > maxJump) maxJump = diff;
+                        }
+                    }
+                    if (maxJump > 0.18f) {
+                        float seam = smoothStep(0.18f, 0.45f, maxJump);
+                        cutout *= 1f - (0.48f * depth + 0.14f) * seam;
+                    }
+                }
+                cutout = Math.max(.08f, Math.min(1f, cutout));
+                if (effFgStyle == FG_MONO_CUSTOM) {
+                    float bodyOp = hasTonalLayers ? (0.90f + 0.10f * tone) : 1f;
+                    int baseCustom = withAlpha(fgCustomColor, 255);
+                    int shaded = tone < 0.5f
+                            ? mixRgb(baseCustom, 0x0A1220, (0.5f - tone) * 0.62f * depth, 255)
+                            : mixRgb(baseCustom, Color.WHITE, (tone - 0.5f) * 0.68f * depth, 255);
+                    outPixels[index] = withAlpha(shaded, Math.round(alpha * bodyOp * cutout));
+                } else if (effFgStyle == FG_MONO_CHARCOAL) {
+                    float bodyOp = hasTonalLayers ? (0.90f + 0.10f * (1f - tone)) : 1f;
+                    int shaded = mixRgb(CHARCOAL, 0x6A768C, tone * 0.88f * depth, 255);
+                    outPixels[index] = withAlpha(shaded, Math.round(alpha * bodyOp * cutout));
+                } else if (effFgStyle == FG_MONO_WHITE) {
+                    float bodyOp = hasTonalLayers ? (0.68f + 0.32f * tone) : 1f;
+                    float whiteMix = Math.max(0f, Math.min(1f, 1f - (1f - tone) * 0.72f * depth));
+                    int shaded = mixRgb(0xC8D6E8, Color.WHITE, whiteMix, 255);
+                    outPixels[index] = withAlpha(shaded, Math.round(alpha * bodyOp * cutout));
                 } else {
+                    float baseOp = .60f + .30f * tintFactor;
+                    float bodyOp = hasTonalLayers ? (baseOp + (1f - baseOp) * smoothStep(0f, 1f, tone)) : 1f;
                     float spread = .5f + tintFactor;
                     int pearl = limit(Math.round(255 - (41 * (1f - tone) + 10 * sheen) * spread), 160, 255);
-                    pixels[index] = Color.argb(Math.round(alpha * opacity), pearl,
+                    outPixels[index] = Color.argb(Math.round(alpha * bodyOp * cutout), pearl,
                             Math.min(255, pearl + 3), Math.min(255, pearl + 7));
                 }
             }
         }
         Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-        result.setPixels(pixels, 0, width, 0, 0, width, height);
+        result.setPixels(outPixels, 0, width, 0, 0, width, height);
+        return result;
+    }
+
+    /** Single-pass directional alpha-edge and micro-luminance emboss for 3D carved glass feel. */
+    private static Bitmap applyForegroundEmboss(Bitmap source, int fgEmboss, int lightAngle) {
+        if (fgEmboss <= 0 || source == null || source.isRecycled()) return source;
+        int width = source.getWidth(), height = source.getHeight();
+        if (width < 3 || height < 3) return source;
+        int[] src = new int[width * height];
+        int[] dst = new int[width * height];
+        source.getPixels(src, 0, width, 0, 0, width, height);
+        float[] lv = lightVector(lightAngle);
+        int step = Math.max(1, Math.round(Math.min(width, height) * 0.011f));
+        int dx = Math.round(lv[0] * step);
+        int dy = Math.round(lv[1] * step);
+        if (dx == 0 && dy == 0) {
+            dx = lv[0] >= 0 ? step : -step;
+            dy = lv[1] >= 0 ? step : -step;
+        }
+        float strength = limit(fgEmboss, 0, 100) / 100f;
+        for (int y = 0, index = 0; y < height; y++) {
+            int yPos = limit(y + dy, 0, height - 1) * width;
+            int yNeg = limit(y - dy, 0, height - 1) * width;
+            for (int x = 0; x < width; x++, index++) {
+                int pixel = src[index];
+                int alpha = Color.alpha(pixel);
+                if (alpha == 0) continue;
+                int xPos = limit(x + dx, 0, width - 1);
+                int xNeg = limit(x - dx, 0, width - 1);
+                int pLit = src[yPos + xPos];
+                int pDark = src[yNeg + xNeg];
+                float aLit = Color.alpha(pLit) / 255f;
+                float aDark = Color.alpha(pDark) / 255f;
+                float lLit = luminance(pLit) / 255f * aLit;
+                float lDark = luminance(pDark) / 255f * aDark;
+                float edgeDiff = (aDark - aLit) * 0.90f + (lDark - lLit) * 0.35f;
+                if (Math.abs(edgeDiff) < 0.02f) {
+                    dst[index] = pixel;
+                    continue;
+                }
+                int r = Color.red(pixel), g = Color.green(pixel), b = Color.blue(pixel);
+                int outA = alpha;
+                if (edgeDiff > 0f) {
+                    float amt = Math.min(0.76f, edgeDiff * strength * 0.78f);
+                    r = Math.round(r + (255 - r) * amt);
+                    g = Math.round(g + (255 - g) * amt);
+                    b = Math.round(b + (255 - b) * amt);
+                    outA = limit(Math.round(alpha + (255 - alpha) * amt * 0.55f), 0, 255);
+                } else {
+                    float amt = Math.min(0.62f, -edgeDiff * strength * 0.62f);
+                    r = Math.round(r * (1f - amt) + 12 * amt);
+                    g = Math.round(g * (1f - amt) + 22 * amt);
+                    b = Math.round(b * (1f - amt) + 42 * amt);
+                }
+                dst[index] = Color.argb(outA, limit(r, 0, 255), limit(g, 0, 255), limit(b, 0, 255));
+            }
+        }
+        Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        result.setPixels(dst, 0, width, 0, 0, width, height);
         return result;
     }
 
@@ -890,16 +1088,19 @@ final class IconBackdrop {
     static void drawForegroundOnBackdrop(Canvas canvas, RectF bounds, Bitmap source, IconTone tone,
                                          IconBackdrop b, Paint fgPaint) {
         if (source == null || source.isRecycled() || bounds.isEmpty()) return;
-        RectF card = cardRect(bounds, b);
-        Path plate = buildPlatePath(card, b.corner, b.squircle);
+        boolean hasPlate = b.hasPlate();
+        RectF card = hasPlate ? cardRect(bounds, b) : bounds;
+        Path plate = hasPlate ? buildPlatePath(card, b.corner, b.squircle) : null;
         boolean glass = b.isGlass();
+        boolean outline = b.isOutline();
         boolean brandColor = false;
         int fgStyle = b.fgStyle;
-        Paint platePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        if (b.isEnabled()) {
+        Paint platePaint = hasPlate ? new Paint(Paint.ANTI_ALIAS_FLAG) : null;
+        if (hasPlate && !outline) {
             drawPlateShadow(canvas, bounds, card, plate, platePaint, b.shadow / 100f);
             if (glass) {
                 drawGlassFill(canvas, card, plate, platePaint, b, source);
+                drawGlassCaustics(canvas, card, plate, platePaint, b, source);
                 if (fgStyle == FG_AUTO) {
                     fgStyle = FG_FROSTED_WHITE;
                 }
@@ -913,6 +1114,9 @@ final class IconBackdrop {
                 }
             }
             drawInnerGlow(canvas, card, plate, platePaint, b, brandColor);
+            if (glass && b.specularSweep > 0) {
+                drawGlassSpecularSweep(canvas, card, plate, platePaint, b);
+            }
         }
         boolean lightTone = false, lightShadow = false;
         if (b.style == STYLE_BRAND && !brandColor && (fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO)) {
@@ -928,16 +1132,24 @@ final class IconBackdrop {
         } else if (lightTone) {
             foreground = toneLightForeground(source);
         } else {
-            foreground = transformForeground(source, fgStyle, b.fgTint);
+            foreground = transformForeground(source, fgStyle, b.fgTint, b.fgCustomColor);
+        }
+        if (b.fgEmboss > 0 && foreground != null && !foreground.isRecycled()) {
+            Bitmap embossed = applyForegroundEmboss(foreground, b.fgEmboss, b.lightAngle);
+            if (embossed != foreground) {
+                if (foreground != source) foreground.recycle();
+                foreground = embossed;
+            }
         }
         Bitmap drawn = foreground;
         int checkpoint = canvas.save();
         try {
-            canvas.clipPath(plate);
+            if (hasPlate) canvas.clipPath(plate);
+            else canvas.clipRect(bounds);
             float fit = Math.min(card.width() / source.getWidth(), card.height() / source.getHeight());
-            float scale = fit * b.iconScaleFactor() * (tone == null ? 1f : tone.scaleFactor());
+            float scale = fit * (hasPlate ? b.iconScaleFactor() : 1f) * (tone == null ? 1f : tone.scaleFactor());
             float hw = source.getWidth() * scale / 2f, hh = source.getHeight() * scale / 2f;
-            float[] offset = b.isEnabled() ? opticalOffset(source, card, hw * 2f, hh * 2f) : new float[]{0f, 0f};
+            float[] offset = hasPlate ? opticalOffset(source, card, hw * 2f, hh * 2f) : new float[]{0f, 0f};
             RectF dest = new RectF(
                     card.centerX() - hw + offset[0],
                     card.centerY() - hh + offset[1],
@@ -947,7 +1159,29 @@ final class IconBackdrop {
                 drawn = Bitmap.createScaledBitmap(foreground, Math.max(1, foreground.getWidth() / 2),
                         Math.max(1, foreground.getHeight() / 2), true);
             }
-            if (b.style == STYLE_DARK && b.ambientGlow > 0 && dest.width() >= 16f) {
+            if (b.fgGlow > 0 && dest.width() >= 16f) {
+                float glowStrength = b.fgGlow / 100f;
+                int glowColor;
+                if (fgStyle == FG_MONO_CUSTOM) {
+                    glowColor = boostGlowColor(b.fgCustomColor);
+                } else if (fgStyle == FG_MONO_WHITE || fgStyle == FG_FROSTED_WHITE) {
+                    glowColor = 0xFFDCEBFF;
+                } else if (fgStyle == FG_MONO_CHARCOAL) {
+                    glowColor = 0xFF64748B;
+                } else {
+                    glowColor = boostGlowColor(extractTintColor(source));
+                }
+                float ratio = 64f / Math.max(1, Math.max(drawn.getWidth(), drawn.getHeight()));
+                int sw = Math.max(1, Math.round(drawn.getWidth() * ratio));
+                int sh = Math.max(1, Math.round(drawn.getHeight() * ratio));
+                Bitmap small = Bitmap.createScaledBitmap(drawn, sw, sh, true);
+                try {
+                    drawAmbientGlowLayer(canvas, small, dest, 10.5f, glowColor, Math.round(135 * glowStrength));
+                    drawAmbientGlowLayer(canvas, small, dest, 4.2f, glowColor, Math.round(92 * glowStrength));
+                } finally {
+                    if (small != drawn) small.recycle();
+                }
+            } else if (b.style == STYLE_DARK && b.ambientGlow > 0 && dest.width() >= 16f) {
                 float glowStrength = b.ambientGlow / 100f;
                 int rawTint = extractTintColor(fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO ? foreground : source);
                 int glowColor = boostGlowColor(rawTint);
@@ -995,8 +1229,9 @@ final class IconBackdrop {
             if (b.isEnabled() && b.fgShadow > 0) {
                 float sh = b.fgShadow / 100f;
                 float[] lv = lightVector(b.lightAngle);
-                float dist = card.width() * (.006f + .020f * sh);
-                paint.setShadowLayer(card.width() * (.010f + .030f * sh), -lv[0] * dist, -lv[1] * dist,
+                float refSide = Math.min(card.width(), card.height());
+                float dist = refSide * (.006f + .020f * sh);
+                paint.setShadowLayer(refSide * (.010f + .030f * sh), -lv[0] * dist, -lv[1] * dist,
                         withAlpha(glass ? 0x04122B : 0x0B1727, limit(Math.round((glass ? 168 : 110) * sh), 0, 255)));
             } else if (lightShadow) {
                 paint.setShadowLayer(card.width() * .022f, 0, card.width() * .011f, 0x380B1729);
@@ -1007,8 +1242,10 @@ final class IconBackdrop {
             if (drawn != foreground && drawn != source) drawn.recycle();
             if (foreground != source) foreground.recycle();
         }
-        drawPlateRim(canvas, card, platePaint, b, brandColor);
-        if (glass && b.chromatic > 0) drawDispersion(canvas, card, platePaint, b);
+        if (hasPlate) {
+            drawPlateRim(canvas, card, platePaint, b, brandColor, source);
+            if (glass && b.chromatic > 0) drawDispersion(canvas, card, platePaint, b);
+        }
     }
 
     private static void drawPlateShadow(Canvas canvas, RectF bounds, RectF card, Path plate, Paint paint,
@@ -1247,18 +1484,101 @@ final class IconBackdrop {
         return withAlpha(rgb, limit(Math.round(peakAlpha * strength), 0, 255));
     }
 
+    private static void drawGlassCaustics(Canvas canvas, RectF card, Path plate, Paint paint,
+                                          IconBackdrop b, Bitmap source) {
+        if (!b.isGlass() || b.caustics <= 0) return;
+        float strength = b.caustics / 100f;
+        int rawTint = b.fgStyle == FG_MONO_CUSTOM ? b.fgCustomColor : extractTintColor(source);
+        int causticColor = boostGlowColor(rawTint);
+        float[] lv = lightVector(b.lightAngle);
+        float cx = card.centerX() - lv[0] * card.width() * 0.24f;
+        float cy = card.centerY() - lv[1] * card.height() * 0.28f;
+        int checkpoint = canvas.save();
+        try {
+            canvas.clipPath(plate);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.WHITE);
+            paint.setShader(new RadialGradient(cx, cy, card.width() * 0.62f,
+                    scaledAlpha(causticColor, 128, strength), withAlpha(causticColor, 0),
+                    Shader.TileMode.CLAMP));
+            canvas.drawPath(plate, paint);
+            float coreX = card.centerX() - lv[0] * card.width() * 0.32f;
+            float coreY = card.centerY() - lv[1] * card.height() * 0.35f;
+            int brightCore = mixRgb(causticColor, Color.WHITE, 0.38f, limit(Math.round(98 * strength), 0, 255));
+            paint.setShader(new RadialGradient(coreX, coreY, card.width() * 0.32f,
+                    brightCore, withAlpha(brightCore, 0), Shader.TileMode.CLAMP));
+            canvas.drawPath(plate, paint);
+        } finally {
+            paint.setShader(null);
+            canvas.restoreToCount(checkpoint);
+        }
+    }
+
+    private static void drawGlassSpecularSweep(Canvas canvas, RectF card, Path plate, Paint paint,
+                                               IconBackdrop b) {
+        if (!b.isGlass() || b.specularSweep <= 0) return;
+        float strength = b.specularSweep / 100f;
+        int checkpoint = canvas.save();
+        try {
+            canvas.clipPath(plate);
+            canvas.rotate(b.lightAngle, card.centerX(), card.centerY());
+            float w = card.width(), h = card.height();
+            RectF oval = new RectF(
+                    card.centerX() - w * 0.78f,
+                    card.top - h * 0.42f,
+                    card.centerX() + w * 0.78f,
+                    card.top + h * 0.46f);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.WHITE);
+            paint.setShader(new LinearGradient(
+                    card.centerX(), card.top,
+                    card.centerX(), card.top + h * 0.44f,
+                    new int[]{
+                        scaledAlpha(Color.WHITE, 126, strength),
+                        scaledAlpha(0xE8F7FF, 44, strength),
+                        0x00FFFFFF
+                    },
+                    new float[]{0f, 0.56f, 1f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawOval(oval, paint);
+        } finally {
+            paint.setShader(null);
+            canvas.restoreToCount(checkpoint);
+        }
+    }
+
     private static void drawPlateRim(Canvas canvas, RectF card, Paint paint, IconBackdrop b,
-                                     boolean brandColor) {
-        if (!b.isEnabled() || b.rim == 0) return;
+                                     boolean brandColor, Bitmap source) {
+        if (!b.hasPlate() || b.rim == 0) return;
         boolean glass = b.isGlass();
+        boolean outline = b.isOutline();
         float strength = b.rim / 100f;
-        float baseWidth = Math.max(.85f, card.width() * (glass ? .017f : .009f));
+        float baseWidth = Math.max(.85f, card.width() * (outline ? .028f : glass ? .017f : .009f));
         float width = Math.min(card.width() / 4f, Math.max(.65f, baseWidth * (b.rimWidth / 100f)));
         RectF edge = new RectF(card);
         edge.inset(width / 2f, width / 2f);
         Path rim = buildPlatePath(edge, b.corner, b.squircle);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(width);
+        if (outline) {
+            int baseColor;
+            if (b.glassTint == GLASS_TINT_BRAND) {
+                baseColor = boostGlowColor(extractTintColor(source));
+            } else if (b.glassTint == GLASS_TINT_CUSTOM) {
+                baseColor = b.customColor;
+            } else {
+                baseColor = 0xE8F4FF;
+            }
+            int lit = mixRgb(baseColor, Color.WHITE, 0.42f, limit(Math.round(244 * strength), 0, 255));
+            int mid = withAlpha(baseColor, limit(Math.round(138 * strength), 0, 255));
+            int tail = mixRgb(baseColor, Color.WHITE, 0.22f, limit(Math.round(204 * strength), 0, 255));
+            paint.setShader(directional(card, b.lightAngle,
+                    new int[]{lit, mid, scaledAlpha(baseColor, 76, strength), mid, tail},
+                    new float[]{0f, 0.25f, 0.5f, 0.75f, 1f}));
+            canvas.drawPath(rim, paint);
+            paint.setShader(null);
+            return;
+        }
         if (!glass) {
             if (b.style == STYLE_DARK && b.ambientGlow > 0) {
                 paint.setShader(directional(card, b.lightAngle,

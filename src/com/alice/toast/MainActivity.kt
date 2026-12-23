@@ -342,6 +342,7 @@ class MainActivity : ComponentActivity() {
                             onExportFile = requestExportFile,
                         )
                         SeriesSheet(appState)
+                        BackdropRecipeSheet(appState)
                         OverridesSheet(appState)
                         SettingsAboutSheet(appState)
                         SingleToneSheet(appState)

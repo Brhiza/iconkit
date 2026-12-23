@@ -55,8 +55,12 @@ internal data class BackdropQuickPreset(val name: String, val backdrop: IconBack
 internal val BACKDROP_QUICK_PRESETS = listOf(
     BackdropQuickPreset("无底板", IconBackdrop.NONE),
     BackdropQuickPreset("液态玻璃", IconBackdrop.HYPER_GLASS),
+    BackdropQuickPreset("水晶焦散", IconBackdrop.CRYSTAL_CAUSTICS),
     BackdropQuickPreset("清透原彩", IconBackdrop.CLEAR_GLASS),
     BackdropQuickPreset("烟熏暗玻", IconBackdrop.SMOKE_GLASS),
+    BackdropQuickPreset("极简细框", IconBackdrop.MINIMAL_FRAME),
+    BackdropQuickPreset("无底霓虹", IconBackdrop.NEON_NO_PLATE),
+    BackdropQuickPreset("纯色浮雕", IconBackdrop.MONET_MONO),
     BackdropQuickPreset("黑曜超椭圆", IconBackdrop.OBSIDIAN_SQUIRCLE),
     BackdropQuickPreset("曜石暗圆", IconBackdrop.OBSIDIAN_ROUND),
     BackdropQuickPreset("暗夜纯白", IconBackdrop.OBSIDIAN_MONO),
@@ -70,6 +74,12 @@ internal val GLASS_TINTS = listOf(
     "冰蓝" to IconBackdrop.GLASS_TINT_ICE,
     "烟熏" to IconBackdrop.GLASS_TINT_SMOKE,
     "微染" to IconBackdrop.GLASS_TINT_BRAND,
+    "自选色" to IconBackdrop.GLASS_TINT_CUSTOM,
+)
+
+internal val OUTLINE_TINTS = listOf(
+    "霜白" to IconBackdrop.GLASS_TINT_CLEAR,
+    "品牌色" to IconBackdrop.GLASS_TINT_BRAND,
     "自选色" to IconBackdrop.GLASS_TINT_CUSTOM,
 )
 
@@ -103,7 +113,10 @@ internal val FOREGROUND_MATERIALS = listOf(
     "淡彩" to IconBackdrop.FG_TINTED_GLASS,
     "纯白" to IconBackdrop.FG_MONO_WHITE,
     "深炭" to IconBackdrop.FG_MONO_CHARCOAL,
+    "自选纯色" to IconBackdrop.FG_MONO_CUSTOM,
 )
+
+internal val NO_PLATE_FOREGROUND_MATERIALS = FOREGROUND_MATERIALS.filter { it.second != IconBackdrop.FG_AUTO }
 
 internal data class BackdropShape(val label: String, val corner: Int, val squircle: Boolean = false)
 
@@ -133,6 +146,7 @@ internal fun ExportDialog.shortTitle(vivoCompat192: Boolean): String = when (thi
 }
 
 internal fun IconBackdrop.copy(
+    style: Int = this.style,
     corner: Int = this.corner,
     iconScale: Int = this.iconScale,
     outerInset: Int = this.outerInset,
@@ -156,10 +170,16 @@ internal fun IconBackdrop.copy(
     fgTint: Int = this.fgTint,
     fgShadow: Int = this.fgShadow,
     ambientGlow: Int = this.ambientGlow,
+    fgCustomColor: Int = this.fgCustomColor,
+    fgEmboss: Int = this.fgEmboss,
+    fgGlow: Int = this.fgGlow,
+    caustics: Int = this.caustics,
+    specularSweep: Int = this.specularSweep,
 ): IconBackdrop = IconBackdrop(
     style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
     glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
     lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, ambientGlow,
+    fgCustomColor, fgEmboss, fgGlow, caustics, specularSweep,
 )
 
 internal fun formatAngleLabel(angle: Int): String = when (((angle % 360) + 360) % 360) {
@@ -237,8 +257,14 @@ internal fun BackdropColorSwatches(selected: Int, onSelect: (Int) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun BackdropColorPicker(selected: Int, defaultColor: Int = IconBackdrop.DEFAULT_CUSTOM_COLOR, onSelect: (Int) -> Unit) {
+internal fun BackdropColorPicker(
+    selected: Int,
+    defaultColor: Int = IconBackdrop.DEFAULT_CUSTOM_COLOR,
+    wallpaperColors: List<Int> = emptyList(),
+    onSelect: (Int) -> Unit,
+) {
     val colors = OrangeTheme.colors
     val hsv = FloatArray(3)
     android.graphics.Color.colorToHSV(selected, hsv)
@@ -249,6 +275,46 @@ internal fun BackdropColorPicker(selected: Int, defaultColor: Int = IconBackdrop
     val displayHue = if (hsv[1] > 0.02f) hsv[0] else savedHue
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        if (wallpaperColors.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OrangeText(
+                    "壁纸取色",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textSecondary,
+                )
+                wallpaperColors.forEachIndexed { idx, value ->
+                    val checked = selected == value
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .selectable(selected = checked, role = Role.RadioButton, onClick = {
+                                val nextHsv = FloatArray(3)
+                                android.graphics.Color.colorToHSV(value, nextHsv)
+                                if (nextHsv[1] > 0.02f) savedHue = nextHsv[0]
+                                onSelect(value)
+                            })
+                            .semantics { contentDescription = "壁纸色 ${idx + 1}" },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (checked) {
+                            Box(Modifier.size(28.dp).border(2.dp, colors.textPrimary, CircleShape))
+                        }
+                        Box(
+                            Modifier
+                                .size(22.dp)
+                                .background(Color(value), CircleShape)
+                                .border(1.dp, colors.textPrimary.copy(alpha = .24f), CircleShape),
+                        )
+                    }
+                }
+            }
+        }
         BackdropColorSwatches(selected) { swatch ->
             val nextHsv = FloatArray(3)
             android.graphics.Color.colorToHSV(swatch, nextHsv)

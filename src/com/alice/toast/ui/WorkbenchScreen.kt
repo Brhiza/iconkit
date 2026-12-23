@@ -390,7 +390,11 @@ private fun StyleQuickBar(
                     backdrop.isEnabled || state.inlineAppearanceTab == AppearanceTab.BACKDROP
                 }
                 OrangeChip(
-                    label = if (backdrop.isEnabled) "底板 · ${backdrop.styleName()}" else "底板",
+                    label = when {
+                        backdrop.hasPlate() -> "底板 · ${backdrop.styleName()}"
+                        backdrop.hasForegroundEffect() -> "无底板 · ${backdrop.foregroundTag()}"
+                        else -> "底板"
+                    },
                     selected = active,
                     enabled = !state.exportBusy,
                     minHeight = 32.dp,
