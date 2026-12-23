@@ -301,6 +301,28 @@ class CheckThemes {
                 && "resolved_iconf77dd4e4".equals(fullColor.get("com.coloros.soundrecorder")),
                 "COLOR 应救回系统多图包兜底: " + fullColor);
 
+        // Verify vendor system package priority classification.
+        check(ThemeArchive.isVendorSystemKey(ThemeArchive.Format.ITZ, "com.vivo.globalsearch")
+                && ThemeArchive.isVendorSystemKey(ThemeArchive.Format.ITZ, "com.bbk.calculator")
+                && ThemeArchive.isVendorSystemKey(ThemeArchive.Format.ITZ_COMPAT, "com.android.dialer")
+                && ThemeArchive.isVendorSystemKey(ThemeArchive.Format.MAGISK_VIVO, "com.iqoo.secure")
+                && !ThemeArchive.isVendorSystemKey(ThemeArchive.Format.ITZ, "com.tencent.mm"),
+                "ITZ 厂商系统包优先级判定异常");
+        check(ThemeArchive.isVendorSystemKey(ThemeArchive.Format.MTZ, "status_bar_toggle_lock")
+                && ThemeArchive.isVendorSystemKey(ThemeArchive.Format.MTZ, "com.miui.calculator")
+                && ThemeArchive.isVendorSystemKey(ThemeArchive.Format.MAGISK, "com.xiaomi.market")
+                && !ThemeArchive.isVendorSystemKey(ThemeArchive.Format.MTZ, "com.vivo.globalsearch"),
+                "MTZ/MAGISK 厂商系统包优先级判定异常");
+        check(ThemeArchive.isVendorSystemKey(ThemeArchive.Format.HNT, "com.hihonor.contacts")
+                && ThemeArchive.isVendorSystemKey(ThemeArchive.Format.HWT, "com.huawei.browser")
+                && ThemeArchive.isVendorSystemKey(ThemeArchive.Format.HWT, "com.example.android.notepad")
+                && !ThemeArchive.isVendorSystemKey(ThemeArchive.Format.HNT, "com.miui.calculator"),
+                "HWT/HNT 厂商系统包优先级判定异常");
+        check(ThemeArchive.isVendorSystemKey(ThemeArchive.Format.COLOR, "com.coloros.soundrecorder")
+                && ThemeArchive.isVendorSystemKey(ThemeArchive.Format.COLOR, "com.heytap.themestore")
+                && !ThemeArchive.isVendorSystemKey(ThemeArchive.Format.ZIP, "com.android.contacts"),
+                "COLOR/ZIP 厂商系统包优先级判定异常");
+
         // Test every format including case-insensitive deduplication.
         Map<String, String> sampleIcons = new LinkedHashMap<>();
         sampleIcons.put("com.synology.DSfile", "ds_upper");

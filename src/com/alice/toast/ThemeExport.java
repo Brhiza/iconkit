@@ -86,7 +86,8 @@ final class ThemeExport implements ThemeArchive.Renderer {
 
     private static LinkedHashMap<String,String> prioritize(Map<String,String> icons,
                                                           Map<String,String> choices,
-                                                          Set<String> visible) {
+                                                          Set<String> visible,
+                                                          ThemeArchive.Format format) {
         LinkedHashMap<String,String> ordered=new LinkedHashMap<>();
         Set<String> chosenKeys=new HashSet<>();
         for(String flat:choices.keySet()) {
@@ -105,6 +106,10 @@ final class ThemeExport implements ThemeArchive.Renderer {
         }
         for(Map.Entry<String,String> e:icons.entrySet()) {
             if(!ordered.containsKey(e.getKey()) && visibleKeys.contains(e.getKey()))
+                ordered.put(e.getKey(),e.getValue());
+        }
+        for(Map.Entry<String,String> e:icons.entrySet()) {
+            if(!ordered.containsKey(e.getKey()) && ThemeArchive.isVendorSystemKey(format,e.getKey()))
                 ordered.put(e.getKey(),e.getValue());
         }
         for(Map.Entry<String,String> e:icons.entrySet()) {
@@ -191,7 +196,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             LinkedHashMap<String,String> supplemented=ThemeArchive.supplementSystemSlots(
                     format,resolved,export.catalog::availableDrawable,installedPackages);
             LinkedHashMap<String,String> expanded=ThemeArchive.expandAliases(format,supplemented);
-            LinkedHashMap<String,String> icons=prioritize(expanded,choices,visible);
+            LinkedHashMap<String,String> icons=prioritize(expanded,choices,visible,format);
             conflicts.removeIf(icons::containsKey);
             if(icons.isEmpty()) throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
             export.total=Math.min(icons.size(),format.maxIcons());
