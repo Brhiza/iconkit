@@ -59,6 +59,13 @@ internal fun SingleToneSheet(state: ToastAppState) {
     val previewTone = remember(scale, brightness, warmth, saturation, contrast) {
         IconTone(brightness, warmth, saturation, contrast, scale, false, false)
     }
+    val previewRenderedTone = remember(previewTone, state.toneProfile.global, target.key) {
+        if (state.toneProfile.global.applies(target.key) && state.toneProfile.global.hasPixelEffect()) {
+            previewTone.withForegroundFrom(state.toneProfile.global)
+        } else {
+            previewTone
+        }
+    }
     val refKey = remember(state.library, target.key) {
         state.sampleToastKeys(4).firstOrNull { it != target.key } ?: target.key
     }
@@ -75,7 +82,7 @@ internal fun SingleToneSheet(state: ToastAppState) {
             )
         },
     ) {
-        val singleGlassWall = !darkBg && state.toneProfile.backdrop.useGlassShowcase()
+        val singleGlassWall = !darkBg && IconBackdrop.needsDarkPreview(state.toneProfile.backdrop, state.toneProfile.global)
         val singleDarkText = darkBg || singleGlassWall
         val stageContent: @Composable () -> Unit = {
             Row(
@@ -105,7 +112,7 @@ internal fun SingleToneSheet(state: ToastAppState) {
                     ToastIconImage(
                         state.iconLoader,
                         target.key,
-                        previewTone,
+                        previewRenderedTone,
                         68.dp,
                         backdrop = state.toneProfile.resolveBackdrop(target.key),
                     )
