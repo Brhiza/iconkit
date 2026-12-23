@@ -28,7 +28,13 @@ Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘�
 python3 framework/export_themes.py input.apk output.hwt --title 吐司拟物 --author Brhiza --version 1.9.8
 ```
 
-产物均写入完整 Local File Header（无 Data Descriptor）、DOS 属性与显式空目录项，并自动去重大小写冲突包名、读取 `assets/aliases.tsv` 归并渠道别名、按厂商上限控容（HNT ≤96 MiB、HWT ≤192 MiB、ITZ ≤2000 图 / ≤240 MiB、MTZ/THEME ≤240 MiB）。HWT、HNT、ITZ 额外按完整 Activity 类名救回同包多图应用；ColorOS 使用 `oppo_default_wallpaper.jpg`/`oppo_default_keyguard_wallpaper.jpg` 并支持 `--color-editor` 指定 `EditorVersion`（默认 `16000`，手机端自动读取 `ro.oplus.theme.version`）；MTZ 与 Magisk 内嵌 `transform_config.xml`，MTZ 补齐 `en_US_*` 预览图。ITZ 默认 320 px（每边留 34 px），加 `--vivo-compat` 导出 192 px；可用 `--max-icons` 指定更小的图标数量上限。导出后导入系统并在「混搭」中只选「图标」。
+产物均写入完整 Local File Header（无 Data Descriptor）、DOS 属性与显式空目录项，并自动去重大小写冲突包名、读取 `assets/aliases.tsv` 归并渠道别名、按厂商上限控容（HNT ≤96 MiB、HWT ≤192 MiB、ITZ ≤2000 图 / ≤240 MiB、MTZ/THEME ≤240 MiB）。HWT、HNT、ITZ、MTZ 与 Magisk 额外按完整 Activity 类名救回同包多图应用；ColorOS 使用 `oppo_default_wallpaper.jpg`/`oppo_default_keyguard_wallpaper.jpg`、`<packageInfo>` 仅声明真实存在的 `icons` 与 `wallpaper` 模块，并支持 `--color-editor` 指定 `EditorVersion`（默认 `16000`，手机端自动读取 `ro.oplus.theme.version`）；MTZ 与 Magisk（非 vivo 320 px 模式下）输出 256 px、内嵌 `transform_config.xml` 并自动补齐 HyperOS 11 组历史系统别名，MTZ 额外写入最小空 ZIP `com.miui.home` 占位及 `en_US_*` 预览图；HWT/HNT 默认导出纯 ASCII 下划线文件名（防商店按时间戳重复新建），采用 2160×2160 方形主壁纸并补齐折叠屏/平板横屏与组件预览图，HNT 省略 `<screen>` 标签以兼容双屏；ITZ 默认 320 px（每边留 34 px），加 `--vivo-compat` 导出 192 px；可用 `--max-icons` 指定更小的图标数量上限。导出后导入系统并在「混搭」中只选「图标」。
+
+可用独立体检工具对导出包执行跨厂商合规检查（对标 HomeTint、VFont、originos-itz-theme-studio、android-theme-tool、miui-perfect-icons）：
+
+```sh
+python3 tools/audit_themes.py output.hwt output.itz output.mtz output.theme [--color-editor 16000] [--strict] [--json]
+```
 
 输出文件名以 `magisk.zip` 结尾（或加 `--magisk`）可导出 Magisk / KernelSU / APatch 通用模块（自动识别 MIUI / HyperOS 与 OriginOS，安全清理小米应用商店云图标缓存而不锁目录）；加 `--vivo-style` 输出 320 px 留边版本。
 

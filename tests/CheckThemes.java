@@ -159,11 +159,51 @@ class CheckThemes {
         };
         check(ThemeArchive.Format.ITZ.canvas() == 320 && ThemeArchive.Format.ITZ.inset() == 34, "ITZ 画布异常");
         check(ThemeArchive.Format.ITZ_COMPAT.canvas() == 192 && ThemeArchive.Format.ITZ_COMPAT.inset() == 0, "ITZ_COMPAT 画布异常");
-        check(ThemeArchive.Format.MAGISK.canvas() == 192 && ThemeArchive.Format.MAGISK.inset() == 0 && ThemeArchive.Format.MAGISK.magisk(), "MAGISK 参数异常");
-        check(ThemeArchive.Format.MAGISK_VIVO.canvas() == 320 && ThemeArchive.Format.MAGISK_VIVO.inset() == 34 && ThemeArchive.Format.MAGISK_VIVO.magisk(), "MAGISK_VIVO 参数异常");
+        check(ThemeArchive.Format.MTZ.canvas() == 256 && ThemeArchive.Format.MTZ.supportsActivityNames(), "MTZ 参数异常");
+        check(ThemeArchive.Format.MAGISK.canvas() == 256 && ThemeArchive.Format.MAGISK.inset() == 0
+                && ThemeArchive.Format.MAGISK.magisk() && ThemeArchive.Format.MAGISK.supportsActivityNames(), "MAGISK 参数异常");
+        check(ThemeArchive.Format.MAGISK_VIVO.canvas() == 320 && ThemeArchive.Format.MAGISK_VIVO.inset() == 34
+                && ThemeArchive.Format.MAGISK_VIVO.magisk() && ThemeArchive.Format.MAGISK_VIVO.supportsActivityNames(), "MAGISK_VIVO 参数异常");
+        check(!ThemeArchive.Format.COLOR.supportsActivityNames() && !ThemeArchive.Format.ZIP.supportsActivityNames(),
+                "COLOR/ZIP 不应启用 Activity 名导出");
         check(ThemeArchive.Format.HNT.maxBytes() == 96L * 1024 * 1024, "HNT 体积上限异常");
         check(ThemeArchive.Format.HWT.maxBytes() == 192L * 1024 * 1024, "HWT 体积上限异常");
         check(ThemeArchive.Format.ITZ.maxIcons() == 2000, "ITZ 数量上限异常");
+
+        // Verify Huawei/Honor ASCII filenames (no hyphens or non-ASCII characters).
+        check(ThemeArchive.suggestedFileName("toast-light", ThemeArchive.Format.HWT).matches("^[A-Za-z0-9_]+\\.hwt$"),
+                "HWT 文件名须为纯 ASCII 下划线");
+        check(ThemeArchive.suggestedFileName("吐司-玻璃", ThemeArchive.Format.HNT).matches("^[A-Za-z0-9_]+\\.hnt$"),
+                "HNT 文件名须为纯 ASCII 下划线");
+        check("toast-320.itz".equals(ThemeArchive.suggestedFileName("toast", ThemeArchive.Format.ITZ)), "ITZ 文件名异常");
+        check("toast-192.itz".equals(ThemeArchive.suggestedFileName("toast", ThemeArchive.Format.ITZ_COMPAT)), "ITZ_COMPAT 文件名异常");
+        check("toast-magisk.zip".equals(ThemeArchive.suggestedFileName("toast", ThemeArchive.Format.MAGISK)), "MAGISK 文件名异常");
+
+        // Verify HyperOS 11 legacy alias expansion rules.
+        Map<String, String> hyperSrc = new LinkedHashMap<>();
+        hyperSrc.put("com.android.contacts.activities.TwelveKeyDialer", "dial");
+        hyperSrc.put("com.miui.weather2", "weather");
+        hyperSrc.put("com.miui.gallery", "gallery");
+        hyperSrc.put("com.android.gallery3d", "gallery3d");
+        hyperSrc.put("com.xiaomi.market", "market");
+        hyperSrc.put("com.wali.miui.networkassistant", "net");
+        hyperSrc.put("com.xiaomi.scanner", "scan");
+        hyperSrc.put("com.miui.calculator", "calc");
+        hyperSrc.put("com.xiaomi.misettings", "settings");
+        hyperSrc.put("com.miui.themestore", "theme");
+        hyperSrc.put("com.miui.securitymanager", "sec");
+        hyperSrc.put("com.miui.supermarket", "explicit_market");
+        LinkedHashMap<String, String> mtzExpanded = ThemeArchive.expandAliases(ThemeArchive.Format.MTZ, hyperSrc);
+        check(mtzExpanded.size() == 22, "HyperOS 应补齐 10 个缺失别名并保留显式映射，实际 " + mtzExpanded.size());
+        check("explicit_market".equals(mtzExpanded.get("com.miui.supermarket")), "已有显式别名不应被覆盖");
+        check("weather".equals(mtzExpanded.get("com.miui.weather")) && "sec".equals(mtzExpanded.get("com.miui.securitycenter")),
+                "HyperOS 别名映射错误");
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.MTZ, mtzExpanded).equals(mtzExpanded), "HyperOS 别名扩展须幂等");
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK, hyperSrc).size() == 22, "MAGISK 应扩展 HyperOS 别名");
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK_VIVO, hyperSrc).size() == hyperSrc.size(),
+                "MAGISK_VIVO 不应扩展 HyperOS 别名");
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.HWT, hyperSrc).size() == hyperSrc.size(),
+                "非小米格式不应扩展 HyperOS 别名");
 
         // Test every format including case-insensitive deduplication.
         Map<String, String> sampleIcons = new LinkedHashMap<>();
@@ -182,28 +222,43 @@ class CheckThemes {
                 check("12.0.0".equals(tagText(root, "version")), "HWT 引擎版本异常");
                 check("Toast Test 1.0".equals(tagText(root, "title")), "HWT 英文标题不应写死");
                 check(outer.containsKey("wallpaper/home_wallpaper_0.jpg") && outer.containsKey("wallpaper/unlock_wallpaper_0.jpg"), "HWT 缺少壁纸");
-                check(outer.containsKey("unlock/theme.xml") && outer.containsKey("preview/cover.jpg") && outer.containsKey("preview/preview_land_icons_0.jpg"), "HWT 缺少锁屏或预览");
+                check(outer.containsKey("unlock/theme.xml") && outer.containsKey("preview/cover.jpg")
+                        && outer.containsKey("preview/preview_widget_1.jpg")
+                        && outer.containsKey("preview/preview_land_icons_0.jpg")
+                        && outer.containsKey("preview/preview_land_unlock_0.jpg")
+                        && outer.containsKey("preview/preview_land_widget_0.jpg"), "HWT 缺少锁屏或横竖屏预览");
             }
             if (f == ThemeArchive.Format.HNT) {
                 Element root = parseXml(outer.get("description.xml")).getDocumentElement();
                 check("HnTheme".equals(root.getTagName()), "HNT 根节点异常");
                 check("12.0.0".equals(tagText(root, "version")), "HNT 引擎版本异常");
+                check(root.getElementsByTagName("screen").getLength() == 0, "HNT 不应包含 <screen> 标签");
                 String extra = tagText(root, "extra");
                 check(extra.contains("\"extraContentFlag\":\"0\"") && extra.contains("\"zh\"") && extra.contains("\"en\""), "HNT extra JSON 异常: " + extra);
-                // Verify strict HnTheme child element order.
+                // Verify strict HnTheme child element order without <screen>.
                 List<String> order = new ArrayList<>();
                 NodeList kids = root.getChildNodes();
                 for (int i = 0; i < kids.getLength(); i++) {
                     if (kids.item(i) instanceof Element) order.add(((Element) kids.item(i)).getTagName());
                 }
-                check(order.equals(List.of("title", "designer", "screen", "version", "briefInfo", "extra")), "HNT 标签顺序异常: " + order);
-                check(outer.containsKey("wallpaper/home_wallpaper_0.jpg") && outer.containsKey("unlock/theme.xml") && outer.containsKey("preview/cover.jpg"), "HNT 缺少完整主题壳文件");
+                check(order.equals(List.of("title", "designer", "version", "briefInfo", "extra")), "HNT 标签顺序异常: " + order);
+                check(outer.containsKey("wallpaper/home_wallpaper_0.jpg") && outer.containsKey("unlock/theme.xml")
+                        && outer.containsKey("preview/cover.jpg")
+                        && outer.containsKey("preview/preview_widget_1.jpg")
+                        && outer.containsKey("preview/preview_land_unlock_0.jpg")
+                        && outer.containsKey("preview/preview_land_widget_0.jpg"), "HNT 缺少完整主题壳文件");
             }
             if (f == ThemeArchive.Format.COLOR) {
                 Element root = parseXml(outer.get("themeInfo.xml")).getDocumentElement();
                 check("OplusSmartPhoneThemeInfo".equals(root.getTagName()), "COLOR 根节点异常");
                 check("16000".equals(tagText(root, "EditorVersion")), "COLOR 默认 EditorVersion 异常: " + tagText(root, "EditorVersion"));
                 check(root.getElementsByTagName("packageInfo").getLength() == 1, "COLOR 缺少 packageInfo");
+                NodeList pkgNodes = ((Element) root.getElementsByTagName("packageInfo").item(0)).getElementsByTagName("package");
+                Set<String> declared = new HashSet<>();
+                for (int i = 0; i < pkgNodes.getLength(); i++) {
+                    declared.add(((Element) pkgNodes.item(i)).getAttribute("name"));
+                }
+                check(declared.equals(Set.of("icons", "wallpaper")), "COLOR packageInfo 不应声明 picture 等幽灵模块: " + declared);
                 check(root.getElementsByTagName("PackageName").getLength() == 1, "COLOR 缺少 PackageName");
                 check(tagText(root, "LastModifyTime").matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"), "COLOR 时间格式异常");
                 Map<String, byte[]> wall = entries(outer.get("wallpaper"), "COLOR:wallpaper");
@@ -222,7 +277,11 @@ class CheckThemes {
                         && outer.containsKey("preview/preview_launcher_0.jpg")
                         && outer.containsKey("preview/en_US_icons_0.jpg")
                         && outer.containsKey("preview/en_US_launcher_0.jpg")
-                        && outer.containsKey("preview/preview_lockscreen_0.jpg"), "MTZ 缺少壁纸或预览");
+                        && outer.containsKey("preview/preview_lockscreen_0.jpg")
+                        && outer.containsKey("com.miui.home"), "MTZ 缺少壁纸、预览或 com.miui.home");
+                byte[] homeZip = outer.get("com.miui.home");
+                check(homeZip.length == 22 && homeZip[0] == 'P' && homeZip[1] == 'K' && homeZip[2] == 5 && homeZip[3] == 6,
+                        "MTZ com.miui.home 须为 22 字节最小合法空 ZIP");
                 check(images.containsKey("transform_config.xml"), "MTZ icons 缺少 transform_config.xml");
                 check("IconTransform".equals(parseXml(images.get("transform_config.xml")).getDocumentElement().getTagName()),
                         "MTZ transform_config.xml 根节点异常");

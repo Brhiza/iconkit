@@ -13,6 +13,27 @@ public final class ThemeArchive {
     private static final Pattern VALID_NAME = Pattern.compile("[a-zA-Z0-9_$]+(\\.[a-zA-Z0-9_$]+)*");
     private static final Pattern EDITOR_VERSION = Pattern.compile("[0-9]{4,6}");
     private static final String ENGINE_VERSION = "12.0.0";
+    private static final byte[] EMPTY_ZIP = new byte[]{
+            0x50, 0x4B, 0x05, 0x06,
+            0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00
+    };
+    private static final String[][] HYPEROS_ALIASES = new String[][]{
+            {"com.android.contacts.activities.TwelveKeyDialer", "com.android.contacts.TwelveKeyDialer"},
+            {"com.miui.weather2", "com.miui.weather"},
+            {"com.miui.gallery", "com.android.gallery"},
+            {"com.android.gallery3d", "com.cooliris.media"},
+            {"com.xiaomi.market", "com.miui.supermarket"},
+            {"com.wali.miui.networkassistant", "com.android.monitor"},
+            {"com.xiaomi.scanner", "com.miui.barcodescanner"},
+            {"com.miui.calculator", "com.android.calculator2"},
+            {"com.xiaomi.misettings", "com.android.settings"},
+            {"com.miui.themestore", "com.android.thememanager"},
+            {"com.miui.securitymanager", "com.miui.securitycenter"}
+    };
     private static final String MIUI_TRANSFORM_CONFIG =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             + "<IconTransform>\n"
@@ -63,9 +84,9 @@ public final class ThemeArchive {
 
         public boolean vivo() { return this == ITZ || this == ITZ_COMPAT; }
         public boolean magisk() { return this == MAGISK || this == MAGISK_VIVO; }
-        public int canvas() { return (this == ITZ || this == MAGISK_VIVO) ? 320 : 192; }
+        public int canvas() { return (this == ITZ || this == MAGISK_VIVO) ? 320 : (this == MTZ || this == MAGISK) ? 256 : 192; }
         public int inset() { return (this == ITZ || this == MAGISK_VIVO) ? 34 : this == HNT ? 10 : 0; }
-        public boolean supportsActivityNames() { return this == HWT || this == HNT || vivo(); }
+        public boolean supportsActivityNames() { return this == HWT || this == HNT || vivo() || this == MTZ || magisk(); }
         boolean nested() { return !vivo() && this != ZIP; }
 
         public long maxBytes() {
@@ -352,6 +373,40 @@ public final class ThemeArchive {
         return value;
     }
 
+    public static LinkedHashMap<String, String> expandAliases(Format format, Map<String, String> icons) {
+        LinkedHashMap<String, String> out = new LinkedHashMap<>(icons);
+        if (format != Format.MTZ && format != Format.MAGISK) {
+            return out;
+        }
+        Set<String> existingLower = new HashSet<>();
+        for (String key : out.keySet()) {
+            existingLower.add(key.toLowerCase(Locale.ROOT));
+        }
+        for (String[] pair : HYPEROS_ALIASES) {
+            String src = pair[0];
+            String alias = pair[1];
+            String value = icons.get(src);
+            if (value != null && existingLower.add(alias.toLowerCase(Locale.ROOT))) {
+                out.put(alias, value);
+            }
+        }
+        return out;
+    }
+
+    public static String suggestedFileName(String prefix, Format format) {
+        String rawPrefix = prefix == null ? "" : prefix;
+        if (format == Format.HWT || format == Format.HNT) {
+            String clean = rawPrefix.replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_+|_+$", "");
+            if (clean.isEmpty()) clean = "toast";
+            return clean + "_custom." + format.suffix;
+        }
+        String suffixTag = format == Format.ITZ ? "-320."
+                : format == Format.ITZ_COMPAT ? "-192."
+                : format.magisk() ? "-magisk."
+                : "-custom.";
+        return rawPrefix + suffixTag + format.suffix;
+    }
+
     private static String normalizeEditorVersion(String raw) {
         if (raw == null) return DEFAULT_COLOR_EDITOR_VERSION;
         String trimmed = raw.trim();
@@ -444,7 +499,6 @@ public final class ThemeArchive {
                 return header + "<HnTheme>\n"
                         + "  <title>" + title + "</title>\n"
                         + "  <designer>" + by + "</designer>\n"
-                        + "  <screen>WQHD</screen>\n"
                         + "  <version>" + ENGINE_VERSION + "</version>\n"
                         + "  <briefInfo>" + title + "</briefInfo>\n"
                         + "  <extra>" + xml(extraJson) + "</extra>\n"
@@ -472,7 +526,6 @@ public final class ThemeArchive {
                         + "  <packageInfo>\n"
                         + "    <package name=\"icons\" version=\"001\"/>\n"
                         + "    <package name=\"wallpaper\" version=\"001\"/>\n"
-                        + "    <package name=\"picture\" version=\"001\"/>\n"
                         + "  </packageInfo>\n"
                         + "  <resolutionInfo>\n"
                         + "    <resolution>2400*1080</resolution>\n"
@@ -592,7 +645,7 @@ public final class ThemeArchive {
             outer.setLimits(Integer.MAX_VALUE, format.maxBytes());
             if (format == Format.HWT || format == Format.HNT) {
                 byte[] lockWall = renderWallpaper(renderer, 1080, 2160, true, false);
-                outer.putBytes("wallpaper/home_wallpaper_0.jpg", renderWallpaper(renderer, 1080, 2160, false, false), false);
+                outer.putBytes("wallpaper/home_wallpaper_0.jpg", renderWallpaper(renderer, 2160, 2160, false, false), false);
                 outer.putBytes("wallpaper/unlock_wallpaper_0.jpg", lockWall, false);
                 outer.putBytes("unlock/theme.xml", HUAWEI_UNLOCK.getBytes(StandardCharsets.UTF_8), true);
                 outer.putBytes("preview/cover.jpg", renderPreview(renderer, 0, 3, 5, 1080, 1920, false), false);
@@ -603,7 +656,10 @@ public final class ThemeArchive {
                 outer.putBytes("preview/preview_icons_1.jpg", renderPreview(renderer, 32, 4, 8, 1080, 2160, false), false);
                 outer.putBytes("preview/preview_unlock_0.jpg", lockWall, false);
                 outer.putBytes("preview/preview_widget_0.jpg", renderPreview(renderer, 0, 4, 6, 1080, 2160, false), false);
+                outer.putBytes("preview/preview_widget_1.jpg", renderPreview(renderer, 24, 4, 6, 1080, 2160, false), false);
                 outer.putBytes("preview/preview_land_icons_0.jpg", renderPreview(renderer, 0, 6, 4, 2560, 1600, false), false);
+                outer.putBytes("preview/preview_land_unlock_0.jpg", renderWallpaper(renderer, 2560, 1600, true, false), false);
+                outer.putBytes("preview/preview_land_widget_0.jpg", renderPreview(renderer, 24, 6, 4, 2560, 1600, false), false);
                 outer.putBytes("description.xml",
                         metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
             } else if (format == Format.COLOR) {
@@ -645,6 +701,7 @@ public final class ThemeArchive {
                 outer.putBytes("preview/en_US_icons_0.jpg", preview0, false);
                 outer.putBytes("preview/en_US_launcher_0.jpg", preview0, false);
                 outer.putBytes("preview/preview_lockscreen_0.jpg", lockWall, false);
+                outer.putBytes("com.miui.home", EMPTY_ZIP, false);
             } else if (format.vivo()) {
                 byte[] lockWall = renderWallpaper(renderer, 1080, 2376, true, false);
                 outer.putBytes("description.xml",
@@ -676,6 +733,7 @@ public final class ThemeArchive {
                         MAGISK_UNINSTALL.getBytes(StandardCharsets.UTF_8), true);
             }
 
+            Map<String, String> effectiveIcons = expandAliases(format, icons);
             int[] stats;
             if (format.nested()) {
                 long remaining = format.maxBytes() == Long.MAX_VALUE
@@ -685,7 +743,7 @@ public final class ThemeArchive {
                 ThemeZip inner = new ThemeZip(new FileOutputStream(iconsTmp));
                 try {
                     inner.setLimits(Integer.MAX_VALUE, remaining);
-                    stats = writeIcons(inner, format, icons, renderer, remaining);
+                    stats = writeIcons(inner, format, effectiveIcons, renderer, remaining);
                     if (stats[0] == 0) {
                         throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
                     }
@@ -700,7 +758,7 @@ public final class ThemeArchive {
                     throw new IOException("导出主题包超过厂商单包容量上限，请选择「仅本机应用」重试");
                 }
             } else {
-                stats = writeIcons(outer, format, icons, renderer, format.maxBytes());
+                stats = writeIcons(outer, format, effectiveIcons, renderer, format.maxBytes());
                 if (stats[0] == 0) {
                     throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
                 }
