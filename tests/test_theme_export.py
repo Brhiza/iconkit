@@ -58,6 +58,9 @@ def _build_synthetic_apk(apk_path: Path):
   <item component="ComponentInfo{com.heytap.themestore/com.heytap.themestore.Main}" drawable="icon9f79cdd9" />
   <item component="ComponentInfo{com.coloros.soundrecorder/oppo.multimedia.soundrecorder.RecorderActivity}" drawable="iconf77dd4e4" />
   <item component="ComponentInfo{com.coloros.soundrecorder/oplus.multimedia.soundrecorder.filebrowser.BrowseFile}" drawable="icon2cdf3b19" />
+  <item component="ComponentInfo{com.miui.fm/com.miui.fm.Main}" drawable="fm" />
+  <item component="ComponentInfo{com.huawei.fans/com.huawei.fans.Main}" drawable="fans" />
+  <item component="ComponentInfo{com.oplus.games/com.oplus.games.Main}" drawable="games" />
 </resources>
 """
     aliases = "market_alias\tmarket\n"
@@ -78,6 +81,11 @@ def _build_synthetic_apk(apk_path: Path):
         "icon2cdf3b19": _make_png((200, 80, 80, 255)),
         "icon051c2cc1": _make_png((230, 160, 40, 255)),
         "icon55084832": _make_png((30, 180, 90, 255)),
+        "icon891a20f7": _make_png((70, 160, 245, 255)),
+        "toast_app_market": _make_png((50, 190, 140, 255)),
+        "fm": _make_png((245, 130, 50, 255)),
+        "fans": _make_png((220, 40, 60, 255)),
+        "games": _make_png((110, 80, 230, 255)),
     }
     with ZipFile(apk_path, "w", compression=ZIP_DEFLATED) as zf:
         zf.writestr("assets/appfilter.xml", appfilter.encode("utf-8"))
@@ -171,6 +179,9 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 self.assertIn("res/drawable-xxhdpi/status_bar_toggle_lock_on.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.android.thememanager.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.miui.themestore.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.miui.fmradio.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.miui.cloudservice.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.miui.micloudsync.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.demo.multi.DialerActivity.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.demo.multi.ContactsActivity.png", names)
                 # Explicit com.miui.supermarket must not be overwritten by com.xiaomi.market alias
@@ -194,6 +205,7 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                     self.assertIn("com.huawei.contacts.png", inames)
                     self.assertIn("com.hihonor.contacts.png", inames)
                     self.assertIn("com.hihonor.android.browser.png", inames)
+                    self.assertIn("com.honor.club.png", inames)
         with ZipFile(self.outputs["hnt"]) as zf:
             self.assertNotIn(b"<screen>", zf.read("description.xml"))
 
@@ -202,7 +214,7 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             with ZipFile(BytesIO(zf.read("icons"))) as icons:
                 idx = ET.fromstring(icons.read("allApps.xml"))
                 pkgs = {el.attrib["package"] for el in idx}
-                for req in ("com.android.contacts", "com.android.dialer", "com.coloros.soundrecorder", "com.nearme.themespace"):
+                for req in ("com.android.contacts", "com.android.dialer", "com.android.phone", "com.coloros.soundrecorder", "com.nearme.themespace", "com.coloros.gamespaceui", "com.oneplus.market"):
                     self.assertIn(req, pkgs)
 
         # Magisk default 256 with HyperOS aliases; vivo-style 320 without HyperOS aliases
