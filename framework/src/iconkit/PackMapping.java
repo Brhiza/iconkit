@@ -343,6 +343,7 @@ public final class PackMapping {
                 continue;
             }
             int added=0;
+            boolean preferDialer=isDialerPackage(p);
             String fallback=null;
             for(Map.Entry<String,String> entry:list) {
                 String icon=entry.getValue();
@@ -355,17 +356,24 @@ public final class PackMapping {
                     result.put(fullCls,icon);
                     added++;
                 }
-                if(fallback==null && !isDialerActivity(fullCls)) fallback=icon;
+                if(fallback==null && (preferDialer?isDialerActivity(fullCls):!isDialerActivity(fullCls)))
+                    fallback=icon;
+            }
+            String manualIcon=manual.get(p);
+            String pkgFallback=(manualIcon!=null && !manualIcon.isEmpty())?manualIcon:fallback;
+            if(pkgFallback!=null && !result.containsKey(p)) {
+                result.put(p,pkgFallback);
+                added++;
             }
             if(added==0) {
                 conflicts.add(p);
-            } else {
-                String manualIcon=manual.get(p);
-                if(manualIcon!=null && !manualIcon.isEmpty()) result.putIfAbsent(p,manualIcon);
-                else if(fallback!=null) result.putIfAbsent(p,fallback);
             }
         }
         return result;
+    }
+
+    private static boolean isDialerPackage(String pkg) {
+        return pkg.equals("com.android.dialer") || pkg.endsWith(".dialer") || pkg.endsWith(".phone");
     }
 
     private static boolean isDialerActivity(String fullCls) {
