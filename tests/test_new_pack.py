@@ -49,6 +49,8 @@ class NewPackTest(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in (target / 'res/drawable-nodpi').glob('*.png')), ['toast_self.png'])
             manifest = (target / 'AndroidManifest.xml').read_text(encoding='utf-8')
             self.assertIn('android:theme="@style/AppTheme"', manifest)
+            self.assertIn('android.permission.REQUEST_DELETE_PACKAGES', manifest)
+            self.assertIn('com.alice.toast.neon.custom', manifest)
             self.assertIn('com.teslacoilsw.launcher.THEME', manifest)
             self.assertIn('org.adw.launcher.THEMES', manifest)
             self.assertIn('android:windowSoftInputMode="adjustResize|stateHidden"', manifest)
