@@ -18,7 +18,7 @@ def use_smartisan(root):
             from .product import Product
         else:
             from product import Product
-        return Product(root).smartisan
+        return Product(root).has_originals_data()
     return (root / 'design/smartisan-preferences.tsv').is_file()
 
 

@@ -247,7 +247,8 @@ private fun AppearanceEditorContent(
     val effectiveTab = if (Product.BACKDROP) activeTab else AppearanceTab.TONE
     val backdrop = state.effectiveBackdrop()
     val tone = state.effectiveGlobalTone()
-    val preset = IconBackdrop.defaultPresetFor(backdrop.style)
+    val preset = BACKDROP_QUICK_PRESETS.firstOrNull { backdrop.matchesPreset(it.backdrop) }?.backdrop
+        ?: IconBackdrop.defaultPresetFor(backdrop.style)
 
     fun updateBackdrop(next: IconBackdrop) {
         state.ensureAppearanceDraftInitialized()
@@ -273,12 +274,26 @@ private fun AppearanceEditorContent(
 
         Column(modifier = scrollableModifier) {
             if (effectiveTab == AppearanceTab.BACKDROP) {
-                BackdropChoiceRow(BACKDROP_PRESETS, backdrop.style) { style ->
-                    val next = IconBackdrop.defaultPresetFor(style).copy(
-                        official = backdrop.official,
-                        local = backdrop.local,
-                    )
-                    updateBackdrop(next)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    BACKDROP_QUICK_PRESETS.forEach { item ->
+                        OrangeChip(
+                            label = item.name,
+                            selected = backdrop.matchesPreset(item.backdrop),
+                            onClick = {
+                                updateBackdrop(
+                                    item.backdrop.copy(
+                                        official = backdrop.official,
+                                        local = backdrop.local,
+                                    ),
+                                )
+                            },
+                            minHeight = 32.dp,
+                        )
+                    }
                 }
 
                 if (backdrop.isEnabled) {
@@ -402,6 +417,11 @@ private fun AppearanceEditorContent(
                             updateBackdrop(backdrop.copy(rimWidth = it))
                         }
                         BackdropSlider("内侧柔光", backdrop.innerGlow, preset.innerGlow) { updateBackdrop(backdrop.copy(innerGlow = it)) }
+                        if (backdrop.style == IconBackdrop.STYLE_DARK) {
+                            BackdropSlider("品牌微光", backdrop.ambientGlow, preset.ambientGlow) {
+                                updateBackdrop(backdrop.copy(ambientGlow = it))
+                            }
+                        }
                         BackdropSlider("底部落影", backdrop.shadow, preset.shadow) { updateBackdrop(backdrop.copy(shadow = it)) }
 
                         BackdropSectionTitle("形状与比例")
@@ -434,7 +454,7 @@ private fun AppearanceEditorContent(
 
                         BackdropSectionTitle("适用范围")
                         if (Product.SMARTISAN) {
-                            BackdropCheckbox("锤子原版图标", backdrop.official, Modifier.fillMaxWidth()) {
+                            BackdropCheckbox("${Product.ORIGINALS_LABEL}图标", backdrop.official, Modifier.fillMaxWidth()) {
                                 updateBackdrop(backdrop.copy(official = it))
                             }
                         }
@@ -518,7 +538,7 @@ private fun AppearanceEditorContent(
 
                     BackdropSectionTitle("适用范围")
                     if (Product.SMARTISAN) {
-                        BackdropCheckbox("锤子原版图标", tone.official, Modifier.fillMaxWidth()) {
+                        BackdropCheckbox("${Product.ORIGINALS_LABEL}图标", tone.official, Modifier.fillMaxWidth()) {
                             updateTone(IconTone(tone.brightness, tone.warmth, tone.saturation, tone.contrast, tone.scale, it, tone.local))
                         }
                     }
