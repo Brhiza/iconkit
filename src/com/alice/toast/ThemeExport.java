@@ -118,19 +118,27 @@ final class ThemeExport implements ThemeArchive.Renderer {
         return ordered;
     }
 
+    private static final String THIRD_PARTY_THEME_NOTICE =
+            "\n提示：第三方主题包可能触发厂商系统校验、试用限制或无法直接导入，这属于系统限制而非图标包本身问题，请自行搜索对应机型的第三方主题导入教程解决。";
+
     private static String importGuide(ThemeArchive.Format format) {
         switch(format) {
             case HWT:
-                return "将文件放入内部存储 Huawei/Themes/，打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。";
+                return "将文件放入内部存储 Huawei/Themes/，打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。"
+                        + THIRD_PARTY_THEME_NOTICE;
             case HNT:
-                return "将文件放入内部存储 Honor/Themes/（新版 MagicOS 若未识别可放入 Android/data/com.hihonor.android.thememanager/files/Download/Honor/Themes/），打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。";
+                return "将文件放入内部存储 Honor/Themes/（新版 MagicOS 若未识别可放入 Android/data/com.hihonor.android.thememanager/files/Download/Honor/Themes/），打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。"
+                        + THIRD_PARTY_THEME_NOTICE;
             case COLOR:
-                return "ColorOS 12+ 桌面建议直接安装吐司 APK（无试用限制）。使用 .theme 文件时，请用兼容的本地主题工具导入并仅选「图标」。";
+                return "ColorOS 12+ 桌面建议直接安装吐司 APK（无试用限制）。使用 .theme 文件时，请用兼容的本地主题工具导入并仅选「图标」。"
+                        + THIRD_PARTY_THEME_NOTICE;
             case MTZ:
-                return "已打包为完整主题壳。MIUI / HyperOS 大陆稳定版需通过设计师账号或第三方工具导入，导入后在「混搭 → 图标」中应用。";
+                return "已打包为完整主题壳。MIUI / HyperOS 大陆稳定版需通过设计师账号或第三方工具导入，导入后在「混搭 → 图标」中应用。"
+                        + THIRD_PARTY_THEME_NOTICE;
             case ITZ:
             case ITZ_COMPAT:
-                return "已打包为完整主题壳（兼容 VFont / zTheme）。新版 i主题不支持直接导入本地 ITZ，请使用 VFont（配合 Shizuku）或兼容工具应用。";
+                return "已打包为完整主题壳（兼容 VFont / zTheme）。新版 i主题不支持直接导入本地 ITZ，请使用 VFont（配合 Shizuku）或兼容工具应用。"
+                        + THIRD_PARTY_THEME_NOTICE;
             case MAGISK:
             case MAGISK_VIVO:
                 return "在 Magisk / KernelSU / APatch 中刷入后重启。";
