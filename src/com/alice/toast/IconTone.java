@@ -20,6 +20,8 @@ import java.util.Map;
 /** Immutable global tone + foreground material/effect parameters and per-icon override Profile. */
 final class IconTone implements PackWriter.Transform {
     static final int MIN_SCALE = 70, MAX_SCALE = 120, DEFAULT_SCALE = 100;
+    static final int CUSTOM_PACK_SIZE = 192;
+    static final int CUSTOM_WEBP_QUALITY = 90;
 
     static final int FG_AUTO = 0;
     static final int FG_ORIGINAL = 1;
@@ -274,7 +276,17 @@ final class IconTone implements PackWriter.Transform {
     private static final ThreadLocal<Paint> THREAD_PAINT = ThreadLocal.withInitial(Paint::new);
 
     static Bitmap applyBitmap(Bitmap source, IconTone t, IconBackdrop b) {
-        int w = source.getWidth(), h = source.getHeight();
+        return applyBitmap(source, t, b, 0);
+    }
+
+    static Bitmap applyBitmap(Bitmap source, IconTone t, IconBackdrop b, int maxSide) {
+        int sw = source.getWidth(), sh = source.getHeight();
+        int w = sw, h = sh;
+        if (maxSide > 0 && Math.max(sw, sh) > maxSide) {
+            float ratio = (float) maxSide / Math.max(sw, sh);
+            w = Math.max(1, Math.round(sw * ratio));
+            h = Math.max(1, Math.round(sh * ratio));
+        }
         Bitmap result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         result.setDensity(source.getDensity());
         Paint paint = THREAD_PAINT.get();
@@ -288,7 +300,8 @@ final class IconTone implements PackWriter.Transform {
         }
         paint.setColorFilter(t == null ? null : t.filter);
         if (t == null || t.scale == DEFAULT_SCALE) {
-            canvas.drawBitmap(source, 0, 0, paint);
+            if (w == sw && h == sh) canvas.drawBitmap(source, 0, 0, paint);
+            else canvas.drawBitmap(source, null, new RectF(0, 0, w, h), paint);
         } else {
             float f = t.scaleFactor(), hw = w * f / 2f, hh = h * f / 2f;
             canvas.drawBitmap(source, null, new RectF(w / 2f - hw, h / 2f - hh, w / 2f + hw, h / 2f + hh), paint);
@@ -296,22 +309,45 @@ final class IconTone implements PackWriter.Transform {
         return result;
     }
 
-    private static void encodeStream(InputStream in, OutputStream out, IconTone active, IconBackdrop backdrop, boolean webpLossless)
-            throws IOException {
+    @SuppressWarnings("deprecation")
+    private static boolean compressWebpLossy(Bitmap bitmap, int quality, OutputStream out) {
+        Bitmap.CompressFormat format = Build.VERSION.SDK_INT >= 30
+                ? Bitmap.CompressFormat.WEBP_LOSSY
+                : Bitmap.CompressFormat.WEBP;
+        return bitmap.compress(format, quality, out);
+    }
+
+    private static void encodeStream(InputStream in, OutputStream out, IconTone active, IconBackdrop backdrop,
+                                     boolean webpLossy, int maxSide) throws IOException {
+        boolean hasEffect = (active != null && !active.isDefault()) || (backdrop != null && backdrop.isEnabled());
+        if (!hasEffect && !webpLossy && maxSide > 0 && in instanceof java.io.ByteArrayInputStream) {
+            in.mark(0);
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeStream(in, null, bounds);
+            in.reset();
+            if (bounds.outWidth > 0 && bounds.outHeight > 0 && Math.max(bounds.outWidth, bounds.outHeight) <= maxSide) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                return;
+            }
+        }
         Bitmap source = BitmapFactory.decodeStream(in);
         if (source == null) throw new IOException("读取图标失败，请重新安装完整图标包");
         Bitmap result = null;
         try {
+            boolean needsResize = maxSide > 0 && Math.max(source.getWidth(), source.getHeight()) > maxSide;
             Bitmap target = source;
-            if ((active != null && !active.isDefault()) || (backdrop != null && backdrop.isEnabled())) {
-                result = applyBitmap(source, active, backdrop);
+            if (hasEffect || needsResize) {
+                result = applyBitmap(source, active, backdrop, maxSide);
                 target = result;
             }
-            Bitmap.CompressFormat format = (webpLossless && Build.VERSION.SDK_INT >= 30)
-                    ? Bitmap.CompressFormat.WEBP_LOSSLESS
-                    : Bitmap.CompressFormat.PNG;
-            if (!target.compress(format, 100, out)) {
-                throw new IOException("微调图标保存失败，请检查剩余空间");
+            boolean ok = webpLossy
+                    ? compressWebpLossy(target, CUSTOM_WEBP_QUALITY, out)
+                    : target.compress(Bitmap.CompressFormat.PNG, 100, out);
+            if (!ok) {
+                throw new IOException("图标压缩保存失败，请检查剩余空间");
             }
         } finally {
             if (result != null) result.recycle();
@@ -320,12 +356,13 @@ final class IconTone implements PackWriter.Transform {
     }
 
     @Override public void write(InputStream in, OutputStream out) throws IOException {
-        encodeStream(in, out, this, null, false);
+        encodeStream(in, out, this, null, false, CUSTOM_PACK_SIZE);
     }
 
     /** Combined global tone, adjustable backdrop, and per-icon overrides. Single-icon overrides keep global foreground fx. */
     static final class Profile implements PackWriter.Transform {
         static final String OVERRIDE_PREFIX = "tone_item:";
+        static final Profile EXPORT_DEFAULT = new Profile(DEFAULT, IconBackdrop.NONE, Collections.emptyMap());
         final IconTone global;
         final IconBackdrop backdrop;
         final Map<String, IconTone> overrides;
@@ -406,8 +443,20 @@ final class IconTone implements PackWriter.Transform {
             return resolve(key) != null || resolveBackdrop(key) != null;
         }
 
-        @Override public boolean supportsWebpLossless() {
-            return Build.VERSION.SDK_INT >= 30;
+        static Profile forCustomExport(Profile tone) {
+            return tone != null ? tone : EXPORT_DEFAULT;
+        }
+
+        @Override public boolean supportsWebp() {
+            return true;
+        }
+
+        @Override public boolean alwaysCompress() {
+            return true;
+        }
+
+        @Override public String progressLabel() {
+            return hasAny() ? "正在微调并打包" : "正在压缩并打包";
         }
 
         @Override public void write(InputStream in, OutputStream out) throws IOException {
@@ -415,11 +464,11 @@ final class IconTone implements PackWriter.Transform {
         }
 
         @Override public void write(String key, InputStream in, OutputStream out) throws IOException {
-            encodeStream(in, out, resolve(key), resolveBackdrop(key), false);
+            encodeStream(in, out, resolve(key), resolveBackdrop(key), false, CUSTOM_PACK_SIZE);
         }
 
         @Override public void writeWebp(String key, InputStream in, OutputStream out) throws IOException {
-            encodeStream(in, out, resolve(key), resolveBackdrop(key), true);
+            encodeStream(in, out, resolve(key), resolveBackdrop(key), true, CUSTOM_PACK_SIZE);
         }
     }
 }
