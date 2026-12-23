@@ -124,6 +124,7 @@ data class ExportResultState(
     val message: String,
     val installApkFile: File? = null,
     val needsInstallPermission: Boolean = false,
+    val needsUninstallConflict: Boolean = false,
     val savedUri: Uri? = null,
     val savedMime: String? = null,
 )
@@ -227,6 +228,13 @@ internal class ToastAppState(
     var localConfirm by mutableStateOf<LocalConfirmState?>(null)
     var exportResult by mutableStateOf<ExportResultState?>(null)
     var pendingInstallApk by mutableStateOf<File?>(null)
+    var pendingConflictUninstall: Boolean = false
+    var installedCustomPack by mutableStateOf<CustomPack.InstalledInfo?>(null)
+        private set
+
+    fun refreshInstalledCustomPack() {
+        installedCustomPack = CustomPack.inspectInstalled(appContext)
+    }
     var updateDialogData by mutableStateOf<JSONObject?>(null)
 
     var previewBackdropMode by mutableStateOf(loadPreviewBackdropMode())
@@ -1290,9 +1298,15 @@ internal class ToastAppState(
                     exportBusy = false
                     clearPendingChanges()
                     val scopeText = if (deviceOnly) "仅本机应用" else "完整图库"
+                    val conflict = CustomPack.inspectInstalled(appContext)
+                    val conflictHint = if (conflict != null && conflict.conflict != CustomPack.Conflict.NONE) {
+                        "\n\n提示：检测到本机旧自选包签名或版本冲突，安装前请先在导出页卸载旧自选包。"
+                    } else {
+                        ""
+                    }
                     exportResult = ExportResultState(
                         failed = false,
-                        message = "已按「$scopeText」打包 $iconCount 枚图标并保存。可直接点「立即安装」，或在文件管理中打开覆盖安装，桌面图标包设置中选择「${Product.CUSTOM}」。",
+                        message = "已按「$scopeText」打包 $iconCount 枚图标并保存。可直接点「立即安装」，或在文件管理中打开覆盖安装，桌面图标包设置中选择「${Product.CUSTOM}」。$conflictHint",
                         savedUri = uri,
                         savedMime = format.mimeType(),
                     )
