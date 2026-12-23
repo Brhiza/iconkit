@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -194,7 +195,11 @@ internal fun ExportSheet(
     state: ToastAppState,
     onInstallApk: (Boolean) -> Unit,
     onExportFile: (ExportDialog, Boolean) -> Unit,
+    onUninstallCustomPack: () -> Unit,
 ) {
+    LaunchedEffect(state.showExportSheet) {
+        if (state.showExportSheet) state.refreshInstalledCustomPack()
+    }
     if (!state.showExportSheet) return
     val colors = OrangeTheme.colors
     val deviceOnly = state.preferredExportDeviceOnly
@@ -294,8 +299,18 @@ internal fun ExportSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 6.dp, end = 4.dp),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
+                state.installedCustomPack?.let { installed ->
+                    val hasConflict = installed.conflict != CustomPack.Conflict.NONE
+                    OrangeChip(
+                        label = if (hasConflict) "卸载冲突自选包" else "卸载已装自选包",
+                        selected = hasConflict,
+                        minHeight = 30.dp,
+                        enabled = !state.exportBusy,
+                        onClick = onUninstallCustomPack,
+                    )
+                }
                 OrangeChip(
                     label = "仅另存为 APK 文件",
                     minHeight = 30.dp,
