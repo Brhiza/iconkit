@@ -49,6 +49,12 @@ HYPEROS_ALIASES = (
     ("com.android.browser", "com.mi.globalbrowser"),
     ("com.android.providers.downloads.ui", "com.android.providers.downloads"),
     ("com.android.calendar", "com.android.providers.calendar"),
+    ("com.miui.fm", "com.miui.fmradio"),
+    ("com.miui.findmy", "com.xiaomi.finddevice"),
+    ("com.miui.findmy", "com.xiaomi.xmsf.FindDevice"),
+    ("com.miui.cloudservice", "com.miui.micloudsync"),
+    ("com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"),
+    ("com.miui.password", "com.miui.passwords"),
 )
 HUAWEI_HONOR_ALIASES = (
     ("com.android.contacts", "com.huawei.contacts"),
@@ -75,6 +81,8 @@ HUAWEI_HONOR_ALIASES = (
     ("com.hihonor.mirror", "com.android.hwmirror"),
     ("com.huawei.android.findmyphone", "com.hihonor.findmydevice"),
     ("com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"),
+    ("com.huawei.fans", "com.honor.club"),
+    ("com.huawei.ar.measure", "com.hihonor.ar.measure"),
 )
 VIVO_ALIASES = (
     ("com.android.bbkcalculator", "com.bbk.calculator"),
@@ -93,6 +101,11 @@ COLOROS_ALIASES = (
     ("com.oplus.games", "com.coloros.gamespace"),
     ("com.oplus.games", "com.oplus.gamespace"),
     ("com.oplus.games", "com.oneplus.gamespace"),
+    ("com.oplus.games", "com.coloros.gamespaceui"),
+    ("com.coloros.gamespace", "com.coloros.gamespaceui"),
+    ("com.android.dialer", "com.android.phone"),
+    ("com.android.contacts", "com.android.providers.contacts"),
+    ("com.coloros.calendar", "com.android.providers.calendar"),
 )
 HYPEROS_FALLBACKS = (
     ("status_bar_toggle_lock", "icon8ac90cfc", True),
@@ -106,6 +119,8 @@ HYPEROS_FALLBACKS = (
     ("com.mi.android.globalFileexplorer", "icon4bd10688", False),
     ("com.android.quicksearchbox", "iconf42174db", False),
     ("com.miui.voiceassist", "toast_mail_2d7da5df00", False),
+    ("com.miui.cloudservice", "icon891a20f7", False),
+    ("com.xiaomi.gamecenter", "iconfe909574", False),
 )
 HUAWEI_HONOR_FALLBACKS = (
     ("com.hihonor.email", "iconbd864817", False),
@@ -118,6 +133,10 @@ HUAWEI_HONOR_FALLBACKS = (
     ("com.huawei.hwireader", "icon51cde75c", False),
     ("com.hihonor.video", "iconb516c70f", False),
     ("com.hihonor.music", "iconeb4af34d", False),
+    ("com.huawei.gamebox", "iconfe909574", False),
+    ("com.hihonor.gamecenter", "iconfe909574", False),
+    ("com.huawei.ar.measure", "icon9c1e1240", False),
+    ("com.hihonor.ar.measure", "icon9c1e1240", False),
 )
 VIVO_FALLBACKS = (
     ("com.vivo.globalsearch", "iconf42174db", False),
@@ -139,6 +158,9 @@ COLOROS_FALLBACKS = (
     ("com.oneplus.gamespace", "iconfe909574", False),
     ("com.heytap.quicksearchbox", "iconf42174db", False),
     ("com.nearme.themespace", "icon9f79cdd9", False),
+    ("com.coloros.gamespaceui", "iconfe909574", False),
+    ("com.coloros.findmyphone", "iconb9f239d6", False),
+    ("com.oneplus.market", "toast_app_market", False),
 )
 FORMATS = {
     "itz": {"prefix": "icons/", "size": 320, "inset": 34, "max_bytes": 240 * MIB, "max_icons": 2000, "nested": False, "activity": True},
