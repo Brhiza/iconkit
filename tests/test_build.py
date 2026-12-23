@@ -122,14 +122,15 @@ class BuildTests(unittest.TestCase):
         self.assertFalse(product.backdrop)
         self.assertIn('BACKDROP=false;',product.java())
         for style, expected, expected_backdrop in [
-            ('sugar', False, False),
-            ('voxel', False, False),
+            ('toast', True, True),
+            ('sugar', False, True),
+            ('voxel', False, True),
             ('flow', False, False),
             ('glass', False, True),
             ('fangwu', False, False),
-            ('light', True, False),
+            ('light', True, True),
         ]:
-            pkg_s = 'com.alice.toast.' + style
+            pkg_s = 'com.alice.toast' if style == 'toast' else 'com.alice.toast.' + style
             prov_s = ''.join(f'<provider android:authorities="{pkg_s}.{suffix}"/>' for suffix in ['updates','feedback','icons'])
             (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{pkg_s}" android:versionCode="1" android:versionName="0.1.0-dev"><application android:label="吐司测试图标包">{prov_s}</application></manifest>')
             path.write_text(json.dumps(dict(style=style,updates='toast-'+style,grade=False)))
@@ -138,11 +139,19 @@ class BuildTests(unittest.TestCase):
             self.assertIn(f'SMARTISAN={str(expected).lower()};', p.java())
             self.assertEqual(p.backdrop, expected_backdrop)
             self.assertIn(f'BACKDROP={str(expected_backdrop).lower()};', p.java())
+        light_pkg = 'com.alice.toast.light'
+        light_prov = ''.join(f'<provider android:authorities="{light_pkg}.{s}"/>' for s in ('updates', 'feedback', 'icons'))
+        (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{light_pkg}" android:versionCode="1" android:versionName="0.1.0-dev"><application android:label="吐司测试图标包">{light_prov}</application></manifest>')
         path.write_text(json.dumps(dict(style='light',updates='toast-light',grade=False,smartisan=False)))
         self.assertFalse(Product(self.root).smartisan)
-        path.write_text(json.dumps(dict(style='light',updates='toast-light',grade=False,backdrop=True)))
+        path.write_text(json.dumps(dict(style='light',updates='toast-light',grade=False,backdrop=False)))
+        self.assertFalse(Product(self.root).backdrop)
+        fangwu_pkg = 'com.alice.toast.fangwu'
+        fangwu_prov = ''.join(f'<provider android:authorities="{fangwu_pkg}.{s}"/>' for s in ('updates', 'feedback', 'icons'))
+        (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{fangwu_pkg}" android:versionCode="1" android:versionName="0.1.0-dev"><application android:label="吐司测试图标包">{fangwu_prov}</application></manifest>')
+        path.write_text(json.dumps(dict(style='fangwu',updates='toast-fangwu',grade=False,backdrop=True)))
         self.assertTrue(Product(self.root).backdrop)
-        path.write_text(json.dumps(dict(style='light',updates='toast-light',grade=False,backdrop='yes')))
+        path.write_text(json.dumps(dict(style='fangwu',updates='toast-fangwu',grade=False,backdrop='yes')))
         with self.assertRaises(ValueError):
             Product(self.root)
         glass_pkg = 'com.alice.toast.glass'

@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from PIL import Image
@@ -43,6 +44,23 @@ def _build_synthetic_apk(apk_path: Path):
   <item component="ComponentInfo{com.synology.dsfile/com.synology.dsfile.Main}" drawable="dsfile_b" />
   <item component="ComponentInfo{com.demo.multi/com.demo.multi.DialerActivity}" drawable="dialer" />
   <item component="ComponentInfo{com.demo.multi/com.demo.multi.ContactsActivity}" drawable="contacts" />
+  <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.TwelveKeyDialer}" drawable="icon55084832" />
+  <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.DialtactsActivity}" drawable="icon55084832" />
+  <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.PeopleActivity}" drawable="icon051c2cc1" />
+  <item component="ComponentInfo{com.huawei.contacts/com.android.contacts.activities.DialtactsActivity}" drawable="icon55084832" />
+  <item component="ComponentInfo{com.huawei.contacts/com.android.contacts.activities.PeopleActivity}" drawable="icon051c2cc1" />
+  <item component="ComponentInfo{com.hihonor.contacts/com.android.contacts.activities.DialtactsActivity}" drawable="icon55084832" />
+  <item component="ComponentInfo{com.hihonor.contacts/com.android.contacts.activities.PeopleActivity}" drawable="icon051c2cc1" />
+  <item component="ComponentInfo{com.android.dialer/com.android.dialer.DialtactsActivity}" drawable="icon55084832" />
+  <item component="ComponentInfo{com.android.dialer/com.android.contacts.activities.PeopleActivity}" drawable="icon051c2cc1" />
+  <item component="ComponentInfo{com.huawei.browser/com.huawei.browser.Main}" drawable="browser" />
+  <item component="ComponentInfo{com.android.bbkcalculator/com.android.bbkcalculator.Main}" drawable="calc" />
+  <item component="ComponentInfo{com.heytap.themestore/com.heytap.themestore.Main}" drawable="icon9f79cdd9" />
+  <item component="ComponentInfo{com.coloros.soundrecorder/oppo.multimedia.soundrecorder.RecorderActivity}" drawable="iconf77dd4e4" />
+  <item component="ComponentInfo{com.coloros.soundrecorder/oplus.multimedia.soundrecorder.filebrowser.BrowseFile}" drawable="icon2cdf3b19" />
+  <item component="ComponentInfo{com.miui.fm/com.miui.fm.Main}" drawable="fm" />
+  <item component="ComponentInfo{com.huawei.fans/com.huawei.fans.Main}" drawable="fans" />
+  <item component="ComponentInfo{com.oplus.games/com.oplus.games.Main}" drawable="games" />
 </resources>
 """
     aliases = "market_alias\tmarket\n"
@@ -56,6 +74,18 @@ def _build_synthetic_apk(apk_path: Path):
         "dsfile_b": _make_png((20, 120, 200, 255)),
         "dialer": _make_png((30, 180, 90, 255)),
         "contacts": _make_png((230, 160, 40, 255)),
+        "browser": _make_png((15, 130, 240, 255)),
+        "icon8ac90cfc": _make_png((90, 90, 180, 255)),
+        "icon9f79cdd9": _make_png((240, 90, 120, 255)),
+        "iconf77dd4e4": _make_png((200, 60, 60, 255)),
+        "icon2cdf3b19": _make_png((200, 80, 80, 255)),
+        "icon051c2cc1": _make_png((230, 160, 40, 255)),
+        "icon55084832": _make_png((30, 180, 90, 255)),
+        "icon891a20f7": _make_png((70, 160, 245, 255)),
+        "toast_app_market": _make_png((50, 190, 140, 255)),
+        "fm": _make_png((245, 130, 50, 255)),
+        "fans": _make_png((220, 40, 60, 255)),
+        "games": _make_png((110, 80, 230, 255)),
     }
     with ZipFile(apk_path, "w", compression=ZIP_DEFLATED) as zf:
         zf.writestr("assets/appfilter.xml", appfilter.encode("utf-8"))
@@ -118,8 +148,12 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             self.assertEqual(report["warnings"], [], f"{key} 存在提示：{report['warnings']}")
 
     def test_dimensions_and_vendor_specifics(self):
-        # ITZ 320 with >=34px transparent margin
+        # ITZ 320 with >=34px transparent margin + vivo aliases + dialer package fallback
         with ZipFile(self.outputs["itz"]) as zf:
+            names = set(zf.namelist())
+            self.assertIn("icons/com.bbk.calculator.png", names)
+            with Image.open(BytesIO(zf.read("icons/com.android.dialer.png"))) as im:
+                self.assertEqual(im.getpixel((160, 160)), (30, 180, 90, 255))
             with Image.open(BytesIO(zf.read("icons/com.miui.gallery.png"))) as im:
                 self.assertEqual(im.size, (320, 320))
                 bbox = im.split()[3].getbbox()
@@ -130,7 +164,7 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             with Image.open(BytesIO(zf.read("icons/com.miui.gallery.png"))) as im:
                 self.assertEqual(im.size, (192, 192))
 
-        # MTZ 256 + Activity rescue + HyperOS aliases + preserve explicit alias + com.miui.home
+        # MTZ 256 + Activity rescue + HyperOS aliases + lock toggle + theme store fallback + com.miui.home
         with ZipFile(self.outputs["mtz"]) as zf:
             self.assertEqual(len(zf.read("com.miui.home")), 22)
             with ZipFile(BytesIO(zf.read("icons"))) as icons:
@@ -138,6 +172,16 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 self.assertIn("res/drawable-xxhdpi/com.miui.weather.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.android.gallery.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.android.calculator2.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.android.phone.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.android.providers.contacts.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.android.providers.contacts.CallLogProvider.png", names)
+                self.assertIn("res/drawable-xxhdpi/status_bar_toggle_lock.png", names)
+                self.assertIn("res/drawable-xxhdpi/status_bar_toggle_lock_on.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.android.thememanager.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.miui.themestore.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.miui.fmradio.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.miui.cloudservice.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.miui.micloudsync.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.demo.multi.DialerActivity.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.demo.multi.ContactsActivity.png", names)
                 # Explicit com.miui.supermarket must not be overwritten by com.xiaomi.market alias
@@ -148,7 +192,7 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 with Image.open(BytesIO(icons.read("res/drawable-xxhdpi/com.miui.weather.png"))) as im:
                     self.assertEqual(im.size, (256, 256))
 
-        # HWT & HNT 2160x2160 home wallpaper and landscape previews
+        # HWT & HNT 2160x2160 home wallpaper, landscape previews, shared-Activity contacts & Honor aliases
         for key in ("hwt", "hnt"):
             with ZipFile(self.outputs[key]) as zf:
                 with Image.open(BytesIO(zf.read("wallpaper/home_wallpaper_0.jpg"))) as im:
@@ -156,8 +200,22 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 self.assertIn("preview/preview_widget_1.jpg", zf.namelist())
                 self.assertIn("preview/preview_land_unlock_0.jpg", zf.namelist())
                 self.assertIn("preview/preview_land_widget_0.jpg", zf.namelist())
+                with ZipFile(BytesIO(zf.read("icons"))) as icons:
+                    inames = set(icons.namelist())
+                    self.assertIn("com.huawei.contacts.png", inames)
+                    self.assertIn("com.hihonor.contacts.png", inames)
+                    self.assertIn("com.hihonor.android.browser.png", inames)
+                    self.assertIn("com.honor.club.png", inames)
         with ZipFile(self.outputs["hnt"]) as zf:
             self.assertNotIn(b"<screen>", zf.read("description.xml"))
+
+        # ColorOS allApps.xml rescues system multi-icon packages & aliases
+        with ZipFile(self.outputs["theme"]) as zf:
+            with ZipFile(BytesIO(zf.read("icons"))) as icons:
+                idx = ET.fromstring(icons.read("allApps.xml"))
+                pkgs = {el.attrib["package"] for el in idx}
+                for req in ("com.android.contacts", "com.android.dialer", "com.android.phone", "com.coloros.soundrecorder", "com.nearme.themespace", "com.coloros.gamespaceui", "com.oneplus.market"):
+                    self.assertIn(req, pkgs)
 
         # Magisk default 256 with HyperOS aliases; vivo-style 320 without HyperOS aliases
         with ZipFile(self.outputs["magisk"]) as zf:
@@ -271,6 +329,47 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         self.assertFalse(rep["ok"])
         self.assertTrue(any("com.miui.home" in e for e in rep["errors"]))
         self.assertTrue(any("HyperOS" in w for w in rep["warnings"]))
+
+        # 8. HWT missing Honor browser alias -> warning
+        bad_hwt = self.root / "bad_alias.hwt"
+        def break_hwt(entries):
+            out = []
+            for i, d in entries:
+                if i.filename == "icons":
+                    buf = BytesIO()
+                    with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
+                        for ii in zin.infolist():
+                            if ii.filename == "com.hihonor.android.browser.png":
+                                continue
+                            zi = ZipInfo(ii.filename, date_time=ii.date_time)
+                            zi.create_system = ii.create_system
+                            zi.compress_type = ii.compress_type
+                            zi.external_attr = ii.external_attr
+                            zi.flag_bits = ii.flag_bits
+                            zout.writestr(zi, zin.read(ii.filename))
+                    d = buf.getvalue()
+                out.append((i, d))
+            return out
+        _rewrite_zip(self.outputs["hwt"], bad_hwt, break_hwt)
+        rep = audit_theme(bad_hwt)
+        self.assertTrue(any("华为/荣耀" in w for w in rep["warnings"]))
+
+    def test_itz_prioritizes_vendor_system_keys_under_cap(self):
+        out = self.root / "truncated.itz"
+        subprocess.run(
+            [sys.executable, str(EXPORT_SCRIPT), str(self.apk), str(out),
+             "--title", "吐司截断测试", "--author", "Brhiza", "--version", "1.9.8", "--max-icons", "8"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        with ZipFile(out) as zf:
+            names = {n for n in zf.namelist() if n.startswith("icons/") and n.endswith(".png")}
+            self.assertEqual(len(names), 8)
+            for req in ("icons/com.android.bbkcalculator.png", "icons/com.bbk.calculator.png", "icons/com.android.dialer.png"):
+                self.assertIn(req, names)
+            for cut in ("icons/com.demo.multi.ContactsActivity.png", "icons/com.miui.gallery.png", "icons/com.coloros.soundrecorder.png"):
+                self.assertNotIn(cut, names)
 
 
 if __name__ == "__main__":

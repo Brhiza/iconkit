@@ -4,6 +4,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 /** Lightweight complete vendor theme shells containing static icons for reliable local import and mix-match. */
@@ -23,6 +24,9 @@ public final class ThemeArchive {
     };
     private static final String[][] HYPEROS_ALIASES = new String[][]{
             {"com.android.contacts.activities.TwelveKeyDialer", "com.android.contacts.TwelveKeyDialer"},
+            {"com.android.contacts.activities.TwelveKeyDialer", "com.android.phone"},
+            {"com.android.contacts.activities.TwelveKeyDialer", "com.android.providers.contacts.CallLogProvider"},
+            {"com.android.contacts", "com.android.providers.contacts"},
             {"com.miui.weather2", "com.miui.weather"},
             {"com.miui.gallery", "com.android.gallery"},
             {"com.android.gallery3d", "com.cooliris.media"},
@@ -32,7 +36,136 @@ public final class ThemeArchive {
             {"com.miui.calculator", "com.android.calculator2"},
             {"com.xiaomi.misettings", "com.android.settings"},
             {"com.miui.themestore", "com.android.thememanager"},
-            {"com.miui.securitymanager", "com.miui.securitycenter"}
+            {"com.android.thememanager", "com.miui.themestore"},
+            {"com.miui.securitymanager", "com.miui.securitycenter"},
+            {"com.android.browser", "com.mi.globalbrowser"},
+            {"com.android.providers.downloads.ui", "com.android.providers.downloads"},
+            {"com.android.calendar", "com.android.providers.calendar"},
+            {"com.miui.fm", "com.miui.fmradio"},
+            {"com.miui.findmy", "com.xiaomi.finddevice"},
+            {"com.miui.findmy", "com.xiaomi.xmsf.FindDevice"},
+            {"com.miui.cloudservice", "com.miui.micloudsync"},
+            {"com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"},
+            {"com.miui.password", "com.miui.passwords"}
+    };
+    private static final String[][] HUAWEI_HONOR_ALIASES = new String[][]{
+            {"com.android.contacts", "com.huawei.contacts"},
+            {"com.android.contacts", "com.hihonor.contacts"},
+            {"com.huawei.contacts", "com.hihonor.contacts"},
+            {"com.huawei.browser", "com.honor.browser"},
+            {"com.honor.browser", "com.hihonor.android.browser"},
+            {"com.honor.browser", "com.hihonor.baidu.browser"},
+            {"com.huawei.browser", "com.hihonor.android.browser"},
+            {"com.huawei.browser", "com.hihonor.baidu.browser"},
+            {"com.hihonor.android.totemweather", "com.hihonor.android.totemweatherapp"},
+            {"com.huawei.android.totemweather", "com.hihonor.android.totemweatherapp"},
+            {"com.huawei.himovie", "com.hihonor.video"},
+            {"com.huawei.himovie", "com.huawei.himovie.overseas"},
+            {"com.huawei.music", "com.hihonor.music"},
+            {"com.huawei.gamebox", "com.huawei.gamecenter"},
+            {"com.huawei.hwireader", "com.huawei.hwread.dz"},
+            {"com.huawei.hwireader", "com.huawei.hwread.al"},
+            {"com.huawei.hwireader", "com.huawei.hwread.dznew"},
+            {"com.huawei.hwireader", "com.hihonor.dz.reader"},
+            {"com.huawei.hwsearch", "com.huawei.search"},
+            {"com.huawei.hwsearch", "com.hihonor.search"},
+            {"com.huawei.mirror", "com.android.hwmirror"},
+            {"com.hihonor.mirror", "com.android.hwmirror"},
+            {"com.huawei.android.findmyphone", "com.hihonor.findmydevice"},
+            {"com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"},
+            {"com.huawei.fans", "com.honor.club"},
+            {"com.huawei.ar.measure", "com.hihonor.ar.measure"}
+    };
+    private static final String[][] VIVO_ALIASES = new String[][]{
+            {"com.android.bbkcalculator", "com.bbk.calculator"},
+            {"com.vivo.calculator", "com.bbk.calculator"},
+            {"com.android.notes", "com.vivo.notes"},
+            {"com.android.VideoPlayer", "com.vivo.video"},
+            {"com.vivo.space", "com.vivo.tips"}
+    };
+    private static final String[][] COLOROS_ALIASES = new String[][]{
+            {"com.heytap.themestore", "com.nearme.themespace"},
+            {"com.heytap.market", "com.oppo.market"},
+            {"com.coloros.weather2", "com.coloros.weather"},
+            {"com.coloros.weather2", "com.oneplus.weather"},
+            {"com.heytap.yoli", "com.coloros.video"},
+            {"com.coloros.soundrecorder", "com.oneplus.soundrecorder"},
+            {"com.oplus.games", "com.coloros.gamespace"},
+            {"com.oplus.games", "com.oplus.gamespace"},
+            {"com.oplus.games", "com.oneplus.gamespace"},
+            {"com.oplus.games", "com.coloros.gamespaceui"},
+            {"com.coloros.gamespace", "com.coloros.gamespaceui"},
+            {"com.android.dialer", "com.android.phone"},
+            {"com.android.contacts", "com.android.providers.contacts"},
+            {"com.coloros.calendar", "com.android.providers.calendar"}
+    };
+
+    private static final class SystemFallback {
+        final String target;
+        final String drawableId;
+        final boolean alwaysEmit;
+
+        SystemFallback(String target, String drawableId, boolean alwaysEmit) {
+            this.target = target;
+            this.drawableId = drawableId;
+            this.alwaysEmit = alwaysEmit;
+        }
+    }
+
+    private static final SystemFallback[] HYPEROS_FALLBACKS = new SystemFallback[]{
+            new SystemFallback("status_bar_toggle_lock", "icon8ac90cfc", true),
+            new SystemFallback("status_bar_toggle_lock_on", "icon8ac90cfc", true),
+            new SystemFallback("com.android.thememanager", "icon9f79cdd9", false),
+            new SystemFallback("com.miui.themestore", "icon9f79cdd9", false),
+            new SystemFallback("com.miui.calculator", "icon3c302a2d", false),
+            new SystemFallback("com.miui.calculator.go", "icon3c302a2d", false),
+            new SystemFallback("com.miui.video", "iconb516c70f", false),
+            new SystemFallback("com.miui.videoplayer", "iconb516c70f", false),
+            new SystemFallback("com.mi.android.globalFileexplorer", "icon4bd10688", false),
+            new SystemFallback("com.android.quicksearchbox", "iconf42174db", false),
+            new SystemFallback("com.miui.voiceassist", "toast_mail_2d7da5df00", false),
+            new SystemFallback("com.miui.cloudservice", "icon891a20f7", false),
+            new SystemFallback("com.xiaomi.gamecenter", "iconfe909574", false)
+    };
+    private static final SystemFallback[] HUAWEI_HONOR_FALLBACKS = new SystemFallback[]{
+            new SystemFallback("com.hihonor.email", "iconbd864817", false),
+            new SystemFallback("com.huawei.hinote", "icon10af872e", false),
+            new SystemFallback("com.huawei.hwsearch", "iconf42174db", false),
+            new SystemFallback("com.hihonor.search", "iconf42174db", false),
+            new SystemFallback("com.hihonor.wallet", "icon8af3ce61", false),
+            new SystemFallback("com.huawei.health", "icon9722ce79", false),
+            new SystemFallback("com.huawei.gameassistant", "iconfe909574", false),
+            new SystemFallback("com.huawei.hwireader", "icon51cde75c", false),
+            new SystemFallback("com.hihonor.video", "iconb516c70f", false),
+            new SystemFallback("com.hihonor.music", "iconeb4af34d", false),
+            new SystemFallback("com.huawei.gamebox", "iconfe909574", false),
+            new SystemFallback("com.hihonor.gamecenter", "iconfe909574", false),
+            new SystemFallback("com.huawei.ar.measure", "icon9c1e1240", false),
+            new SystemFallback("com.hihonor.ar.measure", "icon9c1e1240", false)
+    };
+    private static final SystemFallback[] VIVO_FALLBACKS = new SystemFallback[]{
+            new SystemFallback("com.vivo.globalsearch", "iconf42174db", false),
+            new SystemFallback("com.vivo.gamespace", "iconfe909574", false),
+            new SystemFallback("com.bbk.calculator", "icon3c302a2d", false),
+            new SystemFallback("com.vivo.video", "iconb516c70f", false)
+    };
+    private static final SystemFallback[] COLOROS_FALLBACKS = new SystemFallback[]{
+            new SystemFallback("com.android.contacts", "icon051c2cc1", false),
+            new SystemFallback("com.android.dialer", "icon55084832", false),
+            new SystemFallback("com.android.mms", "icon7eaca9fc", false),
+            new SystemFallback("com.android.browser", "iconb3978f8a", false),
+            new SystemFallback("com.android.email", "iconbd864817", false),
+            new SystemFallback("com.android.gallery3d", "icon1755db2a", false),
+            new SystemFallback("com.coloros.soundrecorder", "iconf77dd4e4", false),
+            new SystemFallback("com.heytap.smarthome", "icon2ac7d03b", false),
+            new SystemFallback("com.coloros.gamespace", "iconfe909574", false),
+            new SystemFallback("com.oplus.gamespace", "iconfe909574", false),
+            new SystemFallback("com.oneplus.gamespace", "iconfe909574", false),
+            new SystemFallback("com.heytap.quicksearchbox", "iconf42174db", false),
+            new SystemFallback("com.nearme.themespace", "icon9f79cdd9", false),
+            new SystemFallback("com.coloros.gamespaceui", "iconfe909574", false),
+            new SystemFallback("com.coloros.findmyphone", "iconb9f239d6", false),
+            new SystemFallback("com.oneplus.market", "toast_app_market", false)
     };
     private static final String MIUI_TRANSFORM_CONFIG =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -373,19 +506,117 @@ public final class ThemeArchive {
         return value;
     }
 
-    public static LinkedHashMap<String, String> expandAliases(Format format, Map<String, String> icons) {
+    private static String[][] vendorAliases(Format format) {
+        switch (format) {
+            case MTZ:
+            case MAGISK:
+                return HYPEROS_ALIASES;
+            case HWT:
+            case HNT:
+                return HUAWEI_HONOR_ALIASES;
+            case ITZ:
+            case ITZ_COMPAT:
+            case MAGISK_VIVO:
+                return VIVO_ALIASES;
+            case COLOR:
+                return COLOROS_ALIASES;
+            default:
+                return null;
+        }
+    }
+
+    private static SystemFallback[] vendorFallbacks(Format format) {
+        switch (format) {
+            case MTZ:
+            case MAGISK:
+                return HYPEROS_FALLBACKS;
+            case HWT:
+            case HNT:
+                return HUAWEI_HONOR_FALLBACKS;
+            case ITZ:
+            case ITZ_COMPAT:
+            case MAGISK_VIVO:
+                return VIVO_FALLBACKS;
+            case COLOR:
+                return COLOROS_FALLBACKS;
+            default:
+                return null;
+        }
+    }
+
+    public static boolean isVendorSystemKey(Format format, String key) {
+        if (key == null) return false;
+        switch (format) {
+            case MTZ:
+            case MAGISK:
+                return key.startsWith("com.miui.") || key.startsWith("com.xiaomi.")
+                        || key.startsWith("com.mi.") || key.startsWith("com.wali.miui.")
+                        || key.startsWith("status_bar_toggle_") || key.startsWith("com.android.");
+            case HWT:
+            case HNT:
+                return key.startsWith("com.huawei.") || key.startsWith("com.hihonor.")
+                        || key.startsWith("com.honor.") || key.equals("com.example.android.notepad")
+                        || key.startsWith("com.android.");
+            case ITZ:
+            case ITZ_COMPAT:
+            case MAGISK_VIVO:
+                return key.startsWith("com.vivo.") || key.startsWith("com.bbk.")
+                        || key.startsWith("com.iqoo.") || key.startsWith("com.android.");
+            case COLOR:
+                return key.startsWith("com.coloros.") || key.startsWith("com.oplus.")
+                        || key.startsWith("com.oppo.") || key.startsWith("com.oneplus.")
+                        || key.startsWith("com.heytap.") || key.startsWith("com.nearme.")
+                        || key.startsWith("com.realme.") || key.startsWith("com.finshell.")
+                        || key.startsWith("com.android.");
+            default:
+                return false;
+        }
+    }
+
+    public static LinkedHashMap<String, String> supplementSystemSlots(
+            Format format,
+            Map<String, String> icons,
+            Function<String, String> resolveAvailableDrawable,
+            Set<String> installedPackages) {
         LinkedHashMap<String, String> out = new LinkedHashMap<>(icons);
-        if (format != Format.MTZ && format != Format.MAGISK) {
+        SystemFallback[] rules = vendorFallbacks(format);
+        if (rules == null || resolveAvailableDrawable == null) {
             return out;
         }
         Set<String> existingLower = new HashSet<>();
         for (String key : out.keySet()) {
             existingLower.add(key.toLowerCase(Locale.ROOT));
         }
-        for (String[] pair : HYPEROS_ALIASES) {
+        for (SystemFallback rule : rules) {
+            String lower = rule.target.toLowerCase(Locale.ROOT);
+            if (existingLower.contains(lower)) {
+                continue;
+            }
+            if (!rule.alwaysEmit && installedPackages != null && !installedPackages.contains(rule.target)) {
+                continue;
+            }
+            String effective = resolveAvailableDrawable.apply(rule.drawableId);
+            if (effective != null && !effective.isEmpty() && existingLower.add(lower)) {
+                out.put(rule.target, effective);
+            }
+        }
+        return out;
+    }
+
+    public static LinkedHashMap<String, String> expandAliases(Format format, Map<String, String> icons) {
+        LinkedHashMap<String, String> out = new LinkedHashMap<>(icons);
+        String[][] pairs = vendorAliases(format);
+        if (pairs == null) {
+            return out;
+        }
+        Set<String> existingLower = new HashSet<>();
+        for (String key : out.keySet()) {
+            existingLower.add(key.toLowerCase(Locale.ROOT));
+        }
+        for (String[] pair : pairs) {
             String src = pair[0];
             String alias = pair[1];
-            String value = icons.get(src);
+            String value = out.get(src);
             if (value != null && existingLower.add(alias.toLowerCase(Locale.ROOT))) {
                 out.put(alias, value);
             }

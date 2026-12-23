@@ -306,7 +306,10 @@ internal fun ExportSheet(
 
             Spacer(Modifier.height(12.dp))
 
-            OrangePreferenceCategory(title = "厂商主题") {
+            OrangePreferenceCategory(
+                title = "厂商主题",
+                footer = "第三方主题包可能触发各厂商系统校验、试用限制或拦截，并非图标包本身问题，请自行搜索对应机型的第三方主题导入教程解决。",
+            ) {
                 OrangeNavigationPreference(
                     title = ExportDialog.VIVO.label,
                     summary = if (compat192) "兼容 192 px（无额外留边）· ≤2000 图" else "默认 320 px · 自动控容 ≤2000 图",
@@ -452,7 +455,7 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
                 items(suggested, key = { "sug_${it.id}" }) { icon ->
                     val key = "t/${icon.id}"
                     val backdrop = state.effectiveBackdropFor(key)
-                    val glass = backdrop.useGlassShowcase()
+                    val glass = state.needsDarkPreviewFor(key)
                     Column(
                         modifier = Modifier
                             .width(66.dp)
@@ -509,8 +512,8 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
 
         Spacer(Modifier.height(10.dp))
 
-        val useGlassWall = state.effectiveBackdrop().useGlassShowcase() &&
-            !(mode == LibraryMode.SMARTISAN && !state.effectiveBackdrop().official)
+        val useGlassWall = state.effectiveNeedsDarkPreview() &&
+            !(mode == LibraryMode.SMARTISAN && !state.effectiveBackdrop().official && !state.effectiveGlobalTone().official)
         val gridShape = G2RoundedCornerShape(16.dp)
 
         if (icons.isEmpty()) {

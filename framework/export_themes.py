@@ -32,6 +32,9 @@ MIUI_TRANSFORM_CONFIG = (
 EMPTY_ZIP = b"PK\x05\x06" + b"\x00" * 18
 HYPEROS_ALIASES = (
     ("com.android.contacts.activities.TwelveKeyDialer", "com.android.contacts.TwelveKeyDialer"),
+    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.phone"),
+    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.providers.contacts.CallLogProvider"),
+    ("com.android.contacts", "com.android.providers.contacts"),
     ("com.miui.weather2", "com.miui.weather"),
     ("com.miui.gallery", "com.android.gallery"),
     ("com.android.gallery3d", "com.cooliris.media"),
@@ -41,7 +44,123 @@ HYPEROS_ALIASES = (
     ("com.miui.calculator", "com.android.calculator2"),
     ("com.xiaomi.misettings", "com.android.settings"),
     ("com.miui.themestore", "com.android.thememanager"),
+    ("com.android.thememanager", "com.miui.themestore"),
     ("com.miui.securitymanager", "com.miui.securitycenter"),
+    ("com.android.browser", "com.mi.globalbrowser"),
+    ("com.android.providers.downloads.ui", "com.android.providers.downloads"),
+    ("com.android.calendar", "com.android.providers.calendar"),
+    ("com.miui.fm", "com.miui.fmradio"),
+    ("com.miui.findmy", "com.xiaomi.finddevice"),
+    ("com.miui.findmy", "com.xiaomi.xmsf.FindDevice"),
+    ("com.miui.cloudservice", "com.miui.micloudsync"),
+    ("com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"),
+    ("com.miui.password", "com.miui.passwords"),
+)
+HUAWEI_HONOR_ALIASES = (
+    ("com.android.contacts", "com.huawei.contacts"),
+    ("com.android.contacts", "com.hihonor.contacts"),
+    ("com.huawei.contacts", "com.hihonor.contacts"),
+    ("com.huawei.browser", "com.honor.browser"),
+    ("com.honor.browser", "com.hihonor.android.browser"),
+    ("com.honor.browser", "com.hihonor.baidu.browser"),
+    ("com.huawei.browser", "com.hihonor.android.browser"),
+    ("com.huawei.browser", "com.hihonor.baidu.browser"),
+    ("com.hihonor.android.totemweather", "com.hihonor.android.totemweatherapp"),
+    ("com.huawei.android.totemweather", "com.hihonor.android.totemweatherapp"),
+    ("com.huawei.himovie", "com.hihonor.video"),
+    ("com.huawei.himovie", "com.huawei.himovie.overseas"),
+    ("com.huawei.music", "com.hihonor.music"),
+    ("com.huawei.gamebox", "com.huawei.gamecenter"),
+    ("com.huawei.hwireader", "com.huawei.hwread.dz"),
+    ("com.huawei.hwireader", "com.huawei.hwread.al"),
+    ("com.huawei.hwireader", "com.huawei.hwread.dznew"),
+    ("com.huawei.hwireader", "com.hihonor.dz.reader"),
+    ("com.huawei.hwsearch", "com.huawei.search"),
+    ("com.huawei.hwsearch", "com.hihonor.search"),
+    ("com.huawei.mirror", "com.android.hwmirror"),
+    ("com.hihonor.mirror", "com.android.hwmirror"),
+    ("com.huawei.android.findmyphone", "com.hihonor.findmydevice"),
+    ("com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"),
+    ("com.huawei.fans", "com.honor.club"),
+    ("com.huawei.ar.measure", "com.hihonor.ar.measure"),
+)
+VIVO_ALIASES = (
+    ("com.android.bbkcalculator", "com.bbk.calculator"),
+    ("com.vivo.calculator", "com.bbk.calculator"),
+    ("com.android.notes", "com.vivo.notes"),
+    ("com.android.VideoPlayer", "com.vivo.video"),
+    ("com.vivo.space", "com.vivo.tips"),
+)
+COLOROS_ALIASES = (
+    ("com.heytap.themestore", "com.nearme.themespace"),
+    ("com.heytap.market", "com.oppo.market"),
+    ("com.coloros.weather2", "com.coloros.weather"),
+    ("com.coloros.weather2", "com.oneplus.weather"),
+    ("com.heytap.yoli", "com.coloros.video"),
+    ("com.coloros.soundrecorder", "com.oneplus.soundrecorder"),
+    ("com.oplus.games", "com.coloros.gamespace"),
+    ("com.oplus.games", "com.oplus.gamespace"),
+    ("com.oplus.games", "com.oneplus.gamespace"),
+    ("com.oplus.games", "com.coloros.gamespaceui"),
+    ("com.coloros.gamespace", "com.coloros.gamespaceui"),
+    ("com.android.dialer", "com.android.phone"),
+    ("com.android.contacts", "com.android.providers.contacts"),
+    ("com.coloros.calendar", "com.android.providers.calendar"),
+)
+HYPEROS_FALLBACKS = (
+    ("status_bar_toggle_lock", "icon8ac90cfc", True),
+    ("status_bar_toggle_lock_on", "icon8ac90cfc", True),
+    ("com.android.thememanager", "icon9f79cdd9", False),
+    ("com.miui.themestore", "icon9f79cdd9", False),
+    ("com.miui.calculator", "icon3c302a2d", False),
+    ("com.miui.calculator.go", "icon3c302a2d", False),
+    ("com.miui.video", "iconb516c70f", False),
+    ("com.miui.videoplayer", "iconb516c70f", False),
+    ("com.mi.android.globalFileexplorer", "icon4bd10688", False),
+    ("com.android.quicksearchbox", "iconf42174db", False),
+    ("com.miui.voiceassist", "toast_mail_2d7da5df00", False),
+    ("com.miui.cloudservice", "icon891a20f7", False),
+    ("com.xiaomi.gamecenter", "iconfe909574", False),
+)
+HUAWEI_HONOR_FALLBACKS = (
+    ("com.hihonor.email", "iconbd864817", False),
+    ("com.huawei.hinote", "icon10af872e", False),
+    ("com.huawei.hwsearch", "iconf42174db", False),
+    ("com.hihonor.search", "iconf42174db", False),
+    ("com.hihonor.wallet", "icon8af3ce61", False),
+    ("com.huawei.health", "icon9722ce79", False),
+    ("com.huawei.gameassistant", "iconfe909574", False),
+    ("com.huawei.hwireader", "icon51cde75c", False),
+    ("com.hihonor.video", "iconb516c70f", False),
+    ("com.hihonor.music", "iconeb4af34d", False),
+    ("com.huawei.gamebox", "iconfe909574", False),
+    ("com.hihonor.gamecenter", "iconfe909574", False),
+    ("com.huawei.ar.measure", "icon9c1e1240", False),
+    ("com.hihonor.ar.measure", "icon9c1e1240", False),
+)
+VIVO_FALLBACKS = (
+    ("com.vivo.globalsearch", "iconf42174db", False),
+    ("com.vivo.gamespace", "iconfe909574", False),
+    ("com.bbk.calculator", "icon3c302a2d", False),
+    ("com.vivo.video", "iconb516c70f", False),
+)
+COLOROS_FALLBACKS = (
+    ("com.android.contacts", "icon051c2cc1", False),
+    ("com.android.dialer", "icon55084832", False),
+    ("com.android.mms", "icon7eaca9fc", False),
+    ("com.android.browser", "iconb3978f8a", False),
+    ("com.android.email", "iconbd864817", False),
+    ("com.android.gallery3d", "icon1755db2a", False),
+    ("com.coloros.soundrecorder", "iconf77dd4e4", False),
+    ("com.heytap.smarthome", "icon2ac7d03b", False),
+    ("com.coloros.gamespace", "iconfe909574", False),
+    ("com.oplus.gamespace", "iconfe909574", False),
+    ("com.oneplus.gamespace", "iconfe909574", False),
+    ("com.heytap.quicksearchbox", "iconf42174db", False),
+    ("com.nearme.themespace", "icon9f79cdd9", False),
+    ("com.coloros.gamespaceui", "iconfe909574", False),
+    ("com.coloros.findmyphone", "iconb9f239d6", False),
+    ("com.oneplus.market", "toast_app_market", False),
 )
 FORMATS = {
     "itz": {"prefix": "icons/", "size": 320, "inset": 34, "max_bytes": 240 * MIB, "max_icons": 2000, "nested": False, "activity": True},
@@ -323,9 +442,29 @@ class CompliantZip:
         return True
 
 
+def is_dialer_package(package: str) -> bool:
+    return package == "com.android.dialer" or package.endswith(".dialer") or package.endswith(".phone")
+
+
 def is_dialer(full_cls: str) -> bool:
     simple = full_cls.rsplit(".", 1)[-1].lower()
     return any(tok in simple for tok in ("dial", "phone", "call", "twelvekey"))
+
+
+def available_drawables(apk: ZipFile, aliases: dict[str, str]) -> set[str]:
+    prefix = "res/drawable-nodpi-v4/"
+    found: set[str] = set()
+    for name in apk.namelist():
+        if not name.startswith(prefix) or "/" in name[len(prefix):]:
+            continue
+        if name.endswith(".webp"):
+            found.add(name[len(prefix):-5])
+        elif name.endswith(".png"):
+            found.add(name[len(prefix):-4])
+    for alias_id, target_id in aliases.items():
+        if target_id in found:
+            found.add(alias_id)
+    return found
 
 
 def load_aliases(apk: ZipFile) -> dict[str, str]:
@@ -384,29 +523,95 @@ def resolve_entries(pkg_keys, pkg_items, allow_activity: bool):
             continue
         items = pkg_items.get(package, [])
         added = 0
+        prefer_dialer = is_dialer_package(package)
         fallback = None
         for cls, key in items:
-            if not VALID_NAME.fullmatch(cls) or cls == package or cls in entries:
+            if not VALID_NAME.fullmatch(cls) or cls == package:
                 continue
-            entries[cls] = key
-            added += 1
-            if fallback is None and not is_dialer(cls):
+            if cls not in entries:
+                entries[cls] = key
+                added += 1
+            if fallback is None and (is_dialer(cls) if prefer_dialer else not is_dialer(cls)):
                 fallback = key
+        if fallback and package not in entries:
+            entries[package] = fallback
+            added += 1
         if added == 0:
             rows.append((package, "多图跳过", " ".join(sorted(keys))))
-        elif fallback and package not in entries:
-            entries[package] = fallback
     return entries, rows
 
 
-def expand_hyperos_aliases(entries: dict[str, str]) -> dict[str, str]:
+def _vendor_aliases(fmt: str, vivo_style=None):
+    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
+        return HYPEROS_ALIASES
+    if fmt in ("hwt", "hnt"):
+        return HUAWEI_HONOR_ALIASES
+    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
+        return VIVO_ALIASES
+    if fmt == "theme":
+        return COLOROS_ALIASES
+    return ()
+
+
+def _vendor_fallbacks(fmt: str, vivo_style=None):
+    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
+        return HYPEROS_FALLBACKS
+    if fmt in ("hwt", "hnt"):
+        return HUAWEI_HONOR_FALLBACKS
+    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
+        return VIVO_FALLBACKS
+    if fmt == "theme":
+        return COLOROS_FALLBACKS
+    return ()
+
+
+def is_vendor_system_key(fmt: str, key: str, vivo_style=None) -> bool:
+    if not key:
+        return False
+    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
+        return key.startswith(("com.miui.", "com.xiaomi.", "com.mi.", "com.wali.miui.", "status_bar_toggle_", "com.android."))
+    if fmt in ("hwt", "hnt"):
+        return key.startswith(("com.huawei.", "com.hihonor.", "com.honor.", "com.android.")) or key == "com.example.android.notepad"
+    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
+        return key.startswith(("com.vivo.", "com.bbk.", "com.iqoo.", "com.android."))
+    if fmt == "theme":
+        return key.startswith(("com.coloros.", "com.oplus.", "com.oppo.", "com.oneplus.", "com.heytap.", "com.nearme.", "com.realme.", "com.finshell.", "com.android."))
+    return False
+
+
+def supplement_system_slots(
+    fmt: str,
+    entries: dict[str, str],
+    available: set[str],
+    aliases: dict[str, str] | None = None,
+    vivo_style=None,
+) -> dict[str, str]:
     out = dict(entries)
     existing_lower = {k.lower() for k in out}
-    for src, alias in HYPEROS_ALIASES:
-        if src in entries and alias.lower() not in existing_lower:
-            out[alias] = entries[src]
+    alias_map = aliases or {}
+    for target, drawable_id, _always in _vendor_fallbacks(fmt, vivo_style):
+        low = target.lower()
+        if low in existing_lower:
+            continue
+        effective = alias_map.get(drawable_id, drawable_id)
+        if effective in available:
+            out[target] = effective
+            existing_lower.add(low)
+    return out
+
+
+def expand_vendor_aliases(fmt: str, entries: dict[str, str], vivo_style=None) -> dict[str, str]:
+    out = dict(entries)
+    existing_lower = {k.lower() for k in out}
+    for src, alias in _vendor_aliases(fmt, vivo_style):
+        if src in out and alias.lower() not in existing_lower:
+            out[alias] = out[src]
             existing_lower.add(alias.lower())
     return out
+
+
+def expand_hyperos_aliases(entries: dict[str, str]) -> dict[str, str]:
+    return expand_vendor_aliases("mtz", entries)
 
 
 def ascii_title(title: str, version: str) -> str:
@@ -660,7 +865,7 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
     hit_limit = False
     byte_cap = None if archive.max_bytes is None else max(0, archive.max_bytes - reserve_bytes)
 
-    for name in sorted(entries):
+    for name in sorted(entries, key=lambda n: (0 if is_vendor_system_key(fmt, n, style) else 1, n)):
         key = entries[name]
         if hit_limit or written >= max_icons:
             hit_limit = True
@@ -879,10 +1084,13 @@ def main():
         parser.error("输出文件已存在，请换用新文件名")
 
     with TemporaryDirectory(dir=target.parent) as folder, ZipFile(args.apk) as apk:
-        pkg_keys, pkg_items = parse_mapping(apk.read("assets/appfilter.xml"), load_aliases(apk))
+        aliases = load_aliases(apk)
+        pkg_keys, pkg_items = parse_mapping(apk.read("assets/appfilter.xml"), aliases)
         entries, skipped_rows = resolve_entries(pkg_keys, pkg_items, cfg["activity"])
-        if fmt == "mtz" or (fmt == "magisk" and args.vivo_style is not True):
-            entries = expand_hyperos_aliases(entries)
+        avail = available_drawables(apk, aliases)
+        entries = supplement_system_slots(fmt, entries, avail, aliases, args.vivo_style)
+        entries = expand_vendor_aliases(fmt, entries, args.vivo_style)
+        skipped_rows = [row for row in skipped_rows if row[0] not in entries]
         _, size, inset = dimensions(fmt, args.vivo_style)
         samples = collect_samples(apk, entries, size, inset)
         if not samples:

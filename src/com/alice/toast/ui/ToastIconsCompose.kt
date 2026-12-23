@@ -92,9 +92,10 @@ internal fun ToastIconImage(
         bitmap
     }
     val current = bitmap?.takeUnless { it.isRecycled }
-    if (backdrop != null && backdrop.isEnabled) {
+    val needsBitmap = (backdrop != null && backdrop.isEnabled) || (tone != null && tone.hasPixelEffect())
+    if (needsBitmap) {
         compositionKey(key, current, targetPx) {
-            BackdropIconImage(loader, key, current, targetPx, tone, backdrop, modifier.size(size))
+            BackdropIconImage(loader, key, current, targetPx, tone, backdrop ?: IconBackdrop.NONE, modifier.size(size))
         }
     } else if (current != null) {
         val filter = remember(tone?.brightness, tone?.warmth, tone?.saturation, tone?.contrast) {
@@ -131,7 +132,8 @@ internal val GlassWallpaperLabelStyle = TextStyle(
     ),
 )
 
-internal fun IconBackdrop?.useGlassShowcase(): Boolean = this != null && needsDarkPreview()
+internal fun useDarkShowcase(backdrop: IconBackdrop?, tone: IconTone?): Boolean =
+    IconBackdrop.needsDarkPreview(backdrop, tone)
 
 @Composable
 internal fun GlassShowcaseSurface(
@@ -175,7 +177,7 @@ private fun BackdropIconImage(
     backdrop: IconBackdrop,
     modifier: Modifier,
 ) {
-    val toneKey = tone?.encode()
+    val toneKey = tone?.cacheKey()
     val backdropKey = backdrop.cacheKey()
     val cacheKey = remember(key, targetPx, toneKey, backdropKey) {
         "bp:$targetPx:$key|${toneKey.orEmpty()}|$backdropKey"
