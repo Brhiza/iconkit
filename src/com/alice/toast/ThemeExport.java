@@ -183,7 +183,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             export=new ThemeExport(labels,source,tone,progress,format,cancelled);
             PackMapping rules=export.catalog.prepare(source,useOriginals,seriesOverrides,choices,visible,LocalIcons.directory(app),export.local);
             Map<String,String> resolved=rules.themeEntries(deviceOnly?visible:null,format.supportsActivityNames(),conflicts);
-            LinkedHashMap<String,String> icons=prioritize(resolved,choices,visible);
+            LinkedHashMap<String,String> icons=ThemeArchive.expandAliases(format,prioritize(resolved,choices,visible));
             if(icons.isEmpty()) throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
             export.total=Math.min(icons.size(),format.maxIcons());
             Map<String,Integer> freq=new HashMap<>();

@@ -1,5 +1,6 @@
 package com.alice.toast;
 
+import iconkit.ThemeArchive;
 import iconkit.ThemeArchive.Format;
 
 /** Export format metadata for SAF document creation. */
@@ -57,8 +58,7 @@ enum ExportDialog {
     }
 
     String suggestedFileName() {
-        return Product.PREFIX
-                + (this == VIVO ? "-320." : this == COMPAT ? "-192." : this == MAGISK ? "-magisk." : "-custom.")
-                + (this == APK ? "apk" : format.suffix);
+        return this == APK ? Product.PREFIX + "-custom.apk"
+                : ThemeArchive.suggestedFileName(Product.PREFIX, format);
     }
 }
