@@ -298,8 +298,52 @@ class CheckThemes {
                 id -> "resolved_" + id,
                 null);
         check("resolved_icon051c2cc1".equals(fullColor.get("com.android.contacts"))
-                && "resolved_iconf77dd4e4".equals(fullColor.get("com.coloros.soundrecorder")),
-                "COLOR 应救回系统多图包兜底: " + fullColor);
+                && "resolved_iconf77dd4e4".equals(fullColor.get("com.coloros.soundrecorder"))
+                && "resolved_iconfe909574".equals(fullColor.get("com.coloros.gamespaceui"))
+                && "resolved_iconb9f239d6".equals(fullColor.get("com.coloros.findmyphone"))
+                && "resolved_toast_app_market".equals(fullColor.get("com.oneplus.market")),
+                "COLOR 应救回系统多图包与新兜底: " + fullColor);
+
+        // Verify newly added HyperOS / Huawei-Honor / ColorOS aliases & cascaded fallbacks.
+        LinkedHashMap<String, String> hyperNew = ThemeArchive.expandAliases(
+                ThemeArchive.Format.MTZ,
+                ThemeArchive.supplementSystemSlots(
+                        ThemeArchive.Format.MTZ,
+                        Map.of("com.miui.fm", "fm", "com.miui.findmy", "find", "com.miui.password", "pwd"),
+                        id -> "resolved_" + id,
+                        null));
+        check("fm".equals(hyperNew.get("com.miui.fmradio"))
+                && "find".equals(hyperNew.get("com.xiaomi.finddevice"))
+                && "find".equals(hyperNew.get("com.xiaomi.xmsf.FindDevice"))
+                && "pwd".equals(hyperNew.get("com.miui.passwords"))
+                && "resolved_icon891a20f7".equals(hyperNew.get("com.miui.cloudservice"))
+                && "resolved_icon891a20f7".equals(hyperNew.get("com.miui.micloudsync"))
+                && "resolved_icon891a20f7".equals(hyperNew.get("com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"))
+                && "resolved_iconfe909574".equals(hyperNew.get("com.xiaomi.gamecenter")),
+                "HyperOS 新增别名与级联兜底异常: " + hyperNew);
+
+        LinkedHashMap<String, String> hwNew = ThemeArchive.expandAliases(
+                ThemeArchive.Format.HWT,
+                ThemeArchive.supplementSystemSlots(
+                        ThemeArchive.Format.HWT,
+                        Map.of("com.huawei.fans", "fans"),
+                        id -> "resolved_" + id,
+                        null));
+        check("fans".equals(hwNew.get("com.honor.club"))
+                && "resolved_icon9c1e1240".equals(hwNew.get("com.huawei.ar.measure"))
+                && "resolved_icon9c1e1240".equals(hwNew.get("com.hihonor.ar.measure"))
+                && "resolved_iconfe909574".equals(hwNew.get("com.huawei.gamebox"))
+                && "resolved_iconfe909574".equals(hwNew.get("com.hihonor.gamecenter")),
+                "HWT 新增别名与兜底异常: " + hwNew);
+
+        LinkedHashMap<String, String> colorNew = ThemeArchive.expandAliases(
+                ThemeArchive.Format.COLOR,
+                Map.of("com.oplus.games", "g", "com.android.dialer", "d", "com.android.contacts", "c", "com.coloros.calendar", "cal"));
+        check("g".equals(colorNew.get("com.coloros.gamespaceui"))
+                && "d".equals(colorNew.get("com.android.phone"))
+                && "c".equals(colorNew.get("com.android.providers.contacts"))
+                && "cal".equals(colorNew.get("com.android.providers.calendar")),
+                "COLOR 新增别名异常: " + colorNew);
 
         // Verify vendor system package priority classification.
         check(ThemeArchive.isVendorSystemKey(ThemeArchive.Format.ITZ, "com.vivo.globalsearch")
