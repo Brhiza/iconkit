@@ -226,7 +226,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             export.sample.addAll(sampleSet);
             String version=app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionName;
             boolean customized=!choices.isEmpty() || (tone!=null && tone.hasAny());
-            String title=Product.NAME+" "+version+(customized?" · 自选":"");
+            String title=customized?(Product.CUSTOM+" "+version):(Product.NAME+" "+version);
             String asciiTitle=asciiProduct(Product.PREFIX)+" "+version+(customized?" Custom":"");
             ThemeArchive.Result stats;
             try(OutputStream file=new FileOutputStream(tmp)) {
@@ -278,7 +278,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
                 String selKey=catalog.selectionKey(key);
                 IconTone active=tone==null?null:tone.resolve(selKey);
                 IconBackdrop bg=tone==null?null:tone.resolveBackdrop(selKey);
-                if(bg!=null) {
+                if(bg!=null || (active!=null && active.hasPixelEffect())) {
                     IconBackdrop.drawForegroundOnBackdrop(canvas,new RectF(area),bitmap,active,bg,paint);
                 } else {
                     paint.setColorFilter(active==null?null:active.filter);
@@ -326,7 +326,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
         Bitmap page=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         try {
             Canvas canvas=new Canvas(page);
-            boolean darkHero = tone != null && tone.backdrop.needsDarkPreview();
+            boolean darkHero = tone != null && IconBackdrop.needsDarkPreview(tone.backdrop, tone.global);
             if (offset == 0 && darkHero) {
                 Paint heroPaint = new Paint(Paint.DITHER_FLAG);
                 heroPaint.setShader(new LinearGradient(0, 0, w, h,

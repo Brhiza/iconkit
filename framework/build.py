@@ -192,11 +192,22 @@ def stage_manifest(work):
     ET.register_namespace('android', ns_uri)
     tree = ET.parse(ROOT / 'AndroidManifest.xml')
     root = tree.getroot()
-    root.attrib.pop('package', None)
+    pkg = root.attrib.pop('package', None)
     root.attrib.pop(f'{{{ns_uri}}}versionCode', None)
     root.attrib.pop(f'{{{ns_uri}}}versionName', None)
     for node in list(root.findall('uses-sdk')):
         root.remove(node)
+    name_attr = f'{{{ns_uri}}}name'
+    delete_perm = 'android.permission.REQUEST_DELETE_PACKAGES'
+    if not any(n.get(name_attr) == delete_perm for n in root.findall('uses-permission')):
+        ET.SubElement(root, 'uses-permission', {name_attr: delete_perm})
+    if pkg:
+        custom_pkg = f'{pkg}.custom'
+        queries = root.find('queries')
+        if queries is None:
+            queries = ET.SubElement(root, 'queries')
+        if not any(n.get(name_attr) == custom_pkg for n in queries.findall('package')):
+            ET.SubElement(queries, 'package', {name_attr: custom_pkg})
     out = work / 'AndroidManifest.xml'
     tree.write(out, encoding='utf-8', xml_declaration=True)
     return out

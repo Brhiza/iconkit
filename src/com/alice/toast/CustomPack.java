@@ -2,8 +2,15 @@ package com.alice.toast;
 import iconkit.ApkV2Signer;
 
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.content.pm.SigningInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.DocumentsContract;
+import android.provider.Settings;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import java.io.BufferedOutputStream;
@@ -14,6 +21,8 @@ import java.io.OutputStream;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
 import java.security.PrivateKey;
+import java.security.cert.Certificate;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
@@ -22,6 +31,104 @@ import java.util.function.Consumer;
 final class CustomPack {
     private static final String KEY="toast-custom-pack-v1";
     private static final long STALE_TEMP_MS=3600L*1000L;
+
+    enum Conflict { NONE, SIGNATURE_MISMATCH, VERSION_DOWNGRADE }
+
+    static final class InstalledInfo {
+        final String packageName;
+        final String label;
+        final String versionName;
+        final long versionCode;
+        final Conflict conflict;
+
+        InstalledInfo(String packageName,String label,String versionName,long versionCode,Conflict conflict) {
+            this.packageName=packageName;
+            this.label=label;
+            this.versionName=versionName;
+            this.versionCode=versionCode;
+            this.conflict=conflict;
+        }
+    }
+
+    static String packageName(Context context) {
+        return context.getPackageName()+".custom";
+    }
+
+    static Intent uninstallIntent(Context context) {
+        return new Intent(Intent.ACTION_DELETE,Uri.parse("package:"+packageName(context)));
+    }
+
+    static Intent appDetailsIntent(Context context) {
+        return new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+packageName(context)));
+    }
+
+    @SuppressWarnings("deprecation")
+    private static int legacySignatureFlag() {
+        return PackageManager.GET_SIGNATURES;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Signature[] legacySignatures(PackageInfo info) {
+        return info.signatures;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static long packageVersionCode(PackageInfo info) {
+        return Build.VERSION.SDK_INT>=28?info.getLongVersionCode():info.versionCode;
+    }
+
+    static InstalledInfo inspectInstalled(Context context) {
+        String pkg=packageName(context);
+        PackageManager pm=context.getPackageManager();
+        PackageInfo info;
+        try {
+            int flags=Build.VERSION.SDK_INT>=28?PackageManager.GET_SIGNING_CERTIFICATES:legacySignatureFlag();
+            info=pm.getPackageInfo(pkg,flags);
+        } catch(PackageManager.NameNotFoundException e) {
+            return null;
+        } catch(Exception e) {
+            return null;
+        }
+        String label=info.applicationInfo!=null?info.applicationInfo.loadLabel(pm).toString():Product.CUSTOM;
+        String versionName=info.versionName!=null?info.versionName:"";
+        long installedCode=packageVersionCode(info);
+        Conflict conflict=Conflict.NONE;
+        try {
+            Signature[] signers;
+            if(Build.VERSION.SDK_INT>=28) {
+                SigningInfo si=info.signingInfo;
+                signers=si==null?null:(si.hasMultipleSigners()?si.getApkContentsSigners():si.getSigningCertificateHistory());
+            } else {
+                signers=legacySignatures(info);
+            }
+            KeyStore store=KeyStore.getInstance("AndroidKeyStore");
+            store.load(null);
+            if(!store.containsAlias(KEY)) {
+                conflict=Conflict.SIGNATURE_MISMATCH;
+            } else {
+                Certificate cert=store.getCertificate(KEY);
+                byte[] expected=cert==null?null:cert.getEncoded();
+                boolean matched=false;
+                if(expected!=null && signers!=null) {
+                    for(Signature sig:signers) {
+                        if(sig!=null && Arrays.equals(expected,sig.toByteArray())) {
+                            matched=true;
+                            break;
+                        }
+                    }
+                }
+                if(!matched) {
+                    conflict=Conflict.SIGNATURE_MISMATCH;
+                } else {
+                    long hostCode=packageVersionCode(pm.getPackageInfo(context.getPackageName(),0));
+                    if(installedCode>hostCode) conflict=Conflict.VERSION_DOWNGRADE;
+                }
+            }
+        } catch(Exception e) {
+            conflict=Conflict.SIGNATURE_MISMATCH;
+        }
+        return new InstalledInfo(pkg,label,versionName,installedCode,conflict);
+    }
 
     static void cleanupTempFiles(File cacheDir) {
         if(cacheDir==null) return;
@@ -81,7 +188,7 @@ final class CustomPack {
                 }
             }
             int iconCount=new PackWriter(labels).build(context.getApplicationInfo().sourceDir,tmp,useOriginals,
-                    seriesOverrides,safeChoices,labels.entries.keySet(),progress,tone!=null && tone.hasAny()?tone:null,
+                    seriesOverrides,safeChoices,labels.entries.keySet(),progress,IconTone.Profile.forCustomExport(tone),
                     LocalIcons.directory(context),cancelled,deviceOnly);
             if(cancelled!=null && cancelled.get()) throw new InterruptedIOException("已取消导出");
             progress.accept("正在使用本机密钥签名并保存");

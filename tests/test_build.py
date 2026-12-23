@@ -66,10 +66,12 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(self.build('repair3'),0)
 
     def test_negative_png_cache(self):
-        from random import Random
-        rng = Random(42)
-        noise = Image.frombytes('RGBA', (64, 64), bytes(rng.randrange(256) for _ in range(64 * 64 * 4)))
-        noise.save(self.source / 'noise.png')
+        grad = Image.frombytes(
+            'RGBA',
+            (32, 32),
+            bytes((x * 8, y * 8, 128, 255)[c] for y in range(32) for x in range(32) for c in range(4)),
+        )
+        grad.save(self.source / 'grad.png')
         self.assertEqual(self.build('neg1'), 0)
         data = json.loads(self.index.read_text(encoding='utf-8'))
         self.assertIn(['PNG', ''], data['entries'].values())
@@ -114,7 +116,7 @@ class BuildTests(unittest.TestCase):
         path.write_text(json.dumps(dict(style='demo',updates='toast-demo',grade=False)))
         product=Product(self.root)
         self.assertEqual(product.filename('debug'),'toast-demo-icon-pack-1.2.3-debug.apk')
-        self.assertEqual(product.custom,'吐司测试 · 自选')
+        self.assertEqual(product.custom, '测试 · 自选')
         self.assertIn('STYLE="demo"',product.java())
         self.assertIn('UPDATES="toast-demo"',product.java())
         self.assertFalse(product.smartisan)
@@ -122,27 +124,37 @@ class BuildTests(unittest.TestCase):
         self.assertFalse(product.backdrop)
         self.assertIn('BACKDROP=false;',product.java())
         for style, expected, expected_backdrop in [
-            ('sugar', False, False),
-            ('voxel', False, False),
+            ('toast', True, True),
+            ('sugar', False, True),
+            ('voxel', False, True),
             ('flow', False, False),
             ('glass', False, True),
             ('fangwu', False, False),
-            ('light', True, False),
+            ('light', True, True),
         ]:
-            pkg_s = 'com.alice.toast.' + style
+            pkg_s = 'com.alice.toast' if style == 'toast' else 'com.alice.toast.' + style
             prov_s = ''.join(f'<provider android:authorities="{pkg_s}.{suffix}"/>' for suffix in ['updates','feedback','icons'])
             (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{pkg_s}" android:versionCode="1" android:versionName="0.1.0-dev"><application android:label="吐司测试图标包">{prov_s}</application></manifest>')
             path.write_text(json.dumps(dict(style=style,updates='toast-'+style,grade=False)))
             p = Product(self.root)
+            self.assertEqual(p.custom, '测试 · 自选')
             self.assertEqual(p.smartisan, expected)
             self.assertIn(f'SMARTISAN={str(expected).lower()};', p.java())
             self.assertEqual(p.backdrop, expected_backdrop)
             self.assertIn(f'BACKDROP={str(expected_backdrop).lower()};', p.java())
+        light_pkg = 'com.alice.toast.light'
+        light_prov = ''.join(f'<provider android:authorities="{light_pkg}.{s}"/>' for s in ('updates', 'feedback', 'icons'))
+        (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{light_pkg}" android:versionCode="1" android:versionName="0.1.0-dev"><application android:label="吐司测试图标包">{light_prov}</application></manifest>')
         path.write_text(json.dumps(dict(style='light',updates='toast-light',grade=False,smartisan=False)))
         self.assertFalse(Product(self.root).smartisan)
-        path.write_text(json.dumps(dict(style='light',updates='toast-light',grade=False,backdrop=True)))
+        path.write_text(json.dumps(dict(style='light',updates='toast-light',grade=False,backdrop=False)))
+        self.assertFalse(Product(self.root).backdrop)
+        fangwu_pkg = 'com.alice.toast.fangwu'
+        fangwu_prov = ''.join(f'<provider android:authorities="{fangwu_pkg}.{s}"/>' for s in ('updates', 'feedback', 'icons'))
+        (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{fangwu_pkg}" android:versionCode="1" android:versionName="0.1.0-dev"><application android:label="吐司测试图标包">{fangwu_prov}</application></manifest>')
+        path.write_text(json.dumps(dict(style='fangwu',updates='toast-fangwu',grade=False,backdrop=True)))
         self.assertTrue(Product(self.root).backdrop)
-        path.write_text(json.dumps(dict(style='light',updates='toast-light',grade=False,backdrop='yes')))
+        path.write_text(json.dumps(dict(style='fangwu',updates='toast-fangwu',grade=False,backdrop='yes')))
         with self.assertRaises(ValueError):
             Product(self.root)
         glass_pkg = 'com.alice.toast.glass'
@@ -216,3 +228,46 @@ class BuildTests(unittest.TestCase):
         offset += 8
         self.assertEqual((p_count, payload[offset:offset+p_len]), (4, placeholder))
         self.assertEqual(offset + p_len, len(payload))
+
+    def test_stage_manifest_injects_delete_permission_and_query(self):
+        from unittest import mock
+        from xml.etree import ElementTree as ET
+        import common
+        with mock.patch.object(common, 'sdk_tools', return_value=(None, None, None)):
+            import importlib
+            import build
+            importlib.reload(build)
+        ns = '{http://schemas.android.com/apk/res/android}'
+        manifest_xml = (
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
+            'package="com.alice.toast.demo" android:versionCode="2" android:versionName="1.2.3">'
+            '<uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>'
+            '<application android:label="吐司测试图标包"/></manifest>'
+        )
+        (self.root / 'AndroidManifest.xml').write_text(manifest_xml, encoding='utf-8')
+        work = self.root / 'stage'
+        work.mkdir()
+        with mock.patch.object(build, 'ROOT', self.root):
+            staged = build.stage_manifest(work)
+            root = ET.parse(staged).getroot()
+            self.assertNotIn('package', root.attrib)
+            perms = [n.get(f'{ns}name') for n in root.findall('uses-permission')]
+            self.assertEqual(perms.count('android.permission.REQUEST_DELETE_PACKAGES'), 1)
+            pkgs = [n.get(f'{ns}name') for n in root.findall('queries/package')]
+            self.assertEqual(pkgs.count('com.alice.toast.demo.custom'), 1)
+            # Re-running with those entries already present must not duplicate them.
+            (self.root / 'AndroidManifest.xml').write_text(
+                manifest_xml.replace(
+                    '<application',
+                    '<uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>'
+                    '<queries><package android:name="com.alice.toast.demo.custom"/></queries>'
+                    '<application',
+                ),
+                encoding='utf-8',
+            )
+            staged2 = build.stage_manifest(work)
+            root2 = ET.parse(staged2).getroot()
+            perms2 = [n.get(f'{ns}name') for n in root2.findall('uses-permission')]
+            self.assertEqual(perms2.count('android.permission.REQUEST_DELETE_PACKAGES'), 1)
+            pkgs2 = [n.get(f'{ns}name') for n in root2.findall('queries/package')]
+            self.assertEqual(pkgs2.count('com.alice.toast.demo.custom'), 1)

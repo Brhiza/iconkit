@@ -167,7 +167,7 @@ class MainActivity : ComponentActivity() {
                             appState.showIconDetailSheet = false
                             appState.showAppDetailSheet = false
                             appState.inlineAppearanceTab?.let { tab ->
-                                appState.sideAppearanceTab = if (Product.BACKDROP) tab else AppearanceTab.TONE
+                                appState.sideAppearanceTab = AppearanceTab.normalize(tab)
                                 appState.inlineAppearanceTab = null
                             }
                         }
@@ -224,8 +224,27 @@ class MainActivity : ComponentActivity() {
                     }
 
                     val launchCustomInstall: (File, Int) -> Unit = { apkFile, iconCount ->
-                        if (!packageManager.canRequestPackageInstalls()) {
+                        val installed = CustomPack.inspectInstalled(this)
+                        appState.refreshInstalledCustomPack()
+                        if (installed != null && installed.conflict != CustomPack.Conflict.NONE) {
                             appState.pendingInstallApk = apkFile
+                            appState.pendingConflictUninstall = true
+                            val reason = when (installed.conflict) {
+                                CustomPack.Conflict.SIGNATURE_MISMATCH ->
+                                    "本机已安装旧版「${installed.label}」（${installed.versionName}），签名与当前主包不一致（通常因卸载重装主包、换机或安装他人导出的自选包导致）。"
+                                CustomPack.Conflict.VERSION_DOWNGRADE ->
+                                    "本机已安装更高版本的「${installed.label}」（${installed.versionName}），无法降级覆盖安装。"
+                                CustomPack.Conflict.NONE -> ""
+                            }
+                            appState.exportResult = ExportResultState(
+                                failed = false,
+                                message = "已打包 $iconCount 枚图标。$reason\n\n点击「卸载旧自选包」后，返回本应用将自动继续安装新自选包。",
+                                installApkFile = apkFile,
+                                needsUninstallConflict = true,
+                            )
+                        } else if (!packageManager.canRequestPackageInstalls()) {
+                            appState.pendingInstallApk = apkFile
+                            appState.pendingConflictUninstall = false
                             appState.exportResult = ExportResultState(
                                 failed = false,
                                 message = "已打包 $iconCount 枚图标。请先允许本应用「安装未知应用」，返回后将自动唤起系统安装。",
@@ -233,6 +252,7 @@ class MainActivity : ComponentActivity() {
                                 needsInstallPermission = true,
                             )
                         } else {
+                            appState.pendingConflictUninstall = false
                             startApkInstaller(apkFile, iconCount)
                         }
                     }
@@ -340,8 +360,10 @@ class MainActivity : ComponentActivity() {
                             state = appState,
                             onInstallApk = { devOnly -> appState.startCustomApkInstall(devOnly, launchCustomInstall) },
                             onExportFile = requestExportFile,
+                            onUninstallCustomPack = { launchUninstallCustomPack() },
                         )
                         SeriesSheet(appState)
+                        AppearanceRecipeSheet(appState)
                         OverridesSheet(appState)
                         SettingsAboutSheet(appState)
                         SingleToneSheet(appState)
@@ -363,6 +385,18 @@ class MainActivity : ComponentActivity() {
         super.onTrimMemory(level)
         if (::appState.isInitialized && level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
             appState.trimMemory(level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
+        }
+    }
+
+    private fun launchUninstallCustomPack() {
+        try {
+            startActivity(CustomPack.uninstallIntent(this))
+        } catch (_: Exception) {
+            try {
+                startActivity(CustomPack.appDetailsIntent(this))
+            } catch (_: Exception) {
+                appState.toast("无法打开系统卸载界面，请在系统应用管理中搜索「自选」卸载")
+            }
         }
     }
 
@@ -393,13 +427,39 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         if (::appState.isInitialized) {
             if (!appState.picking) appState.refreshSystemWallpaperColors()
+            appState.refreshInstalledCustomPack()
             val pending = appState.pendingInstallApk
-            if (pending != null && pending.isFile && packageManager.canRequestPackageInstalls()) {
-                appState.pendingInstallApk = null
-                if (appState.exportResult?.needsInstallPermission == true) {
-                    appState.exportResult = null
+            if (pending != null && pending.isFile) {
+                if (appState.pendingConflictUninstall) {
+                    val stillInstalled = CustomPack.inspectInstalled(this)
+                    if (stillInstalled == null) {
+                        appState.pendingConflictUninstall = false
+                        if (appState.exportResult?.needsUninstallConflict == true) {
+                            appState.exportResult = null
+                        }
+                        if (packageManager.canRequestPackageInstalls()) {
+                            appState.pendingInstallApk = null
+                            startApkInstaller(pending)
+                        } else {
+                            appState.exportResult = ExportResultState(
+                                failed = false,
+                                message = "旧自选包已卸载。请允许本应用「安装未知应用」，返回后将自动继续安装。",
+                                installApkFile = pending,
+                                needsInstallPermission = true,
+                            )
+                        }
+                    } else if (appState.exportResult?.needsUninstallConflict != true) {
+                        appState.pendingConflictUninstall = false
+                        appState.pendingInstallApk = null
+                        appState.toast("旧自选包尚未卸载，卸载后可重新导出安装")
+                    }
+                } else if (packageManager.canRequestPackageInstalls()) {
+                    appState.pendingInstallApk = null
+                    if (appState.exportResult?.needsInstallPermission == true) {
+                        appState.exportResult = null
+                    }
+                    startApkInstaller(pending)
                 }
-                startApkInstaller(pending)
             }
             if (!appState.picking && appState.activeSubPage == null && Updates.shouldAutoCheck(this)) {
                 appState.checkUpdates(manual = false)

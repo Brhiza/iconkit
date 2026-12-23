@@ -36,10 +36,11 @@ def _measure_png(path):
         return (path.name, max(bw, bh) / max(cw, ch))
 
 
-def _scan_dir(folder, *, skip_self=False):
+def _scan_dir(folder, *, skip_names=()):
     if not folder.is_dir():
         return []
-    paths = [p for p in sorted(folder.glob('*.png')) if not (skip_self and p.name in SKIP_NAMES)]
+    skip = set(skip_names)
+    paths = [p for p in sorted(folder.glob('*.png')) if p.name not in skip]
     if not paths:
         return []
     workers = min(os.cpu_count() or 4, 12)
@@ -69,7 +70,16 @@ def verify_pack(root, product=None):
         ('drawables', root / 'res/drawable-nodpi', True),
         ('series', root / 'assets/series', False),
     ):
-        measured = _scan_dir(folder, skip_self=skip_self)
+        skip_names = set()
+        if skip_self:
+            skip_names.update(SKIP_NAMES)
+            self_png = 'app_toast_skeuomorphic.png' if style == 'toast' else f'app_toast_{style}.png'
+            toast_self_path = folder / 'toast_self.png'
+            self_path = folder / self_png
+            if (toast_self_path.is_file() and self_path.is_file()
+                    and toast_self_path.read_bytes() == self_path.read_bytes()):
+                skip_names.add(self_png)
+        measured = _scan_dir(folder, skip_names=skip_names)
         if not measured:
             continue
         ratios = [r for _, r in measured]

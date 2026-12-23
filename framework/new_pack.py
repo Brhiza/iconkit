@@ -22,7 +22,9 @@ def _manifest_xml(package, name):
         '    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>\n'
         '    <uses-permission android:name="android.permission.INTERNET"/>\n'
         '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n'
+        '    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>\n'
         '    <queries>\n'
+        f'        <package android:name="{package}.custom"/>\n'
         '        <intent>\n'
         '            <action android:name="android.intent.action.MAIN"/>\n'
         '            <category android:name="android.intent.category.LAUNCHER"/>\n'
@@ -88,6 +90,7 @@ def _manifest_xml(package, name):
 
 def _readme_md(style, name, description, smartisan, backdrop=False, release_mode='on_demand', originals_label='锤子原版', originals_copyright='锤子原版图标版权归锤子科技所有'):
     priority = f'`手选 > 启用系列 > {originals_label} > 吐司默认`' if smartisan else '`手选 > 启用系列 > 吐司默认`'
+    custom_name = name.removeprefix('吐司') + ' · 自选'
     replace_src = f'本套图标、{originals_label}或自选导入图' if smartisan else '本套图标或自选导入图'
     copyright_tail = f'，{originals_copyright}' if smartisan else ''
     appearance_desc = (
@@ -110,7 +113,7 @@ def _readme_md(style, name, description, smartisan, backdrop=False, release_mode
         '## 使用\n\n'
         f'1. 安装后，在桌面设置中选择「{name}」。\n'
         f'2. 默认先看「本机应用」适配状态，可替换图标（{replace_src}）、单枚微调、重绘反馈与适配反馈，也可一键切到「全部图库」。\n'
-        f'3. 顶部{appearance_desc}，底部常驻一键导出个性版 APK（「{name} · 自选」）、五大厂商主题壳、Magisk 模块与透明 PNG 包。\n\n'
+        f'3. 顶部{appearance_desc}，底部常驻一键导出个性版 APK（「{custom_name}」）、五大厂商主题壳、Magisk 模块与透明 PNG 包。\n\n'
         f'匹配优先级为 {priority}。\n\n'
         '## 构建\n\n'
         f'检出 `pack/{style}`，准备 JDK 17、Python 3.9+、支持 WebP 的 Pillow 11+、Android SDK 36（内置 Gradle 8.14.3 wrapper）和调试密钥，运行 `./build.sh debug`。\n\n'
