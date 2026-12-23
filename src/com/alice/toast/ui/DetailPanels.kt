@@ -302,7 +302,7 @@ internal fun IconDetailPanel(
         }
 
         val detailBackdrop = state.effectiveBackdropFor(previewKey)
-        val detailGlass = detailBackdrop.useGlassShowcase()
+        val detailGlass = useDarkShowcase(detailBackdrop, tone)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -500,7 +500,7 @@ private fun IconVariantStrip(
             items(variants, key = { it.key }) { variant ->
                 val selected = variant.key == activeKey
                 val backdrop = state.effectiveBackdropFor(variant.key)
-                val glass = backdrop.useGlassShowcase()
+                val glass = state.needsDarkPreviewFor(variant.key)
                 Column(
                     modifier = Modifier
                         .width(76.dp)
@@ -575,7 +575,7 @@ internal fun AppEntryIcon(
 ) {
     if (key != null) {
         val backdrop = state.effectiveBackdropFor(key)
-        if (backdrop.useGlassShowcase()) {
+        if (useDarkShowcase(backdrop, tone)) {
             GlassShowcaseSurface(
                 state = state,
                 allowLiveWindow = false,

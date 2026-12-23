@@ -100,7 +100,7 @@ internal fun AppearanceLiveDock(
             onPickWallpaper = onPickWallpaper,
             scrollableModifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = if (expandedAdvanced) 380.dp else 240.dp)
+                .heightIn(max = if (expandedAdvanced) 380.dp else 250.dp)
                 .verticalScroll(rememberScrollState())
                 .orangeOverScroll(),
         )
@@ -280,16 +280,9 @@ private fun AppearanceEditorContent(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     BACKDROP_QUICK_PRESETS.forEach { item ->
-                        val isSelected = if (!item.backdrop.hasPlate() && item.backdrop.matchesPreset(IconBackdrop.NONE)) {
-                            !backdrop.hasPlate() &&
-                                !backdrop.matchesPreset(IconBackdrop.NEON_NO_PLATE) &&
-                                !backdrop.matchesPreset(IconBackdrop.MONET_MONO)
-                        } else {
-                            backdrop.matchesPreset(item.backdrop)
-                        }
                         OrangeChip(
                             label = item.name,
-                            selected = isSelected,
+                            selected = backdrop.matchesPreset(item.backdrop),
                             onClick = {
                                 updateBackdrop(
                                     item.backdrop.copy(
@@ -297,21 +290,18 @@ private fun AppearanceEditorContent(
                                         local = backdrop.local,
                                     ),
                                 )
+                                item.applyFg?.let { apply -> updateTone(apply(tone)) }
                             },
                             minHeight = 32.dp,
                         )
                     }
-                    state.savedBackdropPresets.forEach { saved ->
+                    state.savedAppearancePresets.forEach { saved ->
                         OrangeChip(
                             label = saved.name,
-                            selected = backdrop.matchesPreset(saved.backdrop),
+                            selected = saved.matches(backdrop, tone),
                             onClick = {
-                                updateBackdrop(
-                                    saved.backdrop.copy(
-                                        official = backdrop.official,
-                                        local = backdrop.local,
-                                    ),
-                                )
+                                updateBackdrop(saved.backdrop.copy(official = backdrop.official, local = backdrop.local))
+                                updateTone(saved.tone.copy(official = tone.official, local = tone.local))
                             },
                             minHeight = 32.dp,
                         )
@@ -319,24 +309,7 @@ private fun AppearanceEditorContent(
                 }
 
                 Spacer(Modifier.height(6.dp))
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (state.wallpaperPaletteColors.isNotEmpty()) {
-                        OrangeChip(
-                            label = "随壁纸配色",
-                            minHeight = 32.dp,
-                            onClick = { state.applyWallpaperPalette() },
-                        )
-                    }
-                    OrangeChip(
-                        label = if (state.savedBackdropPresets.isEmpty()) "我的配方" else "我的配方 ${state.savedBackdropPresets.size}",
-                        minHeight = 32.dp,
-                        onClick = { state.showBackdropRecipeSheet = true },
-                    )
-                }
+                AppearanceRecipeActionRow(state = state, forTone = false)
 
                 if (backdrop.hasPlate()) {
                     if (backdrop.style == IconBackdrop.STYLE_BRAND) {
@@ -379,56 +352,11 @@ private fun AppearanceEditorContent(
                             }
                         }
                     }
-                }
 
-                BackdropSectionTitle("前景材质")
-                BackdropChoiceRow(
-                    if (backdrop.hasPlate()) FOREGROUND_MATERIALS else NO_PLATE_FOREGROUND_MATERIALS,
-                    backdrop.fgStyle,
-                ) { fg ->
-                    updateBackdrop(backdrop.copy(fgStyle = fg))
-                }
-                if (backdrop.fgStyle == IconBackdrop.FG_MONO_CUSTOM) {
-                    BackdropColorPicker(
-                        selected = backdrop.fgCustomColor,
-                        wallpaperColors = state.wallpaperPaletteColors,
-                    ) { color ->
-                        updateBackdrop(backdrop.copy(fgCustomColor = color))
+                    if (backdrop.isGlass() || backdrop.isOutline()) {
+                        PreviewWallpaperRow(state = state, onPickWallpaper = onPickWallpaper)
                     }
-                }
 
-                if (backdrop.needsDarkPreview()) {
-                    BackdropSectionTitle("预览壁纸")
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        PreviewBackdropMode.entries.forEach { mode ->
-                            OrangeChip(
-                                label = mode.label,
-                                selected = state.previewBackdropMode == mode,
-                                minHeight = 32.dp,
-                                onClick = {
-                                    if (mode == PreviewBackdropMode.CUSTOM && state.customWallpaperBitmap == null) {
-                                        onPickWallpaper()
-                                    } else {
-                                        state.setPreviewBackdropModeValue(mode)
-                                    }
-                                },
-                            )
-                        }
-                        if (state.customWallpaperBitmap != null) {
-                            OrangeChip(
-                                label = "换图",
-                                minHeight = 32.dp,
-                                onClick = onPickWallpaper,
-                            )
-                        }
-                    }
-                }
-
-                if (backdrop.hasPlate()) {
                     Spacer(Modifier.height(4.dp))
                     BackdropSlider("圆角", backdrop.corner, preset.corner, IconBackdrop.MIN_CORNER..IconBackdrop.MAX_CORNER) {
                         updateBackdrop(backdrop.copy(corner = it))
@@ -445,42 +373,10 @@ private fun AppearanceEditorContent(
                             updateBackdrop(backdrop.copy(rimWidth = it))
                         }
                     }
-                }
 
-                AdvancedExpandToggle(expanded = expandedAdvanced, onClick = onToggleAdvanced)
+                    AdvancedExpandToggle(expanded = expandedAdvanced, onClick = onToggleAdvanced)
 
-                if (expandedAdvanced) {
-                    BackdropSectionTitle("前景精调")
-                    BackdropSlider("前景透明", backdrop.fgOpacity, preset.fgOpacity, IconBackdrop.MIN_FG_OPACITY..IconBackdrop.MAX_FG_OPACITY) {
-                        updateBackdrop(backdrop.copy(fgOpacity = it))
-                    }
-                    if (backdrop.fgStyle != IconBackdrop.FG_ORIGINAL) {
-                        BackdropSlider("材质融合", backdrop.fgTint, preset.fgTint) {
-                            updateBackdrop(backdrop.copy(fgTint = it))
-                        }
-                    }
-                    BackdropSlider("玻璃浮雕", backdrop.fgEmboss, preset.fgEmboss) {
-                        updateBackdrop(backdrop.copy(fgEmboss = it))
-                    }
-                    BackdropSlider("前景辉光", backdrop.fgGlow, preset.fgGlow) {
-                        updateBackdrop(backdrop.copy(fgGlow = it))
-                    }
-                    BackdropSlider("前景投影", backdrop.fgShadow, preset.fgShadow) {
-                        updateBackdrop(backdrop.copy(fgShadow = it))
-                    }
-                    if (!backdrop.hasPlate() && (backdrop.fgShadow > 0 || backdrop.fgEmboss > 0)) {
-                        ToneSliderRow(
-                            "光向角度",
-                            formatAngleLabel(backdrop.lightAngle),
-                            backdrop.lightAngle.toFloat(),
-                            0f..360f,
-                            preset.lightAngle.toFloat(),
-                        ) { angle ->
-                            updateBackdrop(backdrop.copy(lightAngle = (angle.roundToInt() % 360 + 360) % 360))
-                        }
-                    }
-
-                    if (backdrop.hasPlate()) {
+                    if (expandedAdvanced) {
                         BackdropSectionTitle(
                             when {
                                 backdrop.isGlass() -> "玻璃光学"
@@ -565,16 +461,16 @@ private fun AppearanceEditorContent(
                                 updateBackdrop(backdrop.copy(squircle = it))
                             }
                         }
-                    }
 
-                    BackdropSectionTitle("适用范围")
-                    if (Product.SMARTISAN) {
-                        BackdropCheckbox("${Product.ORIGINALS_LABEL}图标", backdrop.official, Modifier.fillMaxWidth()) {
-                            updateBackdrop(backdrop.copy(official = it))
+                        BackdropSectionTitle("适用范围")
+                        if (Product.SMARTISAN) {
+                            BackdropCheckbox("${Product.ORIGINALS_LABEL}图标", backdrop.official, Modifier.fillMaxWidth()) {
+                                updateBackdrop(backdrop.copy(official = it))
+                            }
                         }
-                    }
-                    BackdropCheckbox("自选导入图（相册 / 原图 / 其他图标包）", backdrop.local, Modifier.fillMaxWidth()) {
-                        updateBackdrop(backdrop.copy(local = it))
+                        BackdropCheckbox("自选导入图（相册 / 原图 / 其他图标包）", backdrop.local, Modifier.fillMaxWidth()) {
+                            updateBackdrop(backdrop.copy(local = it))
+                        }
                     }
                 }
             } else {
@@ -594,26 +490,72 @@ private fun AppearanceEditorContent(
                             selected = selected,
                             minHeight = 32.dp,
                             onClick = {
-                                val nextScale = if (idx == 0) IconTone.DEFAULT_SCALE else tone.scale
-                                updateTone(
-                                    IconTone(
-                                        tonePreset.tone.brightness,
-                                        tonePreset.tone.warmth,
-                                        tonePreset.tone.saturation,
-                                        tonePreset.tone.contrast,
-                                        nextScale,
-                                        tone.official,
-                                        tone.local,
-                                    ),
-                                )
+                                if (idx == 0) {
+                                    updateTone(IconTone.DEFAULT.copy(official = tone.official, local = tone.local))
+                                } else {
+                                    updateTone(
+                                        tone.copy(
+                                            brightness = tonePreset.tone.brightness,
+                                            warmth = tonePreset.tone.warmth,
+                                            saturation = tonePreset.tone.saturation,
+                                            contrast = tonePreset.tone.contrast,
+                                        ),
+                                    )
+                                }
+                            },
+                        )
+                    }
+                    TONE_FX_PRESETS.forEach { fx ->
+                        OrangeChip(
+                            label = fx.name,
+                            selected = fx.matches(tone),
+                            minHeight = 32.dp,
+                            onClick = { updateTone(fx.apply(tone)) },
+                        )
+                    }
+                    state.savedAppearancePresets.forEach { saved ->
+                        OrangeChip(
+                            label = saved.name,
+                            selected = saved.matches(backdrop, tone),
+                            minHeight = 32.dp,
+                            onClick = {
+                                if (Product.BACKDROP) {
+                                    updateBackdrop(saved.backdrop.copy(official = backdrop.official, local = backdrop.local))
+                                }
+                                updateTone(saved.tone.copy(official = tone.official, local = tone.local))
                             },
                         )
                     }
                 }
 
+                Spacer(Modifier.height(6.dp))
+                AppearanceRecipeActionRow(state = state, forTone = true)
+
+                BackdropSectionTitle("前景材质")
+                val hasPlate = Product.BACKDROP && backdrop.hasPlate()
+                val displayedFgStyle = if (!hasPlate && tone.fgStyle == IconTone.FG_AUTO) IconTone.FG_ORIGINAL else tone.fgStyle
+                BackdropChoiceRow(
+                    if (hasPlate) FOREGROUND_MATERIALS else NO_PLATE_FOREGROUND_MATERIALS,
+                    displayedFgStyle,
+                ) { fg ->
+                    updateTone(tone.copy(fgStyle = fg))
+                }
+                if (tone.fgStyle == IconTone.FG_MONO_CUSTOM) {
+                    BackdropColorPicker(
+                        selected = tone.fgCustomColor,
+                        wallpaperColors = state.wallpaperPaletteColors,
+                    ) { color ->
+                        updateTone(tone.copy(fgCustomColor = color))
+                    }
+                }
+
+                if (!hasPlate && tone.needsDarkPreviewWithoutPlate()) {
+                    PreviewWallpaperRow(state = state, onPickWallpaper = onPickWallpaper)
+                }
+
                 Spacer(Modifier.height(4.dp))
                 ToneSliderRow("大小", "${tone.scale}%", tone.scale.toFloat(), 70f..150f, 100f) {
-                    updateTone(IconTone(tone.brightness, tone.warmth, tone.saturation, tone.contrast, it.roundToInt(), tone.official, tone.local))
+                    updateTone(tone.copy(scale = it.roundToInt()))
                 }
                 ToneSliderRow(
                     "亮度",
@@ -622,12 +564,52 @@ private fun AppearanceEditorContent(
                     -30f..30f,
                     0f,
                 ) {
-                    updateTone(IconTone(it.roundToInt(), tone.warmth, tone.saturation, tone.contrast, tone.scale, tone.official, tone.local))
+                    updateTone(tone.copy(brightness = it.roundToInt()))
                 }
 
                 AdvancedExpandToggle(expanded = expandedAdvanced, onClick = onToggleAdvanced)
 
                 if (expandedAdvanced) {
+                    BackdropSectionTitle("前景质感")
+                    BackdropSlider("不透明度", tone.fgOpacity, IconTone.DEFAULT_FG_OPACITY, IconTone.MIN_FG_OPACITY..IconTone.MAX_FG_OPACITY) {
+                        updateTone(tone.copy(fgOpacity = it))
+                    }
+                    if (displayedFgStyle != IconTone.FG_ORIGINAL) {
+                        BackdropSlider("材质融合", tone.fgTint, IconTone.DEFAULT_FG_TINT) {
+                            updateTone(tone.copy(fgTint = it))
+                        }
+                    }
+                    BackdropSlider("立体浮雕", tone.fgEmboss, 0) {
+                        updateTone(tone.copy(fgEmboss = it))
+                    }
+                    BackdropSlider("品牌辉光", tone.fgGlow, 0) {
+                        updateTone(tone.copy(fgGlow = it))
+                    }
+                    val resolvedShadow = tone.resolvedFgShadow(backdrop)
+                    val defaultShadow = if (hasPlate) IconBackdrop.defaultFgShadow(backdrop.style) else 0
+                    ToneSliderRow(
+                        "前景投影",
+                        "$resolvedShadow%",
+                        resolvedShadow.toFloat(),
+                        0f..100f,
+                        defaultShadow.toFloat(),
+                    ) { value ->
+                        val next = value.roundToInt()
+                        updateTone(tone.copy(fgShadow = if (hasPlate && next == defaultShadow) IconTone.FG_SHADOW_AUTO else next))
+                    }
+                    if (!hasPlate && (resolvedShadow > 0 || tone.fgEmboss > 0)) {
+                        ToneSliderRow(
+                            "光向角度",
+                            formatAngleLabel(tone.fgLightAngle),
+                            tone.fgLightAngle.toFloat(),
+                            0f..360f,
+                            IconTone.DEFAULT_FG_LIGHT_ANGLE.toFloat(),
+                        ) { angle ->
+                            updateTone(tone.copy(fgLightAngle = (angle.roundToInt() % 360 + 360) % 360))
+                        }
+                    }
+
+                    BackdropSectionTitle("色彩微调")
                     ToneSliderRow(
                         "冷暖",
                         if (tone.warmth == 0) "0" else if (tone.warmth < 0) "冷 ${-tone.warmth}" else "暖 ${tone.warmth}",
@@ -635,10 +617,10 @@ private fun AppearanceEditorContent(
                         -40f..40f,
                         0f,
                     ) {
-                        updateTone(IconTone(tone.brightness, it.roundToInt(), tone.saturation, tone.contrast, tone.scale, tone.official, tone.local))
+                        updateTone(tone.copy(warmth = it.roundToInt()))
                     }
                     ToneSliderRow("饱和度", "${tone.saturation}%", tone.saturation.toFloat(), 0f..160f, 100f) {
-                        updateTone(IconTone(tone.brightness, tone.warmth, it.roundToInt(), tone.contrast, tone.scale, tone.official, tone.local))
+                        updateTone(tone.copy(saturation = it.roundToInt()))
                     }
                     ToneSliderRow(
                         "对比度",
@@ -647,17 +629,17 @@ private fun AppearanceEditorContent(
                         -30f..30f,
                         0f,
                     ) {
-                        updateTone(IconTone(tone.brightness, tone.warmth, tone.saturation, it.roundToInt(), tone.scale, tone.official, tone.local))
+                        updateTone(tone.copy(contrast = it.roundToInt()))
                     }
 
                     BackdropSectionTitle("适用范围")
                     if (Product.SMARTISAN) {
                         BackdropCheckbox("${Product.ORIGINALS_LABEL}图标", tone.official, Modifier.fillMaxWidth()) {
-                            updateTone(IconTone(tone.brightness, tone.warmth, tone.saturation, tone.contrast, tone.scale, it, tone.local))
+                            updateTone(tone.copy(official = it))
                         }
                     }
                     BackdropCheckbox("自选导入图（相册 / 原图 / 其他图标包）", tone.local, Modifier.fillMaxWidth()) {
-                        updateTone(IconTone(tone.brightness, tone.warmth, tone.saturation, tone.contrast, tone.scale, tone.official, it))
+                        updateTone(tone.copy(local = it))
                     }
 
                     if (state.toneProfile.overrideCount() > 0) {
@@ -681,6 +663,62 @@ private fun AppearanceEditorContent(
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AppearanceRecipeActionRow(state: ToastAppState, forTone: Boolean) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (state.wallpaperPaletteColors.isNotEmpty()) {
+            OrangeChip(
+                label = "随壁纸配色",
+                minHeight = 32.dp,
+                onClick = { state.applyWallpaperPalette(forTone = forTone) },
+            )
+        }
+        OrangeChip(
+            label = if (state.savedAppearancePresets.isEmpty()) "我的配方" else "我的配方 ${state.savedAppearancePresets.size}",
+            minHeight = 32.dp,
+            onClick = { state.showAppearanceRecipeSheet = true },
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PreviewWallpaperRow(state: ToastAppState, onPickWallpaper: () -> Unit) {
+    BackdropSectionTitle("预览壁纸")
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        PreviewBackdropMode.entries.forEach { mode ->
+            OrangeChip(
+                label = mode.label,
+                selected = state.previewBackdropMode == mode,
+                minHeight = 32.dp,
+                onClick = {
+                    if (mode == PreviewBackdropMode.CUSTOM && state.customWallpaperBitmap == null) {
+                        onPickWallpaper()
+                    } else {
+                        state.setPreviewBackdropModeValue(mode)
+                    }
+                },
+            )
+        }
+        if (state.customWallpaperBitmap != null) {
+            OrangeChip(
+                label = "换图",
+                minHeight = 32.dp,
+                onClick = onPickWallpaper,
+            )
         }
     }
 }

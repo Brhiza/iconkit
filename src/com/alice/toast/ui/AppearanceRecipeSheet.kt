@@ -37,15 +37,18 @@ import com.orange.ui.OrangeText
 import com.orange.ui.OrangeTextArea
 
 @Composable
-internal fun BackdropRecipeSheet(state: ToastAppState) {
-    if (!Product.BACKDROP || !state.showBackdropRecipeSheet) return
+internal fun AppearanceRecipeSheet(state: ToastAppState) {
+    if (!state.showAppearanceRecipeSheet) return
     val ctx = LocalContext.current
     val colors = OrangeTheme.colors
     val currentBackdrop = state.effectiveBackdrop()
-    val currentCode = remember(currentBackdrop.cacheKey()) { BackdropRecipe.encode(currentBackdrop) }
+    val currentTone = state.effectiveGlobalTone()
+    val currentCode = remember(currentBackdrop.cacheKey(), currentTone.cacheKey()) {
+        AppearanceRecipe.encode(currentBackdrop, currentTone)
+    }
     var presetName by remember { mutableStateOf("") }
     var importInput by remember { mutableStateOf("") }
-    val saved = state.savedBackdropPresets
+    val saved = state.savedAppearancePresets
 
     fun copyText(label: String, value: String) {
         val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -59,7 +62,7 @@ internal fun BackdropRecipeSheet(state: ToastAppState) {
 
     OrangeBottomSheet(
         visible = true,
-        onDismissRequest = { state.showBackdropRecipeSheet = false },
+        onDismissRequest = { state.showAppearanceRecipeSheet = false },
         title = "我的配方",
     ) {
         Column(
@@ -72,25 +75,25 @@ internal fun BackdropRecipeSheet(state: ToastAppState) {
         ) {
             OrangeTextArea(
                 value = presetName,
-                onValueChange = { if (it.length <= BackdropRecipe.MAX_NAME_LEN) presetName = it },
-                label = "保存当前效果（${saved.size}/${BackdropRecipe.MAX_SAVED}）",
+                onValueChange = { if (it.length <= AppearanceRecipe.MAX_NAME_LEN) presetName = it },
+                label = "保存当前外观（${saved.size}/${AppearanceRecipe.MAX_SAVED}）",
                 placeholder = "预设名称（留空自动编号）",
                 minLines = 1,
                 maxLines = 1,
-                maxLength = BackdropRecipe.MAX_NAME_LEN,
+                maxLength = AppearanceRecipe.MAX_NAME_LEN,
             )
             OrangeButton(
                 onClick = {
-                    if (state.saveCurrentBackdropPreset(presetName)) {
+                    if (state.saveCurrentAppearancePreset(presetName)) {
                         presetName = ""
                     }
                 },
-                enabled = saved.size < BackdropRecipe.MAX_SAVED,
+                enabled = saved.size < AppearanceRecipe.MAX_SAVED,
                 style = OrangeButtonStyle.Primary,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 OrangeText(
-                    if (saved.size < BackdropRecipe.MAX_SAVED) "保存为预设" else "已满 ${BackdropRecipe.MAX_SAVED} 组，请先删除旧预设",
+                    if (saved.size < AppearanceRecipe.MAX_SAVED) "保存为预设" else "已满 ${AppearanceRecipe.MAX_SAVED} 组，请先删除旧预设",
                     color = colors.onPrimary,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -115,7 +118,7 @@ internal fun BackdropRecipeSheet(state: ToastAppState) {
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 OrangeText(
-                                    item.backdrop.summary(),
+                                    item.summary(),
                                     fontSize = 11.sp,
                                     color = colors.textSecondary,
                                     maxLines = 1,
@@ -124,17 +127,25 @@ internal fun BackdropRecipeSheet(state: ToastAppState) {
                             }
                             OrangeChip(
                                 label = "应用",
-                                selected = currentBackdrop.matchesPreset(item.backdrop),
+                                selected = item.matches(currentBackdrop, currentTone),
                                 minHeight = 30.dp,
                                 onClick = {
                                     state.ensureAppearanceDraftInitialized()
-                                    state.updateBackdropDraft(
-                                        item.backdrop.copy(
-                                            official = currentBackdrop.official,
-                                            local = currentBackdrop.local,
+                                    if (Product.BACKDROP) {
+                                        state.updateBackdropDraft(
+                                            item.backdrop.copy(
+                                                official = currentBackdrop.official,
+                                                local = currentBackdrop.local,
+                                            ),
+                                        )
+                                    }
+                                    state.updateToneDraft(
+                                        item.tone.copy(
+                                            official = currentTone.official,
+                                            local = currentTone.local,
                                         ),
                                     )
-                                    state.showBackdropRecipeSheet = false
+                                    state.showAppearanceRecipeSheet = false
                                     state.toast("已应用「${item.name}」")
                                 },
                             )
@@ -146,7 +157,7 @@ internal fun BackdropRecipeSheet(state: ToastAppState) {
                             OrangeChip(
                                 label = "删除",
                                 minHeight = 30.dp,
-                                onClick = { state.deleteSavedBackdropPreset(item.id) },
+                                onClick = { state.deleteSavedAppearancePreset(item.id) },
                             )
                         }
                     }
@@ -178,7 +189,7 @@ internal fun BackdropRecipeSheet(state: ToastAppState) {
                 value = importInput,
                 onValueChange = { if (it.length <= 240) importInput = it },
                 label = "导入配方码",
-                placeholder = "粘贴 TG1- 配方码或整段分享文案",
+                placeholder = "粘贴 TR1- 配方码或整段分享文案",
                 minLines = 2,
                 maxLines = 3,
                 maxLength = 240,
@@ -204,9 +215,9 @@ internal fun BackdropRecipeSheet(state: ToastAppState) {
                 }
                 OrangeButton(
                     onClick = {
-                        if (state.importBackdropRecipeCode(importInput)) {
+                        if (state.importAppearanceRecipeCode(importInput)) {
                             importInput = ""
-                            state.showBackdropRecipeSheet = false
+                            state.showAppearanceRecipeSheet = false
                         }
                     },
                     style = OrangeButtonStyle.Primary,

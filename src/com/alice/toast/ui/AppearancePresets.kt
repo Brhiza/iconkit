@@ -50,23 +50,59 @@ internal val TONE_PRESETS = listOf(
     TonePreset("黑白", IconTone(2, 0, 0, 8)),
 )
 
-internal data class BackdropQuickPreset(val name: String, val backdrop: IconBackdrop)
+internal data class ToneFxPreset(val name: String, val apply: (IconTone) -> IconTone, val matches: (IconTone) -> Boolean)
+
+internal val TONE_FX_PRESETS = listOf(
+    ToneFxPreset(
+        name = "莫奈纯色",
+        apply = { it.copy(fgStyle = IconTone.FG_MONO_CUSTOM, fgCustomColor = 0xFF5B8DEF.toInt(), fgTint = 56, fgOpacity = 100, fgEmboss = 50, fgGlow = 0, fgShadow = 28) },
+        matches = { it.fgStyle == IconTone.FG_MONO_CUSTOM && it.fgEmboss == 50 && it.fgGlow == 0 },
+    ),
+    ToneFxPreset(
+        name = "纯白浮雕",
+        apply = { it.copy(fgStyle = IconTone.FG_MONO_WHITE, fgOpacity = 100, fgEmboss = 48, fgGlow = 0, fgShadow = 35) },
+        matches = { it.fgStyle == IconTone.FG_MONO_WHITE && it.fgEmboss == 48 && it.fgGlow == 0 },
+    ),
+    ToneFxPreset(
+        name = "深炭浮雕",
+        apply = { it.copy(fgStyle = IconTone.FG_MONO_CHARCOAL, fgOpacity = 100, fgEmboss = 30, fgGlow = 0, fgShadow = 18) },
+        matches = { it.fgStyle == IconTone.FG_MONO_CHARCOAL && it.fgEmboss == 30 && it.fgGlow == 0 },
+    ),
+    ToneFxPreset(
+        name = "霓虹辉光",
+        apply = { it.copy(fgStyle = IconTone.FG_ORIGINAL, fgOpacity = 100, fgEmboss = 28, fgGlow = 72, fgShadow = 0) },
+        matches = { it.fgStyle == IconTone.FG_ORIGINAL && it.fgGlow == 72 },
+    ),
+    ToneFxPreset(
+        name = "半透极简",
+        apply = { it.copy(fgStyle = IconTone.FG_ORIGINAL, fgOpacity = 72, fgEmboss = 0, fgGlow = 0, fgShadow = 0) },
+        matches = { it.fgStyle == IconTone.FG_ORIGINAL && it.fgOpacity == 72 && it.fgGlow == 0 && it.fgEmboss == 0 },
+    ),
+)
+
+internal data class BackdropQuickPreset(
+    val name: String,
+    val backdrop: IconBackdrop,
+    val applyFg: ((IconTone) -> IconTone)? = null,
+)
+
+private fun resetFgForPlate(fgStyle: Int, fgOpacity: Int = 100, fgEmboss: Int = 0, fgShadow: Int = IconTone.FG_SHADOW_AUTO): (IconTone) -> IconTone = { t ->
+    t.copy(fgStyle = fgStyle, fgOpacity = fgOpacity, fgEmboss = fgEmboss, fgGlow = 0, fgShadow = fgShadow)
+}
 
 internal val BACKDROP_QUICK_PRESETS = listOf(
     BackdropQuickPreset("无底板", IconBackdrop.NONE),
-    BackdropQuickPreset("液态玻璃", IconBackdrop.HYPER_GLASS),
-    BackdropQuickPreset("水晶焦散", IconBackdrop.CRYSTAL_CAUSTICS),
-    BackdropQuickPreset("清透原彩", IconBackdrop.CLEAR_GLASS),
-    BackdropQuickPreset("烟熏暗玻", IconBackdrop.SMOKE_GLASS),
-    BackdropQuickPreset("极简细框", IconBackdrop.MINIMAL_FRAME),
-    BackdropQuickPreset("无底霓虹", IconBackdrop.NEON_NO_PLATE),
-    BackdropQuickPreset("纯色浮雕", IconBackdrop.MONET_MONO),
-    BackdropQuickPreset("黑曜超椭圆", IconBackdrop.OBSIDIAN_SQUIRCLE),
-    BackdropQuickPreset("曜石暗圆", IconBackdrop.OBSIDIAN_ROUND),
-    BackdropQuickPreset("暗夜纯白", IconBackdrop.OBSIDIAN_MONO),
-    BackdropQuickPreset("纯白陶瓷", IconBackdrop.CERAMIC_SQUIRCLE),
-    BackdropQuickPreset("浅色混搭", IconBackdrop.LIGHT_ADAPTIVE),
-    BackdropQuickPreset("柔彩淡雅", IconBackdrop.PASTEL_SQUIRCLE),
+    BackdropQuickPreset("液态玻璃", IconBackdrop.HYPER_GLASS, resetFgForPlate(IconTone.FG_FROSTED_WHITE)),
+    BackdropQuickPreset("水晶焦散", IconBackdrop.CRYSTAL_CAUSTICS, resetFgForPlate(IconTone.FG_FROSTED_WHITE, fgEmboss = 58, fgShadow = 58)),
+    BackdropQuickPreset("清透原彩", IconBackdrop.CLEAR_GLASS, resetFgForPlate(IconTone.FG_ORIGINAL)),
+    BackdropQuickPreset("烟熏暗玻", IconBackdrop.SMOKE_GLASS, resetFgForPlate(IconTone.FG_FROSTED_WHITE)),
+    BackdropQuickPreset("极简细框", IconBackdrop.MINIMAL_FRAME, resetFgForPlate(IconTone.FG_ORIGINAL)),
+    BackdropQuickPreset("黑曜超椭圆", IconBackdrop.OBSIDIAN_SQUIRCLE, resetFgForPlate(IconTone.FG_ORIGINAL, fgShadow = 58)),
+    BackdropQuickPreset("曜石暗圆", IconBackdrop.OBSIDIAN_ROUND, resetFgForPlate(IconTone.FG_ORIGINAL)),
+    BackdropQuickPreset("暗夜纯白", IconBackdrop.OBSIDIAN_MONO, resetFgForPlate(IconTone.FG_MONO_WHITE, fgOpacity = 96, fgShadow = 45)),
+    BackdropQuickPreset("纯白陶瓷", IconBackdrop.CERAMIC_SQUIRCLE, resetFgForPlate(IconTone.FG_ORIGINAL, fgShadow = 18)),
+    BackdropQuickPreset("浅色混搭", IconBackdrop.LIGHT_ADAPTIVE, resetFgForPlate(IconTone.FG_AUTO)),
+    BackdropQuickPreset("柔彩淡雅", IconBackdrop.PASTEL_SQUIRCLE, resetFgForPlate(IconTone.FG_ORIGINAL, fgShadow = 18)),
 )
 
 internal val GLASS_TINTS = listOf(
@@ -107,16 +143,16 @@ internal val BRAND_COLORS = listOf(
 )
 
 internal val FOREGROUND_MATERIALS = listOf(
-    "自动" to IconBackdrop.FG_AUTO,
-    "原彩" to IconBackdrop.FG_ORIGINAL,
-    "霜白" to IconBackdrop.FG_FROSTED_WHITE,
-    "淡彩" to IconBackdrop.FG_TINTED_GLASS,
-    "纯白" to IconBackdrop.FG_MONO_WHITE,
-    "深炭" to IconBackdrop.FG_MONO_CHARCOAL,
-    "自选纯色" to IconBackdrop.FG_MONO_CUSTOM,
+    "自动" to IconTone.FG_AUTO,
+    "原彩" to IconTone.FG_ORIGINAL,
+    "霜白" to IconTone.FG_FROSTED_WHITE,
+    "淡彩" to IconTone.FG_TINTED_GLASS,
+    "纯白" to IconTone.FG_MONO_WHITE,
+    "深炭" to IconTone.FG_MONO_CHARCOAL,
+    "自选纯色" to IconTone.FG_MONO_CUSTOM,
 )
 
-internal val NO_PLATE_FOREGROUND_MATERIALS = FOREGROUND_MATERIALS.filter { it.second != IconBackdrop.FG_AUTO }
+internal val NO_PLATE_FOREGROUND_MATERIALS = FOREGROUND_MATERIALS.filter { it.second != IconTone.FG_AUTO }
 
 internal data class BackdropShape(val label: String, val corner: Int, val squircle: Boolean = false)
 
@@ -127,11 +163,15 @@ internal val CORNER_PRESETS = listOf(
     BackdropShape("正圆", 50),
 )
 
-internal fun shortToneLabel(tone: IconTone): String = when {
-    tone.isDefault -> "默认"
-    tone.isColorDefault -> "${tone.scale}%"
-    tone.scale != IconTone.DEFAULT_SCALE -> "${tone.scale}%·已调"
-    else -> "已调色"
+internal fun shortToneLabel(tone: IconTone): String {
+    val fgTag = tone.foregroundTag()
+    return when {
+        fgTag.isNotEmpty() -> fgTag
+        tone.isDefault -> "默认"
+        tone.isColorDefault -> "${tone.scale}%"
+        tone.scale != IconTone.DEFAULT_SCALE -> "${tone.scale}%·已调"
+        else -> "已调色"
+    }
 }
 
 internal fun ExportDialog.shortTitle(vivoCompat192: Boolean): String = when (this) {
@@ -145,6 +185,27 @@ internal fun ExportDialog.shortTitle(vivoCompat192: Boolean): String = when (thi
     ExportDialog.PNG -> "透明 PNG 包"
 }
 
+internal fun IconTone.copy(
+    brightness: Int = this.brightness,
+    warmth: Int = this.warmth,
+    saturation: Int = this.saturation,
+    contrast: Int = this.contrast,
+    scale: Int = this.scale,
+    official: Boolean = this.official,
+    local: Boolean = this.local,
+    fgStyle: Int = this.fgStyle,
+    fgCustomColor: Int = this.fgCustomColor,
+    fgOpacity: Int = this.fgOpacity,
+    fgTint: Int = this.fgTint,
+    fgEmboss: Int = this.fgEmboss,
+    fgGlow: Int = this.fgGlow,
+    fgShadow: Int = this.fgShadow,
+    fgLightAngle: Int = this.fgLightAngle,
+): IconTone = IconTone(
+    brightness, warmth, saturation, contrast, scale, official, local,
+    fgStyle, fgCustomColor, fgOpacity, fgTint, fgEmboss, fgGlow, fgShadow, fgLightAngle,
+)
+
 internal fun IconBackdrop.copy(
     style: Int = this.style,
     corner: Int = this.corner,
@@ -152,7 +213,6 @@ internal fun IconBackdrop.copy(
     outerInset: Int = this.outerInset,
     official: Boolean = this.official,
     local: Boolean = this.local,
-    fgStyle: Int = this.fgStyle,
     rim: Int = this.rim,
     squircle: Boolean = this.squircle,
     glassTint: Int = this.glassTint,
@@ -166,20 +226,13 @@ internal fun IconBackdrop.copy(
     shadow: Int = this.shadow,
     lightAngle: Int = this.lightAngle,
     rimWidth: Int = this.rimWidth,
-    fgOpacity: Int = this.fgOpacity,
-    fgTint: Int = this.fgTint,
-    fgShadow: Int = this.fgShadow,
     ambientGlow: Int = this.ambientGlow,
-    fgCustomColor: Int = this.fgCustomColor,
-    fgEmboss: Int = this.fgEmboss,
-    fgGlow: Int = this.fgGlow,
     caustics: Int = this.caustics,
     specularSweep: Int = this.specularSweep,
 ): IconBackdrop = IconBackdrop(
-    style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
+    style, corner, iconScale, outerInset, official, local, rim, squircle,
     glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
-    lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, ambientGlow,
-    fgCustomColor, fgEmboss, fgGlow, caustics, specularSweep,
+    lightAngle, rimWidth, ambientGlow, caustics, specularSweep,
 )
 
 internal fun formatAngleLabel(angle: Int): String = when (((angle % 360) + 360) % 360) {

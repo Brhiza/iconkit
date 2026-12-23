@@ -26,14 +26,6 @@ final class IconBackdrop {
     private static final int LEGACY_STYLE_CLEAR_GLASS = 7;
     static final int STYLE_OUTLINE = 8;
 
-    static final int FG_AUTO = 0;
-    static final int FG_ORIGINAL = 1;
-    static final int FG_FROSTED_WHITE = 2;
-    static final int FG_TINTED_GLASS = 3;
-    static final int FG_MONO_WHITE = 4;
-    static final int FG_MONO_CHARCOAL = 5;
-    static final int FG_MONO_CUSTOM = 6;
-
     static final int GLASS_TINT_CLEAR = 0;
     static final int GLASS_TINT_ICE = 1;
     static final int GLASS_TINT_SMOKE = 2;
@@ -43,8 +35,6 @@ final class IconBackdrop {
 
     static final int DEFAULT_LIGHT_ANGLE = 315;
     static final int MIN_RIM_WIDTH = 20, MAX_RIM_WIDTH = 200, DEFAULT_RIM_WIDTH = 100;
-    static final int MIN_FG_OPACITY = 25, MAX_FG_OPACITY = 100, DEFAULT_FG_OPACITY = 100;
-    static final int DEFAULT_FG_TINT = 50;
 
     static final int BRAND_MODE_MIX = 0;
     static final int BRAND_MODE_ALL = 1;
@@ -59,113 +49,71 @@ final class IconBackdrop {
 
     static final IconBackdrop NONE = new IconBackdrop(STYLE_NONE, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET, false, false);
     static final IconBackdrop OBSIDIAN_ROUND = new IconBackdrop(STYLE_DARK, 50, DEFAULT_ICON_SCALE, DEFAULT_INSET,
-            false, false, FG_ORIGINAL, defaultRim(STYLE_DARK), false);
+            false, false, defaultRim(STYLE_DARK), false);
     static final IconBackdrop OBSIDIAN_SQUIRCLE = new IconBackdrop(STYLE_DARK, 23, 65, DEFAULT_INSET,
-            false, false, FG_ORIGINAL, 92, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
-            18, 28, 0, 24, 0, 125, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 58, 88);
+            false, false, 92, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 28, 0, 24, 0, 125, 88, 0, 0);
     static final IconBackdrop OBSIDIAN_MONO = new IconBackdrop(STYLE_DARK, 23, 64, DEFAULT_INSET,
-            false, false, FG_MONO_WHITE, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
-            18, 26, 0, 24, 0, 120, 96, DEFAULT_FG_TINT, 45, 24);
+            false, false, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 26, 0, 24, 0, 120, 24, 0, 0);
     static final IconBackdrop LIGHT_ADAPTIVE = new IconBackdrop(STYLE_BRAND, 50, DEFAULT_ICON_SCALE, DEFAULT_INSET,
-            false, false, FG_AUTO, defaultRim(STYLE_BRAND), false);
+            false, false, defaultRim(STYLE_BRAND), false);
     static final IconBackdrop CERAMIC_SQUIRCLE = new IconBackdrop(STYLE_BRAND, 24, 66, DEFAULT_INSET,
-            false, false, FG_ORIGINAL, 30, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_WHITE, DEFAULT_CUSTOM_COLOR,
-            98, 32, 14, 38, 0, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 18, 0);
+            false, false, 30, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_WHITE, DEFAULT_CUSTOM_COLOR,
+            98, 32, 14, 38, 0, DEFAULT_RIM_WIDTH, 0, 0, 0);
     static final IconBackdrop PASTEL_SQUIRCLE = new IconBackdrop(STYLE_BRAND, 24, 66, DEFAULT_INSET,
-            false, false, FG_ORIGINAL, 28, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_TINT, DEFAULT_CUSTOM_COLOR,
-            94, 40, 16, 36, 0, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 18, 0);
+            false, false, 28, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_TINT, DEFAULT_CUSTOM_COLOR,
+            94, 40, 16, 36, 0, DEFAULT_RIM_WIDTH, 0, 0, 0);
     static final IconBackdrop HYPER_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
-            false, false, FG_FROSTED_WHITE, 92, true);
+            false, false, 92, true);
     static final IconBackdrop CLEAR_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
-            false, false, FG_ORIGINAL, 84, true, GLASS_TINT_CLEAR, 8, 32, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
-            50, 50, 52, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 42, 0);
+            false, false, 84, true, GLASS_TINT_CLEAR, 8, 32, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 52, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0);
     static final IconBackdrop SMOKE_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
-            false, false, FG_FROSTED_WHITE, 82, true, GLASS_TINT_SMOKE, 48, 24, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
-            50, 50, 48, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 55, 0);
+            false, false, 82, true, GLASS_TINT_SMOKE, 48, 24, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 48, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0);
     static final IconBackdrop CRYSTAL_CAUSTICS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
-            false, false, FG_FROSTED_WHITE, 90, true, GLASS_TINT_ICE, 16, 46, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
-            50, 54, 62, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 58, 0,
-            DEFAULT_CUSTOM_COLOR, 58, 0, 72, 64);
+            false, false, 90, true, GLASS_TINT_ICE, 16, 46, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 54, 62, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 72, 64);
     static final IconBackdrop MINIMAL_FRAME = new IconBackdrop(STYLE_OUTLINE, 25, 66, DEFAULT_INSET,
-            false, false, FG_ORIGINAL, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
-            50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 36, 0,
-            DEFAULT_CUSTOM_COLOR, 0, 0, 0, 0);
-    static final IconBackdrop NEON_NO_PLATE = new IconBackdrop(STYLE_NONE, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET,
-            false, false, FG_ORIGINAL, 30, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
-            50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 0, 0,
-            DEFAULT_CUSTOM_COLOR, 28, 72, 0, 0);
-    static final IconBackdrop MONET_MONO = new IconBackdrop(STYLE_NONE, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET,
-            false, false, FG_MONO_CUSTOM, 30, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
-            50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, 56, 28, 0,
-            0xFF5B8DEF, 50, 0, 0, 0);
+            false, false, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0);
 
     private static final int CERAMIC_BOTTOM = 0xFFEFF3F8;
     private static final int FALLBACK_TINT = 0xFF8EA4C2;
     private static final int CHARCOAL = 0xFF171A20;
 
-    final int style, corner, iconScale, outerInset, fgStyle, rim;
+    final int style, corner, iconScale, outerInset, rim;
     final int glassTint, fillOpacity, chromatic, brandMode, customColor;
     final int plateLightness, plateGradient, innerGlow, shadow;
-    final int lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, ambientGlow;
-    final int fgCustomColor, fgEmboss, fgGlow, caustics, specularSweep;
+    final int lightAngle, rimWidth, ambientGlow, caustics, specularSweep;
     final boolean official, local, squircle;
 
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local) {
-        this(style, corner, iconScale, outerInset, official, local,
-                defaultForeground(style), defaultRim(style), isGlass(style));
+        this(style, corner, iconScale, outerInset, official, local, defaultRim(style), isGlass(style));
     }
 
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
-                 int fgStyle, int rim, boolean squircle) {
-        this(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
+                 int rim, boolean squircle) {
+        this(style, corner, iconScale, outerInset, official, local, rim, squircle,
                 style == STYLE_LIQUID_GLASS ? GLASS_TINT_ICE : GLASS_TINT_CLEAR,
                 style == STYLE_LIQUID_GLASS ? 18 : 0,
                 style == STYLE_LIQUID_GLASS ? 42 : 0,
                 BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR, defaultLightness(style), defaultGradient(style),
-                defaultInnerGlow(style), defaultShadow(style));
+                defaultInnerGlow(style), defaultShadow(style), defaultLightAngle(style), DEFAULT_RIM_WIDTH,
+                0, 0, 0);
     }
 
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
-                 int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
-                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow) {
-        this(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
-                glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient,
-                innerGlow, shadow, defaultLightAngle(style), DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY,
-                DEFAULT_FG_TINT, defaultFgShadow(style));
-    }
-
-    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
-                 int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
+                 int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
                  int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
-                 int lightAngle, int rimWidth, int fgOpacity, int fgTint, int fgShadow) {
-        this(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
-                glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient,
-                innerGlow, shadow, lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, 0);
-    }
-
-    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
-                 int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
-                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
-                 int lightAngle, int rimWidth, int fgOpacity, int fgTint, int fgShadow, int ambientGlow) {
-        this(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
-                glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient,
-                innerGlow, shadow, lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, ambientGlow,
-                DEFAULT_CUSTOM_COLOR, 0, 0, 0, 0);
-    }
-
-    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
-                 int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
-                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
-                 int lightAngle, int rimWidth, int fgOpacity, int fgTint, int fgShadow, int ambientGlow,
-                 int fgCustomColor, int fgEmboss, int fgGlow, int caustics, int specularSweep) {
+                 int lightAngle, int rimWidth, int ambientGlow, int caustics, int specularSweep) {
         this.style = normalizeStyle(style);
         this.corner = limit(corner, MIN_CORNER, MAX_CORNER);
         this.iconScale = limit(iconScale, MIN_ICON_SCALE, MAX_ICON_SCALE);
         this.outerInset = limit(outerInset, MIN_INSET, MAX_INSET);
         this.official = official;
         this.local = local;
-        int clampedFg = limit(fgStyle, FG_AUTO, FG_MONO_CUSTOM);
-        this.fgStyle = (this.style == STYLE_NONE && clampedFg == FG_AUTO) ? FG_ORIGINAL : clampedFg;
         this.rim = limit(rim, 0, 100);
         this.squircle = squircle;
         this.glassTint = limit(glassTint, GLASS_TINT_CLEAR, GLASS_TINT_CUSTOM);
@@ -179,13 +127,7 @@ final class IconBackdrop {
         this.shadow = limit(shadow, 0, 100);
         this.lightAngle = ((lightAngle % 360) + 360) % 360;
         this.rimWidth = limit(rimWidth, MIN_RIM_WIDTH, MAX_RIM_WIDTH);
-        this.fgOpacity = limit(fgOpacity, MIN_FG_OPACITY, MAX_FG_OPACITY);
-        this.fgTint = limit(fgTint, 0, 100);
-        this.fgShadow = limit(fgShadow, 0, 100);
         this.ambientGlow = limit(ambientGlow, 0, 100);
-        this.fgCustomColor = withAlpha(fgCustomColor, 255);
-        this.fgEmboss = limit(fgEmboss, 0, 100);
-        this.fgGlow = limit(fgGlow, 0, 100);
         this.caustics = limit(caustics, 0, 100);
         this.specularSweep = limit(specularSweep, 0, 100);
     }
@@ -215,10 +157,6 @@ final class IconBackdrop {
     boolean isGlass() { return isGlass(style); }
 
     boolean isOutline() { return style == STYLE_OUTLINE; }
-
-    private static int defaultForeground(int style) {
-        return style == STYLE_BRAND || style == STYLE_LIQUID_GLASS ? FG_AUTO : FG_ORIGINAL;
-    }
 
     static int defaultRim(int style) {
         switch (style) {
@@ -289,28 +227,24 @@ final class IconBackdrop {
 
     String cacheKey() {
         return style + ":" + corner + ":" + iconScale + ":" + outerInset
-                + ":" + official + ":" + local + ":" + fgStyle + ":" + rim + ":" + squircle
+                + ":" + official + ":" + local + ":" + rim + ":" + squircle
                 + ":" + glassTint + ":" + fillOpacity + ":" + chromatic + ":" + brandMode + ":" + customColor
                 + ":" + plateLightness + ":" + plateGradient + ":" + innerGlow + ":" + shadow
-                + ":" + lightAngle + ":" + rimWidth + ":" + fgOpacity + ":" + fgTint + ":" + fgShadow
-                + ":" + ambientGlow + ":" + fgCustomColor + ":" + fgEmboss + ":" + fgGlow
+                + ":" + lightAngle + ":" + rimWidth + ":" + ambientGlow
                 + ":" + caustics + ":" + specularSweep;
     }
 
     boolean matchesPreset(IconBackdrop other) {
         if (other == null) return false;
         return style == other.style && corner == other.corner && iconScale == other.iconScale
-                && outerInset == other.outerInset && fgStyle == other.fgStyle && rim == other.rim
+                && outerInset == other.outerInset && rim == other.rim
                 && squircle == other.squircle && glassTint == other.glassTint
                 && fillOpacity == other.fillOpacity && chromatic == other.chromatic
                 && brandMode == other.brandMode && customColor == other.customColor
                 && plateLightness == other.plateLightness && plateGradient == other.plateGradient
                 && innerGlow == other.innerGlow && shadow == other.shadow
                 && lightAngle == other.lightAngle && rimWidth == other.rimWidth
-                && fgOpacity == other.fgOpacity && fgTint == other.fgTint
-                && fgShadow == other.fgShadow && ambientGlow == other.ambientGlow
-                && fgCustomColor == other.fgCustomColor && fgEmboss == other.fgEmboss
-                && fgGlow == other.fgGlow && caustics == other.caustics
+                && ambientGlow == other.ambientGlow && caustics == other.caustics
                 && specularSweep == other.specularSweep;
     }
 
@@ -318,23 +252,11 @@ final class IconBackdrop {
 
     boolean hasPlate() { return style != STYLE_NONE; }
 
-    boolean hasForegroundEffect() {
-        return fgStyle > FG_ORIGINAL || fgOpacity < MAX_FG_OPACITY || fgShadow > 0
-                || fgEmboss > 0 || fgGlow > 0;
-    }
+    boolean isEnabled() { return hasPlate(); }
 
-    boolean isEnabled() { return hasPlate() || hasForegroundEffect(); }
-
-    private static boolean isLightForeground(int fgStyle, int fgCustomColor) {
-        if (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_TINTED_GLASS || fgStyle == FG_MONO_WHITE) {
-            return true;
-        }
-        return fgStyle == FG_MONO_CUSTOM && relativeLuminance(fgCustomColor) >= 0.42;
-    }
-
-    boolean needsDarkPreview() {
-        return style == STYLE_LIQUID_GLASS || style == STYLE_OUTLINE
-                || (!hasPlate() && (isLightForeground(fgStyle, fgCustomColor) || fgGlow > 0));
+    static boolean needsDarkPreview(IconBackdrop b, IconTone t) {
+        if (b != null && (b.isGlass() || b.isOutline())) return true;
+        return (b == null || !b.hasPlate()) && t != null && t.needsDarkPreviewWithoutPlate();
     }
 
     float iconScaleFactor() { return iconScale / 100f; }
@@ -363,32 +285,8 @@ final class IconBackdrop {
         }
     }
 
-    String fgStyleName() {
-        switch (fgStyle) {
-            case FG_FROSTED_WHITE: return "霜白";
-            case FG_TINTED_GLASS: return "淡彩";
-            case FG_MONO_WHITE: return "纯白";
-            case FG_MONO_CHARCOAL: return "深炭";
-            case FG_MONO_CUSTOM: return "纯色";
-            case FG_ORIGINAL: return "原彩";
-            case FG_AUTO:
-            default: return "自动";
-        }
-    }
-
-    String foregroundTag() {
-        if (fgStyle > FG_ORIGINAL) return fgStyleName();
-        if (fgGlow > 0) return "辉光";
-        if (fgEmboss > 0) return "浮雕";
-        if (fgOpacity < MAX_FG_OPACITY) return "透明 " + fgOpacity + "%";
-        if (fgShadow > 0) return "前景投影";
-        return "原彩";
-    }
-
     String shortTag() {
-        if (hasPlate()) return styleName() + "底板";
-        if (hasForegroundEffect()) return "无底板 · " + foregroundTag();
-        return "无底板";
+        return hasPlate() ? styleName() + "底板" : "无底板";
     }
 
     String cornerLabel() {
@@ -398,8 +296,7 @@ final class IconBackdrop {
     }
 
     String summary() {
-        if (!isEnabled()) return "关闭";
-        if (!hasPlate()) return "无底板 · " + foregroundTag();
+        if (!hasPlate()) return "关闭";
         return styleName() + "底板 · " + cornerLabel() + " · 图标 " + iconScale + "%";
     }
 
@@ -409,7 +306,6 @@ final class IconBackdrop {
         int rawStyle = p.getInt("backdrop_style", STYLE_NONE);
         int style = normalizeStyle(rawStyle);
         IconBackdrop defaults = defaultPresetFor(style);
-        int fgStyle = p.getInt("backdrop_fg_style", defaultForeground(style));
         int rim = p.getInt("backdrop_rim", defaultRim(style));
         int glassTint = p.getInt("backdrop_glass_tint", defaults.glassTint);
         int fillOpacity = p.getInt("backdrop_fill_opacity", defaults.fillOpacity);
@@ -419,19 +315,15 @@ final class IconBackdrop {
         if (rawStyle == LEGACY_STYLE_WHITE) {
             brandMode = BRAND_MODE_WHITE;
             plateLightness = 96;
-            fgStyle = FG_ORIGINAL;
         } else if (rawStyle == LEGACY_STYLE_SOFT) {
             brandMode = BRAND_MODE_WHITE;
             plateLightness = 88;
-            fgStyle = FG_ORIGINAL;
         } else if (rawStyle == LEGACY_STYLE_TINT) {
             brandMode = BRAND_MODE_TINT;
-            fgStyle = FG_ORIGINAL;
         } else if (rawStyle == LEGACY_STYLE_CLEAR_GLASS) {
             glassTint = GLASS_TINT_CLEAR;
             fillOpacity = 5;
             chromatic = 26;
-            fgStyle = FG_ORIGINAL;
             rim = 78;
         }
         return new IconBackdrop(
@@ -441,7 +333,6 @@ final class IconBackdrop {
             p.getInt("backdrop_inset", DEFAULT_INSET),
             p.getBoolean("backdrop_official", false),
             p.getBoolean("backdrop_local", false),
-            fgStyle,
             rim,
             p.getBoolean("backdrop_squircle", isGlass(style)),
             glassTint,
@@ -455,13 +346,7 @@ final class IconBackdrop {
             p.getInt("backdrop_shadow", defaults.shadow),
             p.getInt("backdrop_light_angle", defaults.lightAngle),
             p.getInt("backdrop_rim_width", defaults.rimWidth),
-            p.getInt("backdrop_fg_opacity", defaults.fgOpacity),
-            p.getInt("backdrop_fg_tint", defaults.fgTint),
-            p.getInt("backdrop_fg_shadow", defaults.fgShadow),
             p.getInt("backdrop_ambient_glow", defaults.ambientGlow),
-            p.getInt("backdrop_fg_custom_color", defaults.fgCustomColor),
-            p.getInt("backdrop_fg_emboss", defaults.fgEmboss),
-            p.getInt("backdrop_fg_glow", defaults.fgGlow),
             p.getInt("backdrop_caustics", defaults.caustics),
             p.getInt("backdrop_specular_sweep", defaults.specularSweep)
         );
@@ -476,7 +361,6 @@ final class IconBackdrop {
             .putInt("backdrop_inset", outerInset)
             .putBoolean("backdrop_official", official)
             .putBoolean("backdrop_local", local)
-            .putInt("backdrop_fg_style", fgStyle)
             .putInt("backdrop_rim", rim)
             .putBoolean("backdrop_squircle", squircle)
             .putInt("backdrop_glass_tint", glassTint)
@@ -490,13 +374,7 @@ final class IconBackdrop {
             .putInt("backdrop_shadow", shadow)
             .putInt("backdrop_light_angle", lightAngle)
             .putInt("backdrop_rim_width", rimWidth)
-            .putInt("backdrop_fg_opacity", fgOpacity)
-            .putInt("backdrop_fg_tint", fgTint)
-            .putInt("backdrop_fg_shadow", fgShadow)
             .putInt("backdrop_ambient_glow", ambientGlow)
-            .putInt("backdrop_fg_custom_color", fgCustomColor)
-            .putInt("backdrop_fg_emboss", fgEmboss)
-            .putInt("backdrop_fg_glow", fgGlow)
             .putInt("backdrop_caustics", caustics)
             .putInt("backdrop_specular_sweep", specularSweep)
             .apply();
@@ -679,15 +557,15 @@ final class IconBackdrop {
     }
 
     static Bitmap transformForeground(Bitmap source, int effFgStyle) {
-        return transformForeground(source, effFgStyle, DEFAULT_FG_TINT, DEFAULT_CUSTOM_COLOR);
+        return transformForeground(source, effFgStyle, IconTone.DEFAULT_FG_TINT, IconTone.DEFAULT_FG_CUSTOM_COLOR);
     }
 
     static Bitmap transformForeground(Bitmap source, int effFgStyle, int fgTint) {
-        return transformForeground(source, effFgStyle, fgTint, DEFAULT_CUSTOM_COLOR);
+        return transformForeground(source, effFgStyle, fgTint, IconTone.DEFAULT_FG_CUSTOM_COLOR);
     }
 
     static Bitmap transformForeground(Bitmap source, int effFgStyle, int fgTint, int fgCustomColor) {
-        if (effFgStyle <= FG_ORIGINAL || source == null || source.isRecycled()) return source;
+        if (effFgStyle <= IconTone.FG_ORIGINAL || source == null || source.isRecycled()) return source;
         float tintFactor = limit(fgTint, 0, 100) / 100f;
         int width = source.getWidth(), height = source.getHeight();
         int[] srcPixels = new int[width * height];
@@ -734,7 +612,7 @@ final class IconBackdrop {
                 int pixel = srcPixels[index];
                 int alpha = Color.alpha(pixel);
                 if (alpha == 0) continue;
-                if (effFgStyle == FG_TINTED_GLASS) {
+                if (effFgStyle == IconTone.FG_TINTED_GLASS) {
                     float mixRatio = .14f + .72f * tintFactor;
                     float alphaScale = .76f + .20f * tintFactor;
                     outPixels[index] = mixRgb(tintPearl, pixel, mixRatio, Math.round(alpha * alphaScale));
@@ -780,18 +658,18 @@ final class IconBackdrop {
                     }
                 }
                 cutout = Math.max(.08f, Math.min(1f, cutout));
-                if (effFgStyle == FG_MONO_CUSTOM) {
+                if (effFgStyle == IconTone.FG_MONO_CUSTOM) {
                     float bodyOp = hasTonalLayers ? (0.90f + 0.10f * tone) : 1f;
                     int baseCustom = withAlpha(fgCustomColor, 255);
                     int shaded = tone < 0.5f
                             ? mixRgb(baseCustom, 0x0A1220, (0.5f - tone) * 0.62f * depth, 255)
                             : mixRgb(baseCustom, Color.WHITE, (tone - 0.5f) * 0.68f * depth, 255);
                     outPixels[index] = withAlpha(shaded, Math.round(alpha * bodyOp * cutout));
-                } else if (effFgStyle == FG_MONO_CHARCOAL) {
+                } else if (effFgStyle == IconTone.FG_MONO_CHARCOAL) {
                     float bodyOp = hasTonalLayers ? (0.90f + 0.10f * (1f - tone)) : 1f;
                     int shaded = mixRgb(CHARCOAL, 0x6A768C, tone * 0.88f * depth, 255);
                     outPixels[index] = withAlpha(shaded, Math.round(alpha * bodyOp * cutout));
-                } else if (effFgStyle == FG_MONO_WHITE) {
+                } else if (effFgStyle == IconTone.FG_MONO_WHITE) {
                     float bodyOp = hasTonalLayers ? (0.68f + 0.32f * tone) : 1f;
                     float whiteMix = Math.max(0f, Math.min(1f, 1f - (1f - tone) * 0.72f * depth));
                     int shaded = mixRgb(0xC8D6E8, Color.WHITE, whiteMix, 255);
@@ -1088,54 +966,58 @@ final class IconBackdrop {
     static void drawForegroundOnBackdrop(Canvas canvas, RectF bounds, Bitmap source, IconTone tone,
                                          IconBackdrop b, Paint fgPaint) {
         if (source == null || source.isRecycled() || bounds.isEmpty()) return;
-        boolean hasPlate = b.hasPlate();
-        RectF card = hasPlate ? cardRect(bounds, b) : bounds;
-        Path plate = hasPlate ? buildPlatePath(card, b.corner, b.squircle) : null;
-        boolean glass = b.isGlass();
-        boolean outline = b.isOutline();
+        IconBackdrop plateCfg = b == null ? NONE : b;
+        IconTone toneCfg = tone == null ? IconTone.DEFAULT : tone;
+        boolean hasPlate = plateCfg.hasPlate();
+        RectF card = hasPlate ? cardRect(bounds, plateCfg) : bounds;
+        Path plate = hasPlate ? buildPlatePath(card, plateCfg.corner, plateCfg.squircle) : null;
+        boolean glass = plateCfg.isGlass();
+        boolean outline = plateCfg.isOutline();
         boolean brandColor = false;
-        int fgStyle = b.fgStyle;
+        int fgStyle = toneCfg.resolvedFgStyle(plateCfg);
+        int lightAngle = hasPlate ? plateCfg.lightAngle : toneCfg.fgLightAngle;
         Paint platePaint = hasPlate ? new Paint(Paint.ANTI_ALIAS_FLAG) : null;
         if (hasPlate && !outline) {
-            drawPlateShadow(canvas, bounds, card, plate, platePaint, b.shadow / 100f);
+            drawPlateShadow(canvas, bounds, card, plate, platePaint, plateCfg.shadow / 100f);
             if (glass) {
-                drawGlassFill(canvas, card, plate, platePaint, b, source);
-                drawGlassCaustics(canvas, card, plate, platePaint, b, source);
-                if (fgStyle == FG_AUTO) {
-                    fgStyle = FG_FROSTED_WHITE;
+                drawGlassFill(canvas, card, plate, platePaint, plateCfg, source);
+                drawGlassCaustics(canvas, card, plate, platePaint, plateCfg, toneCfg, source);
+                if (fgStyle == IconTone.FG_AUTO) {
+                    fgStyle = IconTone.FG_FROSTED_WHITE;
                 }
             } else {
-                int[] palette = solidColors(b, source);
+                int[] palette = solidColors(plateCfg, source);
                 brandColor = palette[2] != 0;
-                drawSolidFill(canvas, card, plate, platePaint, b, palette[0], palette[1]);
-                if (fgStyle == FG_AUTO && brandColor) {
-                    fgStyle = b.brandMode == BRAND_MODE_MIX ? FG_MONO_WHITE
+                drawSolidFill(canvas, card, plate, platePaint, plateCfg, palette[0], palette[1]);
+                if (fgStyle == IconTone.FG_AUTO && brandColor) {
+                    fgStyle = plateCfg.brandMode == BRAND_MODE_MIX ? IconTone.FG_MONO_WHITE
                             : contrastingForeground(palette[0], palette[1]);
                 }
             }
-            drawInnerGlow(canvas, card, plate, platePaint, b, brandColor);
-            if (glass && b.specularSweep > 0) {
-                drawGlassSpecularSweep(canvas, card, plate, platePaint, b);
+            drawInnerGlow(canvas, card, plate, platePaint, plateCfg, brandColor);
+            if (glass && plateCfg.specularSweep > 0) {
+                drawGlassSpecularSweep(canvas, card, plate, platePaint, plateCfg);
             }
         }
         boolean lightTone = false, lightShadow = false;
-        if (b.style == STYLE_BRAND && !brandColor && (fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO)) {
+        if (plateCfg.style == STYLE_BRAND && !brandColor
+                && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO)) {
             boolean[] lightGuard = analyzeLightPlateGuard(source);
             lightTone = lightGuard[0];
             lightShadow = lightGuard[1];
         }
         Bitmap foreground;
         int darkClass = DARK_FG_NONE;
-        if (b.style == STYLE_DARK && (fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO)) {
+        if (plateCfg.style == STYLE_DARK && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO)) {
             darkClass = classifyDarkForeground(source);
             foreground = liftDarkForeground(source, darkClass);
         } else if (lightTone) {
             foreground = toneLightForeground(source);
         } else {
-            foreground = transformForeground(source, fgStyle, b.fgTint, b.fgCustomColor);
+            foreground = transformForeground(source, fgStyle, toneCfg.fgTint, toneCfg.fgCustomColor);
         }
-        if (b.fgEmboss > 0 && foreground != null && !foreground.isRecycled()) {
-            Bitmap embossed = applyForegroundEmboss(foreground, b.fgEmboss, b.lightAngle);
+        if (toneCfg.fgEmboss > 0 && foreground != null && !foreground.isRecycled()) {
+            Bitmap embossed = applyForegroundEmboss(foreground, toneCfg.fgEmboss, lightAngle);
             if (embossed != foreground) {
                 if (foreground != source) foreground.recycle();
                 foreground = embossed;
@@ -1147,7 +1029,7 @@ final class IconBackdrop {
             if (hasPlate) canvas.clipPath(plate);
             else canvas.clipRect(bounds);
             float fit = Math.min(card.width() / source.getWidth(), card.height() / source.getHeight());
-            float scale = fit * (hasPlate ? b.iconScaleFactor() : 1f) * (tone == null ? 1f : tone.scaleFactor());
+            float scale = fit * (hasPlate ? plateCfg.iconScaleFactor() : 1f) * toneCfg.scaleFactor();
             float hw = source.getWidth() * scale / 2f, hh = source.getHeight() * scale / 2f;
             float[] offset = hasPlate ? opticalOffset(source, card, hw * 2f, hh * 2f) : new float[]{0f, 0f};
             RectF dest = new RectF(
@@ -1159,14 +1041,14 @@ final class IconBackdrop {
                 drawn = Bitmap.createScaledBitmap(foreground, Math.max(1, foreground.getWidth() / 2),
                         Math.max(1, foreground.getHeight() / 2), true);
             }
-            if (b.fgGlow > 0 && dest.width() >= 16f) {
-                float glowStrength = b.fgGlow / 100f;
+            if (toneCfg.fgGlow > 0 && dest.width() >= 16f) {
+                float glowStrength = toneCfg.fgGlow / 100f;
                 int glowColor;
-                if (fgStyle == FG_MONO_CUSTOM) {
-                    glowColor = boostGlowColor(b.fgCustomColor);
-                } else if (fgStyle == FG_MONO_WHITE || fgStyle == FG_FROSTED_WHITE) {
+                if (fgStyle == IconTone.FG_MONO_CUSTOM) {
+                    glowColor = boostGlowColor(toneCfg.fgCustomColor);
+                } else if (fgStyle == IconTone.FG_MONO_WHITE || fgStyle == IconTone.FG_FROSTED_WHITE) {
                     glowColor = 0xFFDCEBFF;
-                } else if (fgStyle == FG_MONO_CHARCOAL) {
+                } else if (fgStyle == IconTone.FG_MONO_CHARCOAL) {
                     glowColor = 0xFF64748B;
                 } else {
                     glowColor = boostGlowColor(extractTintColor(source));
@@ -1181,9 +1063,10 @@ final class IconBackdrop {
                 } finally {
                     if (small != drawn) small.recycle();
                 }
-            } else if (b.style == STYLE_DARK && b.ambientGlow > 0 && dest.width() >= 16f) {
-                float glowStrength = b.ambientGlow / 100f;
-                int rawTint = extractTintColor(fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO ? foreground : source);
+            } else if (plateCfg.style == STYLE_DARK && plateCfg.ambientGlow > 0 && dest.width() >= 16f) {
+                float glowStrength = plateCfg.ambientGlow / 100f;
+                int rawTint = extractTintColor(
+                        fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO ? foreground : source);
                 int glowColor = boostGlowColor(rawTint);
                 float ratio = 64f / Math.max(1, Math.max(drawn.getWidth(), drawn.getHeight()));
                 int sw = Math.max(1, Math.round(drawn.getWidth() * ratio));
@@ -1222,13 +1105,14 @@ final class IconBackdrop {
                 }
             }
             Paint paint = new Paint(fgPaint);
-            paint.setColorFilter(tone == null ? null : tone.filter);
-            if (b.fgOpacity < 100) {
-                paint.setAlpha(Math.round(paint.getAlpha() * (b.fgOpacity / 100f)));
+            paint.setColorFilter(toneCfg.filter);
+            if (toneCfg.fgOpacity < IconTone.MAX_FG_OPACITY) {
+                paint.setAlpha(Math.round(paint.getAlpha() * (toneCfg.fgOpacity / 100f)));
             }
-            if (b.isEnabled() && b.fgShadow > 0) {
-                float sh = b.fgShadow / 100f;
-                float[] lv = lightVector(b.lightAngle);
+            int fgShadow = toneCfg.resolvedFgShadow(plateCfg);
+            if (fgShadow > 0) {
+                float sh = fgShadow / 100f;
+                float[] lv = lightVector(lightAngle);
                 float refSide = Math.min(card.width(), card.height());
                 float dist = refSide * (.006f + .020f * sh);
                 paint.setShadowLayer(refSide * (.010f + .030f * sh), -lv[0] * dist, -lv[1] * dist,
@@ -1243,8 +1127,8 @@ final class IconBackdrop {
             if (foreground != source) foreground.recycle();
         }
         if (hasPlate) {
-            drawPlateRim(canvas, card, platePaint, b, brandColor, source);
-            if (glass && b.chromatic > 0) drawDispersion(canvas, card, platePaint, b);
+            drawPlateRim(canvas, card, platePaint, plateCfg, brandColor, source);
+            if (glass && plateCfg.chromatic > 0) drawDispersion(canvas, card, platePaint, plateCfg);
         }
     }
 
@@ -1373,10 +1257,10 @@ final class IconBackdrop {
         int center = mixRgb(top, bottom, .5f, 255);
         double background = relativeLuminance(center) + .05;
         double charcoal = relativeLuminance(CHARCOAL) + .05;
-        return 1.05 / background >= background / charcoal ? FG_MONO_WHITE : FG_MONO_CHARCOAL;
+        return 1.05 / background >= background / charcoal ? IconTone.FG_MONO_WHITE : IconTone.FG_MONO_CHARCOAL;
     }
 
-    private static double relativeLuminance(int color) {
+    static double relativeLuminance(int color) {
         return .2126 * linearChannel(Color.red(color)) + .7152 * linearChannel(Color.green(color))
                 + .0722 * linearChannel(Color.blue(color));
     }
@@ -1485,10 +1369,10 @@ final class IconBackdrop {
     }
 
     private static void drawGlassCaustics(Canvas canvas, RectF card, Path plate, Paint paint,
-                                          IconBackdrop b, Bitmap source) {
+                                          IconBackdrop b, IconTone t, Bitmap source) {
         if (!b.isGlass() || b.caustics <= 0) return;
         float strength = b.caustics / 100f;
-        int rawTint = b.fgStyle == FG_MONO_CUSTOM ? b.fgCustomColor : extractTintColor(source);
+        int rawTint = t.fgStyle == IconTone.FG_MONO_CUSTOM ? t.fgCustomColor : extractTintColor(source);
         int causticColor = boostGlowColor(rawTint);
         float[] lv = lightVector(b.lightAngle);
         float cx = card.centerX() - lv[0] * card.width() * 0.24f;

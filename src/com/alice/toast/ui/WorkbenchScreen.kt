@@ -390,11 +390,7 @@ private fun StyleQuickBar(
                     backdrop.isEnabled || state.inlineAppearanceTab == AppearanceTab.BACKDROP
                 }
                 OrangeChip(
-                    label = when {
-                        backdrop.hasPlate() -> "底板 · ${backdrop.styleName()}"
-                        backdrop.hasForegroundEffect() -> "无底板 · ${backdrop.foregroundTag()}"
-                        else -> "底板"
-                    },
+                    label = if (backdrop.isEnabled) "底板 · ${backdrop.styleName()}" else "底板",
                     selected = active,
                     enabled = !state.exportBusy,
                     minHeight = 32.dp,
@@ -432,7 +428,7 @@ private fun StyleQuickBar(
                 },
             )
         }
-        if (backdrop.useGlassShowcase()) {
+        if (state.effectiveNeedsDarkPreview()) {
             item(key = "wallpaper") {
                 val shortMode = state.previewBackdropMode.label.removeSuffix("壁纸")
                 OrangeChip(
@@ -580,8 +576,7 @@ private fun MyAppsContent(
                 }
             }
             else -> {
-                val activeBackdrop = state.effectiveBackdrop()
-                val useGlassWall = activeBackdrop.useGlassShowcase()
+                val useGlassWall = state.effectiveNeedsDarkPreview()
                 val showcaseShape = G2RoundedCornerShape(22.dp)
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     val listBody: @Composable () -> Unit = {
@@ -640,7 +635,7 @@ private fun MyAppsContent(
                             val isSelected = state.selectedApp?.id == app.id && isExpanded
                             val isChecked = app.id in selectedIds
                             val rowBackdrop = state.effectiveBackdropFor(key)
-                            val rowGlass = useGlassWall && key != null && rowBackdrop.useGlassShowcase()
+                            val rowGlass = useGlassWall && key != null && useDarkShowcase(rowBackdrop, tone)
                             val clickMod = Modifier.combinedClickable(
                                 onClick = {
                                     if (multiSelect) {
@@ -950,8 +945,8 @@ private fun LibraryContent(
             }
             else -> {
                 val activeBackdrop = state.effectiveBackdrop()
-                val useGlassWall = activeBackdrop.useGlassShowcase() &&
-                    !(state.libraryMode == LibraryMode.SMARTISAN && !activeBackdrop.official)
+                val useGlassWall = state.effectiveNeedsDarkPreview() &&
+                    !(state.libraryMode == LibraryMode.SMARTISAN && !activeBackdrop.official && !state.effectiveGlobalTone().official)
                 val showcaseShape = G2RoundedCornerShape(22.dp)
                 val gridBody: @Composable () -> Unit = {
                     LazyVerticalGrid(

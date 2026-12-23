@@ -208,7 +208,7 @@ internal fun LocalIconConfirmSheet(state: ToastAppState) {
                 modifier = Modifier
                     .size(144.dp)
                     .clip(G2RoundedCornerShape(20.dp))
-                    .then(if (backdrop.useGlassShowcase()) Modifier else Modifier.background(colors.buttonGrayFill)),
+                    .then(if (useDarkShowcase(backdrop, tone)) Modifier else Modifier.background(colors.buttonGrayFill)),
                 contentAlignment = Alignment.Center,
             ) {
                 val contentBlock: @Composable () -> Unit = {
@@ -222,7 +222,7 @@ internal fun LocalIconConfirmSheet(state: ToastAppState) {
                         )
                     }
                 }
-                if (backdrop.useGlassShowcase()) {
+                if (useDarkShowcase(backdrop, tone)) {
                     GlassShowcaseSurface(
                         state = state,
                         allowLiveWindow = false,
