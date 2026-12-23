@@ -41,7 +41,7 @@ final class PackWriter {
     private static final String DRAWABLE="res/drawable-nodpi-v4/";
     private static final byte[] TEMPLATE_MAGIC={'T','P','L','1'};
     private final Map<String,String> images=new LinkedHashMap<>(), originals=new HashMap<>(),
-            aliasToBase=new HashMap<>(), localOriginKeys=new HashMap<>();
+            aliasToBase=new HashMap<>(), localOriginKeys=new HashMap<>(), activePreferred=new HashMap<>();
 
     private final PackMapping.Labels labels;
 
@@ -188,10 +188,19 @@ final class PackWriter {
                 }
             }
         }
+        activePreferred.clear();
+        activePreferred.putAll(preferred);
         try(InputStream stream=open(source,"assets/appfilter.xml")) {
             return new PackMapping(stream,preferred,
                     resolve(choices,localDirectory,local),installed,labels);
         }
+    }
+
+    String availableDrawable(String id) {
+        if(id==null || id.isEmpty()) return null;
+        String mapped=activePreferred.getOrDefault(id,id);
+        if(resolvePath(mapped)!=null) return mapped;
+        return resolvePath(id)!=null?id:null;
     }
 
     InputStream image(ZipFile source,String key) throws IOException {
