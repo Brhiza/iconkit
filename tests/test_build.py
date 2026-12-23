@@ -66,10 +66,12 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(self.build('repair3'),0)
 
     def test_negative_png_cache(self):
-        from random import Random
-        rng = Random(42)
-        noise = Image.frombytes('RGBA', (64, 64), bytes(rng.randrange(256) for _ in range(64 * 64 * 4)))
-        noise.save(self.source / 'noise.png')
+        grad = Image.frombytes(
+            'RGBA',
+            (32, 32),
+            bytes((x * 8, y * 8, 128, 255)[c] for y in range(32) for x in range(32) for c in range(4)),
+        )
+        grad.save(self.source / 'grad.png')
         self.assertEqual(self.build('neg1'), 0)
         data = json.loads(self.index.read_text(encoding='utf-8'))
         self.assertIn(['PNG', ''], data['entries'].values())
