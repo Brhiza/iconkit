@@ -30,6 +30,9 @@ COLOR_VER_RE = re.compile(r"^(.*)_(\d{2,3})$")
 
 HYPEROS_ALIASES = (
     ("com.android.contacts.activities.TwelveKeyDialer", "com.android.contacts.TwelveKeyDialer"),
+    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.phone"),
+    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.providers.contacts.CallLogProvider"),
+    ("com.android.contacts", "com.android.providers.contacts"),
     ("com.miui.weather2", "com.miui.weather"),
     ("com.miui.gallery", "com.android.gallery"),
     ("com.android.gallery3d", "com.cooliris.media"),
@@ -39,7 +42,58 @@ HYPEROS_ALIASES = (
     ("com.miui.calculator", "com.android.calculator2"),
     ("com.xiaomi.misettings", "com.android.settings"),
     ("com.miui.themestore", "com.android.thememanager"),
+    ("com.android.thememanager", "com.miui.themestore"),
     ("com.miui.securitymanager", "com.miui.securitycenter"),
+    ("com.android.browser", "com.mi.globalbrowser"),
+    ("com.android.providers.downloads.ui", "com.android.providers.downloads"),
+    ("com.android.calendar", "com.android.providers.calendar"),
+)
+
+HUAWEI_HONOR_ALIASES = (
+    ("com.android.contacts", "com.huawei.contacts"),
+    ("com.android.contacts", "com.hihonor.contacts"),
+    ("com.huawei.contacts", "com.hihonor.contacts"),
+    ("com.huawei.browser", "com.honor.browser"),
+    ("com.honor.browser", "com.hihonor.android.browser"),
+    ("com.honor.browser", "com.hihonor.baidu.browser"),
+    ("com.huawei.browser", "com.hihonor.android.browser"),
+    ("com.huawei.browser", "com.hihonor.baidu.browser"),
+    ("com.hihonor.android.totemweather", "com.hihonor.android.totemweatherapp"),
+    ("com.huawei.android.totemweather", "com.hihonor.android.totemweatherapp"),
+    ("com.huawei.himovie", "com.hihonor.video"),
+    ("com.huawei.himovie", "com.huawei.himovie.overseas"),
+    ("com.huawei.music", "com.hihonor.music"),
+    ("com.huawei.gamebox", "com.huawei.gamecenter"),
+    ("com.huawei.hwireader", "com.huawei.hwread.dz"),
+    ("com.huawei.hwireader", "com.huawei.hwread.al"),
+    ("com.huawei.hwireader", "com.huawei.hwread.dznew"),
+    ("com.huawei.hwireader", "com.hihonor.dz.reader"),
+    ("com.huawei.hwsearch", "com.huawei.search"),
+    ("com.huawei.hwsearch", "com.hihonor.search"),
+    ("com.huawei.mirror", "com.android.hwmirror"),
+    ("com.hihonor.mirror", "com.android.hwmirror"),
+    ("com.huawei.android.findmyphone", "com.hihonor.findmydevice"),
+    ("com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"),
+)
+
+VIVO_ALIASES = (
+    ("com.android.bbkcalculator", "com.bbk.calculator"),
+    ("com.vivo.calculator", "com.bbk.calculator"),
+    ("com.android.notes", "com.vivo.notes"),
+    ("com.android.VideoPlayer", "com.vivo.video"),
+    ("com.vivo.space", "com.vivo.tips"),
+)
+
+COLOROS_ALIASES = (
+    ("com.heytap.themestore", "com.nearme.themespace"),
+    ("com.heytap.market", "com.oppo.market"),
+    ("com.coloros.weather2", "com.coloros.weather"),
+    ("com.coloros.weather2", "com.oneplus.weather"),
+    ("com.heytap.yoli", "com.coloros.video"),
+    ("com.coloros.soundrecorder", "com.oneplus.soundrecorder"),
+    ("com.oplus.games", "com.coloros.gamespace"),
+    ("com.oplus.games", "com.oplus.gamespace"),
+    ("com.oplus.games", "com.oneplus.gamespace"),
 )
 
 FORMAT_MAX_BYTES = {
@@ -300,6 +354,8 @@ def _audit_color(outer: ZipFile, names: list[str], label: str, device_color_edit
                 missing = sorted(referenced - pngs)
                 if missing:
                     errors.append(f"[{label}:icons] allApps.xml 引用了不存在的 PNG（前 5 项）：{', '.join(missing[:5])}")
+                pkgs_lower = {el.attrib["package"].lower() for el in idx if el.attrib.get("package")}
+                _check_vendor_aliases(pkgs_lower, COLOROS_ALIASES, "ColorOS", f"{label}:icons", warnings)
 
 
 def _audit_itz(outer: ZipFile, names: list[str], label: str, errors: list[str], warnings: list[str], metrics: dict):
@@ -332,17 +388,32 @@ def _audit_itz(outer: ZipFile, names: list[str], label: str, errors: list[str], 
         errors.append(f"[{label}] icons/ 下未找到任何 .png 图标")
     elif len(pngs) > 2000:
         errors.append(f"[{label}] 静态图标数量超过 vivo 2000 上限：{len(pngs)}")
+    elif len(pngs) < 2000:
+        _check_vendor_aliases(_png_stems_lower(pngs), VIVO_ALIASES, "vivo", label, warnings)
 
 
-def _check_hyperos_aliases(png_names: list[str], label: str, warnings: list[str]):
-    stems_lower = {Path(n).name[:-4].lower() for n in png_names if n.endswith(".png")}
+def _png_stems_lower(png_names: list[str]) -> set[str]:
+    return {Path(n).name[:-4].lower() for n in png_names if n.endswith(".png")}
+
+
+def _check_vendor_aliases(
+    stems_lower: set[str],
+    pairs: tuple[tuple[str, str], ...],
+    vendor_label: str,
+    label: str,
+    warnings: list[str],
+):
     missing = [
         f"{src} -> {alias}"
-        for src, alias in HYPEROS_ALIASES
+        for src, alias in pairs
         if src.lower() in stems_lower and alias.lower() not in stems_lower
     ]
     if missing:
-        warnings.append(f"[{label}] 缺少 {len(missing)} 组 HyperOS 历史系统别名：{'; '.join(missing[:5])}")
+        warnings.append(f"[{label}] 缺少 {len(missing)} 组 {vendor_label} 历史系统别名：{'; '.join(missing[:5])}")
+
+
+def _check_hyperos_aliases(png_names: list[str], label: str, warnings: list[str]):
+    _check_vendor_aliases(_png_stems_lower(png_names), HYPEROS_ALIASES, "HyperOS", label, warnings)
 
 
 def _audit_mtz(outer: ZipFile, names: list[str], label: str, errors: list[str], warnings: list[str], metrics: dict):
@@ -416,6 +487,8 @@ def _audit_hwt_hnt(outer: ZipFile, names: list[str], fmt: str, path: Path, label
             metrics["icons"] = len(pngs)
             if not pngs:
                 errors.append(f"[{label}:icons] icons 模块未找到顶层 .png 图标")
+            else:
+                _check_vendor_aliases(_png_stems_lower(pngs), HUAWEI_HONOR_ALIASES, "华为/荣耀", f"{label}:icons", warnings)
 
 
 def _audit_magisk(outer: ZipFile, names: list[str], label: str, errors: list[str], warnings: list[str], metrics: dict):
@@ -461,7 +534,10 @@ def _audit_magisk(outer: ZipFile, names: list[str], label: str, errors: list[str
                 errors.append(f"[{label}:icons] 未找到 {prefix}*.png 图标")
             elif Image is not None:
                 with Image.open(BytesIO(icons.read(pngs[0]))) as im:
-                    if im.size != (320, 320):
+                    if im.size == (320, 320):
+                        if len(pngs) < 2000:
+                            _check_vendor_aliases(_png_stems_lower(pngs), VIVO_ALIASES, "vivo", f"{label}:icons", warnings)
+                    else:
                         _check_hyperos_aliases(pngs, f"{label}:icons", warnings)
 
 
