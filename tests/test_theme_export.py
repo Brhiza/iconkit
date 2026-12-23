@@ -1,0 +1,277 @@
+from io import BytesIO
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+from audit_themes import audit_theme
+
+EXPORT_SCRIPT = ROOT / "framework" / "export_themes.py"
+
+
+def _make_png(color, size=192) -> bytes:
+    img = Image.new("RGBA", (size, size), color)
+    buf = BytesIO()
+    img.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def _make_webp(color, size=192) -> bytes:
+    img = Image.new("RGBA", (size, size), color)
+    buf = BytesIO()
+    img.save(buf, "WEBP", lossless=True)
+    return buf.getvalue()
+
+
+def _build_synthetic_apk(apk_path: Path):
+    appfilter = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <item component="ComponentInfo{com.xiaomi.market/com.xiaomi.market.MarketActivity}" drawable="market_alias" />
+  <item component="ComponentInfo{com.miui.weather2/com.miui.weather2.ActivityWeatherMain}" drawable="weather" />
+  <item component="ComponentInfo{com.miui.gallery/com.miui.gallery.activity.HomePageActivity}" drawable="gallery" />
+  <item component="ComponentInfo{com.miui.calculator/com.miui.calculator.cal.CalculatorActivity}" drawable="calc" />
+  <item component="ComponentInfo{com.miui.supermarket/com.miui.supermarket.Custom}" drawable="explicit_supermarket" />
+  <item component="ComponentInfo{com.synology.DSfile/com.synology.DSfile.Main}" drawable="dsfile_a" />
+  <item component="ComponentInfo{com.synology.dsfile/com.synology.dsfile.Main}" drawable="dsfile_b" />
+  <item component="ComponentInfo{com.demo.multi/com.demo.multi.DialerActivity}" drawable="dialer" />
+  <item component="ComponentInfo{com.demo.multi/com.demo.multi.ContactsActivity}" drawable="contacts" />
+</resources>
+"""
+    aliases = "market_alias\tmarket\n"
+    drawables = {
+        "market": _make_png((255, 110, 40, 255)),
+        "weather": _make_webp((60, 150, 240, 255)),
+        "gallery": _make_png((80, 200, 120, 255)),
+        "calc": _make_png((50, 50, 50, 255)),
+        "explicit_supermarket": _make_png((180, 30, 30, 255)),
+        "dsfile_a": _make_png((20, 120, 200, 255)),
+        "dsfile_b": _make_png((20, 120, 200, 255)),
+        "dialer": _make_png((30, 180, 90, 255)),
+        "contacts": _make_png((230, 160, 40, 255)),
+    }
+    with ZipFile(apk_path, "w", compression=ZIP_DEFLATED) as zf:
+        zf.writestr("assets/appfilter.xml", appfilter.encode("utf-8"))
+        zf.writestr("assets/aliases.tsv", aliases.encode("utf-8"))
+        for key, raw in drawables.items():
+            ext = ".webp" if key == "weather" else ".png"
+            zf.writestr(f"res/drawable-nodpi-v4/{key}{ext}", raw)
+
+
+def _rewrite_zip(src: Path, dst: Path, mutate):
+    with ZipFile(src, "r") as zin, ZipFile(dst, "w") as zout:
+        entries = [(info, zin.read(info.filename)) for info in zin.infolist()]
+        updated = mutate(entries)
+        for info, data in updated:
+            zi = ZipInfo(info.filename, date_time=info.date_time)
+            zi.create_system = info.create_system
+            zi.compress_type = info.compress_type
+            zi.external_attr = info.external_attr
+            zi.flag_bits = info.flag_bits
+            zout.writestr(zi, data)
+
+
+class ThemeExportAndAuditTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.root = Path(cls._tmp.name)
+        cls.apk = cls.root / "synthetic.apk"
+        _build_synthetic_apk(cls.apk)
+        cls.outputs = {}
+        cases = [
+            ("itz", "toast_320.itz", []),
+            ("itz_compat", "toast_192.itz", ["--vivo-compat"]),
+            ("mtz", "toast_custom.mtz", []),
+            ("hwt", "toast_custom.hwt", []),
+            ("hnt", "toast_custom.hnt", []),
+            ("theme", "toast_custom.theme", []),
+            ("magisk", "toast_magisk.zip", ["--magisk"]),
+            ("magisk_vivo", "toast_vivo_magisk.zip", ["--magisk", "--vivo-style"]),
+        ]
+        for key, filename, extra in cases:
+            out = cls.root / filename
+            subprocess.run(
+                [sys.executable, str(EXPORT_SCRIPT), str(cls.apk), str(out),
+                 "--title", "吐司测试", "--author", "Brhiza", "--version", "1.9.8", *extra],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            cls.outputs[key] = out
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    def test_all_eight_exports_pass_strict_audit(self):
+        for key, path in self.outputs.items():
+            report = audit_theme(path)
+            self.assertTrue(report["ok"], f"{key} 存在错误：{report['errors']}")
+            self.assertEqual(report["warnings"], [], f"{key} 存在提示：{report['warnings']}")
+
+    def test_dimensions_and_vendor_specifics(self):
+        # ITZ 320 with >=34px transparent margin
+        with ZipFile(self.outputs["itz"]) as zf:
+            with Image.open(BytesIO(zf.read("icons/com.miui.gallery.png"))) as im:
+                self.assertEqual(im.size, (320, 320))
+                bbox = im.split()[3].getbbox()
+                self.assertTrue(bbox[0] >= 34 and bbox[1] >= 34 and bbox[2] <= 286 and bbox[3] <= 286)
+
+        # ITZ compat 192
+        with ZipFile(self.outputs["itz_compat"]) as zf:
+            with Image.open(BytesIO(zf.read("icons/com.miui.gallery.png"))) as im:
+                self.assertEqual(im.size, (192, 192))
+
+        # MTZ 256 + Activity rescue + HyperOS aliases + preserve explicit alias + com.miui.home
+        with ZipFile(self.outputs["mtz"]) as zf:
+            self.assertEqual(len(zf.read("com.miui.home")), 22)
+            with ZipFile(BytesIO(zf.read("icons"))) as icons:
+                names = set(icons.namelist())
+                self.assertIn("res/drawable-xxhdpi/com.miui.weather.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.android.gallery.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.android.calculator2.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.demo.multi.DialerActivity.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.demo.multi.ContactsActivity.png", names)
+                # Explicit com.miui.supermarket must not be overwritten by com.xiaomi.market alias
+                self.assertEqual(
+                    Image.open(BytesIO(icons.read("res/drawable-xxhdpi/com.miui.supermarket.png"))).getpixel((96, 96)),
+                    (180, 30, 30, 255),
+                )
+                with Image.open(BytesIO(icons.read("res/drawable-xxhdpi/com.miui.weather.png"))) as im:
+                    self.assertEqual(im.size, (256, 256))
+
+        # HWT & HNT 2160x2160 home wallpaper and landscape previews
+        for key in ("hwt", "hnt"):
+            with ZipFile(self.outputs[key]) as zf:
+                with Image.open(BytesIO(zf.read("wallpaper/home_wallpaper_0.jpg"))) as im:
+                    self.assertEqual(im.size, (2160, 2160))
+                self.assertIn("preview/preview_widget_1.jpg", zf.namelist())
+                self.assertIn("preview/preview_land_unlock_0.jpg", zf.namelist())
+                self.assertIn("preview/preview_land_widget_0.jpg", zf.namelist())
+        with ZipFile(self.outputs["hnt"]) as zf:
+            self.assertNotIn(b"<screen>", zf.read("description.xml"))
+
+        # Magisk default 256 with HyperOS aliases; vivo-style 320 without HyperOS aliases
+        with ZipFile(self.outputs["magisk"]) as zf:
+            with ZipFile(BytesIO(zf.read("icons"))) as icons:
+                names = set(icons.namelist())
+                self.assertIn("res/drawable-xxhdpi/com.android.gallery.png", names)
+                with Image.open(BytesIO(icons.read("res/drawable-xxhdpi/com.android.gallery.png"))) as im:
+                    self.assertEqual(im.size, (256, 256))
+        with ZipFile(self.outputs["magisk_vivo"]) as zf:
+            with ZipFile(BytesIO(zf.read("icons"))) as icons:
+                names = set(icons.namelist())
+                self.assertNotIn("res/drawable-xxhdpi/com.android.gallery.png", names)
+                with Image.open(BytesIO(icons.read("res/drawable-xxhdpi/com.miui.gallery.png"))) as im:
+                    self.assertEqual(im.size, (320, 320))
+
+    def test_audit_catches_real_vendor_defects(self):
+        # 1. Fake <VivoTheme> root (like OriginIcon)
+        bad_root = self.root / "bad_root.itz"
+        _rewrite_zip(
+            self.outputs["itz"],
+            bad_root,
+            lambda entries: [(i, b"<VivoTheme><title>x</title></VivoTheme>" if i.filename == "description.xml" else d)
+                             for i, d in entries],
+        )
+        rep = audit_theme(bad_root)
+        self.assertFalse(rep["ok"])
+        self.assertTrue(any("VivoTheme" in e for e in rep["errors"]))
+
+        # 2. ITZ containing fonts/
+        bad_font = self.root / "bad_font.itz"
+        def add_font(entries):
+            di = ZipInfo("fonts/")
+            di.create_system = 0
+            di.external_attr = 0x10
+            fi = ZipInfo("fonts/demo.ttf")
+            fi.create_system = 0
+            fi.external_attr = 0x20
+            return [*entries, (di, b""), (fi, b"font")]
+        _rewrite_zip(self.outputs["itz"], bad_font, add_font)
+        self.assertTrue(any("fonts/" in e for e in audit_theme(bad_font)["errors"]))
+
+        # 3. ITZ containing binary npTc .9.png
+        bad_nine = self.root / "bad_nine.itz"
+        def add_nine(entries):
+            fi = ZipInfo("launcher/demo.9.png")
+            fi.create_system = 0
+            fi.external_attr = 0x20
+            return [*entries, (fi, b"\x89PNG\r\n\x1a\nxxxxnpTcxxxx")]
+        _rewrite_zip(self.outputs["itz"], bad_nine, add_nine)
+        self.assertTrue(any("npTc" in e for e in audit_theme(bad_nine)["errors"]))
+
+        # 4. ColorOS ghost picture module in packageInfo
+        bad_color = self.root / "bad_color.theme"
+        _rewrite_zip(
+            self.outputs["theme"],
+            bad_color,
+            lambda entries: [
+                (i, d.replace(b'<package name="wallpaper" version="001" />',
+                              b'<package name="wallpaper" version="001" /><package name="picture" version="001" />')
+                 if i.filename == "themeInfo.xml" else d)
+                for i, d in entries
+            ],
+        )
+        rep = audit_theme(bad_color)
+        self.assertFalse(rep["ok"])
+        self.assertTrue(any("picture" in e for e in rep["errors"]))
+
+        # 5. HWT filename containing hyphen -> warning
+        bad_name = self.root / "toast-custom.hwt"
+        bad_name.write_bytes(self.outputs["hwt"].read_bytes())
+        rep = audit_theme(bad_name)
+        self.assertTrue(any("连字符" in w for w in rep["warnings"]))
+
+        # 6. ZIP entry carrying Data Descriptor flag (bit 3) — patch header bytes directly
+        # because Python's ZipFile.writestr() strips flag_bits bit 3 on write.
+        bad_dd = self.root / "bad_dd.itz"
+        raw = bytearray(self.outputs["itz"].read_bytes())
+        lfh = raw.find(b"PK\x03\x04")
+        cdh = raw.find(b"PK\x01\x02")
+        self.assertGreaterEqual(lfh, 0)
+        self.assertGreaterEqual(cdh, 0)
+        raw[lfh + 6] |= 0x08
+        raw[cdh + 8] |= 0x08
+        bad_dd.write_bytes(raw)
+        self.assertTrue(any("Data Descriptor" in e for e in audit_theme(bad_dd)["errors"]))
+
+        # 7. MTZ missing com.miui.home and missing HyperOS alias
+        bad_mtz = self.root / "bad.mtz"
+        def break_mtz(entries):
+            out = []
+            for i, d in entries:
+                if i.filename == "com.miui.home":
+                    continue
+                if i.filename == "icons":
+                    buf = BytesIO()
+                    with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
+                        for ii in zin.infolist():
+                            if ii.filename == "res/drawable-xxhdpi/com.miui.weather.png":
+                                continue
+                            zi = ZipInfo(ii.filename, date_time=ii.date_time)
+                            zi.create_system = ii.create_system
+                            zi.compress_type = ii.compress_type
+                            zi.external_attr = ii.external_attr
+                            zi.flag_bits = ii.flag_bits
+                            zout.writestr(zi, zin.read(ii.filename))
+                    d = buf.getvalue()
+                out.append((i, d))
+            return out
+        _rewrite_zip(self.outputs["mtz"], bad_mtz, break_mtz)
+        rep = audit_theme(bad_mtz)
+        self.assertFalse(rep["ok"])
+        self.assertTrue(any("com.miui.home" in e for e in rep["errors"]))
+        self.assertTrue(any("HyperOS" in w for w in rep["warnings"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
