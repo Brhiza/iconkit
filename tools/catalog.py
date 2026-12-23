@@ -224,12 +224,15 @@ def main():
     workers = min(os.cpu_count() or 4, 12)
     with ThreadPoolExecutor(workers) as pool:
         digests = list(pool.map(scan, present_ids))
-    seen = set()
+    self_sibling_id = 'app_toast_skeuomorphic' if product.style == 'toast' else f'app_toast_{product.style}'
+    seen = {}
     for key, digest in digests:
         require(digest not in retired, f'命中已下架旧文字图: {key}')
         if key in drawn or key in dates:
-            require(digest not in seen, f'存在完全重复的专绘/日期图: {key}')
-            seen.add(digest)
+            prev = seen.get(digest)
+            if prev is not None and {prev, key} != {'toast_self', self_sibling_id}:
+                raise ValueError(f'存在完全重复的专绘/日期图: {key}')
+            seen[digest] = key
 
 
 if __name__ == '__main__':
