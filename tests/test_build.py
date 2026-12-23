@@ -228,3 +228,46 @@ class BuildTests(unittest.TestCase):
         offset += 8
         self.assertEqual((p_count, payload[offset:offset+p_len]), (4, placeholder))
         self.assertEqual(offset + p_len, len(payload))
+
+    def test_stage_manifest_injects_delete_permission_and_query(self):
+        from unittest import mock
+        from xml.etree import ElementTree as ET
+        import common
+        with mock.patch.object(common, 'sdk_tools', return_value=(None, None, None)):
+            import importlib
+            import build
+            importlib.reload(build)
+        ns = '{http://schemas.android.com/apk/res/android}'
+        manifest_xml = (
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
+            'package="com.alice.toast.demo" android:versionCode="2" android:versionName="1.2.3">'
+            '<uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>'
+            '<application android:label="吐司测试图标包"/></manifest>'
+        )
+        (self.root / 'AndroidManifest.xml').write_text(manifest_xml, encoding='utf-8')
+        work = self.root / 'stage'
+        work.mkdir()
+        with mock.patch.object(build, 'ROOT', self.root):
+            staged = build.stage_manifest(work)
+            root = ET.parse(staged).getroot()
+            self.assertNotIn('package', root.attrib)
+            perms = [n.get(f'{ns}name') for n in root.findall('uses-permission')]
+            self.assertEqual(perms.count('android.permission.REQUEST_DELETE_PACKAGES'), 1)
+            pkgs = [n.get(f'{ns}name') for n in root.findall('queries/package')]
+            self.assertEqual(pkgs.count('com.alice.toast.demo.custom'), 1)
+            # Re-running with those entries already present must not duplicate them.
+            (self.root / 'AndroidManifest.xml').write_text(
+                manifest_xml.replace(
+                    '<application',
+                    '<uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>'
+                    '<queries><package android:name="com.alice.toast.demo.custom"/></queries>'
+                    '<application',
+                ),
+                encoding='utf-8',
+            )
+            staged2 = build.stage_manifest(work)
+            root2 = ET.parse(staged2).getroot()
+            perms2 = [n.get(f'{ns}name') for n in root2.findall('uses-permission')]
+            self.assertEqual(perms2.count('android.permission.REQUEST_DELETE_PACKAGES'), 1)
+            pkgs2 = [n.get(f'{ns}name') for n in root2.findall('queries/package')]
+            self.assertEqual(pkgs2.count('com.alice.toast.demo.custom'), 1)
