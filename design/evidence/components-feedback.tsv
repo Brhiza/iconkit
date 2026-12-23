@@ -1930,3 +1930,8 @@ app_rainysummer_unicodet	top.rainysummer.unicodetest	top.rainysummer.unihantest.
 app_yukonga_fontweightte	top.yukonga.fontWeightTest	top.yukonga.fontWeightTest.MainActivity	maildec23c feedback 154
 app_extra_api	xyz.shizuku.extra.api	af.shizuku.manager.LauncherAlias	maildec23c feedback 154
 app_shuncongci_leica	xyz.shuncongci.leica	xyz.shuncongci.leica.LeicaActivity	maildec23c feedback 154
+app_toast_ios6	com.alice.toast.ios6	com.alice.toast.MainActivity	own_product_icon
+app_toast_kcute	com.alice.toast.kcute	com.alice.toast.MainActivity	own_product_icon
+app_toast_dotmatrix	com.alice.toast.dotmatrix	com.alice.toast.MainActivity	own_product_icon
+app_toast_sketch	com.alice.toast.sketch	com.alice.toast.MainActivity	own_product_icon
+app_toast_sticker	com.alice.toast.sticker	com.alice.toast.MainActivity	own_product_icon

@@ -52,14 +52,20 @@ internal fun AppearanceLiveDock(
     modifier: Modifier = Modifier,
 ) {
     val rawTab = state.inlineAppearanceTab ?: return
-    val activeTab = if (Product.BACKDROP) rawTab else AppearanceTab.TONE
+    val activeTab = AppearanceTab.normalize(rawTab)
     val colors = OrangeTheme.colors
     var expandedAdvanced by remember { mutableStateOf(false) }
     val backdrop = state.effectiveBackdrop()
     val tone = state.effectiveGlobalTone()
     val canReset = when (activeTab) {
         AppearanceTab.BACKDROP -> backdrop.isEnabled || backdrop.official || backdrop.local
-        AppearanceTab.TONE -> !tone.isDefault || tone.official || tone.local
+        AppearanceTab.SIZE -> tone.scale != IconTone.DEFAULT_SCALE || (
+            Product.BACKDROP && backdrop.hasPlate() && (
+                backdrop.iconScale != IconBackdrop.defaultPresetFor(backdrop.style).iconScale ||
+                    backdrop.outerInset != IconBackdrop.defaultPresetFor(backdrop.style).outerInset
+                )
+            )
+        AppearanceTab.TONE -> tone.hasColorOrFx() || tone.official || tone.local
     }
     val shape = G2RoundedCornerShape(22.dp)
 
@@ -78,15 +84,6 @@ internal fun AppearanceLiveDock(
             )
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        if (!Product.BACKDROP) {
-            OrangeText(
-                text = "图标调色",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.textPrimary,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-        }
         AppearanceEditorContent(
             state = state,
             activeTab = activeTab,
@@ -117,8 +114,11 @@ internal fun AppearanceLiveDock(
             if (canReset) {
                 OrangeButton(
                     onClick = {
-                        if (activeTab == AppearanceTab.BACKDROP) state.resetBackdropDraft()
-                        else state.resetToneDraft()
+                        when (activeTab) {
+                            AppearanceTab.BACKDROP -> state.resetBackdropDraft()
+                            AppearanceTab.SIZE -> state.resetSizeDraft()
+                            AppearanceTab.TONE -> state.resetToneDraft()
+                        }
                     },
                     style = OrangeButtonStyle.Secondary,
                     minHeight = 36.dp,
@@ -157,13 +157,19 @@ internal fun AppearanceSidePane(
 ) {
     val colors = OrangeTheme.colors
     var expandedAdvanced by remember { mutableStateOf(false) }
-    val activeTab = if (Product.BACKDROP) state.sideAppearanceTab else AppearanceTab.TONE
+    val activeTab = AppearanceTab.normalize(state.sideAppearanceTab)
     val backdrop = state.effectiveBackdrop()
     val tone = state.effectiveGlobalTone()
     val hasDraftChanges = state.hasAppearanceDraftChanges()
     val canReset = when (activeTab) {
         AppearanceTab.BACKDROP -> backdrop.isEnabled || backdrop.official || backdrop.local
-        AppearanceTab.TONE -> !tone.isDefault || tone.official || tone.local
+        AppearanceTab.SIZE -> tone.scale != IconTone.DEFAULT_SCALE || (
+            Product.BACKDROP && backdrop.hasPlate() && (
+                backdrop.iconScale != IconBackdrop.defaultPresetFor(backdrop.style).iconScale ||
+                    backdrop.outerInset != IconBackdrop.defaultPresetFor(backdrop.style).outerInset
+                )
+            )
+        AppearanceTab.TONE -> tone.hasColorOrFx() || tone.official || tone.local
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -172,7 +178,7 @@ internal fun AppearanceSidePane(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OrangeText(
-                text = if (Product.BACKDROP) "外观调节" else "图标调色",
+                text = "外观调节",
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,
@@ -184,8 +190,11 @@ internal fun AppearanceSidePane(
                     minHeight = 30.dp,
                     onClick = {
                         state.ensureAppearanceDraftInitialized()
-                        if (activeTab == AppearanceTab.BACKDROP) state.resetBackdropDraft()
-                        else state.resetToneDraft()
+                        when (activeTab) {
+                            AppearanceTab.BACKDROP -> state.resetBackdropDraft()
+                            AppearanceTab.SIZE -> state.resetSizeDraft()
+                            AppearanceTab.TONE -> state.resetToneDraft()
+                        }
                     },
                 )
             }
@@ -244,7 +253,8 @@ private fun AppearanceEditorContent(
     scrollableModifier: Modifier,
 ) {
     val colors = OrangeTheme.colors
-    val effectiveTab = if (Product.BACKDROP) activeTab else AppearanceTab.TONE
+    val tabs = AppearanceTab.available()
+    val effectiveTab = AppearanceTab.normalize(activeTab)
     val backdrop = state.effectiveBackdrop()
     val tone = state.effectiveGlobalTone()
     val preset = BACKDROP_QUICK_PRESETS.firstOrNull { backdrop.matchesPreset(it.backdrop) }?.backdrop
@@ -261,19 +271,18 @@ private fun AppearanceEditorContent(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (Product.BACKDROP) {
-            OrangeSegmentedTabRow(
-                tabs = AppearanceTab.entries.map { it.label },
-                selectedIndex = effectiveTab.ordinal,
-                onTabSelected = { onSelectTab(AppearanceTab.entries[it]) },
-                accentSelected = true,
-                height = 38.dp,
-            )
-            Spacer(Modifier.height(10.dp))
-        }
+        OrangeSegmentedTabRow(
+            tabs = tabs.map { it.label },
+            selectedIndex = tabs.indexOf(effectiveTab).coerceAtLeast(0),
+            onTabSelected = { onSelectTab(tabs[it]) },
+            accentSelected = true,
+            height = 38.dp,
+        )
+        Spacer(Modifier.height(10.dp))
 
         Column(modifier = scrollableModifier) {
-            if (effectiveTab == AppearanceTab.BACKDROP) {
+            when (effectiveTab) {
+                AppearanceTab.BACKDROP -> {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -361,7 +370,7 @@ private fun AppearanceEditorContent(
                     BackdropSlider("圆角", backdrop.corner, preset.corner, IconBackdrop.MIN_CORNER..IconBackdrop.MAX_CORNER) {
                         updateBackdrop(backdrop.copy(corner = it))
                     }
-                    BackdropSlider("图标大小", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
+                    BackdropSlider("内图标比例", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
                         updateBackdrop(backdrop.copy(iconScale = it))
                     }
                     if (backdrop.isGlass()) {
@@ -473,14 +482,49 @@ private fun AppearanceEditorContent(
                         }
                     }
                 }
-            } else {
+                }
+                AppearanceTab.SIZE -> {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        SIZE_QUICK_PRESETS.forEach { pct ->
+                            OrangeChip(
+                                label = "$pct%",
+                                selected = tone.scale == pct,
+                                minHeight = 32.dp,
+                                onClick = { updateTone(tone.copy(scale = pct)) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    ToneSliderRow(
+                        "图标大小",
+                        "${tone.scale}%",
+                        tone.scale.toFloat(),
+                        IconTone.MIN_SCALE.toFloat()..IconTone.MAX_SCALE.toFloat(),
+                        IconTone.DEFAULT_SCALE.toFloat(),
+                    ) {
+                        updateTone(tone.copy(scale = it.roundToInt()))
+                    }
+                    if (Product.BACKDROP && backdrop.hasPlate()) {
+                        BackdropSlider("底板内占比", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
+                            updateBackdrop(backdrop.copy(iconScale = it))
+                        }
+                        BackdropSlider("底板边距", backdrop.outerInset, preset.outerInset, IconBackdrop.MIN_INSET..IconBackdrop.MAX_INSET) {
+                            updateBackdrop(backdrop.copy(outerInset = it))
+                        }
+                    }
+                }
+                AppearanceTab.TONE -> {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     TONE_PRESETS.forEachIndexed { idx, tonePreset ->
-                        val selected = if (idx == 0) tone.isDefault
+                        val selected = if (idx == 0) !tone.hasColorOrFx()
                         else tone.brightness == tonePreset.tone.brightness &&
                             tone.warmth == tonePreset.tone.warmth &&
                             tone.saturation == tonePreset.tone.saturation &&
@@ -491,7 +535,7 @@ private fun AppearanceEditorContent(
                             minHeight = 32.dp,
                             onClick = {
                                 if (idx == 0) {
-                                    updateTone(IconTone.DEFAULT.copy(official = tone.official, local = tone.local))
+                                    updateTone(IconTone.DEFAULT.copy(scale = tone.scale, official = tone.official, local = tone.local))
                                 } else {
                                     updateTone(
                                         tone.copy(
@@ -554,9 +598,6 @@ private fun AppearanceEditorContent(
                 }
 
                 Spacer(Modifier.height(4.dp))
-                ToneSliderRow("大小", "${tone.scale}%", tone.scale.toFloat(), 70f..150f, 100f) {
-                    updateTone(tone.copy(scale = it.roundToInt()))
-                }
                 ToneSliderRow(
                     "亮度",
                     "${if (tone.brightness > 0) "+" else ""}${tone.brightness}",
@@ -661,6 +702,7 @@ private fun AppearanceEditorContent(
                             }
                         }
                     }
+                }
                 }
             }
         }
