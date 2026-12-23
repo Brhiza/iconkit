@@ -543,6 +543,20 @@ def _vendor_fallbacks(fmt: str, vivo_style=None):
     return ()
 
 
+def is_vendor_system_key(fmt: str, key: str, vivo_style=None) -> bool:
+    if not key:
+        return False
+    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
+        return key.startswith(("com.miui.", "com.xiaomi.", "com.mi.", "com.wali.miui.", "status_bar_toggle_", "com.android."))
+    if fmt in ("hwt", "hnt"):
+        return key.startswith(("com.huawei.", "com.hihonor.", "com.honor.", "com.android.")) or key == "com.example.android.notepad"
+    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
+        return key.startswith(("com.vivo.", "com.bbk.", "com.iqoo.", "com.android."))
+    if fmt == "theme":
+        return key.startswith(("com.coloros.", "com.oplus.", "com.oppo.", "com.oneplus.", "com.heytap.", "com.nearme.", "com.realme.", "com.finshell.", "com.android."))
+    return False
+
+
 def supplement_system_slots(
     fmt: str,
     entries: dict[str, str],
@@ -829,7 +843,7 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
     hit_limit = False
     byte_cap = None if archive.max_bytes is None else max(0, archive.max_bytes - reserve_bytes)
 
-    for name in sorted(entries):
+    for name in sorted(entries, key=lambda n: (0 if is_vendor_system_key(fmt, n, style) else 1, n)):
         key = entries[name]
         if hit_limit or written >= max_icons:
             hit_limit = True
