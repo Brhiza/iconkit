@@ -86,10 +86,10 @@ def _manifest_xml(package, name):
     )
 
 
-def _readme_md(style, name, description, smartisan, backdrop=False, release_mode='on_demand'):
-    priority = '`手选 > 启用系列 > 锤子原版 > 吐司默认`' if smartisan else '`手选 > 启用系列 > 吐司默认`'
-    replace_src = '本套图标、锤子原版或自选导入图' if smartisan else '本套图标或自选导入图'
-    copyright_tail = '，锤子原版图标版权归锤子科技所有' if smartisan else ''
+def _readme_md(style, name, description, smartisan, backdrop=False, release_mode='on_demand', originals_label='锤子原版', originals_copyright='锤子原版图标版权归锤子科技所有'):
+    priority = f'`手选 > 启用系列 > {originals_label} > 吐司默认`' if smartisan else '`手选 > 启用系列 > 吐司默认`'
+    replace_src = f'本套图标、{originals_label}或自选导入图' if smartisan else '本套图标或自选导入图'
+    copyright_tail = f'，{originals_copyright}' if smartisan else ''
     appearance_desc = (
         '支持设置统一「图标底板」（曜石暗 / 浅混搭 / 液态玻璃 / 清透原彩等预设，可调圆角、超椭圆连续曲率、玻璃光学、配色、明度反差、柔光落影、前景材质、图标大小、边距与适用来源）、全局图标微调与系列图标'
         if backdrop
@@ -119,16 +119,19 @@ def _readme_md(style, name, description, smartisan, backdrop=False, release_mode
     )
 
 
-def _notice_txt(name, smartisan):
+def _notice_txt(name, smartisan, originals_label='锤子原版', originals_copyright='可选锤子原版图标版权归锤子科技所有。', empty_originals=False):
     lines = [
         f'{name}图标包',
         '吐司默认图标由本项目制作。各应用的名称、商标及相关标志归各自权利人所有。',
     ]
     if smartisan:
-        lines.extend([
-            '可选锤子原版图标版权归锤子科技所有。历史图标经 icon.smartisan.com 元数据核验。',
-            '本项目与锤子科技无隶属或合作关系，版权声明不代表获得再分发授权。',
-        ])
+        if empty_originals:
+            lines.append(f'{originals_copyright}')
+        else:
+            lines.extend([
+                f'{originals_copyright} 历史图标经 icon.smartisan.com 元数据核验。',
+                '本项目与锤子科技无隶属或合作关系，版权声明不代表获得再分发授权。',
+            ])
     lines.append('All trademarks belong to their respective owners.')
     return '\n'.join(lines) + '\n'
 
@@ -230,6 +233,9 @@ def create_pack(
     commit=True,
     dry_run=False,
     smartisan_source=None,
+    originals_label=None,
+    originals_copyright=None,
+    empty_originals=False,
 ):
     repo_root = Path(repo_root).resolve()
     if not STYLE_RE.fullmatch(style) or style == 'toast':
@@ -238,6 +244,8 @@ def create_pack(
         raise ValueError('产品名称须以「吐司」开头且不含标点/空格')
     use_smartisan = (style in SMARTISAN_DEFAULT_STYLES) if smartisan is None else bool(smartisan)
     use_backdrop = (style in BACKDROP_DEFAULT_STYLES) if backdrop is None else bool(backdrop)
+    eff_label = (originals_label or '锤子原版').strip()
+    eff_copyright = (originals_copyright or '锤子原版图标版权归锤子科技所有').strip()
     package = f'com.alice.toast.{style}'
     branch = f'pack/{style}'
     if worktree:
@@ -258,40 +266,65 @@ def create_pack(
         raise ValueError('缺少启动图标 PNG，请通过 --launcher 指定')
 
     sm_src = None
-    if use_smartisan:
+    if use_smartisan and not empty_originals:
         sm_src = Path(smartisan_source).resolve() if smartisan_source else _default_smartisan_source(repo_root)
         if not sm_src or not (sm_src / 'assets/smartisan').is_dir():
             raise ValueError('开启锤子原版但未找到可用 smartisan 源目录')
 
     if dry_run:
         print(f'[干跑] 将从 main 创建分支 {branch} 到 {target}')
-        print(f'[干跑] pack.json: style={style}, updates=toast-{style}, grade={grade}, smartisan={use_smartisan}, backdrop={use_backdrop}')
+        print(f'[干跑] pack.json: style={style}, updates=toast-{style}, grade={grade}, smartisan={use_smartisan}, backdrop={use_backdrop}, originals_label={eff_label}, empty_originals={empty_originals}')
         print(f'[干跑] 启动图: {launcher_path}')
-        if use_smartisan:
+        if use_smartisan and not empty_originals:
             print(f'[干跑] 将复制锤子原版资源自: {sm_src}')
         return target
 
     subprocess.run(['git', '-C', str(repo_root), 'worktree', 'add', '-b', branch, str(target), 'main'], check=True)
     try:
-        (target / 'pack.json').write_text(
-            json.dumps({'style': style, 'updates': f'toast-{style}', 'grade': bool(grade),
-                        'smartisan': use_smartisan, 'backdrop': use_backdrop,
-                        'release_mode': release_mode},
-                       ensure_ascii=False) + '\n',
+        pack_cfg = {
+            'style': style,
+            'updates': f'toast-{style}',
+            'grade': bool(grade),
+            'smartisan': use_smartisan,
+            'backdrop': use_backdrop,
+            'release_mode': release_mode,
+        }
+        if originals_label:
+            pack_cfg['originals_label'] = eff_label
+        if originals_copyright:
+            pack_cfg['originals_copyright'] = eff_copyright
+        (target / 'pack.json').write_text(json.dumps(pack_cfg, ensure_ascii=False) + '\n', encoding='utf-8')
+        (target / 'AndroidManifest.xml').write_text(_manifest_xml(package, name), encoding='utf-8')
+        (target / 'README.md').write_text(
+            _readme_md(style, name, description or f'{name}独立图标包。', use_smartisan, backdrop=use_backdrop, release_mode=release_mode, originals_label=eff_label, originals_copyright=eff_copyright),
             encoding='utf-8',
         )
-        (target / 'AndroidManifest.xml').write_text(_manifest_xml(package, name), encoding='utf-8')
-        (target / 'README.md').write_text(_readme_md(style, name, description or f'{name}独立图标包。', use_smartisan, backdrop=use_backdrop, release_mode=release_mode), encoding='utf-8')
-        (target / 'assets/NOTICE.txt').write_text(_notice_txt(name, use_smartisan), encoding='utf-8')
+        (target / 'assets/NOTICE.txt').write_text(
+            _notice_txt(name, use_smartisan, originals_label=eff_label, originals_copyright=eff_copyright, empty_originals=empty_originals),
+            encoding='utf-8',
+        )
         (target / 'design' / f'{style}-sources.tsv').write_text('', encoding='utf-8')
         (target / 'res/mipmap-xxhdpi').mkdir(parents=True, exist_ok=True)
         (target / 'res/drawable-nodpi').mkdir(parents=True, exist_ok=True)
         shutil.copyfile(launcher_path, target / 'res/mipmap-xxhdpi/ic_launcher.png')
         shutil.copyfile(launcher_path, target / 'res/drawable-nodpi/toast_self.png')
         if use_smartisan:
-            shutil.copytree(sm_src / 'assets/smartisan', target / 'assets/smartisan')
-            for p in (sm_src / 'design').glob('smartisan*.tsv'):
-                shutil.copy2(p, target / 'design' / p.name)
+            if empty_originals:
+                (target / 'assets/smartisan').mkdir(parents=True, exist_ok=True)
+                for fname in (
+                    'smartisan.tsv',
+                    'smartisan-library.tsv',
+                    'smartisan-labels.tsv',
+                    'smartisan-components.tsv',
+                    'smartisan-apks.tsv',
+                    'smartisan-tables.tsv',
+                    'smartisan-firmware.tsv',
+                ):
+                    (target / 'design' / fname).write_text('', encoding='utf-8')
+            else:
+                shutil.copytree(sm_src / 'assets/smartisan', target / 'assets/smartisan')
+                for p in (sm_src / 'design').glob('smartisan*.tsv'):
+                    shutil.copy2(p, target / 'design' / p.name)
         for cmd in (
             [sys.executable, 'tools/catalog.py'],
             [sys.executable, 'framework/oem.py'],
@@ -330,7 +363,10 @@ def main():
     parser.add_argument('--description', default='', help='README 与工作室简要风格说明')
     parser.add_argument('--grade', action='store_true', help='启用去黄提亮校色')
     parser.add_argument('--smartisan', action=argparse.BooleanOptionalAction, default=None,
-                        help='是否启用锤子原版图标（默认仅 toast/light 为 true）')
+                        help='是否启用原版图标槽位（默认仅 toast/light 为 true）')
+    parser.add_argument('--originals-label', default=None, help='原版页签与标签名称（默认 锤子原版）')
+    parser.add_argument('--originals-copyright', default=None, help='原版版权声明文案')
+    parser.add_argument('--empty-originals', action='store_true', help='创建空原版槽位（不复制锤子原版 PNG）')
     parser.add_argument('--backdrop', action=argparse.BooleanOptionalAction, default=None,
                         help='是否启用图标底板功能（默认仅 glass 为 true）')
     parser.add_argument('--release-mode', choices=('on_demand', 'full'), default='on_demand',
@@ -359,6 +395,9 @@ def main():
         register_studio=args.register_studio,
         commit=not args.no_commit,
         dry_run=args.dry_run,
+        originals_label=args.originals_label,
+        originals_copyright=args.originals_copyright,
+        empty_originals=args.empty_originals,
     )
 
 
