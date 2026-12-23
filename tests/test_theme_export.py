@@ -342,6 +342,23 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         rep = audit_theme(bad_hwt)
         self.assertTrue(any("华为/荣耀" in w for w in rep["warnings"]))
 
+    def test_itz_prioritizes_vendor_system_keys_under_cap(self):
+        out = self.root / "truncated.itz"
+        subprocess.run(
+            [sys.executable, str(EXPORT_SCRIPT), str(self.apk), str(out),
+             "--title", "吐司截断测试", "--author", "Brhiza", "--version", "1.9.8", "--max-icons", "8"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        with ZipFile(out) as zf:
+            names = {n for n in zf.namelist() if n.startswith("icons/") and n.endswith(".png")}
+            self.assertEqual(len(names), 8)
+            for req in ("icons/com.android.bbkcalculator.png", "icons/com.bbk.calculator.png", "icons/com.android.dialer.png"):
+                self.assertIn(req, names)
+            for cut in ("icons/com.demo.multi.ContactsActivity.png", "icons/com.miui.gallery.png", "icons/com.coloros.soundrecorder.png"):
+                self.assertNotIn(cut, names)
+
 
 if __name__ == "__main__":
     unittest.main()
