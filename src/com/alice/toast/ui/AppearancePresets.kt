@@ -163,14 +163,14 @@ internal val CORNER_PRESETS = listOf(
     BackdropShape("正圆", 50),
 )
 
+internal val SIZE_QUICK_PRESETS = listOf(80, 90, 100, 110, 120)
+
 internal fun shortToneLabel(tone: IconTone): String {
     val fgTag = tone.foregroundTag()
     return when {
         fgTag.isNotEmpty() -> fgTag
-        tone.isDefault -> "默认"
-        tone.isColorDefault -> "${tone.scale}%"
-        tone.scale != IconTone.DEFAULT_SCALE -> "${tone.scale}%·已调"
-        else -> "已调色"
+        tone.hasColorOrFx() -> "已调色"
+        else -> "默认"
     }
 }
 

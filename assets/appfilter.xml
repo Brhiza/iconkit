@@ -9175,4 +9175,9 @@
   <item component="ComponentInfo{top.yukonga.fontWeightTest/top.yukonga.fontWeightTest.MainActivity}" drawable="app_yukonga_fontweightte" />
   <item component="ComponentInfo{xyz.shizuku.extra.api/af.shizuku.manager.LauncherAlias}" drawable="app_extra_api" />
   <item component="ComponentInfo{xyz.shuncongci.leica/xyz.shuncongci.leica.LeicaActivity}" drawable="app_shuncongci_leica" />
+  <item component="ComponentInfo{com.alice.toast.ios6/com.alice.toast.MainActivity}" drawable="app_toast_ios6" />
+  <item component="ComponentInfo{com.alice.toast.kcute/com.alice.toast.MainActivity}" drawable="app_toast_kcute" />
+  <item component="ComponentInfo{com.alice.toast.dotmatrix/com.alice.toast.MainActivity}" drawable="app_toast_dotmatrix" />
+  <item component="ComponentInfo{com.alice.toast.sketch/com.alice.toast.MainActivity}" drawable="app_toast_sketch" />
+  <item component="ComponentInfo{com.alice.toast.sticker/com.alice.toast.MainActivity}" drawable="app_toast_sticker" />
 </resources>
