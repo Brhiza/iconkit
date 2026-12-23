@@ -98,7 +98,8 @@ final class IconTone implements PackWriter.Transform {
                 || fgEmboss > 0 || fgGlow > 0 || fgShadow > 0;
     }
 
-    boolean isDefault() { return isColorDefault() && scale == DEFAULT_SCALE && !hasPixelEffect(); }
+    boolean hasColorOrFx() { return !isColorDefault() || hasPixelEffect(); }
+    boolean isDefault() { return !hasColorOrFx() && scale == DEFAULT_SCALE; }
     float scaleFactor() { return scale / 100f; }
 
     boolean needsDarkPreviewWithoutPlate() {
