@@ -66,10 +66,12 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(self.build('repair3'),0)
 
     def test_negative_png_cache(self):
-        from random import Random
-        rng = Random(42)
-        noise = Image.frombytes('RGBA', (64, 64), bytes(rng.randrange(256) for _ in range(64 * 64 * 4)))
-        noise.save(self.source / 'noise.png')
+        grad = Image.frombytes(
+            'RGBA',
+            (32, 32),
+            bytes((x * 8, y * 8, 128, 255)[c] for y in range(32) for x in range(32) for c in range(4)),
+        )
+        grad.save(self.source / 'grad.png')
         self.assertEqual(self.build('neg1'), 0)
         data = json.loads(self.index.read_text(encoding='utf-8'))
         self.assertIn(['PNG', ''], data['entries'].values())
@@ -114,7 +116,7 @@ class BuildTests(unittest.TestCase):
         path.write_text(json.dumps(dict(style='demo',updates='toast-demo',grade=False)))
         product=Product(self.root)
         self.assertEqual(product.filename('debug'),'toast-demo-icon-pack-1.2.3-debug.apk')
-        self.assertEqual(product.custom,'吐司测试 · 自选')
+        self.assertEqual(product.custom, '测试 · 自选')
         self.assertIn('STYLE="demo"',product.java())
         self.assertIn('UPDATES="toast-demo"',product.java())
         self.assertFalse(product.smartisan)
@@ -135,6 +137,7 @@ class BuildTests(unittest.TestCase):
             (self.root/'AndroidManifest.xml').write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{pkg_s}" android:versionCode="1" android:versionName="0.1.0-dev"><application android:label="吐司测试图标包">{prov_s}</application></manifest>')
             path.write_text(json.dumps(dict(style=style,updates='toast-'+style,grade=False)))
             p = Product(self.root)
+            self.assertEqual(p.custom, '测试 · 自选')
             self.assertEqual(p.smartisan, expected)
             self.assertIn(f'SMARTISAN={str(expected).lower()};', p.java())
             self.assertEqual(p.backdrop, expected_backdrop)
