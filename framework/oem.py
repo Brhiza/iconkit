@@ -27,29 +27,50 @@ def inventory(root):
     catalog = {row[0]:row for row in rows(assets/'catalog.tsv')}
     aliases = {k:(base,ref) for k,base,ref in rows(assets/'aliases.tsv')}
     smartisan = use_smartisan(root)
-    extra,preferred = [],{}
-    if smartisan and (root/'design/smartisan-library.tsv').exists():
+    use_custom = False
+    custom_refs = {}
+    custom_variants = []
+    if (root / 'pack.json').is_file():
+        if __package__:
+            from .product import Product
+        else:
+            from product import Product
+        use_custom = Product(root).has_custom_originals()
+    extra, preferred = [], {}
+    if use_custom:
+        if __package__:
+            from .custom_originals import load_custom_originals
+        else:
+            from custom_originals import load_custom_originals
+        custom_refs, custom_variants, _, _ = load_custom_originals(root)
+    elif smartisan and (root / 'design/smartisan-library.tsv').exists():
         if __package__:
             from .official import library
         else:
             from official import library
-        extra,preferred,_ = library(root)
+        extra, preferred, _ = library(root)
     data = {}
     targets = {}
-    for node in ET.parse(assets/'appfilter.xml').getroot():
-        if node.tag not in ('item','package'):
+    for node in ET.parse(assets / 'appfilter.xml').getroot():
+        if node.tag not in ('item', 'package'):
             continue
         key = node.attrib['drawable']
         component = node.get('component')
         pkg = node.get('name') or component[14:].split('/')[0]
-        targets.setdefault(key,set()).add(pkg)
-        base, ref = aliases[key] if key in aliases else (key,catalog[key][-1])
-        ref = preferred.get(pkg+'/'+key,preferred.get(key,ref)) if smartisan else ''
-        data.setdefault(pkg,{}).setdefault((base,ref),set())
+        targets.setdefault(key, set()).add(pkg)
+        if use_custom:
+            base = aliases[key][0] if key in aliases else key
+            ref = custom_refs.get(base, '')
+        else:
+            base, ref = aliases[key] if key in aliases else (key, catalog[key][-1])
+            ref = preferred.get(pkg + '/' + key, preferred.get(key, ref)) if smartisan else ''
+        data.setdefault(pkg, {}).setdefault((base, ref), set())
         if component:
-            data[pkg][base,ref].add(component[14:-1].split('/',1)[1])
+            data[pkg][base, ref].add(component[14:-1].split('/', 1)[1])
+    if use_custom:
+        return catalog, data, custom_variants
     if not smartisan:
-        return catalog,data,[]
+        return catalog, data, []
     system = {k for k,ref,src,sha in rows(root/'design/smartisan-preferences.tsv') if sha}
     variants = []
     for key,(base,ref) in aliases.items():
