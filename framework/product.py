@@ -65,10 +65,23 @@ class Product:
                 self.package+'.'+suffix for suffix in ('updates','feedback','icons')}:
             raise ValueError('内容提供器与应用包名不一致')
 
+    def has_custom_originals(self):
+        if not self.smartisan or self.style in SMARTISAN_DEFAULT_STYLES:
+            return False
+        table = self.root / 'design/originals.tsv'
+        if not table.is_file():
+            return False
+        return any(
+            line.strip() and not line.strip().startswith('#')
+            for line in table.read_text(encoding='utf-8').splitlines()
+        )
+
     def has_originals_data(self):
         if not self.smartisan:
             return False
         if self.style in SMARTISAN_DEFAULT_STYLES:
+            return True
+        if self.has_custom_originals():
             return True
         sm_table = self.root / 'design/smartisan.tsv'
         if not sm_table.is_file():

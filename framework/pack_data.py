@@ -124,12 +124,22 @@ def materialize(root, product, require_complete=False):
         missing = len(master_names - available)
         raise ValueError(f'正式构建/主包要求全目录定稿，当前缺少 {missing} 枚图标')
 
+    use_custom_originals = product.has_custom_originals()
     use_originals = product.has_originals_data()
+    custom_catalog_refs, custom_variants, custom_preferred = {}, [], {}
+    if use_custom_originals:
+        from custom_originals import load_custom_originals
+        custom_catalog_refs, custom_variants, custom_preferred, _ = load_custom_originals(root)
     injected_catalog = _inject_self_catalog(master_catalog, product)
     catalog_rows = []
     for row in injected_catalog:
         if row[0] in available:
-            ref = row[4] if (use_originals and len(row) > 4) else ''
+            if use_custom_originals:
+                ref = custom_catalog_refs.get(row[0], '')
+            elif use_originals and len(row) > 4:
+                ref = row[4]
+            else:
+                ref = ''
             catalog_rows.append([row[0], row[1], row[2], row[3], ref])
 
     master_aliases = read_tsv(assets / 'aliases.tsv')
@@ -138,7 +148,12 @@ def materialize(root, product, require_complete=False):
     for row in master_aliases:
         alias_id, base = row[0], row[1]
         if base in available:
-            ref = row[2] if (use_originals and len(row) > 2) else ''
+            if use_custom_originals:
+                ref = custom_catalog_refs.get(base, '')
+            elif use_originals and len(row) > 2:
+                ref = row[2]
+            else:
+                ref = ''
             alias_rows.append([alias_id, base, ref])
             alias_map[alias_id] = base
 
@@ -252,11 +267,21 @@ def materialize(root, product, require_complete=False):
     ET.indent(pkg_xml)
     package_icons_xml_bytes = ET.tostring(pkg_xml, encoding='utf-8', xml_declaration=True)
 
-    # Smartisan official subset
+    # Smartisan or per-pack custom originals subset
     official_variants = []
     official_preferred = {}
     smartisan_refs = frozenset()
-    if use_originals:
+    if use_custom_originals:
+        official_variants = [tuple(v) for v in custom_variants]
+        for k, ref in custom_preferred.items():
+            if k in active_drawables:
+                official_preferred[k] = ref
+        refs = {r[4] for r in catalog_rows if r[4]}
+        refs.update(r[2] for r in alias_rows if r[2])
+        refs.update(v[4] for v in official_variants)
+        refs.update(official_preferred.values())
+        smartisan_refs = frozenset(refs)
+    elif use_originals:
         from official import library as official_library
         from oem import inventory as oem_inventory
         _, _, all_variants = oem_inventory(root)
