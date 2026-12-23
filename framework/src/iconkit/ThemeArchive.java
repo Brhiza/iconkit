@@ -40,7 +40,13 @@ public final class ThemeArchive {
             {"com.miui.securitymanager", "com.miui.securitycenter"},
             {"com.android.browser", "com.mi.globalbrowser"},
             {"com.android.providers.downloads.ui", "com.android.providers.downloads"},
-            {"com.android.calendar", "com.android.providers.calendar"}
+            {"com.android.calendar", "com.android.providers.calendar"},
+            {"com.miui.fm", "com.miui.fmradio"},
+            {"com.miui.findmy", "com.xiaomi.finddevice"},
+            {"com.miui.findmy", "com.xiaomi.xmsf.FindDevice"},
+            {"com.miui.cloudservice", "com.miui.micloudsync"},
+            {"com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"},
+            {"com.miui.password", "com.miui.passwords"}
     };
     private static final String[][] HUAWEI_HONOR_ALIASES = new String[][]{
             {"com.android.contacts", "com.huawei.contacts"},
@@ -66,7 +72,9 @@ public final class ThemeArchive {
             {"com.huawei.mirror", "com.android.hwmirror"},
             {"com.hihonor.mirror", "com.android.hwmirror"},
             {"com.huawei.android.findmyphone", "com.hihonor.findmydevice"},
-            {"com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"}
+            {"com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"},
+            {"com.huawei.fans", "com.honor.club"},
+            {"com.huawei.ar.measure", "com.hihonor.ar.measure"}
     };
     private static final String[][] VIVO_ALIASES = new String[][]{
             {"com.android.bbkcalculator", "com.bbk.calculator"},
@@ -84,7 +92,12 @@ public final class ThemeArchive {
             {"com.coloros.soundrecorder", "com.oneplus.soundrecorder"},
             {"com.oplus.games", "com.coloros.gamespace"},
             {"com.oplus.games", "com.oplus.gamespace"},
-            {"com.oplus.games", "com.oneplus.gamespace"}
+            {"com.oplus.games", "com.oneplus.gamespace"},
+            {"com.oplus.games", "com.coloros.gamespaceui"},
+            {"com.coloros.gamespace", "com.coloros.gamespaceui"},
+            {"com.android.dialer", "com.android.phone"},
+            {"com.android.contacts", "com.android.providers.contacts"},
+            {"com.coloros.calendar", "com.android.providers.calendar"}
     };
 
     private static final class SystemFallback {
@@ -110,7 +123,9 @@ public final class ThemeArchive {
             new SystemFallback("com.miui.videoplayer", "iconb516c70f", false),
             new SystemFallback("com.mi.android.globalFileexplorer", "icon4bd10688", false),
             new SystemFallback("com.android.quicksearchbox", "iconf42174db", false),
-            new SystemFallback("com.miui.voiceassist", "toast_mail_2d7da5df00", false)
+            new SystemFallback("com.miui.voiceassist", "toast_mail_2d7da5df00", false),
+            new SystemFallback("com.miui.cloudservice", "icon891a20f7", false),
+            new SystemFallback("com.xiaomi.gamecenter", "iconfe909574", false)
     };
     private static final SystemFallback[] HUAWEI_HONOR_FALLBACKS = new SystemFallback[]{
             new SystemFallback("com.hihonor.email", "iconbd864817", false),
@@ -122,7 +137,11 @@ public final class ThemeArchive {
             new SystemFallback("com.huawei.gameassistant", "iconfe909574", false),
             new SystemFallback("com.huawei.hwireader", "icon51cde75c", false),
             new SystemFallback("com.hihonor.video", "iconb516c70f", false),
-            new SystemFallback("com.hihonor.music", "iconeb4af34d", false)
+            new SystemFallback("com.hihonor.music", "iconeb4af34d", false),
+            new SystemFallback("com.huawei.gamebox", "iconfe909574", false),
+            new SystemFallback("com.hihonor.gamecenter", "iconfe909574", false),
+            new SystemFallback("com.huawei.ar.measure", "icon9c1e1240", false),
+            new SystemFallback("com.hihonor.ar.measure", "icon9c1e1240", false)
     };
     private static final SystemFallback[] VIVO_FALLBACKS = new SystemFallback[]{
             new SystemFallback("com.vivo.globalsearch", "iconf42174db", false),
@@ -143,7 +162,10 @@ public final class ThemeArchive {
             new SystemFallback("com.oplus.gamespace", "iconfe909574", false),
             new SystemFallback("com.oneplus.gamespace", "iconfe909574", false),
             new SystemFallback("com.heytap.quicksearchbox", "iconf42174db", false),
-            new SystemFallback("com.nearme.themespace", "icon9f79cdd9", false)
+            new SystemFallback("com.nearme.themespace", "icon9f79cdd9", false),
+            new SystemFallback("com.coloros.gamespaceui", "iconfe909574", false),
+            new SystemFallback("com.coloros.findmyphone", "iconb9f239d6", false),
+            new SystemFallback("com.oneplus.market", "toast_app_market", false)
     };
     private static final String MIUI_TRANSFORM_CONFIG =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"

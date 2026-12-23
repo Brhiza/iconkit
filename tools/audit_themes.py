@@ -47,6 +47,12 @@ HYPEROS_ALIASES = (
     ("com.android.browser", "com.mi.globalbrowser"),
     ("com.android.providers.downloads.ui", "com.android.providers.downloads"),
     ("com.android.calendar", "com.android.providers.calendar"),
+    ("com.miui.fm", "com.miui.fmradio"),
+    ("com.miui.findmy", "com.xiaomi.finddevice"),
+    ("com.miui.findmy", "com.xiaomi.xmsf.FindDevice"),
+    ("com.miui.cloudservice", "com.miui.micloudsync"),
+    ("com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"),
+    ("com.miui.password", "com.miui.passwords"),
 )
 
 HUAWEI_HONOR_ALIASES = (
@@ -74,6 +80,8 @@ HUAWEI_HONOR_ALIASES = (
     ("com.hihonor.mirror", "com.android.hwmirror"),
     ("com.huawei.android.findmyphone", "com.hihonor.findmydevice"),
     ("com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"),
+    ("com.huawei.fans", "com.honor.club"),
+    ("com.huawei.ar.measure", "com.hihonor.ar.measure"),
 )
 
 VIVO_ALIASES = (
@@ -94,6 +102,11 @@ COLOROS_ALIASES = (
     ("com.oplus.games", "com.coloros.gamespace"),
     ("com.oplus.games", "com.oplus.gamespace"),
     ("com.oplus.games", "com.oneplus.gamespace"),
+    ("com.oplus.games", "com.coloros.gamespaceui"),
+    ("com.coloros.gamespace", "com.coloros.gamespaceui"),
+    ("com.android.dialer", "com.android.phone"),
+    ("com.android.contacts", "com.android.providers.contacts"),
+    ("com.coloros.calendar", "com.android.providers.calendar"),
 )
 
 FORMAT_MAX_BYTES = {
