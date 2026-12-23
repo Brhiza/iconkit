@@ -20,7 +20,7 @@ class NewPackTest(unittest.TestCase):
             for rel in (
                 'build.sh', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
                 'framework/common.py', 'framework/product.py', 'framework/pack_data.py',
-                'framework/official.py', 'framework/oem.py', 'framework/new_pack.py',
+                'framework/official.py', 'framework/custom_originals.py', 'framework/oem.py', 'framework/new_pack.py',
                 'tools/catalog.py', 'tools/check_pack_sources.py', 'tools/sync_docs.py',
                 'assets/catalog.tsv', 'assets/aliases.tsv', 'assets/appfilter.xml',
                 'assets/launcher-labels.tsv', 'assets/no-launcher.tsv', 'assets/search-aliases.tsv',
@@ -49,6 +49,8 @@ class NewPackTest(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in (target / 'res/drawable-nodpi').glob('*.png')), ['toast_self.png'])
             manifest = (target / 'AndroidManifest.xml').read_text(encoding='utf-8')
             self.assertIn('android:theme="@style/AppTheme"', manifest)
+            self.assertIn('android.permission.REQUEST_DELETE_PACKAGES', manifest)
+            self.assertIn('com.alice.toast.neon.custom', manifest)
             self.assertIn('com.teslacoilsw.launcher.THEME', manifest)
             self.assertIn('org.adw.launcher.THEMES', manifest)
             self.assertIn('android:windowSoftInputMode="adjustResize|stateHidden"', manifest)
