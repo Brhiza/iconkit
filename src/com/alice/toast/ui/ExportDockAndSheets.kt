@@ -455,7 +455,7 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
                 items(suggested, key = { "sug_${it.id}" }) { icon ->
                     val key = "t/${icon.id}"
                     val backdrop = state.effectiveBackdropFor(key)
-                    val glass = backdrop.useGlassShowcase()
+                    val glass = state.needsDarkPreviewFor(key)
                     Column(
                         modifier = Modifier
                             .width(66.dp)
@@ -512,8 +512,8 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
 
         Spacer(Modifier.height(10.dp))
 
-        val useGlassWall = state.effectiveBackdrop().useGlassShowcase() &&
-            !(mode == LibraryMode.SMARTISAN && !state.effectiveBackdrop().official)
+        val useGlassWall = state.effectiveNeedsDarkPreview() &&
+            !(mode == LibraryMode.SMARTISAN && !state.effectiveBackdrop().official && !state.effectiveGlobalTone().official)
         val gridShape = G2RoundedCornerShape(16.dp)
 
         if (icons.isEmpty()) {
