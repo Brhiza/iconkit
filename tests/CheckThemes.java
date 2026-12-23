@@ -141,6 +141,27 @@ class CheckThemes {
         Map<String, String> pkgOnly = rules.themeEntries(null, false, noRescueConflicts);
         check(noRescueConflicts.equals(Set.of("c.d", "e.f")) && !pkgOnly.containsKey("c.d.One"), "不支持 Activity 名时应保持包级跳过");
 
+        // Verify cross-package shared Activity rescue & dialer-package fallback preference.
+        String sharedXml = "<resources>"
+                + "<item component='ComponentInfo{com.android.contacts/com.android.contacts.activities.DialtactsActivity}' drawable='dial'/>"
+                + "<item component='ComponentInfo{com.android.contacts/com.android.contacts.activities.PeopleActivity}' drawable='contacts'/>"
+                + "<item component='ComponentInfo{com.huawei.contacts/com.android.contacts.activities.DialtactsActivity}' drawable='dial'/>"
+                + "<item component='ComponentInfo{com.huawei.contacts/com.android.contacts.activities.PeopleActivity}' drawable='contacts'/>"
+                + "<item component='ComponentInfo{com.hihonor.contacts/com.android.contacts.activities.DialtactsActivity}' drawable='dial'/>"
+                + "<item component='ComponentInfo{com.hihonor.contacts/com.android.contacts.activities.PeopleActivity}' drawable='contacts'/>"
+                + "<item component='ComponentInfo{com.android.dialer/com.android.dialer.DialtactsActivity}' drawable='dial'/>"
+                + "<item component='ComponentInfo{com.android.dialer/com.android.contacts.activities.PeopleActivity}' drawable='contacts'/>"
+                + "</resources>";
+        PackMapping sharedRules = new PackMapping(
+                new ByteArrayInputStream(sharedXml.getBytes(StandardCharsets.UTF_8)),
+                Map.of(), Map.of(), Set.of());
+        Set<String> sharedConflicts = new TreeSet<>();
+        Map<String, String> sharedRescued = sharedRules.themeEntries(null, true, sharedConflicts);
+        check(sharedConflicts.isEmpty(), "跨包共享 Activity 不应丢包: " + sharedConflicts);
+        check("contacts".equals(sharedRescued.get("com.huawei.contacts")), "com.huawei.contacts 应保留联系人兜底");
+        check("contacts".equals(sharedRescued.get("com.hihonor.contacts")), "com.hihonor.contacts 应保留联系人兜底");
+        check("dial".equals(sharedRescued.get("com.android.dialer")), "拨号包兜底应优先电话图标");
+
         // Manual override compatibility.
         PackMapping manual = new PackMapping(new ByteArrayInputStream(filter), Map.of("first", "official"),
                 Map.of("a.b/.A", "override", "c.d/.One", "x", "c.d/.Two", "y"), Set.of());
@@ -179,9 +200,10 @@ class CheckThemes {
         check("toast-192.itz".equals(ThemeArchive.suggestedFileName("toast", ThemeArchive.Format.ITZ_COMPAT)), "ITZ_COMPAT 文件名异常");
         check("toast-magisk.zip".equals(ThemeArchive.suggestedFileName("toast", ThemeArchive.Format.MAGISK)), "MAGISK 文件名异常");
 
-        // Verify HyperOS 11 legacy alias expansion rules.
+        // Verify vendor alias expansion rules (HyperOS 18, Huawei/Honor, vivo, ColorOS).
         Map<String, String> hyperSrc = new LinkedHashMap<>();
         hyperSrc.put("com.android.contacts.activities.TwelveKeyDialer", "dial");
+        hyperSrc.put("com.android.contacts", "contacts");
         hyperSrc.put("com.miui.weather2", "weather");
         hyperSrc.put("com.miui.gallery", "gallery");
         hyperSrc.put("com.android.gallery3d", "gallery3d");
@@ -192,18 +214,92 @@ class CheckThemes {
         hyperSrc.put("com.xiaomi.misettings", "settings");
         hyperSrc.put("com.miui.themestore", "theme");
         hyperSrc.put("com.miui.securitymanager", "sec");
+        hyperSrc.put("com.android.browser", "browser");
+        hyperSrc.put("com.android.providers.downloads.ui", "dl");
+        hyperSrc.put("com.android.calendar", "cal");
         hyperSrc.put("com.miui.supermarket", "explicit_market");
         LinkedHashMap<String, String> mtzExpanded = ThemeArchive.expandAliases(ThemeArchive.Format.MTZ, hyperSrc);
-        check(mtzExpanded.size() == 22, "HyperOS 应补齐 10 个缺失别名并保留显式映射，实际 " + mtzExpanded.size());
+        check(mtzExpanded.size() == 32, "HyperOS 应补齐 16 个缺失别名并保留显式映射，实际 " + mtzExpanded.size());
         check("explicit_market".equals(mtzExpanded.get("com.miui.supermarket")), "已有显式别名不应被覆盖");
-        check("weather".equals(mtzExpanded.get("com.miui.weather")) && "sec".equals(mtzExpanded.get("com.miui.securitycenter")),
+        check("weather".equals(mtzExpanded.get("com.miui.weather"))
+                && "sec".equals(mtzExpanded.get("com.miui.securitycenter"))
+                && "dial".equals(mtzExpanded.get("com.android.phone"))
+                && "dial".equals(mtzExpanded.get("com.android.providers.contacts.CallLogProvider"))
+                && "contacts".equals(mtzExpanded.get("com.android.providers.contacts"))
+                && "browser".equals(mtzExpanded.get("com.mi.globalbrowser"))
+                && "dl".equals(mtzExpanded.get("com.android.providers.downloads"))
+                && "cal".equals(mtzExpanded.get("com.android.providers.calendar")),
                 "HyperOS 别名映射错误");
+        LinkedHashMap<String, String> themeRev = ThemeArchive.expandAliases(
+                ThemeArchive.Format.MTZ, Map.of("com.android.thememanager", "theme_fb"));
+        check("theme_fb".equals(themeRev.get("com.miui.themestore")), "com.android.thememanager 应反向补齐 com.miui.themestore");
         check(ThemeArchive.expandAliases(ThemeArchive.Format.MTZ, mtzExpanded).equals(mtzExpanded), "HyperOS 别名扩展须幂等");
-        check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK, hyperSrc).size() == 22, "MAGISK 应扩展 HyperOS 别名");
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK, hyperSrc).size() == 32, "MAGISK 应扩展 HyperOS 别名");
         check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK_VIVO, hyperSrc).size() == hyperSrc.size(),
                 "MAGISK_VIVO 不应扩展 HyperOS 别名");
-        check(ThemeArchive.expandAliases(ThemeArchive.Format.HWT, hyperSrc).size() == hyperSrc.size(),
-                "非小米格式不应扩展 HyperOS 别名");
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.ZIP, hyperSrc).size() == hyperSrc.size(),
+                "ZIP 不应扩展任何厂商别名");
+
+        // Huawei / Honor chained aliases
+        LinkedHashMap<String, String> hwExpanded = ThemeArchive.expandAliases(
+                ThemeArchive.Format.HWT, Map.of("com.android.contacts", "c", "com.huawei.browser", "b", "com.huawei.himovie", "v"));
+        check("c".equals(hwExpanded.get("com.huawei.contacts"))
+                && "c".equals(hwExpanded.get("com.hihonor.contacts"))
+                && "b".equals(hwExpanded.get("com.honor.browser"))
+                && "b".equals(hwExpanded.get("com.hihonor.android.browser"))
+                && "b".equals(hwExpanded.get("com.hihonor.baidu.browser"))
+                && "v".equals(hwExpanded.get("com.hihonor.video")),
+                "HWT 华为/荣耀别名扩展异常: " + hwExpanded);
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.HNT, hwExpanded).equals(hwExpanded), "HNT 别名扩展须幂等");
+
+        // vivo aliases
+        LinkedHashMap<String, String> vivoExpanded = ThemeArchive.expandAliases(
+                ThemeArchive.Format.ITZ, Map.of("com.android.bbkcalculator", "calc", "com.android.notes", "notes"));
+        check("calc".equals(vivoExpanded.get("com.bbk.calculator"))
+                && "notes".equals(vivoExpanded.get("com.vivo.notes")),
+                "ITZ vivo 别名扩展异常: " + vivoExpanded);
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK_VIVO, vivoExpanded).equals(vivoExpanded), "MAGISK_VIVO 别名扩展须幂等");
+
+        // ColorOS aliases
+        LinkedHashMap<String, String> colorExpanded = ThemeArchive.expandAliases(
+                ThemeArchive.Format.COLOR, Map.of("com.heytap.themestore", "t", "com.oplus.games", "g"));
+        check("t".equals(colorExpanded.get("com.nearme.themespace"))
+                && "g".equals(colorExpanded.get("com.coloros.gamespace"))
+                && "g".equals(colorExpanded.get("com.oplus.gamespace"))
+                && "g".equals(colorExpanded.get("com.oneplus.gamespace")),
+                "COLOR 别名扩展异常: " + colorExpanded);
+
+        // Verify supplementSystemSlots in full & deviceOnly modes without overriding dedicated icons.
+        LinkedHashMap<String, String> fullMtz = ThemeArchive.supplementSystemSlots(
+                ThemeArchive.Format.MTZ,
+                Map.of("com.miui.calculator", "dedicated_calc"),
+                id -> "resolved_" + id,
+                null);
+        check("dedicated_calc".equals(fullMtz.get("com.miui.calculator")), "兜底绝不能覆盖已有专属图");
+        check("resolved_icon8ac90cfc".equals(fullMtz.get("status_bar_toggle_lock"))
+                && "resolved_icon8ac90cfc".equals(fullMtz.get("status_bar_toggle_lock_on"))
+                && "resolved_icon9f79cdd9".equals(fullMtz.get("com.android.thememanager")),
+                "MTZ 完整模式应补齐一键锁屏与主题商店兜底: " + fullMtz);
+
+        LinkedHashMap<String, String> deviceMtz = ThemeArchive.supplementSystemSlots(
+                ThemeArchive.Format.MTZ,
+                Map.of(),
+                id -> "resolved_" + id,
+                Set.of("com.android.thememanager"));
+        check("resolved_icon8ac90cfc".equals(deviceMtz.get("status_bar_toggle_lock"))
+                && "resolved_icon8ac90cfc".equals(deviceMtz.get("status_bar_toggle_lock_on"))
+                && "resolved_icon9f79cdd9".equals(deviceMtz.get("com.android.thememanager"))
+                && !deviceMtz.containsKey("com.miui.calculator"),
+                "MTZ 仅本机模式应必补一键锁屏并只补已装包: " + deviceMtz);
+
+        LinkedHashMap<String, String> fullColor = ThemeArchive.supplementSystemSlots(
+                ThemeArchive.Format.COLOR,
+                Map.of(),
+                id -> "resolved_" + id,
+                null);
+        check("resolved_icon051c2cc1".equals(fullColor.get("com.android.contacts"))
+                && "resolved_iconf77dd4e4".equals(fullColor.get("com.coloros.soundrecorder")),
+                "COLOR 应救回系统多图包兜底: " + fullColor);
 
         // Test every format including case-insensitive deduplication.
         Map<String, String> sampleIcons = new LinkedHashMap<>();
