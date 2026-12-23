@@ -52,7 +52,16 @@ internal enum class AppsFilter(val label: String) {
 
 internal enum class AppearanceTab(val label: String) {
     BACKDROP("底板"),
-    TONE("调色"),
+    SIZE("大小"),
+    TONE("调色");
+
+    companion object {
+        fun available(): List<AppearanceTab> =
+            if (Product.BACKDROP) entries else listOf(SIZE, TONE)
+
+        fun normalize(tab: AppearanceTab): AppearanceTab =
+            if (!Product.BACKDROP && tab == BACKDROP) SIZE else tab
+    }
 }
 
 internal enum class LibraryMode(private val rawLabel: String) {
@@ -195,7 +204,7 @@ internal class ToastAppState(
     var showIconDetailSheet by mutableStateOf(false)
     var showAppDetailSheet by mutableStateOf(false)
     var inlineAppearanceTab by mutableStateOf<AppearanceTab?>(null)
-    var sideAppearanceTab by mutableStateOf(if (Product.BACKDROP) AppearanceTab.BACKDROP else AppearanceTab.TONE)
+    var sideAppearanceTab by mutableStateOf(AppearanceTab.available().first())
     var liveBackdropDraft by mutableStateOf<IconBackdrop?>(null)
     var liveToneDraft by mutableStateOf<IconTone?>(null)
     var activeSubPage by mutableStateOf<AppSubPage?>(null)
@@ -693,7 +702,7 @@ internal class ToastAppState(
     }
 
     fun openInlineAppearance(tab: AppearanceTab) {
-        val target = if (Product.BACKDROP) tab else AppearanceTab.TONE
+        val target = AppearanceTab.normalize(tab)
         if (inlineAppearanceTab == target) {
             cancelInlineAppearance()
             return
@@ -725,8 +734,24 @@ internal class ToastAppState(
         )
     }
 
+    fun resetSizeDraft() {
+        val curTone = effectiveGlobalTone()
+        liveToneDraft = curTone.copy(scale = IconTone.DEFAULT_SCALE)
+        if (Product.BACKDROP) {
+            val curBackdrop = effectiveBackdrop()
+            if (curBackdrop.hasPlate()) {
+                val def = IconBackdrop.defaultPresetFor(curBackdrop.style)
+                liveBackdropDraft = curBackdrop.copy(
+                    iconScale = def.iconScale,
+                    outerInset = def.outerInset,
+                )
+            }
+        }
+    }
+
     fun resetToneDraft() {
-        liveToneDraft = IconTone.DEFAULT
+        val cur = effectiveGlobalTone()
+        liveToneDraft = IconTone.DEFAULT.copy(scale = cur.scale)
     }
 
     fun updateBackdropDraft(next: IconBackdrop) {
@@ -1026,7 +1051,8 @@ internal class ToastAppState(
         if (enabledSeries.isNotEmpty()) append(" · 系列 ${enabledSeries.size} 类")
         if (choices.isNotEmpty()) append(" · 自选 ${choices.size}")
         if (Product.BACKDROP && toneProfile.backdrop.isEnabled) append(" · ${toneProfile.backdrop.shortTag()}")
-        if (!toneProfile.global.isDefault) append(" · ${shortToneLabel(toneProfile.global)}")
+        if (toneProfile.global.scale != IconTone.DEFAULT_SCALE) append(" · 大小 ${toneProfile.global.scale}%")
+        if (toneProfile.global.hasColorOrFx()) append(" · ${shortToneLabel(toneProfile.global)}")
         if (toneProfile.overrideCount() > 0) append(" · 单调 ${toneProfile.overrideCount()}")
     }
 

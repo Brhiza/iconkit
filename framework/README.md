@@ -10,7 +10,7 @@ Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘�
 
 在 macOS 或 Linux 准备 JDK 17、Python 3.9+ 和支持 WebP 的 Pillow 11+。在 main 统一使用 `./tusi check`（等价 `./build.sh check`）检查映射、主题、新 ID 规范和构建逻辑。打包另需 Android SDK 36（compileSdk 36 / minSdk 26 / targetSdk 34）、Gradle 8.14.3（内置 wrapper）及调试密钥，可用 ANDROID_HOME 指定 SDK。
 
-产品分支运行 `./build.sh debug`。构建共用 `dist/.images-cache.json` 复用内容未变的 WebP 与 PNG 判定结果（按包名隔离），并通过 `dist/.grade-cache.json` 与 `dist/.series-grade-cache.json` 对主图及系列校色产物（`dist/graded/`、`dist/series-graded/`）增量复用，仍对最终包逐张比对像素、抽样重算校色并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
+产品分支运行 `./build.sh debug`。构建共用 `dist/.images-cache.json` 复用内容未变的 WebP 与 PNG 判定结果（按包名隔离），并通过 `dist/.grade-cache.json` 与 `dist/.series-grade-cache.json` 对主图及系列校色产物（`dist/graded/`、`dist/series-graded/`）增量复用，仍对最终包逐张核验图像尺寸与画质、抽样重算校色并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
 
 渠道别名通过 `res/values/alias_icons.xml` 声明单跳资源引用，避免在主包与自选包重复存放相同图像。自选模板（`TPL1`）仅保留差异资源表、清单与 `classes.dex`，启动图标与 `res/xml/drawable.xml` 导出时直接复用主包字节以保持校色一致。
 
@@ -42,9 +42,9 @@ python3 tools/audit_themes.py output.hwt output.itz output.mtz output.theme [--c
 
 在产品分支运行 `python3 tools/clean_dist.py` 预览待删的旧版 APK、临时实验目录与日志；确认后加 `--apply` 执行清理（保留当前版本正式/调试 APK、`.sha256`、`graded/`、`series-graded/`、图册与缓存索引）。
 
-## 无损图标压缩
+## 图标 WebP 压缩
 
-使用支持 WebP 的 Pillow 11+。运行 `python3 framework/icon_resources.py pack 校色后PNG目录 新的临时目录`，仅在体积更小且 RGBA 像素完全一致时使用 WebP。启动图 toast_self 保持 PNG。运行 `python3 framework/icon_resources.py verify 主包.apk 校色后PNG目录` 逐张检查最终资源。主题导出兼容两种格式，输出仍为 PNG。
+使用支持 WebP 的 Pillow 11+。运行 `python3 framework/icon_resources.py pack 校色后PNG目录 新的临时目录`，保留原始分辨率，仅在体积更小且透明通道与可见画质通过阈值校验时使用高质 WebP（`q=92`）。启动图 `toast_self` 与锤子原版保持 PNG。运行 `python3 framework/icon_resources.py verify 主包.apk 校色后PNG目录` 逐张检查最终资源。主题导出兼容两种格式，输出仍为 PNG。
 
 ## 厂商与原图核对
 
