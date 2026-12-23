@@ -226,7 +226,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             export.sample.addAll(sampleSet);
             String version=app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionName;
             boolean customized=!choices.isEmpty() || (tone!=null && tone.hasAny());
-            String title=Product.NAME+" "+version+(customized?" · 自选":"");
+            String title=customized?(Product.CUSTOM+" "+version):(Product.NAME+" "+version);
             String asciiTitle=asciiProduct(Product.PREFIX)+" "+version+(customized?" Custom":"");
             ThemeArchive.Result stats;
             try(OutputStream file=new FileOutputStream(tmp)) {
