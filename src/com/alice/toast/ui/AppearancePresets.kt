@@ -50,11 +50,19 @@ internal val TONE_PRESETS = listOf(
     TonePreset("黑白", IconTone(2, 0, 0, 8)),
 )
 
-internal val BACKDROP_PRESETS = listOf(
-    "无底板" to IconBackdrop.STYLE_NONE,
-    "曜石暗" to IconBackdrop.STYLE_DARK,
-    "浅色" to IconBackdrop.STYLE_BRAND,
-    "液态玻璃" to IconBackdrop.STYLE_LIQUID_GLASS,
+internal data class BackdropQuickPreset(val name: String, val backdrop: IconBackdrop)
+
+internal val BACKDROP_QUICK_PRESETS = listOf(
+    BackdropQuickPreset("无底板", IconBackdrop.NONE),
+    BackdropQuickPreset("液态玻璃", IconBackdrop.HYPER_GLASS),
+    BackdropQuickPreset("清透原彩", IconBackdrop.CLEAR_GLASS),
+    BackdropQuickPreset("烟熏暗玻", IconBackdrop.SMOKE_GLASS),
+    BackdropQuickPreset("黑曜超椭圆", IconBackdrop.OBSIDIAN_SQUIRCLE),
+    BackdropQuickPreset("曜石暗圆", IconBackdrop.OBSIDIAN_ROUND),
+    BackdropQuickPreset("暗夜纯白", IconBackdrop.OBSIDIAN_MONO),
+    BackdropQuickPreset("纯白陶瓷", IconBackdrop.CERAMIC_SQUIRCLE),
+    BackdropQuickPreset("浅色混搭", IconBackdrop.LIGHT_ADAPTIVE),
+    BackdropQuickPreset("柔彩淡雅", IconBackdrop.PASTEL_SQUIRCLE),
 )
 
 internal val GLASS_TINTS = listOf(
@@ -147,10 +155,11 @@ internal fun IconBackdrop.copy(
     fgOpacity: Int = this.fgOpacity,
     fgTint: Int = this.fgTint,
     fgShadow: Int = this.fgShadow,
+    ambientGlow: Int = this.ambientGlow,
 ): IconBackdrop = IconBackdrop(
     style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
     glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
-    lightAngle, rimWidth, fgOpacity, fgTint, fgShadow,
+    lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, ambientGlow,
 )
 
 internal fun formatAngleLabel(angle: Int): String = when (((angle % 360) + 360) % 360) {

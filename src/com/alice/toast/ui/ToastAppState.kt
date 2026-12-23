@@ -35,7 +35,8 @@ import org.json.JSONObject
 
 const val TOAST_ALL = "全部"
 const val TOAST_NO_LAUNCHER = "无独立入口"
-const val TOAST_COPYRIGHT = "锤子原版图标版权归锤子科技所有"
+val TOAST_COPYRIGHT: String
+    get() = Product.ORIGINALS_COPYRIGHT
 
 internal enum class WorkbenchView(val label: String) {
     MY_APPS("本机应用"),
@@ -54,11 +55,14 @@ internal enum class AppearanceTab(val label: String) {
     TONE("调色"),
 }
 
-internal enum class LibraryMode(val label: String) {
+internal enum class LibraryMode(private val rawLabel: String) {
     ORIGINAL("原创"),
     GENERIC("通用"),
-    SMARTISAN("锤子原版"),
-    FAVORITES("收藏"),
+    SMARTISAN("原版"),
+    FAVORITES("收藏");
+
+    val label: String
+        get() = if (this == SMARTISAN) Product.ORIGINALS_LABEL else rawLabel
 }
 
 private val SHORT_LABELS = mapOf(
@@ -786,7 +790,7 @@ internal class ToastAppState(
             if (key in out) return
             offCount++
             val label = when {
-                offCount == 1 -> "锤子原版"
+                offCount == 1 -> Product.ORIGINALS_LABEL
                 entryName != null && entryName.contains(" · ") -> entryName.substringAfter(" · ")
                 else -> "原版 $offCount"
             }
@@ -914,7 +918,7 @@ internal class ToastAppState(
     }
 
     fun exportSummary(): String = buildString {
-        append(if (Product.SMARTISAN && preferOriginals) "锤子原版优先" else "吐司原创")
+        append(if (Product.SMARTISAN && preferOriginals) "${Product.ORIGINALS_LABEL}优先" else "吐司原创")
         if (enabledSeries.isNotEmpty()) append(" · 系列 ${enabledSeries.size} 类")
         if (choices.isNotEmpty()) append(" · 自选 ${choices.size}")
         if (Product.BACKDROP && toneProfile.backdrop.isEnabled) append(" · ${toneProfile.backdrop.shortTag()}")
