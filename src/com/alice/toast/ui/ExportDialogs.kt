@@ -258,15 +258,18 @@ internal fun LocalIconConfirmSheet(state: ToastAppState) {
 internal fun AppDialogs(state: ToastAppState) {
     val ctx = LocalContext.current
     val exportRes = state.exportResult
+    val canUninstallConflict = exportRes != null && exportRes.needsUninstallConflict
     val canOpenPermission = exportRes != null && exportRes.needsInstallPermission
-    val canInstallNow = exportRes != null && !exportRes.failed && !exportRes.needsInstallPermission && exportRes.installApkFile != null
+    val canInstallNow = exportRes != null && !exportRes.failed && !exportRes.needsUninstallConflict && !exportRes.needsInstallPermission && exportRes.installApkFile != null
     val canOpenSaved = exportRes != null && !exportRes.failed && exportRes.savedUri != null
     val confirmLabel = when {
+        canUninstallConflict -> "卸载旧自选包"
         canOpenPermission -> "去开启权限"
         canInstallNow -> "立即安装"
         else -> "知道了"
     }
     val dismissLabel = when {
+        canUninstallConflict -> "稍后"
         canOpenPermission -> "稍后"
         canInstallNow -> "知道了"
         canOpenSaved -> if (exportRes?.savedMime == UpdateProvider.TYPE) "立即安装" else "用其他应用打开"
@@ -274,12 +277,32 @@ internal fun AppDialogs(state: ToastAppState) {
     }
     OrangeDialog(
         visible = exportRes != null,
-        onDismissRequest = { state.exportResult = null },
-        title = if (exportRes?.failed == true) "导出已停止" else "导出完成",
+        onDismissRequest = {
+            if (state.exportResult?.needsUninstallConflict == true) {
+                state.pendingInstallApk = null
+                state.pendingConflictUninstall = false
+            }
+            state.exportResult = null
+        },
+        title = if (exportRes?.failed == true) "导出已停止" else if (canUninstallConflict) "检测到旧自选包冲突" else "导出完成",
         confirmText = confirmLabel,
         onConfirm = {
             val res = exportRes
             when {
+                res?.needsUninstallConflict == true -> {
+                    state.exportResult = null
+                    try {
+                        ctx.startActivity(CustomPack.uninstallIntent(ctx))
+                    } catch (_: Exception) {
+                        try {
+                            ctx.startActivity(CustomPack.appDetailsIntent(ctx))
+                        } catch (_: Exception) {
+                            state.pendingInstallApk = null
+                            state.pendingConflictUninstall = false
+                            state.toast("无法打开系统卸载界面，请在系统应用管理中搜索「自选」卸载")
+                        }
+                    }
+                }
                 res?.needsInstallPermission == true -> {
                     state.exportResult = null
                     try {
@@ -312,6 +335,10 @@ internal fun AppDialogs(state: ToastAppState) {
         onDismiss = if (dismissLabel != null) {
             {
                 val res = exportRes
+                if (res?.needsUninstallConflict == true) {
+                    state.pendingInstallApk = null
+                    state.pendingConflictUninstall = false
+                }
                 state.exportResult = null
                 if (canOpenSaved && res?.savedUri != null) {
                     val mime = res.savedMime ?: "application/octet-stream"
