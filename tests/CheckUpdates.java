@@ -216,7 +216,8 @@ class CheckUpdates {
             } finally { exchange.close(); }
         });
 
-        server.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newCachedThreadPool();
+        server.setExecutor(executor);
         server.start();
         String base="http://127.0.0.1:"+server.getAddress().getPort();
         try {
@@ -360,6 +361,7 @@ class CheckUpdates {
             UpdateFile.verify(file.toFile(), payload.length, payloadSha);
         } finally {
             server.stop(0);
+            executor.shutdownNow();
             Files.deleteIfExists(file);
         }
 
