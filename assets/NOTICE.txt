@@ -1,3 +1,5 @@
 吐司点阵图标包
 吐司默认图标由本项目制作。各应用的名称、商标及相关标志归各自权利人所有。
 All trademarks belong to their respective owners.
+
+本包专绘图标的原标参考与校验信息见 design/dotmatrix-sources.tsv，商标及标志归各自权利人所有。
