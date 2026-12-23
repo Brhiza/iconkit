@@ -20,7 +20,7 @@ class NewPackTest(unittest.TestCase):
             for rel in (
                 'build.sh', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
                 'framework/common.py', 'framework/product.py', 'framework/pack_data.py',
-                'framework/official.py', 'framework/oem.py', 'framework/new_pack.py',
+                'framework/official.py', 'framework/custom_originals.py', 'framework/oem.py', 'framework/new_pack.py',
                 'tools/catalog.py', 'tools/check_pack_sources.py', 'tools/sync_docs.py',
                 'assets/catalog.tsv', 'assets/aliases.tsv', 'assets/appfilter.xml',
                 'assets/launcher-labels.tsv', 'assets/no-launcher.tsv', 'assets/search-aliases.tsv',

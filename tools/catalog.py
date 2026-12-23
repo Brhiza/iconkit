@@ -11,6 +11,7 @@ import sys
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'framework'))
 from common import component_package, parse_appfilter, read_tsv, write_if_changed
+from custom_originals import load_custom_originals
 from official import library
 from pack_data import materialize
 from product import Product
@@ -34,7 +35,8 @@ def main():
     write_if_changed(png / 'toast_self.png', launcher)
 
     product = Product(root)
-    use_smartisan = product.has_originals_data()
+    use_custom_originals = product.has_custom_originals()
+    use_smartisan = product.has_originals_data() and not use_custom_originals
 
     icons = read_tsv(assets / 'catalog.tsv')
     aliases = read_tsv(assets / 'aliases.tsv')
@@ -91,7 +93,13 @@ def main():
     official = {}
     alternatives = {}
     all_originals = set()
-    if use_smartisan:
+    custom_all_refs = set()
+    custom_refs, custom_variants = {}, []
+    if use_custom_originals:
+        custom_refs, custom_variants, _, custom_all_refs = load_custom_originals(root, verify=True)
+        for target_id in custom_refs:
+            require(target_id in names, f'design/originals.tsv target 不在 catalog.tsv 中: {target_id}')
+    elif use_smartisan:
         official_rows = read_tsv(root / 'design/smartisan.tsv')
         official = {p: key for p, key, *_ in official_rows}
         require(official and len(official) == len(official_rows), '原包名依据为空或重复')
@@ -183,7 +191,9 @@ def main():
 
     if mat.is_sparse:
         print(f'稀疏开发模式：已就绪 {len(mat.available_ids)} / {mat.master_count} 枚图标')
-    if use_smartisan:
+    if use_custom_originals:
+        print(f'校验通过，{len(mat.catalog_rows)} 枚活跃（目录 {len(icons)}），{len(mapped)} 个包名，自定义原版 {len(custom_all_refs)} 枚（自动映射 {len(custom_refs)}，典藏变体 {len(custom_variants)}）')
+    elif use_smartisan:
         print(f'校验通过，{len(mat.catalog_rows)} 枚活跃（目录 {len(icons)}），{len(mapped)} 个包名，{len(official)} 个原包名适配，{len(alternatives)} 个原版扩展映射')
     else:
         print(f'校验通过，{len(mat.catalog_rows)} 枚活跃（目录 {len(icons)}），{len(mapped)} 个包名')
@@ -210,14 +220,14 @@ def main():
 
     # Single-pass parallel scan of all present PNGs (header + MD5 + SHA-256).
     retired = set((root / 'tests/retired.sha256').read_text(encoding='utf-8').splitlines())
-    official_values = set(refs.values())
+    official_values = custom_all_refs if use_custom_originals else set(refs.values())
     present_ids = sorted(mat.available_ids)
 
     def scan(key):
         data = (png / (key + '.png')).read_bytes()
         if not data.startswith(b'\x89PNG'):
             raise ValueError(f'非 PNG 文件: {key}')
-        if use_smartisan and 's_' + hashlib.md5(data).hexdigest() in official_values:
+        if (use_smartisan or use_custom_originals) and 's_' + hashlib.md5(data).hexdigest() in official_values:
             raise ValueError(f'吐司图与官方原图 MD5 重复: {key}')
         return key, hashlib.sha256(data).hexdigest()
 
