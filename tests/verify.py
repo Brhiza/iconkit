@@ -82,22 +82,29 @@ for path in cli.apks:
             for row in mat.series_rows:
                 target_id = row[3]
                 assert (f'assets/series/{target_id}.webp' in names) or (f'assets/series/{target_id}.png' in names), f'APK 缺少系列图标 {target_id}'
-        if product.smartisan:
+        if product.smartisan and product.has_originals_data():
             variants = [tuple(row.split('\t')) for row in z.read('assets/official-variants.tsv').decode('utf-8').splitlines() if row]
             assert variants == mat.official_variants, 'official-variants.tsv 不一致'
             searchable = {r[4] for r in mat.catalog_rows if r[4]} | {r[2] for r in mat.alias_rows if r[2]} | {r[4] for r in variants}
             actual_pref = dict(line.split('\t') for line in z.read('assets/official-preferred.tsv').decode('utf-8').splitlines() if line)
             assert actual_pref == mat.official_preferred, 'official-preferred.tsv 不一致'
-            assert searchable == mat.smartisan_refs, '锤子原版存在手选不可见的资源'
+            assert searchable == mat.smartisan_refs, '原版存在手选不可见的资源'
             apk_sm = {n[len('assets/smartisan/'):-4] for n in names if n.startswith('assets/smartisan/') and n.endswith('.png')}
             assert apk_sm == mat.smartisan_refs, 'APK assets/smartisan/ 与预期集合不一致'
-            assert '锤子原版图标版权归锤子科技所有' in z.read('assets/NOTICE.txt').decode('utf-8')
+            assert product.originals_copyright in z.read('assets/NOTICE.txt').decode('utf-8')
             for ref in mat.smartisan_refs:
                 assert z.read('assets/smartisan/' + ref + '.png') == (assets / 'smartisan' / (ref + '.png')).read_bytes()
+        elif product.smartisan:
+            assert 'assets/official-variants.tsv' in names
+            assert 'assets/official-preferred.tsv' in names
+            assert z.read('assets/official-variants.tsv') == b''
+            assert z.read('assets/official-preferred.tsv') == b''
+            assert not any(n.startswith('assets/smartisan/') for n in names), '空原版槽位不应包含预置原图'
+            assert product.originals_copyright in z.read('assets/NOTICE.txt').decode('utf-8')
         else:
             assert 'assets/official-variants.tsv' not in names
             assert 'assets/official-preferred.tsv' not in names
-            assert not any(n.startswith('assets/smartisan/') for n in names), '非锤子产品不应包含 assets/smartisan/'
+            assert not any(n.startswith('assets/smartisan/') for n in names), '非原版产品不应包含 assets/smartisan/'
             assert '可选锤子原版图标版权归锤子科技所有' not in z.read('assets/NOTICE.txt').decode('utf-8')
         assert z.read('assets/no-launcher.tsv') == _tsv_bytes(mat.no_launcher_rows)
         assert z.read('assets/drawable.xml') == mat.drawable_xml_bytes

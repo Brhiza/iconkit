@@ -58,10 +58,28 @@ final class IconBackdrop {
     static final IconBackdrop NONE = new IconBackdrop(STYLE_NONE, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET, false, false);
     static final IconBackdrop OBSIDIAN_ROUND = new IconBackdrop(STYLE_DARK, 50, DEFAULT_ICON_SCALE, DEFAULT_INSET,
             false, false, FG_ORIGINAL, defaultRim(STYLE_DARK), false);
+    static final IconBackdrop OBSIDIAN_SQUIRCLE = new IconBackdrop(STYLE_DARK, 23, 65, DEFAULT_INSET,
+            false, false, FG_ORIGINAL, 92, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 28, 0, 24, 0, 125, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 58, 88);
+    static final IconBackdrop OBSIDIAN_MONO = new IconBackdrop(STYLE_DARK, 23, 64, DEFAULT_INSET,
+            false, false, FG_MONO_WHITE, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 26, 0, 24, 0, 120, 96, DEFAULT_FG_TINT, 45, 24);
     static final IconBackdrop LIGHT_ADAPTIVE = new IconBackdrop(STYLE_BRAND, 50, DEFAULT_ICON_SCALE, DEFAULT_INSET,
             false, false, FG_AUTO, defaultRim(STYLE_BRAND), false);
+    static final IconBackdrop CERAMIC_SQUIRCLE = new IconBackdrop(STYLE_BRAND, 24, 66, DEFAULT_INSET,
+            false, false, FG_ORIGINAL, 30, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_WHITE, DEFAULT_CUSTOM_COLOR,
+            98, 32, 14, 38, 0, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 18, 0);
+    static final IconBackdrop PASTEL_SQUIRCLE = new IconBackdrop(STYLE_BRAND, 24, 66, DEFAULT_INSET,
+            false, false, FG_ORIGINAL, 28, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_TINT, DEFAULT_CUSTOM_COLOR,
+            94, 40, 16, 36, 0, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 18, 0);
     static final IconBackdrop HYPER_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
             false, false, FG_FROSTED_WHITE, 92, true);
+    static final IconBackdrop CLEAR_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, FG_ORIGINAL, 84, true, GLASS_TINT_CLEAR, 8, 32, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 52, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 42, 0);
+    static final IconBackdrop SMOKE_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, FG_FROSTED_WHITE, 82, true, GLASS_TINT_SMOKE, 48, 24, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 48, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, DEFAULT_FG_OPACITY, DEFAULT_FG_TINT, 55, 0);
 
     private static final int CERAMIC_BOTTOM = 0xFFEFF3F8;
     private static final int FALLBACK_TINT = 0xFF8EA4C2;
@@ -70,7 +88,7 @@ final class IconBackdrop {
     final int style, corner, iconScale, outerInset, fgStyle, rim;
     final int glassTint, fillOpacity, chromatic, brandMode, customColor;
     final int plateLightness, plateGradient, innerGlow, shadow;
-    final int lightAngle, rimWidth, fgOpacity, fgTint, fgShadow;
+    final int lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, ambientGlow;
     final boolean official, local, squircle;
 
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local) {
@@ -101,6 +119,15 @@ final class IconBackdrop {
                  int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
                  int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
                  int lightAngle, int rimWidth, int fgOpacity, int fgTint, int fgShadow) {
+        this(style, corner, iconScale, outerInset, official, local, fgStyle, rim, squircle,
+                glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient,
+                innerGlow, shadow, lightAngle, rimWidth, fgOpacity, fgTint, fgShadow, 0);
+    }
+
+    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
+                 int fgStyle, int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
+                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
+                 int lightAngle, int rimWidth, int fgOpacity, int fgTint, int fgShadow, int ambientGlow) {
         this.style = normalizeStyle(style);
         this.corner = limit(corner, MIN_CORNER, MAX_CORNER);
         this.iconScale = limit(iconScale, MIN_ICON_SCALE, MAX_ICON_SCALE);
@@ -124,6 +151,7 @@ final class IconBackdrop {
         this.fgOpacity = limit(fgOpacity, MIN_FG_OPACITY, MAX_FG_OPACITY);
         this.fgTint = limit(fgTint, 0, 100);
         this.fgShadow = limit(fgShadow, 0, 100);
+        this.ambientGlow = limit(ambientGlow, 0, 100);
     }
 
     private static int normalizeStyle(int rawStyle) {
@@ -222,7 +250,22 @@ final class IconBackdrop {
                 + ":" + official + ":" + local + ":" + fgStyle + ":" + rim + ":" + squircle
                 + ":" + glassTint + ":" + fillOpacity + ":" + chromatic + ":" + brandMode + ":" + customColor
                 + ":" + plateLightness + ":" + plateGradient + ":" + innerGlow + ":" + shadow
-                + ":" + lightAngle + ":" + rimWidth + ":" + fgOpacity + ":" + fgTint + ":" + fgShadow;
+                + ":" + lightAngle + ":" + rimWidth + ":" + fgOpacity + ":" + fgTint + ":" + fgShadow
+                + ":" + ambientGlow;
+    }
+
+    boolean matchesPreset(IconBackdrop other) {
+        if (other == null) return false;
+        return style == other.style && corner == other.corner && iconScale == other.iconScale
+                && outerInset == other.outerInset && fgStyle == other.fgStyle && rim == other.rim
+                && squircle == other.squircle && glassTint == other.glassTint
+                && fillOpacity == other.fillOpacity && chromatic == other.chromatic
+                && brandMode == other.brandMode && customColor == other.customColor
+                && plateLightness == other.plateLightness && plateGradient == other.plateGradient
+                && innerGlow == other.innerGlow && shadow == other.shadow
+                && lightAngle == other.lightAngle && rimWidth == other.rimWidth
+                && fgOpacity == other.fgOpacity && fgTint == other.fgTint
+                && fgShadow == other.fgShadow && ambientGlow == other.ambientGlow;
     }
 
     private static int limit(int n, int lo, int hi) { return Math.max(lo, Math.min(hi, n)); }
@@ -243,7 +286,7 @@ final class IconBackdrop {
 
     String styleName() {
         switch (style) {
-            case STYLE_DARK: return "曜石暗";
+            case STYLE_DARK: return ambientGlow > 0 && squircle && corner < 48 ? "黑曜" : "曜石暗";
             case STYLE_BRAND:
                 switch (brandMode) {
                     case BRAND_MODE_WHITE: return plateLightness <= 88 ? "柔灰" : "纯白";
@@ -327,7 +370,8 @@ final class IconBackdrop {
             p.getInt("backdrop_rim_width", defaults.rimWidth),
             p.getInt("backdrop_fg_opacity", defaults.fgOpacity),
             p.getInt("backdrop_fg_tint", defaults.fgTint),
-            p.getInt("backdrop_fg_shadow", defaults.fgShadow)
+            p.getInt("backdrop_fg_shadow", defaults.fgShadow),
+            p.getInt("backdrop_ambient_glow", defaults.ambientGlow)
         );
     }
 
@@ -357,6 +401,7 @@ final class IconBackdrop {
             .putInt("backdrop_fg_opacity", fgOpacity)
             .putInt("backdrop_fg_tint", fgTint)
             .putInt("backdrop_fg_shadow", fgShadow)
+            .putInt("backdrop_ambient_glow", ambientGlow)
             .apply();
     }
 
@@ -389,6 +434,42 @@ final class IconBackdrop {
         int min = Math.min(avgR, Math.min(avgG, avgB));
         if (max - min < 18) return FALLBACK_TINT;
         return Color.rgb(avgR, avgG, avgB);
+    }
+
+    private static int boostGlowColor(int rawTint) {
+        int r = Color.red(rawTint), g = Color.green(rawTint), b = Color.blue(rawTint);
+        int max = Math.max(r, Math.max(g, b));
+        int min = Math.min(r, Math.min(g, b));
+        if (max - min < 18) return 0xFF8CA8D2;
+        float[] hsv = new float[3];
+        Color.colorToHSV(rawTint, hsv);
+        hsv[1] = Math.max(0.75f, Math.min(1f, hsv[1] * 1.15f));
+        hsv[2] = 0.92f;
+        return Color.HSVToColor(hsv);
+    }
+
+    private static void drawAmbientGlowLayer(Canvas canvas, Bitmap drawn, RectF dest, float blurRadius,
+                                             int color, int peakAlpha) {
+        if (peakAlpha <= 0) return;
+        Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        blurPaint.setMaskFilter(new BlurMaskFilter(blurRadius, BlurMaskFilter.Blur.NORMAL));
+        int[] offset = new int[2];
+        Bitmap alphaMask = drawn.extractAlpha(blurPaint, offset);
+        if (alphaMask == null) return;
+        try {
+            float sx = dest.width() / Math.max(1f, drawn.getWidth());
+            float sy = dest.height() / Math.max(1f, drawn.getHeight());
+            RectF glowDest = new RectF(
+                    dest.left + offset[0] * sx,
+                    dest.top + offset[1] * sy,
+                    dest.left + (offset[0] + alphaMask.getWidth()) * sx,
+                    dest.top + (offset[1] + alphaMask.getHeight()) * sy);
+            Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            glowPaint.setColor(withAlpha(color, limit(peakAlpha, 0, 255)));
+            canvas.drawBitmap(alphaMask, null, glowDest, glowPaint);
+        } finally {
+            alphaMask.recycle();
+        }
     }
 
     private static int mixRgb(int baseColor, int tintColor, float ratio, int alpha) {
@@ -866,6 +947,24 @@ final class IconBackdrop {
                 drawn = Bitmap.createScaledBitmap(foreground, Math.max(1, foreground.getWidth() / 2),
                         Math.max(1, foreground.getHeight() / 2), true);
             }
+            if (b.style == STYLE_DARK && b.ambientGlow > 0 && dest.width() >= 16f) {
+                float glowStrength = b.ambientGlow / 100f;
+                int rawTint = extractTintColor(fgStyle == FG_ORIGINAL || fgStyle == FG_AUTO ? foreground : source);
+                int glowColor = boostGlowColor(rawTint);
+                float ratio = 64f / Math.max(1, Math.max(drawn.getWidth(), drawn.getHeight()));
+                int sw = Math.max(1, Math.round(drawn.getWidth() * ratio));
+                int sh = Math.max(1, Math.round(drawn.getHeight() * ratio));
+                Bitmap small = Bitmap.createScaledBitmap(drawn, sw, sh, true);
+                try {
+                    drawAmbientGlowLayer(canvas, small, dest, 9.5f, glowColor, Math.round(115 * glowStrength));
+                    drawAmbientGlowLayer(canvas, small, dest, 4.5f, glowColor, Math.round(55 * glowStrength));
+                } finally {
+                    if (small != drawn) small.recycle();
+                }
+                // Dark charcoal backing preserves contrast for cut-out marks (e.g. Xiaohongshu) at 48 px.
+                drawAmbientGlowLayer(canvas, drawn, dest, Math.max(1.5f, drawn.getWidth() * 0.018f),
+                        0x0E1118, Math.round(140 * glowStrength));
+            }
             if (darkClass == DARK_FG_MIXED_MASCOT && dest.width() >= 16f) {
                 float haloRadius = Math.max(2f, drawn.getWidth() * .042f);
                 Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1161,6 +1260,15 @@ final class IconBackdrop {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(width);
         if (!glass) {
+            if (b.style == STYLE_DARK && b.ambientGlow > 0) {
+                paint.setShader(directional(card, b.lightAngle,
+                        new int[]{scaledAlpha(0xEEF5FF, 228, strength),
+                                scaledAlpha(0xA8B8D2, 92, strength),
+                                scaledAlpha(0xBECFE8, 52, strength)},
+                        new float[]{0, .45f, 1}));
+                canvas.drawPath(rim, paint);
+                return;
+            }
             int top = scaledAlpha(b.style == STYLE_DARK ? 0xD7E8FF : Color.WHITE, 172, strength);
             int bottom = scaledAlpha(b.style == STYLE_DARK ? 0x08101B : 0x182233,
                     brandColor ? 106 : 85, strength);
