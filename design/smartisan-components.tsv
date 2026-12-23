@@ -528,9 +528,6 @@ com.hoodinn.venus	com.hoodinn.venus.ui.login.LogoActivity	apk,xml_06ae5a1b4e
 com.hotelvp.tonight	com.hotelvp.tonight.activities.SplashScreenActivity	apk
 com.hp.mit.atmobile.kfc	com.yum.kfcmos3.SplashAct	apk,xml_06ae5a1b4e
 com.htffund.mobile.ec.ui	com.htffund.mobile.ec.ui.LoadingActivity	apk
-com.huaban.android	com.huaban.android.activity.MainActivity	apk
-com.huaban.android	com.huaban.android.modules.main.MainActivity	xml_0646180f7d,xml_20966b3a9c,xml_3ab57c0e94
-com.huaban.android	com.huaban.android.modules.splash.SplashActivity	xml_20966b3a9c
 com.hualongxiang	com.qianfan.shenbian.activity.StartActivity	apk
 com.huawei.dsm.mail	com.huawei.dsm.mail.activity.WelcomeActivity	apk
 com.hujiang.news	com.hujiang.news.activity.WelcomeActivity	apk
