@@ -19,7 +19,7 @@ import java.util.Map;
 
 /** Immutable global tone + foreground material/effect parameters and per-icon override Profile. */
 final class IconTone implements PackWriter.Transform {
-    static final int MIN_SCALE = 70, MAX_SCALE = 150, DEFAULT_SCALE = 100;
+    static final int MIN_SCALE = 70, MAX_SCALE = 120, DEFAULT_SCALE = 100;
 
     static final int FG_AUTO = 0;
     static final int FG_ORIGINAL = 1;

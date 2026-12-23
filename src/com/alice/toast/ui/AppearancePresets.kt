@@ -163,7 +163,7 @@ internal val CORNER_PRESETS = listOf(
     BackdropShape("正圆", 50),
 )
 
-internal val SIZE_QUICK_PRESETS = listOf(80, 90, 100, 110, 120, 130)
+internal val SIZE_QUICK_PRESETS = listOf(80, 90, 100, 110, 120)
 
 internal fun shortToneLabel(tone: IconTone): String {
     val fgTag = tone.foregroundTag()

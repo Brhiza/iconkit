@@ -499,7 +499,13 @@ private fun AppearanceEditorContent(
                         }
                     }
                     Spacer(Modifier.height(4.dp))
-                    ToneSliderRow("图标大小", "${tone.scale}%", tone.scale.toFloat(), 70f..150f, 100f) {
+                    ToneSliderRow(
+                        "图标大小",
+                        "${tone.scale}%",
+                        tone.scale.toFloat(),
+                        IconTone.MIN_SCALE.toFloat()..IconTone.MAX_SCALE.toFloat(),
+                        IconTone.DEFAULT_SCALE.toFloat(),
+                    ) {
                         updateTone(tone.copy(scale = it.roundToInt()))
                     }
                     if (Product.BACKDROP && backdrop.hasPlate()) {
