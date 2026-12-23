@@ -406,14 +406,38 @@ private fun StyleQuickBar(
                 )
             }
         }
-        item(key = "tone") {
+        item(key = "size") {
+            val scaleChanged = global.scale != IconTone.DEFAULT_SCALE
             val active = if (isExpanded) {
-                !global.isDefault || (state.selectedApp == null && state.selectedIcon == null && state.sideAppearanceTab == AppearanceTab.TONE)
+                scaleChanged || (state.selectedApp == null && state.selectedIcon == null && state.sideAppearanceTab == AppearanceTab.SIZE)
             } else {
-                !global.isDefault || state.inlineAppearanceTab == AppearanceTab.TONE
+                scaleChanged || state.inlineAppearanceTab == AppearanceTab.SIZE
             }
             OrangeChip(
-                label = if (global.isDefault) "调色" else "调色 · ${shortToneLabel(global)}",
+                label = if (scaleChanged) "大小 · ${global.scale}%" else "大小",
+                selected = active,
+                enabled = !state.exportBusy,
+                minHeight = 32.dp,
+                onClick = {
+                    if (isExpanded) {
+                        state.selectedApp = null
+                        state.selectedIcon = null
+                        state.sideAppearanceTab = AppearanceTab.SIZE
+                    } else {
+                        state.openInlineAppearance(AppearanceTab.SIZE)
+                    }
+                },
+            )
+        }
+        item(key = "tone") {
+            val toneChanged = global.hasColorOrFx()
+            val active = if (isExpanded) {
+                toneChanged || (state.selectedApp == null && state.selectedIcon == null && state.sideAppearanceTab == AppearanceTab.TONE)
+            } else {
+                toneChanged || state.inlineAppearanceTab == AppearanceTab.TONE
+            }
+            OrangeChip(
+                label = if (!toneChanged) "调色" else "调色 · ${shortToneLabel(global)}",
                 selected = active,
                 enabled = !state.exportBusy,
                 minHeight = 32.dp,
