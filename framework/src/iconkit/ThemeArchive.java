@@ -522,6 +522,35 @@ public final class ThemeArchive {
         }
     }
 
+    public static boolean isVendorSystemKey(Format format, String key) {
+        if (key == null) return false;
+        switch (format) {
+            case MTZ:
+            case MAGISK:
+                return key.startsWith("com.miui.") || key.startsWith("com.xiaomi.")
+                        || key.startsWith("com.mi.") || key.startsWith("com.wali.miui.")
+                        || key.startsWith("status_bar_toggle_") || key.startsWith("com.android.");
+            case HWT:
+            case HNT:
+                return key.startsWith("com.huawei.") || key.startsWith("com.hihonor.")
+                        || key.startsWith("com.honor.") || key.equals("com.example.android.notepad")
+                        || key.startsWith("com.android.");
+            case ITZ:
+            case ITZ_COMPAT:
+            case MAGISK_VIVO:
+                return key.startsWith("com.vivo.") || key.startsWith("com.bbk.")
+                        || key.startsWith("com.iqoo.") || key.startsWith("com.android.");
+            case COLOR:
+                return key.startsWith("com.coloros.") || key.startsWith("com.oplus.")
+                        || key.startsWith("com.oppo.") || key.startsWith("com.oneplus.")
+                        || key.startsWith("com.heytap.") || key.startsWith("com.nearme.")
+                        || key.startsWith("com.realme.") || key.startsWith("com.finshell.")
+                        || key.startsWith("com.android.");
+            default:
+                return false;
+        }
+    }
+
     public static LinkedHashMap<String, String> supplementSystemSlots(
             Format format,
             Map<String, String> icons,
