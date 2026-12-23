@@ -33,6 +33,7 @@ class MaterializedPack:
     official_variants: list
     official_preferred: dict
     smartisan_refs: frozenset
+    emit_official_tables: bool = False
 
 
 def _format_tsv(rows):
@@ -123,11 +124,12 @@ def materialize(root, product, require_complete=False):
         missing = len(master_names - available)
         raise ValueError(f'正式构建/主包要求全目录定稿，当前缺少 {missing} 枚图标')
 
+    use_originals = product.has_originals_data()
     injected_catalog = _inject_self_catalog(master_catalog, product)
     catalog_rows = []
     for row in injected_catalog:
         if row[0] in available:
-            ref = row[4] if (product.smartisan and len(row) > 4) else ''
+            ref = row[4] if (use_originals and len(row) > 4) else ''
             catalog_rows.append([row[0], row[1], row[2], row[3], ref])
 
     master_aliases = read_tsv(assets / 'aliases.tsv')
@@ -136,7 +138,7 @@ def materialize(root, product, require_complete=False):
     for row in master_aliases:
         alias_id, base = row[0], row[1]
         if base in available:
-            ref = row[2] if (product.smartisan and len(row) > 2) else ''
+            ref = row[2] if (use_originals and len(row) > 2) else ''
             alias_rows.append([alias_id, base, ref])
             alias_map[alias_id] = base
 
@@ -254,7 +256,7 @@ def materialize(root, product, require_complete=False):
     official_variants = []
     official_preferred = {}
     smartisan_refs = frozenset()
-    if product.smartisan:
+    if use_originals:
         from official import library as official_library
         from oem import inventory as oem_inventory
         _, _, all_variants = oem_inventory(root)
@@ -322,6 +324,7 @@ def materialize(root, product, require_complete=False):
         official_variants=official_variants,
         official_preferred=official_preferred,
         smartisan_refs=smartisan_refs,
+        emit_official_tables=bool(product.smartisan),
     )
 
 
@@ -336,7 +339,7 @@ def write_staged_assets(mat, assets_dir):
     (assets_dir / 'search-aliases.tsv').write_bytes(_format_tsv(mat.search_aliases_rows))
     if mat.series_rows:
         (assets_dir / 'series-icons.tsv').write_bytes(_format_tsv(mat.series_rows))
-    if mat.official_variants or mat.official_preferred or mat.smartisan_refs:
+    if mat.emit_official_tables or mat.official_variants or mat.official_preferred or mat.smartisan_refs:
         (assets_dir / 'official-variants.tsv').write_bytes(_format_tsv(mat.official_variants))
         (assets_dir / 'official-preferred.tsv').write_bytes(
             ''.join(f'{k}\t{v}\n' for k, v in sorted(mat.official_preferred.items())).encode('utf-8')

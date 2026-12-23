@@ -34,7 +34,7 @@ def main():
     write_if_changed(png / 'toast_self.png', launcher)
 
     product = Product(root)
-    use_smartisan = product.smartisan
+    use_smartisan = product.has_originals_data()
 
     icons = read_tsv(assets / 'catalog.tsv')
     aliases = read_tsv(assets / 'aliases.tsv')

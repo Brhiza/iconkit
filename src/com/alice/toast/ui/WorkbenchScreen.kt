@@ -465,7 +465,7 @@ private fun StyleQuickBar(
         if (Product.SMARTISAN) {
             item(key = "smartisan") {
                 OrangeChip(
-                    label = if (state.preferOriginals) "锤子原版 · 开" else "锤子原版",
+                    label = if (state.preferOriginals) "${Product.ORIGINALS_LABEL} · 开" else Product.ORIGINALS_LABEL,
                     selected = state.preferOriginals,
                     enabled = !state.exportBusy,
                     minHeight = 32.dp,
