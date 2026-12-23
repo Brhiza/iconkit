@@ -359,7 +359,7 @@ internal fun IconDetailPanel(
             OrangeTag(text = icon.section, tone = OrangeTagTone.Neutral)
             OrangeTag(
                 text = when {
-                    isPreviewOrig -> activeVariantLabel ?: "锤子原版"
+                    isPreviewOrig -> activeVariantLabel ?: Product.ORIGINALS_LABEL
                     isPreviewSeries -> activeVariantLabel ?: "系列"
                     else -> activeVariantLabel ?: "吐司原创"
                 },
@@ -634,7 +634,7 @@ internal fun AppStatusTags(
             )
             seriesHit -> OrangeTag("系列 · ${app.seriesName}", tone = OrangeTagTone.Primary)
             app.byPackage(prefer) -> OrangeTag("按包名", tone = OrangeTagTone.Neutral)
-            key.startsWith("s/") -> OrangeTag("锤子原版", tone = OrangeTagTone.Neutral)
+            key.startsWith("s/") -> OrangeTag(Product.ORIGINALS_LABEL, tone = OrangeTagTone.Neutral)
             else -> OrangeTag("吐司原创", tone = OrangeTagTone.Success)
         }
         if (hasOverride) OrangeTag("已微调", tone = OrangeTagTone.Primary)
