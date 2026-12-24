@@ -39,6 +39,7 @@ final class ThemeVendorRules {
         {"com.android.thememanager", "com.miui.themestore"},
         {"com.miui.securitymanager", "com.miui.securitycenter"},
         {"com.android.browser", "com.mi.globalbrowser"},
+        {"com.android.browser", "com.miui.browser"},
         {"com.android.providers.downloads.ui", "com.android.providers.downloads"},
         {"com.android.calendar", "com.android.providers.calendar"},
         {"com.miui.fm", "com.miui.fmradio"},
@@ -95,6 +96,7 @@ final class ThemeVendorRules {
         {"com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"},
         {"com.huawei.fans", "com.honor.club"},
         {"com.huawei.ar.measure", "com.hihonor.ar.measure"},
+        {"com.huawei.hicloud", "com.hihonor.hncloud"},
     };
     static final SystemFallback[] HUAWEI_HONOR_FALLBACKS = new SystemFallback[]{
         new SystemFallback("com.hihonor.email", "iconbd864817", false),
@@ -111,6 +113,7 @@ final class ThemeVendorRules {
         new SystemFallback("com.hihonor.gamecenter", "iconfe909574", false),
         new SystemFallback("com.huawei.ar.measure", "icon9c1e1240", false),
         new SystemFallback("com.hihonor.ar.measure", "icon9c1e1240", false),
+        new SystemFallback("com.hihonor.hncloud", "icon891a20f7", false),
     };
 
     static final String[] VIVO_PREFIXES = new String[]{
@@ -123,6 +126,8 @@ final class ThemeVendorRules {
         {"com.android.notes", "com.vivo.notes"},
         {"com.android.VideoPlayer", "com.vivo.video"},
         {"com.vivo.space", "com.vivo.tips"},
+        {"com.android.dialer", "com.android.dialer.BBKTwelveKeyDialer"},
+        {"com.android.dialer.DialtactsActivity", "com.android.dialer.BBKTwelveKeyDialer"},
     };
     static final SystemFallback[] VIVO_FALLBACKS = new SystemFallback[]{
         new SystemFallback("com.vivo.globalsearch", "iconf42174db", false),

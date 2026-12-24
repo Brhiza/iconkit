@@ -49,6 +49,14 @@ MIUI_TRANSFORM_CONFIG = (
     '  <Config name="SupportLayerIcon" value="false"/>\n'
     '  <Config name="UseDynamicIcon" value="false"/>\n'
     '  <Config name="ConfigIconMask" value="M100 63.2218C100 73.8128 100 79.1083 98.1974 84.809C95.9321 91.0327 91.0295 95.9353 84.8058 98.2006C79.7827 99.7891 75.0686 99.9776 66.7731 100H50H33.2269C24.9314 99.9776 20.2173 99.7891 15.1942 98.2006C8.97051 95.9353 4.06795 91.0327 1.80256 84.809C0 79.1083 0 73.8128 0 63.2218V50V36.7782C0 26.1872 0 20.8917 1.80256 15.191C4.06795 8.96731 8.97051 4.06474 15.1942 1.79936C20.2173 0.210897 24.9314 0.0224359 33.2269 0H50H66.7731C75.0686 0.0224359 79.7827 0.210897 84.8058 1.79936C91.0295 4.06474 95.9321 8.96731 98.1974 15.191C100 20.8917 100 26.1872 100 36.7782V50V63.2218Z"/>\n'
+    "  <PointsMapping>\n"
+    '    <Point fromX="0.0" fromY="0.0" toX="9.0" toY="9.0"/>\n'
+    '    <Point fromX="0.0" fromY="90.0" toX="9.0" toY="81.0"/>\n'
+    '    <Point fromX="90.0" fromY="90.0" toX="81.0" toY="81.0"/>\n'
+    '    <Point fromX="90.0" fromY="0.0" toX="81.0" toY="9.0"/>\n'
+    "  </PointsMapping>\n"
+    '  <OverridedIrregularContentWidth value="54dp"/>\n'
+    '  <OverridedIrregularContentHeight value="54dp"/>\n'
     "</IconTransform>\n"
 ).encode("utf-8")
 EMPTY_ZIP = b"PK\x05\x06" + b"\x00" * 18
@@ -220,8 +228,8 @@ HUAWEI_UNLOCK = (
 VIVO_ICONSIZE = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     "<ICONSIZE>\n"
-    "  <width>52</width>\n"
-    "  <height>52</height>\n"
+    "  <width>63</width>\n"
+    "  <height>63</height>\n"
     "  <leftoffset>0</leftoffset>\n"
     "  <topoffset>0</topoffset>\n"
     "  <foldericonwidth>46</foldericonwidth>\n"
@@ -230,7 +238,38 @@ VIVO_ICONSIZE = (
     "  <folderpreviewrow>3</folderpreviewrow>\n"
     "  <folderpreviewpadding>0</folderpreviewpadding>\n"
     "  <version>1</version>\n"
+    "  <supporticonraduischange>1</supporticonraduischange>\n"
+    "  <variableiconradiusthemenum>1</variableiconradiusthemenum>\n"
+    "  <defaultvariableiconradius>48</defaultvariableiconradius>\n"
+    "  <variableiconminradius>12</variableiconminradius>\n"
+    "  <variableiconmaxradius>99</variableiconmaxradius>\n"
+    "  <roundiconradius>99</roundiconradius>\n"
     "  <folder_color>#80f7f7f7</folder_color>\n"
+    "  <originostheme>1</originostheme>\n"
+    "</ICONSIZE>\n"
+).encode("utf-8")
+VIVO_ICONSIZE_XXXHDPI = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    "<ICONSIZE>\n"
+    "  <width>52</width>\n"
+    "  <height>52</height>\n"
+    "  <leftoffset>0</leftoffset>\n"
+    "  <topoffset>0</topoffset>\n"
+    "  <foldericonwidth>42</foldericonwidth>\n"
+    "  <foldericonheight>42</foldericonheight>\n"
+    "  <folderpreviewcolumn>3</folderpreviewcolumn>\n"
+    "  <folderpreviewrow>3</folderpreviewrow>\n"
+    "  <folderpreviewpadding>0</folderpreviewpadding>\n"
+    "  <version>1</version>\n"
+    "  <supporticonraduischange>1</supporticonraduischange>\n"
+    "  <variableiconradiusthemenum>1</variableiconradiusthemenum>\n"
+    "  <defaultvariableiconradius>66</defaultvariableiconradius>\n"
+    "  <variableiconminradius>12</variableiconminradius>\n"
+    "  <variableiconmaxradius>132</variableiconmaxradius>\n"
+    "  <roundiconradius>132</roundiconradius>\n"
+    "  <shape>1</shape>\n"
+    "  <folder_color>#80f7f7f7</folder_color>\n"
+    "  <originostheme>1</originostheme>\n"
     "</ICONSIZE>\n"
 ).encode("utf-8")
 
@@ -726,6 +765,7 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
     rows = []
     seen_lower: set[str] = set()
     rendered: dict[str, bytes] = {}
+    color_key_to_file: dict[str, str] = {}
     icon_info = ET.Element("iconinfo") if fmt == "theme" else None
     written = 0
     hit_limit = False
@@ -773,11 +813,17 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
         if lower in seen_lower:
             rows.append((name, "大小写重名跳过", key))
             continue
+        if icon_info is not None and key in color_key_to_file:
+            seen_lower.add(lower)
+            ET.SubElement(icon_info, "icon", name=color_key_to_file[key], package=name)
+            rows.append((name, "已导出", key))
+            written += 1
+            continue
         if key not in rendered:
             prefetch_keys(idx, max_icons - written)
         seen_lower.add(lower)
         png = rendered[key]
-        file_name = f"icon_{written + 1}.png" if fmt == "theme" else f"{name}.png"
+        file_name = f"icon_{len(color_key_to_file) + 1}.png" if fmt == "theme" else f"{name}.png"
         path = prefix + file_name
         projected = archive.estimated_size + len(png) + 128 + 2 * len(path.encode("utf-8"))
         if byte_cap is not None and projected > byte_cap:
@@ -789,6 +835,7 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
             rows.append((name, "超限省略", key))
             continue
         if icon_info is not None:
+            color_key_to_file[key] = file_name
             ET.SubElement(icon_info, "icon", name=file_name, package=name)
         rows.append((name, "已导出", key))
         written += 1
@@ -901,7 +948,7 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
                     assert home.testzip() is None
             if fmt == "itz":
                 assert not any(n.startswith("fonts/") for n in outer.namelist()), "ITZ 不应包含 fonts/ 目录"
-                for req in ("wallpaper/default_wallpaper.jpg", "wallpaper/default_lock_wallpaper.jpg", "launcher/iconsize.xml", "preview/preview_launcher_0.jpg", "preview/preview_lockscreen_0.jpg", "preview/preview_launcher_1.png", "thumb/thumb_0.png", "thumbnail.png"):
+                for req in ("wallpaper/default_wallpaper.jpg", "wallpaper/default_lock_wallpaper.jpg", "launcher/iconsize.xml", "launcher/xxxhdpi/iconsize.xml", "preview/preview_launcher_0.jpg", "preview/preview_lockscreen_0.jpg", "preview/preview_launcher_1.png", "thumb/thumb_0.png", "thumbnail.png"):
                     assert req in outer.namelist(), f"缺少 {req}"
 
         nested_bytes = outer.read("icons") if cfg["nested"] else None
@@ -920,14 +967,17 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
             n for n in icons.namelist()
             if n.startswith(prefix) and n.endswith(".png") and "/" not in n[len(prefix):]
         ]
-        assert len(png_names) == len(expected_entries), f"图标数不符: {len(png_names)} != {len(expected_entries)}"
         if fmt == "theme":
+            assert 1 <= len(png_names) <= len(expected_entries), f"图标数不符: {len(png_names)} / {len(expected_entries)}"
             idx = ET.fromstring(icons.read("allApps.xml"))
             assert idx.tag == "iconinfo"
-            assert sorted(prefix + e.attrib["name"] for e in idx) == sorted(png_names)
-        elif fmt in ("mtz", "magisk"):
-            tc = ET.fromstring(icons.read("transform_config.xml"))
-            assert tc.tag == "IconTransform", f"transform_config.xml 根节点异常: {tc.tag}"
+            assert len(idx) == len(expected_entries), f"allApps.xml 映射数不符: {len(idx)} != {len(expected_entries)}"
+            assert {prefix + e.attrib["name"] for e in idx} == set(png_names)
+        else:
+            assert len(png_names) == len(expected_entries), f"图标数不符: {len(png_names)} != {len(expected_entries)}"
+            if fmt in ("mtz", "magisk"):
+                tc = ET.fromstring(icons.read("transform_config.xml"))
+                assert tc.tag == "IconTransform", f"transform_config.xml 根节点异常: {tc.tag}"
         for sample_name in (png_names[0], png_names[-1]):
             with Image.open(BytesIO(icons.read(sample_name))) as im:
                 assert im.format == "PNG" and im.size == (size, size) and im.mode == "RGBA"
@@ -935,7 +985,7 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
                     bbox = im.split()[3].getbbox()
                     if bbox:
                         assert min(bbox[0], bbox[1]) >= inset and max(bbox[2], bbox[3]) <= size - inset
-    return len(png_names)
+    return len(expected_entries)
 
 
 def main():
@@ -1049,6 +1099,7 @@ def main():
                     outer.put_bytes("wallpaper/default_wallpaper.jpg", render_wallpaper(1080, 2376, False))
                     outer.put_bytes("wallpaper/default_lock_wallpaper.jpg", lock_wall)
                     outer.put_bytes("launcher/iconsize.xml", VIVO_ICONSIZE, deflate=True)
+                    outer.put_bytes("launcher/xxxhdpi/iconsize.xml", VIVO_ICONSIZE_XXXHDPI, deflate=True)
                     outer.put_bytes("preview/preview_launcher_0.jpg", render_grid(samples, 0, 4, 8, 1080, 2376))
                     outer.put_bytes("preview/preview_lockscreen_0.jpg", lock_wall)
                     full_png = render_grid(samples, 0, 4, 8, 1080, 2376, "PNG")

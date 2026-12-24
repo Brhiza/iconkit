@@ -65,7 +65,10 @@ class ThemeParityTest(unittest.TestCase):
         self.assertEqual(export_themes.ENGINE_VERSION, data["engineVersion"])
         self.assertEqual(export_themes.DEFAULT_COLOR_EDITOR_VERSION, data["defaultColorEditorVersion"])
         self.assertEqual(audit_themes.HWT_HNT_REQUIRED, tuple(data["requiredFiles"]["hwt_hnt"]))
+        self.assertEqual(audit_themes.MTZ_REQUIRED, tuple(data["requiredFiles"]["mtz"]))
+        self.assertEqual(audit_themes.ITZ_REQUIRED, tuple(data["requiredFiles"]["itz"]))
         self.assertEqual(audit_themes.COLOR_REQUIRED, tuple(data["requiredFiles"]["color"]))
+        self.assertEqual(audit_themes.MAGISK_REQUIRED, tuple(data["requiredFiles"]["magisk"]))
         self.assertEqual(audit_themes.FORMAT_MAX_BYTES, theme_vendors.format_max_bytes())
 
     def test_fallback_drawables_exist_in_catalog(self):
@@ -226,6 +229,9 @@ public class JavaExportParity {
                     _icon_keys(java_out, py_fmt),
                     f"Icon entry mismatch for {py_fmt}",
                 )
+                if py_fmt == "theme":
+                    self.assertEqual(py_report["metrics"]["unique_pngs"], java_report["metrics"]["unique_pngs"])
+                    self.assertLess(py_report["metrics"]["unique_pngs"], py_report["metrics"]["icons"])
 
 
 if __name__ == "__main__":

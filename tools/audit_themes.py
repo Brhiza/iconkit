@@ -269,6 +269,7 @@ def _audit_color(outer: ZipFile, names: list[str], label: str, device_color_edit
             inames = set(icons.namelist())
             prefix = "res/drawable-xxhdpi/"
             pngs = {n for n in inames if n.startswith(prefix) and n.endswith(".png") and "/" not in n[len(prefix):]}
+            metrics["unique_pngs"] = len(pngs)
             metrics["icons"] = len(pngs)
             if not pngs:
                 errors.append(f"[{label}:icons] 未找到 {prefix}*.png 图标")
@@ -276,10 +277,14 @@ def _audit_color(outer: ZipFile, names: list[str], label: str, device_color_edit
             if idx is not None:
                 if idx.tag != "iconinfo":
                     errors.append(f"[{label}:icons] allApps.xml 根节点非法：{idx.tag}")
+                metrics["icons"] = len(idx)
                 referenced = {prefix + (el.attrib.get("name") or "") for el in idx}
                 missing = sorted(referenced - pngs)
                 if missing:
                     errors.append(f"[{label}:icons] allApps.xml 引用了不存在的 PNG（前 5 项）：{', '.join(missing[:5])}")
+                orphans = sorted(pngs - referenced)
+                if orphans:
+                    warnings.append(f"[{label}:icons] 存在 {len(orphans)} 个未被 allApps.xml 引用的孤立 PNG（前 5 项）：{', '.join(orphans[:5])}")
                 pkgs_lower = {el.attrib["package"].lower() for el in idx if el.attrib.get("package")}
                 _check_vendor_aliases(pkgs_lower, COLOROS_ALIASES, "ColorOS", f"{label}:icons", warnings)
 
@@ -308,6 +313,8 @@ def _audit_itz(outer: ZipFile, names: list[str], label: str, errors: list[str], 
             errors.append(f"[{label}] 缺少必备文件：{req}")
     if "launcher/iconsize.xml" in name_set:
         _parse_xml(outer, "launcher/iconsize.xml", label, errors)
+    if "launcher/xxxhdpi/iconsize.xml" in name_set:
+        _parse_xml(outer, "launcher/xxxhdpi/iconsize.xml", label, errors)
     pngs = [n for n in names if n.startswith("icons/") and n.endswith(".png") and "/" not in n[len("icons/"):]]
     metrics["icons"] = len(pngs)
     if not pngs:

@@ -153,6 +153,10 @@
           "com.mi.globalbrowser"
         ],
         [
+          "com.android.browser",
+          "com.miui.browser"
+        ],
+        [
           "com.android.providers.downloads.ui",
           "com.android.providers.downloads"
         ],
@@ -368,6 +372,10 @@
         [
           "com.huawei.ar.measure",
           "com.hihonor.ar.measure"
+        ],
+        [
+          "com.huawei.hicloud",
+          "com.hihonor.hncloud"
         ]
       ],
       "fallbacks": [
@@ -440,6 +448,11 @@
           "target": "com.hihonor.ar.measure",
           "drawable": "icon9c1e1240",
           "always": false
+        },
+        {
+          "target": "com.hihonor.hncloud",
+          "drawable": "icon891a20f7",
+          "always": false
         }
       ]
     },
@@ -472,6 +485,14 @@
         [
           "com.vivo.space",
           "com.vivo.tips"
+        ],
+        [
+          "com.android.dialer",
+          "com.android.dialer.BBKTwelveKeyDialer"
+        ],
+        [
+          "com.android.dialer.DialtactsActivity",
+          "com.android.dialer.BBKTwelveKeyDialer"
         ]
       ],
       "fallbacks": [
@@ -684,6 +705,7 @@
       "wallpaper/default_wallpaper.jpg",
       "wallpaper/default_lock_wallpaper.jpg",
       "launcher/iconsize.xml",
+      "launcher/xxxhdpi/iconsize.xml",
       "preview/preview_launcher_0.jpg",
       "preview/preview_lockscreen_0.jpg",
       "preview/preview_launcher_1.png",

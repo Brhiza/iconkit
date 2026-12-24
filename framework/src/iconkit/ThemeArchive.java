@@ -30,6 +30,14 @@ public final class ThemeArchive {
             + "  <Config name=\"SupportLayerIcon\" value=\"false\"/>\n"
             + "  <Config name=\"UseDynamicIcon\" value=\"false\"/>\n"
             + "  <Config name=\"ConfigIconMask\" value=\"M100 63.2218C100 73.8128 100 79.1083 98.1974 84.809C95.9321 91.0327 91.0295 95.9353 84.8058 98.2006C79.7827 99.7891 75.0686 99.9776 66.7731 100H50H33.2269C24.9314 99.9776 20.2173 99.7891 15.1942 98.2006C8.97051 95.9353 4.06795 91.0327 1.80256 84.809C0 79.1083 0 73.8128 0 63.2218V50V36.7782C0 26.1872 0 20.8917 1.80256 15.191C4.06795 8.96731 8.97051 4.06474 15.1942 1.79936C20.2173 0.210897 24.9314 0.0224359 33.2269 0H50H66.7731C75.0686 0.0224359 79.7827 0.210897 84.8058 1.79936C91.0295 4.06474 95.9321 8.96731 98.1974 15.191C100 20.8917 100 26.1872 100 36.7782V50V63.2218Z\"/>\n"
+            + "  <PointsMapping>\n"
+            + "    <Point fromX=\"0.0\" fromY=\"0.0\" toX=\"9.0\" toY=\"9.0\"/>\n"
+            + "    <Point fromX=\"0.0\" fromY=\"90.0\" toX=\"9.0\" toY=\"81.0\"/>\n"
+            + "    <Point fromX=\"90.0\" fromY=\"90.0\" toX=\"81.0\" toY=\"81.0\"/>\n"
+            + "    <Point fromX=\"90.0\" fromY=\"0.0\" toX=\"81.0\" toY=\"9.0\"/>\n"
+            + "  </PointsMapping>\n"
+            + "  <OverridedIrregularContentWidth value=\"54dp\"/>\n"
+            + "  <OverridedIrregularContentHeight value=\"54dp\"/>\n"
             + "</IconTransform>\n";
     private static final String HUAWEI_UNLOCK =
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
@@ -40,8 +48,8 @@ public final class ThemeArchive {
     private static final String VIVO_ICONSIZE =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             + "<ICONSIZE>\n"
-            + "  <width>52</width>\n"
-            + "  <height>52</height>\n"
+            + "  <width>63</width>\n"
+            + "  <height>63</height>\n"
             + "  <leftoffset>0</leftoffset>\n"
             + "  <topoffset>0</topoffset>\n"
             + "  <foldericonwidth>46</foldericonwidth>\n"
@@ -50,7 +58,37 @@ public final class ThemeArchive {
             + "  <folderpreviewrow>3</folderpreviewrow>\n"
             + "  <folderpreviewpadding>0</folderpreviewpadding>\n"
             + "  <version>1</version>\n"
+            + "  <supporticonraduischange>1</supporticonraduischange>\n"
+            + "  <variableiconradiusthemenum>1</variableiconradiusthemenum>\n"
+            + "  <defaultvariableiconradius>48</defaultvariableiconradius>\n"
+            + "  <variableiconminradius>12</variableiconminradius>\n"
+            + "  <variableiconmaxradius>99</variableiconmaxradius>\n"
+            + "  <roundiconradius>99</roundiconradius>\n"
             + "  <folder_color>#80f7f7f7</folder_color>\n"
+            + "  <originostheme>1</originostheme>\n"
+            + "</ICONSIZE>\n";
+    private static final String VIVO_ICONSIZE_XXXHDPI =
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            + "<ICONSIZE>\n"
+            + "  <width>52</width>\n"
+            + "  <height>52</height>\n"
+            + "  <leftoffset>0</leftoffset>\n"
+            + "  <topoffset>0</topoffset>\n"
+            + "  <foldericonwidth>42</foldericonwidth>\n"
+            + "  <foldericonheight>42</foldericonheight>\n"
+            + "  <folderpreviewcolumn>3</folderpreviewcolumn>\n"
+            + "  <folderpreviewrow>3</folderpreviewrow>\n"
+            + "  <folderpreviewpadding>0</folderpreviewpadding>\n"
+            + "  <version>1</version>\n"
+            + "  <supporticonraduischange>1</supporticonraduischange>\n"
+            + "  <variableiconradiusthemenum>1</variableiconradiusthemenum>\n"
+            + "  <defaultvariableiconradius>66</defaultvariableiconradius>\n"
+            + "  <variableiconminradius>12</variableiconminradius>\n"
+            + "  <variableiconmaxradius>132</variableiconmaxradius>\n"
+            + "  <roundiconradius>132</roundiconradius>\n"
+            + "  <shape>1</shape>\n"
+            + "  <folder_color>#80f7f7f7</folder_color>\n"
+            + "  <originostheme>1</originostheme>\n"
             + "</ICONSIZE>\n";
 
     private static final long MIB = 1024L * 1024L;
@@ -584,10 +622,13 @@ public final class ThemeArchive {
                                           List<Map.Entry<String, String>> pending,
                                           List<String> batchKeys, Renderer renderer,
                                           ByteArrayOutputStream buffer, StringBuilder index,
+                                          Map<String, String> colorKeyToFile,
                                           long iconByteCap, BooleanSupplier cancelled,
                                           int[] counters) throws IOException {
         if (pending.isEmpty()) return false;
-        renderer.prepareBatch(batchKeys);
+        if (!batchKeys.isEmpty()) {
+            renderer.prepareBatch(batchKeys);
+        }
         boolean hitByteLimit = false;
         for (Map.Entry<String, String> item : pending) {
             if (cancelled != null && cancelled.getAsBoolean()) {
@@ -598,10 +639,19 @@ public final class ThemeArchive {
                 continue;
             }
             String itemName = item.getKey();
-            String file = format == Format.COLOR ? "icon_" + (counters[0] + 1) + ".png" : itemName + ".png";
+            String drawableKey = item.getValue();
+            if (format == Format.COLOR) {
+                String sharedFile = colorKeyToFile.get(drawableKey);
+                if (sharedFile != null) {
+                    index.append("  <icon name=\"").append(sharedFile).append("\" package=\"").append(itemName).append("\"/>\n");
+                    counters[0]++;
+                    continue;
+                }
+            }
+            String file = format == Format.COLOR ? "icon_" + (colorKeyToFile.size() + 1) + ".png" : itemName + ".png";
             String path = format.prefix + file;
             buffer.reset();
-            renderer.icon(item.getValue(), buffer);
+            renderer.icon(drawableKey, buffer);
             byte[] png = buffer.toByteArray();
             long projected = z.size() + png.length + 128L + path.getBytes(StandardCharsets.UTF_8).length * 2L;
             if (iconByteCap != Long.MAX_VALUE && projected > iconByteCap) {
@@ -615,6 +665,7 @@ public final class ThemeArchive {
                 continue;
             }
             if (format == Format.COLOR) {
+                colorKeyToFile.put(drawableKey, file);
                 index.append("  <icon name=\"").append(file).append("\" package=\"").append(itemName).append("\"/>\n");
             }
             counters[0]++;
@@ -635,6 +686,7 @@ public final class ThemeArchive {
                 ? Long.MAX_VALUE
                 : Math.max(0L, maxArchiveBytes - xmlReserve);
         Set<String> seenLower = new HashSet<>();
+        Map<String, String> colorKeyToFile = format == Format.COLOR ? new HashMap<>() : null;
         StringBuilder index = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iconinfo>\n");
         ByteArrayOutputStream buffer = new ByteArrayOutputStream(32768);
         int[] counters = new int[3]; // written, caseSkipped, limitSkipped
@@ -660,10 +712,12 @@ public final class ThemeArchive {
                 continue;
             }
             pending.add(entry);
-            batchKeys.add(entry.getValue());
+            if (colorKeyToFile == null || !colorKeyToFile.containsKey(entry.getValue())) {
+                batchKeys.add(entry.getValue());
+            }
             if (pending.size() >= 12) {
                 hitLimit = flushIconBatch(z, format, pending, batchKeys, renderer, buffer, index,
-                        iconByteCap, cancelled, counters);
+                        colorKeyToFile, iconByteCap, cancelled, counters);
             }
         }
         if (!pending.isEmpty()) {
@@ -673,7 +727,7 @@ public final class ThemeArchive {
                 batchKeys.clear();
             } else {
                 flushIconBatch(z, format, pending, batchKeys, renderer, buffer, index,
-                        iconByteCap, cancelled, counters);
+                        colorKeyToFile, iconByteCap, cancelled, counters);
             }
         }
         if (format == Format.COLOR) {
@@ -798,6 +852,8 @@ public final class ThemeArchive {
                 requirePutBytes(outer, "wallpaper/default_lock_wallpaper.jpg", lockWall, false);
                 requirePutBytes(outer, "launcher/iconsize.xml",
                         VIVO_ICONSIZE.getBytes(StandardCharsets.UTF_8), true);
+                requirePutBytes(outer, "launcher/xxxhdpi/iconsize.xml",
+                        VIVO_ICONSIZE_XXXHDPI.getBytes(StandardCharsets.UTF_8), true);
                 requirePutBytes(outer, "preview/preview_launcher_0.jpg",
                         renderPreview(renderer, 0, 4, 8, 1080, 2376, false), false);
                 requirePutBytes(outer, "preview/preview_lockscreen_0.jpg", lockWall, false);
