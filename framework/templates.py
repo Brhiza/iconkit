@@ -44,6 +44,8 @@ def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
     app = ET.SubElement(manifest, 'application', {
         NS + 'label': product.custom,
         NS + 'allowBackup': 'false',
+        NS + 'usesCleartextTraffic': 'false',
+        NS + 'resizeableActivity': 'true',
         NS + 'icon': '@mipmap/ic_launcher',
         NS + 'theme': '@android:style/Theme.Material.Light.Dialog.Alert',
     })
