@@ -259,8 +259,11 @@ internal class ToastAppState(
     var wallpaperPaletteColors by mutableStateOf<List<Int>>(emptyList())
         private set
 
+    val isGlassPack: Boolean
+        get() = "glass" == Product.STYLE
+
     val liveSystemWallpaperActive: Boolean
-        get() = !picking && activeSubPage == null && effectiveNeedsDarkPreview() &&
+        get() = !picking && activeSubPage == null && effectiveShowcaseActive() &&
             previewBackdropMode == PreviewBackdropMode.SYSTEM
 
     // Export background job state
@@ -854,6 +857,12 @@ internal class ToastAppState(
         liveToneDraft = IconTone.DEFAULT.copy(scale = cur.scale)
     }
 
+    fun resetGlassStudioDraft() {
+        val curTone = effectiveGlobalTone()
+        liveBackdropDraft = IconBackdrop.HYPER_GLASS.copy(official = false, local = false)
+        liveToneDraft = IconTone.DEFAULT.copy(scale = curTone.scale, fgStyle = IconTone.FG_FROSTED_WHITE)
+    }
+
     fun updateBackdropDraft(next: IconBackdrop) {
         liveBackdropDraft = next
     }
@@ -888,6 +897,13 @@ internal class ToastAppState(
 
     fun effectiveNeedsDarkPreview(): Boolean =
         IconBackdrop.needsDarkPreview(effectiveBackdrop(), effectiveGlobalTone())
+
+    fun effectiveShowcaseActive(): Boolean =
+        effectiveNeedsDarkPreview() ||
+            (isGlassPack && inlineAppearanceTab != null && inlineAppearanceTab != AppearanceTab.SIZE)
+
+    fun showcaseUsesLightText(): Boolean =
+        effectiveShowcaseActive() && previewBackdropMode != PreviewBackdropMode.LIGHT
 
     fun needsDarkPreviewFor(key: String?): Boolean =
         useDarkShowcase(effectiveBackdropFor(key), effectiveToneFor(key))
@@ -1080,6 +1096,103 @@ internal class ToastAppState(
             }
         }
         toast("已按当前壁纸配色")
+    }
+
+    fun applyGlassWallpaperHarmony() {
+        val primary = wallpaperPaletteColors.firstOrNull()
+        if (primary == null) {
+            toast("暂时无法获取壁纸主色")
+            return
+        }
+        ensureAppearanceDraftInitialized()
+        val curBackdrop = effectiveBackdrop()
+        val curTone = effectiveGlobalTone()
+        val brightBg = IconBackdrop.relativeLuminance(primary) > 0.48
+        val brightColor = if (brightBg) {
+            val hsv = FloatArray(3)
+            android.graphics.Color.colorToHSV(primary, hsv)
+            hsv[2] = hsv[2].coerceAtLeast(0.78f)
+            android.graphics.Color.HSVToColor(hsv)
+        } else {
+            val hsv = FloatArray(3)
+            android.graphics.Color.colorToHSV(primary, hsv)
+            if (hsv[2] < 0.72f) hsv[2] = 0.84f
+            android.graphics.Color.HSVToColor(hsv)
+        }
+        when {
+            !curBackdrop.hasPlate() -> {
+                updateToneDraft(
+                    curTone.copy(
+                        fgStyle = IconTone.FG_MONO_CUSTOM,
+                        fgCustomColor = brightColor,
+                        fgTint = 68,
+                        fgEmboss = 48,
+                        fgGlow = if (brightBg) 0 else 28,
+                        fgShadow = if (brightBg) 28 else 36,
+                    ),
+                )
+            }
+            curBackdrop.isGlass() -> {
+                updateBackdropDraft(
+                    curBackdrop.copy(
+                        glassTint = IconBackdrop.GLASS_TINT_CUSTOM,
+                        customColor = primary,
+                        fillOpacity = if (curBackdrop.fillOpacity < 26) 36 else curBackdrop.fillOpacity,
+                    ),
+                )
+                updateToneDraft(
+                    curTone.copy(
+                        fgStyle = if (brightBg) IconTone.FG_MONO_CHARCOAL else IconTone.FG_FROSTED_WHITE,
+                        fgOpacity = 100,
+                    ),
+                )
+            }
+            curBackdrop.isOutline() -> {
+                updateBackdropDraft(
+                    curBackdrop.copy(
+                        glassTint = IconBackdrop.GLASS_TINT_CUSTOM,
+                        customColor = brightColor,
+                        ambientGlow = curBackdrop.ambientGlow.coerceAtLeast(68),
+                        fillOpacity = curBackdrop.fillOpacity.coerceAtLeast(24),
+                    ),
+                )
+                updateToneDraft(
+                    curTone.copy(
+                        fgStyle = IconTone.FG_MONO_CUSTOM,
+                        fgCustomColor = brightColor,
+                        fgTint = 72,
+                        fgGlow = 42,
+                    ),
+                )
+            }
+            curBackdrop.style == IconBackdrop.STYLE_DARK -> {
+                updateBackdropDraft(curBackdrop.copy(ambientGlow = curBackdrop.ambientGlow.coerceAtLeast(64)))
+                updateToneDraft(
+                    curTone.copy(
+                        fgStyle = IconTone.FG_MONO_CUSTOM,
+                        fgCustomColor = brightColor,
+                        fgTint = 64,
+                        fgGlow = 48,
+                        fgEmboss = 36,
+                    ),
+                )
+            }
+            else -> {
+                updateBackdropDraft(
+                    curBackdrop.copy(
+                        brandMode = IconBackdrop.BRAND_MODE_CUSTOM,
+                        customColor = primary,
+                    ),
+                )
+                updateToneDraft(
+                    curTone.copy(
+                        fgStyle = if (brightBg) IconTone.FG_MONO_CHARCOAL else IconTone.FG_MONO_WHITE,
+                        fgOpacity = 100,
+                    ),
+                )
+            }
+        }
+        toast("已按当前壁纸协同配色")
     }
 
     fun saveCurrentAppearancePreset(name: String): Boolean {

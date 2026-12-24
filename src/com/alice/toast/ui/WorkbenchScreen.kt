@@ -402,6 +402,66 @@ private fun StyleQuickBar(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+    if (state.isGlassPack) {
+        item(key = "glass_style") {
+            val styleLabel = shortGlassStyleLabel(backdrop, global)
+            val active = backdrop.isEnabled || global.hasColorOrFx() ||
+                (state.inlineAppearanceTab != null && state.inlineAppearanceTab != AppearanceTab.SIZE)
+            OrangeChip(
+                label = "风格 · $styleLabel",
+                selected = active,
+                enabled = !state.exportBusy,
+                minHeight = 32.dp,
+                onClick = {
+                    state.selectedApp = null
+                    state.selectedIcon = null
+                    state.openInlineAppearance(AppearanceTab.BACKDROP)
+                },
+            )
+        }
+        item(key = "size") {
+            val scaleChanged = global.scale != IconTone.DEFAULT_SCALE
+            val active = scaleChanged || state.inlineAppearanceTab == AppearanceTab.SIZE
+            OrangeChip(
+                label = if (scaleChanged) "大小 · ${global.scale}%" else "大小",
+                selected = active,
+                enabled = !state.exportBusy,
+                minHeight = 32.dp,
+                onClick = {
+                    state.selectedApp = null
+                    state.selectedIcon = null
+                    state.openInlineAppearance(AppearanceTab.SIZE)
+                },
+            )
+        }
+        item(key = "wallpaper") {
+            val shortMode = when (state.previewBackdropMode) {
+                PreviewBackdropMode.SYSTEM -> "系统"
+                PreviewBackdropMode.CUSTOM -> "相册"
+                PreviewBackdropMode.PRESET -> "深蓝"
+                PreviewBackdropMode.LIGHT -> "浅雾"
+            }
+            OrangeChip(
+                label = "壁纸 · $shortMode",
+                selected = state.previewBackdropMode != PreviewBackdropMode.PRESET,
+                minHeight = 32.dp,
+                onClick = {
+                    when (state.previewBackdropMode) {
+                        PreviewBackdropMode.SYSTEM -> {
+                            if (state.customWallpaperBitmap != null) {
+                                state.setPreviewBackdropModeValue(PreviewBackdropMode.CUSTOM)
+                            } else {
+                                state.setPreviewBackdropModeValue(PreviewBackdropMode.PRESET)
+                            }
+                        }
+                        PreviewBackdropMode.CUSTOM -> state.setPreviewBackdropModeValue(PreviewBackdropMode.PRESET)
+                        PreviewBackdropMode.PRESET -> state.setPreviewBackdropModeValue(PreviewBackdropMode.LIGHT)
+                        PreviewBackdropMode.LIGHT -> state.setPreviewBackdropModeValue(PreviewBackdropMode.SYSTEM)
+                    }
+                },
+            )
+        }
+    } else {
         if (Product.BACKDROP) {
             item(key = "backdrop") {
                 val active = backdrop.isEnabled || state.inlineAppearanceTab == AppearanceTab.BACKDROP
@@ -465,12 +525,14 @@ private fun StyleQuickBar(
                                 }
                             }
                             PreviewBackdropMode.CUSTOM -> state.setPreviewBackdropModeValue(PreviewBackdropMode.PRESET)
-                            PreviewBackdropMode.PRESET -> state.setPreviewBackdropModeValue(PreviewBackdropMode.SYSTEM)
+                            PreviewBackdropMode.PRESET -> state.setPreviewBackdropModeValue(PreviewBackdropMode.LIGHT)
+                            PreviewBackdropMode.LIGHT -> state.setPreviewBackdropModeValue(PreviewBackdropMode.SYSTEM)
                         }
                     },
                 )
             }
         }
+    }
         if (!state.seriesIcons.isEmpty()) {
             item(key = "series") {
                 OrangeChip(
@@ -619,7 +681,7 @@ private fun MyAppsContent(
                 }
             }
             else -> {
-                val useGlassWall = state.effectiveNeedsDarkPreview()
+                val useGlassWall = state.effectiveShowcaseActive()
                 val showcaseShape = G2RoundedCornerShape(22.dp)
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     val listBody: @Composable () -> Unit = {
@@ -713,7 +775,10 @@ private fun MyAppsContent(
                             val isSelected = state.selectedApp?.id == app.id && isExpanded
                             val isChecked = app.id in selectedIds
                             val rowBackdrop = state.effectiveBackdropFor(key)
-                            val rowGlass = useGlassWall && key != null && useDarkShowcase(rowBackdrop, tone)
+                            val rowGlass = useGlassWall && key != null && (
+                                useDarkShowcase(rowBackdrop, tone) ||
+                                    (state.isGlassPack && state.inlineAppearanceTab != null && state.inlineAppearanceTab != AppearanceTab.SIZE)
+                                )
                             val clickMod = Modifier.combinedClickable(
                                 onClick = {
                                     if (multiSelect) {
@@ -1037,8 +1102,9 @@ private fun LibraryContent(
             }
             else -> {
                 val activeBackdrop = state.effectiveBackdrop()
-                val useGlassWall = state.effectiveNeedsDarkPreview() &&
+                val useGlassWall = state.effectiveShowcaseActive() &&
                     !(state.libraryMode == LibraryMode.SMARTISAN && !activeBackdrop.official && !state.effectiveGlobalTone().official)
+                val lightText = state.showcaseUsesLightText()
                 val showcaseShape = G2RoundedCornerShape(22.dp)
                 val gridBody: @Composable () -> Unit = {
                     LazyVerticalGrid(
@@ -1097,8 +1163,8 @@ private fun LibraryContent(
                                 OrangeText(
                                     text = icon.shortLabel,
                                     fontSize = 11.sp,
-                                    color = if (useGlassWall) Color.White else colors.textPrimary,
-                                    style = if (useGlassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
+                                    color = if (useGlassWall && lightText) Color.White else colors.textPrimary,
+                                    style = if (useGlassWall && lightText) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     textAlign = TextAlign.Center,
@@ -1116,7 +1182,11 @@ private fun LibraryContent(
                             .fillMaxWidth()
                             .weight(1f)
                             .clip(showcaseShape)
-                            .border(1.dp, Color.White.copy(alpha = 0.14f), showcaseShape),
+                            .border(
+                                1.dp,
+                                if (lightText) Color.White.copy(alpha = 0.14f) else colors.divider,
+                                showcaseShape,
+                            ),
                         contentAlignment = Alignment.TopStart,
                     ) {
                         gridBody()

@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -108,6 +109,8 @@ internal val BACKDROP_QUICK_PRESETS = listOf(
 internal val GLASS_TINTS = listOf(
     "清透" to IconBackdrop.GLASS_TINT_CLEAR,
     "冰蓝" to IconBackdrop.GLASS_TINT_ICE,
+    "极光" to IconBackdrop.GLASS_TINT_AURORA,
+    "乳霜" to IconBackdrop.GLASS_TINT_FROST,
     "烟熏" to IconBackdrop.GLASS_TINT_SMOKE,
     "微染" to IconBackdrop.GLASS_TINT_BRAND,
     "自选色" to IconBackdrop.GLASS_TINT_CUSTOM,
@@ -164,6 +167,158 @@ internal val CORNER_PRESETS = listOf(
 )
 
 internal val SIZE_QUICK_PRESETS = listOf(80, 90, 100, 110, 120)
+
+internal enum class GlassLookCategory(val label: String) {
+    ALL("全部"),
+    GLASS("通透"),
+    DARK("暗夜"),
+    SOLID("纯彩"),
+    FRAMELESS("无底"),
+}
+
+internal data class GlassLookPreset(
+    val id: String,
+    val name: String,
+    val category: GlassLookCategory,
+    val backdrop: IconBackdrop,
+    val tone: IconTone,
+    val darkCardStage: Boolean = true,
+) {
+    fun matches(curBackdrop: IconBackdrop, curTone: IconTone): Boolean {
+        if (!backdrop.matchesPreset(curBackdrop)) return false
+        val expectedFg = tone.fgStyle
+        val actualFg = if (curBackdrop.isGlass() && expectedFg == IconTone.FG_FROSTED_WHITE &&
+            curTone.fgStyle == IconTone.FG_AUTO
+        ) {
+            IconTone.FG_FROSTED_WHITE
+        } else {
+            curTone.fgStyle
+        }
+        return actualFg == expectedFg &&
+            curTone.fgOpacity == tone.fgOpacity &&
+            curTone.fgEmboss == tone.fgEmboss &&
+            curTone.fgGlow == tone.fgGlow &&
+            curTone.fgShadow == tone.fgShadow &&
+            (expectedFg != IconTone.FG_MONO_CUSTOM ||
+                (curTone.fgCustomColor == tone.fgCustomColor && curTone.fgTint == tone.fgTint))
+    }
+
+    fun applyTo(curBackdrop: IconBackdrop, curTone: IconTone): Pair<IconBackdrop, IconTone> {
+        val nextBd = backdrop.copy(official = curBackdrop.official, local = curBackdrop.local)
+        val nextTone = tone.copy(
+            brightness = curTone.brightness,
+            warmth = curTone.warmth,
+            saturation = curTone.saturation,
+            contrast = curTone.contrast,
+            scale = curTone.scale,
+            official = curTone.official,
+            local = curTone.local,
+        )
+        return nextBd to nextTone
+    }
+}
+
+private fun glassTone(
+    fgStyle: Int,
+    fgOpacity: Int = 100,
+    fgTint: Int = IconTone.DEFAULT_FG_TINT,
+    fgCustomColor: Int = IconBackdrop.DEFAULT_CUSTOM_COLOR,
+    fgEmboss: Int = 0,
+    fgGlow: Int = 0,
+    fgShadow: Int = IconTone.FG_SHADOW_AUTO,
+): IconTone = IconTone.DEFAULT.copy(
+    fgStyle = fgStyle,
+    fgOpacity = fgOpacity,
+    fgTint = fgTint,
+    fgCustomColor = fgCustomColor,
+    fgEmboss = fgEmboss,
+    fgGlow = fgGlow,
+    fgShadow = fgShadow,
+)
+
+internal val GLASS_LOOK_PRESETS = listOf(
+    // 通透 (5)
+    GlassLookPreset("liquid_ice", "液态冰晶", GlassLookCategory.GLASS, IconBackdrop.HYPER_GLASS, glassTone(IconTone.FG_FROSTED_WHITE), darkCardStage = true),
+    GlassLookPreset("crystal_caustics", "水晶焦散", GlassLookCategory.GLASS, IconBackdrop.CRYSTAL_CAUSTICS, glassTone(IconTone.FG_FROSTED_WHITE, fgEmboss = 58, fgShadow = 58), darkCardStage = true),
+    GlassLookPreset("aurora_glass", "极光琉璃", GlassLookCategory.GLASS, IconBackdrop.AURORA_GLASS, glassTone(IconTone.FG_FROSTED_WHITE, fgEmboss = 36, fgShadow = 52), darkCardStage = true),
+    GlassLookPreset("clear_original", "清透原彩", GlassLookCategory.GLASS, IconBackdrop.CLEAR_GLASS, glassTone(IconTone.FG_ORIGINAL), darkCardStage = true),
+    GlassLookPreset("frost_glass", "乳霜磨砂", GlassLookCategory.GLASS, IconBackdrop.FROST_GLASS, glassTone(IconTone.FG_ORIGINAL, fgShadow = 22), darkCardStage = false),
+    // 暗夜 (4)
+    GlassLookPreset("smoke_glass", "烟熏暗玻", GlassLookCategory.DARK, IconBackdrop.SMOKE_GLASS, glassTone(IconTone.FG_FROSTED_WHITE), darkCardStage = true),
+    GlassLookPreset("obsidian_glow", "黑曜流光", GlassLookCategory.DARK, IconBackdrop.OBSIDIAN_SQUIRCLE, glassTone(IconTone.FG_ORIGINAL, fgShadow = 58), darkCardStage = true),
+    GlassLookPreset("neon_frame", "霓虹细框", GlassLookCategory.DARK, IconBackdrop.NEON_FRAME, glassTone(IconTone.FG_ORIGINAL, fgGlow = 32, fgShadow = 28), darkCardStage = true),
+    GlassLookPreset("obsidian_white", "暗夜纯白", GlassLookCategory.DARK, IconBackdrop.OBSIDIAN_MONO, glassTone(IconTone.FG_MONO_WHITE, fgOpacity = 96, fgShadow = 45), darkCardStage = true),
+    // 纯彩 (4)
+    GlassLookPreset("ceramic_white", "纯白陶瓷", GlassLookCategory.SOLID, IconBackdrop.CERAMIC_SQUIRCLE, glassTone(IconTone.FG_ORIGINAL, fgShadow = 18), darkCardStage = false),
+    GlassLookPreset("pastel_soft", "柔彩淡雅", GlassLookCategory.SOLID, IconBackdrop.PASTEL_SQUIRCLE, glassTone(IconTone.FG_ORIGINAL, fgShadow = 18), darkCardStage = false),
+    GlassLookPreset("monet_plate", "莫奈纯色", GlassLookCategory.SOLID, IconBackdrop.MONET_PLATE, glassTone(IconTone.FG_MONO_WHITE, fgEmboss = 28, fgShadow = 26), darkCardStage = false),
+    GlassLookPreset("light_mix", "浅色混搭", GlassLookCategory.SOLID, IconBackdrop.LIGHT_ADAPTIVE, glassTone(IconTone.FG_AUTO), darkCardStage = false),
+    // 无底 (5)
+    GlassLookPreset("bare_original", "无底原彩", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_ORIGINAL), darkCardStage = false),
+    GlassLookPreset("bare_white", "无底纯白", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_MONO_WHITE, fgOpacity = 100, fgEmboss = 48, fgShadow = 35), darkCardStage = true),
+    GlassLookPreset("bare_charcoal", "无底深炭", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_MONO_CHARCOAL, fgOpacity = 100, fgEmboss = 30, fgShadow = 18), darkCardStage = false),
+    GlassLookPreset("bare_neon", "无底霓虹", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_ORIGINAL, fgOpacity = 100, fgEmboss = 28, fgGlow = 72, fgShadow = 0), darkCardStage = true),
+    GlassLookPreset("bare_monet", "无底莫奈", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_MONO_CUSTOM, fgTint = 56, fgCustomColor = 0xFF5B8DEF.toInt(), fgOpacity = 100, fgEmboss = 50, fgGlow = 0, fgShadow = 28), darkCardStage = false),
+)
+
+internal fun shortGlassStyleLabel(backdrop: IconBackdrop, tone: IconTone): String {
+    GLASS_LOOK_PRESETS.firstOrNull { it.matches(backdrop, tone) }?.let { return it.name }
+    if (!backdrop.hasPlate()) {
+        val fgTag = tone.foregroundTag()
+        return if (fgTag.isNotEmpty()) "无底·$fgTag" else "无底原彩"
+    }
+    val bd = backdrop.styleName()
+    val fg = tone.foregroundTag()
+    return if (fg.isNotEmpty() && (bd.length + fg.length <= 6)) "$bd·$fg" else bd
+}
+
+internal data class GlassContrastFix(
+    val message: String,
+    val actionLabel: String,
+    val fixTone: (IconTone) -> IconTone,
+)
+
+internal fun detectGlassContrastWarning(backdrop: IconBackdrop, tone: IconTone): GlassContrastFix? {
+    if (!backdrop.hasPlate()) return null
+    val fgStyle = tone.resolvedFgStyle(backdrop)
+    val plateIsLight = when {
+        backdrop.isGlass() && backdrop.glassTint == IconBackdrop.GLASS_TINT_FROST && backdrop.fillOpacity >= 40 -> true
+        backdrop.style == IconBackdrop.STYLE_BRAND &&
+            (backdrop.brandMode == IconBackdrop.BRAND_MODE_WHITE || backdrop.brandMode == IconBackdrop.BRAND_MODE_TINT) -> true
+        backdrop.style == IconBackdrop.STYLE_BRAND &&
+            backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM &&
+            IconBackdrop.relativeLuminance(backdrop.customColor) > 0.62 -> true
+        else -> false
+    }
+    val plateIsDark = when {
+        backdrop.style == IconBackdrop.STYLE_DARK -> true
+        backdrop.isGlass() && backdrop.glassTint == IconBackdrop.GLASS_TINT_SMOKE && backdrop.fillOpacity >= 38 -> true
+        backdrop.isGlass() && backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM &&
+            backdrop.fillOpacity >= 38 && IconBackdrop.relativeLuminance(backdrop.customColor) < 0.14 -> true
+        backdrop.style == IconBackdrop.STYLE_BRAND &&
+            backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM &&
+            IconBackdrop.relativeLuminance(backdrop.customColor) < 0.14 -> true
+        backdrop.isOutline() && backdrop.fillOpacity >= 40 -> true
+        else -> false
+    }
+    val fgIsLight = fgStyle == IconTone.FG_MONO_WHITE || fgStyle == IconTone.FG_FROSTED_WHITE ||
+        (fgStyle == IconTone.FG_MONO_CUSTOM && IconBackdrop.relativeLuminance(tone.fgCustomColor) > 0.72)
+    val fgIsDark = fgStyle == IconTone.FG_MONO_CHARCOAL ||
+        (fgStyle == IconTone.FG_MONO_CUSTOM && IconBackdrop.relativeLuminance(tone.fgCustomColor) < 0.10)
+    return when {
+        plateIsLight && fgIsLight -> GlassContrastFix(
+            message = "浅色底板配浅色前景易隐身",
+            actionLabel = "切深炭",
+            fixTone = { it.copy(fgStyle = IconTone.FG_MONO_CHARCOAL, fgOpacity = 100) },
+        )
+        plateIsDark && fgIsDark -> GlassContrastFix(
+            message = "深色底板配深色前景易隐身",
+            actionLabel = "切霜白",
+            fixTone = { it.copy(fgStyle = IconTone.FG_FROSTED_WHITE, fgOpacity = 100) },
+        )
+        else -> null
+    }
+}
 
 internal fun shortToneLabel(tone: IconTone): String {
     val fgTag = tone.foregroundTag()
@@ -262,7 +417,7 @@ internal fun BackdropSectionTitle(label: String) {
 @Composable
 internal fun BackdropChoiceRow(options: List<Pair<String, Int>>, selected: Int, onSelect: (Int) -> Unit) {
     FlowRow(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -316,6 +471,7 @@ internal fun BackdropColorPicker(
     selected: Int,
     defaultColor: Int = IconBackdrop.DEFAULT_CUSTOM_COLOR,
     wallpaperColors: List<Int> = emptyList(),
+    compact: Boolean = false,
     onSelect: (Int) -> Unit,
 ) {
     val colors = OrangeTheme.colors
@@ -324,6 +480,7 @@ internal fun BackdropColorPicker(
     val defHsv = FloatArray(3)
     android.graphics.Color.colorToHSV(defaultColor, defHsv)
     var savedHue by remember { mutableFloatStateOf(hsv[0]) }
+    var expandHsv by remember(compact) { mutableStateOf(!compact) }
     if (hsv[1] > 0.02f) savedHue = hsv[0]
     val displayHue = if (hsv[1] > 0.02f) hsv[0] else savedHue
 
@@ -375,7 +532,10 @@ internal fun BackdropColorPicker(
             onSelect(swatch)
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (compact) Modifier.clickable { expandHsv = !expandHsv } else Modifier)
+                .padding(top = 6.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -386,21 +546,29 @@ internal fun BackdropColorPicker(
                     .border(1.dp, colors.textPrimary.copy(alpha = .24f), CircleShape),
             )
             OrangeText(
-                String.format("#%06X", selected and 0xFFFFFF),
+                if (compact) "自调色值 ${String.format("#%06X", selected and 0xFFFFFF)}"
+                else String.format("#%06X", selected and 0xFFFFFF),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = colors.textSecondary,
+                color = if (compact) colors.primary else colors.textSecondary,
+                modifier = if (compact) Modifier.weight(1f) else Modifier,
             )
+            if (compact) {
+                if (expandHsv) ToastChevronUpIcon(size = 14.dp, tint = colors.primary)
+                else ToastChevronDownIcon(size = 14.dp, tint = colors.primary)
+            }
         }
-        ToneSliderRow("色相", "${displayHue.roundToInt()}°", displayHue, 0f..360f, defHsv[0]) { h ->
-            savedHue = h
-            onSelect(android.graphics.Color.HSVToColor(floatArrayOf(h, hsv[1].coerceAtLeast(0.08f), hsv[2].coerceAtLeast(0.10f))))
-        }
-        ToneSliderRow("饱和度", "${(hsv[1] * 100f).roundToInt()}%", hsv[1] * 100f, 0f..100f, defHsv[1] * 100f) { s ->
-            onSelect(android.graphics.Color.HSVToColor(floatArrayOf(displayHue, s / 100f, hsv[2])))
-        }
-        ToneSliderRow("明度", "${(hsv[2] * 100f).roundToInt()}%", hsv[2] * 100f, 10f..100f, defHsv[2] * 100f) { v ->
-            onSelect(android.graphics.Color.HSVToColor(floatArrayOf(displayHue, hsv[1], v / 100f)))
+        if (expandHsv) {
+            ToneSliderRow("色相", "${displayHue.roundToInt()}°", displayHue, 0f..360f, defHsv[0]) { h ->
+                savedHue = h
+                onSelect(android.graphics.Color.HSVToColor(floatArrayOf(h, hsv[1].coerceAtLeast(0.08f), hsv[2].coerceAtLeast(0.10f))))
+            }
+            ToneSliderRow("饱和度", "${(hsv[1] * 100f).roundToInt()}%", hsv[1] * 100f, 0f..100f, defHsv[1] * 100f) { s ->
+                onSelect(android.graphics.Color.HSVToColor(floatArrayOf(displayHue, s / 100f, hsv[2])))
+            }
+            ToneSliderRow("明度", "${(hsv[2] * 100f).roundToInt()}%", hsv[2] * 100f, 10f..100f, defHsv[2] * 100f) { v ->
+                onSelect(android.graphics.Color.HSVToColor(floatArrayOf(displayHue, hsv[1], v / 100f)))
+            }
         }
     }
 }
@@ -477,7 +645,9 @@ internal fun ToneSliderRow(
             fontSize = 12.sp,
             color = colors.textSecondary,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(48.dp),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.width(62.dp),
         )
     }
 }
