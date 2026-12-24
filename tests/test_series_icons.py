@@ -147,6 +147,7 @@ class SeriesIconsTests(unittest.TestCase):
                 *map(str, (ROOT / 'framework/src/iconkit').glob('*.java')),
                 str(ROOT / 'src/com/alice/toast/PackWriter.java'),
                 str(ROOT / 'src/com/alice/toast/SeriesIcons.java'),
+                str(ROOT / 'src/com/alice/toast/RegionSeries.java'),
                 str(harness),
             ]
             subprocess.run(['javac', '--release', '11', '-encoding', 'UTF-8', '-d', str(td), *sources], check=True)
