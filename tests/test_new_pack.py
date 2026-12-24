@@ -18,14 +18,14 @@ class NewPackTest(unittest.TestCase):
             repo = base / 'main'
             repo.mkdir()
             for rel in (
-                'build.sh', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
+                'build.sh', 'build.gradle.kts', 'proguard-rules.pro', 'settings.gradle.kts', 'gradle.properties',
                 'framework/common.py', 'framework/product.py', 'framework/pack_data.py',
                 'framework/official.py', 'framework/custom_originals.py', 'framework/oem.py', 'framework/new_pack.py',
                 'tools/catalog.py', 'tools/check_pack_sources.py', 'tools/sync_docs.py',
                 'assets/catalog.tsv', 'assets/aliases.tsv', 'assets/appfilter.xml',
                 'assets/launcher-labels.tsv', 'assets/no-launcher.tsv', 'assets/search-aliases.tsv',
                 'design/oem-packages.tsv', 'tests/retired.sha256',
-                'res/mipmap-anydpi-v26/ic_launcher.xml', 'res/values/styles.xml',
+                'res/mipmap-anydpi-v26/ic_launcher.xml', 'res/values/styles.xml', 'res/xml/network_security_config.xml',
             ):
                 dst = repo / rel
                 dst.parent.mkdir(parents=True, exist_ok=True)
@@ -49,9 +49,12 @@ class NewPackTest(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in (target / 'res/drawable-nodpi').glob('*.png')), ['toast_self.png'])
             manifest = (target / 'AndroidManifest.xml').read_text(encoding='utf-8')
             self.assertIn('android:theme="@style/AppTheme"', manifest)
-            self.assertIn('android.permission.REQUEST_DELETE_PACKAGES', manifest)
-            self.assertIn('android.permission.QUERY_ALL_PACKAGES', manifest)
+            self.assertNotIn('android.permission.REQUEST_DELETE_PACKAGES', manifest)
+            self.assertNotIn('android.permission.QUERY_ALL_PACKAGES', manifest)
+            self.assertIn('android:usesCleartextTraffic="false"', manifest)
+            self.assertIn('android:networkSecurityConfig="@xml/network_security_config"', manifest)
             self.assertIn('vivo.intent.component.LAUNCHER', manifest)
+            self.assertIn('<intent><action android:name="android.intent.action.MAIN"/></intent>', manifest)
             self.assertIn('com.alice.toast.neon.custom', manifest)
             self.assertIn('com.teslacoilsw.launcher.THEME', manifest)
             self.assertIn('org.adw.launcher.THEMES', manifest)
