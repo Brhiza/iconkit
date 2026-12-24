@@ -28,10 +28,11 @@ public class CheckRegionSeries {
             "# comment",
             "com.bmcc.ms.ui\ticon3e617b7c\t京\t北京移动",
             "com.kingpoint.gmcchh\ticon3e617b7c\t粤\t广东移动",
+            "com.jsmcc\ticon3e617b7c\t苏\t江苏移动",
             "com.nxy.mobilebank.gz\ttoast_feedback_gxbank\t黔\t贵州农信"
         ) + "\n";
         RegionSeries region = RegionSeries.parse(new ByteArrayInputStream(regionTsv.getBytes(StandardCharsets.UTF_8)));
-        eq(region.entries().size(), 3, "region count");
+        eq(region.entries().size(), 4, "region count");
         eq(region.entryForPackage("com.bmcc.ms.ui").badge, "京", "beijing badge");
         eq(region.entryForComponent("com.kingpoint.gmcchh/com.kingpoint.Main").badge, "粤", "guangdong badge");
 
@@ -66,13 +67,15 @@ public class CheckRegionSeries {
                 "  <item component=\"ComponentInfo{com.greenpoint.android.mc10086.activity/com.mc.Main}\" drawable=\"icon3e617b7c\"/>",
                 "  <item component=\"ComponentInfo{com.bmcc.ms.ui/com.bmcc.Main}\" drawable=\"icon3e617b7c\"/>",
                 "  <item component=\"ComponentInfo{com.kingpoint.gmcchh/com.gd.Main}\" drawable=\"icon3e617b7c\"/>",
+                "  <item component=\"ComponentInfo{com.jsmcc/com.jsmcc.Main}\" drawable=\"icon3a45b501\"/>",
                 "  <item component=\"ComponentInfo{com.nxy.mobilebank.gz/com.gz.Main}\" drawable=\"toast_feedback_gxbank\"/>",
                 "</resources>"
             );
             String seriesTsv = "toast_feedback_gxbank\tbank\t银行卡\tseries_toast_feedback_gxbank\n";
+            String aliasesTsv = "icon3a45b501\ticon3e617b7c\ts_6ebd038b58396db584465a331d09eb96\n";
             String[][] files = {
                 {"assets/catalog.tsv", catalog},
-                {"assets/aliases.tsv", ""},
+                {"assets/aliases.tsv", aliasesTsv},
                 {"assets/launcher-labels.tsv", ""},
                 {"assets/series-icons.tsv", seriesTsv},
                 {"assets/region-series.tsv", regionTsv},
@@ -91,12 +94,14 @@ public class CheckRegionSeries {
             "com.greenpoint.android.mc10086.activity/com.mc.Main",
             "com.bmcc.ms.ui/com.bmcc.Main",
             "com.kingpoint.gmcchh/com.gd.Main",
+            "com.jsmcc/com.jsmcc.Main",
             "com.nxy.mobilebank.gz/com.gz.Main"
         ));
         Map<String, String> choices = new HashMap<>();
         choices.put("com.kingpoint.gmcchh/com.gd.Main", "t/icon3e617b7c");
         Map<String, String> merged = new LinkedHashMap<>(baseSeries);
         merged.putAll(stacked);
+        String expectedJiangsu = RegionSeries.syntheticId("icon3e617b7c", "苏");
         try (ZipFile zf = new ZipFile(zipPath)) {
             Class<?> pwCls = Class.forName("com.alice.toast.PackWriter");
             java.lang.reflect.Constructor<?> ctor = pwCls.getDeclaredConstructor();
@@ -105,10 +110,11 @@ public class CheckRegionSeries {
             java.lang.reflect.Method prep = pwCls.getDeclaredMethod(
                 "prepare", ZipFile.class, boolean.class, Map.class, Map.class, Set.class, File.class, Map.class);
             prep.setAccessible(true);
-            PackMapping map = (PackMapping) prep.invoke(pw, zf, false, merged, choices, installed, null, new HashMap<>());
+            PackMapping map = (PackMapping) prep.invoke(pw, zf, true, merged, choices, installed, null, new HashMap<>());
             eq(map.drawableFor("com.greenpoint.android.mc10086.activity/com.mc.Main"), "icon3e617b7c", "national mobile unchanged");
             eq(map.drawableFor("com.bmcc.ms.ui/com.bmcc.Main"), expectedBeijing, "beijing gets region badge");
             eq(map.drawableFor("com.kingpoint.gmcchh/com.gd.Main"), "icon3e617b7c", "manual choice beats region series");
+            eq(map.drawableFor("com.jsmcc/com.jsmcc.Main"), expectedJiangsu, "alias appfilter entry gets region badge with useOriginals=true");
             eq(map.drawableFor("com.nxy.mobilebank.gz/com.gz.Main"), expectedBankRegion, "gz nongxin gets bank + region badge");
             java.lang.reflect.Method selKey = pwCls.getDeclaredMethod("selectionKey", String.class);
             selKey.setAccessible(true);
