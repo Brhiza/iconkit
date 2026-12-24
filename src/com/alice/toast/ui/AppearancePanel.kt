@@ -370,7 +370,7 @@ private fun AppearanceEditorContent(
                     BackdropSlider("圆角", backdrop.corner, preset.corner, IconBackdrop.MIN_CORNER..IconBackdrop.MAX_CORNER) {
                         updateBackdrop(backdrop.copy(corner = it))
                     }
-                    BackdropSlider("内图标比例", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
+                    BackdropSlider("图标占比", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
                         updateBackdrop(backdrop.copy(iconScale = it))
                     }
                     if (backdrop.isGlass()) {
@@ -509,7 +509,7 @@ private fun AppearanceEditorContent(
                         updateTone(tone.copy(scale = it.roundToInt()))
                     }
                     if (Product.BACKDROP && backdrop.hasPlate()) {
-                        BackdropSlider("底板内占比", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
+                        BackdropSlider("底板占比", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
                             updateBackdrop(backdrop.copy(iconScale = it))
                         }
                         BackdropSlider("底板边距", backdrop.outerInset, preset.outerInset, IconBackdrop.MIN_INSET..IconBackdrop.MAX_INSET) {
