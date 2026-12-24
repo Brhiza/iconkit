@@ -245,7 +245,7 @@ class MainActivity : ComponentActivity() {
                             }
                             appState.exportResult = ExportResultState(
                                 failed = false,
-                                message = "已打包 $iconCount 枚图标。$reason\n\n点击「卸载旧自选包」后，返回本应用将自动继续安装新自选包。",
+                                message = "已打包 $iconCount 枚图标。$reason\n\n点击「卸载旧自选包」前往系统应用信息页点击卸载，返回本应用后将自动继续安装新自选包。",
                                 installApkFile = apkFile,
                                 needsUninstallConflict = true,
                             )
@@ -407,13 +407,9 @@ class MainActivity : ComponentActivity() {
 
     private fun launchUninstallCustomPack() {
         try {
-            startActivity(CustomPack.uninstallIntent(this))
+            startActivity(CustomPack.appDetailsIntent(this))
         } catch (_: Exception) {
-            try {
-                startActivity(CustomPack.appDetailsIntent(this))
-            } catch (_: Exception) {
-                appState.toast("无法打开系统卸载界面，请在系统应用管理中搜索「自选」卸载")
-            }
+            appState.toast("无法打开系统卸载界面，请在系统应用管理中搜索「自选」卸载")
         }
     }
 
