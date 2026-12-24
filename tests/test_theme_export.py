@@ -54,6 +54,7 @@ def _build_synthetic_apk(apk_path: Path):
   <item component="ComponentInfo{com.android.dialer/com.android.dialer.DialtactsActivity}" drawable="icon55084832" />
   <item component="ComponentInfo{com.android.dialer/com.android.contacts.activities.PeopleActivity}" drawable="icon051c2cc1" />
   <item component="ComponentInfo{com.huawei.browser/com.huawei.browser.Main}" drawable="browser" />
+  <item component="ComponentInfo{com.android.browser/com.android.browser.Main}" drawable="browser" />
   <item component="ComponentInfo{com.android.bbkcalculator/com.android.bbkcalculator.Main}" drawable="calc" />
   <item component="ComponentInfo{com.heytap.themestore/com.heytap.themestore.Main}" drawable="icon9f79cdd9" />
   <item component="ComponentInfo{com.coloros.soundrecorder/oppo.multimedia.soundrecorder.RecorderActivity}" drawable="iconf77dd4e4" />
@@ -152,6 +153,9 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         with ZipFile(self.outputs["itz"]) as zf:
             names = set(zf.namelist())
             self.assertIn("icons/com.bbk.calculator.png", names)
+            self.assertIn("icons/com.android.dialer.BBKTwelveKeyDialer.png", names)
+            self.assertIn("launcher/xxxhdpi/iconsize.xml", names)
+            self.assertIn(b"<originostheme>1</originostheme>", zf.read("launcher/iconsize.xml"))
             with Image.open(BytesIO(zf.read("icons/com.android.dialer.png"))) as im:
                 self.assertEqual(im.getpixel((160, 160)), (30, 180, 90, 255))
             with Image.open(BytesIO(zf.read("icons/com.miui.gallery.png"))) as im:
@@ -180,7 +184,11 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 self.assertIn("res/drawable-xxhdpi/com.android.thememanager.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.miui.themestore.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.miui.fmradio.png", names)
+                self.assertIn("res/drawable-xxhdpi/com.miui.browser.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.miui.cloudservice.png", names)
+                tc = icons.read("transform_config.xml")
+                self.assertIn(b"<PointsMapping>", tc)
+                self.assertIn(b"54dp", tc)
                 self.assertIn("res/drawable-xxhdpi/com.miui.micloudsync.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.demo.multi.DialerActivity.png", names)
                 self.assertIn("res/drawable-xxhdpi/com.demo.multi.ContactsActivity.png", names)
@@ -205,14 +213,18 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                     self.assertIn("com.huawei.contacts.png", inames)
                     self.assertIn("com.hihonor.contacts.png", inames)
                     self.assertIn("com.hihonor.android.browser.png", inames)
+                    self.assertIn("com.hihonor.hncloud.png", inames)
                     self.assertIn("com.honor.club.png", inames)
         with ZipFile(self.outputs["hnt"]) as zf:
             self.assertNotIn(b"<screen>", zf.read("description.xml"))
 
-        # ColorOS allApps.xml rescues system multi-icon packages & aliases
+        # ColorOS allApps.xml rescues system multi-icon packages, aliases & shares duplicate PNGs
         with ZipFile(self.outputs["theme"]) as zf:
             with ZipFile(BytesIO(zf.read("icons"))) as icons:
                 idx = ET.fromstring(icons.read("allApps.xml"))
+                pngs = {n for n in icons.namelist() if n.startswith("res/drawable-xxhdpi/") and n.endswith(".png")}
+                self.assertGreater(len(idx), len(pngs))
+                self.assertEqual({"res/drawable-xxhdpi/" + el.attrib["name"] for el in idx}, pngs)
                 pkgs = {el.attrib["package"] for el in idx}
                 for req in ("com.android.contacts", "com.android.dialer", "com.android.phone", "com.coloros.soundrecorder", "com.nearme.themespace", "com.coloros.gamespaceui", "com.oneplus.market"):
                     self.assertIn(req, pkgs)
@@ -358,15 +370,20 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         out = self.root / "truncated.itz"
         subprocess.run(
             [sys.executable, str(EXPORT_SCRIPT), str(self.apk), str(out),
-             "--title", "吐司截断测试", "--author", "Brhiza", "--version", "1.9.8", "--max-icons", "8"],
+             "--title", "吐司截断测试", "--author", "Brhiza", "--version", "1.9.8", "--max-icons", "10"],
             check=True,
             capture_output=True,
             text=True,
         )
         with ZipFile(out) as zf:
             names = {n for n in zf.namelist() if n.startswith("icons/") and n.endswith(".png")}
-            self.assertEqual(len(names), 8)
-            for req in ("icons/com.android.bbkcalculator.png", "icons/com.bbk.calculator.png", "icons/com.android.dialer.png"):
+            self.assertEqual(len(names), 10)
+            for req in (
+                "icons/com.android.bbkcalculator.png",
+                "icons/com.bbk.calculator.png",
+                "icons/com.android.dialer.png",
+                "icons/com.android.dialer.BBKTwelveKeyDialer.png",
+            ):
                 self.assertIn(req, names)
             for cut in ("icons/com.demo.multi.ContactsActivity.png", "icons/com.miui.gallery.png", "icons/com.coloros.soundrecorder.png"):
                 self.assertNotIn(cut, names)

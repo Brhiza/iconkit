@@ -73,16 +73,19 @@ public final class PackMapping {
                     new java.io.InputStreamReader(input,StandardCharsets.UTF_8));
             String line;
             while((line=rows.readLine())!=null) {
-                String[] fields=line.split("\t",-1);
-                if(fields.length!=2 || !catalog.containsKey(fields[0]))
-                    throw new IOException("系统入口名称表无效，请重新安装图标包");
-                List<String> valid=new ArrayList<>();
-                for(String alias:fields[1].split("[|]")) {
-                    String normalized=normalizeLabel(alias);
-                    if(!normalized.isEmpty()) valid.add(normalized);
-                }
-                if(!valid.isEmpty()) alternates.put(fields[0],valid.toArray(new String[0]));
+                addAlternateRow(line.split("\t",-1));
             }
+        }
+
+        public void addAlternateRow(String[] fields) throws IOException {
+            if(fields==null || fields.length!=2 || !catalog.containsKey(fields[0]))
+                throw new IOException("系统入口名称表无效，请重新安装图标包");
+            List<String> valid=new ArrayList<>();
+            for(String alias:fields[1].split("[|]")) {
+                String normalized=normalizeLabel(alias);
+                if(!normalized.isEmpty()) valid.add(normalized);
+            }
+            if(!valid.isEmpty()) alternates.put(fields[0],valid.toArray(new String[0]));
         }
 
         private static String normalizeLabel(String value) {
@@ -95,19 +98,32 @@ public final class PackMapping {
         }
     }
 
-    public PackMapping(InputStream in, Map<String,String> preferred, Map<String,String> choices,
-                Set<String> installed) throws Exception {
-        this(in,preferred,choices,installed,new Labels());
+    /** Immutable pre-parsed appfilter.xml rules reusable across multiple preferred-icon views. */
+    public static final class RawAppFilter {
+        final List<String> scales;
+        final Map<String,String> items;
+        final Map<String,String> packages;
+        final Map<String,String> calendars;
+        final Map<String,String> calendarPackages;
+
+        RawAppFilter(List<String> scales, Map<String,String> items, Map<String,String> packages,
+                     Map<String,String> calendars, Map<String,String> calendarPackages) {
+            this.scales=Collections.unmodifiableList(scales);
+            this.items=Collections.unmodifiableMap(items);
+            this.packages=Collections.unmodifiableMap(packages);
+            this.calendars=Collections.unmodifiableMap(calendars);
+            this.calendarPackages=Collections.unmodifiableMap(calendarPackages);
+        }
     }
 
-    public PackMapping(InputStream in, Map<String,String> preferred, Map<String,String> choices,
-                Set<String> installed, Labels labels) throws Exception {
-        Map<String,String> itemKeys=new LinkedHashMap<>(), packageKeys=new LinkedHashMap<>();
+    /** Stream-parse appfilter.xml once without DOM allocation or external entity resolution. */
+    public static RawAppFilter parse(InputStream in) throws Exception {
+        List<String> scales=new ArrayList<>();
+        Map<String,String> items=new LinkedHashMap<>();
+        Map<String,String> packages=new LinkedHashMap<>();
+        Map<String,String> calendars=new LinkedHashMap<>();
         Map<String,String> calendarPackages=new HashMap<>();
-        Set<String> overriddenItems=new HashSet<>(), overriddenPackages=new HashSet<>();
-        Set<String> overriddenPkgIcon=new HashSet<>();
 
-        // Stream appfilter.xml without DOM allocation or external entity resolution.
         SAXParserFactory factory=SAXParserFactory.newInstance();
         factory.setNamespaceAware(false);
         factory.setValidating(false);
@@ -146,27 +162,14 @@ public final class PackMapping {
                         }
                         case "item": {
                             String component=normalize(rawComponent);
-                            String p=pkg(component);
-                            String icon=preferred.getOrDefault(p+"/"+key,preferred.getOrDefault(key,key));
-                            items.put(component,icon);
-                            itemKeys.put(component,key);
-                            if(!icon.equals(key)) {
-                                overriddenItems.add(component);
-                                overriddenPkgIcon.add(p+"\0"+icon);
-                            }
+                            items.put(component,key);
                             return;
                         }
                         case "package": {
                             String name=attrs.getValue("name");
                             if(name==null || name.isEmpty())
                                 throw new IOException("图标包中的映射格式无法识别");
-                            String icon=preferred.getOrDefault(name+"/"+key,preferred.getOrDefault(key,key));
-                            packages.put(name,icon);
-                            packageKeys.put(name,key);
-                            if(!icon.equals(key)) {
-                                overriddenPackages.add(name);
-                                overriddenPkgIcon.add(name+"\0"+icon);
-                            }
+                            packages.put(name,key);
                             return;
                         }
                         default:
@@ -180,6 +183,50 @@ public final class PackMapping {
                 depth--;
             }
         });
+        return new RawAppFilter(scales,items,packages,calendars,calendarPackages);
+    }
+
+    public PackMapping(InputStream in, Map<String,String> preferred, Map<String,String> choices,
+                Set<String> installed) throws Exception {
+        this(parse(in),preferred,choices,installed,new Labels());
+    }
+
+    public PackMapping(InputStream in, Map<String,String> preferred, Map<String,String> choices,
+                Set<String> installed, Labels labels) throws Exception {
+        this(parse(in),preferred,choices,installed,labels);
+    }
+
+    public PackMapping(RawAppFilter raw, Map<String,String> preferred, Map<String,String> choices,
+                Set<String> installed, Labels labels) throws Exception {
+        this.scales.addAll(raw.scales);
+        this.calendars.putAll(raw.calendars);
+        Map<String,String> itemKeys=new LinkedHashMap<>(raw.items.size()*2+1);
+        Map<String,String> packageKeys=new LinkedHashMap<>(raw.packages.size()*2+1);
+        Map<String,String> calendarPackages=raw.calendarPackages;
+        Set<String> overriddenItems=new HashSet<>(), overriddenPackages=new HashSet<>();
+        Set<String> overriddenPkgIcon=new HashSet<>();
+
+        for(Map.Entry<String,String> e:raw.items.entrySet()) {
+            String component=e.getKey(), key=e.getValue();
+            String p=pkg(component);
+            String icon=preferred.getOrDefault(p+"/"+key,preferred.getOrDefault(key,key));
+            items.put(component,icon);
+            itemKeys.put(component,key);
+            if(!icon.equals(key)) {
+                overriddenItems.add(component);
+                overriddenPkgIcon.add(p+"\0"+icon);
+            }
+        }
+        for(Map.Entry<String,String> e:raw.packages.entrySet()) {
+            String name=e.getKey(), key=e.getValue();
+            String icon=preferred.getOrDefault(name+"/"+key,preferred.getOrDefault(key,key));
+            packages.put(name,icon);
+            packageKeys.put(name,key);
+            if(!icon.equals(key)) {
+                overriddenPackages.add(name);
+                overriddenPkgIcon.add(name+"\0"+icon);
+            }
+        }
 
         // Pre-normalize installed components once and collect their package names.
         Map<String,String> normalizedInstalled=new LinkedHashMap<>(installed.size()*2+1);

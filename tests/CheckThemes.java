@@ -219,7 +219,7 @@ class CheckThemes {
         hyperSrc.put("com.android.calendar", "cal");
         hyperSrc.put("com.miui.supermarket", "explicit_market");
         LinkedHashMap<String, String> mtzExpanded = ThemeArchive.expandAliases(ThemeArchive.Format.MTZ, hyperSrc);
-        check(mtzExpanded.size() == 32, "HyperOS 应补齐 16 个缺失别名并保留显式映射，实际 " + mtzExpanded.size());
+        check(mtzExpanded.size() == 33, "HyperOS 应补齐 17 个缺失别名并保留显式映射，实际 " + mtzExpanded.size());
         check("explicit_market".equals(mtzExpanded.get("com.miui.supermarket")), "已有显式别名不应被覆盖");
         check("weather".equals(mtzExpanded.get("com.miui.weather"))
                 && "sec".equals(mtzExpanded.get("com.miui.securitycenter"))
@@ -227,6 +227,7 @@ class CheckThemes {
                 && "dial".equals(mtzExpanded.get("com.android.providers.contacts.CallLogProvider"))
                 && "contacts".equals(mtzExpanded.get("com.android.providers.contacts"))
                 && "browser".equals(mtzExpanded.get("com.mi.globalbrowser"))
+                && "browser".equals(mtzExpanded.get("com.miui.browser"))
                 && "dl".equals(mtzExpanded.get("com.android.providers.downloads"))
                 && "cal".equals(mtzExpanded.get("com.android.providers.calendar")),
                 "HyperOS 别名映射错误");
@@ -234,7 +235,7 @@ class CheckThemes {
                 ThemeArchive.Format.MTZ, Map.of("com.android.thememanager", "theme_fb"));
         check("theme_fb".equals(themeRev.get("com.miui.themestore")), "com.android.thememanager 应反向补齐 com.miui.themestore");
         check(ThemeArchive.expandAliases(ThemeArchive.Format.MTZ, mtzExpanded).equals(mtzExpanded), "HyperOS 别名扩展须幂等");
-        check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK, hyperSrc).size() == 32, "MAGISK 应扩展 HyperOS 别名");
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK, hyperSrc).size() == 33, "MAGISK 应扩展 HyperOS 别名");
         check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK_VIVO, hyperSrc).size() == hyperSrc.size(),
                 "MAGISK_VIVO 不应扩展 HyperOS 别名");
         check(ThemeArchive.expandAliases(ThemeArchive.Format.ZIP, hyperSrc).size() == hyperSrc.size(),
@@ -242,21 +243,25 @@ class CheckThemes {
 
         // Huawei / Honor chained aliases
         LinkedHashMap<String, String> hwExpanded = ThemeArchive.expandAliases(
-                ThemeArchive.Format.HWT, Map.of("com.android.contacts", "c", "com.huawei.browser", "b", "com.huawei.himovie", "v"));
+                ThemeArchive.Format.HWT,
+                Map.of("com.android.contacts", "c", "com.huawei.browser", "b", "com.huawei.himovie", "v", "com.huawei.hicloud", "hc"));
         check("c".equals(hwExpanded.get("com.huawei.contacts"))
                 && "c".equals(hwExpanded.get("com.hihonor.contacts"))
                 && "b".equals(hwExpanded.get("com.honor.browser"))
                 && "b".equals(hwExpanded.get("com.hihonor.android.browser"))
                 && "b".equals(hwExpanded.get("com.hihonor.baidu.browser"))
-                && "v".equals(hwExpanded.get("com.hihonor.video")),
+                && "v".equals(hwExpanded.get("com.hihonor.video"))
+                && "hc".equals(hwExpanded.get("com.hihonor.hncloud")),
                 "HWT 华为/荣耀别名扩展异常: " + hwExpanded);
         check(ThemeArchive.expandAliases(ThemeArchive.Format.HNT, hwExpanded).equals(hwExpanded), "HNT 别名扩展须幂等");
 
         // vivo aliases
         LinkedHashMap<String, String> vivoExpanded = ThemeArchive.expandAliases(
-                ThemeArchive.Format.ITZ, Map.of("com.android.bbkcalculator", "calc", "com.android.notes", "notes"));
+                ThemeArchive.Format.ITZ,
+                Map.of("com.android.bbkcalculator", "calc", "com.android.notes", "notes", "com.android.dialer", "dial"));
         check("calc".equals(vivoExpanded.get("com.bbk.calculator"))
-                && "notes".equals(vivoExpanded.get("com.vivo.notes")),
+                && "notes".equals(vivoExpanded.get("com.vivo.notes"))
+                && "dial".equals(vivoExpanded.get("com.android.dialer.BBKTwelveKeyDialer")),
                 "ITZ vivo 别名扩展异常: " + vivoExpanded);
         check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK_VIVO, vivoExpanded).equals(vivoExpanded), "MAGISK_VIVO 别名扩展须幂等");
 
@@ -333,7 +338,8 @@ class CheckThemes {
                 && "resolved_icon9c1e1240".equals(hwNew.get("com.huawei.ar.measure"))
                 && "resolved_icon9c1e1240".equals(hwNew.get("com.hihonor.ar.measure"))
                 && "resolved_iconfe909574".equals(hwNew.get("com.huawei.gamebox"))
-                && "resolved_iconfe909574".equals(hwNew.get("com.hihonor.gamecenter")),
+                && "resolved_iconfe909574".equals(hwNew.get("com.hihonor.gamecenter"))
+                && "resolved_icon891a20f7".equals(hwNew.get("com.hihonor.hncloud")),
                 "HWT 新增别名与兜底异常: " + hwNew);
 
         LinkedHashMap<String, String> colorNew = ThemeArchive.expandAliases(
@@ -445,8 +451,11 @@ class CheckThemes {
                 check(homeZip.length == 22 && homeZip[0] == 'P' && homeZip[1] == 'K' && homeZip[2] == 5 && homeZip[3] == 6,
                         "MTZ com.miui.home 须为 22 字节最小合法空 ZIP");
                 check(images.containsKey("transform_config.xml"), "MTZ icons 缺少 transform_config.xml");
-                check("IconTransform".equals(parseXml(images.get("transform_config.xml")).getDocumentElement().getTagName()),
-                        "MTZ transform_config.xml 根节点异常");
+                String mtzTc = new String(images.get("transform_config.xml"), StandardCharsets.UTF_8);
+                check("IconTransform".equals(parseXml(images.get("transform_config.xml")).getDocumentElement().getTagName())
+                        && mtzTc.contains("<PointsMapping>")
+                        && mtzTc.contains("OverridedIrregularContentWidth value=\"54dp\""),
+                        "MTZ transform_config.xml 缺少异形缩放配置");
             }
             if (f.vivo()) {
                 String desc = new String(outer.get("description.xml"), StandardCharsets.UTF_8);
@@ -455,6 +464,8 @@ class CheckThemes {
                 String id = tagText(root, "id");
                 check(id.matches("[1-9][0-9]{8}") && id.equals(tagText(root, "id3")) && id.equals(tagText(root, "uid")), "ITZ id/id3/uid 异常: " + id);
                 check(outer.containsKey("wallpaper/default_wallpaper.jpg") && outer.containsKey("launcher/iconsize.xml")
+                        && outer.containsKey("launcher/xxxhdpi/iconsize.xml")
+                        && new String(outer.get("launcher/iconsize.xml"), StandardCharsets.UTF_8).contains("<originostheme>1</originostheme>")
                         && outer.containsKey("preview/preview_launcher_0.jpg") && outer.containsKey("preview/preview_lockscreen_0.jpg")
                         && outer.containsKey("preview/preview_launcher_1.png") && outer.containsKey("thumb/thumb_0.png")
                         && outer.containsKey("thumbnail.png"), "ITZ 缺少完整主题壳文件");
@@ -480,8 +491,11 @@ class CheckThemes {
                 check(new String(outer.get("post-fs-data.sh"), StandardCharsets.UTF_8).contains("com.xiaomi.market"),
                         f + " post-fs-data.sh 缺少应用商店图标缓存清理");
                 check(images.containsKey("transform_config.xml"), f + " 内嵌 icons 缺少 transform_config.xml");
-                check("IconTransform".equals(parseXml(images.get("transform_config.xml")).getDocumentElement().getTagName()),
-                        f + " transform_config.xml 根节点异常");
+                String magiskTc = new String(images.get("transform_config.xml"), StandardCharsets.UTF_8);
+                check("IconTransform".equals(parseXml(images.get("transform_config.xml")).getDocumentElement().getTagName())
+                        && magiskTc.contains("<PointsMapping>")
+                        && magiskTc.contains("OverridedIrregularContentWidth value=\"54dp\""),
+                        f + " transform_config.xml 缺少异形缩放配置");
                 check(images.containsKey("res/drawable-xxhdpi/a.b.png")
                         && images.containsKey("res/drawable-xxhdpi/com.synology.DSfile.png")
                         && !images.containsKey("res/drawable-xxhdpi/com.synology.dsfile.png"),
@@ -505,6 +519,27 @@ class CheckThemes {
                 check(expected.getMessage().contains("包名"), "非法包名提示异常");
             }
         }
+
+        // Verify ColorOS shared-PNG deduplication.
+        Map<String, String> sharedColorIcons = new LinkedHashMap<>();
+        sharedColorIcons.put("a.one", "shared");
+        sharedColorIcons.put("a.two", "shared");
+        ByteArrayOutputStream colorDedupBytes = new ByteArrayOutputStream();
+        ThemeArchive.Result colorDedupRes = ThemeArchive.write(
+                colorDedupBytes, ThemeArchive.Format.COLOR, "Dedup", "Dedup", "Brhiza", "1.0",
+                "16000", sharedColorIcons, renderer, null);
+        check(colorDedupRes.written == 2, "COLOR 共享 PNG 去重 written 应为 2: " + colorDedupRes.written);
+        Map<String, byte[]> colorDedupOuter = entries(colorDedupBytes.toByteArray(), "COLOR-DEDUP");
+        Map<String, byte[]> colorDedupInner = entries(colorDedupOuter.get("icons"), "COLOR-DEDUP:icons");
+        long dedupPngCount = colorDedupInner.keySet().stream()
+                .filter(k -> k.startsWith("res/drawable-xxhdpi/") && k.endsWith(".png")).count();
+        check(dedupPngCount == 1 && colorDedupInner.containsKey("res/drawable-xxhdpi/icon_1.png"),
+                "COLOR 同 key 仅应写入 1 份 PNG，实际: " + dedupPngCount);
+        NodeList dedupNodes = parseXml(colorDedupInner.get("allApps.xml")).getDocumentElement().getElementsByTagName("icon");
+        check(dedupNodes.getLength() == 2
+                && "icon_1.png".equals(((Element) dedupNodes.item(0)).getAttribute("name"))
+                && "icon_1.png".equals(((Element) dedupNodes.item(1)).getAttribute("name")),
+                "COLOR allApps.xml 应让两项共享 icon_1.png");
 
         // Verify ColorOS EditorVersion override and invalid-value fallback.
         ByteArrayOutputStream c15Bytes = new ByteArrayOutputStream();
