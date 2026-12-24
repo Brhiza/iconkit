@@ -185,6 +185,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
         }
         choices=safeChoices;
         PackMapping.Labels labels=CustomUiApps.launchers(app,true);
+        CustomUiApps.supplementChoices(app,labels,choices.keySet());
         Set<String> visible=labels.entries.keySet();
         if(deviceOnly) choices.keySet().retainAll(visible);
         Set<String> conflicts=new TreeSet<>();

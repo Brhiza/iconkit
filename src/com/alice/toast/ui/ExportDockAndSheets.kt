@@ -92,8 +92,8 @@ internal fun ExportActionBar(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
                 .widthIn(max = 560.dp)
+                .fillMaxWidth()
                 .orangeGlass(
                     level = OrangeGlassLevel.L2,
                     shape = shape,
