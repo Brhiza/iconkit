@@ -1,6 +1,8 @@
 """清理 dist/ 下的旧版 APK、临时实验目录与日志。默认仅预览，加 --apply 实际删除。"""
 import argparse
+import json
 from pathlib import Path
+import re
 import shutil
 import sys
 
@@ -42,8 +44,18 @@ def main():
         '.grade-cache.json',
         'series-graded',
         '.series-grade-cache.json',
+        'smartisan-norm',
+        '.smartisan-norm-cache.json',
     }
-    if not (dist / '.images-cache.json').exists():
+    images_cache = dist / '.images-cache.json'
+    if images_cache.is_file() and not images_cache.is_symlink():
+        try:
+            cached_apk = json.loads(images_cache.read_text(encoding='utf-8')).get('apk', '')
+            if isinstance(cached_apk, str) and re.fullmatch(r'[\w.-]+\.apk', cached_apk):
+                keep.add(cached_apk)
+        except (OSError, ValueError, TypeError):
+            pass
+    if not images_cache.exists():
         legacy_caches = sorted(dist.glob('.images-*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
         if legacy_caches:
             keep.add(legacy_caches[0].name)

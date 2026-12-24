@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
-from common import component_package, read_tsv
+from common import component_package, read_tsv, read_tsv_data
 
 CALENDAR_PAGES = frozenset(f'calendar_d{d}' for d in range(1, 32))
 
@@ -22,6 +22,7 @@ class MaterializedPack:
     launcher_labels_rows: list
     search_aliases_rows: list
     series_rows: list
+    region_series_rows: list
     appfilter_bytes: bytes
     drawable_xml_bytes: bytes
     alias_icons_xml_bytes: bytes
@@ -232,6 +233,24 @@ def materialize(root, product, require_complete=False):
                 missing_series = sorted(series_targets - actual_series)
                 raise ValueError(f'正式构建/主包缺少系列图标 PNG：{missing_series[:5]}')
 
+    region_series_rows = []
+    region_path = assets / 'region-series.tsv'
+    if region_path.is_file():
+        region_seen = set()
+        for row in read_tsv_data(region_path):
+            if len(row) != 4:
+                raise ValueError(f'region-series.tsv 列数无效: {row}')
+            r_pkg, r_base, r_badge, r_label = (c.strip() for c in row)
+            if not r_pkg or not r_base or not r_badge or not r_label:
+                raise ValueError(f'region-series.tsv 含空字段: {row}')
+            if r_base not in master_names:
+                raise ValueError(f'region-series.tsv 基准图标不存在: {r_base}')
+            if r_pkg in region_seen:
+                raise ValueError(f'region-series.tsv 包名重复: {r_pkg}')
+            region_seen.add(r_pkg)
+            if r_base in available:
+                region_series_rows.append([r_pkg, r_base, r_badge, r_label])
+
     # Generate drawable.xml (exclude dynamic calendar pages)
     drawable_xml = ET.Element('resources')
     for row in catalog_rows:
@@ -338,6 +357,7 @@ def materialize(root, product, require_complete=False):
         launcher_labels_rows=launcher_labels_rows,
         search_aliases_rows=search_aliases_rows,
         series_rows=series_rows,
+        region_series_rows=region_series_rows,
         appfilter_bytes=appfilter_bytes,
         drawable_xml_bytes=drawable_xml_bytes,
         alias_icons_xml_bytes=alias_icons_xml_bytes,
@@ -364,6 +384,8 @@ def write_staged_assets(mat, assets_dir):
     (assets_dir / 'search-aliases.tsv').write_bytes(_format_tsv(mat.search_aliases_rows))
     if mat.series_rows:
         (assets_dir / 'series-icons.tsv').write_bytes(_format_tsv(mat.series_rows))
+    if mat.region_series_rows:
+        (assets_dir / 'region-series.tsv').write_bytes(_format_tsv(mat.region_series_rows))
     if mat.emit_official_tables or mat.official_variants or mat.official_preferred or mat.smartisan_refs:
         (assets_dir / 'official-variants.tsv').write_bytes(_format_tsv(mat.official_variants))
         (assets_dir / 'official-preferred.tsv').write_bytes(

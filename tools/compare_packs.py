@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'framework'))
-from common import component_package, parse_appfilter, read_tsv
+from common import SHARED_TABLES, SMARTISAN_TABLES, component_package, parse_appfilter, read_tsv, read_tsv_data
 from product import Product
 
 
@@ -54,36 +54,32 @@ def main():
     left += (dict(read_tsv(root / 'assets/launcher-labels.tsv')),)
     right += (dict(read_tsv(args.peer / 'assets/launcher-labels.tsv')),)
     shared_tables = [
-        'design/oem-packages.tsv',
-        'assets/search-aliases.tsv',
-        'design/evidence/components-feedback.tsv',
-        'design/evidence/components-oem.tsv',
-        'design/evidence/components-historical.tsv',
-        'design/evidence/manifests.tsv',
-        'design/evidence/vivo-review.tsv',
+        p for p in SHARED_TABLES
+        if p not in (
+            'assets/catalog.tsv', 'assets/appfilter.xml', 'assets/aliases.tsv',
+            'assets/launcher-labels.tsv', 'assets/no-launcher.tsv',
+            'assets/series-icons.tsv', 'assets/region-series.tsv',
+            'assets/glass-icon-tuning.tsv', 'design/core-apps.tsv', 'design/glass-tuning-curated.tsv',
+        )
     ]
     if both_smartisan:
-        for file in (
-            'design/smartisan.tsv',
-            'design/smartisan-exclusions.tsv',
-            'design/smartisan-preferences.tsv',
-            'design/smartisan-firmware.tsv',
-            'design/smartisan-library.tsv',
-            'design/smartisan-roles.tsv',
-            'design/smartisan-components.tsv',
-            'design/smartisan-labels.tsv',
-            'design/smartisan-apks.tsv',
-            'design/smartisan-tables.tsv',
-        ):
+        for file in SMARTISAN_TABLES:
             if (root / file).is_file() or (args.peer / file).is_file():
                 shared_tables.append(file)
     for file in shared_tables:
         if not (root / file).is_file() or not (args.peer / file).is_file() or read_tsv(root / file) != read_tsv(args.peer / file):
             raise ValueError('产品依据不一致 ' + file)
-    left_series = (root / 'assets/series-icons.tsv').exists()
-    right_series = (args.peer / 'assets/series-icons.tsv').exists()
-    if left_series != right_series or (left_series and read_tsv(root / 'assets/series-icons.tsv') != read_tsv(args.peer / 'assets/series-icons.tsv')):
-        raise ValueError('产品依据不一致 assets/series-icons.tsv')
+    for opt_table in (
+        'assets/series-icons.tsv',
+        'assets/region-series.tsv',
+        'assets/glass-icon-tuning.tsv',
+        'design/core-apps.tsv',
+        'design/glass-tuning-curated.tsv',
+    ):
+        left_has = (root / opt_table).exists()
+        right_has = (args.peer / opt_table).exists()
+        if left_has != right_has or (left_has and read_tsv_data(root / opt_table) != read_tsv_data(args.peer / opt_table)):
+            raise ValueError('产品依据不一致 ' + opt_table)
 
     if both_smartisan:
         def originals(path):

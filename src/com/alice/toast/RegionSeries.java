@@ -21,6 +21,7 @@ public final class RegionSeries {
     public static final String SERIES_ID = "region";
     public static final String SERIES_NAME = "地区系列";
     public static final String SYNTH_PREFIX = "region_";
+    public static final String SYNTH_DELIM = "__u";
 
     public static final RegionSeries EMPTY = new RegionSeries(Collections.emptyList());
 
@@ -106,11 +107,15 @@ public final class RegionSeries {
         if (baseDrawableId == null || baseDrawableId.isEmpty() || badge == null || badge.isEmpty()) {
             return null;
         }
-        StringBuilder sb = new StringBuilder(SYNTH_PREFIX.length() + baseDrawableId.length() + 1 + badge.length() * 5);
-        sb.append(SYNTH_PREFIX).append(baseDrawableId);
+        StringBuilder sb = new StringBuilder(
+                SYNTH_PREFIX.length() + baseDrawableId.length() + SYNTH_DELIM.length() + badge.length() * 5);
+        sb.append(SYNTH_PREFIX).append(baseDrawableId).append(SYNTH_DELIM);
+        boolean first = true;
         for (int i = 0; i < badge.length(); ) {
             int cp = badge.codePointAt(i);
-            sb.append('_').append(Integer.toHexString(cp));
+            if (!first) sb.append('_');
+            sb.append(Integer.toHexString(cp));
+            first = false;
             i += Character.charCount(cp);
         }
         return sb.toString();
@@ -119,7 +124,24 @@ public final class RegionSeries {
     public static Spec parseSynthetic(String id) {
         if (id == null || !id.startsWith(SYNTH_PREFIX)) return null;
         String body = id.substring(SYNTH_PREFIX.length());
-        // Split trailing _<hex> code points while preserving underscores in baseDrawableId.
+        // Unambiguous delimiter format: region_<baseDrawableId>__u<hex1>_<hex2>...
+        int delimIdx = body.lastIndexOf(SYNTH_DELIM);
+        if (delimIdx > 0) {
+            String baseId = body.substring(0, delimIdx);
+            String hexPart = body.substring(delimIdx + SYNTH_DELIM.length());
+            if (baseId.isEmpty() || hexPart.isEmpty()) return null;
+            String[] segs = hexPart.split("_", -1);
+            if (segs.length == 0 || segs.length > 4) return null;
+            StringBuilder badge = new StringBuilder(segs.length);
+            for (String seg : segs) {
+                if (seg.isEmpty() || seg.length() > 6 || !isLowerHex(seg)) return null;
+                int cp = Integer.parseInt(seg, 16);
+                if (!Character.isValidCodePoint(cp)) return null;
+                badge.appendCodePoint(cp);
+            }
+            return new Spec(baseId, badge.toString());
+        }
+        // Legacy fallback for previously saved region_<baseDrawableId>_<hex> keys.
         List<Integer> cps = new ArrayList<>();
         int end = body.length();
         while (end > 0) {
@@ -131,7 +153,6 @@ public final class RegionSeries {
             if (!Character.isValidCodePoint(cp)) break;
             cps.add(cp);
             end = idx;
-            // Support up to 4 code points for short regional badges.
             if (cps.size() >= 4) break;
         }
         if (cps.isEmpty() || end <= 0) return null;
