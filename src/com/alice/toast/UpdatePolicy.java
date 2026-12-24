@@ -27,14 +27,6 @@ final class UpdatePolicy {
         "^https://github\\.com/Brhiza/[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+/([A-Za-z0-9_][A-Za-z0-9_.-]*\\.apk)$"
     );
 
-    static final List<Source> DEFAULT_MIRRORS = Collections.unmodifiableList(Arrays.asList(
-        new Source("GH-Proxy", "https://gh-proxy.com/", true),
-        new Source("GH-Proxy ORG", "https://gh-proxy.org/", true),
-        new Source("GH-Proxy CDN", "https://cdn.gh-proxy.org/", true),
-        new Source("GH-Proxy EdgeOne", "https://edgeone.gh-proxy.org/", true),
-        new Source("FastGit", "https://fastgit.cc/", true)
-    ));
-
     static boolean due(boolean automatic,int pending,int installed,long last,long now) {
         return (automatic || pending>=installed) && (last==0 || now<last || now-last>=86400000L);
     }
@@ -101,21 +93,14 @@ final class UpdatePolicy {
         List<Source> result = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
         if (validFallbackUrl(fallbackUrl, file)) {
-            List<Source> mirrorsToUse = new ArrayList<>();
             if (remoteMirrors != null) {
                 for (Source m : remoteMirrors) {
                     if (m != null && m.name != null && !m.name.trim().isEmpty() && validMirrorPrefix(m.url)) {
-                        mirrorsToUse.add(new Source(m.name.trim(), m.url, true));
+                        String full = m.url + fallbackUrl;
+                        if (seen.add(full)) {
+                            result.add(new Source(m.name.trim(), full, true));
+                        }
                     }
-                }
-            }
-            if (mirrorsToUse.isEmpty()) {
-                mirrorsToUse.addAll(DEFAULT_MIRRORS);
-            }
-            for (Source m : mirrorsToUse) {
-                String full = m.url + fallbackUrl;
-                if (seen.add(full)) {
-                    result.add(new Source(m.name, full, true));
                 }
             }
             if (apkUrl != null && !apkUrl.isEmpty() && seen.add(apkUrl)) {
