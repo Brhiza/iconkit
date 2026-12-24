@@ -1,17 +1,2908 @@
-# 吐司玻璃内置单枚精调表（7 列无表头 TSV，# 开头为注释）
+# 吐司玻璃内置单枚精调表（由 tools/tune_glass_icons.py 自动生成，请勿直接手改自动区）
+# 人工 VIP 精选请维护在 design/glass-tuning-curated.tsv
 # 列：icon_id \t tint_hex \t scale_delta \t fg_tint_delta \t emboss_delta \t wire_glow_delta \t note
-icone350847b	#38BDF8	4	12	10	24	高德地图：浅灰折纸配深蓝箭头，补亮青蓝并强化层次与线框辉光
+# --- 1. 人工 VIP 精选 ---
 iconb800c572	#4285F4	0	10	8	18	Chrome：四色环防浑浊平均，锁定经典谷歌蓝并增强立体层次
-cn_douyin	#25F4EE	2	8	10	16	抖音：暗体青红撞色，锁定青霓虹主色并提亮浮雕与线框
-iconc0cc5517	#38BDF8	2	10	10	22	QQ：黑白高对比企鹅配红围巾，改用清爽蓝主色并补强线框
-iconb9b8465e	#1E7BFF	2	8	8	18	知乎：大面积白底，锁定品牌知乎蓝避免偏淡
-cn_red	#FF2442	2	-10	10	12	小红书：短字标镂空防压糊，略降材质浓淡提升辨识度
-icon9b94ba82	#1677FF	0	6	6	16	支付宝：深蓝主体微提亮线框发光与立体感
-iconbe3df197	#07C160	0	0	0	0	微信：基准参照，锁定经典微信绿
+icona9faa1cb	#4285F4	0	10	8	18	Google：四色 G 防浑浊平均，锁定谷歌蓝并补亮线框
+iconb2e2fc08	#00E5A0	0	8	8	16	Play 商店：四色三角防浑浊，锁定清新翠绿并增强层次
+icon373394cf	#34A853	2	10	8	18	Google 地图：多色定位针，锁定品牌绿并补亮线框
+icona6cf8449	#4285F4	0	8	8	16	Google 相册：四色风车防平均发灰，锁定谷歌蓝
+icon1eeb8756	#EA4335	0	8	6	16	Gmail：多色信封，锁定经典红并强化立体折角
+icondedac5a0	#4F90FF	0	-4	12	22	翻译：右侧细「文」字降浓防糊并强化浮雕与线框亮度
+icon98e57426	#FF2A2A	0	6	6	16	YouTube：红白播放键，提亮红光与内嵌三角轮廓
 icon2c8a8970	#10A37F	2	6	8	18	ChatGPT：单色几何结，补品牌翡翠青并增强线框辉光
+icon3b4ed28f	#6E8BFF	2	8	10	22	DeepSeek：电光蓝鲸轮廓提亮，避免暗底发闷
+icon71dd7d19	#38BDF8	-2	10	12	18	豆包：人像占比较大微收，补强五官层次避免糊平
+icon6c6f3039	#6366F1	2	8	8	18	千问：紫蓝漩涡，提亮电光靛紫并增强立体层次
+icon42342736	#00D4A8	2	8	8	18	元宝：青绿弧形，锁定通透翡翠青
+iconaeca721c	#38BDF8	2	8	8	18	Kimi：蓝灰几何字标，补清亮天蓝与线框辉光
+z_gemini	#60A5FA	2	8	8	20	Gemini：蓝紫星芒，强化星光霓虹层次
+z_claude	#E07A5F	2	8	8	18	Claude：暖陶放射星，稳定温润陶土橙主色
+iconbe3df197	#07C160	0	0	0	0	微信：基准参照，锁定经典微信绿
+iconc0cc5517	#38BDF8	2	-6	14	20	QQ：黑白企鹅配红围巾，略收材质浓淡防止线框糊实，补强五官浮雕
+cn_red	#FF2442	2	-10	14	22	小红书：短字标镂空防压糊，降浓提亮线框并增强浮雕反差
+cn_douyin	#25F4EE	2	8	10	16	抖音：暗体青红撞色，锁定青霓虹主色并提亮浮雕与线框
+icon2613de68	#FB7299	0	4	6	14	哔哩哔哩：粉蓝小电视，微强化立体与霓虹边线
+iconb9b8465e	#1E7BFF	2	8	8	18	知乎：大面积白底，锁定品牌知乎蓝避免偏淡
+icon9748b760	#FF3B30	0	6	6	16	微博：红黄大眼配白底，补亮红光与层次
+cn_douban	#00B51D	2	6	8	16	豆瓣：经典翠绿，略提立体与线框发光
+icone9df6b9c	#11B95C	0	4	6	14	酷安：翠绿几何标，保持通透并微强化浮雕
+icon5bda38a0	#29B6F6	0	6	6	16	Telegram：蓝白纸飞机，补亮天蓝与折面层次
+iconee382298	#A5B4FC	2	6	8	20	X：纯黑几何标，改配冰紫提亮暗底与线框
+z_discord	#7B88FF	0	6	8	22	Discord：提亮紫蓝线框提升暗底对比
+z_whatsapp	#25D366	0	4	6	14	WhatsApp：绿白电话泡，微补立体与边线
+icon4782d543	#F472B6	0	6	6	16	Instagram：紫橙渐变相机，锁定柔粉主色防平均
+icon1273366c	#1877F2	0	6	6	16	Facebook：深蓝圆徽，补亮品牌蓝线框
+icon1d297775	#FF4500	0	6	8	16	Reddit：橙白机器人，强化耳朵与眼睛轮廓
+icon55edc2c1	#F85959	0	6	6	14	今日头条：红白卡片，微提立体与线框亮度
+icone4eb4985	#3385FF	0	8	8	18	百度贴吧：蓝白气泡，强化边缘与内嵌符号
+icone350847b	#38BDF8	-2	10	12	24	高德地图：原图实面积较大(0.54)微收，补亮青蓝并强化折纸分层
+iconcaf18e47	#4F98FF	2	-6	12	22	百度地图：细小 du 字线略收防粘连，强化浮雕与品牌蓝辉光
+iconb9456567	#22C55E	2	8	8	18	腾讯地图：多色箭头，锁定翡翠绿并强化分层
+cn_didi	#FF7A00	0	6	6	14	滴滴出行：橙色开口笑标，微提立体层次
+iconccd2fdf0	#38BDF8	2	10	8	20	铁路12306：深蓝细轨与白底，补亮青蓝与线框
+icond6dc66e3	#2B82F6	2	8	8	18	携程旅行：蓝白海豚，锁定品牌蓝并强化海豚轮廓
+icon4807296f	#00C2D1	2	8	8	18	去哪儿旅行：青蓝骆驼，锁定湖青并强化层次
+icon14175855	#38BDF8	2	8	8	18	航旅纵横：深蓝机翼，补亮天蓝与线框辉光
 icon686d7b9d	#A78BFA	2	6	8	18	GitHub：深色徽章，柔紫提亮避免暗底发闷
-iconcaf18e47	#2979FF	2	10	8	20	百度地图：红蓝浅白多色，锁定地图蓝并增强线框辉光
-icon3b4ed28f	#4D6BFE	2	8	8	18	DeepSeek：蓝鲸轮廓，提亮电光蓝线框层次
-icon71dd7d19	#38BDF8	2	8	8	16	豆包：人像与蓝白背景，稳定清亮天蓝主色
-icon0f9efefb	#00D6B9	2	8	8	16	飞书：青绿紫多色翅膀，锁定主青色防平均发灰
+icon0f9efefb	#00D6B9	2	8	14	18	飞书：青绿紫多色翅膀，强化双翼折面分界层次
+cn_dingtalk	#2589FF	0	6	6	16	钉钉：蓝白翅膀，微强化内折线层次
 icone89c6a71	#2B7EF6	2	8	8	18	企业微信：蓝绿白双气泡，锁定企微蓝并强化立体层次
+cn_wemeet	#2B82F6	0	8	8	18	腾讯会议：蓝白双弧，强化折面层次与线框
+cn_docs	#38BDF8	0	8	8	18	腾讯文档：蓝白折页，强化文档折痕轮廓
+icona8c3af5e	#FF5252	0	6	6	16	WPS Office：红白折带，提亮暖红并强化层次
+icon0dee6e89	#2E8CFF	0	8	6	16	百度网盘：蓝红双环，锁定网盘蓝防混均
+cn_alipan	#A5B4FC	2	8	8	28	阿里云盘：提亮冰紫线框与发光避免暗底发闷
+cn_quark	#93A8FF	0	8	14	28	夸克：深蓝圆环暗体，强化叠层分隔并显著提亮线框
+iconeeaf469f	#FF7139	0	8	14	18	Firefox：蓝紫橙火狐多色，强化狐尾与地球边界层次
+icond9692392	#00C4CC	0	8	8	16	Edge：蓝绿波浪，锁定青蓝并增强层叠层次
+icon34c816c3	#FF8000	0	6	6	14	UC浏览器：橙白松鼠，微提立体与边缘
+icon7e584c12	#5B8BFF	0	-4	10	22	百度：熊掌与内部 du 字线提亮并防粘连
+cn_qqmail	#2F88FF	0	8	8	18	QQ邮箱：蓝黄白信封，锁定经典蓝并补亮折线
+icon56643433	#F03E3E	0	8	8	18	网易邮箱大师：实图红信封修正误配蓝色，锁回品牌亮红并强化折痕
+icon9b94ba82	#1677FF	0	6	6	16	支付宝：深蓝主体微提亮线框发光与立体感
+icon0d90c1fe	#FF4D4F	0	8	14	18	云闪付：红绿蓝三色，强化三色斜条分段雕刻层次
+icona348903a	#F43F5E	0	6	8	18	网易云音乐：红暗唱片，提亮玫红与音符轮廓
+icon23c27238	#1ED760	0	6	6	14	QQ音乐：黄绿音符，锁定清新翠绿防浑浊
+icon1d726ef7	#22D3EE	2	8	8	18	汽水音乐：黑体青粉撞色，锁定霓虹青并增强浮雕
+icond11cee4c	#2B8CFF	0	6	6	16	酷狗：深蓝几何标，补亮品牌蓝线框
+icon264fe589	#1DB954	0	4	6	14	Spotify：绿黑波纹，保持品牌绿并增强波纹层次
+cn_tencentvideo	#FF8C24	0	6	6	16	腾讯视频：红绿橙多色三角，锁定活力橙防平均
+cn_iqiyi	#00CC4C	0	4	6	14	爱奇艺：翠绿播放标，微补立体与边线
+icon64be0cfc	#38BDF8	0	8	14	18	优酷视频：红蓝粉播放环，强化环臂与中心播放三角分隔
+icon9f630d27	#FF6B00	0	6	6	14	芒果TV：橙红几何字标，微强化折面层次
+cn_kuaishou	#FF5000	0	6	6	14	快手：橙白摄像机，微提立体与内孔轮廓
+cn_ximalaya	#FF6337	0	6	6	14	喜马拉雅：橙白山峰，强化折线层次
+icon57daa948	#E50914	2	6	8	18	Netflix：深红窄带，略放大并补亮红光
+cn_jianying	#A5B4FC	2	8	8	20	剪映：纯黑剪刀标，配冰紫提亮暗底与线框
+cn_xingtu	#97E41C	0	6	8	16	醒图：实图亮绿光圈修正误配粉色，锁回荧光绿并强化层次
+icondea89031	#2F88FF	0	8	8	18	微信读书：蓝白书本，补亮书页层次
+icon4d69d827	#FF6A00	0	6	6	14	番茄免费小说：橙红番茄，微提立体与边缘
+icona992a3d6	#FF5000	0	4	6	14	手机淘宝：橙色主体，微补浮雕与线框
+icon1d00e1bf	#E1251B	0	6	6	16	京东：红色吉祥物，强化轮廓与线框
+icon3bc1d6f1	#F43F5E	0	8	8	18	拼多多：深红暗体多褶，补亮玫红并强化层次
+cn_meituan	#FFC300	0	4	6	12	美团：亮黄袋鼠标，保持暖黄并微提立体
+icon776e9063	#FFD000	0	4	6	14	闲鱼：明黄闲字，微提立体与线框
+cn_dewu	#00D4CC	2	8	8	20	得物：纯黑底标，改配冰青增强暗底辨识
+cn_dianping	#FF6633	0	6	6	14	大众点评：橙红笑脸，微强化表情轮廓
+icon9963183e	#F43F8E	0	6	6	16	唯品会：粉玫礼袋，提亮粉光并补立体
+cn_sf	#A5B4FC	2	8	8	20	顺丰速运：黑红徽章，配冰紫提亮暗底轮廓
+icon0e585423	#2B82F6	0	6	6	16	菜鸟：蓝白物流标，补亮品牌蓝与折线
+iconec37fc1d	#8B5CF6	2	8	8	18	Keep：深紫暗体，补亮电光紫并强化线框
+icon3e617b7c	#1890FF	0	8	8	18	中国移动：蓝绿双弧，锁定移动蓝防混均
+icon5fb722f8	#FF3B30	0	6	6	16	中国联通：红结镂空，提亮品牌红线框
+icon51f29e09	#2B8CFF	0	8	8	18	电信营业厅：蓝白弧环，补亮电信蓝与层次
+icond79aaee0	#E60012	0	6	6	18	中国工商银行：工字铜钱，提亮品牌红线框
+icon7168d3b6	#4A90FF	0	8	8	22	中国建设银行：提亮品牌蓝铜钱线框防发闷
+icon60932335	#F43F5E	0	6	6	16	招商银行：红翼 M 标，提亮玫红轮廓
+icon5fc79114	#C8102E	0	8	8	18	中国银行：暗红铜钱，补亮品牌红与线框
+icon5de87b5e	#00A870	0	6	6	16	中国农业银行：翡翠铜钱，微提亮绿光层次
+icon6058bc00	#558BFF	0	8	8	22	交通银行：提亮深蓝菱标线框与内弧线
+iconf67861eb	#FF6A00	0	6	6	16	平安口袋银行：橙白字标，微提立体与边缘
+icon3c302a2d	#FF8C1A	-2	6	14	18	计算器：暖橙提亮防发褐，强化四格符号雕刻反差
+icon10af872e	#FFC928	-4	8	16	18	便签：明黄提亮防发褐，强化纸面横线雕刻层次
+icone913221f	#38BDF8	0	8	14	18	天气：锁回主云朵天蓝色，强化太阳与云朵边界雕刻反差
+icon8af3ce61	#4F90FF	0	8	14	18	钱包：强化顶部三层卡边浮雕分隔
+icon9f79cdd9	#FF7F50	0	6	8	16	主题商店：珊瑚橙提亮防止暗底发褐
+iconecd59c58	#FFC72C	2	6	8	16	麦当劳：金黄拱门提亮防暗褐
+cn_maoyan	#FF4B4B	-2	6	16	20	猫眼：强化猫脸眼眶与瞳孔浮雕反差
+iconbac73522	#4F98FF	0	-4	10	24	个人所得税：提亮深蓝线框与内部细「税」字
+icona8e3cfd0	#E63946	0	6	14	18	国家政务服务平台：锁回正红主色，强化屋檐与飘带镂空分层
+icon151595ee	#FF5B5B	0	-8	10	20	中信银行：暗红双线降浓防挤糊中心字母
+icondaf68884	#FF7A1A	0	6	8	16	东方财富股票：亮橙提亮防暗棕
+icon46ffef4e	#FF7E1A	0	6	8	16	同程旅行：亮橙提亮防橙绿混暗
+cn_fliggy	#FFD026	0	6	16	18	飞猪：金黄提亮防暗褐，强化猪脸五官反差
+iconbb2b51a9	#FFB020	2	6	8	16	酷我音乐：明橙提亮防发褐
+icon659a765b	#FF7EA8	-2	6	16	18	轻颜相机：强化右上角小圆环雕刻分层
+icon0f95cc10	#FFC425	4	6	8	16	和平精英：亮黄护目镜提亮防土褐
+icon4e339104	#F6C53A	0	6	10	18	崩坏：星穹铁道：金轨提亮防暗黄褐
+icon73f72060	#FFC21A	0	6	8	16	金铲铲之战：亮黄提亮防发褐
+icond5d6f462	#7C93FF	0	6	8	24	Shizuku：提亮紫蓝线框提升暗底辨识度
+# --- 2. T1/T2 核心应用自动精调 ---
+cn_flash	#FB6007	0	8	6	14	自动精调：多色防混均
+icon34b2a969	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层
+iconf7872952	-	-2	0	0	0	自动精调：大占比微收
+icon1b207903	#2E7EE0	-2	0	6	18	自动精调：深色相补亮 / 大占比微收
+icon4bd10688	-	-2	0	0	0	自动精调：大占比微收
+iconf68411cf	#1985F8	0	8	6	14	自动精调：多色防混均
+toast13_1_01	#3A78F6	0	0	6	18	自动精调：深色相补亮
+icon8bc45f6f	#F05356	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+iconb3978f8a	#3594FA	0	10	8	20	自动精调：高白分层
+iconeb4af34d	-	4	0	0	0	自动精调：小占比微放
+iconbd864817	-	-2	0	0	0	自动精调：大占比微收
+cn_qqbrowser	#0790F8	0	10	8	20	自动精调：高白分层
+iconbd0df749	#0791F2	0	8	6	14	自动精调：多色防混均
+iconfaaaf008	#4376EF	0	0	6	18	自动精调：深色相补亮
+icone658a024	#E55660	0	-6	8	20	自动精调：高白分层 / 细线防糊
+cn_damai	#00AEDB	0	8	6	14	自动精调：多色防混均
+icon1651c3b1	#277FF0	0	0	6	18	自动精调：深色相补亮
+icon3723a17b	#4A76DE	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+icon53f4e796	#F55251	0	0	6	18	自动精调：深色相补亮
+icon9ca2382d	-	0	-6	0	0	自动精调：细线防糊
+icon4495e7ba	#3E79E0	0	6	8	18	自动精调：暗体提亮
+icon4f441870	#F05458	0	0	6	18	自动精调：深色相补亮
+icon4fa65500	#3379FB	0	0	6	18	自动精调：深色相补亮
+icond13df467	#F65450	0	0	6	18	自动精调：深色相补亮
+icon2bedef5f	#FA4C73	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+icon0bc0728c	#F2515C	0	0	6	18	自动精调：深色相补亮
+icon4ffb4038	#EE5452	0	0	6	18	自动精调：深色相补亮
+icon681423c8	-	0	-6	0	0	自动精调：细线防糊
+icon250c2753	#FB4E6F	0	0	6	18	自动精调：深色相补亮
+icona28c69ec	#EF5455	0	0	6	18	自动精调：深色相补亮
+iconf161c6a2	-	0	-6	0	0	自动精调：细线防糊
+toast13_5_02	#EC5254	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+icond9e63309	#EA565B	0	10	8	20	自动精调：高白分层 / 深色相补亮
+icon89f439cb	#F05354	6	6	8	18	自动精调：暗体提亮 / 小占比微放
+iconc001328d	#F95151	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon2f3b55bc	#F65151	0	0	6	18	自动精调：深色相补亮
+icon977155e5	-	4	0	0	0	自动精调：小占比微放
+icon22c8800c	#FA5F09	0	8	6	14	自动精调：多色防混均
+cn_fcbox	-	0	-6	0	0	自动精调：细线防糊
+icon6dc620f3	#ED4E85	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+iconad119b99	#00A6F9	0	8	6	14	自动精调：多色防混均
+iconbfaf3ffc	#F69C00	0	10	8	20	自动精调：高白分层
+iconee43f5cf	#FA5071	0	6	8	18	自动精调：暗体提亮
+icon0b3f1a3a	#F55276	0	10	8	20	自动精调：高白分层 / 多色防混均
+icona93f6dd3	#4378E3	0	6	8	18	自动精调：暗体提亮
+z_vlcmediaplayer	#F87100	0	10	8	20	自动精调：高白分层
+icon820ef968	#A55BE0	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+icone26899fd	#EE5254	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_mail_1fd7d1e95e	#F85264	0	6	8	18	自动精调：暗体提亮
+toast_feedback_jsbank	#F9BB00	0	8	6	14	自动精调：多色防混均
+icon5a60f6e0	#EE565A	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icon3f1ad7a7	#F0534B	0	0	6	18	自动精调：深色相补亮
+icon62312a1f	#F0525D	0	6	8	18	自动精调：暗体提亮
+icon0f622912	#EE525E	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icon59333be8	-	0	-6	0	0	自动精调：细线防糊
+iconf3f54099	#96D600	0	8	6	14	自动精调：多色防混均
+toast_feedback_chinatax	#357BEA	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+cn_feichangzhun	-	4	0	0	0	自动精调：小占比微放
+icon06863d0a	#F9C700	0	10	8	20	自动精调：高白分层
+icon5d24e88d	-	4	0	0	0	自动精调：小占比微放
+icon043705ba	-	6	0	0	0	自动精调：小占比微放
+toast_feedback_metro	#FABD00	0	8	6	14	自动精调：多色防混均
+iconeeda8887	-	4	0	0	0	自动精调：小占比微放
+iconbcf8f934	#477CF1	0	8	6	14	自动精调：多色防混均
+icona7fadcea	-	-2	0	0	0	自动精调：大占比微收
+z_termux	-	6	0	0	0	自动精调：小占比微放
+z_chatglm	#4674FB	0	0	6	18	自动精调：深色相补亮
+z_grok	-	4	0	0	0	自动精调：小占比微放
+z_perplexity	#0FC2D6	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+z_copilot	#118BE6	0	8	6	14	自动精调：多色防混均
+cn_wetype	-	4	0	0	0	自动精调：小占比微放
+icon8779236e	#2D89D7	-2	10	8	20	自动精调：高白分层 / 大占比微收
+icon5b0ff82a	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+iconcb2ca534	-	6	0	0	0	自动精调：小占比微放
+icon65160541	#E85655	0	0	6	18	自动精调：深色相补亮
+z_bitwarden	#327BF3	0	0	6	18	自动精调：深色相补亮
+toast_mail_b47637f186	#FB6B00	0	8	6	14	自动精调：多色防混均
+icond42e70ef	#E15760	-2	0	6	18	自动精调：深色相补亮 / 大占比微收
+toast13_1_02	-	0	-6	0	0	自动精调：细线防糊
+icon83aa8da1	#EF4C96	0	8	6	14	自动精调：多色防混均
+toast13_1_04	-	-4	0	0	0	自动精调：大占比微收
+rank_6bdd8620d5	-	4	0	0	0	自动精调：小占比微放
+icon5daedcb8	#F9AA00	0	8	6	14	自动精调：多色防混均
+icon92891712	#4076F9	0	0	6	18	自动精调：深色相补亮
+icon65d34898	#00D753	0	8	6	14	自动精调：多色防混均
+cn_wuwa	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+cn_eggy	#F4B40D	0	10	8	20	自动精调：高白分层
+cn_nsh	#4B84D6	6	8	6	14	自动精调：多色防混均 / 小占比微放
+cn_identity	#D69B4B	0	8	6	14	自动精调：多色防混均
+iconc711b2ad	#EFAF27	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+iconb02d7b78	#4B84D6	0	8	6	14	自动精调：多色防混均
+iconb7da8002	#64D62E	-4	8	6	14	自动精调：多色防混均 / 大占比微收
+icon91cbe100	#367BDF	0	0	6	18	自动精调：深色相补亮
+icond7cdfaa1	#00D6BC	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_flclash	#B35BDF	4	8	6	14	自动精调：多色防混均 / 小占比微放
+icon41c08397	-	6	0	0	0	自动精调：小占比微放
+iconb24fea5f	#F44F87	0	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊
+z_zoom	#297DF8	0	0	6	18	自动精调：深色相补亮
+app_core_patch_n	#4B84D6	0	8	6	14	自动精调：多色防混均
+cn_dymall	#F54F73	0	0	6	18	自动精调：深色相补亮
+cn_jdfood	#F05655	0	0	6	18	自动精调：深色相补亮
+icon0f7ec9a9	-	-2	0	0	0	自动精调：大占比微收
+icon2ce0115f	#2C7CF5	0	0	6	18	自动精调：深色相补亮
+icon58e5150d	#F7514B	0	0	6	18	自动精调：深色相补亮
+icon8ac90cfc	#4C82D6	-2	10	8	20	自动精调：高白分层 / 大占比微收
+icon9a5a673c	-	0	-6	0	0	自动精调：细线防糊
+icona0e6232f	#2289F4	0	8	6	14	自动精调：多色防混均
+iconaeab5256	#4B88D6	0	10	8	20	自动精调：高白分层
+iconbadc21a5	#277EF6	0	0	6	18	自动精调：深色相补亮
+iconcafbfaaf	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+os_bakasu	#4B99D6	0	8	6	14	自动精调：多色防混均
+os_booboop	#2081F7	0	8	6	14	自动精调：多色防混均
+os_clashmi	-	0	-6	0	0	自动精调：细线防糊
+os_clubsim	#8B65E3	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+os_easyeuicc	#BB55E2	0	0	6	18	自动精调：深色相补亮
+os_ferris	#F65156	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+os_fluxdo	#F8A400	0	10	8	20	自动精调：高白分层
+os_health	#91E036	0	10	8	20	自动精调：高白分层
+os_hookvip	#1294F9	0	10	8	20	自动精调：高白分层
+os_jiexi	#4277F4	0	0	6	18	自动精调：深色相补亮
+os_landrop	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+os_meridian	#ED535D	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+os_miaojian	-	6	0	0	0	自动精调：小占比微放
+os_microg	#F8515A	0	8	6	14	自动精调：多色防混均
+os_nn4	#28B1F2	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+os_puzzle	#905FF5	0	8	6	14	自动精调：多色防混均
+os_qimen	-	-2	0	0	0	自动精调：大占比微收
+os_revanced	#DC4FBF	0	8	6	14	自动精调：多色防混均
+os_sydf	#8465EB	0	10	8	20	自动精调：高白分层
+os_tryfun	-	6	0	0	0	自动精调：小占比微放
+os_twoyi	-	-2	0	0	0	自动精调：大占比微收
+os_xiaocan	#FA7502	0	8	6	14	自动精调：多色防混均
+os_xushuo	#3681F4	0	10	8	20	自动精调：高白分层
+toast_feijipan	-	4	0	0	0	自动精调：小占比微放
+toast_sync	-	0	-6	0	0	自动精调：细线防糊
+toast_vivo_camera_unlock	#F6AA0A	0	8	6	14	自动精调：多色防混均
+# --- 3. 全量图库自动精调 ---
+app_10jqka_supremacy	#FA5050	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_a13e300_fusefixer	#4B89D6	0	8	6	14	自动精调：多色防混均
+app_a25b_b998	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_abdurazaaqmohammed_a_8e10f5	#2D7FDD	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_abwxzeq_dbffge	-	0	-6	0	0	自动精调：细线防糊
+app_adblockplus_adblockp	#F25461	0	0	6	18	自动精调：深色相补亮
+app_adventure_scary2	#4B89D6	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_afgame_app_poolball_217cd1	#F4BD51	0	8	6	14	自动精调：多色防混均
+app_aftershokz	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_agc_gcam	#F77001	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_agent_idcode_27c999	-	0	-6	0	0	自动精调：细线防糊
+app_ai_openclaw	#E75459	0	0	6	18	自动精调：深色相补亮
+app_aicode_254d7e	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_aide_nange_046d7e	-	4	0	0	0	自动精调：小占比微放
+app_aidp_convforhome_c9d5de	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_aiearth_drone_ygsddc_4d5197	#7868DD	0	0	6	18	自动精调：深色相补亮
+app_aiearth_survay_3674e5	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_aijiangicon_dd	#F15787	0	10	8	20	自动精调：高白分层
+app_aiqy_demomanage_c10501	-	0	-6	0	0	自动精调：细线防糊
+app_air_epicbattlefantas	#DFA220	0	8	6	14	自动精调：多色防混均
+app_airoha_ab153x_e9e3f1	-	4	0	0	0	自动精调：小占比微放
+app_aitechvoyagers_videoco_b9ab13	-	0	-6	0	0	自动精调：细线防糊
+app_aizeek_newsnook_047af8	#277EFB	0	0	6	18	自动精调：深色相补亮
+app_alensw_picfolder	#2488F9	0	8	6	14	自动精调：多色防混均
+app_algorithm_algorithms_5a273c	#3B78F2	0	8	6	14	自动精调：多色防混均
+app_aligames_star_sgzhxdl_1492dc	#D6A64B	0	8	6	14	自动精调：多色防混均
+app_alimm_lookie_ec4c7a	#00F0F5	0	8	6	14	自动精调：多色防混均
+app_allpower_pickcolor_c81e4b	#ED508F	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_allsettings_observer_740c6c	#5D72DB	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_alonginfo_mdej	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_amrg_bluetoothcodecc	#2E7EDE	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_ana_tabidachi_75c779	#158BD9	0	6	8	18	自动精调：暗体提亮
+app_andatsoft_myapk_fwa_12c97c	#6B6CDE	0	10	8	20	自动精调：高白分层 / 深色相补亮
+app_android_gpstest_9aa9cf	#5C70DE	0	0	6	18	自动精调：深色相补亮
+app_android_purebilibili_14360e	-	4	0	0	0	自动精调：小占比微放
+app_android_xj5sequel_8cc193	#4BD6A5	0	8	6	14	自动精调：多色防混均
+app_androidapps_unitconver_8c3094	#F0A400	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_androidtools_pixelar_6f0ba8	#EF752F	0	8	6	14	自动精调：多色防混均
+app_angeldevil_autoskip_8f3a77	#00D652	0	10	8	20	自动精调：高白分层
+app_angis_hn	#E75555	0	0	6	18	自动精调：深色相补亮
+app_anmp_gloftamhm	#EA565B	0	0	6	18	自动精调：深色相补亮
+app_anonymous_mazeapp_c77340	#5779EE	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_anse_icon	-	0	-6	0	0	自动精调：细线防糊
+app_anthony_ios27	#00A4FA	0	8	6	14	自动精调：多色防混均
+app_anthony_meiying	-	-2	0	0	0	自动精调：大占比微收
+app_aoi_jy3_8beb7c	#D69F4B	0	8	6	14	自动精调：多色防混均
+app_apexdesigns_pb3	#E05663	0	0	6	18	自动精调：深色相补亮
+app_apinsky_lite2048_e61b70	-	-2	0	0	0	自动精调：大占比微收
+app_apnet_base_67335e	-	4	0	0	0	自动精调：小占比微放
+app_apowersoft_photoenhanc_461fc0	#F77213	0	8	6	14	自动精调：多色防混均
+app_app_aiimglarger_f94ff3	#7A67DF	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_app_heitao2026917_c6580f	-	0	-6	0	0	自动精调：细线防糊
+app_application_zaona_flow_f2cc05	#F7A333	0	8	6	14	自动精调：多色防混均
+app_appmind_radios_tw_6d9792	#F75244	0	8	6	14	自动精调：多色防混均
+app_apps_credentialmanag_fbf9e9	-	4	0	0	0	自动精调：小占比微放
+app_apps_googleassistant_68a492	#2380F5	0	8	6	14	自动精调：多色防混均
+app_apps_photosgo_fa4af3	#2380F9	0	8	6	14	自动精调：多色防混均
+app_apps_pregnancy	-	4	0	0	0	自动精调：小占比微放
+app_apps_tfsmy_e2a667	#8C64E2	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_aq_pro	#4E7FD7	0	10	8	20	自动精调：高白分层
+app_arashivision_insta36_bd90f4	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_archiemeng_waifu2x_74482a	-	4	0	0	0	自动精调：小占比微放
+app_argonremote_proximit_4c49d2	#BE53E0	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_arruler_birdmanstudi_0e6df7	#F36414	0	8	6	14	自动精调：多色防混均
+app_arslan_shizuwall_2e5775	#4B8BD6	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_asdc_fushi_497a9c	-	-4	0	0	0	自动精调：大占比微收
+app_astraflow_lyrics	#EF5557	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_atomicadd_fotos_d67668	#E49311	0	8	6	14	自动精调：多色防混均
+app_atools_bps_b0530d	#F8C057	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_atvtools	#17D65D	0	10	8	20	自动精调：高白分层 / 深色相补亮
+app_august_mendeleev_pro_94d5fe	#F3A000	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+app_auramarker_varlens_f7a9da	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_aurora_xiaohe_aidoctor_d31b92	#30D69F	0	10	8	20	自动精调：高白分层
+app_auto_tasks_4f5b2a	#417ADC	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_automatic_tap_09dfed	#00D6B2	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_ave_platform_053172	#02D6C8	0	8	6	14	自动精调：多色防混均
+app_aweme_yyds	#00CDD8	0	8	6	14	自动精调：多色防混均
+app_aymt_leica_f8e368	#F64F71	-2	0	6	18	自动精调：深色相补亮 / 大占比微收
+app_babybus_nurseryrhyme_df0df5	#F3B400	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_baidu_carlifevehicle	#287DF9	0	0	6	18	自动精调：深色相补亮
+app_baidu_hkvideo_e0cbce	#F9AE06	0	8	6	14	自动精调：多色防混均
+app_baidu_naviauto	#F55256	0	0	6	18	自动精调：深色相补亮
+app_baka_musicdl_a52612	-	4	0	0	0	自动精调：小占比微放
+app_banban1_spirograph_c96eb7	-	0	-6	0	0	自动精调：细线防糊
+app_bankcomm_muip	#367BDF	0	6	8	18	自动精调：暗体提亮
+app_bar_iconpack	#F67908	0	8	6	14	自动精调：多色防混均
+app_bawangcan_panda_1c168d	#F35D2E	0	10	8	20	自动精调：高白分层
+app_bd_bdsax	#2C7CFB	0	0	6	18	自动精调：深色相补亮
+app_beekee_zhongtong_6a9b66	-	0	-6	0	0	自动精调：细线防糊
+app_beixiang_3f0dec	#E15757	0	0	6	18	自动精调：深色相补亮
+app_betafish_adblocksbro_afc340	#EC5652	0	6	8	18	自动精调：暗体提亮
+app_bifrost	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_biggiant_prisonescap	-	0	-6	0	0	自动精调：细线防糊
+app_bilibili_fatego_3ee2cc	-	0	-6	0	0	自动精调：细线防糊
+app_bizhilanhe_cjd_3a7517	-	0	-6	0	0	自动精调：细线防糊
+app_bjbdc_jingtong_0ea3aa	#E85D1D	0	8	6	14	自动精调：多色防混均
+app_bjchuhai	#2B98DE	0	10	8	20	自动精调：高白分层
+app_bjns_mbank_5cc901	#E55759	0	6	8	18	自动精调：暗体提亮
+app_black_desginer	#8964DC	0	8	6	14	自动精调：多色防混均
+app_blacksoft_iconkit	#0BB1EA	0	8	6	14	自动精调：多色防混均
+app_bladearena_training	#F67100	0	8	6	14	自动精调：多色防混均
+app_bladerush_soloprevie	-	0	-6	0	0	自动精调：细线防糊
+app_blam_resplash	-	4	0	0	0	自动精调：小占比微放
+app_bloom_fusionupdater	#247FFA	0	8	6	14	自动精调：多色防混均
+app_bloonstd6	#F35255	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_bluehouse_bada	#2C7CFB	0	0	6	18	自动精调：深色相补亮
+app_blueicon_pack_354379	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_blueseadawn_beta_a99545	#03A8E8	0	8	6	14	自动精调：多色防混均
+app_bm_nfccitycard_fa1964	#1DD65D	6	8	6	14	自动精调：多色防混均 / 小占比微放
+app_bnyro_wallpaper	#8762F1	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_bokecc_dance_fd2ae8	#DE5F56	0	10	8	20	自动精调：高白分层
+app_boox_helper_dd2e79	#397AE5	4	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊 / 小占比微放
+app_bosemusic_china_23761f	-	6	0	0	0	自动精调：小占比微放
+app_bot_free_277c3c	-	0	-6	0	0	自动精调：细线防糊
+app_btg_homeinn	#E2585C	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+app_bubble_bubblewater_60bf1a	#98F200	0	8	6	14	自动精调：多色防混均
+app_bulletin_publishapp_ccaf1c	#387BDF	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_businessvalue	#E85264	0	6	8	18	自动精调：暗体提亮
+app_busuu_enc	-	-2	0	0	0	自动精调：大占比微收
+app_c7jui_rfhrr	#3E77FC	0	0	6	18	自动精调：深色相补亮
+app_caacsri_ytxz_56ec94	#4776EE	0	0	6	18	自动精调：深色相补亮
+app_caigou2003_yicaitong_4010d2	#F05258	0	0	6	18	自动精调：深色相补亮
+app_caij_puremusic_95f24d	#009AD6	0	0	6	18	自动精调：深色相补亮
+app_calc991_plus_67c9bb	#646FDC	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_calculator_suite	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_cam001_selfie361_b90327	#FB9501	0	8	6	14	自动精调：多色防混均
+app_camera_cube	-	0	-6	0	0	自动精调：细线防糊
+app_camera_pro	-	0	-6	0	0	自动精调：细线防糊
+app_campus_and_7b04bc	#F15462	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_cangzhou_bank_008bb4	#2A80DD	0	0	6	18	自动精调：深色相补亮
+app_carmanual_app_main_one_bde22a	#666DDF	0	0	6	18	自动精调：深色相补亮
+app_cashewteam_novatext_492fa8	-	-2	0	0	0	自动精调：大占比微收
+app_casio_wacapp_3a7e15	#E15761	-2	-6	6	14	自动精调：多色防混均 / 细线防糊 / 大占比微收
+app_cat_readall	#F2810C	0	10	8	20	自动精调：高白分层
+app_cattv_77707c	#E95559	0	6	8	18	自动精调：暗体提亮
+app_cc_baka_57a669	#4BD6C3	0	10	8	20	自动精调：高白分层
+app_cc_kaipao_dongjia_c8e1a7	#4B86D6	0	8	6	14	自动精调：多色防混均
+app_cc_vidhub_app_14e69e	#EC8402	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_cccs_xxjz_0d43a6	#08ADD6	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_cctv4g_cctvmobiletv_0299df	#00AFFA	0	8	6	14	自动精调：多色防混均
+app_cd_mbank_469530	#FA8D00	0	6	8	18	自动精调：暗体提亮
+app_cdb_sla	#E75254	0	0	6	18	自动精调：深色相补亮
+app_cdel_zikao365_gckh_fbf819	-	0	-6	0	0	自动精调：细线防糊
+app_cdfsunrise_cdflehu_360e95	#E3556A	0	6	8	18	自动精调：暗体提亮
+app_cellular_pro	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_centerm_tn2_c048a8	#5C71ED	0	0	6	18	自动精调：深色相补亮
+app_cerdillac_proccd	-	0	-6	0	0	自动精调：细线防糊
+app_ceyhanapps_theme_db0570	#8D62DF	0	0	6	18	自动精调：深色相补亮
+app_ch999_app_ui_3569e9	#FB4F67	0	0	6	18	自动精调：深色相补亮
+app_chaotuoyuan_zhezhao_17f662	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_charge_monitor_6540f8	-	6	0	0	0	自动精调：小占比微放
+app_chatmind_chatmind_c04ff6	#2E7CF1	0	0	6	18	自动精调：深色相补亮
+app_chb2_zhangqi	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_chengame_mytaleofxiake_90465f	#4B86D6	0	8	6	14	自动精调：多色防混均
+app_chengzi_stayhifi_420363	#57D61E	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_cherrygg_pvzgs_c5dd2e	#E55758	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_chery_icarprodandroi	#307BFA	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_child_story	#069BF5	0	8	6	14	自动精调：多色防混均
+app_chillyroom_worldofkung_ca9559	#4B88D6	0	8	6	14	自动精调：多色防混均
+app_china_youbanghealth_cf6811	#E35475	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_chinaath_szxd_e0c299	#00D6D5	0	8	6	14	自动精调：多色防混均
+app_chogan	-	4	0	0	0	自动精调：小占比微放
+app_chuanyuanyi_zkcl_1d36e6	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_chujinfan_liquidglas	#297DFB	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_chunqiunativecheck_acc987	#696DDD	0	6	8	18	自动精调：暗体提亮
+app_cjtec_videoformat_542d81	#2880E1	0	0	6	18	自动精调：深色相补亮
+app_cjx8_cjx8_16f4ad	-	4	0	0	0	自动精调：小占比微放
+app_clean_tv	-	0	-6	0	0	自动精调：细线防糊
+app_client_pro	-	6	0	0	0	自动精调：小占比微放
+app_clone_android_dual_spa_8f46ca	#2480F6	0	8	6	14	自动精调：多色防混均
+app_cloud_roomtest_71e5cc	#F6AA00	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_cloudora	#5D6FE5	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_cloudy_component	#F15461	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_cmccwm_mobilemusic_1c34d7	#08ED90	0	8	6	14	自动精调：多色防混均
+app_cmic_heduohao	#4BD692	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_cmlanche_lightningvine_ca914b	-	4	0	0	0	自动精调：小占比微放
+app_cnki_b34997	#E3585D	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_co_slidebox	-	4	0	0	0	自动精调：小占比微放
+app_codingending_mindlib_e24c84	-	4	0	0	0	自动精调：小占比微放
+app_colorlifee_hosplayer_d3845e	#5275DC	0	0	6	18	自动精调：深色相补亮
+app_coloros16_r	#C852DC	0	0	6	18	自动精调：深色相补亮
+app_coloros16_zhezhao_0079d1	#DC4CD4	0	0	6	18	自动精调：深色相补亮
+app_colortest_toolbox	#4B75F5	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_com_essence_stock_8fa835	#F55448	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_com_rektec_serviceone_4ea707	#2F7CF1	0	0	6	18	自动精调：深色相补亮
+app_com_ruijie_shinya2_dc53d0	#4B8AD6	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_com_yunma_school_app_3970d3	#F35534	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_compose_batteryinfo	#2F83F0	0	10	8	20	自动精调：高白分层
+app_containerofsoul_gp	#8F61E3	0	10	8	20	自动精调：高白分层 / 深色相补亮
+app_converted_p202607111_6e7a3e	-	0	-6	0	0	自动精调：细线防糊
+app_converted_p202607201_d95588	-	0	-6	0	0	自动精调：细线防糊
+app_converted_p202607202_7ed964	-	0	-6	0	0	自动精调：细线防糊
+app_converted_p202607280	#F69E00	0	8	6	14	自动精调：多色防混均
+app_converted_p202608051_66bf2e	#4B8AD6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_converted_p202608071_5823f0	#4B89D6	0	10	8	20	自动精调：高白分层
+app_converted_p202608121_3ea160	-	0	-6	0	0	自动精调：细线防糊
+app_converted_p202608161	-	0	-6	0	0	自动精调：细线防糊
+app_converted_p202608220	#4B84D6	0	10	8	20	自动精调：高白分层
+app_converted_p202608252	#4B8AD6	0	8	6	14	自动精调：多色防混均
+app_converted_p202608252_769d7a	#94DB39	0	8	6	14	自动精调：多色防混均
+app_converted_p202609111_5238da	#DF556A	0	0	6	18	自动精调：深色相补亮
+app_converted_p202609171	#3BB0D6	0	6	8	18	自动精调：暗体提亮
+app_converted_p202611071	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_converted_p202611240	#4C82D6	0	8	6	14	自动精调：多色防混均
+app_converted_p202611262_eaa1f4	-	0	-6	0	0	自动精调：细线防糊
+app_converted_p202612161	#3D7ADC	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_converted_p202612182_745349	-	0	-6	0	0	自动精调：细线防糊
+app_cosmos_tools_59df63	#00D6F1	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+app_cotl_port	#4F7FD7	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_cottondog_icon	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_cqyjh_4cc8f0	#E2585E	0	6	8	18	自动精调：暗体提亮
+app_cqyth_ydzsrs_5876cb	#0493F7	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_cris87_oreo	#FAC400	0	8	6	14	自动精调：多色防混均
+app_crland_mixc	#F49B00	0	8	6	14	自动精调：多色防混均
+app_cskskj_kspicture_35eb70	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_cupidapp_live_143c17	#F35159	0	0	6	18	自动精调：深色相补亮
+app_customs_zshg	-	0	-6	0	0	自动精调：细线防糊
+app_cxapk_viphelper	#7567F1	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_cyrene_ee178c	#EA569C	0	8	6	14	自动精调：多色防混均
+app_cyshine_39a0fa	#5E6DF4	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_czh_mindnode_768a57	#EF971D	0	8	6	14	自动精调：多色防混均
+app_daerisoft_thespikerm_d17e0f	#F7BA0C	0	8	6	14	自动精调：多色防混均
+app_dahl_messenger	-	4	0	0	0	自动精调：小占比微放
+app_daimajia_gold	-	4	0	0	0	自动精调：小占比微放
+app_dark_night	-	6	0	0	0	自动精调：小占比微放
+app_darken_bluemusic_086e29	#1C86DE	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_databackup_foss	-	6	0	0	0	自动精调：小占比微放
+app_daxiaamu_op7mutools_d4477b	#EC545F	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_daxiaamu_oplusmutool	#E6565A	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_daza_xin_ke_dvr_38ecee	#E55659	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+app_dd373_36737a	#2480F1	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_deepal	#3982D9	0	0	6	18	自动精调：深色相补亮
+app_deepl_mobiletranslat	#3984D8	0	0	6	18	自动精调：深色相补亮
+app_deepnet_speedometer_di_0b1c39	-	6	0	0	0	自动精调：小占比微放
+app_defianttech_diskdigg_b58239	#418CE9	0	8	6	14	自动精调：多色防混均
+app_delicloud_smartoffic	#8661E5	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_deveem_vpn	#277FED	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_devriesl_refreshrate_7ae642	-	0	-6	0	0	自动精调：细线防糊
+app_df_root99491	-	0	-6	0	0	自动精调：细线防糊
+app_dfjz_moba_d410e9	#00A2F0	0	8	6	14	自动精调：多色防混均
+app_dhizuku	-	0	-6	0	0	自动精调：细线防糊
+app_dier_wusigram	-	0	-6	0	0	自动精调：细线防糊
+app_digitalmall_chery_81bae2	#E35666	6	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+app_dimowner_audiorecord_e7eaa4	#F7505D	0	0	6	18	自动精调：深色相补亮
+app_dingstock_running_329c2a	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_distimo_phoneguardia	#4B85D6	0	10	8	20	自动精调：高白分层
+app_dji_virtualflight	#E29C00	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_dodjoy_docoi_4280b8	#00D0D8	0	10	8	20	自动精调：高白分层
+app_dopoil_antipeeppro_f1a309	#4B76E1	0	0	6	18	自动精调：深色相补亮
+app_dotamax_df6c59	-	4	0	0	0	自动精调：小占比微放
+app_douyin_mb_c490ba	#F44E90	0	8	6	14	自动精调：多色防混均
+app_dp_logcatapp_d82bca	#0DD6CA	-4	10	8	20	自动精调：高白分层 / 大占比微收
+app_dsh_qschg_ebf6b1	-	6	0	0	0	自动精调：小占比微放
+app_dsh_wenxian_80e28f	#E6BA50	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_dtdream_hzmetro_78d80e	#E75453	0	6	8	18	自动精调：暗体提亮
+app_dtvxu6fi0d_c31q4ax_cl7_ced321	#FB4C7B	6	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊 / 小占比微放
+app_dudian_dudian_beaa89	-	0	-6	0	0	自动精调：细线防糊
+app_dudu_jizhang_839507	#F65A5C	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_dudubird_student_calcu_7f4501	-	0	-6	0	0	自动精调：细线防糊
+app_duole_gouji	#F0525C	0	-6	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均 / 细线防糊
+app_duygiangdg_magiceras_6a1ece	#4B98D6	0	10	8	20	自动精调：高白分层
+app_dwzyq_navires	-	6	0	0	0	自动精调：小占比微放
+app_dxy_gaia	-	4	0	0	0	自动精调：小占比微放
+app_eastmoney_choice_e04c9d	-	6	0	0	0	自动精调：小占比微放
+app_easybrain_spider_solit_241027	#4B83D6	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+app_easyconn_carman_afc0df	#1389F2	0	8	6	14	自动精调：多色防混均
+app_easycube_app_e89962	#FA7700	0	8	6	14	自动精调：多色防混均
+app_eatos_onedarkpro	#7268F6	0	0	6	18	自动精调：深色相补亮
+app_ebid_signchina_43fde7	#EA5261	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_echo_variablefonttes	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_ecoflow_mainappchs_5a839f	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_ecook_jiachangcai_2bd4af	#F86F00	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_edu_assistant_364d29	#FB9A00	0	8	6	14	自动精调：多色防混均
+app_eltavine_duckdetecto_f1d39e	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_emp_enduser	#F2525D	0	6	8	18	自动精调：暗体提亮
+app_enfc_metro_8ed8a0	#EB5366	0	6	8	18	自动精调：暗体提亮
+app_epson_pfinder_d4ee22	#3E7CE2	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_epson_print_6cda2c	#437BE0	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_escape_zjy4hw	#DF5758	0	8	6	14	自动精调：多色防混均
+app_escape_zjy9_aa948f	#E0565F	0	0	6	18	自动精调：深色相补亮
+app_etalien_booster	#915FF3	0	0	6	18	自动精调：深色相补亮
+app_eurekastudio_superpr	-	0	-6	0	0	自动精调：细线防糊
+app_example01_myiconpack_6d9703	#4C77DC	0	6	8	18	自动精调：暗体提亮
+app_example1_myiconpack1_3754d2	-	0	-6	0	0	自动精调：细线防糊
+app_example301_myiconpac_053075	#DEF500	0	8	6	14	自动精调：多色防混均
+app_example_accounting_c4b752	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_example_buzhibu	#F56356	0	10	8	20	自动精调：高白分层
+app_example_chargeguard_6a450f	#4476F8	0	6	8	18	自动精调：暗体提亮
+app_example_cmbok_app_fbcd1e	#4B8AD6	0	10	8	20	自动精调：高白分层
+app_example_danmuapiapp_23e566	-	0	-6	0	0	自动精调：细线防糊
+app_example_dongwuhaopenyy_0c6fa8	#F7810F	0	8	6	14	自动精调：多色防混均
+app_example_extradim_65a975	#F34B98	0	8	6	14	自动精调：多色防混均
+app_example_forumflu_57a0bc	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_example_freedock	#20AEF9	4	10	8	20	自动精调：高白分层 / 小占比微放
+app_example_heibainiwu_2a83c0	#94B8FF	6	-6	8	20	自动精调：纯中性提亮 / 高白分层 / 细线防糊 / 小占比微放
+app_example_kgloader4_app_b85c57	#EFB009	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+app_example_kydrc	-	0	-6	0	0	自动精调：细线防糊
+app_example_myiconpack	#5D6EF1	0	0	6	18	自动精调：深色相补亮
+app_example_myiconpack08_8c40e2	-	0	-6	0	0	自动精调：细线防糊
+app_example_myiconpack10_1ede67	-	0	-6	0	0	自动精调：细线防糊
+app_example_myiconpack32	-	4	0	0	0	自动精调：小占比微放
+app_example_myiconpack70_920a0a	-	0	-6	0	0	自动精调：细线防糊
+app_example_myiconpackcj_1cf5cd	#F4578E	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+app_example_nian	#F47D24	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_example_ourom	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_example_paper	#D9AF07	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_example_plastic	#2AA5F9	0	8	6	14	自动精调：多色防混均
+app_example_raylink_flutte_eaf137	-	4	0	0	0	自动精调：小占比微放
+app_example_rubber	-	-2	0	0	0	自动精调：大占比微收
+app_example_shipei_3dd94d	-	4	0	0	0	自动精调：小占比微放
+app_example_sunshine_38bddd	#F35254	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_example_wallpaperset	#2580ED	0	8	6	14	自动精调：多色防混均
+app_expressvpn_vpn	#E85364	0	0	6	18	自动精调：深色相补亮
+app_f6car_1e07c3	-	0	-6	0	0	自动精调：细线防糊
+app_fan	-	6	0	0	0	自动精调：小占比微放
+app_fanqie_pure_reader_7e93fe	#F2A42D	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_farm_hkmovies_96cdcf	-	0	-6	0	0	自动精调：细线防糊
+app_farplace_todonote_5fb184	-	6	0	0	0	自动精调：小占比微放
+app_farproc_wifi_analyzer_667952	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_fast_file_transfer	#FB5A16	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_fe_fonteditor	-	6	0	0	0	自动精调：小占比微放
+app_feioou_deliprint_yxq_23947c	#F55445	0	10	8	20	自动精调：高白分层
+app_feishu_downloader	#F06505	0	10	8	20	自动精调：高白分层
+app_felix_instagramdownl	#5371EF	0	0	6	18	自动精调：深色相补亮
+app_fenghe_henansocialse	-	0	-6	0	0	自动精调：细线防糊
+app_feresr_walpy	#2CD699	0	8	6	14	自动精调：多色防混均
+app_fewwind_flowmark_8ea062	-	4	0	0	0	自动精调：小占比微放
+app_fiftyone_yc_9b81bb	#EE6853	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_fiio_control_9b6e6e	#E25290	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_film_openview_94ec52	#D956B1	-2	-6	8	20	自动精调：高白分层 / 暗体提亮 / 细线防糊 / 大占比微收
+app_fivehundredpx_viewer	#E95458	0	0	6	18	自动精调：深色相补亮
+app_flash_download_b03e9f	-	4	0	0	0	自动精调：小占比微放
+app_flashpig_mibandvelabox_6be795	#287EF4	0	8	6	14	自动精调：多色防混均
+app_flatine_iconpack	#F2AF02	0	8	6	14	自动精调：多色防混均
+app_flowloss_mvp_7c832d	-	4	0	0	0	自动精调：小占比微放
+app_fluffy_free_a7cf48	#F7BA0A	0	10	8	20	自动精调：高白分层
+app_fluxflux_fluxflux_45ea81	#2CD6AA	0	10	8	20	自动精调：高白分层
+app_flyme_iconpack	#F89F00	0	8	6	14	自动精调：多色防混均
+app_flymusic_plus_4f32d4	#7666EE	0	6	8	18	自动精调：暗体提亮
+app_flypeach_flypeach_001fe0	-	-2	0	0	0	自动精调：大占比微收
+app_flyun_chatair_9a92cd	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_fm_nfctools_cba884	#3F78EA	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_font2theme	#6D6BF0	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_fontweight_adjustmen_a8bf2d	#5F6FDE	0	0	6	18	自动精调：深色相补亮
+app_fork_xl_d0de09	#9561DF	0	8	6	14	自动精调：多色防混均
+app_fosfenes_sonolus_e51e9a	#6A6DDD	0	6	8	18	自动精调：暗体提亮
+app_founder_jincheng_608790	#E1575A	0	0	6	18	自动精调：深色相补亮
+app_foxie_world_d30b3f	#1B84F7	0	10	8	20	自动精调：高白分层
+app_frankseptillion_read	-	-2	0	0	0	自动精调：大占比微收
+app_free_master	-	6	0	0	0	自动精调：小占比微放
+app_free_proxy	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_freevpn	#A959E7	0	0	6	18	自动精调：深色相补亮
+app_fujifilm_xapp	-	4	0	0	0	自动精调：小占比微放
+app_funny_syzs_4d1847	#46D6A5	0	8	6	14	自动精调：多色防混均
+app_funnygames_zjy2hw	#6ED64B	0	8	6	14	自动精调：多色防混均
+app_funnygames_zjy3hw	#DD594D	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_funshion_video_mobile_6272e8	-	6	0	0	0	自动精调：小占比微放
+app_fzcx_supercoach_assist_d2ba4d	#2482E1	0	8	6	14	自动精调：多色防混均
+app_galaxy_batteryhealth	#2081F6	0	8	6	14	自动精调：多色防混均
+app_galaxy_global_4d3ffb	-	6	0	0	0	自动精调：小占比微放
+app_game_wuwu_yicixjiaoyi_6153ac	#EDB12B	0	8	6	14	自动精调：多色防混均
+app_games505_terrariapai	#30D65E	0	8	6	14	自动精调：多色防混均
+app_games751_lifegallery	-	-2	0	0	0	自动精调：大占比微收
+app_gangz1o_omniread_8b950e	#E6555E	0	0	6	18	自动精调：深色相补亮
+app_gaotu100_gongkao	#EB5358	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_geogebra_android_65b3c7	-	6	0	0	0	自动精调：小占比微放
+app_geosun_geo8	#00AFF2	0	10	8	20	自动精调：高白分层
+app_gh_gamecenter_f8420c	-	0	-6	0	0	自动精调：细线防糊
+app_ghostkey	-	0	-6	0	0	自动精调：细线防糊
+app_gigantic_calculator_fb283d	-	-2	0	0	0	自动精调：大占比微收
+app_gila_game_mahjonggsws4_8b1bae	#E76A16	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_ginnypix_kujicam_da372e	#4ED625	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_giraffe_8f56f8	#1789DA	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_github_axiom_fn_facepa_3fa2d6	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_github_chsbuffer_revan_efe362	#377DDC	0	0	6	18	自动精调：深色相补亮
+app_github_cl0ura_hyperico_63e8f8	#347DDD	4	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+app_github_etaflat_purge_220604	#9262DB	0	8	6	14	自动精调：多色防混均
+app_github_hyperisland_6b9616	-	-2	0	0	0	自动精调：大占比微收
+app_github_hyperprivacyg_a22dd0	#DA5B61	0	0	6	18	自动精调：深色相补亮
+app_github_jh_mmm_biliacce_f85083	-	4	0	0	0	自动精调：小占比微放
+app_github_jhihhe_doula_6d8fc7	#FB4D6E	0	8	6	14	自动精调：多色防混均
+app_github_kalpa0448_taskm_20c712	-	6	0	0	0	自动精调：小占比微放
+app_github_krkr2	#4B94D6	0	10	8	20	自动精调：高白分层
+app_github_lazyimmortal_se_7f2780	-	-2	0	0	0	自动精调：大占比微收
+app_github_lengsukq_opalde_99f48d	-	-2	0	0	0	自动精调：大占比微收
+app_github_lime3ds_4d1d72	#B7D64B	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_github_lswlc33_edge_do_b9fac5	#327AFA	0	0	6	18	自动精调：深色相补亮
+app_github_nrfr	#A45BEF	0	0	6	18	自动精调：深色相补亮
+app_github_offlineglass_08c1d2	#1D89D9	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+app_github_raoxwup_haka_co_b48985	#E55887	0	10	8	20	自动精调：高白分层
+app_github_yigenhuobah_tie_ed7225	#3A8AD6	0	0	6	18	自动精调：深色相补亮
+app_gliner_driverbookeep_31b5e3	#EC5451	0	0	6	18	自动精调：深色相补亮
+app_glodon_constructioncal_5381b3	#F48D04	0	8	6	14	自动精调：多色防混均
+app_gloftsihm_charles_8de51a	#DF5664	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_gof_global	#F85F0E	0	8	6	14	自动精调：多色防混均
+app_golaxy_kids	#517BD8	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+app_google_android_apps_nb_a42d1e	#F48100	0	8	6	14	自动精调：多色防混均
+app_grandmaplant_farmyard_df6334	#57BBF9	0	8	6	14	自动精调：多色防混均
+app_gridwallpaper_editor	-	0	-6	0	0	自动精调：细线防糊
+app_gspace_543d3c	#F67A00	0	8	6	14	自动精调：多色防混均
+app_gtavsource_android_lsf_0c3b9d	#59D647	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_guaipiqi_pipe	#F9B306	0	8	6	14	自动精调：多色防混均
+app_guangmingzmt_oem_9d6f36	#08D65E	0	8	6	14	自动精调：多色防混均
+app_guangsuxie_aiwriting_c41a46	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_guilinditu_gaoqing	-	4	0	0	0	自动精调：小占比微放
+app_guoqi365_oopsexpired_078a3d	#ED6553	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_guosen_835257	#F2562E	0	0	6	18	自动精调：深色相补亮
+app_gxrcw_activity_4713c3	#317EDD	0	8	6	14	自动精调：多色防混均
+app_gxz_stepcheck_0f11af	-	4	0	0	0	自动精调：小占比微放
+app_gz_subway_6add2a	#307DDE	0	0	6	18	自动精调：深色相补亮
+app_gzeishpet_vfkvlhp_euxm_afc04c	-	0	-6	0	0	自动精调：细线防糊
+app_gzqf_sahds_aijhsb_b37b2a	-	0	-6	0	0	自动精调：细线防糊
+app_gzxyz_gwb_24bc62	#EA5459	0	0	6	18	自动精调：深色相补亮
+app_haile_life	#12BCDE	0	10	8	20	自动精调：高白分层
+app_haocen2004_bh3logins_cacc8c	#FBB500	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_haooz_chedule_9cae46	#FB6C00	0	8	6	14	自动精调：多色防混均
+app_haoze_diting_348091	#2A7EF2	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_harithakh_radioinfo_129801	#F8B400	0	8	6	14	自动精调：多色防混均
+app_hazel	-	6	0	0	0	自动精调：小占比微放
+app_hbut_mini_059f1b	-	4	0	0	0	自动精调：小占比微放
+app_hbzk_student_ebcc26	#4179E1	0	0	6	18	自动精调：深色相补亮
+app_hebbank_mob_d11313	#2781DC	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+app_heibainiu_fmj_4fab1d	#D6A74B	0	8	6	14	自动精调：多色防混均
+app_helge_voicerecorder_9b8de3	#F2527C	6	6	8	18	自动精调：暗体提亮 / 小占比微放
+app_hello_litiaotao_f0d2a5	#4BB5D6	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_hellovoid_liquiddock_676e82	#53B3F2	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_helproot	#72D61E	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_henzanapp_miaomiaozh	#FB4C71	0	0	6	18	自动精调：深色相补亮
+app_hexstr_unityfpsunloc_b44e48	-	6	0	0	0	自动精调：小占比微放
+app_heyanle_easybangumi4_fbb3bf	#4178DE	0	0	6	18	自动精调：深色相补亮
+app_hg_glass_67492d	-	0	-6	0	0	自动精调：细线防糊
+app_hghub_huangguo	-	4	0	0	0	自动精调：小占比微放
+app_hgkj_qxxjz_76b6fe	#F9730A	0	8	6	14	自动精调：多色防混均
+app_hhh_sss	#4B88D6	0	8	6	14	自动精调：多色防混均
+app_hiddify_5797b5	#5E6FE5	0	0	6	18	自动精调：深色相补亮
+app_higoplayservice_higopl_d5c0ce	#F98701	0	8	6	14	自动精调：多色防混均
+app_hihonor_remotemanager_d6e33a	#4475F5	0	0	6	18	自动精调：深色相补亮
+app_hihonor_servicecente_58ddcd	#FA9700	0	8	6	14	自动精调：多色防混均
+app_hiro_vpn	#FB4F56	0	0	6	18	自动精调：深色相补亮
+app_hiteacher_online	#2E7DEB	0	10	8	20	自动精调：高白分层
+app_hjgzsfanxing_dqsj_14c493	#94B8FF	0	-6	8	20	自动精调：纯中性提亮 / 细线防糊
+app_hjj_notepad_72a5e3	#E3576A	0	6	8	18	自动精调：暗体提亮
+app_hktool_android_action_7fe455	#2784DA	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_hltv_2522ae	-	6	0	0	0	自动精调：小占比微放
+app_hm_lt	#F85A5D	0	10	8	20	自动精调：高白分层
+app_hnsc_xjskp_minigame_mi_b13756	#DB9109	0	8	6	14	自动精调：多色防混均
+app_hnscsj_zyzy_0c408f	#F45A5B	0	10	8	20	自动精调：高白分层
+app_hongbeibang_24b665	#F3AD49	0	10	8	20	自动精调：高白分层
+app_honor_quickgamecente_2baab4	#2282F6	0	8	6	14	自动精调：多色防混均
+app_hopfox_vpn	#FA5C1F	0	10	8	20	自动精调：高白分层
+app_hotspot_open	-	4	0	0	0	自动精调：小占比微放
+app_hp_printercontrol_768953	#4078EA	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+app_hprt_hmark_0ed3fe	#307DE5	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_hsslive_billddeskflu	#F3D640	0	10	8	20	自动精调：高白分层
+app_hualala_linyu_598ac4	-	4	0	0	0	自动精调：小占比微放
+app_hualu_sasacedu_a1c132	#EC535C	0	0	6	18	自动精调：深色相补亮
+app_huawei_acceptance_78ecd2	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_huawei_hicreate_33835b	#F5B743	4	10	8	20	自动精调：高白分层 / 多色防混均 / 小占比微放
+app_huawei_hwread_dz_local_57f904	-	-2	0	0	0	自动精调：大占比微收
+app_huawei_stylus_mpenzone_af0f08	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_huihai_hst_5e6629	#2482DC	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_hunan_tax_social_security	#F05A1D	0	10	8	20	自动精调：高白分层
+app_hundreddoorsgame_esc	#4B9AD6	0	8	6	14	自动精调：多色防混均
+app_huxiu	#4B82D6	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_hwmqzvfknt_rxpjdgcls_t_9a4c51	#F05555	0	0	6	18	自动精调：深色相补亮
+app_hxyd_chengdugjj_f0f74d	#E45266	0	6	8	18	自动精调：暗体提亮
+app_hy_mc	#55D64B	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+app_hy_p_c31927	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_hyperos_iconpack_6c4116	#B756ED	0	8	6	14	自动精调：多色防混均
+app_hzyf_jtwxsfsm_e30159	#F6A600	0	8	6	14	自动精调：多色防混均
+app_i3game_djmj_a9ce0b	#1CD669	0	10	8	20	自动精调：高白分层
+app_i4season_bkcamerasou_a6846c	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_icar_core_a8527d	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_ice_pay	-	0	-6	0	0	自动精调：细线防糊
+app_icon_free	#FA6213	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_icon_majiang	-	0	-6	0	0	自动精调：细线防糊
+app_iconpack_cgz	#F77700	0	8	6	14	自动精调：多色防混均
+app_iconpack_chaotuoyuan_eee8fb	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_iconpack_classic_fd33c3	-	0	-6	0	0	自动精调：细线防糊
+app_iconpack_dse	#2F7CF6	0	8	6	14	自动精调：多色防混均
+app_iconpack_freeform_d5733c	#E6565A	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_iconpack_guangzhiyi3	#4D77E2	4	8	6	18	自动精调：深色相补亮 / 多色防混均 / 小占比微放
+app_iconpack_originalwis	#31B3FA	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_iconpack_xunying	-	6	0	0	0	自动精调：小占比微放
+app_iconpacker_chonghui	#FAA200	0	8	6	14	自动精调：多色防混均
+app_iconpacker_glossyico	#F8A011	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+app_iconpacker_ret2	#FB5056	0	0	6	18	自动精调：深色相补亮
+app_iconpacker_ret2oppo	#2980F2	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_iconpacker_retyasuo	#F94F58	0	0	6	18	自动精调：深色相补亮
+app_iconpacker_shixupro	#4378DE	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_iconpacker_yetaiboli	-	-2	0	0	0	自动精调：大占比微收
+app_icons_coloros_d5fac2	#F9AC28	0	8	6	14	自动精调：多色防混均
+app_icons_purewhite	#527CD8	0	10	8	20	自动精调：高白分层
+app_icyflame_unknown_dffe37	#8463F2	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_idphoto_ai_portrait_pa_cce580	#337BE9	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_iflytek_moap	#4277F4	0	6	8	18	自动精调：暗体提亮
+app_iflytek_ringdiyclient_181b5f	#F94C7C	0	0	6	18	自动精调：深色相补亮
+app_iguopin_582f0e	#E6555B	0	0	6	18	自动精调：深色相补亮
+app_ikan_925970	#9B5DDF	0	0	6	18	自动精调：深色相补亮
+app_ikf_earphone_e3f19e	-	0	-6	0	0	自动精调：细线防糊
+app_ikunshare_music	-	0	-6	0	0	自动精调：细线防糊
+app_ikuuu_vpn	-	6	0	0	0	自动精调：小占比微放
+app_imeihua_anzhuo_27c08d	#FA4F5B	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_imendon_fomz_f3e643	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_immomo_miraimind_9a7561	#E25573	0	6	8	18	自动精调：暗体提亮
+app_imzhiqiang_period_4d74cc	-	4	0	0	0	自动精调：小占比微放
+app_indigomadina_tigadpr	#A5D600	0	8	6	14	自动精调：多色防混均
+app_inf_flutter_7a92ab	#3D77F8	0	8	6	14	自动精调：多色防混均
+app_ink_trantor_coneplayer_0c640f	-	6	0	0	0	自动精调：小占比微放
+app_instantbits_cast_webvi_10c58d	#F69200	0	8	6	14	自动精调：多色防混均
+app_intra	-	-2	0	0	0	自动精调：大占比微收
+app_ioio_travel_057670	#4B96D6	0	10	8	20	自动精调：高白分层
+app_ios26_blzg_183e4a	-	0	-6	0	0	自动精调：细线防糊
+app_ios27_beta	#D6984B	0	10	8	20	自动精调：高白分层
+app_iosicon_maker	-	4	0	0	0	自动精调：小占比微放
+app_ips_portalapp_e42928	#7868DD	0	8	6	14	自动精调：多色防混均
+app_ireddragonicy_konabe	#E25658	0	0	6	18	自动精调：深色相补亮
+app_iris_gallery_9f8290	#9A5DF2	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_ironhidegames_ironma	#1DD6A9	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_ironhidegames_kingdo_2f9a89	#AD58DE	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_istoreos_istorelink_528dd9	#307AFA	0	0	6	18	自动精调：深色相补亮
+app_isungent_ejinjilake_ff77af	#F84F5C	0	0	6	18	自动精调：深色相补亮
+app_jarvay_workpaper_0209cb	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_javiersantos_mlmanager_7675fe	#D6BB4B	0	8	6	14	自动精调：多色防混均
+app_jb_bluetoothbuttons_13a354	-	0	-6	0	0	自动精调：细线防糊
+app_jbl_oneapp_611750	-	0	-6	0	0	自动精调：细线防糊
+app_jd_joyai	#8665E6	0	10	8	20	自动精调：高白分层
+app_jd_oa_b68f2b	#FA5166	0	0	6	18	自动精调：深色相补亮
+app_jdsq	-	4	0	0	0	自动精调：小占比微放
+app_jdynb_music	#417ADC	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+app_jelly_tingyu	#1793E4	0	10	8	20	自动精调：高白分层
+app_jgswj_glpt_3ccdd4	#327DDE	0	0	6	18	自动精调：深色相补亮
+app_jhyan_yan_ddbe29	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_jiechang_xjcapktool_ab2097	#F1900F	6	8	6	14	自动精调：多色防混均 / 小占比微放
+app_jieshun_jsservice_cab4fe	-	6	0	0	0	自动精调：小占比微放
+app_jiguro_bettervia_4683f1	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_jikek_adbinstaller_dec1c6	#0794D7	0	0	6	18	自动精调：深色相补亮
+app_jjdzmall_juyousheng_1d48a1	#995EEB	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_jjpengcheng_callshow_z_b2c973	#DA5A73	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_jmcomiccu_aa57e7	-	0	-6	0	0	自动精调：细线防糊
+app_john_hummingbird	-	4	0	0	0	自动精调：小占比微放
+app_johnny_m9moment	#4B86D6	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_jp_androplus_vivohz_ab5acb	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_jp_lumixlab_2e539b	#1BBBD6	0	8	6	14	自动精调：多色防混均
+app_jrzheng_supervpnpaym	#4C78DB	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_jsq_wufu_803db5	#FA9416	0	10	8	20	自动精调：高白分层
+app_jushuitan_justerp_c87928	-	4	0	0	0	自动精调：小占比微放
+app_jwbooks_lr1975_85ce58	#DF5566	0	0	6	18	自动精调：深色相补亮
+app_jx_xiaoya_08b27d	-	0	-6	0	0	自动精调：细线防糊
+app_jxjzj2000_clientchat_7e8540	#666FF9	0	8	6	14	自动精调：多色防混均
+app_jy365_jingyingeducat_187dfe	#E55855	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+app_kairosoft_android_padd_7f3e05	#E05662	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+app_kaiyitech_whgjj	#F5515C	0	0	6	18	自动精调：深色相补亮
+app_kedouchuangxin_xiaoc	#E17A20	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_keepmobi_wanniwuziqi_m_623d21	-	0	-6	0	0	自动精调：细线防糊
+app_kenkawamoto_powerstr	#FA6A00	6	8	6	14	自动精调：多色防混均 / 小占比微放
+app_kerneldroid_nightzuk_ef517f	-	0	-6	0	0	自动精调：细线防糊
+app_kevinzhow_pengdu_77d86f	#ED5352	0	10	8	20	自动精调：高白分层
+app_kidyn_qdmedical160_720ed3	#FB8100	0	8	6	14	自动精调：多色防混均
+app_killshot_samfontspro_b82496	#3B79E8	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_kimger_floattime_e57ecd	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_kingdomrush6_genesis_b83df7	#EFA300	0	8	6	14	自动精调：多色防混均
+app_kingdomrush_alliance	#F1B203	0	8	6	14	自动精调：多色防混均
+app_kkrainbow_easytier_b3643d	-	0	-6	0	0	自动精调：细线防糊
+app_klcxkj_zqxy_54bca8	#E15758	0	0	6	18	自动精调：深色相补亮
+app_klcxkj_zqxykaihe_76681a	#F05361	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_kling_ai_video_chat_274359	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_koalait_cyt_827b5a	-	0	-6	0	0	自动精调：细线防糊
+app_kobbin_leica	-	-2	0	0	0	自动精调：大占比微收
+app_koogame_sanguo3_d0c85e	#E35670	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_koukakulin_komic_d6f1db	#2E82F9	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_ksxkq_floating_8060a0	#568FF7	0	8	6	14	自动精调：多色防混均
+app_ktwo_freqcap_e0077e	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_kuan_frontpro	-	4	0	0	0	自动精调：小占比微放
+app_kugou_pulu_641b50	#3F78E6	0	0	6	18	自动精调：深色相补亮
+app_kurotoshiro_kuroread	-	0	-6	0	0	自动精调：细线防糊
+app_kuwo_kwmusiccar	#FA515F	0	0	6	18	自动精调：深色相补亮
+app_kvadgroup_photostudi	#FBAC00	0	8	6	14	自动精调：多色防混均
+app_kyant_backdrop_tabsdem_4a2ef7	-	-2	0	0	0	自动精调：大占比微收
+app_kyscgenuiphone_506531	#2D7DEB	0	10	8	20	自动精调：高白分层 / 深色相补亮
+app_langhuan_tv_8a9383	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_laopo_iconpack	#F84F63	0	0	6	18	自动精调：深色相补亮
+app_laughland_apksearche_5f70c9	#F4B710	0	8	6	14	自动精调：多色防混均
+app_launcher_icons	#0098ED	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_lawnicons_play_aee78b	#1D83F8	0	8	6	14	自动精调：多色防混均
+app_lazy4_apk_c564e1	#F47200	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_lazy6_apk	#2A93E7	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_lcbh_wcbkc_270b8e	#128CDF	0	8	6	14	自动精调：多色防混均
+app_lcsauce_etaplugin_a2ed97	-	6	0	0	0	自动精调：小占比微放
+app_lcw_daodaopic	#A55DDB	0	10	8	20	自动精调：高白分层
+app_leadship_fenchuan	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_leagsoft_emm	#387AE1	0	0	6	18	自动精调：深色相补亮
+app_leapmotor_gpssender_0b429d	-	4	0	0	0	自动精调：小占比微放
+app_leavjenn_m3u8downloa	#367BE7	0	0	6	18	自动精调：深色相补亮
+app_legado_c	#45D6B3	0	10	8	20	自动精调：高白分层
+app_legado_releaset	#FA5158	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_leifs_delta	#F5BC38	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_lele_llpower_0edb77	#4A88D6	0	0	6	18	自动精调：深色相补亮
+app_lemonfish_mycoolapkg_44126d	-	4	0	0	0	自动精调：小占比微放
+app_lenchy_gzapp_52cd9c	-	0	-6	0	0	自动精调：细线防糊
+app_lgeha_nuts_bf89c3	#F95054	0	0	6	18	自动精调：深色相补亮
+app_lgygee_tohjkr_270f00	#F35366	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_lhasa31_xmz	#F5AF00	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_li4_zhentibanlv_7545a5	-	0	-6	0	0	自动精调：细线防糊
+app_lightmeterv2_free_b5ab74	#4E80D7	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_lightyeartech	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_lihuaxiongxiongapp_app_b97613	#F4A910	0	10	8	20	自动精调：高白分层
+app_lijianqiang12_silent_32eb4e	#4079E0	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_lilithgame_igame	-	-2	0	0	0	自动精调：大占比微收
+app_limelight_vplus_mali_x_980d4d	#F5C156	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_lingkou_leetcode_617710	-	4	0	0	0	自动精调：小占比微放
+app_lingnanpass_2f01a2	#5AD63F	0	8	6	14	自动精调：多色防混均
+app_lingxinstudio_violinpl_b02fac	-	4	0	0	0	自动精调：小占比微放
+app_lingyueyouchuan_miko_28a139	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_listensoul	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_litiaotiao_realfrien_6be8d3	#4B88D6	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_littlemiaoo_passkeys_8f3bd8	#4378DD	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_liuyaocommunity_ptym_3009d6	-	4	0	0	0	自动精调：小占比微放
+app_lixiangdong_audioext_ee5edb	#3C77FB	0	0	6	18	自动精调：深色相补亮
+app_lixiangdong_idphotomak_551783	#4B89D6	0	10	8	20	自动精调：高白分层
+app_lizhiweike_f10cc2	#F25060	0	0	6	18	自动精调：深色相补亮
+app_ljtq_ljweather_10987f	#6172F4	0	8	6	14	自动精调：多色防混均
+app_lm_scentdiffuser_88c8f3	#F5AC02	0	8	6	14	自动精调：多色防混均
+app_local_douyinmaterials_8779d5	#1AC5D6	0	8	6	14	自动精调：多色防混均
+app_local_powerexempt_bf1e05	#2481F9	0	8	6	14	自动精调：多色防混均
+app_locknotif_nofp_2aa2aa	#716ADF	0	0	6	18	自动精调：深色相补亮
+app_logcat_tusb	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_longbin_helloworld_52c51d	-	0	-6	0	0	自动精调：细线防糊
+app_look_mbox20261218	#9560DD	0	6	8	18	自动精调：暗体提亮
+app_lookcolor_888ec9	#00ACF0	0	8	6	14	自动精调：多色防混均
+app_looptry_guiwu_8fb844	-	0	-6	0	0	自动精调：细线防糊
+app_lottery_gai_b61e7c	#E7575D	0	0	6	18	自动精调：深色相补亮
+app_ltzk_mbsf	#E3595F	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_ludashi_dualspace_8f4555	#1588F8	0	8	6	14	自动精调：多色防混均
+app_luoxiaohei520_chatno_90a5e7	#94B8FF	-2	6	8	20	自动精调：纯中性提亮 / 大占比微收
+app_luyuan_custom	-	0	-6	0	0	自动精调：细线防糊
+app_lwely_vip_6fe76b	-	0	-6	0	0	自动精调：细线防糊
+app_ly_tire_fa31f3	-	-2	-6	0	0	自动精调：细线防糊 / 大占比微收
+app_m_c_g_a_i_iwara_e787f4	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_ma3you_myapp_50421c	-	0	-6	0	0	自动精调：细线防糊
+app_mafari_browser	-	0	-6	0	0	自动精调：细线防糊
+app_magicalstory_install_4fd25c	#8A63DE	0	0	6	18	自动精调：深色相补亮
+app_magicpoint_7c352f	#E35264	0	6	8	18	自动精调：暗体提亮
+app_magictek_zhizigo	#4B89D6	0	10	8	20	自动精调：高白分层
+app_magnet_rainbowmagnet_a6d71d	#F57000	0	8	6	14	自动精调：多色防混均
+app_magnetscope_app_2b7254	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_makeid_intl	#0ED6BD	0	10	8	20	自动精调：高白分层
+app_makise_fluxtie_d2936a	-	-4	0	0	0	自动精调：大占比微收
+app_mall_blindbox_fc_d8cb09	#397AE7	0	0	6	18	自动精调：深色相补亮
+app_mam_internal	#00D697	0	0	6	18	自动精调：深色相补亮
+app_mangareader_9845f1	#706AF4	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_mantianxing_xiuxianmen_f40304	-	0	-6	0	0	自动精调：细线防糊
+app_maoying_longpicture_7b2bee	#337BE7	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_marco_movie	#94B8FF	0	6	8	20	自动精调：纯中性提亮
+app_master_pro	-	4	0	0	0	自动精调：小占比微放
+app_material_iconpack	#2182EF	0	8	6	14	自动精调：多色防混均
+app_mathfuns_mathfuns_daa335	#F87000	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_max_maxaccelerator_2ba577	-	6	0	0	0	自动精调：小占比微放
+app_maxeye_wellnote_de1a2e	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_maxpatchs_moxy	#F9C30C	0	8	6	14	自动精调：多色防混均
+app_mbank_per	#2681DC	4	8	6	18	自动精调：深色相补亮 / 多色防混均 / 小占比微放
+app_mc_videopro_08b417	#4B85D6	0	8	6	14	自动精调：多色防混均
+app_md3music_md3music	-	0	-6	0	0	自动精调：细线防糊
+app_mdd_emotofine_e27e72	#31DF86	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_mdk_ear_bbd1e7	-	4	0	0	0	自动精调：小占比微放
+app_medicom_mcdex_bca3ac	-	-2	0	0	0	自动精调：大占比微收
+app_meet_clearo_491d0b	-	0	-6	0	0	自动精调：细线防糊
+app_mehood_79a507	#2681DC	0	0	6	18	自动精调：深色相补亮
+app_melonhu_indexrecord_714073	#E7B751	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_merak_f7c012	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_merchantplatform_28202e	#F6600A	0	8	6	14	自动精调：多色防混均
+app_mercury_xiaoaiimport_d745b0	-	0	-6	0	0	自动精调：细线防糊
+app_mfp_jelly_official_eb2e73	#FBBD0C	0	8	6	14	自动精调：多色防混均
+app_mhxzx_new0_1fbfd2	-	0	-6	0	0	自动精调：细线防糊
+app_miaomiao_zxliuyao_42ef6c	-	4	0	0	0	自动精调：小占比微放
+app_microshow_fm_0499ef	#F34D84	0	0	6	18	自动精调：深色相补亮
+app_minigame_relax	#F3A800	0	10	8	20	自动精调：高白分层
+app_minikano_f50_sms_63ae74	#DF5288	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_mirra	#FA7E49	0	8	6	14	自动精调：多色防混均
+app_miui_home_tweaks_448e47	#3679F2	0	0	6	18	自动精调：深色相补亮
+app_miui_password_bc1bac	#4B84D6	0	10	8	20	自动精调：高白分层
+app_miumusic_coexist_6250a0	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_mixcloud_player_6c84c9	#955BF5	6	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+app_mkarpenko_worldbox_ad50d3	#1D85DE	0	8	6	14	自动精调：多色防混均
+app_mlcc_googleinstaller	#5F72DB	0	8	6	14	自动精调：多色防混均
+app_mobile_consumer	#357CDF	0	0	6	18	自动精调：深色相补亮
+app_mobile_ysczy_dfce95	-	0	-6	0	0	自动精调：细线防糊
+app_mobilecqcbank_per_d9ad8c	#FBCA00	0	8	6	14	自动精调：多色防混均
+app_mobirate_rovercraft_gp_e0e0e1	-	0	-6	0	0	自动精调：细线防糊
+app_moc_nauxuoyoaixoaix	#F17E17	0	10	8	20	自动精调：高白分层
+app_modetime_circle	#F2535B	0	0	6	18	自动精调：深色相补亮
+app_modetime_lovely	#F84E86	0	0	6	18	自动精调：深色相补亮
+app_monect_portable_9ee144	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_moomoo_trade_9793b6	-	4	0	0	0	自动精调：小占比微放
+app_moonfoxer_wowclock_2a3634	-	0	-6	0	0	自动精调：细线防糊
+app_morealm_app_8c3aab	#4B88D6	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+app_mosheng_771ecd	#965EE8	0	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均
+app_motu_motumap_937c87	#FA6A02	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_moyureader_reader	#1AB0DA	0	10	8	20	自动精调：高白分层
+app_ms_fly2tv	-	0	-6	0	0	自动精调：细线防糊
+app_msime	-	0	-6	0	0	自动精调：细线防糊
+app_mt_luna	-	-2	0	0	0	自动精调：大占比微收
+app_mucloud_49b057	-	4	0	0	0	自动精调：小占比微放
+app_mulinz_oneplus_25a973	#FAAC00	0	10	8	20	自动精调：高白分层
+app_multitts	#E99A2A	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_myallvideobrowser	#FC5258	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+app_myanimelist_app_1adcc7	#4876DF	0	0	6	18	自动精调：深色相补亮
+app_myapp_chatgptjingxiang_dca34e	-	0	-6	0	0	自动精调：细线防糊
+app_myapp_lpzyinle_70f82d	#1F89D9	-2	-6	8	20	自动精调：高白分层 / 细线防糊 / 大占比微收
+app_myoland_miraa_82fcff	-	4	0	0	0	自动精调：小占比微放
+app_mysoft_smartengineerin_2070f7	-	4	0	0	0	自动精调：小占比微放
+app_mystery_stories	#E8A122	0	8	6	14	自动精调：多色防混均
+app_mytv_dv_5cc2c3	#9460ED	0	0	6	18	自动精调：深色相补亮
+app_myzel394_alibi_587f98	#4B85D6	0	10	8	20	自动精调：高白分层
+app_mz_packageviewer	#24A2F7	0	10	8	20	自动精调：高白分层
+app_mzlite_laohu_7bb608	-	4	0	0	0	自动精调：小占比微放
+app_nairain_hook_a54881	#F79F57	0	8	6	14	自动精调：多色防混均
+app_name_monwf_customiuize_8617f3	-	0	-6	0	0	自动精调：细线防糊
+app_nanocloud	#9360E0	0	0	6	18	自动精调：深色相补亮
+app_narikdesign_nothinga	#F65252	0	0	6	18	自动精调：深色相补亮
+app_navkit_geoassist_ce49db	#00A5D6	0	8	6	14	自动精调：多色防混均
+app_nbbank	-	-2	0	0	0	自动精调：大占比微收
+app_nearme_gamecenter_5fa452	#E6A42E	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_nearme_gamecenter_c59afc	#ED5265	0	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均
+app_neko_lotus_7ab85a	#2A7DF2	0	0	6	18	自动精调：深色相补亮
+app_nenlystudio_qunxiasu_c35be4	-	0	-6	0	0	自动精调：细线防糊
+app_netanalyzerlite_an_bca69e	#4BD664	0	8	6	14	自动精调：多色防混均
+app_netease_aceracer_vivo_fb87a1	#7A69EB	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_netease_community_2a7f3a	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_netease_mhxyhtb_50d547	#FBBB1D	0	8	6	14	自动精调：多色防混均
+app_netease_mhxyzxqy	#E8A516	0	8	6	14	自动精调：多色防混均
+app_netease_qrsj_vivo_727923	#DB595C	0	8	6	14	自动精调：多色防混均
+app_netflix_ngp_monumentva_75c315	#DF8700	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_neuqsoft_newggfwmobi_f047ff	#0495E4	0	8	6	14	自动精调：多色防混均
+app_neuronlabs_boringday_02289e	-	4	0	0	0	自动精调：小占比微放
+app_neusoft_edu_wecampus_t_be33f2	#317DDE	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_neusoft_hrssapp_e685fb	#1889DA	0	8	6	14	自动精调：多色防混均
+app_neutroncode_mp_0c801e	-	4	0	0	0	自动精调：小占比微放
+app_newcloudapp_jiuwei80_78c2f2	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_news_huaibin	#2982DB	6	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊 / 小占比微放
+app_newsuper_download	#307CF4	0	8	6	14	自动精调：多色防混均
+app_newsweekly_livepi_cdf23a	#4678DC	0	6	8	18	自动精调：暗体提亮
+app_ngp_footballmanagerm_d9e9fc	#557AD8	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+app_nickrout_lenslaunche_69bd97	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_nickrout_lenslauncherp_5ef745	#F84E85	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_nikangyunchuang_083fbf	#248BDA	0	8	6	14	自动精调：多色防混均
+app_nike_snkrs	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_ningloader_mods	#54D613	0	8	6	14	自动精调：多色防混均
+app_ninjavpn	#EABB17	0	8	6	14	自动精调：多色防混均
+app_nintendo_znba_92dd83	#F55359	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_nintendo_znej_199910	#F45259	0	0	6	18	自动精调：深色相补亮
+app_nintendo_znsa_2bbf47	-	-2	0	0	0	自动精调：大占比微收
+app_nio_alps_e468f0	-	6	0	0	0	自动精调：小占比微放
+app_nivii_4087d3	#4BD699	0	10	8	20	自动精调：高白分层
+app_nms_port	#18BAD6	0	8	6	14	自动精调：多色防混均
+app_nomeme_phoenixes_3734ce	#8B64DC	0	10	8	20	自动精调：高白分层
+app_nongkenzhiguang_small_95277e	#E8584F	0	0	6	18	自动精调：深色相补亮
+app_norkm_procedure	#94B8FF	0	6	8	20	自动精调：纯中性提亮
+app_nosetime_perfume_ad2d74	#4B86D6	0	8	6	14	自动精调：多色防混均
+app_now_vpn	-	4	0	0	0	自动精调：小占比微放
+app_np_manager	#6ED600	0	8	6	14	自动精调：多色防混均
+app_nplayer_pro_821199	#00B8F8	0	8	6	14	自动精调：多色防混均
+app_ns_sales_a2b10d	-	4	0	0	0	自动精调：小占比微放
+app_nx2a_supermarioodyss	#EA555B	0	0	6	18	自动精调：深色相补亮
+app_nxnresearch_448d44	#14D636	6	8	6	14	自动精调：多色防混均 / 小占比微放
+app_nz_co_codepoint_minime_345568	#F88D14	0	8	6	14	自动精调：多色防混均
+app_o261qq_m120bu_kk20a_i0_3306a2	#00AAF9	0	8	6	14	自动精调：多色防混均
+app_oceanmanager_icons	-	-2	0	0	0	自动精调：大占比微收
+app_oceanwing_soundcore_e10623	-	4	0	0	0	自动精调：小占比微放
+app_octohide_vpn_bed4e0	-	6	0	0	0	自动精调：小占比微放
+app_octopuscards_nfcread_edc4db	#F98C00	6	8	6	14	自动精调：多色防混均 / 小占比微放
+app_ohvtihndk_ieapmwx_ddsu_38c5a8	#0A91F2	0	8	6	14	自动精调：多色防混均
+app_oimusic_xg_0f86f8	-	4	0	0	0	自动精调：小占比微放
+app_oms_mmc_app_almanac_co_e5cc8a	#E55755	0	0	6	18	自动精调：深色相补亮
+app_one_myai	-	6	0	0	0	自动精调：小占比微放
+app_onedays_syfedaily_978f78	#1886F0	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_onekmx_xsmddha_e6f21a	#4B89D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_online_codexhub_wuming_65a6ca	#EF525E	0	6	8	18	自动精调：暗体提亮
+app_online_pianku_app_f27b96	-	0	-6	0	0	自动精调：细线防糊
+app_onlyjco_cjime	-	0	-6	0	0	自动精调：细线防糊
+app_onsiteservice_esaipa	#F9740F	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+app_op1us_keyboard_8a09b5	#F7C003	0	8	6	14	自动精调：多色防混均
+app_operit_dsbalance_c5c112	-	4	0	0	0	自动精调：小占比微放
+app_oplus_claw_0b0212	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_osm_rkt_1d3035	#FA9C00	0	8	6	14	自动精调：多色防混均
+app_osramgame_xqdsdjb_11fb1d	-	0	-6	0	0	自动精调：细线防糊
+app_pack_ddt	#8B65E3	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_pack_ddt_6964c2	#EC507B	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_panda_99a6d6	#3DD698	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_pangqing_weiqi101app	#1B86E6	0	10	8	20	自动精调：高白分层
+app_panpandada_oxygenos1_7d2db1	#F15350	0	0	6	18	自动精调：深色相补亮
+app_panpandada_pixelart	-	0	-6	0	0	自动精调：细线防糊
+app_panpandada_van	#1A85EE	0	8	6	14	自动精调：多色防混均
+app_pantum_mobileprint	#ED545F	0	0	6	18	自动精调：深色相补亮
+app_paokeji_yiqu_dcbef8	#ED8C29	0	10	8	20	自动精调：高白分层
+app_paopao_remoteinstall_fba540	#2A7EED	0	0	6	18	自动精调：深色相补亮
+app_parse_robot	#00D6BF	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_patrick_mistep_b6d0fd	-	4	0	0	0	自动精调：小占比微放
+app_pdfeditor_pdfeditora	#F05461	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_peggy_cat_hw_phonegt_20b90f	#23C3D6	0	10	8	20	自动精调：高白分层
+app_pep_com_pepep_dd5776	-	0	-6	0	0	自动精调：细线防糊
+app_phantom_e8af82	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_phone_smooth	-	4	0	0	0	自动精调：小占比微放
+app_phoneatlas_phoneatlas_97c223	#00B2D6	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_phonewalls_stockwall_d79929	#00D6CD	0	8	6	14	自动精调：多色防混均
+app_photokit_gifmaker_63c892	#00D6D3	0	8	6	14	自动精调：多色防混均
+app_photopills_photopill	#FB760C	0	8	6	14	自动精调：多色防混均
+app_pie_iconpack_d19ea4	#4B84D6	0	8	6	14	自动精调：多色防混均
+app_pikcloud_pikpak	#327AFB	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_pingsecure_client	#F7B310	0	10	8	20	自动精调：高白分层
+app_pinguo_aprilcollage_dde2c1	#5D75EF	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_pinkcore_tkfm_erolabt_e77703	#4B86D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_pinyin_offline_bbc1b1	#4B89D6	0	8	6	14	自动精调：多色防混均
+app_piplnetwork_piplvpn	#D64CE0	0	0	6	18	自动精调：深色相补亮
+app_pixverseai_pixverse_799cc3	#F97A57	0	8	6	14	自动精调：多色防混均
+app_plus_h5f856600	#2E7EDE	0	0	6	18	自动精调：深色相补亮
+app_pmm_remember_4d3c59	#267EFA	0	0	6	18	自动精调：深色相补亮
+app_podbridge_companion_dfae45	-	0	-6	0	0	自动精调：细线防糊
+app_poncle_vampirecrawle	#DF565C	0	0	6	18	自动精调：深色相补亮
+app_powersi_zhrs_6f4442	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_powersms	#2D7EDD	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+app_premiumvpn_87c0dd	-	0	-6	0	0	自动精调：细线防糊
+app_prism	#F8AF4F	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+app_pro_camera	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_pro_mandu_enjoyreading_c5d440	-	0	-6	0	0	自动精调：细线防糊
+app_productions_xybga_193e2f	#F15443	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_proify_lyricon_e95ab5	#2C7CF9	0	0	6	18	自动精调：深色相补亮
+app_proxy_master	-	4	0	0	0	自动精调：小占比微放
+app_proxy_secure	-	0	-6	0	0	自动精调：细线防糊
+app_puscene_client_1d64c0	-	4	0	0	0	自动精调：小占比微放
+app_pvz_pgvz_zbcteam_8bfca2	#EE5880	0	10	8	20	自动精调：高白分层
+app_qbs_jngbs_f34423	-	4	0	0	0	自动精调：小占比微放
+app_qcymall_googleearpho_987155	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_qdzskj_qzy_7b967c	-	0	-6	0	0	自动精调：细线防糊
+app_qgtsi_ekbxk_8cca85	#178ADA	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+app_qingping	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_qinzhiyonyan_rulerme_3442bb	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_qiufeng_tvapi_65822f	#4B83D6	0	8	6	14	自动精调：多色防混均
+app_qixin_mihuas_fbd4e7	#F5A221	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_qlscupgrade	#EE546D	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_qm_qmandroid_620fc5	#EE5460	0	0	6	18	自动精调：深色相补亮
+app_qnap_quone_20a6c6	#317CEA	0	0	6	18	自动精调：深色相补亮
+app_qp333_car	#397AE0	0	0	6	18	自动精调：深色相补亮
+app_qrcodegenerator_qrcrea_7bb51b	#FBB700	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_qsytqds_video_water_c2ccea	#FABF11	0	10	8	20	自动精调：高白分层
+app_qtq_iconpack	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_qtrun_quicktest_e2bbea	#2780EA	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_quehua_icons	#6371F9	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_quietform_fuguangwei	#AFDE37	0	8	6	14	自动精调：多色防混均
+app_qujiubu_mino	#FA4D7C	0	8	6	14	自动精调：多色防混均
+app_r2d2_cellularz_341b31	-	0	-6	0	0	自动精调：细线防糊
+app_r99235_root	#4B8AD6	0	10	8	20	自动精调：高白分层
+app_radium_inkwell	#2981EF	0	10	8	20	自动精调：高白分层
+app_rainysummer_unicodet	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_rameter_8ae9c6	#3A78F2	0	0	6	18	自动精调：深色相补亮
+app_rbwl_rbcamera	-	-2	0	0	0	自动精调：大占比微收
+app_re_cat_c706f5	#21D6C4	0	8	6	14	自动精调：多色防混均
+app_reading91_7fb680	#E95458	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_readingprotoc_phone	#F58F00	0	8	6	14	自动精调：多色防混均
+app_realism_iconpack	#E25763	-2	10	8	20	自动精调：高白分层 / 深色相补亮 / 大占比微收
+app_redborgames_simulatoro_cb333b	-	4	0	0	0	自动精调：小占比微放
+app_redteamobile_roaming_b4fed7	#337AF0	0	0	6	18	自动精调：深色相补亮
+app_reeden	#4B83D6	0	10	8	20	自动精调：高白分层
+app_refii_ddlc_0163a1	#399BF6	0	8	6	14	自动精调：多色防混均
+app_removeobjects_retouc	#1FD695	0	10	8	20	自动精调：高白分层
+app_reqable	-	4	0	0	0	自动精调：小占比微放
+app_reshare	#4C82D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_richbooks_foryou_f67825	#2C7EF5	0	8	6	14	自动精调：多色防混均
+app_rimet_catlcome_326c9c	#317CE9	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_rjkapp_ddfxk10_150949	#F7C525	0	10	8	20	自动精调：高白分层
+app_rjkd_ruanku1210_d2a058	#8E60EC	0	0	6	18	自动精调：深色相补亮
+app_rjnlclknpqhywt_ec4e8e	#9E5DE7	0	0	6	18	自动精调：深色相补亮
+app_rocket_beiyong_1e3846	#8365DE	0	0	6	18	自动精调：深色相补亮
+app_rockstargames_gtasa_a63be6	-	0	-6	0	0	自动精调：细线防糊
+app_rodrigokolb_realdrum	#E39750	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_romowtheme_fluxo	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_rongyuan_piva_b6e1f6	-	4	0	0	0	自动精调：小占比微放
+app_rookie_learnlaw_bd9912	#4777EA	0	0	6	18	自动精调：深色相补亮
+app_rovio_angrybirdsfriend_23ec78	#EF5459	0	0	6	18	自动精调：深色相补亮
+app_rqmvv_iqabct_7c4445	#F68E00	0	8	6	14	自动精调：多色防混均
+app_ruguoapp_otterlife_3a2d06	#F6C700	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_ruijie_wifibox	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_run_xbud	-	6	0	0	0	自动精调：小占比微放
+app_rustylake_cubeescape	#F5AC00	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_rustylake_cubeescape_037da9	#E3526B	0	6	8	18	自动精调：暗体提亮
+app_rustylake_cubeescape_13852e	-	0	-6	0	0	自动精调：细线防糊
+app_rustylake_cubeescape_1545b5	#218CE5	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_rustylake_cubeescape_35048b	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层 / 多色防混均
+app_rustylake_cubeescape_534843	#E06319	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_rustylake_cubeescape_acbfe2	#3A96D6	0	8	6	14	自动精调：多色防混均
+app_rustylake_cubeescape_b6c7fc	#3E93D6	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+app_rustylake_cubeescape_f8a675	-	0	-6	0	0	自动精调：细线防糊
+app_rustylake_rustylakep	#4B9CD6	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_rustylake_samsararoo	#60D64B	0	8	6	14	自动精调：多色防混均
+app_rustylake_thepastwit	#4B9FD6	0	10	8	20	自动精调：高白分层
+app_rustylake_undergroun	#E09A00	0	10	8	20	自动精调：高白分层
+app_rustylake_whitedoor	#4B97D6	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+app_ruubypay_bjmetro_7d1b9b	#3C7AE0	0	6	8	18	自动精调：暗体提亮
+app_saicmotor_mg_b14e23	-	0	-6	0	0	自动精调：细线防糊
+app_saige_smartmoto_ffa492	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_sailor_djddz_54279a	-	0	-6	0	0	自动精调：细线防糊
+app_samsung_a100hz	-	4	0	0	0	自动精调：小占比微放
+app_samsung_samsungpass	-	0	-6	0	0	自动精调：细线防糊
+app_samsung_sketchbook_37efea	#5C76F2	0	10	8	20	自动精调：高白分层
+app_sangfor_vpn_client_pho_69e2e1	#00B3F5	0	8	6	14	自动精调：多色防混均
+app_sausage_download	#4AD619	0	8	6	14	自动精调：多色防混均
+app_sc_mos	#2D7EDD	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_scale_lightness_cd7914	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_scbgbm_iq_beb90e	#F7A026	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_scientific_graphing_ca_09ac75	-	0	-6	0	0	自动精调：细线防糊
+app_sd007_sports_13ccfa	#367AEB	0	0	6	18	自动精调：深色相补亮
+app_sdvmhv_qgyqunakrnzbw_485152	#E85255	0	6	8	18	自动精调：暗体提亮
+app_sdx_widget_7b7d37	#AE5EF9	0	10	8	20	自动精调：高白分层
+app_sdxc_custom10_d26621	#E7555B	0	0	6	18	自动精调：深色相补亮
+app_seagull_apkvertool	#09A4EB	0	8	6	14	自动精调：多色防混均
+app_seal_preview_f99f63	#4B8BD6	0	10	8	20	自动精调：高白分层
+app_secure_vpnify	-	4	0	0	0	自动精调：小占比微放
+app_sednami_hyperhalo	#2789F5	0	8	6	14	自动精调：多色防混均
+app_seine48	#0AD6E9	0	8	6	14	自动精调：多色防混均
+app_sense2_nonshadow	-	0	-6	0	0	自动精调：细线防糊
+app_sensemobile_action	#F7A30B	0	8	6	14	自动精调：多色防混均
+app_senssun_shealth_c269d1	-	6	0	0	0	自动精调：小占比微放
+app_sflep_course	#00D6D0	0	8	6	14	自动精调：多色防混均
+app_shanbay_kaoyan_a875e9	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_shangancun_student_26eff8	#E3585D	0	0	6	18	自动精调：深色相补亮
+app_shanghaigm_mychevy_63b1ee	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_shawn_nfcwriter_3a4c3e	#6E69F7	0	0	6	18	自动精调：深色相补亮
+app_shendeng_app_024882	-	6	0	0	0	自动精调：小占比微放
+app_shenlunsucai_shencai	#E6565A	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_shimu_iconpack_2d4c19	#D76743	0	10	8	20	自动精调：高白分层
+app_shineyie_ijjfaster_62151b	#FA4B7F	0	8	6	14	自动精调：多色防混均
+app_shipin	#2A7EF0	0	10	8	20	自动精调：高白分层
+app_shiqichuban_b4ce71	-	4	0	0	0	自动精调：小占比微放
+app_shiri_jp_2c77dd	-	-2	0	0	0	自动精调：大占比微收
+app_shixin_musicsearch_01a478	#307CEB	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_shmy_mmshpqsy	#3384F0	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_shuiyinya	#F79900	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_shuncongci_leica	-	0	-6	0	0	自动精调：细线防糊
+app_shunqi_9a13ab	#00BFD8	0	10	8	20	自动精调：高白分层
+app_shutiao_drama	-	-2	0	0	0	自动精调：大占比微收
+app_simobile_nm	#E35951	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_simpleapp_simplelaun_c0b874	#14B6FA	0	8	6	14	自动精调：多色防混均
+app_simplewhite_new	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_singlink_singlinkvpn_b4765b	#37D6CE	0	10	8	20	自动精调：高白分层
+app_sinobest_zf_87d57e	-	0	-6	0	0	自动精调：细线防糊
+app_skybluetime_idiary_1a65d1	#4676E7	0	0	6	18	自动精调：深色相补亮
+app_skylum_luminar	-	4	0	0	0	自动精调：小占比微放
+app_skyscanner_bd84f2	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_sleepdown_schedule	#9263F3	-2	10	8	20	自动精调：高白分层 / 大占比微收
+app_smartinvest_marathon_d5b451	#F5524C	0	0	6	18	自动精调：深色相补亮
+app_smartisan_iconpack	#E15757	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_smartisan_viewer	#F9591E	-2	-6	8	20	自动精调：高白分层 / 细线防糊 / 大占比微收
+app_smjcco_wxpusher	#E14BD3	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_smm_79ebbb	#E8535E	0	6	8	18	自动精调：暗体提亮
+app_snapbreak_boxes_73b27b	-	-2	-6	0	0	自动精调：细线防糊 / 大占比微收
+app_snapbridge_cmru_2bd789	#EAA400	0	8	6	14	自动精调：多色防混均
+app_so_novel	#0CD69D	0	10	8	20	自动精调：高白分层
+app_socfreqcap_prism_e597eb	#3C79E7	0	0	6	18	自动精调：深色相补亮
+app_sodapulse_d4e2ef	#D66A4B	0	8	6	14	自动精调：多色防混均
+app_sofascore_results_60370d	#5F70F0	0	0	6	18	自动精调：深色相补亮
+app_songpal_mdr	#FB8E00	0	8	6	14	自动精调：多色防混均
+app_sonkwoapp_f3fc59	-	4	0	0	0	自动精调：小占比微放
+app_sonora_e5e365	#4B87D6	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_sony_magicphone_3360c4	-	0	-6	0	0	自动精调：细线防糊
+app_sonymobile_gameenhan_979f8a	#F69D00	0	8	6	14	自动精调：多色防混均
+app_spark_noticeflow	#FA57B4	0	8	6	14	自动精调：多色防混均
+app_spark_tool	#0896EE	0	8	6	14	自动精调：多色防混均
+app_speed_download_b18efc	#676DE0	0	0	6	18	自动精调：深色相补亮
+app_speed_gc_autoclicker_a_0a5352	#F9AF00	0	8	6	14	自动精调：多色防混均
+app_spektra_filmsim	#4C81D7	0	8	6	14	自动精调：多色防混均
+app_spotlightor_candlema_5626f0	-	4	0	0	0	自动精调：小占比微放
+app_spring_oppo	-	0	-6	0	0	自动精调：细线防糊
+app_sqw_yxmys_honor_bff3c2	#E57444	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_srcb_pmbank	#5270E3	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+app_sreerag_merlen	#EE8007	0	8	6	14	自动精调：多色防混均
+app_ss_android_spark_befe1d	#4B88D6	0	8	6	14	自动精调：多色防混均
+app_ssc_cookbook_0e2a71	#00AFEE	0	8	6	14	自动精调：多色防混均
+app_stamethyst_bc839e	#9460E0	0	0	6	18	自动精调：深色相补亮
+app_starcaretech_animal_fc03b9	#F46B24	0	10	8	20	自动精调：高白分层
+app_starcatzx_starcat_cfe104	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_stargw_applist	#F99D08	0	8	6	14	自动精调：多色防混均
+app_storyinn_142d71	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_stradaos_link_b87705	#F05255	0	6	8	18	自动精调：暗体提亮
+app_study_econ	#4A76DE	0	0	6	18	自动精调：深色相补亮
+app_suhulei_ta_c3a6cd	#FABF34	0	8	6	14	自动精调：多色防混均
+app_suiarts_mothlake	#2C7FDD	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_sukimon_mdl_22a73c	#F55A5C	0	10	8	20	自动精调：高白分层
+app_sumsg_musichub_b0bfef	-	6	0	0	0	自动精调：小占比微放
+app_sunshine_tv	#F45354	0	0	6	18	自动精调：深色相补亮
+app_supalink_7c7226	#F06526	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_super3d_oppo	-	0	-6	0	0	自动精调：细线防糊
+app_superelement_pomodoro_9de91f	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_superso_magnetic_53f812	#7069ED	0	0	6	18	自动精调：深色相补亮
+app_superyao_screenlock_da1e6e	#297EEF	0	0	6	18	自动精调：深色相补亮
+app_suseoaa_locationspoo	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_svw_dvr	-	0	-6	0	0	自动精调：细线防糊
+app_swift_cnu_ecf459	-	6	0	0	0	自动精调：小占比微放
+app_sword_one	#00B4E3	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_syb_maihaoba_85a50e	#F65062	0	0	6	18	自动精调：深色相补亮
+app_sydo_longscreenshot_8db0a8	#F98800	0	8	6	14	自动精调：多色防混均
+app_syezon_wifi_466f25	-	4	0	0	0	自动精调：小占比微放
+app_sylm_com_1b6c8f	-	4	0	0	0	自动精调：小占比微放
+app_syyh_bishun	-	0	-6	0	0	自动精调：细线防糊
+app_syyx_whrhx_96c949	#E6A700	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_sz_rent_b49165	#337CE0	0	0	6	18	自动精调：深色相补亮
+app_szlangpai_hdcardvr_2fdcdd	#397ADF	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+app_szlanyou_nissaniov	#E4565E	0	0	6	18	自动精调：深色相补亮
+app_tanchjim_9be86a	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_tao_airmb_fcd28e	-	0	-6	0	0	自动精调：细线防糊
+app_taobao_aliauction	#F95069	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_taobao_taobao_a444_e6dc78	#E35298	0	0	6	18	自动精调：深色相补亮
+app_taocrypt_micmask	#8D61E5	0	0	6	18	自动精调：深色相补亮
+app_tbzzs_iconpacktempla	#4BCCD6	0	10	8	20	自动精调：高白分层
+app_teammt_gmanrainy_theme_743887	#0592F8	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+app_teampacheworks_hades2_ba2c37	-	0	-6	0	0	自动精调：细线防糊
+app_tech_miidii_utc_androi_6cf409	-	-2	0	0	0	自动精调：大占比微收
+app_telecom_video_dbd06f	#00A1F8	0	8	6	14	自动精调：多色防混均
+app_telecom_yisalehall	-	-2	0	0	0	自动精调：大占比微收
+app_temporary_email_pro_b1a26e	#00D61F	0	8	6	14	自动精调：多色防混均
+app_tencent_authenticator_589870	#277EF6	0	0	6	18	自动精调：深色相补亮
+app_tencent_gamehelper_wux_8b3739	#E15855	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_tencent_nba2kx_cc4e6c	#EF5441	0	0	6	18	自动精调：深色相补亮
+app_tencent_supernba2024_0af69c	#A85ADE	4	8	6	18	自动精调：深色相补亮 / 多色防混均 / 小占比微放
+app_tencent_yuanbaoassis_c57cae	#2481F1	0	10	8	20	自动精调：高白分层
+app_tenda_router	-	4	0	0	0	自动精调：小占比微放
+app_tera_aiapp	#7A65F7	0	0	6	18	自动精调：深色相补亮
+app_textureglass_nobg	#F9BB18	0	8	6	14	自动精调：多色防混均
+app_tf_arm165_503051	#F5535C	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_tgc_ruying	#158FF8	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+app_thanos_pro_66e9a6	#3A78F2	0	0	6	18	自动精调：深色相补亮
+app_theicons	#1C83F9	0	8	6	14	自动精调：多色防混均
+app_threegene_yeemiao	#75D600	0	10	8	20	自动精调：高白分层
+app_tiancity_mobilesecur_c68f0e	#0791F6	0	8	6	14	自动精调：多色防混均
+app_tiandy_easylive_a6174e	-	-2	0	0	0	自动精调：大占比微收
+app_tianxingjian_superso_d504f0	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_tianyake_bbs_9669a0	-	6	0	0	0	自动精调：小占比微放
+app_tiemu_forum_25f946	#5272F7	0	0	6	18	自动精调：深色相补亮
+app_time_set_4daf87	-	0	-6	0	0	自动精调：细线防糊
+app_tinghai_music_cfc685	-	4	0	0	0	自动精调：小占比微放
+app_tinghood_tpsformobile_7ca805	#4D81D7	0	10	8	20	自动精调：高白分层
+app_tingxie_tingxie_3b0fd1	#E75368	-4	0	6	18	自动精调：深色相补亮 / 大占比微收
+app_tingyu_blazar	#228EEB	0	10	8	20	自动精调：高白分层
+app_tlsu_opluscamerapro_7b3734	-	0	-6	0	0	自动精调：细线防糊
+app_tnscreen_82def5	#EB5257	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+app_tntlikely_beecount_1db8e1	#ECB800	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_toast_dotmatrix	-	0	-6	0	0	自动精调：细线防糊
+app_toast_fangwu	-	0	-6	0	0	自动精调：细线防糊
+app_toast_glass	-	-4	0	0	0	自动精调：大占比微收
+app_toast_kcute	-	0	-6	0	0	自动精调：细线防糊
+app_toast_light	-	0	-6	0	0	自动精调：细线防糊
+app_toast_sketch	-	0	-6	0	0	自动精调：细线防糊
+app_toast_sticker	-	0	-6	0	0	自动精调：细线防糊
+app_toast_sugar	-	0	-6	0	0	自动精调：细线防糊
+app_tomi_andapp_2c2f16	#578DF9	0	10	8	20	自动精调：高白分层
+app_tools_speedo_ff9177	#EA5660	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_toothbrush_laifen_fce998	-	6	0	0	0	自动精调：小占比微放
+app_top_apricityx_workshop_b29f87	-	0	-6	0	0	自动精调：细线防糊
+app_top_rongshangs_lumacur_9e4a1e	#327AF7	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_top_sacz_timtool_47d1b0	#DB5D3C	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_tophtab_lspstore_3a1a9c	#F95790	0	8	6	14	自动精调：多色防混均
+app_toppluva_grandmountain_3402e7	-	0	-6	0	0	自动精调：细线防糊
+app_torchlight2_port	#F68600	0	8	6	14	自动精调：多色防混均
+app_tornaco_apps_shortx_2f948a	#F97800	0	8	6	14	自动精调：多色防混均
+app_torrse_torrentsearch_ec5d02	#00C2D6	0	8	6	14	自动精调：多色防混均
+app_tositeinfo_sealapp_4f97b8	#EF564F	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_trackr	#2C7CF5	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_tradingview_tradingvie_c9048c	-	4	0	0	0	自动精调：小占比微放
+app_trantor_coneplayer_b65304	-	6	0	0	0	自动精调：小占比微放
+app_travel_mada	#FA5256	0	0	6	18	自动精调：深色相补亮
+app_trim_6643f2	#F84E6B	0	0	6	18	自动精调：深色相补亮
+app_trim_photo_0f0bcf	#F56D2C	0	8	6	14	自动精调：多色防混均
+app_truthsocial_6d6dec	#6C6AF6	0	0	6	18	自动精调：深色相补亮
+app_tsng_applistdetector_ca15b0	-	4	0	0	0	自动精调：小占比微放
+app_ttf2theme	-	0	-6	0	0	自动精调：细线防糊
+app_tudao_easylearn_d7ec21	-	0	-6	0	0	自动精调：细线防糊
+app_tuhuiwu_app2	#F3537D	0	10	8	20	自动精调：高白分层
+app_tuoyan_xinghuodaying_67bda8	#317BF5	0	0	6	18	自动精调：深色相补亮
+app_tv_suosi_sdedunews_d1f942	#EF5555	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_tv_trakt_trakt_41d219	#AE59E1	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_tvbc_maiduidui_354b91	#F5562C	0	8	6	14	自动精调：多色防混均
+app_twiceyuan_wxapk_e58cc7	-	4	0	0	0	自动精调：小占比微放
+app_twofasapp_f6213b	#F25257	0	0	6	18	自动精调：深色相补亮
+app_twomenandadog_walkma_e00867	#EA9E1A	0	10	8	20	自动精调：高白分层
+app_twt_service_617c0a	-	0	-6	0	0	自动精调：细线防糊
+app_twtapp	#F5A500	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_txztwowheeler_fecda9	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_tyou_jieyan_b2153a	#E75255	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+app_tyou_qiyuan_5b4243	#E1575E	0	0	6	18	自动精调：深色相补亮
+app_tzh_remake_localdemo_447aee	#8665DC	0	8	6	14	自动精调：多色防混均
+app_uetec_charger	#00D615	0	8	6	14	自动精调：多色防混均
+app_uhidroot_app_8957b7	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_ultrasound_ultrasync_c9cf55	#1789F0	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_umtf1	#E35A52	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_uni_app_uni5b9fac1_c0decd	#E35659	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_uni_uni050ca56_785a18	#247FFA	0	0	6	18	自动精调：深色相补亮
+app_uni_uni333c9f9	-	-2	0	0	0	自动精调：大占比微收
+app_uni_uni5abb5f5_9958f7	-	-2	0	0	0	自动精调：大占比微收
+app_uni_uni7045501_799aeb	#387BDF	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_uni_unibdc8ea7_e3e233	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_uni_unigb0d0e55	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_uni_ydbt_85314b	#397AE8	-2	0	6	18	自动精调：深色相补亮 / 大占比微收
+app_unicorn_cloud_a494a6	#DC53D6	0	10	8	20	自动精调：高白分层
+app_unipus_itest_student_682946	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_unknownworlds_subnau	#E7C000	0	8	6	14	自动精调：多色防混均
+app_unlimited_connect	-	0	-6	0	0	自动精调：细线防糊
+app_up366_mobile_7bdb48	#2A7CFB	0	0	6	18	自动精调：深色相补亮
+app_us_mathlab_android_cal_a41087	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_uzvideo_uzvideo_dc2d1c	#3B7AE0	0	0	6	18	自动精调：深色相补亮
+app_v2cross_proxy	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_v3_aurora_1906b1	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_vaipnvpn	-	0	-6	0	0	自动精调：细线防糊
+app_vanillanahida_hoyogetn_370e76	#B155F5	4	8	6	18	自动精调：深色相补亮 / 多色防混均 / 小占比微放
+app_vanjee_one_b4f34a	-	0	-6	0	0	自动精调：细线防糊
+app_veewo_neonabyss2_1029a2	#BB52E7	0	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊
+app_venera_miuix	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_verky_iconpack	-	-2	0	0	0	自动精调：大占比微收
+app_vickydu_mifi_437111	#5C75ED	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_vidure_alpine_aded07	#297DFA	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_vidure_sargo_a22652	-	0	-6	0	0	自动精调：细线防糊
+app_viewturbo_vpn_7125b8	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_vinson_shrinker_00e5f5	-	4	0	0	0	自动精调：小占比微放
+app_virtualization_termi_1d5163	-	6	0	0	0	自动精调：小占比微放
+app_vivo_moodcube	#F56C11	0	8	6	14	自动精调：多色防混均
+app_vs2pk0_piyou_2345fa	#F3558A	0	10	8	20	自动精调：高白分层
+app_vstc_eye4zx_client_182427	#F37A2D	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_wallet_crypto_trustapp_82c50a	#3479FB	0	0	6	18	自动精调：深色相补亮
+app_wallhaven_w	#517DD8	0	8	6	14	自动精调：多色防混均
+app_wandasoftware_trucke	-	0	-6	0	0	自动精调：细线防糊
+app_wang_panso222_0fc4b2	#9163EA	0	6	8	18	自动精调：暗体提亮
+app_wangbamanage_wykwb	-	0	-6	0	0	自动精调：细线防糊
+app_wangyuehuan_rplayer_0abd5f	#FB631D	0	8	6	14	自动精调：多色防混均
+app_waves_tempovpn_4c900d	#B155F7	0	6	8	18	自动精调：暗体提亮
+app_wbd_stream_9c0d04	-	0	-6	0	0	自动精调：细线防糊
+app_weatherapp_userapi_010859	#F7AF00	0	8	6	14	自动精调：多色防混均
+app_weaver_custom7	#F57804	0	8	6	14	自动精调：多色防混均
+app_webapk_a9d4929ccd0ea_fa16f1	#EE5559	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_wedea_arrrt_b09952	-	0	-6	0	0	自动精调：细线防糊
+app_wenx_scanner_ai_e8bcc7	#2FB7EA	0	10	8	20	自动精调：高白分层
+app_whoami_networkpanel_3a9858	-	4	0	0	0	自动精调：小占比微放
+app_widget_theme	#1AA9F9	0	8	6	14	自动精调：多色防混均
+app_wifi_zic_59698e	-	4	0	0	0	自动精调：小占比微放
+app_win_regin_renju_89efe0	-	0	-6	0	0	自动精调：细线防糊
+app_windcloud_explorer_a79301	#0493F7	0	8	6	14	自动精调：多色防混均
+app_windyty	#E6575A	0	6	8	18	自动精调：暗体提亮
+app_wjkj_gwdtjsc_b9f935	#FC4F55	0	0	6	18	自动精调：深色相补亮
+app_wnacg_app_9b5486	#457BDA	0	0	6	18	自动精调：深色相补亮
+app_workbuddy_bishun_86ce6d	#F16E00	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_wps_pdf_4ff020	#E55653	0	0	6	18	自动精调：深色相补亮
+app_wrd_cf4d5e	#377BDF	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_writing_icon	#509EEB	0	10	8	20	自动精调：高白分层
+app_wuying_jvs	#F1595E	0	8	6	14	自动精调：多色防混均
+app_wuziqi_senplayer_276c21	#F55068	0	8	6	14	自动精调：多色防混均
+app_wwwscn_yuexingbao	#8E60EF	0	0	6	18	自动精调：深色相补亮
+app_wxreadmaster_personal_49175c	#FAB700	0	8	6	14	自动精调：多色防混均
+app_x251eh_b031ws_y02jm_yl_a42d06	#3D79E1	0	0	6	18	自动精调：深色相补亮
+app_x2_hen	#5276E3	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+app_xd_t3game_5fe0bd	#EA4DA7	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_xfs_rootwords_af75e1	#5174DD	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_xhd2005_puretone_1b7b1f	#5275DC	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_xhey_xcameralite	-	-2	0	0	0	自动精调：大占比微收
+app_xiaoba_carcontrol_0b75c5	-	6	0	0	0	自动精调：小占比微放
+app_xiaobai_vpn_977924	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层 / 多色防混均
+app_xiaocao_c143d7	#74D61E	0	10	8	20	自动精调：高白分层
+app_xiaofeidev_vibrator_811027	#C053E0	0	0	6	18	自动精调：深色相补亮
+app_xiaolian_prometheus	#F6544E	0	8	6	14	自动精调：多色防混均
+app_xiaoxuanfeng_iloveradi_d720d3	#F65065	0	0	6	18	自动精调：深色相补亮
+app_xiaoyun_conversion_bc84a1	#00B9DB	0	8	6	14	自动精调：多色防混均
+app_xiaoyun_weather	#54A8F1	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_xingchen_seppd_b6289d	-	0	-6	0	0	自动精调：细线防糊
+app_xingchi_vpn	#1AD670	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_xingyue_toolbate_ba2efe	#E15A6F	0	8	6	14	自动精调：多色防混均
+app_xinmiaoqu_app_057742	#FAAE49	0	10	8	20	自动精调：高白分层
+app_xinpianchang_newstudio_a89f12	#F6515B	0	0	6	18	自动精调：深色相补亮
+app_xio_gxfc_63c356	#1ED6D5	0	10	8	20	自动精调：高白分层
+app_xirang_unionread_be9bf8	#5C6FEF	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_xiyinli_foldwallpape	#0ED6D0	0	8	6	14	自动精调：多色防混均
+app_xjidong_4a6618	#F3AD18	0	10	8	20	自动精调：高白分层
+app_xjskp_tv_hnsc_d799da	#F6CD03	0	8	6	14	自动精调：多色防混均
+app_xjyh_noads_4c0742	-	4	0	0	0	自动精调：小占比微放
+app_xmskmj_mi_8983bb	#EA554F	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+app_xodo_pdf_5d6e84	#F98D0D	0	8	6	14	自动精调：多色防混均
+app_xojot_vrplayer_fb4bb7	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_xposed_autodaily_379b86	#F7BB00	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_xproducer_yingshiai	-	-2	0	0	0	自动精调：大占比微收
+app_xqn_cf_6a1b4c	#7E65F9	0	0	6	18	自动精调：深色相补亮
+app_xretia_padavan_412425	-	4	0	0	0	自动精调：小占比微放
+app_xsaver	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_xtool_ad20_7ff516	#307CED	0	0	6	18	自动精调：深色相补亮
+app_xtykj_b56325	#F46B2E	0	10	8	20	自动精调：高白分层
+app_xunye	#F4BF3C	0	10	8	20	自动精调：高白分层
+app_xuyutech_hongbaoshu_eaaf69	#E2594E	0	0	6	18	自动精调：深色相补亮
+app_xxmddz_mi_16d75f	#F57727	0	10	8	20	自动精调：高白分层
+app_xxx_rocket013_48940b	#F05256	0	10	8	20	自动精调：高白分层
+app_xxxsc_luoyin_1525b1	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_xychr_ghostdownloade	#56A6F4	0	10	8	20	自动精调：高白分层
+app_xyner_nova_b54812	#4B84D6	0	8	6	14	自动精调：多色防混均
+app_xzakota_oshape_fd95ca	#E7577A	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_xzr_fivegtile_3e1cf4	#2C7EE2	0	0	6	18	自动精调：深色相补亮
+app_yan_jiguan_jia_44466a	#F79F2D	0	8	6	14	自动精调：多色防混均
+app_yangfentuozi_battery_3aba2a	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_yangyx_adbhelper	#2782EC	0	10	8	20	自动精调：高白分层
+app_ybblab_jiumi	#9B61F7	0	10	8	20	自动精调：高白分层 / 多色防混均
+app_ydgn_doka	#F8525C	0	8	6	14	自动精调：多色防混均
+app_yecao	#7BD603	0	10	8	20	自动精调：高白分层
+app_yfoo_appso_304192	#F5524D	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_yfoo_listen	#F8525F	0	0	6	18	自动精调：深色相补亮
+app_yfoo_wkdownloader_4f8d03	#E45654	0	0	6	18	自动精调：深色相补亮
+app_yhc_icon_d390d6	#7568FB	0	0	6	18	自动精调：深色相补亮
+app_yhxg_kdd_1c3f54	#3C78F0	0	0	6	18	自动精调：深色相补亮
+app_yibai_baimusic_7449b3	#CA4EEE	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_yifeng_tools	-	0	-6	0	0	自动精调：细线防糊
+app_yijian_yijian_b5ded4	#F45455	0	0	6	18	自动精调：深色相补亮
+app_yingheapk_douyinyin_06883a	#ED525B	0	6	8	18	自动精调：暗体提亮
+app_yingwen_photographer_9fe8a1	#2083ED	0	8	6	14	自动精调：多色防混均
+app_yinhai_gzapp_6b2031	#F45352	0	6	8	18	自动精调：暗体提亮
+app_yinhai_scfund_bc532e	#E4556A	0	6	8	18	自动精调：暗体提亮
+app_yishisanren_panes_7b9285	#347AEE	-2	0	6	18	自动精调：深色相补亮 / 大占比微收
+app_yixing233_hyperduo	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_yize_yzqns	#FA5477	0	8	6	14	自动精调：多色防混均
+app_ykb_app	#FA9200	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_yl_health	-	4	0	0	0	自动精调：小占比微放
+app_ym_ecpark_obd_a86e46	#2A7DF9	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_you_play	#9C60E3	4	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+app_youdao_bageshuo_ab8aae	#EEA700	0	8	6	14	自动精调：多色防混均
+app_youdian_youdian_app_51f320	#EB5451	0	0	6	18	自动精调：深色相补亮
+app_youji_appname	#0AD6B6	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_youka_cc	#F85782	0	10	8	20	自动精调：高白分层
+app_youxiuda_datageek_zy_b7fee0	-	4	0	0	0	自动精调：小占比微放
+app_youzikuaibao_tianji_4f21fe	-	0	-6	0	0	自动精调：细线防糊
+app_yq_lingyin_4cb286	#F35155	0	0	6	18	自动精调：深色相补亮
+app_yscoco_tangmai_3515b0	#2E7BF8	0	0	6	18	自动精调：深色相补亮
+app_yu_tongxing	#0C97E4	0	10	8	20	自动精调：高白分层
+app_yuanwofei_cardemulator_a4f5fd	#287EF8	0	0	6	18	自动精调：深色相补亮
+app_yuehao_audioeidtbox_07cfb5	#00A6F7	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_yukonga_fontweightte	-	4	0	0	0	自动精调：小占比微放
+app_yummy_aiyum_b63646	#F98D00	0	-6	8	20	自动精调：高白分层 / 细线防糊
+app_yunho_yunho_c37b02	#3779F4	0	0	6	18	自动精调：深色相补亮
+app_yunyu614_hyperkit_607285	-	0	-6	0	0	自动精调：细线防糊
+app_yutouyes_vivoframege_1c510a	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_ywkj_qwk	#49D62D	0	10	8	20	自动精调：高白分层
+app_yxp_qfun_9a0f37	-	-2	0	0	0	自动精调：大占比微收
+app_yyb_y1779460554580a9_1b2721	#F8A900	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+app_yyh_orbitv	#14D6A4	4	8	6	14	自动精调：多色防混均 / 小占比微放
+app_yyk_knowchat_06364e	#00BAEF	0	8	6	14	自动精调：多色防混均
+app_yzj_kaipanh_4afce3	#F25358	0	0	6	18	自动精调：深色相补亮
+app_zdazz_17d1c4	-	0	-6	0	0	自动精调：细线防糊
+app_zeaze_tianyinwallpap	#E65979	0	10	8	20	自动精调：高白分层
+app_zerone_iscreen_6db0d0	#00C7F8	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+app_zfs_mqttdebugging	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_zhaileyun_cloud_daf48c	#F3587C	0	8	6	14	自动精调：多色防混均
+app_zhangjian_chuanshuo	#EEB335	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+app_zhangpei_wubidazi_389964	-	0	-6	0	0	自动精调：细线防糊
+app_zhanlang_notes_34612d	-	-4	0	0	0	自动精调：大占比微收
+app_zhicepilot_caidazi_59146c	-	-2	0	0	0	自动精调：大占比微收
+app_zhihui_zhonggong	#317DDE	-2	-6	8	20	自动精调：高白分层 / 深色相补亮 / 细线防糊 / 大占比微收
+app_zhijian_viewer_cf9a98	#E97D3E	0	10	8	20	自动精调：高白分层
+app_zhipu_agent	-	4	0	0	0	自动精调：小占比微放
+app_zhisheng_weather	#57BAF9	0	8	6	14	自动精调：多色防混均
+app_zhixinyu_aiicon	#EF8C14	0	8	6	14	自动精调：多色防混均
+app_zhixinyu_iconpack	#F35883	0	8	6	14	自动精调：多色防混均
+app_zhixinyu_iconpack_0e66f8	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_zhixinyu_iconpack_a4d4cf	#F09E09	0	8	6	14	自动精调：多色防混均
+app_zhixinyu_iconpack_b31710	#EC5B31	0	10	8	20	自动精调：高白分层
+app_zhjy_study	#ED537D	0	0	6	18	自动精调：深色相补亮
+app_zhongli_weather_a054b3	#FBBB01	0	8	6	14	自动精调：多色防混均
+app_zhuthp_d91bfd	#4276FA	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+app_zj_ddz_345323	-	0	-6	0	0	自动精调：细线防糊
+app_zjwh_androidwhphysic_b0e921	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_zld_gushici_qgs_1c40e7	#E45748	0	10	8	20	自动精调：高白分层
+app_zmkj_wlxkz_8e3d03	#E85550	0	0	6	18	自动精调：深色相补亮
+app_zmn_aac1db	#1B89F1	0	10	8	20	自动精调：高白分层
+app_zryadj_ledger_b22d45	#60D600	0	10	8	20	自动精调：高白分层
+app_zsnet_xymedia	#EC5254	6	6	8	18	自动精调：暗体提亮 / 小占比微放
+app_zsz_zlivephoto_cac1c1	#995EDD	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+app_zuoyebang_zybbook_04ff0a	#F1543D	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+app_zwcad_viewer	#1A88F1	0	10	8	20	自动精调：高白分层
+app_zxy_writing_62105a	#E45756	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+app_zydz_tools_aa4b2b	-	0	-6	0	0	自动精调：细线防糊
+app_zyrf_zyygb_bdf915	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+app_zyydxs_likejz_65260f	#FBAE00	0	10	8	20	自动精调：高白分层
+app_zzw_october_cfd0ae	#DA8B00	0	8	6	14	自动精调：多色防混均
+cn_dmall	#F95E0C	0	10	8	20	自动精调：高白分层
+cn_godlike	#5977D9	0	8	6	14	自动精调：多色防混均
+cn_iflyrec	#4D7AD9	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+cn_jdauto	#E75649	0	10	8	20	自动精调：高白分层
+cn_jdhealth	#F7534B	0	10	8	20	自动精调：高白分层
+cn_nikki	#F05788	0	10	8	20	自动精调：高白分层
+cn_qdrive	#3479F8	0	0	6	18	自动精调：深色相补亮
+cn_scanking	#3479FB	0	0	6	18	自动精调：深色相补亮
+cn_tree	#E29E00	0	8	6	14	自动精调：多色防混均
+cn_ugreen	#4B8FD6	0	8	6	14	自动精调：多色防混均
+cn_wenxiaobai	#8465EC	0	8	6	14	自动精调：多色防混均
+cn_widgets	#5871E2	0	0	6	18	自动精调：深色相补亮
+cn_xiangdao	#F58A00	0	8	6	14	自动精调：多色防混均
+cn_yanyun	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+cn_zebra	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层
+icon00f5f516	#8CD62A	0	10	8	20	自动精调：高白分层
+icon0115b3b6	#0196F1	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+icon0127282f	-	0	-6	0	0	自动精调：细线防糊
+icon01c7c837	#F86119	0	10	8	20	自动精调：高白分层
+icon026d608b	-	-2	0	0	0	自动精调：大占比微收
+icon029f1d27	#F8CA00	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+icon02ad5b50	#2381FA	0	10	8	20	自动精调：高白分层
+icon02cfe401	#F15258	0	8	6	14	自动精调：多色防混均
+icon0422c65e	#F0A800	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+icon065d2961	#2ED695	0	8	6	14	自动精调：多色防混均
+icon068e2b93	#DF565C	0	0	6	18	自动精调：深色相补亮
+icon0792408b	#9761E2	0	6	8	18	自动精调：暗体提亮
+icon07c2887f	#EE5552	0	0	6	18	自动精调：深色相补亮
+icon08080bfa	-	-2	0	0	0	自动精调：大占比微收
+icon08c2ed90	#1A85F6	0	10	8	20	自动精调：高白分层
+icon08c9a1dd	#EA535A	0	8	6	14	自动精调：多色防混均
+icon0943983b	-	0	-6	0	0	自动精调：细线防糊
+icon09d22d57	-	0	-6	0	0	自动精调：细线防糊
+icon0a9bfd3b	#E25958	0	0	6	18	自动精调：深色相补亮
+icon0ac936c5	#F8B70D	-4	8	6	14	自动精调：多色防混均 / 大占比微收
+icon0ae811af	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon0b5b5de5	#E35859	0	10	8	20	自动精调：高白分层 / 深色相补亮
+icon0b80836e	#1A86E6	0	8	6	14	自动精调：多色防混均
+icon0b99317d	#2484EB	0	10	8	20	自动精调：高白分层
+icon0c3b4b46	#F55152	0	0	6	18	自动精调：深色相补亮
+icon0c836ffb	#2388E3	0	10	8	20	自动精调：高白分层
+icon0df25074	-	4	0	0	0	自动精调：小占比微放
+icon0e22537e	#F25252	0	0	6	18	自动精调：深色相补亮
+icon0e5540ee	#F9504D	-2	10	8	20	自动精调：高白分层 / 大占比微收
+icon0e79c833	#4C82D6	-4	8	6	14	自动精调：多色防混均 / 大占比微收
+icon0e8d58e8	#F8B200	0	8	6	14	自动精调：多色防混均
+icon0f3c5108	-	0	-6	0	0	自动精调：细线防糊
+icon0f64e82e	-	-2	0	0	0	自动精调：大占比微收
+icon0ff90b13	#EA5457	0	10	8	20	自动精调：高白分层
+icon1051b337	-	0	-6	0	0	自动精调：细线防糊
+icon109ecca8	#FA9000	0	8	6	14	自动精调：多色防混均
+icon113a0289	#337BEC	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon11931503	-	4	0	0	0	自动精调：小占比微放
+icon12a8d9a6	-	0	-6	0	0	自动精调：细线防糊
+icon12b13d70	#1B84F5	0	10	8	20	自动精调：高白分层
+icon12b636a4	#4B89D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+icon1359b9ed	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon13d61c5a	#F25353	0	0	6	18	自动精调：深色相补亮
+icon13f4007a	#F65448	0	10	8	20	自动精调：高白分层
+icon14c29027	#158AF7	-4	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+icon150fb193	#F9B300	0	8	6	14	自动精调：多色防混均
+icon167f29fc	#E35861	0	0	6	18	自动精调：深色相补亮
+icon170598e6	#805FE3	0	6	8	18	自动精调：暗体提亮
+icon173cbc6e	#EA565B	0	0	6	18	自动精调：深色相补亮
+icon177dae8c	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon1858fed2	#0396DC	0	8	6	14	自动精调：多色防混均
+icon1863c655	-	0	-6	0	0	自动精调：细线防糊
+icon186976da	#B257DE	0	0	6	18	自动精调：深色相补亮
+icon18a2dcc0	#F76E00	0	8	6	14	自动精调：多色防混均
+icon193f9854	#4578E1	0	6	8	18	自动精调：暗体提亮
+icon19679acb	-	4	0	0	0	自动精调：小占比微放
+icon197e131a	#F26B00	0	10	8	20	自动精调：高白分层
+icon1a209724	#367CDE	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+icon1a27e6b8	#FA800F	0	10	8	20	自动精调：高白分层 / 多色防混均
+icon1a5c9c1d	#287EF7	0	0	6	18	自动精调：深色相补亮
+icon1b02d42d	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon1b09929c	#298AF8	0	8	6	14	自动精调：多色防混均
+icon1b52efce	-	-2	-6	0	0	自动精调：细线防糊 / 大占比微收
+icon1b553c8e	#94B8FF	-2	10	8	20	自动精调：纯中性提亮 / 高白分层 / 大占比微收
+icon1c292474	#EB555A	0	10	8	20	自动精调：高白分层 / 深色相补亮
+icon1c767b87	#00D671	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon1c92c990	#5C6FEC	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icon1c965cb8	#F25444	0	0	6	18	自动精调：深色相补亮
+icon1d2adb1d	#E2594D	0	0	6	18	自动精调：深色相补亮
+icon1d83b5d6	-	0	-6	0	0	自动精调：细线防糊
+icon1f084edc	#F95724	0	10	8	20	自动精调：高白分层
+icon1f2f3ca3	#E55754	6	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+icon1ff7f9d8	#FA9400	0	8	6	14	自动精调：多色防混均
+icon20e60998	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon223fc610	#2BD602	0	10	8	20	自动精调：高白分层
+icon229c8c90	#ED5F28	0	10	8	20	自动精调：高白分层
+icon239b1c85	#387BDF	0	6	8	18	自动精调：暗体提亮
+icon23b87574	#F65791	0	8	6	14	自动精调：多色防混均
+icon246b0da7	#EE5257	-2	6	8	18	自动精调：暗体提亮 / 大占比微收
+icon25b0311f	-	0	-6	0	0	自动精调：细线防糊
+icon262350e1	#D6A804	0	6	8	18	自动精调：暗体提亮
+icon26421401	#F44F84	0	0	6	18	自动精调：深色相补亮
+icon26526084	#FAB600	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+icon26b23381	#F6A90C	0	10	8	20	自动精调：高白分层
+icon290fe0b1	#E85856	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon292155bc	#2CD610	0	8	6	14	自动精调：多色防混均
+icon2921a74d	#F78D00	0	8	6	14	自动精调：多色防混均
+icon2993c0af	#FCD100	0	8	6	14	自动精调：多色防混均
+icon29f6abfe	#6265F5	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+icon2c0f6362	#277EF9	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icon2c7f5aa0	#F97000	0	10	8	20	自动精调：高白分层 / 多色防混均
+icon2c945f7f	#1692E5	0	10	8	20	自动精调：高白分层
+icon2cbae657	#F6514E	0	10	8	20	自动精调：高白分层
+icon2cc7e38c	#E1B000	0	8	6	14	自动精调：多色防混均
+icon2cdf3b19	#F65159	0	8	6	14	自动精调：多色防混均
+icon2ce32552	-	6	0	0	0	自动精调：小占比微放
+icon2d21a838	-	-2	0	0	0	自动精调：大占比微收
+icon2e120694	#E5565A	-2	0	6	18	自动精调：深色相补亮 / 大占比微收
+icon2e208b42	#F3A70A	0	8	6	14	自动精调：多色防混均
+icon2e3c9db5	#2B7EEF	0	8	6	14	自动精调：多色防混均
+icon2e6dde66	#E7545E	0	10	8	20	自动精调：高白分层 / 深色相补亮
+icon2e75b84c	#00A0F3	0	8	6	14	自动精调：多色防混均
+icon2f152e95	#F05352	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+icon2f644d0e	#ED5650	0	0	6	18	自动精调：深色相补亮
+icon2ffeaf2c	#63D605	0	10	8	20	自动精调：高白分层
+icon300d98a7	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon3047ff2c	#009CD6	0	10	8	20	自动精调：高白分层
+icon311eee02	#FA4F5C	-2	10	8	20	自动精调：高白分层 / 深色相补亮 / 大占比微收
+icon319b9e1a	-	0	-6	0	0	自动精调：细线防糊
+icon31cfc622	#FA555D	0	10	8	20	自动精调：高白分层
+icon32a2461b	-	0	-6	0	0	自动精调：细线防糊
+icon33fc5f3c	#BD53E6	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+icon346ab5cd	#00C5E1	0	8	6	14	自动精调：多色防混均
+icon35001e9b	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon35158370	-	-4	0	0	0	自动精调：大占比微收
+icon35b8380b	-	-4	0	0	0	自动精调：大占比微收
+icon35e179d5	#0E8EE3	0	8	6	14	自动精调：多色防混均
+icon368d88e9	#EA5654	0	0	6	18	自动精调：深色相补亮
+icon368f104b	#F65B4B	0	8	6	14	自动精调：多色防混均
+icon382e0767	#E35287	6	6	8	18	自动精调：暗体提亮 / 小占比微放
+icon38ac0b65	-	-2	0	0	0	自动精调：大占比微收
+icon38f846a0	#EE7504	0	10	8	20	自动精调：高白分层
+icon390d20e4	-	0	-6	0	0	自动精调：细线防糊
+icon3986b933	#2184F2	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+icon399dfd8a	#1F82F3	0	8	6	14	自动精调：多色防混均
+icon39c1d0c0	#3878FB	0	0	6	18	自动精调：深色相补亮
+icon39fc6cc3	-	4	0	0	0	自动精调：小占比微放
+icon3aeba40f	#726ADD	0	8	6	14	自动精调：多色防混均
+icon3b33cbd8	#DD5858	0	10	8	20	自动精调：高白分层
+icon3c37cb71	#5673DD	0	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均
+icon3d41fc61	-	0	-6	0	0	自动精调：细线防糊
+icon3e46317e	#3679FB	0	0	6	18	自动精调：深色相补亮
+icon3e71a93f	#E25854	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icon3eb168d7	#2880DD	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon40c74787	#FA9D00	0	8	6	14	自动精调：多色防混均
+icon40e7306a	#EB587E	0	10	8	20	自动精调：高白分层
+icon40f82fc4	#307CF0	0	8	6	14	自动精调：多色防混均
+icon41905740	#00ADEA	0	10	8	20	自动精调：高白分层
+icon41adcc56	#4078DF	0	0	6	18	自动精调：深色相补亮
+icon41b47374	#287DF9	0	0	6	18	自动精调：深色相补亮
+icon422bc563	#3580DA	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+icon44c7b1cd	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon452ad05c	#EC554D	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icon467be322	#F7B000	0	10	8	20	自动精调：高白分层 / 多色防混均
+icon4745553f	#CD52E3	0	6	8	18	自动精调：暗体提亮
+icon47ffef2e	#37D679	0	8	6	14	自动精调：多色防混均
+icon4871498d	#4178E0	0	0	6	18	自动精调：深色相补亮
+icon49854e8d	#636FE1	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon49b82bf8	#3F76FB	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+icon4a468a57	#0494E6	0	8	6	14	自动精调：多色防混均
+icon4b7c5550	#E75652	0	0	6	18	自动精调：深色相补亮
+icon4b7d25d6	#F15252	0	6	8	18	自动精调：暗体提亮
+icon4b9fbab1	#AD56F8	0	0	6	18	自动精调：深色相补亮
+icon4c1dcaff	#FB5D0E	0	8	6	14	自动精调：多色防混均
+icon4c7a7098	#F05552	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+icon4cb29097	#F66108	0	10	8	20	自动精调：高白分层
+icon4d061049	#F75260	0	6	8	18	自动精调：暗体提亮
+icon4d2524ae	#E1575F	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon4da8ff11	#EE525E	0	0	6	18	自动精调：深色相补亮
+icon4db6f5f2	#4B92D6	0	10	8	20	自动精调：高白分层
+icon4e2ee2ef	-	6	0	0	0	自动精调：小占比微放
+icon5030688b	#F5526C	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+icon50e7edb6	#3878F9	0	0	6	18	自动精调：深色相补亮
+icon50f5052f	#2B7CFB	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icon513a34b2	#6A6CDF	0	0	6	18	自动精调：深色相补亮
+icon517f6a5d	#E35559	0	6	8	18	自动精调：暗体提亮
+icon5186e77d	#F97D00	0	8	6	14	自动精调：多色防混均
+icon52652fe7	#FBA30C	4	8	6	14	自动精调：多色防混均 / 小占比微放
+icon526b12ab	#EC5656	0	0	6	18	自动精调：深色相补亮
+icon52e45450	#F55248	0	0	6	18	自动精调：深色相补亮
+icon5333e404	#2E7DE6	0	0	6	18	自动精调：深色相补亮
+icon541888c6	-	0	-6	0	0	自动精调：细线防糊
+icon552d9a7e	#297EF2	0	0	6	18	自动精调：深色相补亮
+icon559dcda7	#E45859	0	0	6	18	自动精调：深色相补亮
+icon5604d503	-	0	-6	0	0	自动精调：细线防糊
+icon563b81d2	#2183E1	0	-6	8	20	自动精调：高白分层 / 细线防糊
+icon56421722	#4677E0	0	0	6	18	自动精调：深色相补亮
+icon56dcfcca	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon56e072d0	#1D84F8	-2	-6	6	14	自动精调：多色防混均 / 细线防糊 / 大占比微收
+icon57886dcd	#F2525B	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon582e002f	#C958F0	0	8	6	14	自动精调：多色防混均
+icon590fb00d	#94B8FF	0	6	8	20	自动精调：纯中性提亮
+icon5978936c	#EA575A	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+icon5a401ae4	#07A3DA	0	8	6	14	自动精调：多色防混均
+icon5b37e679	-	0	-6	0	0	自动精调：细线防糊
+icon5c4ac32d	-	-2	0	0	0	自动精调：大占比微收
+icon5cfee160	#2680EA	-2	10	8	20	自动精调：高白分层 / 大占比微收
+icon5d225573	#E35253	0	6	8	18	自动精调：暗体提亮
+icon5d5fbb41	-	-2	0	0	0	自动精调：大占比微收
+icon5d679c3f	#F27621	0	8	6	14	自动精调：多色防混均
+icon5e4e27c7	-	0	-6	0	0	自动精调：细线防糊
+icon5f324182	#F1555F	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon6030561f	#E35455	0	6	8	18	自动精调：暗体提亮
+icon6101af57	#EA545C	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+icon61bf5cd4	#F94F59	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon61fadfa8	#F15348	0	0	6	18	自动精调：深色相补亮
+icon62304757	-	4	0	0	0	自动精调：小占比微放
+icon623afaa4	#F05257	0	10	8	20	自动精调：高白分层
+icon62400762	#1C83F9	0	8	6	14	自动精调：多色防混均
+icon62573b6e	#FAA131	0	8	6	14	自动精调：多色防混均
+icon62eb70ff	#E2584F	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+icon63c4f6e1	#F8AF00	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+icon64b23567	-	4	0	0	0	自动精调：小占比微放
+icon64f2dc2e	#02D6AD	0	10	8	20	自动精调：高白分层
+icon667f2aee	#01D6A0	0	10	8	20	自动精调：高白分层
+icon66d007d3	-	0	-6	0	0	自动精调：细线防糊
+icon678cd102	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon6894e171	#00D6BE	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+icon6a331945	#387BDE	0	0	6	18	自动精调：深色相补亮
+icon6a95bd10	#F6A404	0	10	8	20	自动精调：高白分层
+icon6aedf531	#EA5257	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+icon6c4da95c	#F75155	0	0	6	18	自动精调：深色相补亮
+icon6c9275ae	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon6fab71bf	#D68A4B	-2	10	8	20	自动精调：高白分层 / 大占比微收
+icon7043d23d	-	4	0	0	0	自动精调：小占比微放
+icon71087021	#2480F6	4	8	6	14	自动精调：多色防混均 / 小占比微放
+icon7197ce4e	-	6	0	0	0	自动精调：小占比微放
+icon71adb497	#00B2F8	0	8	6	14	自动精调：多色防混均
+icon71b912ff	#4577F7	6	8	6	14	自动精调：多色防混均 / 小占比微放
+icon71d63866	#DF5945	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+icon74af09fe	-	-2	0	0	0	自动精调：大占比微收
+icon753de697	#0DB1E5	0	8	6	14	自动精调：多色防混均
+icon755cc059	#00A2E8	0	8	6	14	自动精调：多色防混均
+icon767c870b	#E85666	0	6	8	18	自动精调：暗体提亮
+icon77141f0d	#029BF2	0	10	8	20	自动精调：高白分层
+icon772f00fa	#EE5448	0	0	6	18	自动精调：深色相补亮
+icon77690ba0	#EF5559	0	0	6	18	自动精调：深色相补亮
+icon778176dd	-	4	0	0	0	自动精调：小占比微放
+icon779f029c	#198FD7	0	8	6	14	自动精调：多色防混均
+icon77d07c62	#F48B55	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+icon78809924	#387BDF	0	0	6	18	自动精调：深色相补亮
+icon7946ef07	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon79c6ccc2	#2582DD	0	8	6	14	自动精调：多色防混均
+icon79e13b91	#3C7AE0	0	0	6	18	自动精调：深色相补亮
+icon79efc8ec	#EB5559	0	0	6	18	自动精调：深色相补亮
+icon7a852d33	#4B98D6	0	10	8	20	自动精调：高白分层
+icon7b85345f	#8B64E8	0	10	8	20	自动精调：高白分层
+icon7bc4dbe1	#F68600	0	10	8	20	自动精调：高白分层
+icon7c04ecd5	#2A7DF5	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+icon7c59643c	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon7cd816ed	#F3525E	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+icon7d1206ff	#EF5544	0	0	6	18	自动精调：深色相补亮
+icon7e3ca3c0	#F65257	0	6	8	18	自动精调：暗体提亮
+icon7e6b6e90	-	4	0	0	0	自动精调：小占比微放
+icon7e77ab53	#1B88E3	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+icon7e8770e9	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层
+icon7fb83e56	#2F7DE7	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+icon7fe80cb3	#02A8F3	0	8	6	14	自动精调：多色防混均
+icon8028c948	#E75667	0	0	6	18	自动精调：深色相补亮
+icon808a9aac	#2BD62A	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+icon80b92edb	#2395FA	0	8	6	14	自动精调：多色防混均
+icon819ba521	#F55262	0	6	8	18	自动精调：暗体提亮
+icon81dd9b69	-	6	0	0	0	自动精调：小占比微放
+icon824c8d61	#EB565D	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icon82ce6c75	#F6BD00	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+icon83ccbfe7	#F25257	4	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+icon8400a1fe	-	0	-6	0	0	自动精调：细线防糊
+icon840aabd7	-	4	0	0	0	自动精调：小占比微放
+icon841d8cdf	#76D612	0	8	6	14	自动精调：多色防混均
+icon848a6d98	#22D6AD	0	8	6	14	自动精调：多色防混均
+icon84f25857	#E2585A	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+icon85819a47	#F9AB00	0	8	6	14	自动精调：多色防混均
+icon868580f2	#F9C820	0	10	8	20	自动精调：高白分层
+icon87c17fa8	#2A7DF3	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icon884cdfcf	-	0	-6	0	0	自动精调：细线防糊
+icon889fdae5	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon891a20f7	-	4	0	0	0	自动精调：小占比微放
+icon89d570ae	-	-2	-6	0	0	自动精调：细线防糊 / 大占比微收
+icon89fa4c97	#F66E2C	0	8	6	14	自动精调：多色防混均
+icon8a44bb5f	-	4	0	0	0	自动精调：小占比微放
+icon8ac0282c	#198BE0	0	10	8	20	自动精调：高白分层
+icon8c22dba8	#F3A41B	0	8	6	14	自动精调：多色防混均
+icon8ceed7f2	#4B8DD6	6	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+icon8da94481	-	0	-6	0	0	自动精调：细线防糊
+icon8eae69d9	#EB5661	0	0	6	18	自动精调：深色相补亮
+icon8f07796d	#08D6C9	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+icon8f578932	#507ED7	0	6	8	18	自动精调：暗体提亮
+icon905d533d	-	4	0	0	0	自动精调：小占比微放
+icon9072a22c	#287EFA	0	0	6	18	自动精调：深色相补亮
+icon90f754cf	#EC525E	0	6	8	18	自动精调：暗体提亮
+icon912197cc	#009AF6	0	8	6	14	自动精调：多色防混均
+icon91a71a02	#04D60C	0	10	8	20	自动精调：高白分层
+icon91bdb59b	#DD4ADE	0	0	6	18	自动精调：深色相补亮
+icon91cbd5ee	#3C7AE0	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+icon91d85325	#E8575C	-2	0	6	18	自动精调：深色相补亮 / 大占比微收
+icon92457a73	#3679FB	0	0	6	18	自动精调：深色相补亮
+icon93473702	-	0	-6	0	0	自动精调：细线防糊
+icon9356ea1f	#6C69F8	0	0	6	18	自动精调：深色相补亮
+icon9395850e	#EA5560	0	0	6	18	自动精调：深色相补亮
+icon958bda11	#00C7D6	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+icon95a27278	#FB6900	-2	10	8	20	自动精调：高白分层 / 大占比微收
+icon95f4d6fd	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon9722ce79	#4E76F6	0	8	6	14	自动精调：多色防混均
+icon97fe4ea9	#0792EB	0	10	8	20	自动精调：高白分层
+icon9835ef5e	#00D6AC	0	8	6	14	自动精调：多色防混均
+icon9838c2b9	#E7585F	0	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均
+icon98a4dd96	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon99cbd8a8	-	0	-6	0	0	自动精调：细线防糊
+icon99dac1f6	-	4	0	0	0	自动精调：小占比微放
+icon99ec50b6	#EB5554	0	0	6	18	自动精调：深色相补亮
+icon9a179285	#F15442	0	0	6	18	自动精调：深色相补亮
+icon9a286a1f	#ED5355	0	0	6	18	自动精调：深色相补亮
+icon9b05f3e9	#ED6D14	0	10	8	20	自动精调：高白分层
+icon9b641467	#7769EA	0	0	6	18	自动精调：深色相补亮
+icon9ba6db5c	#4BD668	0	10	8	20	自动精调：高白分层
+icon9d6dc8c1	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icon9dc86c99	#F76342	-4	8	6	14	自动精调：多色防混均 / 大占比微收
+icon9e327b9b	-	0	-6	0	0	自动精调：细线防糊
+icon9f660965	#0098FA	0	8	6	14	自动精调：多色防混均
+icona01a7417	#0B8FF1	0	8	6	14	自动精调：多色防混均
+icona077cabe	#FA8B00	4	8	6	14	自动精调：多色防混均 / 小占比微放
+icona07b828f	#BA54DE	0	0	6	18	自动精调：深色相补亮
+icona1859ecb	#0792EC	0	8	6	14	自动精调：多色防混均
+icona28086c7	#2182EC	0	10	8	20	自动精调：高白分层
+icona2932a79	-	0	-6	0	0	自动精调：细线防糊
+icona2a9d337	#E0565D	0	10	8	20	自动精调：高白分层 / 深色相补亮
+icona2e28833	-	4	0	0	0	自动精调：小占比微放
+icona362ef17	#0695D7	0	6	8	18	自动精调：暗体提亮
+icona41fd974	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icona467ada0	#D69A3E	0	10	8	20	自动精调：高白分层
+icona4e70cd3	-	0	-6	0	0	自动精调：细线防糊
+icona6f5fe8c	#3779F2	4	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊 / 小占比微放
+icona791e11f	#257FFB	0	10	8	20	自动精调：高白分层
+icona79e2745	#E45277	0	10	8	20	自动精调：高白分层 / 深色相补亮
+icona881a0dc	-	4	0	0	0	自动精调：小占比微放
+icona9504baa	#F85072	0	8	6	14	自动精调：多色防混均
+iconaa322374	#009EF0	0	10	8	20	自动精调：高白分层
+iconaaf9ed94	#4B85D6	0	8	6	14	自动精调：多色防混均
+iconab96b767	-	0	-6	0	0	自动精调：细线防糊
+iconabe72a75	#FB6704	0	10	8	20	自动精调：高白分层
+iconabf20f18	#E3566F	0	0	6	18	自动精调：深色相补亮
+iconac0850ba	-	4	0	0	0	自动精调：小占比微放
+iconac34732f	#E35252	0	6	8	18	自动精调：暗体提亮
+iconacfa131f	-	0	-6	0	0	自动精调：细线防糊
+iconad0ea55d	-	0	-6	0	0	自动精调：细线防糊
+iconadacc402	#E65756	0	10	8	20	自动精调：高白分层 / 深色相补亮
+iconae5d2bcb	#F9A800	0	8	6	14	自动精调：多色防混均
+iconafc908c1	#FBC900	0	8	6	14	自动精调：多色防混均
+iconb077c954	-	4	0	0	0	自动精调：小占比微放
+iconb0f3fd18	-	0	-6	0	0	自动精调：细线防糊
+iconb1252bc1	#EE553A	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+iconb173dcbb	-	-2	0	0	0	自动精调：大占比微收
+iconb2fe6cf7	#397AE6	0	0	6	18	自动精调：深色相补亮
+iconb33c458e	#0AD623	0	8	6	14	自动精调：多色防混均
+iconb3c082c4	#E09700	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+iconb41c60d7	-	4	0	0	0	自动精调：小占比微放
+iconb4c9e95b	#FC525E	0	0	6	18	自动精调：深色相补亮
+iconb502babd	#EF5261	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+iconb5100562	#1B86E7	0	10	8	20	自动精调：高白分层
+iconb51708fa	#FAB000	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+iconb5cabf4f	#DF7C00	0	10	8	20	自动精调：高白分层
+iconb62139a3	#FB5252	0	6	8	18	自动精调：暗体提亮
+iconb7660746	-	6	0	0	0	自动精调：小占比微放
+iconb883229c	#F2AE19	0	-6	8	20	自动精调：高白分层 / 细线防糊
+iconb90e0b77	#8162EA	0	6	8	18	自动精调：暗体提亮
+iconb9f239d6	-	-2	0	0	0	自动精调：大占比微收
+iconba8ccd26	#E4555D	0	0	6	18	自动精调：深色相补亮
+iconbac062af	#F78000	0	8	6	14	自动精调：多色防混均
+iconbac41c9a	#397ADF	0	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均
+iconbadb3ea6	#FAB300	0	8	6	14	自动精调：多色防混均
+iconbb9c90bc	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+iconbbcfb4b1	#2381F0	0	8	6	14	自动精调：多色防混均
+iconbc04e7fb	-	-2	0	0	0	自动精调：大占比微收
+iconbc352750	-	0	-6	0	0	自动精调：细线防糊
+iconbd5783a3	-	0	-6	0	0	自动精调：细线防糊
+iconbd5a1f19	#4B8DD6	0	8	6	14	自动精调：多色防混均
+iconbdebb826	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+iconbdf20961	#257FFB	0	0	6	18	自动精调：深色相补亮
+iconbea86ba9	#FA9100	0	8	6	14	自动精调：多色防混均
+iconbee2f395	-	-2	0	0	0	自动精调：大占比微收
+iconbf5ebbfb	#F55353	0	0	6	18	自动精调：深色相补亮
+iconbf8eae90	#F8533B	0	0	6	18	自动精调：深色相补亮
+iconbfc1cb81	#F88D04	0	8	6	14	自动精调：多色防混均
+iconc06f9742	-	4	0	0	0	自动精调：小占比微放
+iconc0a3f582	#D6944B	-2	10	8	20	自动精调：高白分层 / 大占比微收
+iconc15c8a78	#F25263	0	0	6	18	自动精调：深色相补亮
+iconc2959d00	#F9B200	0	8	6	14	自动精调：多色防混均
+iconc2fe1d8a	#E65757	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+iconc41e8b12	#EE5256	0	6	8	18	自动精调：暗体提亮
+iconc4c3d963	#F9533F	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+iconc58b9895	#377AEF	0	0	6	18	自动精调：深色相补亮
+iconc7077ec3	-	4	0	0	0	自动精调：小占比微放
+iconc79473d4	#9262ED	6	8	6	14	自动精调：多色防混均 / 小占比微放
+iconc7bc595c	#E7B300	0	8	6	14	自动精调：多色防混均
+iconc88d5447	#5B76F1	0	10	8	20	自动精调：高白分层
+iconc99862d4	#16B5D9	0	8	6	14	自动精调：多色防混均
+iconca957264	-	6	0	0	0	自动精调：小占比微放
+iconcb045c36	#F9651C	0	10	8	20	自动精调：高白分层
+iconcb19e284	#F84D8C	0	0	6	18	自动精调：深色相补亮
+iconcb5695c9	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+iconcc299351	#009EFA	0	10	8	20	自动精调：高白分层
+iconcc35065f	#2481E7	4	8	6	14	自动精调：多色防混均 / 小占比微放
+iconcc4c5e89	-	0	-6	0	0	自动精调：细线防糊
+iconcc9f1b08	#F05351	0	0	6	18	自动精调：深色相补亮
+iconccbf9109	#3587D9	4	8	6	14	自动精调：多色防混均 / 小占比微放
+iconcd83792a	#3B77FB	0	0	6	18	自动精调：深色相补亮
+iconcd9b3e0d	#E1A74F	-4	10	8	20	自动精调：高白分层 / 大占比微收
+iconcdcdfcba	#F2538F	0	8	6	14	自动精调：多色防混均
+iconcdce3b72	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+iconcf62607b	#3D77F8	0	0	6	18	自动精调：深色相补亮
+iconcfb51ebc	#FC5351	0	0	6	18	自动精调：深色相补亮
+icond0336cc4	#F6524E	-2	10	8	20	自动精调：高白分层 / 大占比微收
+icond0e5e34d	#EA5453	0	0	6	18	自动精调：深色相补亮
+icond0f98041	-	0	-6	0	0	自动精调：细线防糊
+icond33c6912	#E3575D	6	6	8	18	自动精调：暗体提亮 / 小占比微放
+icond39b8396	#0697D6	0	10	8	20	自动精调：高白分层
+icond44de021	#DF5A42	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+icond466e031	#F74E84	0	0	6	18	自动精调：深色相补亮
+icond48f654d	#F15361	0	0	6	18	自动精调：深色相补亮
+icond522e80b	#2D7CF7	0	0	6	18	自动精调：深色相补亮
+icond56c7637	-	4	0	0	0	自动精调：小占比微放
+icond5a501f0	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icond68e23b4	#F95244	0	0	6	18	自动精调：深色相补亮
+icond8244d14	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icond86ccd2f	-	6	0	0	0	自动精调：小占比微放
+icond875e97c	#F65629	0	8	6	14	自动精调：多色防混均
+icond8977e6d	-	-2	0	0	0	自动精调：大占比微收
+icond898a2bf	#1D85DD	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+icond986498c	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+icond98657ae	#FA525B	0	0	6	18	自动精调：深色相补亮
+icond98e5be4	-	6	0	0	0	自动精调：小占比微放
+icond9a08d2a	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icondb41fac5	#00B0F5	0	8	6	14	自动精调：多色防混均
+icondcbacc97	#3A79E8	0	0	6	18	自动精调：深色相补亮
+icondcf4b987	#F8525C	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+icondd484146	-	6	0	0	0	自动精调：小占比微放
+icondd64a412	-	-4	0	0	0	自动精调：大占比微收
+iconddb819c2	#EB545E	0	0	6	18	自动精调：深色相补亮
+iconddc5a827	#9C5DE8	0	10	8	20	自动精调：高白分层 / 深色相补亮
+icondf16f53f	#347BEA	6	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊 / 小占比微放
+icondf20df21	#4B8AD6	0	10	8	20	自动精调：高白分层
+icondf74daa3	#E95265	0	6	8	18	自动精调：暗体提亮
+icondfe4ca77	#00B0EF	0	10	8	20	自动精调：高白分层
+icondff08927	#F1544A	0	8	6	14	自动精调：多色防混均
+icone107f3be	#D79A4B	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+icone10c76ac	#F9525C	0	0	6	18	自动精调：深色相补亮
+icone11a0c68	#00BED6	0	10	8	20	自动精调：高白分层
+icone1aef1af	#3480DA	0	10	8	20	自动精调：高白分层 / 深色相补亮
+icone2c19836	#377AE7	0	8	6	14	自动精调：多色防混均
+icone3c86a75	-	0	-6	0	0	自动精调：细线防糊
+icone3d16f91	#1788E8	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+icone40b3d3d	-	0	-6	0	0	自动精调：细线防糊
+icone40c8ceb	#EF525F	0	6	8	18	自动精调：暗体提亮
+icone4443ff1	#F79400	0	8	6	14	自动精调：多色防混均
+icone5367e3b	#1388FA	0	8	6	14	自动精调：多色防混均
+icone6d625ed	#E8525F	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+icone7dcbec9	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+icone7dd2c44	#EC5265	0	0	6	18	自动精调：深色相补亮
+icone7f4874b	#F07C54	0	10	8	20	自动精调：高白分层
+icone8109197	#009AE8	0	10	8	20	自动精调：高白分层
+icone9ccd822	-	0	-6	0	0	自动精调：细线防糊
+iconeac4d889	#8864DC	0	8	6	14	自动精调：多色防混均
+iconeb40c105	#E35257	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+iconeb6dac51	#327DDE	0	0	6	18	自动精调：深色相补亮
+iconec08da97	-	4	0	0	0	自动精调：小占比微放
+iconec0a88fb	#247FFA	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+iconec73cab6	#E3525D	0	6	8	18	自动精调：暗体提亮
+iconecb44d30	#E35760	0	0	6	18	自动精调：深色相补亮
+iconedb94bee	#347CDF	0	6	8	18	自动精调：暗体提亮
+iconedec5998	#2381EF	0	8	6	14	自动精调：多色防混均
+iconeec1d0f5	#4B73FA	-2	10	8	20	自动精调：高白分层 / 深色相补亮 / 大占比微收
+iconef0089e0	#F87305	4	8	6	14	自动精调：多色防混均 / 小占比微放
+iconef936bdd	#EB565C	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+iconefd76482	#8263EE	0	0	6	18	自动精调：深色相补亮
+iconefeb6394	#0D8CF9	0	8	6	14	自动精调：多色防混均
+iconf0a1565f	#30ACD6	0	10	8	20	自动精调：高白分层
+iconf11a92d4	#F58605	0	10	8	20	自动精调：高白分层
+iconf1e74a16	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+iconf1eb1744	#F85156	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+iconf1fe666a	#00D6C4	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+iconf4b3da50	-	-2	0	0	0	自动精调：大占比微收
+iconf60d09da	-	4	0	0	0	自动精调：小占比微放
+iconf62cf479	#E85B59	0	10	8	20	自动精调：高白分层
+iconf6326361	#6B6AF5	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+iconf66ce0f5	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+iconf78e2dda	-	6	0	0	0	自动精调：小占比微放
+iconf8f165ac	#287EF2	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+iconf90797a2	#E45D46	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+iconf9eb2ef7	#00EDDD	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+iconf9fe552b	#F25351	0	0	6	18	自动精调：深色相补亮
+iconfaf1125a	#5673DC	0	0	6	18	自动精调：深色相补亮
+iconfba3fec9	#F3BA23	0	8	6	14	自动精调：多色防混均
+iconfbcc48e2	-	0	-6	0	0	自动精调：细线防糊
+iconfbf2ca40	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+iconfbf419c6	#EB5359	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+iconfcd5d5a1	-	0	-6	0	0	自动精调：细线防糊
+iconfcebbcce	#4F7FD7	0	-6	8	20	自动精调：高白分层 / 细线防糊
+iconfd23cc8b	#F2567E	0	10	8	20	自动精调：高白分层
+iconfd2b4b91	-	-2	0	0	0	自动精调：大占比微收
+iconfd37cdcc	-	4	0	0	0	自动精调：小占比微放
+iconfeabee97	#00ABD6	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+iconff4d4e3a	#FA7000	0	10	8	20	自动精调：高白分层
+iconff6229d6	#4C82D6	0	8	6	14	自动精调：多色防混均
+os_doubaoime	#1289F8	0	8	6	14	自动精调：多色防混均
+os_dumate	-	-2	0	0	0	自动精调：大占比微收
+os_metaso	#3F78E7	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+os_xauto	-	-2	0	0	0	自动精调：大占比微收
+os_xingye	#FABB1B	4	10	8	20	自动精调：高白分层 / 小占比微放
+rank_005e4c182c	#F65784	0	10	8	20	自动精调：高白分层
+rank_0d98a909cc	-	0	-6	0	0	自动精调：细线防糊
+rank_0de0e4dd92	#F9B912	0	8	6	14	自动精调：多色防混均
+rank_11c6de25b8	#00B7F6	0	8	6	14	自动精调：多色防混均
+rank_14ccd2d7ff	#4276F7	0	0	6	18	自动精调：深色相补亮
+rank_151419034f	#EA575E	0	0	6	18	自动精调：深色相补亮
+rank_16eb7def12	-	4	0	0	0	自动精调：小占比微放
+rank_1d175d9531	#F55358	0	10	8	20	自动精调：高白分层 / 多色防混均
+rank_2188e01667	#EFAC1F	0	8	6	14	自动精调：多色防混均
+rank_247e8f5f28	-	6	0	0	0	自动精调：小占比微放
+rank_2752b13213	#1787F0	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+rank_2993283c91	#F57E00	6	8	6	14	自动精调：多色防混均 / 小占比微放
+rank_2f8b6a071b	#E45F53	0	8	6	14	自动精调：多色防混均
+rank_368f58eee6	-	0	-6	0	0	自动精调：细线防糊
+rank_36d7f722e0	#1488F3	0	10	8	20	自动精调：高白分层
+rank_47c29ec7df	#E05664	0	0	6	18	自动精调：深色相补亮
+rank_4d46b0eaa5	-	0	-6	0	0	自动精调：细线防糊
+rank_50fbc78018	#34BCF5	0	8	6	14	自动精调：多色防混均
+rank_53a36c282f	-	4	0	0	0	自动精调：小占比微放
+rank_5dde80b2ff	#35ADED	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+rank_633fd717f5	#1B85EF	0	8	6	14	自动精调：多色防混均
+rank_6d4cab88da	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+rank_779e12c07c	#8663F2	0	10	8	20	自动精调：高白分层
+rank_789ec88078	#D654DB	0	10	8	20	自动精调：高白分层
+rank_7b74310014	-	6	0	0	0	自动精调：小占比微放
+rank_7d5e0af81e	#00B0DB	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+rank_8756860ddf	-	-2	0	0	0	自动精调：大占比微收
+rank_8da4c5300d	#07A6D6	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+rank_91fb825067	#F84D95	0	-6	8	20	自动精调：高白分层 / 细线防糊
+rank_928b2b2424	#00C7E7	-2	10	8	20	自动精调：高白分层 / 大占比微收
+rank_92f8c98e5c	-	4	0	0	0	自动精调：小占比微放
+rank_a3daf350ff	#0ED68A	0	10	8	20	自动精调：高白分层
+rank_abb8464852	#2E7BF8	0	0	6	18	自动精调：深色相补亮
+rank_acf4066fe5	#8D61F0	-2	10	8	20	自动精调：高白分层 / 大占比微收
+rank_b1d5d0e0d6	#8565DC	0	10	8	20	自动精调：高白分层
+rank_b49b5416df	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+rank_b56fab06ba	#00D6C1	0	10	8	20	自动精调：高白分层
+rank_b6be72dc5d	#547AD8	0	8	6	14	自动精调：多色防混均
+rank_c1de49f799	-	0	-6	0	0	自动精调：细线防糊
+rank_ca545f1e34	#3A7ADF	0	6	8	18	自动精调：暗体提亮
+rank_d3d3755264	-	4	0	0	0	自动精调：小占比微放
+rank_d6928f90c4	-	4	0	0	0	自动精调：小占比微放
+rank_dd3825f7e4	#F4C500	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+rank_de51e21ee1	#367DDC	0	0	6	18	自动精调：深色相补亮
+rank_e3ddfc031f	#E75258	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+rank_e44e9ac5cb	#D9713E	0	8	6	14	自动精调：多色防混均
+rank_ef56477e61	#57B7F9	0	8	6	14	自动精调：多色防混均
+rank_f512ba74b9	#F4CD00	4	8	6	14	自动精调：多色防混均 / 小占比微放
+toast13_1_05	#F3506B	0	0	6	18	自动精调：深色相补亮
+toast13_1_07	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast13_1_09	#03D6D6	0	8	6	14	自动精调：多色防混均
+toast13_1_10	#1A88DA	0	8	6	14	自动精调：多色防混均
+toast13_1_12	#4BD65A	0	8	6	14	自动精调：多色防混均
+toast13_1_13	#995EDF	0	0	6	18	自动精调：深色相补亮
+toast13_1_14	-	4	0	0	0	自动精调：小占比微放
+toast13_1_17	#2FD60A	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast13_1_18	#F54CA1	0	8	6	14	自动精调：多色防混均
+toast13_1_21	#397DF8	0	8	6	14	自动精调：多色防混均
+toast13_1_23	#8E62E8	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+toast13_1_24	#FA6204	0	8	6	14	自动精调：多色防混均
+toast13_2_01	#317DDE	0	8	6	14	自动精调：多色防混均
+toast13_2_03	#1489F8	0	8	6	14	自动精调：多色防混均
+toast13_2_05	#F15651	6	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast13_2_06	#21B7F7	0	8	6	14	自动精调：多色防混均
+toast13_2_10	#E35355	4	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+toast13_2_12	#DEA028	0	10	8	20	自动精调：高白分层
+toast13_2_13	#DFA417	0	10	8	20	自动精调：高白分层
+toast13_2_15	#8E63DC	0	8	6	14	自动精调：多色防混均
+toast13_2_17	#EFAD14	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast13_2_20	#965FDE	0	8	6	14	自动精调：多色防混均
+toast13_2_21	#94B8FF	0	6	8	20	自动精调：纯中性提亮
+toast13_3_01	#3779F7	0	0	6	18	自动精调：深色相补亮
+toast13_3_02	#FBBF00	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast13_3_10	#EF5354	0	0	6	18	自动精调：深色相补亮
+toast13_3_11	#F15358	0	0	6	18	自动精调：深色相补亮
+toast13_3_12	#F75249	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast13_3_13	#E2585F	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+toast13_3_14	#EC6653	0	8	6	14	自动精调：多色防混均
+toast13_3_15	#EF9A11	0	10	8	20	自动精调：高白分层
+toast13_3_16	#67D606	4	8	6	14	自动精调：多色防混均 / 小占比微放
+toast13_3_17	#525CE3	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+toast13_3_19	-	4	0	0	0	自动精调：小占比微放
+toast13_3_20	#1D97DB	0	10	8	20	自动精调：高白分层
+toast13_3_21	#94B8FF	0	6	8	20	自动精调：纯中性提亮 / 暗体提亮
+toast13_3_22	#E66054	0	8	6	14	自动精调：多色防混均
+toast13_3_24	#2D7FE0	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast13_3_25	#E65559	0	-6	8	20	自动精调：高白分层 / 深色相补亮 / 细线防糊
+toast13_4_01	-	0	-6	0	0	自动精调：细线防糊
+toast13_4_06	#2183E4	0	8	6	14	自动精调：多色防混均
+toast13_4_08	#F15258	0	0	6	18	自动精调：深色相补亮
+toast13_4_09	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast13_4_10	-	0	-6	0	0	自动精调：细线防糊
+toast13_4_11	-	6	0	0	0	自动精调：小占比微放
+toast13_4_16	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast13_4_17	-	6	0	0	0	自动精调：小占比微放
+toast13_4_18	#E654A4	0	8	6	14	自动精调：多色防混均
+toast13_4_19	#2A80F7	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast13_4_22	#FAAE00	0	8	6	14	自动精调：多色防混均
+toast13_4_24	#2782DB	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast13_4_25	-	0	-6	0	0	自动精调：细线防糊
+toast13_5_01	#1A8DE0	0	8	6	14	自动精调：多色防混均
+toast13_5_03	#EB5558	0	0	6	18	自动精调：深色相补亮
+toast13_5_09	#2F7BF9	0	8	6	14	自动精调：多色防混均
+toast13_5_10	#307BF8	4	8	6	14	自动精调：多色防混均 / 小占比微放
+toast13_5_12	#1C83F8	0	8	6	14	自动精调：多色防混均
+toast13_5_13	#F38800	0	8	6	14	自动精调：多色防混均
+toast13_5_15	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast13_5_17	#22D600	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast13_5_20	#1588EC	0	8	6	14	自动精调：多色防混均
+toast13_5_23	#F88A00	-4	8	6	14	自动精调：多色防混均 / 大占比微收
+toast13_5_24	#1D86F6	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast13_6_02	#009FE1	0	10	8	20	自动精调：高白分层
+toast13_6_03	-	0	-6	0	0	自动精调：细线防糊
+toast13_6_07	#E75952	6	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+toast13_6_08	-	0	-6	0	0	自动精调：细线防糊
+toast13_6_09	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast13_6_12	#F7B40B	0	8	6	14	自动精调：多色防混均
+toast13_6_14	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast13_6_15	#4B82D6	0	10	8	20	自动精调：高白分层
+toast13_6_16	-	0	-6	0	0	自动精调：细线防糊
+toast13_6_17	#FB5168	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+toast13_6_20	#F25357	0	0	6	18	自动精调：深色相补亮
+toast13_6_21	#EE545C	0	0	6	18	自动精调：深色相补亮
+toast13_6_22	#4981D7	0	0	6	18	自动精调：深色相补亮
+toast13_6_25	#F64E8A	0	10	8	20	自动精调：高白分层
+toast_5sing	#FBCD00	0	8	6	14	自动精调：多色防混均
+toast_adobe_express	#F34E74	0	8	6	14	自动精调：多色防混均
+toast_adobe_firefly	#F2554E	0	0	6	18	自动精调：深色相补亮
+toast_adobe_scan	-	0	-6	0	0	自动精调：细线防糊
+toast_ai_studio	#AB57F0	0	0	6	18	自动精调：深色相补亮
+toast_aiqicha	#2A7DFA	0	8	6	14	自动精调：多色防混均
+toast_alibaba	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_amazon_photos	-	-2	0	0	0	自动精调：大占比微收
+toast_apktool_m	#4B89D6	0	8	6	14	自动精调：多色防混均
+toast_app_manager	-	0	-6	0	0	自动精调：细线防糊
+toast_app_ops	#2780E8	0	0	6	18	自动精调：深色相补亮
+toast_apple_music_classical	#4B89D6	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+toast_ashell_you	-	0	-6	0	0	自动精调：细线防糊
+toast_automate	#009CE3	0	8	6	14	自动精调：多色防混均
+toast_auxio	#307DDF	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast_backdrops	#00D6C6	0	8	6	14	自动精调：多色防混均
+toast_bdfun	-	0	-6	0	0	自动精调：细线防糊
+toast_bidai	#1A87F5	0	10	8	20	自动精调：高白分层
+toast_bili_comic_global	-	0	-6	0	0	自动精调：细线防糊
+toast_bilidown	-	0	-6	0	0	自动精调：细线防糊
+toast_bilimiao	#4B92D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_binaryeye	#72D60D	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_box_drive	#297EED	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+toast_canta	#E9565A	0	0	6	18	自动精调：深色相补亮
+toast_citic_securities	#E6585C	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_clash_meta	#307EDD	0	0	6	18	自动精调：深色相补亮
+toast_colg	#E85B24	0	10	8	20	自动精调：高白分层
+toast_cpu_z	#9061DF	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_deviceinfo_hw	-	0	-6	0	0	自动精调：细线防糊
+toast_douyin_live	#4BC0D6	0	8	6	14	自动精调：多色防混均
+toast_etchdroid	#8EDC32	0	10	8	20	自动精调：高白分层
+toast_ex_kernel	#2F7EDE	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+toast_family_link	#F6C900	0	8	6	14	自动精调：多色防混均
+toast_fcitx5	-	0	-6	0	0	自动精调：细线防糊
+toast_feedback_adshield	#01D68D	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_feedback_agc84	#94B8FF	0	6	8	20	自动精调：纯中性提亮 / 暗体提亮
+toast_feedback_agc88	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层 / 多色防混均
+toast_feedback_airbridge	#0CD65C	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+toast_feedback_aiwanji	#4B76EE	0	0	6	18	自动精调：深色相补亮
+toast_feedback_anich	#507ED7	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_feedback_ardoodle	#F97426	4	8	6	14	自动精调：多色防混均 / 小占比微放
+toast_feedback_astrobox	-	4	0	0	0	自动精调：小占比微放
+toast_feedback_atrust	#1888DA	0	0	6	18	自动精调：深色相补亮
+toast_feedback_baibian	#37CCD6	-2	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+toast_feedback_baimiao	#5A6EF9	0	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均
+toast_feedback_bangumi	#E75555	0	10	8	20	自动精调：高白分层
+toast_feedback_baozou	#5B64E5	0	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均
+toast_feedback_bloomberg	-	-2	0	0	0	自动精调：大占比微收
+toast_feedback_ciyuanji	#F84C87	0	10	8	20	自动精调：高白分层
+toast_feedback_copymanga	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_feedback_ctrip_business	#2F7CF2	0	0	6	18	自动精调：深色相补亮
+toast_feedback_cvj	#E35658	0	0	6	18	自动精调：深色相补亮
+toast_feedback_dllibrary	#6E6AEE	0	0	6	18	自动精调：深色相补亮
+toast_feedback_dlsound	#AA5CDB	0	0	6	18	自动精调：深色相补亮
+toast_feedback_dna	#00D6C7	0	8	6	14	自动精调：多色防混均
+toast_feedback_ehviewercc	#F67B00	0	8	6	14	自动精调：多色防混均
+toast_feedback_ehviewerxjs	#37D6B0	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_feedback_fpa	#DCE038	0	8	6	14	自动精调：多色防混均
+toast_feedback_gameboost	-	4	0	0	0	自动精调：小占比微放
+toast_feedback_gamersky	#F0554B	0	0	6	18	自动精调：深色相补亮
+toast_feedback_geekbench7	#1489F1	0	8	6	14	自动精调：多色防混均
+toast_feedback_globalspeed	-	6	0	0	0	自动精调：小占比微放
+toast_feedback_grab	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_feedback_grace	#7B68DD	0	8	6	14	自动精调：多色防混均
+toast_feedback_guazi	#F85967	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_feedback_gxbank	#00D63B	0	8	6	14	自动精调：多色防混均
+toast_feedback_gxrs	#128CD9	4	8	6	14	自动精调：多色防混均 / 小占比微放
+toast_feedback_haoyi	-	0	-6	0	0	自动精调：细线防糊
+toast_feedback_hassle	#4B91D6	0	8	6	14	自动精调：多色防混均
+toast_feedback_heijuan	#F5C520	0	8	6	14	自动精调：多色防混均
+toast_feedback_hikiot	#1F82F8	0	8	6	14	自动精调：多色防混均
+toast_feedback_hipercalc	#F1A000	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_feedback_iscreen	#00C6F8	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast_feedback_jmcomic	#94B8FF	0	-6	8	20	自动精调：纯中性提亮 / 高白分层 / 多色防混均 / 细线防糊
+toast_feedback_kbattery	#2BD674	0	10	8	20	自动精调：高白分层
+toast_feedback_komi	#4B8AD6	0	10	8	20	自动精调：高白分层
+toast_feedback_ksuwebui	-	0	-6	0	0	自动精调：细线防糊
+toast_feedback_legado	#3680F2	0	10	8	20	自动精调：高白分层
+toast_feedback_liantongzhijia	#E9525C	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_feedback_lmc	#F37915	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_feedback_mimikko	#F5596F	0	10	8	20	自动精调：高白分层
+toast_feedback_minzhengtong	#E5525E	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_feedback_mishuai	#8D64E2	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast_feedback_mobioffice	#009FF8	0	8	6	14	自动精调：多色防混均
+toast_feedback_mobipdf	#E95456	-4	10	8	20	自动精调：高白分层 / 深色相补亮 / 大占比微收
+toast_feedback_moegirl	#4BD66A	0	10	8	20	自动精调：高白分层
+toast_feedback_moeli	#04D6B9	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_feedback_moepal	#4497F9	0	10	8	20	自动精调：高白分层
+toast_feedback_multitts	#F2A025	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_feedback_musedash	#EF4D99	0	0	6	18	自动精调：深色相补亮
+toast_feedback_muvizedge	-	0	-6	0	0	自动精调：细线防糊
+toast_feedback_ncat	#EB5457	0	0	6	18	自动精调：深色相补亮
+toast_feedback_ncmdump	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_feedback_neo	#8D62E1	0	0	6	18	自动精调：深色相补亮
+toast_feedback_notistar	#F85564	0	10	8	20	自动精调：高白分层
+toast_feedback_olib	#1CD69D	0	10	8	20	自动精调：高白分层
+toast_feedback_paperforge	#23D69E	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_feedback_photoncamera	#537BD8	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_feedback_ppcat	#E25E57	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_feedback_qingni	-	-2	0	0	0	自动精调：大占比微收
+toast_feedback_qrpro	-	0	-6	0	0	自动精调：细线防糊
+toast_feedback_rdr	#DE584D	0	0	6	18	自动精调：深色相补亮
+toast_feedback_safetyhub	#2182F0	0	8	6	14	自动精调：多色防混均
+toast_feedback_salam	-	0	-6	0	0	自动精调：细线防糊
+toast_feedback_sankakublack	-	4	0	0	0	自动精调：小占比微放
+toast_feedback_shenshi	-	0	-6	0	0	自动精调：细线防糊
+toast_feedback_shizukurunner	#5975DA	0	10	8	20	自动精调：高白分层
+toast_feedback_smartcollection	-	-2	0	0	0	自动精调：大占比微收
+toast_feedback_sona	-	4	0	0	0	自动精调：小占比微放
+toast_feedback_startravel	#5778DE	0	10	8	20	自动精调：高白分层
+toast_feedback_stellar	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_feedback_swcloud	#9EEE44	0	8	6	14	自动精调：多色防混均
+toast_feedback_topwidgets	#00D1FA	0	8	6	14	自动精调：多色防混均
+toast_feedback_walkie	#4B89D6	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_feedback_wallhaven	#4D81D7	0	10	8	20	自动精调：高白分层
+toast_feedback_wangxiang	#E4B52D	0	8	6	14	自动精调：多色防混均
+toast_feedback_watermarkcam	#F5C100	0	6	8	18	自动精调：暗体提亮
+toast_feedback_xiaodou	#D7664C	0	8	6	14	自动精调：多色防混均
+toast_feedback_xingfan	#F55250	0	0	6	18	自动精调：深色相补亮
+toast_feedback_xinyue	#F8515B	0	10	8	20	自动精调：高白分层
+toast_feedback_yamby	#EC55B9	0	8	6	14	自动精调：多色防混均
+toast_feedback_yanhua	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_feedback_yuanluobo	-	0	-6	0	0	自动精调：细线防糊
+toast_feedback_yukihub	#A25FDB	0	10	8	20	自动精调：高白分层
+toast_feedback_zaimanhua	#4B82D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_feedback_zhibogou	#F27B00	0	10	8	20	自动精调：高白分层
+toast_filen	-	0	-6	0	0	自动精调：细线防糊
+toast_filmly	#FAC029	0	10	8	20	自动精调：高白分层
+toast_floris	#F5AC00	0	8	6	14	自动精调：多色防混均
+toast_franco_kernel	-	0	-6	0	0	自动精调：细线防糊
+toast_gaishi	-	4	0	0	0	自动精调：小占比微放
+toast_glyph_music	#ED5458	0	8	6	14	自动精调：多色防混均
+toast_google_chat	#297DF9	4	8	6	14	自动精调：多色防混均 / 小占比微放
+toast_google_lens	#2681F7	0	8	6	14	自动精调：多色防混均
+toast_google_meet	#FABD00	0	8	6	14	自动精调：多色防混均
+toast_google_news	#2F7DF3	0	8	6	14	自动精调：多色防混均
+toast_google_sheets	-	-2	0	0	0	自动精调：大占比微收
+toast_google_wallpaper	#53ABFA	0	10	8	20	自动精调：高白分层
+toast_hemadrama	#F35555	0	0	6	18	自动精调：深色相补亮
+toast_honor_wallet	#2E7EF0	0	8	6	14	自动精调：多色防混均
+toast_honor_yoyo	#5480F0	0	10	8	20	自动精调：高白分层
+toast_huawei_notes	-	-4	0	0	0	自动精调：大占比微收
+toast_hw_abroad	-	-2	0	0	0	自动精调：大占比微收
+toast_hw_assistant	#00A3F4	0	8	6	14	自动精调：多色防混均
+toast_hw_link	-	0	-6	0	0	自动精调：细线防糊
+toast_hw_skytone	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_icedrive	#2E97E9	0	10	8	20	自动精调：高白分层
+toast_icon_pack_studio	#F97D00	0	8	6	14	自动精调：多色防混均
+toast_instagram_layout	#F24D87	0	0	6	18	自动精调：深色相补亮
+toast_island	#F09A07	0	10	8	20	自动精调：高白分层
+toast_javdb	#DF4FA5	0	8	6	14	自动精调：多色防混均
+toast_jd_home	#F45258	0	0	6	18	自动精调：深色相补亮
+toast_joox	-	-2	0	0	0	自动精调：大占比微收
+toast_joplin	#2482E3	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_kernelsu_next	#4B8AD6	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_keys_cafe	#07D645	0	8	6	14	自动精调：多色防混均
+toast_klwp	#DF5566	0	0	6	18	自动精调：深色相补亮
+toast_kvaesitso	#337EDC	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast_kwgt	#2B7FDD	0	0	6	18	自动精调：深色相补亮
+toast_ladb	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_lawnchair	#297DF9	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+toast_lenovo_eye	#F4A51F	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_librera	#307DDE	4	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊 / 小占比微放
+toast_luckytool	#5278D9	0	10	8	20	自动精调：高白分层
+toast_macrodroid	#F76032	0	8	6	14	自动精调：多色防混均
+toast_magisk_alpha	#00D6C0	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_004385fb31	#E35266	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_00615b10d8	#F88700	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_00c738ab94	#4C82D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_mail_0180b2f7e4	#04D6AA	0	10	8	20	自动精调：高白分层
+toast_mail_027bd4255e	#4C82D6	0	8	6	14	自动精调：多色防混均
+toast_mail_02db26b43c	#4B7BD9	0	10	8	20	自动精调：高白分层 / 深色相补亮
+toast_mail_0304a52e58	#F35B3E	0	10	8	20	自动精调：高白分层
+toast_mail_03b32e443b	#0C8EEF	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_03d70d47f3	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_03e57aeccd	#94B8FF	0	6	8	20	自动精调：纯中性提亮 / 暗体提亮
+toast_mail_04a965c468	#4B87D6	0	10	8	20	自动精调：高白分层
+toast_mail_04ada45bde	#E4565D	0	0	6	18	自动精调：深色相补亮
+toast_mail_05897bfbe7	#F45164	0	0	6	18	自动精调：深色相补亮
+toast_mail_059dd56c35	#91D624	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_05b27dccc2	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_05c846b0f7	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层
+toast_mail_05f4b0e771	#6B6BE9	0	8	6	14	自动精调：多色防混均
+toast_mail_06000fb458	#EC545F	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast_mail_065c9f2a15	#40ABFA	0	10	8	20	自动精调：高白分层
+toast_mail_0770189df4	-	4	0	0	0	自动精调：小占比微放
+toast_mail_07a7b6538a	#FB7200	0	10	8	20	自动精调：高白分层
+toast_mail_096364ec1e	#527CD8	0	10	8	20	自动精调：高白分层
+toast_mail_096e3e8106	#0791F1	0	10	8	20	自动精调：高白分层
+toast_mail_0a94e9e6a6	#3385DA	0	8	6	14	自动精调：多色防混均
+toast_mail_0b5b17d52c	#02BDD6	0	10	8	20	自动精调：高白分层
+toast_mail_0c1a880455	#507ED7	0	8	6	14	自动精调：多色防混均
+toast_mail_0c28cc2e45	#E85551	0	0	6	18	自动精调：深色相补亮
+toast_mail_0d5e54a9d6	#15D6C6	0	10	8	20	自动精调：高白分层
+toast_mail_0d691505e7	#E5555C	0	0	6	18	自动精调：深色相补亮
+toast_mail_0edfbd83c1	#537CDA	0	10	8	20	自动精调：高白分层
+toast_mail_0f1d8adbf4	#E9545D	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_10082e6fa2	#F3B900	0	8	6	14	自动精调：多色防混均
+toast_mail_10098135cc	#F86C00	0	10	8	20	自动精调：高白分层
+toast_mail_111e181a43	-	4	0	0	0	自动精调：小占比微放
+toast_mail_113f28941a	#F77200	0	10	8	20	自动精调：高白分层
+toast_mail_124486bb09	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_12b4fd8340	#EC525F	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_12f9aef53c	#51B0F9	0	10	8	20	自动精调：高白分层
+toast_mail_1316228d18	#3EC7D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_mail_13183f7dae	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_139b6f8901	#32ACF9	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_13a1a49284	#7567F3	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+toast_mail_13cfe9f7a3	#E48519	0	10	8	20	自动精调：高白分层
+toast_mail_1531a40984	#4B82D6	0	10	8	20	自动精调：高白分层
+toast_mail_1541c48ec3	#2291F5	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_15a112cc9e	#4E7FD7	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast_mail_15b4db5b47	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_15e53e2680	#4B88D6	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast_mail_16b6b4b867	#E9546D	0	0	6	18	自动精调：深色相补亮
+toast_mail_16df04fdca	#E65258	0	6	8	18	自动精调：暗体提亮
+toast_mail_1755a29ae0	#D6764B	0	8	6	14	自动精调：多色防混均
+toast_mail_17abfb06eb	#F9526E	0	10	8	20	自动精调：高白分层
+toast_mail_182de8d750	#2ED4DD	0	8	6	14	自动精调：多色防混均
+toast_mail_18f242ee92	#2E7EDD	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_19181aa65c	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_1a1c500571	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_1a1f14d3d6	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_1ab8319f19	#3CD6C5	0	10	8	20	自动精调：高白分层
+toast_mail_1b34d16332	#F1534D	0	0	6	18	自动精调：深色相补亮
+toast_mail_1b66ff0ac1	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_1b76b2052a	#FAC058	0	8	6	14	自动精调：多色防混均
+toast_mail_1bd07704b7	#2C7CF9	0	10	8	20	自动精调：高白分层
+toast_mail_1c115be0c1	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_1c5263a11c	-	4	0	0	0	自动精调：小占比微放
+toast_mail_1ca4ea2a07	#F64F75	-2	6	8	18	自动精调：暗体提亮 / 大占比微收
+toast_mail_1ca6e75807	#2DD6D1	0	10	8	20	自动精调：高白分层
+toast_mail_1d9972777a	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层
+toast_mail_1faff3509c	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_2027e5702b	#4690EE	0	10	8	20	自动精调：高白分层
+toast_mail_205241c453	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_20b2c75e4e	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_20dea88f5f	-	4	0	0	0	自动精调：小占比微放
+toast_mail_2119700e36	#F25352	0	0	6	18	自动精调：深色相补亮
+toast_mail_2334c168f4	#E75254	0	6	8	18	自动精调：暗体提亮
+toast_mail_237d8b4003	#F75A21	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_238a3f3c30	#FA7913	0	8	6	14	自动精调：多色防混均
+toast_mail_23a28f5b2f	#2A86F6	-4	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_23b6cb2671	#EB5656	0	0	6	18	自动精调：深色相补亮
+toast_mail_23db600689	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_2473609a87	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层
+toast_mail_24cd5c9456	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_2607614043	#EA554A	0	0	6	18	自动精调：深色相补亮
+toast_mail_26ac0406a1	#1BBEEA	0	10	8	20	自动精调：高白分层
+toast_mail_271732a3e0	#06D6CE	0	8	6	14	自动精调：多色防混均
+toast_mail_27dfef3311	#ED9900	0	10	8	20	自动精调：高白分层
+toast_mail_2802fcb463	#EE5458	0	0	6	18	自动精调：深色相补亮
+toast_mail_2854e6d26c	-	-4	0	0	0	自动精调：大占比微收
+toast_mail_2876162a85	#2B7EE4	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+toast_mail_288e78b26e	#F04F85	0	0	6	18	自动精调：深色相补亮
+toast_mail_2977c419f0	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_2b3311249a	#4B8BD6	0	10	8	20	自动精调：高白分层
+toast_mail_2b9f587daf	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_2c9459195d	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_2d7da5df00	#0B8EF7	0	8	6	14	自动精调：多色防混均
+toast_mail_2d97ee2129	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_2db12ae11f	#2F7FE8	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast_mail_2e21ab604a	#09B0D6	0	8	6	14	自动精调：多色防混均
+toast_mail_2ece0def5a	-	4	0	0	0	自动精调：小占比微放
+toast_mail_2f1b2d37aa	#5178FA	0	8	6	14	自动精调：多色防混均
+toast_mail_2fc4995158	#F95D0F	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast_mail_304c009bc4	#965DF2	0	0	6	18	自动精调：深色相补亮
+toast_mail_3556e66991	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_364c26121f	#F95963	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_369d670752	#ED5652	0	8	6	14	自动精调：多色防混均
+toast_mail_3828014de5	#2A7DF8	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast_mail_384ad29b75	#2B7DF4	0	0	6	18	自动精调：深色相补亮
+toast_mail_389539e8f0	#FAB812	6	8	6	14	自动精调：多色防混均 / 小占比微放
+toast_mail_39ada927f9	#F2534D	0	0	6	18	自动精调：深色相补亮
+toast_mail_3afb97b8c5	#00D6BC	0	8	6	14	自动精调：多色防混均
+toast_mail_3c134ce0b2	#2D83F9	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_3cd2dff693	#616DF6	0	0	6	18	自动精调：深色相补亮
+toast_mail_3da1831c5e	#347BE5	0	10	8	20	自动精调：高白分层
+toast_mail_3dbb6c0c0d	#FA6800	0	8	6	14	自动精调：多色防混均
+toast_mail_3ddccd21e1	#F2515B	0	10	8	20	自动精调：高白分层
+toast_mail_3e9b576bdd	#F6C300	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_mail_3eed774967	#F05655	0	0	6	18	自动精调：深色相补亮
+toast_mail_3ff8b8cad3	#0592F7	0	10	8	20	自动精调：高白分层
+toast_mail_4037b0314b	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_41bdd95da8	#0592F7	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+toast_mail_423045f094	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_427786a535	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_43c616c404	#FA9B57	0	8	6	14	自动精调：多色防混均
+toast_mail_44239ac310	#EA545E	0	8	6	14	自动精调：多色防混均
+toast_mail_4424b15a55	#EC535C	0	0	6	18	自动精调：深色相补亮
+toast_mail_44958c97e3	#2D7DE8	0	0	6	18	自动精调：深色相补亮
+toast_mail_4790323501	#367AF3	0	10	8	20	自动精调：高白分层
+toast_mail_483a1ce524	#4E80D7	0	10	8	20	自动精调：高白分层
+toast_mail_4924646f75	#557AD8	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_49c3681300	#EB4FAC	0	8	6	14	自动精调：多色防混均
+toast_mail_49fd1d9e9a	-	-4	0	0	0	自动精调：大占比微收
+toast_mail_4bcb089afb	#F9A315	0	10	8	20	自动精调：高白分层
+toast_mail_4bd3001a80	#0FD645	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_mail_4c31b0e69d	#51D623	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_4d4c8c0a3c	#F25260	0	6	8	18	自动精调：暗体提亮
+toast_mail_4e42bd7358	#13D6E2	0	8	6	14	自动精调：多色防混均
+toast_mail_4e86451dc2	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_4edd92d3c6	#337CDE	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_4f986c16fa	#9262E8	0	6	8	18	自动精调：暗体提亮
+toast_mail_4fe4d91e56	#2F7CEF	0	0	6	18	自动精调：深色相补亮
+toast_mail_5077844997	#2584DB	0	10	8	20	自动精调：高白分层
+toast_mail_50b05b670f	#30A5F8	0	8	6	14	自动精调：多色防混均
+toast_mail_51efcfe5b3	#E85561	0	0	6	18	自动精调：深色相补亮
+toast_mail_535e1ca597	#1488F6	0	10	8	20	自动精调：高白分层
+toast_mail_547ddfd942	#3AA0EA	0	10	8	20	自动精调：高白分层
+toast_mail_54a7b09678	#F2515D	0	0	6	18	自动精调：深色相补亮
+toast_mail_561f0c5582	#F45157	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_5655d294aa	#D854D7	0	10	8	20	自动精调：高白分层
+toast_mail_574e11c7c2	#7766F2	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+toast_mail_5885cabf23	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_5892c04684	#50A5E5	0	10	8	20	自动精调：高白分层
+toast_mail_5892cd4743	#EC5355	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_5a0a9c1fa6	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_5a5448a9ee	#F75055	4	-6	8	20	自动精调：高白分层 / 细线防糊 / 小占比微放
+toast_mail_5ae6a72a50	#00B9D6	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_5b1443dad3	#FA4C88	0	0	6	18	自动精调：深色相补亮
+toast_mail_5b6b0ea31b	#F8A300	0	8	6	14	自动精调：多色防混均
+toast_mail_5b9e8fb217	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_5d5d0b28fc	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_5de87029e0	#D99C19	0	10	8	20	自动精调：高白分层
+toast_mail_5e44134778	#2892EA	0	8	6	14	自动精调：多色防混均
+toast_mail_5ee43c486d	#EF534E	0	0	6	18	自动精调：深色相补亮
+toast_mail_5f33c43566	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_5f898d026c	#F56404	0	10	8	20	自动精调：高白分层
+toast_mail_5fa880df0a	#0692F5	0	10	8	20	自动精调：高白分层
+toast_mail_5fb6f2a3c3	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_60262bab88	#F35255	0	0	6	18	自动精调：深色相补亮
+toast_mail_609fe3ae8c	#0AD661	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_62b3173bec	#0AD4DD	4	8	6	14	自动精调：多色防混均 / 小占比微放
+toast_mail_64d3ee62a3	#00D6D1	0	8	6	14	自动精调：多色防混均
+toast_mail_65403a7094	#94B8FF	0	10	8	20	自动精调：纯中性提亮 / 高白分层
+toast_mail_655f01c20d	#4777ED	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_663abaf199	#3579F8	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+toast_mail_6655fa311a	-	4	0	0	0	自动精调：小占比微放
+toast_mail_6657e86fe7	#F2BD49	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_6703c46f83	#4BC1D6	-4	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_680165cea0	#7868F4	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_68fdbc5078	#E35277	0	6	8	18	自动精调：暗体提亮
+toast_mail_6a13a01d3c	#EF572A	0	0	6	18	自动精调：深色相补亮
+toast_mail_6a375e71a5	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_6af5a14385	#FA9000	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_6bad59b479	#E3578D	0	10	8	20	自动精调：高白分层
+toast_mail_6c69d0f5c7	-	6	0	0	0	自动精调：小占比微放
+toast_mail_6c6fdf41e0	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_6de967c654	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_6ed708481a	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_7016c25717	#E3555A	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_7038de341f	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_70f458d500	-	4	0	0	0	自动精调：小占比微放
+toast_mail_7110f10c9b	-	6	0	0	0	自动精调：小占比微放
+toast_mail_71f5288b73	#4B84D6	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+toast_mail_722d6bea3e	#4077F3	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+toast_mail_72eee385f3	#4378DE	0	0	6	18	自动精调：深色相补亮
+toast_mail_731b577d64	#B2EB52	0	8	6	14	自动精调：多色防混均
+toast_mail_735db427fd	-	4	0	0	0	自动精调：小占比微放
+toast_mail_74a4b89728	-	6	0	0	0	自动精调：小占比微放
+toast_mail_74cb8e641f	#3E77F4	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+toast_mail_7569de1f50	#F48A14	0	8	6	14	自动精调：多色防混均
+toast_mail_76acfa5af4	#327DDE	0	0	6	18	自动精调：深色相补亮
+toast_mail_76da96e839	#EF525B	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+toast_mail_7768cb5b79	#F4524F	0	10	8	20	自动精调：高白分层
+toast_mail_77b133dd9f	#7C68E1	0	0	6	18	自动精调：深色相补亮
+toast_mail_78161a3e81	#2D86DC	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_mail_786b292c58	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_789bb15f46	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_790adbab30	#E35753	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_798f0a43a4	#1D88E5	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_7ab60e4475	#8B63DD	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_7bc2647d45	#317DDE	0	0	6	18	自动精调：深色相补亮
+toast_mail_7df97b0c2b	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_7eabab9c9f	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_7eb15fd75b	#2189D9	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+toast_mail_7f67f0e598	#94B8FF	0	6	8	20	自动精调：纯中性提亮
+toast_mail_7fe772142b	#00D6AF	0	6	8	18	自动精调：暗体提亮
+toast_mail_8091824d61	#F35532	0	0	6	18	自动精调：深色相补亮
+toast_mail_8127024e49	#2381EF	0	10	8	20	自动精调：高白分层
+toast_mail_8158f9fdc8	#2181FA	6	8	6	14	自动精调：多色防混均 / 小占比微放
+toast_mail_8179f5737a	#F7B400	0	8	6	14	自动精调：多色防混均
+toast_mail_81955f78f5	#EE5259	0	6	8	18	自动精调：暗体提亮
+toast_mail_82fbc55748	-	4	0	0	0	自动精调：小占比微放
+toast_mail_833455668d	#FB6800	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_83651426ac	#5A6EFB	0	0	6	18	自动精调：深色相补亮
+toast_mail_84b0523d2b	#49ACF9	0	8	6	14	自动精调：多色防混均
+toast_mail_8534ed07ca	#E35252	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_mail_857e083675	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_85b355bf67	#ED780B	0	8	6	14	自动精调：多色防混均
+toast_mail_85fbead30d	#457DD9	0	6	8	18	自动精调：暗体提亮
+toast_mail_8614a77333	#1489EA	0	8	6	14	自动精调：多色防混均
+toast_mail_8638cf37d1	#E3575A	0	6	8	18	自动精调：暗体提亮
+toast_mail_86d555c546	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_86fb0cb7eb	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_872174d3ce	#2381EA	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_8841d1a099	#2295E6	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_885e6283b3	#00ADD6	0	8	6	14	自动精调：多色防混均
+toast_mail_8863718779	#ED5253	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+toast_mail_899b710876	#EA5361	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_899e512a97	#F24E99	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+toast_mail_8c104efb48	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_8ccd3331d6	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_8d8550d168	-	6	0	0	0	自动精调：小占比微放
+toast_mail_8dbe77f7ac	#F57206	0	8	6	14	自动精调：多色防混均
+toast_mail_8e5555beb7	#D6924B	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_8ebd204b6f	#2D7CF4	0	0	6	18	自动精调：深色相补亮
+toast_mail_8f0f49074d	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_8f82124394	#2B7EEC	0	0	6	18	自动精调：深色相补亮
+toast_mail_900be11d57	-	4	0	0	0	自动精调：小占比微放
+toast_mail_9053136d29	#34B9F2	0	10	8	20	自动精调：高白分层
+toast_mail_914f2104cc	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_9270616fa7	#00D6A2	0	10	8	20	自动精调：高白分层
+toast_mail_92f5166a63	#4177EE	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_9310e2236e	#F15251	0	8	6	14	自动精调：多色防混均
+toast_mail_93a2978e42	#F6B600	-2	10	8	20	自动精调：高白分层 / 大占比微收
+toast_mail_93c8a35501	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_93db0a70cb	#EEAC0D	0	8	6	14	自动精调：多色防混均
+toast_mail_93e66d1ec6	#4C82D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_mail_93ee302c55	#12D66B	0	10	8	20	自动精调：高白分层
+toast_mail_951f5e6105	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_95b18308e5	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_96da31ca2b	#EC5454	0	10	8	20	自动精调：高白分层 / 深色相补亮
+toast_mail_96fd89a0c6	#4F7FD7	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast_mail_975eff36b9	#088FFA	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_mail_9808b3d7c4	#E14BD1	0	10	8	20	自动精调：高白分层 / 深色相补亮
+toast_mail_98b83b6022	#EB5654	0	0	6	18	自动精调：深色相补亮
+toast_mail_98d8900b7d	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_990d2602fc	#E05194	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_mail_9a768bc547	#49A9F3	0	8	6	14	自动精调：多色防混均
+toast_mail_9b29301441	#38D6B9	0	10	8	20	自动精调：高白分层
+toast_mail_9b5779f8aa	#2F7CEB	0	10	8	20	自动精调：高白分层
+toast_mail_9b72bf7bf4	#F15351	0	0	6	18	自动精调：深色相补亮
+toast_mail_9bb95a1705	#F1B900	0	8	6	14	自动精调：多色防混均
+toast_mail_9be463087e	#E35959	0	0	6	18	自动精调：深色相补亮
+toast_mail_9c5f2892e5	#C4F054	0	8	6	14	自动精调：多色防混均
+toast_mail_9cbc293919	#0F9BDD	0	8	6	14	自动精调：多色防混均
+toast_mail_9d70f03f0a	-	-2	-6	0	0	自动精调：细线防糊 / 大占比微收
+toast_mail_9da90c4079	#12D6C1	0	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均
+toast_mail_9de6ee0449	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_9f86775688	#3979F0	0	10	8	20	自动精调：高白分层
+toast_mail_9f9576021d	#4B84D6	0	10	8	20	自动精调：高白分层
+toast_mail_9fb09f1a81	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_a043710c05	#00A9EC	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+toast_mail_a2146c3606	#FA7017	0	10	8	20	自动精调：高白分层
+toast_mail_a21ba779cc	#EC7E31	0	8	6	14	自动精调：多色防混均
+toast_mail_a2998a4beb	#8564E4	6	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊 / 小占比微放
+toast_mail_a49c9f1556	#E95658	0	0	6	18	自动精调：深色相补亮
+toast_mail_a57f5650ad	#1588FA	0	10	8	20	自动精调：高白分层
+toast_mail_a717a53b80	#F77B00	0	8	6	14	自动精调：多色防混均
+toast_mail_a71a8c59ef	#F84D6C	0	0	6	18	自动精调：深色相补亮
+toast_mail_a833bc2157	-	4	0	0	0	自动精调：小占比微放
+toast_mail_a8ecdd996d	-	6	0	0	0	自动精调：小占比微放
+toast_mail_a97c3fb342	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_aa7beb7e9b	#F68F00	0	8	6	14	自动精调：多色防混均
+toast_mail_ab1ffc1985	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_ab59137f34	#5E75F6	0	8	6	14	自动精调：多色防混均
+toast_mail_ac11f23dde	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_ad1aa535e2	#DE5662	0	8	6	14	自动精调：多色防混均
+toast_mail_ade4ebf0ed	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_adf9dc1a26	#47E42F	0	10	8	20	自动精调：高白分层
+toast_mail_ae5fbe43cc	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_ae6ac54985	#3979F1	0	0	6	18	自动精调：深色相补亮
+toast_mail_af14f6e772	#94B8FF	0	6	8	20	自动精调：纯中性提亮
+toast_mail_afc7883bbe	#F54D86	0	8	6	14	自动精调：多色防混均
+toast_mail_b169408f2c	#E18B4F	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_b31b5e225f	#94B8FF	0	6	8	20	自动精调：纯中性提亮 / 暗体提亮
+toast_mail_b361f029e0	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_b36e372372	#1FCFFB	0	10	8	20	自动精调：高白分层
+toast_mail_b4efff1c47	#F6A908	0	10	8	20	自动精调：高白分层
+toast_mail_b53f458ff3	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_b584e4ab4f	#D6854B	0	10	8	20	自动精调：高白分层
+toast_mail_b787378bd7	#8665E6	0	0	6	18	自动精调：深色相补亮
+toast_mail_b886b35092	#F37400	0	8	6	14	自动精调：多色防混均
+toast_mail_b960acb1e9	#EDB152	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_bac4362ead	#F16405	0	8	6	14	自动精调：多色防混均
+toast_mail_bb3dc26de3	#307DDE	0	0	6	18	自动精调：深色相补亮
+toast_mail_bc5b2c007b	#FBD900	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast_mail_be7cdae9af	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_becab82934	#E3585F	0	6	8	18	自动精调：暗体提亮
+toast_mail_bfec9877ab	#EA5559	0	0	6	18	自动精调：深色相补亮
+toast_mail_c1d130314e	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_c2118a24be	-	4	0	0	0	自动精调：小占比微放
+toast_mail_c2a8914ad0	-	6	0	0	0	自动精调：小占比微放
+toast_mail_c3db57e5e3	#F05250	0	0	6	18	自动精调：深色相补亮
+toast_mail_c3fcf1118b	#F5526C	6	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+toast_mail_c4e74de320	#E96705	0	10	8	20	自动精调：高白分层
+toast_mail_c5386f8ca5	-	6	0	0	0	自动精调：小占比微放
+toast_mail_c547ef95c0	#00A9FA	-4	10	8	20	自动精调：高白分层 / 多色防混均 / 大占比微收
+toast_mail_c5b5897181	#F78E00	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_c7ccabeb9d	#F4526D	0	0	6	18	自动精调：深色相补亮
+toast_mail_c8055b3359	#D6C700	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_c8c8806347	#F25D52	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_c99eb90184	#3C7ADF	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_ca091bd075	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_ca37556496	#4774F9	0	0	6	18	自动精调：深色相补亮
+toast_mail_ca883423ff	#467EF5	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+toast_mail_cb14eece6e	-	4	0	0	0	自动精调：小占比微放
+toast_mail_cb6912664d	#F7A700	0	10	8	20	自动精调：高白分层
+toast_mail_cc60a9eee7	#E15856	0	0	6	18	自动精调：深色相补亮
+toast_mail_cc6b6ded98	#58D62D	0	10	8	20	自动精调：高白分层
+toast_mail_cd6a9e2145	#EB5261	0	8	6	14	自动精调：多色防混均
+toast_mail_ce5ebbbef5	#009AF8	0	8	6	14	自动精调：多色防混均
+toast_mail_cedac2b8a0	#4977E9	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+toast_mail_cee9377483	#F35252	0	6	8	18	自动精调：暗体提亮
+toast_mail_cf2baee511	#2CD651	0	10	8	20	自动精调：高白分层
+toast_mail_chaoge	#F55F0E	0	10	8	20	自动精调：高白分层
+toast_mail_d076e1e316	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_d16a3e3583	#4B84D6	0	10	8	20	自动精调：高白分层
+toast_mail_d38b7a7732	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_d3b4e922dd	#F47213	0	10	8	20	自动精调：高白分层
+toast_mail_d3f53f509d	#049FE3	0	8	6	14	自动精调：多色防混均
+toast_mail_d42a03425e	#F347BA	0	8	6	14	自动精调：多色防混均
+toast_mail_d5e0dfb33d	#DF584C	0	0	6	18	自动精调：深色相补亮
+toast_mail_d6d2cce9f1	#F2544C	-2	10	8	20	自动精调：高白分层 / 深色相补亮 / 大占比微收
+toast_mail_d7223da8ed	#6A6EE9	0	0	6	18	自动精调：深色相补亮
+toast_mail_d738eafc86	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_d74c59bb13	#EEBA1B	0	8	6	14	自动精调：多色防混均
+toast_mail_da59558450	#F56156	0	8	6	14	自动精调：多色防混均
+toast_mail_da818ac324	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_db403460f6	#287EF6	0	10	8	20	自动精调：高白分层
+toast_mail_dc05a6babe	#F8B200	0	8	6	14	自动精调：多色防混均
+toast_mail_dc3e7cd78e	#9061DF	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_dcc69e61a2	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_ddf01768bc	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_de23410969	#F5524D	0	10	8	20	自动精调：高白分层
+toast_mail_df9905871f	#E35256	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_mail_e0c21e69e6	#F55256	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_e0f8cdee28	#E85456	-2	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均 / 大占比微收
+toast_mail_e0fcf24e40	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_e104d49d73	#32ACD6	0	10	8	20	自动精调：高白分层
+toast_mail_e12defba47	#F67C00	0	8	6	14	自动精调：多色防混均
+toast_mail_e22b852e5a	#F74C81	0	6	8	18	自动精调：暗体提亮
+toast_mail_e2a52d65a0	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_e3211dd81d	#009AF2	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_e321b1ae9c	#EC5454	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_e324a3b361	#E6564D	0	0	6	18	自动精调：深色相补亮
+toast_mail_e32cc8f800	#EFA500	0	10	8	20	自动精调：高白分层
+toast_mail_e38de9eb6a	#129BF9	0	10	8	20	自动精调：高白分层
+toast_mail_e50ac5e40d	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_e520fadbb2	#E4575B	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast_mail_e53fff886b	#1689F0	0	8	6	14	自动精调：多色防混均
+toast_mail_e59856b2d1	#3F80D8	0	6	8	18	自动精调：暗体提亮
+toast_mail_e5a219e1cb	#F15168	0	10	8	20	自动精调：高白分层
+toast_mail_e5b8d775a1	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_e8b4e813f6	#4B86D6	0	10	8	20	自动精调：高白分层
+toast_mail_e9a73ae20f	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_e9b91eedb3	#E351A5	0	0	6	18	自动精调：深色相补亮
+toast_mail_ea2088857b	#4B8AD6	0	8	6	14	自动精调：多色防混均
+toast_mail_ea2cc99eb6	#D7A94B	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_mail_ec50b9b386	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_ecb6387f22	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_ededb79304	#F75255	0	0	6	18	自动精调：深色相补亮
+toast_mail_ee57e9332b	#4B88D6	4	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+toast_mail_ee6f9aa4c4	-	-2	0	0	0	自动精调：大占比微收
+toast_mail_ef72f19024	#F08A20	0	8	6	14	自动精调：多色防混均
+toast_mail_ef8c21c708	-	6	0	0	0	自动精调：小占比微放
+toast_mail_efbba06a96	-	4	0	0	0	自动精调：小占比微放
+toast_mail_exeed_auto	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_exeed_life	-	4	0	0	0	自动精调：小占比微放
+toast_mail_f09f62cf07	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_f0f445c661	#E2519B	-2	0	6	18	自动精调：深色相补亮 / 大占比微收
+toast_mail_f11a8412b2	#357AF1	0	0	6	18	自动精调：深色相补亮
+toast_mail_f134fb403a	#F05632	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_f22c8c0f5a	#327BF3	0	0	6	18	自动精调：深色相补亮
+toast_mail_f244e38c91	#F78400	0	8	6	14	自动精调：多色防混均
+toast_mail_f26646bd5e	#3B79EC	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast_mail_f271c745cc	#F3554F	0	0	6	18	自动精调：深色相补亮
+toast_mail_f3b4126389	#327AF6	0	0	6	18	自动精调：深色相补亮
+toast_mail_f407fa80ca	#EC526A	0	0	6	18	自动精调：深色相补亮
+toast_mail_f4344a88a1	#E4595C	0	0	6	18	自动精调：深色相补亮
+toast_mail_f44126f6ec	#E5525E	0	6	8	18	自动精调：暗体提亮
+toast_mail_f4dc9dfb15	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_f54f345834	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_mail_f55bfb6c33	#FA506D	0	6	8	18	自动精调：暗体提亮
+toast_mail_f6912a5685	#F78F56	0	10	8	20	自动精调：高白分层
+toast_mail_f6daa08d82	#EE525E	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+toast_mail_f7a39e2fdc	#DF5475	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+toast_mail_f86892ffe4	#4D81D7	0	10	8	20	自动精调：高白分层
+toast_mail_f8cd806ab2	#E25952	6	-6	6	14	自动精调：多色防混均 / 细线防糊 / 小占比微放
+toast_mail_f8e855ff33	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_f930d2de0e	#F7BB00	0	8	6	14	自动精调：多色防混均
+toast_mail_f964191196	#4B85D6	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_f9f1b373e3	#79E000	0	8	8	18	自动精调：暗体提亮 / 多色防混均
+toast_mail_fa248d0c0c	#F45545	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_fa85133633	-	4	0	0	0	自动精调：小占比微放
+toast_mail_fabcb94fd2	#F8B900	0	10	8	20	自动精调：高白分层
+toast_mail_fac45baef0	#3081F1	0	10	8	20	自动精调：高白分层
+toast_mail_fb9fdc82ed	#F34D87	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_fc3ffe5b89	#2188EC	0	8	6	14	自动精调：多色防混均
+toast_mail_fc91f4a34f	#4278E0	0	0	6	18	自动精调：深色相补亮
+toast_mail_fd3bec97c8	#EB555E	0	0	6	18	自动精调：深色相补亮
+toast_mail_fd43a8d689	#4B87D6	0	10	8	20	自动精调：高白分层
+toast_mail_fde7858f04	#E2B200	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_mail_fdeddc602a	#65D622	0	10	8	20	自动精调：高白分层
+toast_mail_fe3f39c6fa	#2A7FDD	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_mail_feb20b86b8	#D86055	-2	-6	8	20	自动精调：高白分层 / 细线防糊 / 大占比微收
+toast_mail_geely	#0EB5D6	0	-6	8	20	自动精调：高白分层 / 细线防糊
+toast_mail_geely_panel	-	6	0	0	0	自动精调：小占比微放
+toast_mail_gongkaoleida	#FA5337	0	8	6	14	自动精调：多色防混均
+toast_mail_huatu	#EC5560	0	0	6	18	自动精调：深色相补亮
+toast_mail_ka_music	#3779F0	0	0	6	18	自动精调：深色相补亮
+toast_mail_kaiyuan	#4C99F8	0	10	8	20	自动精调：高白分层 / 多色防混均
+toast_mail_ok_video	#20B0DF	0	8	6	14	自动精调：多色防混均
+toast_mail_peopleplus	#EB5656	0	0	6	18	自动精调：深色相补亮
+toast_mail_personal_fitness	#ED545B	6	-6	6	18	自动精调：深色相补亮 / 多色防混均 / 细线防糊 / 小占比微放
+toast_mail_printershare	#4B8ED6	0	10	8	20	自动精调：高白分层
+toast_mail_rstar	#2B7EED	0	8	6	14	自动精调：多色防混均
+toast_mail_shift_assistant	-	0	-6	0	0	自动精调：细线防糊
+toast_mail_zhongyuanbank	#2781DC	0	0	6	18	自动精调：深色相补亮
+toast_mark3d	-	6	0	0	0	自动精调：小占比微放
+toast_markor	-	0	-6	0	0	自动精调：细线防糊
+toast_mediafire	-	4	0	0	0	自动精调：小占比微放
+toast_mega_drive	#EC5253	0	6	8	18	自动精调：暗体提亮
+toast_meituan_stay	-	4	0	0	0	自动精调：小占比微放
+toast_mi_account	-	0	-6	0	0	自动精调：细线防糊
+toast_mi_create	-	4	0	0	0	自动精调：小占比微放
+toast_mi_find	-	-2	0	0	0	自动精调：大占比微收
+toast_mihon	#2D7FDD	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_mmrl	#149BD6	0	0	6	18	自动精调：深色相补亮
+toast_moonlight_v	#09A0E7	0	8	6	14	自动精调：多色防混均
+toast_moto_connect	#00AEEB	4	8	6	14	自动精调：多色防混均 / 小占比微放
+toast_mpv	#AF58DD	0	6	8	18	自动精调：暗体提亮
+toast_nekobox	#E0AB4F	0	8	6	14	自动精调：多色防混均
+toast_neo_backup	#E35282	4	-6	8	18	自动精调：暗体提亮 / 细线防糊 / 小占比微放
+toast_netease_cbg	#E55956	0	0	6	18	自动精调：深色相补亮
+toast_netease_news_lite	#E75352	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_new04	-	6	0	0	0	自动精调：小占比微放
+toast_new09	-	6	0	0	0	自动精调：小占比微放
+toast_new11	#2A7FDE	0	0	6	18	自动精调：深色相补亮
+toast_new15	#84D63B	0	8	6	14	自动精调：多色防混均
+toast_new17	#EF5092	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_new21	-	0	-6	0	0	自动精调：细线防糊
+toast_new27	-	-2	0	0	0	自动精调：大占比微收
+toast_new29	-	0	-6	0	0	自动精调：细线防糊
+toast_new30	#F35266	0	0	6	18	自动精调：深色相补亮
+toast_new31	#4E80D7	0	10	8	20	自动精调：高白分层
+toast_new32	#267EF9	0	-6	6	18	自动精调：深色相补亮 / 细线防糊
+toast_new33	#FC4D7C	0	0	6	18	自动精调：深色相补亮
+toast_new34	#A25BF8	0	0	6	18	自动精调：深色相补亮
+toast_new36	#935EED	0	0	6	18	自动精调：深色相补亮
+toast_new38	#397ADF	6	6	8	18	自动精调：暗体提亮 / 小占比微放
+toast_new42	#2F7EF2	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast_new43	#FB8E00	0	8	6	14	自动精调：多色防混均
+toast_new46	-	-2	0	0	0	自动精调：大占比微收
+toast_new47	#F5499F	0	10	8	20	自动精调：高白分层
+toast_new48	-	4	0	0	0	自动精调：小占比微放
+toast_new50	#FA5238	0	0	6	18	自动精调：深色相补亮
+toast_newpipe	#EA5558	0	0	6	18	自动精调：深色相补亮
+toast_nothing_x	#F05256	-2	8	6	14	自动精调：多色防混均 / 大占比微收
+toast_ntfy	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_oneplus_store	#F4525F	-2	0	6	18	自动精调：深色相补亮 / 大占比微收
+toast_oplus_stock	#F85624	0	8	6	14	自动精调：多色防混均
+toast_oppo_ocr	-	0	-6	0	0	自动精调：细线防糊
+toast_oppo_party	#A857F4	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast_petal_maps	#F44D78	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+toast_phyphox	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_pipepipe	#E35488	0	6	8	18	自动精调：暗体提亮
+toast_qwen_ime	#5863FB	0	6	8	18	自动精调：暗体提亮
+toast_read_you	#94B8FF	0	6	8	20	自动精调：纯中性提亮
+toast_redmagic_bbs	#EB5454	0	0	6	18	自动精调：深色相补亮
+toast_redmagic_gear	#E5555B	0	0	6	18	自动精调：深色相补亮
+toast_root_sukisu_nova	#6E6BDF	0	-6	8	18	自动精调：暗体提亮 / 细线防糊
+toast_sam_pentastic	#9B5CF5	6	8	6	14	自动精调：多色防混均 / 小占比微放
+toast_samsung_find	#2F7BF8	0	0	6	18	自动精调：深色相补亮
+toast_sdmaid_se	#31D65B	0	8	6	14	自动精调：多色防混均
+toast_seal	#4B86D6	0	10	8	20	自动精调：高白分层
+toast_self	-	-4	0	0	0	自动精调：大占比微收
+toast_shareme	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_shizutools	#5E70E6	0	0	6	18	自动精调：深色相补亮
+toast_shortcut_maker	#DF9900	4	8	6	14	自动精调：多色防混均 / 小占比微放
+toast_smartthings	-	0	-6	0	0	自动精调：细线防糊
+toast_spotify_artists	#8955FB	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+toast_tasks_org	-	6	0	0	0	自动精调：小占比微放
+toast_tencent_news_lite	#FBD400	0	8	6	14	自动精调：多色防混均
+toast_terabox	#3F77F9	0	0	6	18	自动精调：深色相补亮
+toast_tiktok_studio	#00E8E5	0	-6	8	20	自动精调：高白分层 / 多色防混均 / 细线防糊
+toast_torrent	#C052DF	0	0	6	18	自动精调：深色相补亮
+toast_trime	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_unicom_disk	#F6524F	4	0	6	18	自动精调：深色相补亮 / 小占比微放
+toast_vistastory	#F45251	0	0	6	18	自动精调：深色相补亮
+toast_vivo17_xuetang	#F7AD00	0	-6	6	14	自动精调：多色防混均 / 细线防糊
+toast_vivo18_abcbooks	#F8AE00	0	10	8	20	自动精调：高白分层
+toast_vivo18_frhelper	#2D7CF5	0	10	8	20	自动精调：高白分层 / 深色相补亮 / 多色防混均
+toast_vivo18_hellotalk	#F8AC00	0	8	6	14	自动精调：多色防混均
+toast_vivo18_icourses	#F35260	4	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+toast_vivo18_imooc	#F25464	4	6	8	18	自动精调：暗体提亮 / 小占比微放
+toast_vivo18_shlib	-	6	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_vivo_car	-	4	0	0	0	自动精调：小占比微放
+toast_vivo_site	#3779F2	6	-6	6	18	自动精调：深色相补亮 / 细线防糊 / 小占比微放
+toast_vivo_suite	#F64F5F	0	0	6	18	自动精调：深色相补亮
+toast_wesing	#F15089	0	0	6	18	自动精调：深色相补亮
+toast_windows_app	-	-2	0	0	0	自动精调：大占比微收
+toast_xyq_cbg	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+toast_youdao_course	#F35363	0	0	6	18	自动精调：深色相补亮
+toast_youdao_recite	#F5A400	0	10	8	20	自动精调：高白分层
+toast_yt_kids	#F65268	0	6	8	18	自动精调：暗体提亮
+toast_yt_studio	#F65267	0	6	8	18	自动精调：暗体提亮
+toast_ytdlnis	#E3585B	0	0	6	18	自动精调：深色相补亮
+toast_zhiyin	#307DDE	0	0	6	18	自动精调：深色相补亮
+z_console	-	0	-6	0	0	自动精调：细线防糊
+z_coze	#8363F0	-2	10	8	20	自动精调：高白分层 / 深色相补亮 / 大占比微收
+z_deezer	#A55CE7	0	0	6	18	自动精调：深色相补亮
+z_duckduckgo	#F5A900	0	10	8	20	自动精调：高白分层
+z_figma	#FA5B26	0	8	6	14	自动精调：多色防混均
+z_hailuo	#BF53E0	0	8	6	18	自动精调：深色相补亮 / 多色防混均
+z_immich	#FB7200	0	8	6	14	自动精调：多色防混均
+z_jellyfin	#1889DB	0	8	6	14	自动精调：多色防混均
+z_jira	#297DF8	0	0	6	18	自动精调：深色相补亮
+z_kling	-	0	-6	0	0	自动精调：细线防糊
+z_linkedin	#2A80DD	0	0	6	18	自动精调：深色相补亮
+z_manus	-	4	-6	0	0	自动精调：细线防糊 / 小占比微放
+z_mastodon	#7B66E9	0	0	6	18	自动精调：深色相补亮
+z_nextcloud	-	6	0	0	0	自动精调：小占比微放
+z_poe	#6B6CDD	0	10	8	20	自动精调：高白分层 / 多色防混均
+z_protoncalendar	#626CF9	0	0	6	18	自动精调：深色相补亮
+z_protonvpn	#24E0C2	0	8	6	14	自动精调：多色防混均
+z_quora	#E2575C	0	6	8	18	自动精调：暗体提亮
+z_signal	#4775FB	0	0	6	18	自动精调：深色相补亮
+z_slack	#FBC200	0	8	6	14	自动精调：多色防混均
+z_strava	-	6	0	0	0	自动精调：小占比微放
+z_syncthing	-	0	-6	0	0	自动精调：细线防糊
+z_tailscale	#4C82D7	0	10	8	20	自动精调：高白分层
+z_threema	#4C82D6	0	8	6	14	自动精调：多色防混均
+z_tidal	-	6	0	0	0	自动精调：小占比微放
+z_trello	#2C7DF1	0	0	6	18	自动精调：深色相补亮
+z_viber	#8A62E7	0	0	6	18	自动精调：深色相补亮
+z_vivaldi	#F05254	0	0	6	18	自动精调：深色相补亮
+z_wireguard	#E3585D	0	6	8	18	自动精调：暗体提亮
+z_zotero	#EA5456	0	0	6	18	自动精调：深色相补亮
