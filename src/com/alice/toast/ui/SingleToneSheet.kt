@@ -46,7 +46,7 @@ internal fun SingleToneSheet(state: ToastAppState) {
     val target = state.singleToneTarget ?: return
     val colors = OrangeTheme.colors
     val existing = state.toneProfile.overrides[target.key]
-    val fallback = if (state.toneProfile.global.applies(target.key)) state.toneProfile.global else IconTone.DEFAULT
+    val fallback = state.toneProfile.global.resolveFor(target.key) ?: IconTone.DEFAULT
     val initial = existing ?: fallback
 
     var scale by remember(target.key) { mutableIntStateOf(initial.scale) }
@@ -60,7 +60,7 @@ internal fun SingleToneSheet(state: ToastAppState) {
         IconTone(brightness, warmth, saturation, contrast, scale, false, false)
     }
     val previewRenderedTone = remember(previewTone, state.toneProfile.global, target.key) {
-        if (state.toneProfile.global.applies(target.key) && state.toneProfile.global.hasPixelEffect()) {
+        if (state.toneProfile.global.appliesColor(target.key) && state.toneProfile.global.hasPixelEffect()) {
             previewTone.withForegroundFrom(state.toneProfile.global)
         } else {
             previewTone
