@@ -20,6 +20,7 @@ final class RedrawStore {
     };
     private static final String PREFS = "redraw_feedback";
     private static final String KEY_ITEMS = "items";
+    private static final String KEY_ITEMS_BACKUP = "items_corrupt_backup";
     private static final int MAX_ITEMS = 200;
 
     static final class Item {
@@ -85,6 +86,7 @@ final class RedrawStore {
     }
 
     private final SharedPreferences prefs;
+    private final Object lock = new Object();
     private final Map<String, Item> items = new LinkedHashMap<>();
 
     RedrawStore(Context context) {
@@ -93,22 +95,27 @@ final class RedrawStore {
     }
 
     private void load() {
-        items.clear();
-        String raw = prefs.getString(KEY_ITEMS, "[]");
-        try {
-            JSONArray arr = new JSONArray(raw);
-            for (int i = 0; i < arr.length(); i++) {
-                JSONObject o = arr.optJSONObject(i);
-                if (o == null) continue;
-                Item item = Item.fromJson(o);
-                if (item != null) items.put(item.key(), item);
-            }
-        } catch (JSONException ignored) {
+        synchronized (lock) {
             items.clear();
+            String raw = prefs.getString(KEY_ITEMS, "[]");
+            try {
+                JSONArray arr = new JSONArray(raw);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o == null) continue;
+                    Item item = Item.fromJson(o);
+                    if (item != null) items.put(item.key(), item);
+                }
+            } catch (JSONException ignored) {
+                if (raw != null && !raw.isEmpty()) {
+                    prefs.edit().putString(KEY_ITEMS_BACKUP, raw).apply();
+                }
+                items.clear();
+            }
         }
     }
 
-    private void persist() {
+    private void persistLocked() {
         JSONArray arr = new JSONArray();
         for (Item item : items.values()) {
             try { arr.put(item.toJson()); }
@@ -117,35 +124,47 @@ final class RedrawStore {
         prefs.edit().putString(KEY_ITEMS, arr.toString()).apply();
     }
 
-    List<Item> list() { return new ArrayList<>(items.values()); }
+    List<Item> list() {
+        synchronized (lock) {
+            return new ArrayList<>(items.values());
+        }
+    }
 
     Item find(String iconId, String component) {
         String comp = component == null ? "" : component.trim();
-        return items.get(iconId + "|" + comp);
+        synchronized (lock) {
+            return items.get(iconId + "|" + comp);
+        }
     }
 
     void put(Item item) {
         if (item == null || item.iconId.isEmpty()) return;
-        String k = item.key();
-        if (!items.containsKey(k) && items.size() >= MAX_ITEMS) {
-            String first = items.keySet().iterator().next();
-            items.remove(first);
+        synchronized (lock) {
+            String k = item.key();
+            if (!items.containsKey(k) && items.size() >= MAX_ITEMS) {
+                String first = items.keySet().iterator().next();
+                items.remove(first);
+            }
+            items.put(k, item);
+            persistLocked();
         }
-        items.put(k, item);
-        persist();
     }
 
     void remove(String key) {
-        if (items.remove(key) != null) persist();
+        synchronized (lock) {
+            if (items.remove(key) != null) persistLocked();
+        }
     }
 
     void removeAll(java.util.Collection<String> keys) {
         if (keys == null || keys.isEmpty()) return;
-        boolean changed = false;
-        for (String key : keys) {
-            if (items.remove(key) != null) changed = true;
+        synchronized (lock) {
+            boolean changed = false;
+            for (String key : keys) {
+                if (items.remove(key) != null) changed = true;
+            }
+            if (changed) persistLocked();
         }
-        if (changed) persist();
     }
 
     static Drawable loadLauncherDrawable(Context context, String component) {

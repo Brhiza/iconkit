@@ -34,7 +34,6 @@ jobs:
       - name: 校验公共框架
         run: ./tusi check
       - name: 缓存 Android SDK
-        if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         uses: actions/cache@v4
         with:
           path: |
@@ -43,7 +42,6 @@ jobs:
             /usr/local/lib/android/sdk/build-tools/37.0.0
           key: android-sdk-${{ runner.os }}-36-37.0.0
       - name: 缓存 Gradle 依赖
-        if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         uses: actions/cache@v4
         with:
           path: |
@@ -52,9 +50,48 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build.gradle.kts', 'settings.gradle.kts') }}
           restore-keys: gradle-${{ runner.os }}-
       - uses: android-actions/setup-android@v3
-        if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         with:
           packages: 'platform-tools platforms;android-36 build-tools;37.0.0'
+      - name: 公共框架 Kotlin 编译冒烟检查
+        if: hashFiles('pack.json') == '' && !startsWith(github.base_ref || github.ref_name, 'pack/')
+        run: |
+          python3 - <<'PY'
+          import shutil, struct, sys, xml.etree.ElementTree as ET, zlib
+          from pathlib import Path
+          sys.path.insert(0, 'framework')
+          from new_pack import _manifest_xml
+          stage = Path('/tmp/toast-ci-stage')
+          shutil.copytree('res', stage / 'res')
+          def png(p):
+              p.parent.mkdir(parents=True, exist_ok=True)
+              raw = (b'\x00' + bytes((200, 120, 60, 255)) * 16) * 16
+              c = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+              p.write_bytes(b'\x89PNG\r\n\x1a\n' + c(b'IHDR', struct.pack('>IIBBBBB', 16, 16, 8, 6, 0, 0, 0)) + c(b'IDAT', zlib.compress(raw)) + c(b'IEND', b''))
+          png(stage / 'res/drawable-nodpi/toast_self.png')
+          png(stage / 'res/mipmap-xxhdpi/ic_launcher.png')
+          (stage / 'res/xml').mkdir(parents=True, exist_ok=True)
+          (stage / 'res/xml/appfilter.xml').write_text('<resources/>', encoding='utf-8')
+          (stage / 'res/xml/drawable.xml').write_text('<resources/>', encoding='utf-8')
+          (stage / 'res/values/alias_icons.xml').write_text('<resources><string-array name="icon_pack"/></resources>', encoding='utf-8')
+          (stage / 'res/values/package_icons.xml').write_text('<resources/>', encoding='utf-8')
+          (stage / 'assets').mkdir(parents=True, exist_ok=True)
+          shutil.copyfile('assets/region-series.tsv', stage / 'assets/region-series.tsv')
+          (stage / 'gen').mkdir(parents=True, exist_ok=True)
+          (stage / 'gen/Product.java').write_text(
+              'package com.alice.toast;\nfinal class Product {\n'
+              'static final String STYLE="toast", NAME="吐司拟物", CUSTOM="拟物 · 自选", UPDATES="toast", PREFIX="toast",'
+              ' ORIGINALS_LABEL="锤子原版", ORIGINALS_COPYRIGHT="锤子原版图标版权归锤子科技所有";\n'
+              'static final boolean DEVELOPMENT=false, SMARTISAN=true, BACKDROP=true;\n}\n', encoding='utf-8')
+          ns = 'http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android', ns)
+          m = ET.fromstring(_manifest_xml('com.alice.toast', '吐司拟物图标包'))
+          m.attrib.pop('package', None)
+          m.attrib.pop(f'{{{ns}}}versionCode', None)
+          m.attrib.pop(f'{{{ns}}}versionName', None)
+          for u in list(m.findall('uses-sdk')): m.remove(u)
+          ET.ElementTree(m).write(stage / 'AndroidManifest.xml', encoding='utf-8', xml_declaration=True)
+          PY
+          ./gradlew compileReleaseKotlin -PtoastStageDir=/tmp/toast-ci-stage -PtoastAppId=com.alice.toast -PtoastVersionCode=1 -PtoastVersionName=1.0.0
       - name: 创建临时调试签名
         if: hashFiles('pack.json') != '' || startsWith(github.base_ref || github.ref_name, 'pack/')
         run: |

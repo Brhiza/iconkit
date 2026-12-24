@@ -427,10 +427,54 @@ class CheckUpdates {
         List<UpdatePolicy.Source> priv = UpdatePolicy.candidateSources(url, "", "a.apk", null);
         assert priv.size() == 1 && url.equals(priv.get(0).url) && !priv.get(0).allowRedirect;
 
-        // Redirect downgrade blocked
+        // Redirect downgrade and private/loopback host rejection
         assert UpdatePolicy.resolveSafeRedirect("https://a.test/x", "https://b.test/y", false) != null;
         assert UpdatePolicy.resolveSafeRedirect("https://a.test/x", "http://b.test/y", false) == null;
         assert UpdatePolicy.resolveSafeRedirect("https://a.test/x", "http://127.0.0.1:8080/y", false) == null;
         assert UpdatePolicy.resolveSafeRedirect("https://a.test/x", "http://127.0.0.1:8080/y", true) != null;
+        String[] blockedHosts = {
+            "localhost", "127.0.0.1", "10.0.0.1", "172.16.0.5", "192.168.1.2",
+            "169.254.1.1", "[::1]", "[fe80::1]", "printer.local"
+        };
+        for (String h : blockedHosts) {
+            assert !UpdatePolicy.validMirrorPrefix("https://" + h + "/") : "Should block mirror host " + h;
+            assert UpdatePolicy.resolveSafeRedirect("https://a.test/x", "https://" + h + "/y", false) == null
+                : "Should block redirect host " + h;
+        }
+        // Verify dirty partial file is deleted on oversized SecurityException and unrecoverable 416
+        com.sun.net.httpserver.HttpServer errSrv = com.sun.net.httpserver.HttpServer.create(
+            new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        errSrv.createContext("/always416", ex -> {
+            try { ex.sendResponseHeaders(416, -1); }
+            finally { ex.close(); }
+        });
+        errSrv.createContext("/oversized", ex -> {
+            try {
+                ex.sendResponseHeaders(200, 0);
+                ex.getResponseBody().write(new byte[]{1, 2, 3, 4});
+            } finally { ex.close(); }
+        });
+        errSrv.start();
+        Path dirty = Files.createTempFile("dirty", ".part");
+        try {
+            String errBase = "http://127.0.0.1:" + errSrv.getAddress().getPort();
+            Files.writeString(dirty, "ab");
+            try {
+                new UpdateFile().receive(errBase + "/always416", dirty.toFile(), 3, p -> {});
+                throw new AssertionError("Expected 416 failure");
+            } catch (java.io.IOException expected) {
+                assert !Files.exists(dirty) : "416 should delete dirty partial file";
+            }
+            Files.deleteIfExists(dirty);
+            try {
+                new UpdateFile().receive(errBase + "/oversized", dirty.toFile(), 3, p -> {});
+                throw new AssertionError("Expected oversized SecurityException");
+            } catch (SecurityException expected) {
+                assert !Files.exists(dirty) : "Oversized SecurityException should delete dirty partial file";
+            }
+        } finally {
+            errSrv.stop(0);
+            Files.deleteIfExists(dirty);
+        }
     }
 }

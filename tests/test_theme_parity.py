@@ -1,0 +1,238 @@
+"""Verify single-source parity across theme-vendors.json, Java ThemeVendorRules, export_themes, and audit_themes."""
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "framework"))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import audit_themes
+from common import read_tsv_data
+import export_themes
+import theme_vendors
+
+
+def _parse_java_string_array(text: str, name: str) -> list[str]:
+    m = re.search(rf'static final String\[\] {name} = (?:new String\[0\]|new String\[\]\{{(.*?)\}});', text, re.S)
+    assert m, f"Missing Java array {name}"
+    body = m.group(1) or ""
+    return re.findall(r'"([^"]*)"', body)
+
+
+def _parse_java_pairs(text: str, name: str) -> list[list[str]]:
+    m = re.search(rf'static final String\[\]\[\] {name} = new String\[\]\[]\{{(.*?)\}};', text, re.S)
+    assert m, f"Missing Java pairs {name}"
+    return [[a, b] for a, b in re.findall(r'\{"([^"]*)",\s*"([^"]*)"\}', m.group(1))]
+
+
+def _parse_java_fallbacks(text: str, name: str) -> list[dict]:
+    m = re.search(rf'static final SystemFallback\[\] {name} = new SystemFallback\[\]\{{(.*?)\}};', text, re.S)
+    assert m, f"Missing Java fallbacks {name}"
+    return [
+        {"target": t, "drawable": d, "always": a == "true"}
+        for t, d, a in re.findall(r'new SystemFallback\("([^"]*)",\s*"([^"]*)",\s*(true|false)\)', m.group(1))
+    ]
+
+
+class ThemeParityTest(unittest.TestCase):
+    def test_json_java_python_rules_parity(self):
+        data = json.loads((ROOT / "design/theme-vendors.json").read_text(encoding="utf-8"))
+        java_text = (ROOT / "framework/src/iconkit/ThemeVendorRules.java").read_text(encoding="utf-8")
+
+        self.assertEqual(theme_vendors.ENGINE_VERSION, data["engineVersion"])
+        self.assertEqual(theme_vendors.DEFAULT_COLOR_EDITOR_VERSION, data["defaultColorEditorVersion"])
+        self.assertIn(f'ENGINE_VERSION = "{data["engineVersion"]}"', java_text)
+        self.assertIn(f'DEFAULT_COLOR_EDITOR_VERSION = "{data["defaultColorEditorVersion"]}"', java_text)
+
+        for vkey, vdata in data["vendors"].items():
+            const = vkey.upper()
+            self.assertEqual(_parse_java_string_array(java_text, f"{const}_PREFIXES"), vdata["systemPrefixes"])
+            self.assertEqual(_parse_java_string_array(java_text, f"{const}_EXACT"), vdata["systemExact"])
+            self.assertEqual(_parse_java_pairs(java_text, f"{const}_ALIASES"), vdata["aliases"])
+            self.assertEqual(_parse_java_fallbacks(java_text, f"{const}_FALLBACKS"), vdata["fallbacks"])
+
+        self.assertEqual(export_themes.ENGINE_VERSION, data["engineVersion"])
+        self.assertEqual(export_themes.DEFAULT_COLOR_EDITOR_VERSION, data["defaultColorEditorVersion"])
+        self.assertEqual(audit_themes.HWT_HNT_REQUIRED, tuple(data["requiredFiles"]["hwt_hnt"]))
+        self.assertEqual(audit_themes.MTZ_REQUIRED, tuple(data["requiredFiles"]["mtz"]))
+        self.assertEqual(audit_themes.ITZ_REQUIRED, tuple(data["requiredFiles"]["itz"]))
+        self.assertEqual(audit_themes.COLOR_REQUIRED, tuple(data["requiredFiles"]["color"]))
+        self.assertEqual(audit_themes.MAGISK_REQUIRED, tuple(data["requiredFiles"]["magisk"]))
+        self.assertEqual(audit_themes.FORMAT_MAX_BYTES, theme_vendors.format_max_bytes())
+
+    def test_fallback_drawables_exist_in_catalog(self):
+        catalog_ids = {r[0] for r in read_tsv_data(ROOT / "assets/catalog.tsv") if r}
+        alias_ids = {r[0] for r in read_tsv_data(ROOT / "assets/aliases.tsv") if r}
+        known = catalog_ids | alias_ids
+        for vkey, vdata in theme_vendors.VENDORS.items():
+            for fb in vdata["fallbacks"]:
+                self.assertIn(fb["drawable"], known, f"{vkey}:{fb['target']} -> {fb['drawable']}")
+
+    def test_python_java_export_parity_and_audit(self):
+        # Build a small synthetic APK with representative vendor alias sources and fallback drawables.
+        fallback_ids = sorted({
+            fb["drawable"]
+            for vdata in theme_vendors.VENDORS.values()
+            for fb in vdata["fallbacks"]
+        })
+        sample_png_buf = BytesIO()
+        Image.new("RGBA", (64, 64), (220, 120, 60, 255)).save(sample_png_buf, "PNG")
+        sample_png = sample_png_buf.getvalue()
+
+        appfilter_xml = (
+            '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+            '  <item component="ComponentInfo{com.miui.weather2/com.miui.weather2.ActivityWeatherMain}" drawable="icon8ac90cfc"/>\n'
+            '  <item component="ComponentInfo{com.huawei.music/com.huawei.music.Main}" drawable="iconeb4af34d"/>\n'
+            '  <item component="ComponentInfo{com.android.bbkcalculator/com.android.bbkcalculator.Calculator}" drawable="icon3c302a2d"/>\n'
+            '  <item component="ComponentInfo{com.heytap.market/com.heytap.market.Main}" drawable="toast_app_market"/>\n'
+            '  <item component="ComponentInfo{com.demo.app/com.demo.app.Main}" drawable="toast_self"/>\n'
+            '</resources>\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            apk_path = tmp_path / "sample.apk"
+            with ZipFile(apk_path, "w") as z:
+                z.writestr("assets/appfilter.xml", appfilter_xml.encode("utf-8"))
+                z.writestr("assets/aliases.tsv", b"")
+                for key in set(fallback_ids) | {"toast_self"}:
+                    z.writestr(f"res/drawable-nodpi-v4/{key}.png", sample_png)
+
+            classes_dir = tmp_path / "classes"
+            classes_dir.mkdir()
+            driver = tmp_path / "JavaExportParity.java"
+            driver.write_text(
+                '''import iconkit.ThemeArchive;
+import java.io.*;
+import java.util.*;
+import java.util.zip.*;
+public class JavaExportParity {
+    public static void main(String[] args) throws Exception {
+        File apkFile = new File(args[0]);
+        File outDir = new File(args[1]);
+        String fmtName = args[2];
+        ThemeArchive.Format fmt = ThemeArchive.Format.valueOf(fmtName);
+        Map<String, String> base = new LinkedHashMap<>();
+        base.put("com.miui.weather2", "icon8ac90cfc");
+        base.put("com.huawei.music", "iconeb4af34d");
+        base.put("com.android.bbkcalculator", "icon3c302a2d");
+        base.put("com.heytap.market", "toast_app_market");
+        base.put("com.demo.app", "toast_self");
+        try (ZipFile z = new ZipFile(apkFile)) {
+            Set<String> avail = new HashSet<>();
+            Enumeration<? extends ZipEntry> en = z.entries();
+            while (en.hasMoreElements()) {
+                String n = en.nextElement().getName();
+                if (n.startsWith("res/drawable-nodpi-v4/") && n.endsWith(".png")) {
+                    avail.add(n.substring("res/drawable-nodpi-v4/".length(), n.length() - 4));
+                }
+            }
+            LinkedHashMap<String, String> supp = ThemeArchive.supplementSystemSlots(
+                fmt, base, id -> avail.contains(id) ? id : null, null);
+            LinkedHashMap<String, String> exp = ThemeArchive.expandAliases(fmt, supp);
+            File out = new File(outDir, "java_" + fmtName.toLowerCase(Locale.ROOT) + "." + fmt.suffix);
+            ThemeArchive.Renderer renderer = new ThemeArchive.Renderer() {
+                @Override public void icon(String key, OutputStream os) throws IOException {
+                    try (InputStream is = z.getInputStream(z.getEntry("res/drawable-nodpi-v4/" + key + ".png"))) {
+                        is.transferTo(os);
+                    }
+                }
+                @Override public void preview(int off, int cols, int rows, int w, int h, boolean png, OutputStream os) throws IOException {
+                    java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(
+                        w, h, png ? java.awt.image.BufferedImage.TYPE_INT_ARGB : java.awt.image.BufferedImage.TYPE_INT_RGB);
+                    javax.imageio.ImageIO.write(img, png ? "png" : "jpg", os);
+                }
+            };
+            try (OutputStream os = new FileOutputStream(out)) {
+                ThemeArchive.write(os, fmt, "ToastTest", "ToastTest", "Brhiza", "1.0.0", "16000", exp, renderer, outDir);
+            }
+        }
+    }
+}
+''',
+                encoding="utf-8",
+            )
+            subprocess.run(
+                ["javac", "--release", "11", "-encoding", "UTF-8", "-d", classes_dir,
+                 *(ROOT / "framework/src/iconkit").glob("*.java"), driver],
+                check=True,
+            )
+            import base64
+            tiny_b64 = base64.b64encode(sample_png).decode("ascii")
+
+            cases = [
+                ("itz", "ITZ", "py_test.itz"),
+                ("mtz", "MTZ", "py_test.mtz"),
+                ("hwt", "HWT", "py_test.hwt"),
+                ("hnt", "HNT", "py_test.hnt"),
+                ("theme", "COLOR", "py_test.theme"),
+                ("magisk", "MAGISK", "py_test_magisk.zip"),
+            ]
+            for py_fmt, java_fmt, py_name in cases:
+                py_out = tmp_path / py_name
+                subprocess.run(
+                    [sys.executable, str(ROOT / "framework/export_themes.py"),
+                     str(apk_path), str(py_out),
+                     "--title", "ToastTest", "--version", "1.0.0", "--author", "Brhiza"],
+                    check=True,
+                    capture_output=True,
+                )
+                subprocess.run(
+                    ["java", "-ea", "-cp", str(classes_dir), "JavaExportParity",
+                     str(apk_path), str(tmp_path), java_fmt, tiny_b64],
+                    check=True,
+                )
+                java_ext = "zip" if java_fmt == "MAGISK" else py_fmt
+                java_out = tmp_path / f"java_{java_fmt.lower()}.{java_ext}"
+
+                py_report = audit_themes.audit_theme(py_out, fmt=py_fmt)
+                java_report = audit_themes.audit_theme(java_out, fmt=py_fmt)
+                self.assertTrue(py_report["ok"], f"Python {py_fmt} errors: {py_report['errors']}")
+                self.assertEqual(py_report["warnings"], [], f"Python {py_fmt} warnings: {py_report['warnings']}")
+                self.assertTrue(java_report["ok"], f"Java {java_fmt} errors: {java_report['errors']}")
+                self.assertEqual(java_report["warnings"], [], f"Java {java_fmt} warnings: {java_report['warnings']}")
+
+                # Verify raw LFH header of nested `icons` entry in Python ZIPs has no data descriptor.
+                if py_fmt != "itz":
+                    with ZipFile(py_out) as z:
+                        info = z.getinfo("icons")
+                        z.fp.seek(info.header_offset)
+                        lfh = z.fp.read(30)
+                        lfh_flags, = struct.unpack("<H", lfh[6:8])
+                        self.assertEqual(lfh_flags & 0x08, 0, f"{py_fmt} icons LFH has bit 3 set")
+
+                # Compare exported icon key sets between Python and Java.
+                def _icon_keys(archive_path: Path, fmt: str) -> set[str]:
+                    cfg = export_themes.FORMATS[fmt]
+                    prefix = cfg["prefix"]
+                    with ZipFile(archive_path) as outer:
+                        if cfg["nested"]:
+                            with ZipFile(BytesIO(outer.read("icons"))) as inner:
+                                if fmt == "theme":
+                                    idx = ET.fromstring(inner.read("allApps.xml"))
+                                    return {el.attrib["package"] for el in idx}
+                                return {n[len(prefix):-4] for n in inner.namelist() if n.startswith(prefix) and n.endswith(".png")}
+                        return {n[len(prefix):-4] for n in outer.namelist() if n.startswith(prefix) and n.endswith(".png")}
+
+                self.assertEqual(
+                    _icon_keys(py_out, py_fmt),
+                    _icon_keys(java_out, py_fmt),
+                    f"Icon entry mismatch for {py_fmt}",
+                )
+                if py_fmt == "theme":
+                    self.assertEqual(py_report["metrics"]["unique_pngs"], java_report["metrics"]["unique_pngs"])
+                    self.assertLess(py_report["metrics"]["unique_pngs"], py_report["metrics"]["icons"])
+
+
+if __name__ == "__main__":
+    unittest.main()

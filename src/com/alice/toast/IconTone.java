@@ -16,6 +16,7 @@ import java.io.OutputStream;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /** Immutable global tone + foreground material/effect parameters and per-icon override Profile. */
 final class IconTone implements PackWriter.Transform {
@@ -173,6 +174,30 @@ final class IconTone implements PackWriter.Transform {
 
     float[] matrixArray() {
         return colorMatrix.getArray();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof IconTone)) return false;
+        IconTone that = (IconTone) o;
+        return brightness == that.brightness && warmth == that.warmth
+                && saturation == that.saturation && contrast == that.contrast
+                && scale == that.scale && fgStyle == that.fgStyle
+                && fgCustomColor == that.fgCustomColor && fgSecondaryColor == that.fgSecondaryColor
+                && fgOpacity == that.fgOpacity && fgTint == that.fgTint
+                && fgEmboss == that.fgEmboss && fgGlow == that.fgGlow
+                && fgShadow == that.fgShadow && fgLightAngle == that.fgLightAngle
+                && colorHarmony == that.colorHarmony && colorHarmonyStrength == that.colorHarmonyStrength
+                && official == that.official && local == that.local;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(brightness, warmth, saturation, contrast, scale,
+                fgStyle, fgCustomColor, fgSecondaryColor, fgOpacity, fgTint,
+                fgEmboss, fgGlow, fgShadow, fgLightAngle,
+                colorHarmony, colorHarmonyStrength, official, local);
     }
 
     private static int limit(int n, int lo, int hi) { return Math.max(lo, Math.min(hi, n)); }

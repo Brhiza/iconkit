@@ -7,6 +7,9 @@ import iconkit.PackMapping;
 import iconkit.ThemeArchive;
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.zip.ZipFile;
@@ -23,12 +26,28 @@ final class ThemeExport implements ThemeArchive.Renderer {
     private final List<String> sample=new ArrayList<>();
     private final Set<String> sharedKeys=new HashSet<>();
     private final Map<String,byte[]> encodedCache=new HashMap<>();
+    private final Map<String,byte[]> batchCache=new HashMap<>();
+    private final Map<String,Bitmap> previewBitmaps=new HashMap<>();
     private final int size,inset;
     private final Bitmap reusable;
     private final Canvas reusableCanvas;
     private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Rect iconArea;
+    private final ExecutorService renderPool;
+    private final ThreadLocal<WorkerScratch> workerScratch;
+    private final List<Bitmap> workerBitmaps=Collections.synchronizedList(new ArrayList<>());
     private int cachedBytes,count,total;
+
+    private static final class WorkerScratch {
+        final Bitmap bitmap;
+        final Canvas canvas;
+        final Paint paint;
+        WorkerScratch(int size) {
+            this.bitmap=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+            this.canvas=new Canvas(this.bitmap);
+            this.paint=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+        }
+    }
 
     private ThemeExport(PackMapping.Labels labels,ZipFile source,IconTone.Profile tone,
                         Consumer<String> progress,ThemeArchive.Format format,AtomicBoolean cancelled) {
@@ -42,11 +61,38 @@ final class ThemeExport implements ThemeArchive.Renderer {
         reusable=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
         reusableCanvas=new Canvas(reusable);
         iconArea=new Rect(inset,inset,size-inset,size-inset);
+        int workers=Math.min(4,Math.max(2,Runtime.getRuntime().availableProcessors()/2));
+        renderPool=Executors.newFixedThreadPool(workers,r->{
+            Thread t=new Thread(r,"toast-theme-worker");
+            t.setDaemon(true);
+            return t;
+        });
+        workerScratch=ThreadLocal.withInitial(()->{
+            WorkerScratch ws=new WorkerScratch(size);
+            workerBitmaps.add(ws.bitmap);
+            return ws;
+        });
+    }
+
+    private void clearPreviewCache() {
+        for(Bitmap bmp:previewBitmaps.values()) {
+            if(bmp!=null && !bmp.isRecycled()) bmp.recycle();
+        }
+        previewBitmaps.clear();
     }
 
     private void close() {
+        renderPool.shutdownNow();
+        clearPreviewCache();
+        synchronized(workerBitmaps) {
+            for(Bitmap bmp:workerBitmaps) {
+                if(bmp!=null && !bmp.isRecycled()) bmp.recycle();
+            }
+            workerBitmaps.clear();
+        }
         reusable.recycle();
         encodedCache.clear();
+        batchCache.clear();
     }
 
     private static void checkCancel(AtomicBoolean cancelled) throws InterruptedIOException {
@@ -194,7 +240,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
         if(deviceOnly) choices.keySet().retainAll(visible);
         Set<String> conflicts=new TreeSet<>();
         CustomPack.cleanupTempFiles(app.getCacheDir());
-        File tmp=File.createTempFile("toast-theme-", ".tmp",app.getCacheDir());
+        File tmpDir=CustomPack.tempDir(app.getCacheDir());
         boolean saved=false;
         ThemeExport export=null;
         try(ZipFile source=new ZipFile(app.getApplicationInfo().sourceDir)) {
@@ -237,21 +283,16 @@ final class ThemeExport implements ThemeArchive.Renderer {
             String editorVersion = format == ThemeArchive.Format.COLOR
                     ? readColorOsEditorVersion()
                     : ThemeArchive.DEFAULT_COLOR_EDITOR_VERSION;
-            try(OutputStream file=new FileOutputStream(tmp)) {
-                stats=ThemeArchive.write(file,format,title,asciiTitle,"Brhiza",version,editorVersion,icons,export,app.getCacheDir());
-            }
-            checkCancel(cancelled);
-            progress.accept("正在保存 "+format.suffix.toUpperCase(Locale.ROOT));
-            try(InputStream in=new FileInputStream(tmp);
-                OutputStream out=app.getContentResolver().openOutputStream(uri,"wt")) {
-                if(out==null) throw new IOException("无法写入，请重新选择保存位置");
-                byte[] buffer=new byte[131072];
-                int n;
-                while((n=in.read(buffer))!=-1) {
-                    checkCancel(cancelled);
-                    out.write(buffer,0,n);
+            progress.accept("正在生成 "+format.suffix.toUpperCase(Locale.ROOT));
+            try(OutputStream rawOut=app.getContentResolver().openOutputStream(uri,"wt")) {
+                if(rawOut==null) throw new IOException("无法写入，请重新选择保存位置");
+                try(OutputStream buffered=new BufferedOutputStream(rawOut,131072)) {
+                    stats=ThemeArchive.write(buffered,format,title,asciiTitle,"Brhiza",version,
+                            editorVersion,icons,export,tmpDir,
+                            ()->cancelled!=null && cancelled.get());
                 }
             }
+            checkCancel(cancelled);
             saved=true;
             String sizeText=String.format(Locale.ROOT,"%.1f MiB",stats.bytes/(1024.0*1024.0));
             StringBuilder result=new StringBuilder("已写入 "+stats.written+" 个图标（"+sizeText+"）· ."+format.suffix);
@@ -272,51 +313,121 @@ final class ThemeExport implements ThemeArchive.Renderer {
             return result.append('\n').append(importGuide(format)).toString();
         } finally {
             if(export!=null) export.close();
-            tmp.delete();
             if(!saved) CustomPack.deleteQuietly(app,uri);
         }
     }
 
-    private void draw(Canvas canvas,String key,Rect area) throws IOException {
+    private byte[] readRawIconBytes(String openKey,File file) throws IOException {
+        if(file!=null) {
+            return java.nio.file.Files.readAllBytes(file.toPath());
+        }
+        synchronized(source) {
+            try(InputStream in=catalog.image(source,openKey)) {
+                ByteArrayOutputStream raw=new ByteArrayOutputStream(16384);
+                byte[] buf=new byte[16384];
+                int n;
+                while((n=in.read(buf))!=-1) raw.write(buf,0,n);
+                return raw.toByteArray();
+            }
+        }
+    }
+
+    private void draw(Canvas canvas,String key,Rect area,Paint localPaint) throws IOException {
         File file=local.get(key);
         RegionSeries.Spec regionSpec=file==null?RegionSeries.parseSynthetic(key):null;
         String openKey=regionSpec!=null?regionSpec.baseDrawableId:key;
-        try(InputStream in=file==null?catalog.image(source,openKey):new FileInputStream(file)) {
-            Bitmap raw=BitmapFactory.decodeStream(in);
-            if(raw==null) throw new IOException("图标文件损坏，请重新选图");
-            Bitmap composed=null;
-            Bitmap badged=null;
-            try {
-                String selKey=catalog.selectionKey(key);
-                IconTone active=tone==null?null:tone.resolve(selKey);
-                IconBackdrop bg=tone==null?null:tone.resolveBackdrop(selKey);
-                if(regionSpec!=null) {
-                    // Composite backdrop/tone on the clean base icon first, then overlay the region badge last.
-                    composed=IconTone.applyBitmap(raw,active,bg,Math.max(area.width(),area.height()));
-                    badged=RegionBadge.apply(composed,regionSpec.badge);
-                    paint.setColorFilter(null);
-                    canvas.save();
-                    canvas.clipRect(area);
-                    canvas.drawBitmap(badged,null,new RectF(area),paint);
-                    canvas.restore();
-                } else if(bg!=null || (active!=null && active.hasPixelEffect())) {
-                    IconBackdrop.drawForegroundOnBackdrop(canvas,new RectF(area),raw,active,bg,paint);
-                } else {
-                    paint.setColorFilter(active==null?null:active.filter);
-                    float scale=Math.min((float)area.width()/raw.getWidth(),(float)area.height()/raw.getHeight());
-                    if(active!=null) scale*=active.scaleFactor();
-                    float x=raw.getWidth()*scale/2, y=raw.getHeight()*scale/2;
-                    canvas.save();
-                    canvas.clipRect(area);
-                    canvas.drawBitmap(raw,null,new RectF(area.centerX()-x,area.centerY()-y,
-                            area.centerX()+x,area.centerY()+y),paint);
-                    canvas.restore();
-                }
-            } finally {
-                if(badged!=null && badged!=composed) badged.recycle();
-                if(composed!=null && composed!=raw) composed.recycle();
-                raw.recycle();
+        byte[] rawBytes=readRawIconBytes(openKey,file);
+        Bitmap raw=BitmapFactory.decodeByteArray(rawBytes,0,rawBytes.length);
+        if(raw==null) throw new IOException("图标文件损坏，请重新选图");
+        Bitmap composed=null;
+        Bitmap badged=null;
+        try {
+            String selKey=catalog.selectionKey(key);
+            IconTone active=tone==null?null:tone.resolve(selKey);
+            IconBackdrop bg=tone==null?null:tone.resolveBackdrop(selKey);
+            if(regionSpec!=null) {
+                // Composite backdrop/tone on the clean base icon first, then overlay the region badge last.
+                composed=IconTone.applyBitmap(raw,active,bg,Math.max(area.width(),area.height()));
+                badged=RegionBadge.apply(composed,regionSpec.badge);
+                localPaint.setColorFilter(null);
+                canvas.save();
+                canvas.clipRect(area);
+                canvas.drawBitmap(badged,null,new RectF(area),localPaint);
+                canvas.restore();
+            } else if(bg!=null || (active!=null && active.hasPixelEffect())) {
+                IconBackdrop.drawForegroundOnBackdrop(canvas,new RectF(area),raw,active,bg,localPaint);
+            } else {
+                localPaint.setColorFilter(active==null?null:active.filter);
+                float scale=Math.min((float)area.width()/raw.getWidth(),(float)area.height()/raw.getHeight());
+                if(active!=null) scale*=active.scaleFactor();
+                float x=raw.getWidth()*scale/2, y=raw.getHeight()*scale/2;
+                canvas.save();
+                canvas.clipRect(area);
+                canvas.drawBitmap(raw,null,new RectF(area.centerX()-x,area.centerY()-y,
+                        area.centerX()+x,area.centerY()+y),localPaint);
+                canvas.restore();
             }
+        } finally {
+            if(badged!=null && badged!=composed) badged.recycle();
+            if(composed!=null && composed!=raw) composed.recycle();
+            raw.recycle();
+        }
+    }
+
+    private Bitmap renderPreviewBitmap(String key) throws IOException {
+        Bitmap cached=previewBitmaps.get(key);
+        if(cached!=null && !cached.isRecycled()) return cached;
+        final int previewEdge=288;
+        Bitmap bmp=Bitmap.createBitmap(previewEdge,previewEdge,Bitmap.Config.ARGB_8888);
+        Canvas c=new Canvas(bmp);
+        Paint p=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+        try {
+            draw(c,key,new Rect(0,0,previewEdge,previewEdge),p);
+        } catch(IOException | RuntimeException e) {
+            bmp.recycle();
+            throw e;
+        }
+        previewBitmaps.put(key,bmp);
+        return bmp;
+    }
+
+    @Override public void prepareBatch(List<String> keys) throws IOException {
+        checkCancel(cancelled);
+        clearPreviewCache();
+        batchCache.clear();
+        if(keys==null || keys.isEmpty()) return;
+        LinkedHashSet<String> unique=new LinkedHashSet<>();
+        for(String key:keys) {
+            if(!encodedCache.containsKey(key)) unique.add(key);
+        }
+        if(unique.size()<=1) return;
+        Map<String,Future<byte[]>> futures=new LinkedHashMap<>(unique.size());
+        for(String key:unique) {
+            futures.put(key,renderPool.submit(()->{
+                checkCancel(cancelled);
+                WorkerScratch ws=workerScratch.get();
+                ws.bitmap.eraseColor(Color.TRANSPARENT);
+                draw(ws.canvas,key,iconArea,ws.paint);
+                ByteArrayOutputStream buf=new ByteArrayOutputStream(32768);
+                if(!ws.bitmap.compress(Bitmap.CompressFormat.PNG,100,buf))
+                    throw new IOException("图标写入失败，请检查存储空间");
+                return buf.toByteArray();
+            }));
+        }
+        try {
+            for(Map.Entry<String,Future<byte[]>> e:futures.entrySet()) {
+                checkCancel(cancelled);
+                batchCache.put(e.getKey(),e.getValue().get());
+            }
+        } catch(java.util.concurrent.ExecutionException e) {
+            for(Future<byte[]> f:futures.values()) f.cancel(true);
+            Throwable cause=e.getCause();
+            if(cause instanceof IOException) throw (IOException)cause;
+            throw new IOException(cause!=null && cause.getMessage()!=null?cause.getMessage():"图标渲染失败",cause);
+        } catch(InterruptedException e) {
+            for(Future<byte[]> f:futures.values()) f.cancel(true);
+            Thread.currentThread().interrupt();
+            throw new InterruptedIOException("已取消导出");
         }
     }
 
@@ -329,8 +440,18 @@ final class ThemeExport implements ThemeArchive.Renderer {
             count++;
             return;
         }
+        byte[] prepared=batchCache.remove(key);
+        if(prepared!=null) {
+            if(sharedKeys.contains(key) && cachedBytes+prepared.length<=PNG_CACHE_LIMIT) {
+                encodedCache.put(key,prepared);
+                cachedBytes+=prepared.length;
+            }
+            out.write(prepared);
+            count++;
+            return;
+        }
         reusable.eraseColor(Color.TRANSPARENT);
-        draw(reusableCanvas,key,iconArea);
+        draw(reusableCanvas,key,iconArea,paint);
         if(sharedKeys.contains(key) && cachedBytes<PNG_CACHE_LIMIT) {
             ByteArrayOutputStream buf=new ByteArrayOutputStream(32768);
             if(!reusable.compress(Bitmap.CompressFormat.PNG,100,buf)) throw new IOException("图标写入失败，请检查存储空间");
@@ -362,11 +483,13 @@ final class ThemeExport implements ThemeArchive.Renderer {
                 canvas.drawColor(offset == 0 ? 0xfffaf5ee : 0xff2c3039);
             }
             int cell=Math.min(w/cols,h/rows), half=cell*36/100, clipHalf=cell/2;
+            Paint drawPaint=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
             for(int i=0;i<cols*rows;i++) {
                 int x=(2*(i%cols)+1)*w/(2*cols), y=(2*(i/cols)+1)*h/(2*rows);
                 canvas.save();
                 canvas.clipRect(x-clipHalf,y-clipHalf,x+clipHalf,y+clipHalf);
-                draw(canvas,sample.get((offset+i)%sample.size()),new Rect(x-half,y-half,x+half,y+half));
+                Bitmap bmp=renderPreviewBitmap(sample.get((offset+i)%sample.size()));
+                canvas.drawBitmap(bmp,null,new Rect(x-half,y-half,x+half,y+half),drawPaint);
                 canvas.restore();
             }
             if(!page.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,png?100:90,out))

@@ -95,16 +95,16 @@ final class UpdateFile {
 
         static TransferConfig defaults() {
             return new TransferConfig(
-                16 * 1024 * 1024, // 16 MiB sustained probe cap
+                1024 * 1024,      // 1 MiB sustained probe cap
                 4000,             // probe connect timeout
                 3000,             // probe read timeout
                 2500,             // 2.5s sustained body sampling window
                 4500,             // 4.5s total probe deadline
-                800,              // grace after first complete 16 MiB
-                400,              // shortened grace if >= 15 MB/s
-                524288,           // skip first 512 KiB burst
+                800,              // grace after first complete 1 MiB
+                200,              // shortened grace if >= 8 MB/s
+                262144,           // skip first 256 KiB burst
                 65536,            // min valid bytes within window
-                15_000_000L,      // 15 MB/s fast threshold
+                8_000_000L,       // 8 MB/s fast threshold
                 8000,             // download connect timeout
                 12000,            // download read timeout
                 6000L,            // slow-switch warm-up
@@ -151,7 +151,8 @@ final class UpdateFile {
     }
 
     private final TransferConfig config;
-    private volatile HttpURLConnection connection;
+    private final Object connLock = new Object();
+    private HttpURLConnection connection;
     private final CopyOnWriteArrayList<HttpURLConnection> probeConnections = new CopyOnWriteArrayList<>();
     private final AtomicBoolean cancelled = new AtomicBoolean(false);
     private final AtomicBoolean switchRequested = new AtomicBoolean(false);
@@ -165,8 +166,12 @@ final class UpdateFile {
     }
 
     void disconnect() {
-        cancelled.set(true);
-        HttpURLConnection active = connection;
+        HttpURLConnection active;
+        synchronized (connLock) {
+            cancelled.set(true);
+            active = connection;
+            connection = null;
+        }
         if (active != null) active.disconnect();
         for (HttpURLConnection probe : probeConnections) {
             try { probe.disconnect(); } catch (Exception ignored) {}
@@ -175,8 +180,12 @@ final class UpdateFile {
     }
 
     void switchSource() {
-        switchRequested.set(true);
-        HttpURLConnection active = connection;
+        HttpURLConnection active;
+        synchronized (connLock) {
+            switchRequested.set(true);
+            active = connection;
+            connection = null;
+        }
         if (active != null) active.disconnect();
     }
 
@@ -208,23 +217,52 @@ final class UpdateFile {
                 c.setRequestProperty("Range", rangeHeader);
             }
             if (trackProbe) {
-                probeConnections.add(c);
+                synchronized (connLock) {
+                    if (cancelled.get() || Thread.currentThread().isInterrupted()) {
+                        c.disconnect();
+                        throw new InterruptedIOException();
+                    }
+                    probeConnections.add(c);
+                }
             } else {
-                connection = c;
+                synchronized (connLock) {
+                    if (cancelled.get() || Thread.currentThread().isInterrupted()) {
+                        c.disconnect();
+                        throw new InterruptedIOException();
+                    }
+                    if (switchRequested.get()) {
+                        c.disconnect();
+                        throw new ManualSwitchException();
+                    }
+                    connection = c;
+                }
             }
             int code;
             try {
                 code = c.getResponseCode();
             } catch (IOException e) {
-                if (trackProbe) probeConnections.remove(c);
-                else if (connection == c) connection = null;
+                if (trackProbe) {
+                    probeConnections.remove(c);
+                } else {
+                    synchronized (connLock) {
+                        if (connection == c) connection = null;
+                    }
+                }
                 c.disconnect();
+                if (!trackProbe && switchRequested.get()) {
+                    throw new ManualSwitchException();
+                }
                 throw e;
             }
             if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                 String location = c.getHeaderField("Location");
-                if (trackProbe) probeConnections.remove(c);
-                else if (connection == c) connection = null;
+                if (trackProbe) {
+                    probeConnections.remove(c);
+                } else {
+                    synchronized (connLock) {
+                        if (connection == c) connection = null;
+                    }
+                }
                 c.disconnect();
                 if (!source.allowRedirect || hops == MAX_REDIRECTS) {
                     throw new IOException("不允许的下载重定向");
@@ -283,7 +321,7 @@ final class UpdateFile {
         String rangeHeader = "bytes=" + offset + "-" + end;
         String expectedRange = "bytes " + offset + "-" + end + "/" + size;
 
-        int threads = Math.min(candidates.size(), 8);
+        int threads = Math.min(candidates.size(), 4);
         ExecutorService pool = Executors.newFixedThreadPool(threads, r -> {
             Thread t = new Thread(r, "toast-probe");
             t.setDaemon(true);
@@ -508,6 +546,7 @@ final class UpdateFile {
                     avgSpeedByUrl.put(source.url, avg);
                     return;
                 } catch (SecurityException e) {
+                    partial.delete();
                     throw e;
                 } catch (InterruptedIOException e) {
                     if (cancelled.get() || Thread.currentThread().isInterrupted()) {
@@ -582,7 +621,15 @@ final class UpdateFile {
                 try {
                     resume = append(code, c.getHeaderField("Content-Range"), offset, size);
                 } catch (IOException badRange) {
-                    if (offset > 0 && rangeAttempt == 0 && (code == 416 || code == 206)) {
+                    if (code == 416) {
+                        partial.delete();
+                        if (offset > 0 && rangeAttempt == 0) {
+                            restartFromZero = true;
+                            resume = false;
+                        } else {
+                            throw badRange;
+                        }
+                    } else if (offset > 0 && rangeAttempt == 0 && code == 206) {
                         partial.delete();
                         restartFromZero = true;
                         resume = false;
@@ -620,6 +667,7 @@ final class UpdateFile {
                                 throw new ManualSwitchException();
                             }
                             if (offset + n > size) {
+                                partial.delete();
                                 throw new SecurityException("安装包大小异常，请重新下载");
                             }
                             out.write(block, 0, n);
@@ -675,7 +723,9 @@ final class UpdateFile {
                     return bytesDownloaded * 1000L / totalMs;
                 }
             } finally {
-                if (connection == c) connection = null;
+                synchronized (connLock) {
+                    if (connection == c) connection = null;
+                }
                 c.disconnect();
             }
         }
