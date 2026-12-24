@@ -279,7 +279,7 @@ icona9faa1cb	Google	工具	com.google.android.googlequicksearchbox
 icon4104a097	Apple Music	娱乐	com.apple.android.music	
 icon6909851c	王者营地	游戏	com.tencent.gamehelper.smoba	
 icon52652fe7	社区	社交	com.realmecomm.app com.samsung.android.voc	
-icona9504baa	游戏空间	游戏	com.coloros.gamespace com.coloros.gamespaceui com.huawei.gameassistant com.vivo.game com.oplus.gamespace com.oneplus.gamespace com.motorola.gamemode com.vivo.gamespace cn.nubia.gamelauncher	s_ca67adc31e608490da08c88896a05d15
+icona9504baa	游戏空间	游戏	com.coloros.gamespace com.coloros.gamespaceui com.huawei.gameassistant com.vivo.game com.oplus.gamespace com.oneplus.gamespace com.motorola.gamemode com.vivo.gamespace cn.nubia.gamelauncher com.vivo.gamecube	s_ca67adc31e608490da08c88896a05d15
 icon1ff7f9d8	欢太有奖众包	生活服务	com.heytap.ocsp.client	
 icond0ba6011	WiFi钥匙	工具	com.wifi.link.wfys	
 icon97c75ff3	掌上道具城	生活服务	com.tencent.djcity	
@@ -2800,7 +2800,7 @@ toast_nothing_x	Nothing X	智能设备	com.nothing.smartcenter com.nothing.smart
 toast_sam_pentastic	Pentastic	个性化	com.samsung.android.pentastic	
 toast_vivo_ime	vivo输入法Pro	工具	com.vivo.ai.ime.nex	
 toast_vivo_board	vivo智慧桌面	系统	com.vivo.hiboard	
-toast_vivo_car	vivo智能车载	出行	com.vivo.car.networking	
+toast_vivo_car	vivo智能车载	出行	com.vivo.car.networking com.vivo.carlauncher	
 toast_vivo_cards	vivo超级卡包	生活服务	com.vivo.card	
 toast_vivo_memory	小V记忆	AI助手	com.vivo.favorite	
 toast_vivo_connect	vivo多设备互联	工具	com.vivo.connbase	
@@ -5482,3 +5482,5 @@ app_sukimon_mdl_22a73c	MPDL🐖	工具	me.sukimon.mdl
 app_jelly_eletre_c39a31	Jelly Icon Pack	个性化	org.jelly.eletre	
 app_uni_uni58b2d89_0136c9	净印	工具	uni.UNI58B2D89	
 app_cmccwm_mobilemusic_1c34d7	气泡水Pro	娱乐	cmccwm.mobilemusic	
+app_vivo_moodcube	变形器	个性化	com.vivo.moodcube	
+app_vivo_origin_player	原子随身听	音乐	com.vivo.musicwidgetmix	
