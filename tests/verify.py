@@ -82,6 +82,9 @@ for path in cli.apks:
             for row in mat.series_rows:
                 target_id = row[3]
                 assert (f'assets/series/{target_id}.webp' in names) or (f'assets/series/{target_id}.png' in names), f'APK 缺少系列图标 {target_id}'
+        if mat.region_series_rows:
+            assert 'assets/region-series.tsv' in names, 'APK 缺少 assets/region-series.tsv'
+            assert z.read('assets/region-series.tsv') == _tsv_bytes(mat.region_series_rows), 'region-series.tsv 不一致'
         if product.smartisan and product.has_originals_data():
             variants = [tuple(row.split('\t')) for row in z.read('assets/official-variants.tsv').decode('utf-8').splitlines() if row]
             assert variants == mat.official_variants, 'official-variants.tsv 不一致'

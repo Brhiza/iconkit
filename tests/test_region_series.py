@@ -46,6 +46,18 @@ public class CheckRegionSeries {
         eq(specDouble.baseDrawableId, "icon3e617b7c", "double-char base id");
         eq(specDouble.badge, "粤北", "double-char badge");
 
+        // 1b. Hex-suffix IDs (e.g. toast13_4_15, generic_ac) must round-trip unambiguously
+        for (String hexBase : new String[]{"toast13_4_15", "generic_ac", "app_demo_deadbeef", "icon_1a_2b"}) {
+            String hexSynth = RegionSeries.syntheticId(hexBase, "沪");
+            RegionSeries.Spec hexSpec = RegionSeries.parseSynthetic(hexSynth);
+            eq(hexSpec.baseDrawableId, hexBase, "hex suffix base id: " + hexBase);
+            eq(hexSpec.badge, "沪", "hex suffix badge: " + hexBase);
+        }
+        // Legacy delimiter fallback remains readable
+        RegionSeries.Spec legacy = RegionSeries.parseSynthetic("region_toast_feedback_gxbank_9ed4");
+        eq(legacy.baseDrawableId, "toast_feedback_gxbank", "legacy fallback base id");
+        eq(legacy.badge, "黔", "legacy fallback badge");
+
         // 2. Stacking bank series + region series
         Map<String, String> baseSeries = new HashMap<>();
         baseSeries.put("toast_feedback_gxbank", "series_toast_feedback_gxbank");
