@@ -11,4 +11,8 @@
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
+    <style name="UpdateTheme" parent="AppTheme">
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowBackground">#111318</item>
+    </style>
 </resources>

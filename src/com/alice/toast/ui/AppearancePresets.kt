@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -575,13 +576,17 @@ internal fun BackdropColorPicker(
     onSelect: (Int) -> Unit,
 ) {
     val colors = OrangeTheme.colors
-    val hsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(selected, hsv)
-    val defHsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(defaultColor, defHsv)
+    val hsv = remember(selected) {
+        FloatArray(3).also { android.graphics.Color.colorToHSV(selected, it) }
+    }
+    val defHsv = remember(defaultColor) {
+        FloatArray(3).also { android.graphics.Color.colorToHSV(defaultColor, it) }
+    }
     var savedHue by remember { mutableFloatStateOf(hsv[0]) }
     var expandHsv by remember(compact) { mutableStateOf(!compact) }
-    if (hsv[1] > 0.02f) savedHue = hsv[0]
+    LaunchedEffect(selected) {
+        if (hsv[1] > 0.02f) savedHue = hsv[0]
+    }
     val displayHue = if (hsv[1] > 0.02f) hsv[0] else savedHue
 
     Column(modifier = Modifier.fillMaxWidth()) {

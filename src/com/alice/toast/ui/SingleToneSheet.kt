@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,9 +46,6 @@ import com.orange.ui.OrangeDivider
 import com.orange.ui.OrangeSegmentedTabRow
 import com.orange.ui.OrangeText
 import kotlin.math.roundToInt
-
-private val LIGHT_STAGE_PRIMARY = Color(0xFF1F242D)
-private val LIGHT_STAGE_SECONDARY = Color(0xFF566070)
 
 @Composable
 internal fun SingleToneSheet(state: ToastAppState) {
@@ -125,82 +121,20 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
             )
         },
     ) {
-        val stageBackdrop = previewBackdrop ?: IconBackdrop.NONE
-        val glassWall = !darkBg && IconBackdrop.needsDarkPreview(stageBackdrop, previewTone)
-        val lightText = darkBg || glassWall
-        val stageContent: @Composable () -> Unit = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 12.dp, horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(G2RoundedCornerShape(12.dp))
-                        .then(if (canCycleRef) Modifier.clickable { refIndex = (refIndex + 1) % refCandidates.size } else Modifier)
-                        .padding(vertical = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    ToastIconImage(
-                        state.iconLoader,
-                        refKey,
-                        state.effectiveToneFor(refKey),
-                        68.dp,
-                        backdrop = state.effectiveBackdropFor(refKey),
-                    )
-                    Spacer(Modifier.height(5.dp))
-                    OrangeText(
-                        if (canCycleRef) "${state.labelForKey(refKey)} · 换参照" else "参考（全局）",
-                        fontSize = 11.sp,
-                        color = if (lightText) Color(0xFFD7D9DF) else LIGHT_STAGE_SECONDARY,
-                        style = if (glassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (lightText) Color(0x33FFFFFF) else Color(0x22000000)))
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    ToastIconImage(
-                        state.iconLoader,
-                        target.key,
-                        previewTone,
-                        68.dp,
-                        backdrop = previewBackdrop,
-                    )
-                    Spacer(Modifier.height(5.dp))
-                    OrangeText(
-                        statusLabel,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (lightText) Color.White else LIGHT_STAGE_PRIMARY,
-                        style = if (glassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-        if (glassWall) {
-            GlassShowcaseSurface(
-                state = state,
-                allowLiveWindow = false,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(G2RoundedCornerShape(18.dp)),
-            ) {
-                stageContent()
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(G2RoundedCornerShape(18.dp))
-                    .background(if (darkBg) SolidColor(Color(0xFF292C34)) else SolidColor(Color(0xFFE6E9ED))),
-            ) {
-                stageContent()
-            }
-        }
+        DualIconCompareStage(
+            state = state,
+            refKey = refKey,
+            refLabel = if (canCycleRef) "${state.labelForKey(refKey)} · 换参照" else "参考（全局）",
+            canCycleRef = canCycleRef,
+            onCycleRef = { refIndex = (refIndex + 1) % refCandidates.size },
+            targetKey = target.key,
+            targetLabel = statusLabel,
+            previewTone = previewTone,
+            previewBackdrop = previewBackdrop,
+            refTone = state.effectiveToneFor(refKey),
+            refBackdrop = state.effectiveBackdropFor(refKey),
+            darkBg = darkBg,
+        )
 
         Spacer(Modifier.height(10.dp))
         OrangeSegmentedTabRow(
@@ -338,7 +272,7 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                                 if (draftBackdrop.style == IconBackdrop.STYLE_BRAND &&
                                     (draftTone.fgStyle == IconTone.FG_AUTO || draftTone.fgStyle == IconTone.FG_MONO_WHITE || draftTone.fgStyle == IconTone.FG_MONO_CHARCOAL)
                                 ) {
-                                    val bright = IconBackdrop.relativeLuminance(color) > 0.56
+                                    val bright = ColorContrastPolicy.isBright(color)
                                     draftTone = draftTone.copy(fgStyle = if (bright) IconTone.FG_MONO_CHARCOAL else IconTone.FG_MONO_WHITE)
                                 }
                             }
@@ -377,28 +311,16 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                 }
 
                 Spacer(Modifier.height(6.dp))
-                val effFg = draftTone.resolvedFgStyle(draftBackdrop)
-                if (draftTone.isOutlineStyle() || effFg >= IconTone.FG_FROSTED_WHITE) {
-                    BackdropSlider(
-                        label = if (draftTone.isOutlineStyle()) "线条粗细" else "材质浓度",
-                        value = draftTone.fgTint,
-                        defaultValue = IconTone.DEFAULT_FG_TINT,
-                    ) {
-                        draftTone = draftTone.copy(fgTint = it)
-                        customized = true
-                    }
-                }
-                BackdropSlider("前景立体", draftTone.fgEmboss, 0) {
-                    draftTone = draftTone.copy(fgEmboss = it)
-                    customized = true
-                }
-                BackdropSlider("霓虹辉光", draftTone.fgGlow, 0) {
-                    draftTone = draftTone.copy(fgGlow = it)
-                    customized = true
-                }
-                val defShadow = if (draftBackdrop.hasPlate()) IconBackdrop.defaultFgShadow(draftBackdrop.style) else 0
-                BackdropSlider("前景投影", draftTone.resolvedFgShadow(draftBackdrop), defShadow) {
-                    draftTone = draftTone.copy(fgShadow = it)
+                ForegroundFxSliders(
+                    tone = draftTone,
+                    backdrop = draftBackdrop,
+                    hasPlate = draftBackdrop.hasPlate(),
+                    showOpacity = false,
+                    tintLabel = if (draftTone.isOutlineStyle()) "线条粗细" else "材质浓度",
+                    embossLabel = "前景立体",
+                    glowLabel = "霓虹辉光",
+                ) { next ->
+                    draftTone = next
                     customized = true
                 }
             } else {
@@ -431,54 +353,8 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                ToneSliderRow(
-                    "大小",
-                    "${draftTone.scale}%",
-                    draftTone.scale.toFloat(),
-                    IconTone.MIN_SCALE.toFloat()..IconTone.MAX_SCALE.toFloat(),
-                    IconTone.DEFAULT_SCALE.toFloat(),
-                ) {
-                    draftTone = draftTone.copy(scale = it.roundToInt())
-                    customized = true
-                }
-                ToneSliderRow(
-                    "亮度",
-                    "${if (draftTone.brightness > 0) "+" else ""}${draftTone.brightness}",
-                    draftTone.brightness.toFloat(),
-                    -30f..30f,
-                    0f,
-                ) {
-                    draftTone = draftTone.copy(brightness = it.roundToInt())
-                    customized = true
-                }
-                ToneSliderRow(
-                    "冷暖",
-                    if (draftTone.warmth == 0) "0" else if (draftTone.warmth < 0) "冷 ${-draftTone.warmth}" else "暖 ${draftTone.warmth}",
-                    draftTone.warmth.toFloat(),
-                    -40f..40f,
-                    0f,
-                ) {
-                    draftTone = draftTone.copy(warmth = it.roundToInt())
-                    customized = true
-                }
-                ToneSliderRow(
-                    "饱和度",
-                    "${draftTone.saturation}%",
-                    draftTone.saturation.toFloat(),
-                    0f..160f,
-                    100f,
-                ) {
-                    draftTone = draftTone.copy(saturation = it.roundToInt())
-                    customized = true
-                }
-                ToneSliderRow(
-                    "对比度",
-                    "${if (draftTone.contrast > 0) "+" else ""}${draftTone.contrast}",
-                    draftTone.contrast.toFloat(),
-                    -30f..30f,
-                    0f,
-                ) {
-                    draftTone = draftTone.copy(contrast = it.roundToInt())
+                ToneColorSliders(tone = draftTone, includeScale = true) { next ->
+                    draftTone = next
                     customized = true
                 }
             }
@@ -554,80 +430,20 @@ private fun ClassicSingleToneSheet(state: ToastAppState, target: SingleToneTarge
             )
         },
     ) {
-        val singleGlassWall = !darkBg && IconBackdrop.needsDarkPreview(state.toneProfile.backdrop, state.toneProfile.global)
-        val singleDarkText = darkBg || singleGlassWall
-        val stageContent: @Composable () -> Unit = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 14.dp, horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(G2RoundedCornerShape(12.dp))
-                        .then(if (canCycleRef) Modifier.clickable { refIndex = (refIndex + 1) % refCandidates.size } else Modifier)
-                        .padding(vertical = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    ToastIconImage(
-                        state.iconLoader,
-                        refKey,
-                        state.toneProfile.resolve(refKey),
-                        68.dp,
-                        backdrop = state.toneProfile.resolveBackdrop(refKey),
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    OrangeText(
-                        if (canCycleRef) "${state.labelForKey(refKey)} · 换参照" else "参考（全局）",
-                        fontSize = 11.sp,
-                        color = if (singleDarkText) Color(0xFFD7D9DF) else LIGHT_STAGE_SECONDARY,
-                        style = if (singleGlassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (singleDarkText) Color(0x33FFFFFF) else Color(0x22000000)))
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    ToastIconImage(
-                        state.iconLoader,
-                        target.key,
-                        previewRenderedTone,
-                        68.dp,
-                        backdrop = state.toneProfile.resolveBackdrop(target.key),
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    OrangeText(
-                        "当前（实时）",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (singleDarkText) Color.White else LIGHT_STAGE_PRIMARY,
-                        style = if (singleGlassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
-                    )
-                }
-            }
-        }
-        if (singleGlassWall) {
-            GlassShowcaseSurface(
-                state = state,
-                allowLiveWindow = false,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(G2RoundedCornerShape(18.dp)),
-            ) {
-                stageContent()
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(G2RoundedCornerShape(18.dp))
-                    .background(if (darkBg) SolidColor(Color(0xFF292C34)) else SolidColor(Color(0xFFE6E9ED))),
-            ) {
-                stageContent()
-            }
-        }
+        DualIconCompareStage(
+            state = state,
+            refKey = refKey,
+            refLabel = if (canCycleRef) "${state.labelForKey(refKey)} · 换参照" else "参考（全局）",
+            canCycleRef = canCycleRef,
+            onCycleRef = { refIndex = (refIndex + 1) % refCandidates.size },
+            targetKey = target.key,
+            targetLabel = "当前（实时）",
+            previewTone = previewRenderedTone,
+            previewBackdrop = state.toneProfile.resolveBackdrop(target.key),
+            refTone = state.toneProfile.resolve(refKey),
+            refBackdrop = state.toneProfile.resolveBackdrop(refKey),
+            darkBg = darkBg,
+        )
 
         Spacer(Modifier.height(10.dp))
         OrangeDivider()
@@ -662,17 +478,13 @@ private fun ClassicSingleToneSheet(state: ToastAppState, target: SingleToneTarge
             }
 
             Spacer(Modifier.height(10.dp))
-            ToneSliderRow(
-                "大小",
-                "$scale%",
-                scale.toFloat(),
-                IconTone.MIN_SCALE.toFloat()..IconTone.MAX_SCALE.toFloat(),
-                IconTone.DEFAULT_SCALE.toFloat(),
-            ) { scale = it.roundToInt() }
-            ToneSliderRow("亮度", "${if (brightness > 0) "+" else ""}$brightness", brightness.toFloat(), -30f..30f, 0f) { brightness = it.roundToInt() }
-            ToneSliderRow("冷暖", if (warmth == 0) "0" else if (warmth < 0) "冷 ${-warmth}" else "暖 $warmth", warmth.toFloat(), -40f..40f, 0f) { warmth = it.roundToInt() }
-            ToneSliderRow("饱和度", "$saturation%", saturation.toFloat(), 0f..160f, 100f) { saturation = it.roundToInt() }
-            ToneSliderRow("对比度", "${if (contrast > 0) "+" else ""}$contrast", contrast.toFloat(), -30f..30f, 0f) { contrast = it.roundToInt() }
+            ToneColorSliders(tone = previewTone, includeScale = true) { next ->
+                scale = next.scale
+                brightness = next.brightness
+                warmth = next.warmth
+                saturation = next.saturation
+                contrast = next.contrast
+            }
         }
 
         OrangeDivider()

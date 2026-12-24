@@ -9,14 +9,17 @@ name=Product(root).name
 def load(path):
     return [line.split('\t') for line in (root/path).read_text(encoding='utf-8').splitlines() if line]
 graded_dir = root/'dist/graded'
-graded_ids = {p.stem for p in graded_dir.glob('*.png')} if graded_dir.is_dir() else set()
+use_graded = Product(root).grade and graded_dir.is_dir()
+img_dir = graded_dir if use_graded else root/'res/drawable-nodpi'
+img_prefix = 'graded/' if use_graded else '../res/drawable-nodpi/'
+available_ids = {p.stem for p in img_dir.glob('*.png')} if img_dir.is_dir() else set()
 art_file = root/'design/illustrations.tsv'
 if art_file.is_file():
     art = {k: (desc, group) for k, group, desc in load('design/illustrations.tsv')}
-    icons = [[k, n, category] for k, n, category, *_ in load('assets/catalog.tsv') if k in art and (not graded_ids or k in graded_ids)]
+    icons = [[k, n, category] for k, n, category, *_ in load('assets/catalog.tsv') if k in art and (not available_ids or k in available_ids)]
 else:
     icons = [[k, n, category] for k, n, category, *_ in load('assets/catalog.tsv')
-             if not k.startswith('calendar_d') and (not graded_ids or k in graded_ids)]
+             if not k.startswith('calendar_d') and (not available_ids or k in available_ids)]
 data=json.dumps(icons,ensure_ascii=False).replace('<','\\u003c')
 page="""<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,11 +56,14 @@ function draw(){
  $('#count').textContent='共 '+selected.length+' 枚 · 点击查看大图';
  for(let [id,n,c] of selected){
   let b=document.createElement('button'),pic=new Image(),caption=document.createElement('small');
-  pic.loading='lazy';pic.src='graded/'+id+'.png';pic.alt='';caption.textContent=c;b.append(pic,n,caption);
+  pic.loading='lazy';pic.src='__IMG_PREFIX__'+id+'.png';pic.alt='';caption.textContent=c;b.append(pic,n,caption);
   b.onclick=()=>{modal.querySelector('img').src=pic.src;modal.querySelector('h2').textContent=n;modal.querySelector('p').textContent=c;modal.showModal()};
   body.append(b);
  }
 }
 modal.onclick=()=>modal.close();q.oninput=filter.onchange=draw;draw()
 </script></html>"""
-(root/'dist/toast-gallery.html').write_text(page.replace('__NAME__',name).replace('__ROWS__',data), encoding='utf-8')
+(root/'dist/toast-gallery.html').write_text(
+    page.replace('__NAME__', name).replace('__ROWS__', data).replace('__IMG_PREFIX__', img_prefix),
+    encoding='utf-8',
+)

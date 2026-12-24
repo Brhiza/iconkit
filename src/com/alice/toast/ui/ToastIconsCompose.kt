@@ -12,9 +12,10 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key as compositionKey
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,7 +43,23 @@ import androidx.compose.ui.unit.dp
 import com.orange.core.shape.G2RoundedCornerShape
 import com.orange.core.theme.OrangeTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
+
+@OptIn(ExperimentalCoroutinesApi::class)
+private val IconDecodeDispatcher = Dispatchers.IO.limitedParallelism(4)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+private val BackdropRenderDispatcher = Dispatchers.Default.limitedParallelism(2)
+
+private fun quantizeIconPx(rawPx: Int): Int = when {
+    rawPx <= 128 -> 128
+    rawPx <= 192 -> 192
+    else -> 256
+}
 
 /** Convert IconTone parameters into the exact same Compose ColorFilter as IconTone.java. */
 internal fun toastColorFilter(tone: IconTone?): ColorFilter? {
@@ -72,38 +89,37 @@ internal fun ToastIconImage(
         }
         return
     }
-    val targetPx = with(LocalDensity.current) { size.roundToPx().coerceIn(96, 256) }
-    val bitmap = compositionKey(loader, key, targetPx, fullRes) {
-        val cachedInitial = remember(loader, key, targetPx, fullRes) {
-            if (fullRes) loader.getCachedFull(key) ?: loader.getCachedThumbnail(key, targetPx)
-            else loader.getCachedThumbnail(key, targetPx)
-        }
-        val bitmap by produceState<Bitmap?>(initialValue = cachedInitial, loader, key, targetPx, fullRes) {
-            val exact = if (fullRes) loader.getCachedFull(key) else loader.getCachedThumbnail(key, targetPx)
-            if (exact != null) {
-                value = exact
-            } else {
-                value = cachedInitial
-                value = withContext(Dispatchers.IO) {
-                    if (fullRes) loader.loadFullSync(key) else loader.loadThumbnailSync(key, targetPx)
-                }
+    val regionSpec = remember(key) {
+        if (key.startsWith("r/")) RegionSeries.parseSynthetic(key.substring(2)) else null
+    }
+    val targetPx = quantizeIconPx(with(LocalDensity.current) { size.roundToPx() })
+    val cachedInitial = remember(loader, key, targetPx, fullRes) {
+        if (fullRes) loader.getCachedBaseFull(key) ?: loader.getCachedBaseThumbnail(key, targetPx)
+        else loader.getCachedBaseThumbnail(key, targetPx)
+    }
+    val bitmap by produceState<Bitmap?>(initialValue = cachedInitial, loader, key, targetPx, fullRes) {
+        val exact = if (fullRes) loader.getCachedBaseFull(key) else loader.getCachedBaseThumbnail(key, targetPx)
+        if (exact != null) {
+            value = exact
+        } else {
+            value = cachedInitial
+            value = withContext(IconDecodeDispatcher) {
+                if (fullRes) loader.loadBaseFullSync(key) else loader.loadBaseThumbnailSync(key, targetPx)
             }
         }
-        bitmap
     }
     val current = bitmap?.takeUnless { it.isRecycled }
-    val needsBitmap = (backdrop != null && backdrop.isEnabled) || (tone != null && tone.hasPixelEffect())
+    val needsBitmap = (backdrop != null && backdrop.isEnabled) || (tone != null && tone.hasPixelEffect()) || regionSpec != null
     if (needsBitmap) {
-        compositionKey(key, current, targetPx) {
-            BackdropIconImage(loader, key, current, targetPx, tone, backdrop ?: IconBackdrop.NONE, modifier.size(size))
-        }
+        BackdropIconImage(loader, key, current, targetPx, tone, backdrop ?: IconBackdrop.NONE, regionSpec, modifier.size(size))
     } else if (current != null) {
+        val imageBitmap = remember(current) { current.asImageBitmap() }
         val filter = remember(tone?.brightness, tone?.warmth, tone?.saturation, tone?.contrast) {
             toastColorFilter(tone)
         }
         val scale = tone?.scaleFactor() ?: 1f
         Image(
-            bitmap = current.asImageBitmap(),
+            bitmap = imageBitmap,
             contentDescription = null,
             contentScale = ContentScale.Fit,
             colorFilter = filter,
@@ -161,8 +177,9 @@ internal fun GlassShowcaseSurface(
         contentAlignment = contentAlignment,
     ) {
         if (mode == PreviewBackdropMode.CUSTOM && customBmp != null) {
+            val customImage = remember(customBmp) { customBmp.asImageBitmap() }
             Image(
-                bitmap = customBmp.asImageBitmap(),
+                bitmap = customImage,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
@@ -180,26 +197,58 @@ private fun BackdropIconImage(
     targetPx: Int,
     tone: IconTone?,
     backdrop: IconBackdrop,
+    regionSpec: RegionSeries.Spec?,
     modifier: Modifier,
 ) {
     val toneKey = tone?.cacheKey()
     val backdropKey = backdrop.cacheKey()
-    val cacheKey = remember(key, targetPx, toneKey, backdropKey) {
-        "bp:$targetPx:$key|${toneKey.orEmpty()}|$backdropKey"
+    val cacheKey = remember(key, targetPx, toneKey, backdropKey, regionSpec?.badge) {
+        "bp:$targetPx:$key|${toneKey.orEmpty()}|$backdropKey|${regionSpec?.badge.orEmpty()}"
     }
-    val composite by produceState<Bitmap?>(loader.getBackdropPreview(cacheKey), current, cacheKey) {
-        value = if (current == null || current.isRecycled) null else {
-            loader.getBackdropPreview(cacheKey) ?: withContext(Dispatchers.Default) {
-                renderBackdropPreview(current, targetPx, tone, backdrop)?.also {
-                    loader.putBackdropPreview(cacheKey, it)
-                }
+    var lastRenderedKey by remember { mutableStateOf<String?>(null) }
+    val composite by produceState<Bitmap?>(loader.getBackdropPreview(cacheKey), current, cacheKey, key) {
+        val hit = loader.getBackdropPreview(cacheKey)
+        if (hit != null) {
+            lastRenderedKey = key
+            value = hit
+            return@produceState
+        }
+        val sameIcon = lastRenderedKey == key
+        if (!sameIcon) {
+            value = null
+        }
+        if (current == null || current.isRecycled) {
+            value = null
+            return@produceState
+        }
+        // Only coalesce slider drags/style edits on the already-displayed icon; cold grid scroll renders immediately.
+        if (sameIcon && value != null) {
+            delay(32L)
+        }
+        val cancelFlag = AtomicBoolean(false)
+        val job = coroutineContext[kotlinx.coroutines.Job]
+        val handle = job?.invokeOnCompletion { cancelFlag.set(true) }
+        try {
+            val rendered = withContext(BackdropRenderDispatcher) {
+                if (!isActive || cancelFlag.get()) null
+                else renderBackdropPreview(current, targetPx, tone, backdrop, regionSpec, cancelFlag)
             }
+            if (rendered != null && isActive && !cancelFlag.get()) {
+                loader.putBackdropPreview(cacheKey, rendered)
+                lastRenderedKey = key
+                value = rendered
+            } else if (rendered != null && rendered !== value) {
+                rendered.recycle()
+            }
+        } finally {
+            handle?.dispose()
         }
     }
     val rendered = composite
-    if (rendered != null) {
+    if (rendered != null && !rendered.isRecycled) {
+        val imageBitmap = remember(rendered) { rendered.asImageBitmap() }
         Image(
-            bitmap = rendered.asImageBitmap(),
+            bitmap = imageBitmap,
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = modifier,
@@ -209,20 +258,51 @@ private fun BackdropIconImage(
     }
 }
 
-private fun renderBackdropPreview(source: Bitmap, targetPx: Int, tone: IconTone?, backdrop: IconBackdrop): Bitmap? {
-    if (source.isRecycled) return null
+private fun renderBackdropPreview(
+    source: Bitmap,
+    targetPx: Int,
+    tone: IconTone?,
+    backdrop: IconBackdrop,
+    regionSpec: RegionSeries.Spec?,
+    cancelled: AtomicBoolean,
+): Bitmap? {
+    if (source.isRecycled || cancelled.get()) return null
     val result = Bitmap.createBitmap(targetPx, targetPx, Bitmap.Config.ARGB_8888)
     try {
-        IconBackdrop.drawForegroundOnBackdrop(
-            AndroidCanvas(result), RectF(0f, 0f, targetPx.toFloat(), targetPx.toFloat()),
-            source, tone, backdrop, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG),
-        )
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val hasEffect = backdrop.isEnabled || (tone != null && tone.hasPixelEffect())
+        if (hasEffect) {
+            IconBackdrop.drawForegroundOnBackdrop(
+                AndroidCanvas(result), RectF(0f, 0f, targetPx.toFloat(), targetPx.toFloat()),
+                source, tone, backdrop, paint, { cancelled.get() },
+            )
+        } else {
+            paint.colorFilter = tone?.filter
+            val canvas = AndroidCanvas(result)
+            val f = tone?.scaleFactor() ?: 1f
+            val fit = minOf(targetPx.toFloat() / source.width, targetPx.toFloat() / source.height) * f
+            val hw = source.width * fit / 2f
+            val hh = source.height * fit / 2f
+            val cx = targetPx / 2f
+            canvas.drawBitmap(source, null, RectF(cx - hw, cx - hh, cx + hw, cx + hh), paint)
+        }
+        if (cancelled.get()) {
+            result.recycle()
+            return null
+        }
+        if (regionSpec != null) {
+            val badged = RegionBadge.apply(result, regionSpec.badge)
+            if (badged !== result) {
+                result.recycle()
+                return badged
+            }
+        }
     } catch (e: RuntimeException) {
         result.recycle()
         if (source.isRecycled) return null
         throw e
     }
-    if (source.isRecycled) {
+    if (source.isRecycled || cancelled.get()) {
         result.recycle()
         return null
     }
@@ -240,12 +320,13 @@ internal fun PackPreviewImage(
     val targetPx = with(LocalDensity.current) { size.roundToPx().coerceIn(96, 192) }
     val bitmap by produceState<Bitmap?>(initialValue = null, pack.pkg, name, targetPx) {
         value = null
-        value = withContext(Dispatchers.IO) { loader.loadPackPreviewSync(pack, name, targetPx) }
+        value = withContext(IconDecodeDispatcher) { loader.loadPackPreviewSync(pack, name, targetPx) }
     }
     val current = bitmap
     if (current != null) {
+        val imageBitmap = remember(current) { current.asImageBitmap() }
         Image(
-            bitmap = current.asImageBitmap(),
+            bitmap = imageBitmap,
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = modifier.size(size),
@@ -278,7 +359,7 @@ internal fun LauncherDrawableImage(
             value = cached
         } else {
             value = null
-            value = withContext(Dispatchers.IO) {
+            value = withContext(IconDecodeDispatcher) {
                 if (loader != null) {
                     loader.loadLauncherIconSync(component, px)
                 } else {
@@ -290,8 +371,9 @@ internal fun LauncherDrawableImage(
     }
     val current = bitmap
     if (current != null) {
+        val imageBitmap = remember(current) { current.asImageBitmap() }
         Image(
-            bitmap = current.asImageBitmap(),
+            bitmap = imageBitmap,
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = modifier.size(size),
@@ -428,26 +510,6 @@ fun ToastRedrawIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrima
     }
 
 @Composable
-fun ToastRefreshIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
-    VectorGlyph(size, tint) { u, color, st ->
-        drawArc(
-            color = color,
-            startAngle = -60f,
-            sweepAngle = 285f,
-            useCenter = false,
-            topLeft = Offset(4.5f * u, 4.5f * u),
-            size = Size(15f * u, 15f * u),
-            style = st,
-        )
-        val p = Path().apply {
-            moveTo(15.5f * u, 3.8f * u)
-            lineTo(18.8f * u, 6.6f * u)
-            lineTo(15f * u, 9.2f * u)
-        }
-        drawPath(p, color, style = st)
-    }
-
-@Composable
 fun ToastTrashIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
     VectorGlyph(size, tint) { u, color, st ->
         drawLine(color, Offset(4.5f * u, 6.8f * u), Offset(19.5f * u, 6.8f * u), st.width, StrokeCap.Round)
@@ -501,13 +563,6 @@ fun ToastImageIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimar
             lineTo(19.5f * u, 17f * u)
         }
         drawPath(p, color, style = st)
-    }
-
-@Composable
-fun ToastBackdropIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
-    VectorGlyph(size, tint) { u, color, st ->
-        drawRoundRect(color, Offset(3.6f * u, 3.6f * u), Size(16.8f * u, 16.8f * u), CornerRadius(4.6f * u), st)
-        drawCircle(color, 3.8f * u, Offset(12f * u, 12f * u), style = st)
     }
 
 @Composable
