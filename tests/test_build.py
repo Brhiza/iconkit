@@ -253,14 +253,23 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn('package', root.attrib)
             perms = [n.get(f'{ns}name') for n in root.findall('uses-permission')]
             self.assertEqual(perms.count('android.permission.REQUEST_DELETE_PACKAGES'), 1)
+            self.assertEqual(perms.count('android.permission.QUERY_ALL_PACKAGES'), 1)
             pkgs = [n.get(f'{ns}name') for n in root.findall('queries/package')]
             self.assertEqual(pkgs.count('com.alice.toast.demo.custom'), 1)
+            actions = [
+                a.get(f'{ns}name')
+                for i in root.findall('queries/intent')
+                for a in i.findall('action')
+            ]
+            self.assertEqual(actions.count('vivo.intent.component.LAUNCHER'), 1)
             # Re-running with those entries already present must not duplicate them.
             (self.root / 'AndroidManifest.xml').write_text(
                 manifest_xml.replace(
                     '<application',
                     '<uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>'
-                    '<queries><package android:name="com.alice.toast.demo.custom"/></queries>'
+                    '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>'
+                    '<queries><package android:name="com.alice.toast.demo.custom"/>'
+                    '<intent><action android:name="vivo.intent.component.LAUNCHER"/></intent></queries>'
                     '<application',
                 ),
                 encoding='utf-8',
@@ -269,5 +278,12 @@ class BuildTests(unittest.TestCase):
             root2 = ET.parse(staged2).getroot()
             perms2 = [n.get(f'{ns}name') for n in root2.findall('uses-permission')]
             self.assertEqual(perms2.count('android.permission.REQUEST_DELETE_PACKAGES'), 1)
+            self.assertEqual(perms2.count('android.permission.QUERY_ALL_PACKAGES'), 1)
             pkgs2 = [n.get(f'{ns}name') for n in root2.findall('queries/package')]
             self.assertEqual(pkgs2.count('com.alice.toast.demo.custom'), 1)
+            actions2 = [
+                a.get(f'{ns}name')
+                for i in root2.findall('queries/intent')
+                for a in i.findall('action')
+            ]
+            self.assertEqual(actions2.count('vivo.intent.component.LAUNCHER'), 1)
