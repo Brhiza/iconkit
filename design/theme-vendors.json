@@ -187,6 +187,14 @@
         [
           "com.miui.password",
           "com.miui.passwords"
+        ],
+        [
+          "com.miui.securitycenter",
+          "com.miui.securitycenter.Main"
+        ],
+        [
+          "com.miui.miservice",
+          "com.mi.misupport"
         ]
       ],
       "fallbacks": [
@@ -253,6 +261,26 @@
         {
           "target": "com.xiaomi.gamecenter",
           "drawable": "iconfe909574",
+          "always": false
+        },
+        {
+          "target": "com.android.updater",
+          "drawable": "toast_mail_2b18067efe",
+          "always": false
+        },
+        {
+          "target": "com.mi.misupport",
+          "drawable": "icon8a44bb5f",
+          "always": false
+        },
+        {
+          "target": "com.miui.mishare.connectivity",
+          "drawable": "icon5fe0b167",
+          "always": false
+        },
+        {
+          "target": "com.xiaomi.mirror",
+          "drawable": "toast_moto_connect",
           "always": false
         }
       ]
@@ -376,6 +404,18 @@
         [
           "com.huawei.hicloud",
           "com.hihonor.hncloud"
+        ],
+        [
+          "com.huawei.gamebox",
+          "com.huawei.gamebox.global"
+        ],
+        [
+          "com.huawei.KoBackup",
+          "com.hihonor.KoBackup"
+        ],
+        [
+          "com.huawei.tips",
+          "com.hihonor.tips"
         ]
       ],
       "fallbacks": [
@@ -453,6 +493,26 @@
           "target": "com.hihonor.hncloud",
           "drawable": "icon891a20f7",
           "always": false
+        },
+        {
+          "target": "com.huawei.hicloud",
+          "drawable": "icon891a20f7",
+          "always": false
+        },
+        {
+          "target": "com.huawei.KoBackup",
+          "drawable": "app_databackup_foss",
+          "always": false
+        },
+        {
+          "target": "com.hihonor.KoBackup",
+          "drawable": "app_databackup_foss",
+          "always": false
+        },
+        {
+          "target": "com.huawei.gamebox.global",
+          "drawable": "iconfe909574",
+          "always": false
         }
       ]
     },
@@ -493,6 +553,10 @@
         [
           "com.android.dialer.DialtactsActivity",
           "com.android.dialer.BBKTwelveKeyDialer"
+        ],
+        [
+          "com.bbk.cloud",
+          "com.vivo.cloud"
         ]
       ],
       "fallbacks": [
@@ -514,6 +578,31 @@
         {
           "target": "com.vivo.video",
           "drawable": "iconb516c70f",
+          "always": false
+        },
+        {
+          "target": "com.vivo.cloud",
+          "drawable": "icon891a20f7",
+          "always": false
+        },
+        {
+          "target": "com.vivo.assistant",
+          "drawable": "icon2e75b84c",
+          "always": false
+        },
+        {
+          "target": "com.vivo.scanner",
+          "drawable": "icon63c38584",
+          "always": false
+        },
+        {
+          "target": "com.vivo.smartshot",
+          "drawable": "app_sydo_longscreenshot_8db0a8",
+          "always": false
+        },
+        {
+          "target": "com.vivo.videoeditor",
+          "drawable": "icon4a49a4da",
           "always": false
         }
       ]
@@ -669,6 +758,16 @@
         {
           "target": "com.oneplus.market",
           "drawable": "toast_app_market",
+          "always": false
+        },
+        {
+          "target": "com.coloros.floatassistant",
+          "drawable": "app_ksxkq_floating_8060a0",
+          "always": false
+        },
+        {
+          "target": "com.oplus.linker",
+          "drawable": "toast_moto_connect",
           "always": false
         }
       ]
