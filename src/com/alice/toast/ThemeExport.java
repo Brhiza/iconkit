@@ -148,17 +148,6 @@ final class ThemeExport implements ThemeArchive.Renderer {
         }
     }
 
-    private static String colorEditorVersion() {
-        try {
-            Object val=Class.forName("android.os.SystemProperties")
-                    .getMethod("get",String.class,String.class)
-                    .invoke(null,"ro.oplus.theme.version","");
-            String s=val==null?"":val.toString().trim();
-            if(s.matches("[0-9]{4,6}")) return s;
-        } catch(Throwable ignored) {}
-        return ThemeArchive.DEFAULT_COLOR_EDITOR_VERSION;
-    }
-
     private static boolean isVivoDevice() {
         String brand=(android.os.Build.BRAND==null?"":android.os.Build.BRAND).toLowerCase(Locale.ROOT);
         String maker=(android.os.Build.MANUFACTURER==null?"":android.os.Build.MANUFACTURER).toLowerCase(Locale.ROOT);
@@ -231,7 +220,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
             String asciiTitle=asciiProduct(Product.PREFIX)+" "+version+(customized?" Custom":"");
             ThemeArchive.Result stats;
             try(OutputStream file=new FileOutputStream(tmp)) {
-                stats=ThemeArchive.write(file,format,title,asciiTitle,"Brhiza",version,colorEditorVersion(),icons,export,app.getCacheDir());
+                stats=ThemeArchive.write(file,format,title,asciiTitle,"Brhiza",version,ThemeArchive.DEFAULT_COLOR_EDITOR_VERSION,icons,export,app.getCacheDir());
             }
             checkCancel(cancelled);
             progress.accept("正在保存 "+format.suffix.toUpperCase(Locale.ROOT));

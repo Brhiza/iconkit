@@ -229,7 +229,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual((p_count, payload[offset:offset+p_len]), (4, placeholder))
         self.assertEqual(offset + p_len, len(payload))
 
-    def test_stage_manifest_injects_delete_permission_and_query(self):
+    def test_stage_manifest_minimizes_permissions_and_queries(self):
         from unittest import mock
         from xml.etree import ElementTree as ET
         import common
@@ -242,6 +242,8 @@ class BuildTests(unittest.TestCase):
             '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
             'package="com.alice.toast.demo" android:versionCode="2" android:versionName="1.2.3">'
             '<uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>'
+            '<uses-permission android:name="android.permission.INTERNET"/>'
+            '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>'
             '<application android:label="吐司测试图标包"/></manifest>'
         )
         (self.root / 'AndroidManifest.xml').write_text(manifest_xml, encoding='utf-8')
@@ -252,8 +254,9 @@ class BuildTests(unittest.TestCase):
             root = ET.parse(staged).getroot()
             self.assertNotIn('package', root.attrib)
             perms = [n.get(f'{ns}name') for n in root.findall('uses-permission')]
-            self.assertEqual(perms.count('android.permission.REQUEST_DELETE_PACKAGES'), 1)
-            self.assertEqual(perms.count('android.permission.QUERY_ALL_PACKAGES'), 1)
+            self.assertEqual(perms, ['android.permission.INTERNET', 'android.permission.REQUEST_INSTALL_PACKAGES'])
+            self.assertEqual(root.find('application').get(f'{ns}usesCleartextTraffic'), 'false')
+            self.assertEqual(root.find('application').get(f'{ns}networkSecurityConfig'), '@xml/network_security_config')
             pkgs = [n.get(f'{ns}name') for n in root.findall('queries/package')]
             self.assertEqual(pkgs.count('com.alice.toast.demo.custom'), 1)
             actions = [
@@ -262,14 +265,24 @@ class BuildTests(unittest.TestCase):
                 for a in i.findall('action')
             ]
             self.assertEqual(actions.count('vivo.intent.component.LAUNCHER'), 1)
-            # Re-running with those entries already present must not duplicate them.
+            bare_main = [
+                i for i in root.findall('queries/intent')
+                if [a.get(f'{ns}name') for a in i.findall('action')] == ['android.intent.action.MAIN']
+                and not i.findall('category')
+                and not i.findall('data')
+            ]
+            self.assertEqual(len(bare_main), 1)
+            # Re-running with risky perms present must strip them and not duplicate queries entries.
             (self.root / 'AndroidManifest.xml').write_text(
                 manifest_xml.replace(
                     '<application',
                     '<uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>'
                     '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>'
                     '<queries><package android:name="com.alice.toast.demo.custom"/>'
-                    '<intent><action android:name="vivo.intent.component.LAUNCHER"/></intent></queries>'
+                    '<intent><action android:name="android.intent.action.MAIN"/>'
+                    '<category android:name="android.intent.category.LAUNCHER"/></intent>'
+                    '<intent><action android:name="vivo.intent.component.LAUNCHER"/></intent>'
+                    '<intent><action android:name="android.intent.action.MAIN"/></intent></queries>'
                     '<application',
                 ),
                 encoding='utf-8',
@@ -277,8 +290,10 @@ class BuildTests(unittest.TestCase):
             staged2 = build.stage_manifest(work)
             root2 = ET.parse(staged2).getroot()
             perms2 = [n.get(f'{ns}name') for n in root2.findall('uses-permission')]
-            self.assertEqual(perms2.count('android.permission.REQUEST_DELETE_PACKAGES'), 1)
-            self.assertEqual(perms2.count('android.permission.QUERY_ALL_PACKAGES'), 1)
+            self.assertEqual(perms2, ['android.permission.INTERNET', 'android.permission.REQUEST_INSTALL_PACKAGES'])
+            self.assertEqual(root2.find('application').get(f'{ns}usesCleartextTraffic'), 'false')
+            self.assertEqual(root2.find('application').get(f'{ns}networkSecurityConfig'), '@xml/network_security_config')
+            self.assertEqual(root2.find('queries/intent/category').get(f'{ns}name'), 'android.intent.category.LAUNCHER')
             pkgs2 = [n.get(f'{ns}name') for n in root2.findall('queries/package')]
             self.assertEqual(pkgs2.count('com.alice.toast.demo.custom'), 1)
             actions2 = [
@@ -287,3 +302,10 @@ class BuildTests(unittest.TestCase):
                 for a in i.findall('action')
             ]
             self.assertEqual(actions2.count('vivo.intent.component.LAUNCHER'), 1)
+            bare_main2 = [
+                i for i in root2.findall('queries/intent')
+                if [a.get(f'{ns}name') for a in i.findall('action')] == ['android.intent.action.MAIN']
+                and not i.findall('category')
+                and not i.findall('data')
+            ]
+            self.assertEqual(len(bare_main2), 1)
