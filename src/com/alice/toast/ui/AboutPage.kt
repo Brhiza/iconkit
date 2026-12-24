@@ -319,7 +319,7 @@ private fun LauncherSelectIllustration(state: ToastAppState) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         MiniMockPill("桌面设置 → 图标包")
-        OrangeText("→", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = colors.textTertiary)
+        OrangeText("→", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = colors.primary)
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -376,7 +376,7 @@ private fun CustomExportIllustration(state: ToastAppState) {
                 OrangeText("或点单枚换图", fontSize = 10.sp, color = colors.textSecondary, maxLines = 1)
             }
         }
-        OrangeText("→", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = colors.textTertiary)
+        OrangeText("→", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = colors.primary)
         Box(
             modifier = Modifier
                 .clip(G2RoundedCornerShape(12.dp))
@@ -412,7 +412,7 @@ private fun ThemeExportIllustration() {
                 MiniMockPill("Magisk")
             }
         }
-        OrangeText("→", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = colors.textTertiary)
+        OrangeText("→", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = colors.primary)
         Column(
             modifier = Modifier
                 .clip(G2RoundedCornerShape(12.dp))
