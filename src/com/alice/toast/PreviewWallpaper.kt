@@ -19,7 +19,8 @@ import kotlin.math.min
 internal enum class PreviewBackdropMode(val prefValue: String, val label: String) {
     SYSTEM("system", "系统壁纸"),
     CUSTOM("custom", "相册壁纸"),
-    PRESET("preset", "默认深蓝");
+    PRESET("preset", "默认深蓝"),
+    LIGHT("light", "浅雾白");
 
     companion object {
         fun fromPref(raw: String?): PreviewBackdropMode =
@@ -175,6 +176,7 @@ internal object PreviewWallpaper {
             PreviewBackdropMode.CUSTOM -> extractBitmapPalette(customBitmap).ifEmpty { readSystemPalette(context) }
             PreviewBackdropMode.SYSTEM -> readSystemPalette(context)
             PreviewBackdropMode.PRESET -> listOf(0xFF4F8FF7.toInt(), 0xFF28B8C8.toInt(), 0xFF8B9DC3.toInt())
+            PreviewBackdropMode.LIGHT -> listOf(0xFF5B8DEF.toInt(), 0xFF38BDF8.toInt(), 0xFF8B5CF6.toInt())
         }
     }
 
