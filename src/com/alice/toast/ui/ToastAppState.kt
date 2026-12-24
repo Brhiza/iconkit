@@ -193,6 +193,8 @@ internal class ToastAppState(
         private set
     var seriesIcons by mutableStateOf(SeriesIcons.EMPTY)
         private set
+    var regionSeries by mutableStateOf(RegionSeries.EMPTY)
+        private set
     var enabledSeries by mutableStateOf(loadEnabledSeries())
         private set
     var toneProfile by mutableStateOf(IconTone.Profile.load(packPrefs))
@@ -525,9 +527,18 @@ internal class ToastAppState(
                 } catch (_: IOException) {
                     SeriesIcons.EMPTY
                 }
+                val loadedRegion = try {
+                    appContext.assets.open(RegionSeries.ASSET_NAME).use { RegionSeries.parse(it) }
+                } catch (_: IOException) {
+                    RegionSeries.EMPTY
+                }
                 for (entry in loadedSeries.entries()) {
                     val baseName = labels["t/${entry.iconId}"] ?: entry.iconId
                     labels.putIfAbsent("r/${entry.targetId}", "$baseName · ${entry.seriesName}系列")
+                }
+                for (re in loadedRegion.entries()) {
+                    val synth = RegionSeries.syntheticId(re.iconId, re.badge)
+                    if (synth != null) labels.putIfAbsent("r/$synth", "${re.label} · ${re.badge}")
                 }
                 val defOrigReady = Product.SMARTISAN && iconLoader.hasOriginalAsset("s_7c5bef4db09e4f29884bbba9eb28469c")
                 runOnMain {
@@ -540,6 +551,7 @@ internal class ToastAppState(
                     officialByPkg = offByPkg
                     keyLabels = labels
                     seriesIcons = loadedSeries
+                    regionSeries = loadedRegion
                     defaultOriginalReady = defOrigReady
                     libraryLoading = false
                 }
@@ -719,10 +731,20 @@ internal class ToastAppState(
     }
 
     fun toggleAllSeries(on: Boolean) {
-        val next = if (on) TreeSet(seriesIcons.groups().map { it.id }) else TreeSet()
+        val allIds = ArrayList(seriesIcons.groups().map { it.id })
+        if (!regionSeries.isEmpty()) allIds.add(RegionSeries.SERIES_ID)
+        val next = if (on) TreeSet(allIds) else TreeSet()
         enabledSeries = next
         packPrefs.edit().putStringSet("enabled_series", HashSet(next)).apply()
         markPendingChanges()
+    }
+
+    fun effectiveSeriesOverrides(): Map<String, String> {
+        val base = LinkedHashMap(seriesIcons.overridesFor(enabledSeries))
+        if (RegionSeries.SERIES_ID in enabledSeries && !regionSeries.isEmpty()) {
+            base.putAll(regionSeries.overridesFor(base))
+        }
+        return base
     }
 
     fun openFeedback(
@@ -1346,7 +1368,7 @@ internal class ToastAppState(
         exportStatus = if (deviceOnly) "正在准备本机应用图标…" else "正在准备完整图库…"
         val choiceSnap = TreeMap(choices)
         val smartisanSnap = Product.SMARTISAN && preferOriginals
-        val seriesSnap = seriesIcons.overridesFor(enabledSeries)
+        val seriesSnap = effectiveSeriesOverrides()
         val toneSnap = toneProfile
         appScope.launch {
             try {
@@ -1384,7 +1406,7 @@ internal class ToastAppState(
         exportStatus = "正在准备图标…"
         val choiceSnap = TreeMap(choices)
         val smartisanSnap = Product.SMARTISAN && preferOriginals
-        val seriesSnap = seriesIcons.overridesFor(enabledSeries)
+        val seriesSnap = effectiveSeriesOverrides()
         val toneSnap = toneProfile
         appScope.launch {
             try {

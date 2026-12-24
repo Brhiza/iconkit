@@ -14,7 +14,7 @@ def common(root):
                 'src/**/*.java', 'src/**/*.kt',
                 'assets/catalog.tsv', 'assets/appfilter.xml', 'assets/aliases.tsv',
                 'assets/launcher-labels.tsv', 'assets/no-launcher.tsv', 'assets/search-aliases.tsv',
-                'assets/series-icons.tsv',
+                'assets/series-icons.tsv', 'assets/region-series.tsv',
                 'design/oem-packages.tsv', 'design/core-apps.tsv', 'design/evidence/*.tsv',
                 'tests/retired.sha256', 'tests/Check*.java', 'tests/test_*.py', 'tests/verify.py',
                 'res/mipmap-anydpi-v26/ic_launcher.xml', 'res/values/styles.xml', 'res/values-night/styles.xml')
