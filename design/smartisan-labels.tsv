@@ -12,7 +12,6 @@ bingdic.android.activity	record	-	https://www.wandoujia.com/apps/241395 | Taobao
 cc.fotoplace.app	record	-	360Category.txt | TaobaoCategory | 360/360-摄影摄像.txt
 cc.huochaihe.app	record	-	https://www.wandoujia.com/apps/6539096 | 360Category.txt | TaobaoCategory | 360/360-影音视听.txt
 cc.iriding.mobile	record	骑记-百万自行车发烧友必备骑行软件	https://www.wandoujia.com/apps/611957 | 360Category.txt | TaobaoCategory | 360/360-运动健康.txt
-cc.kaipao.dongjia	record	-	https://www.wandoujia.com/apps/6605216 | https://app.mi.com/details?id=cc.kaipao.dongjia
 cc.linkmob.chedan	visual	-	https://v2ex.com/t/150856 | 原图与包名
 cc.lvxingjia.android_app.app	record	-	https://www.wandoujia.com/apps/6419845 | 360/360-出行导航.txt
 cc.mingyihui.activity	record	-	https://www.wandoujia.com/apps/1566209
@@ -85,7 +84,6 @@ com.android.dazhihui.classic	record	-	https://www.wandoujia.com/apps/2367105 | 3
 com.android.mobile.diandao	record	点到-上门按摩放松健康调理	https://www.wandoujia.com/apps/6567620 | https://app.mi.com/details?id=com.android.mobile.diandao | taobao/淘宝-健康活动.txt
 com.android.tataufo	record	-	360Category.txt | TaobaoCategory | 360/360-通讯社交.txt
 com.android.zhixing	record	知行	https://www.wandoujia.com/apps/6618787 | 360/360-出行导航.txt
-com.androidesk	record	-	https://www.wandoujia.com/apps/280119 | 360Category.txt | TaobaoCategory | iuni | 360/360-主题壁纸.txt
 com.anguanjia.safe	record	-	https://www.wandoujia.com/apps/280211 | TaobaoCategory | taobao/淘宝-系统工具.txt
 com.anjuke.android.haozu	record	安居客好租	taobao/淘宝-生活休闲.txt
 com.anydo.cal	record	-	https://www.wandoujia.com/apps/2176599 | yingyonghui/实用工具.txt
@@ -286,7 +284,6 @@ com.frego.flashlight	record	-	https://www.wandoujia.com/apps/2174595 | 360Catego
 com.freshideas.airindex	record	在意空气 - 全球空气质量 PM2.5 全国空气质量指数 空气质量指数	https://www.wandoujia.com/apps/253469 | https://play.google.com/store/apps/details?hl=zh_CN&id=com.freshideas.airindex | TaobaoCategory | 360/360-便捷生活.txt
 com.ft	record	-	360/360-新闻阅读.txt
 com.funcity.taxi.passenger	record	-	https://www.wandoujia.com/apps/51047 | 360Category.txt | TaobaoCategory | 360/360-出行导航.txt
-com.funshion.video.mobile	record	-	https://www.wandoujia.com/apps/280441 | 360Category.txt | TaobaoCategory | 360/360-影音视听.txt
 com.g2us.armedwarriors.uc	record	-	https://www.wandoujia.com/apps/2413497
 com.game.FarmGame2.uc	record	-	game/淘宝-网络游戏.txt
 com.game.viewcolor	record	-	https://www.wandoujia.com/apps/6556830
@@ -365,7 +362,6 @@ com.ifanr.android	record	-	https://www.wandoujia.com/apps/1670951 | 360/360-新�
 com.ifeng.fhdt	record	-	360Category.txt | TaobaoCategory | 360/360-影音视听.txt
 com.ifeng.newvideo	record	-	https://www.wandoujia.com/apps/61471 | 360Category.txt | TaobaoCategory | 360/360-影音视听.txt
 com.iflytek.cmcc	record	-	360Category.txt | TaobaoCategory | 360/360-便捷生活.txt
-com.iflytek.ringdiyclient	record	-	https://www.wandoujia.com/apps/27089 | 360Category.txt | TaobaoCategory | 360/360-影音视听.txt
 com.ijinshan.kbatterydoctor	record	-	TaobaoCategory | iuni | taobao/淘宝-系统工具.txt
 com.ijinshan.mguard	record	-	yingyonghui/系统安全.txt
 com.ikea.catalogue.android	record	-	360/360-购物优惠.txt
@@ -512,7 +508,6 @@ com.moliplayer.android	record	-	https://www.wandoujia.com/apps/28773 | 360Catego
 com.momihot.colorfill	record	-	https://www.wandoujia.com/apps/6624092
 com.mop.activity	record	掌上猫扑	https://www.wandoujia.com/apps/42355 | 360Category.txt | TaobaoCategory | iuni | 360/360-通讯社交.txt
 com.moregg.vida	record	-	https://www.wandoujia.com/apps/32447 | TaobaoCategory | taobao/淘宝-通讯社交.txt
-com.mosheng	record	-	https://www.wandoujia.com/apps/6604689 | https://play.google.com/store/apps/details?hl=zh_CN&id=com.mosheng
 com.motionone.afterfocus	record	-	https://www.wandoujia.com/apps/76593 | 360/360-摄影摄像.txt
 com.movier.crazy	record	-	https://www.wandoujia.com/apps/2388319
 com.movier.magicbox	record	-	https://www.wandoujia.com/apps/2050261 | 360Category.txt | TaobaoCategory | 360/360-影音视听.txt
@@ -551,7 +546,6 @@ com.noodlecake.anothercasesolved	record	-	https://www.wandoujia.com/apps/2565075
 com.noodlecake.rsb	record	-	https://www.wandoujia.com/apps/172887 | game/淘宝-飞行射击.txt
 com.noom.walk	record	-	https://www.wandoujia.com/apps/1214159 | TaobaoCategory
 com.nuandao.nuandaoapp	record	-	https://www.wandoujia.com/apps/6432177 | 360/360-购物优惠.txt
-com.nxnresearch	record	-	https://www.wandoujia.com/apps/28519 | 360Category.txt | 360/360-运动健康.txt
 com.ohsame.android	record	-	360Category.txt | TaobaoCategory | taobao/淘宝-通讯社交.txt
 com.omesoft.firstaid	record	-	https://www.wandoujia.com/apps/27105 | iuni | 360/360-运动健康.txt
 com.openet.hotel.view	record	鹰漠旅行	https://www.wandoujia.com/apps/44285 | TaobaoCategory | iuni | 360/360-出行导航.txt
@@ -577,7 +571,6 @@ com.podinns.android	record	布丁酒店	https://www.wandoujia.com/apps/2295433 |
 com.pokercity.ddz	record	-	iuni | game/淘宝-扑克棋牌.txt
 com.privatekitchen.huijia	record	-	https://www.wandoujia.com/apps/6527594 | 360/360-便捷生活.txt
 com.puntek.calculator	record	超级计算器	https://www.wandoujia.com/apps/5927051 | 360/360-便捷生活.txt
-com.puscene.client	record	-	360Category.txt | TaobaoCategory | 360/360-便捷生活.txt
 com.putao.live	record	-	https://www.wandoujia.com/apps/6567562 | 360Category.txt | 360/360-便捷生活.txt
 com.pybeta.daymatter	record	倒数日	https://www.wandoujia.com/apps/77301 | TaobaoCategory | 360/360-便捷生活.txt
 com.qihoo.antivirus	record	-	360/360-系统安全.txt

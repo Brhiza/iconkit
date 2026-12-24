@@ -17,8 +17,6 @@ com.acp.main	com.acp.main.BootUI	iuni
 com.aibang.abbus.bus	com.aibang.abbus.bus.BootActivity	iuni
 com.amazon.mShop.android	com.amazon.mShop.home.HomeActivity	arc,delta
 com.android.cheyooh	com.android.cheyooh.activity.LoadingActivity	iuni
-com.androidesk	com.adesk.picasso.view.MainActivity	iuni,mist
-com.androidesk	com.androidesk.Androidesk	iuni
 com.app.hero.ui	com.app.hero.ui.MainActivity	iuni
 com.askfm	com.askfm.welcome.SplashScreenActivity	delta
 com.astrill.astrillvpn	com.astrill.astrillvpn.LogicCoreActivity	arc
@@ -66,7 +64,6 @@ com.fone.player	com.fone.player.Loading	iuni
 com.forthblue.pool	com.forthblue.pool.Main	arc
 com.foursquare.robin	com.foursquare.robin.activities.MainActivity	delta,lawn
 com.freshideas.airindex	com.freshideas.airindex.MainActivity	mist
-com.funshion.video.mobile	com.funshion.video.mobile.activity.StartActivity	iuni
 com.gau.go.launcherex.gowidget.weatherwidget	com.gau.go.launcherex.gowidget.framework.GoWidgetActivity	iuni
 com.google.android.apps.inbox	com.google.android.apps.bigtop.activities.InitActivity	delta
 com.google.android.apps.inbox	com.google.android.apps.bigtop.activities.MainActivity	delta
@@ -152,7 +149,6 @@ com.outfit7.talkingtom2free	com.outfit7.talkingtom2.Main	arc
 com.outfit7.talkingtom2free	com.outfit7.talkingtom2.SplashActivity	arc
 com.path	com.path.activities.EntryPointActivity	delta
 com.pokercity.ddz	com.pokercity.lobby.lobby	iuni
-com.puscene.client	com.puscene.client.activity.WelcomeActivity_	mist
 com.qihoo.antivirus	com.qihoo.antivirus.ui.index.AppEnterActivity	mist
 com.qihoo360.contacts	com.qihoo360.contacts.ui.MainActivity	iuni
 com.qyer.android.jinnang	com.qyer.android.jinnang.activity.launcher.SplashActivity	mist
@@ -540,7 +536,6 @@ com.ifanr.android	com.ifanr.android.view.activity.SplashActivity	xml_9bf1e5f454
 com.ifeng.fhdt	com.ifeng.fhdt.activity.StartActivity	apk,xml_9bf1e5f454
 com.ifeng.newvideo	com.ifeng.newvideo.ui.ActivitySplash	apk,xml_06ae5a1b4e,xml_4e6b4556f8
 com.iflytek.cmcc	com.iflytek.viafly.SplashActivity	apk,xml_0646180f7d,xml_06ae5a1b4e,xml_143cbe9c87,xml_3ab57c0e94
-com.iflytek.ringdiyclient	com.iflytek.ui.SplashActivity	apk,xml_06ae5a1b4e,xml_1933c56c6c
 com.ikea.catalogue.android	com.ikea.catalogue.android.Splash	apk
 com.ilegendsoft.mercury	com.ilegendsoft.mercury.ui.activities.SplashActivity	apk
 com.ilongyuan.implosion.uc	com.ilongyuan.implosion.uc.GameActivity	xml_20966b3a9c
@@ -641,7 +636,6 @@ com.moji.camera	com.moji.camera.SplashActivity	apk
 com.moliplayer.android	com.moliplayer.android.activity.LauncherActivity	xml_06ae5a1b4e
 com.moliplayer.android	com.moliplayer.android.activity.MReliPlayerActivity	apk
 com.moregg.vida	com.moregg.vida.v2.activities.SplashActivity	apk
-com.mosheng	com.mosheng.view.activity.AppStartViewPager	xml_06ae5a1b4e
 com.movier.magicbox	com.movier.magicbox.UI.act.WelcomeActivity	apk
 com.movingstudio.misswind	com.movingstudio.misswind.PuzzleNumbers	apk
 com.mrocker.cheese	com.mrocker.cheese.ui.activity.splash.SplashActivity	apk,xml_06ae5a1b4e
@@ -669,8 +663,6 @@ com.niting.app	com.niting.app.AppStart	apk
 com.noodlecake.rsb	com.apportable.activity.VerdeActivity	apk
 com.noom.walk	com.noom.walk.HomeActivity	apk
 com.nuandao.nuandaoapp	com.nuandao.nuandaoapp.activities.MainActivity	apk
-com.nxnresearch	com.nxnresearch.activity.FirstPage	apk
-com.nxnresearch	com.nxnresearch.activitys.FirstActivity	xml_20966b3a9c
 com.ohsame.android	com.ohsame.android.activity.NewHomepageActivity	apk,xml_06ae5a1b4e,xml_9bf1e5f454
 com.ohsame.android	com.ohsame.android.activity.WelcomeActivity	xml_0646180f7d,xml_3ab57c0e94
 com.openpos.android.openpos	com.openpos.android.openpos.OpenPos	apk
@@ -972,7 +964,6 @@ wind.android	wind.android.WindStartAppSplash	apk
 wind.deposit	wind.deposit.SplashActivity	apk
 wlm.com.mm.ui	wlm.com.mm.ui.LogoActivity	apk
 air.e2applets.ironpants	com.unity3d.player.UnityPlayerActivity	apk
-cc.kaipao.dongjia	cc.kaipao.dongjia.app.boot.BootActivity	apk
 cn.com.mujipassport.android.app	cn.com.mujipassport.android.app.activity.SplashAgreementActivity_	apk
 cn.tagux.wood_joints	cn.tagux.myshare.MainActivity	apk
 com.ancientec.himacau	com.ancientec.himacau.MainActivity	apk
