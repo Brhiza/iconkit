@@ -219,10 +219,11 @@ class CheckThemes {
         hyperSrc.put("com.android.calendar", "cal");
         hyperSrc.put("com.miui.supermarket", "explicit_market");
         LinkedHashMap<String, String> mtzExpanded = ThemeArchive.expandAliases(ThemeArchive.Format.MTZ, hyperSrc);
-        check(mtzExpanded.size() == 33, "HyperOS 应补齐 17 个缺失别名并保留显式映射，实际 " + mtzExpanded.size());
+        check(mtzExpanded.size() == 34, "HyperOS 应补齐 18 个缺失别名并保留显式映射，实际 " + mtzExpanded.size());
         check("explicit_market".equals(mtzExpanded.get("com.miui.supermarket")), "已有显式别名不应被覆盖");
         check("weather".equals(mtzExpanded.get("com.miui.weather"))
                 && "sec".equals(mtzExpanded.get("com.miui.securitycenter"))
+                && "sec".equals(mtzExpanded.get("com.miui.securitycenter.Main"))
                 && "dial".equals(mtzExpanded.get("com.android.phone"))
                 && "dial".equals(mtzExpanded.get("com.android.providers.contacts.CallLogProvider"))
                 && "contacts".equals(mtzExpanded.get("com.android.providers.contacts"))
@@ -235,7 +236,7 @@ class CheckThemes {
                 ThemeArchive.Format.MTZ, Map.of("com.android.thememanager", "theme_fb"));
         check("theme_fb".equals(themeRev.get("com.miui.themestore")), "com.android.thememanager 应反向补齐 com.miui.themestore");
         check(ThemeArchive.expandAliases(ThemeArchive.Format.MTZ, mtzExpanded).equals(mtzExpanded), "HyperOS 别名扩展须幂等");
-        check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK, hyperSrc).size() == 33, "MAGISK 应扩展 HyperOS 别名");
+        check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK, hyperSrc).size() == 34, "MAGISK 应扩展 HyperOS 别名");
         check(ThemeArchive.expandAliases(ThemeArchive.Format.MAGISK_VIVO, hyperSrc).size() == hyperSrc.size(),
                 "MAGISK_VIVO 不应扩展 HyperOS 别名");
         check(ThemeArchive.expandAliases(ThemeArchive.Format.ZIP, hyperSrc).size() == hyperSrc.size(),
@@ -324,7 +325,11 @@ class CheckThemes {
                 && "resolved_icon891a20f7".equals(hyperNew.get("com.miui.cloudservice"))
                 && "resolved_icon891a20f7".equals(hyperNew.get("com.miui.micloudsync"))
                 && "resolved_icon891a20f7".equals(hyperNew.get("com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"))
-                && "resolved_iconfe909574".equals(hyperNew.get("com.xiaomi.gamecenter")),
+                && "resolved_iconfe909574".equals(hyperNew.get("com.xiaomi.gamecenter"))
+                && "resolved_toast_mail_2b18067efe".equals(hyperNew.get("com.android.updater"))
+                && "resolved_icon8a44bb5f".equals(hyperNew.get("com.mi.misupport"))
+                && "resolved_icon5fe0b167".equals(hyperNew.get("com.miui.mishare.connectivity"))
+                && "resolved_toast_moto_connect".equals(hyperNew.get("com.xiaomi.mirror")),
                 "HyperOS 新增别名与级联兜底异常: " + hyperNew);
 
         LinkedHashMap<String, String> hwNew = ThemeArchive.expandAliases(
@@ -339,7 +344,11 @@ class CheckThemes {
                 && "resolved_icon9c1e1240".equals(hwNew.get("com.hihonor.ar.measure"))
                 && "resolved_iconfe909574".equals(hwNew.get("com.huawei.gamebox"))
                 && "resolved_iconfe909574".equals(hwNew.get("com.hihonor.gamecenter"))
-                && "resolved_icon891a20f7".equals(hwNew.get("com.hihonor.hncloud")),
+                && "resolved_iconfe909574".equals(hwNew.get("com.huawei.gamebox.global"))
+                && "resolved_icon891a20f7".equals(hwNew.get("com.hihonor.hncloud"))
+                && "resolved_icon891a20f7".equals(hwNew.get("com.huawei.hicloud"))
+                && "resolved_app_databackup_foss".equals(hwNew.get("com.huawei.KoBackup"))
+                && "resolved_app_databackup_foss".equals(hwNew.get("com.hihonor.KoBackup")),
                 "HWT 新增别名与兜底异常: " + hwNew);
 
         LinkedHashMap<String, String> colorNew = ThemeArchive.expandAliases(
