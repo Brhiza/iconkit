@@ -13,7 +13,7 @@
         <intent><action android:name="com.anddoes.launcher.THEME"/></intent>
         <intent><action android:name="com.gau.go.launcherex.theme"/></intent>
     </queries>
-    <application android:label="吐司轻拟物图标包" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" android:resizeableActivity="true">
+    <application android:label="吐司轻拟物" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" android:resizeableActivity="true">
         <activity android:name="com.alice.toast.UpdateActivity" android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"/>
         <provider android:name="com.alice.toast.UpdateProvider" android:authorities="com.alice.toast.light.updates"
