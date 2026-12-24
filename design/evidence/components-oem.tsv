@@ -429,3 +429,7 @@ iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.
 iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.DownloadList	既有下载管理组件，修正功能分类	oem-20261218
 iconfe8ae709	com.android.providers.downloads.ui	com.android.providers.downloads.ui.GnDownloadTabActivity	既有下载管理组件，修正功能分类	oem-20261218
 iconfe8ae709	com.jide.remixos.downloadsui	com.jide.remixos.downloadsui.JideDownloadStarter	既有下载管理组件，修正功能分类	oem-20261218
+app_vivo_moodcube	com.vivo.moodcube	com.vivo.moodcube.MainEmptyActivity	iqoo11s 系统 APK 实测提取（2.0.1.140）· 变形器	oem-20261224
+app_vivo_origin_player	com.vivo.musicwidgetmix	com.vivo.musicwidgetmix.MainActivity	iqoo11s 系统 APK 实测提取（4.0.3.5）· 原子随身听	oem-20261224
+icona9504baa	com.vivo.gamecube	com.vivo.gamecube.GameCubeMainActivity	iqoo11s 系统 APK 实测提取（12.0.06.04）· 游戏魔盒复用游戏空间	oem-20261224
+toast_vivo_car	com.vivo.carlauncher	com.vivo.carlauncher.activity.CarLauncherActivity	iqoo11s 系统 APK 实测提取（4.0.2.3）· 车载launcher复用vivo智能车载	oem-20261224

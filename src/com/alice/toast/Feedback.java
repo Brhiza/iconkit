@@ -109,7 +109,7 @@ final class Feedback {
             if (info.applicationInfo != null) {
                 item.put("应用名称", String.valueOf(info.applicationInfo.loadLabel(pm)));
             }
-            ActivityInfo activity = pm.getActivityInfo(component, 0);
+            ActivityInfo activity = pm.getActivityInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS);
             if (activity.targetActivity != null) item.put("别名目标", activity.targetActivity);
         } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {}
         return item;
@@ -117,20 +117,25 @@ final class Feedback {
 
     private static Drawable launcherIcon(PackageManager pm, ComponentName component, JSONObject item)
             throws PackageManager.NameNotFoundException, JSONException {
-        ActivityInfo info = pm.getActivityInfo(component, 0);
-        int id = info.getIconResource();
-        if (id != 0) {
-            try {
-                Drawable icon = pm.getResourcesForApplication(info.applicationInfo)
-                        .getDrawableForDensity(id, DisplayMetrics.DENSITY_XXXHIGH, null);
-                if (icon != null) {
-                    item.put("图标来源", info.icon != 0 ? "启动组件资源" : "应用资源");
-                    return icon;
-                }
-            } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {}
+        try {
+            ActivityInfo info = pm.getActivityInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS);
+            int id = info.getIconResource();
+            if (id != 0) {
+                try {
+                    Drawable icon = pm.getResourcesForApplication(info.applicationInfo)
+                            .getDrawableForDensity(id, DisplayMetrics.DENSITY_XXXHIGH, null);
+                    if (icon != null) {
+                        item.put("图标来源", info.icon != 0 ? "启动组件资源" : "应用资源");
+                        return icon;
+                    }
+                } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {}
+            }
+            item.put("图标来源", "系统加载，可能受主题影响");
+            return info.loadIcon(pm);
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            item.put("图标来源", "应用图标（非标准入口）");
+            return pm.getApplicationIcon(component.getPackageName());
         }
-        item.put("图标来源", "系统加载，可能受主题影响");
-        return info.loadIcon(pm);
     }
 
     private static byte[] readComponentIcon(PackageManager pm, ComponentName component, JSONObject item) {
