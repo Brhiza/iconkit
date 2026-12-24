@@ -10,6 +10,8 @@ BACKDROP_DEFAULT_STYLES = frozenset({'glass', 'toast', 'sugar', 'voxel', 'light'
 DEFAULT_ORIGINALS_LABEL = '锤子原版'
 DEFAULT_ORIGINALS_COPYRIGHT = '锤子原版图标版权归锤子科技所有'
 RELEASE_MODES = frozenset({'full', 'on_demand'})
+TIERS = frozenset({'release', 'developing'})
+ORIGINALS_MODES = frozenset({'none', 'smartisan', 'custom'})
 
 
 class Product:
@@ -17,10 +19,13 @@ class Product:
         self.root = Path(root).resolve()
         config = json.loads((self.root/'pack.json').read_text(encoding='utf-8'))
         required = {'style', 'updates', 'grade'}
-        optional = {'smartisan', 'backdrop', 'release_mode', 'originals_label', 'originals_copyright'}
+        optional = {
+            'smartisan', 'backdrop', 'release_mode', 'originals_label', 'originals_copyright',
+            'tier', 'webp_quality', 'originals_mode',
+        }
         keys = set(config)
         if not required <= keys or not keys <= (required | optional) or type(config['grade']) is not bool:
-            raise ValueError('pack.json 必须指定 style、updates 和布尔值 grade（可选 smartisan、backdrop、release_mode、originals_label、originals_copyright）')
+            raise ValueError('pack.json 必须指定 style、updates 和布尔值 grade（可选 smartisan、backdrop、release_mode、originals_label、originals_copyright、tier、webp_quality、originals_mode）')
         if 'smartisan' in config and type(config['smartisan']) is not bool:
             raise ValueError('pack.json 中 smartisan 必须为布尔值')
         if 'backdrop' in config and type(config['backdrop']) is not bool:
@@ -31,15 +36,31 @@ class Product:
         release_mode = config.get('release_mode', 'full')
         if release_mode not in RELEASE_MODES:
             raise ValueError('pack.json 中 release_mode 仅允许 full 或 on_demand')
+        tier = config.get('tier')
+        if tier is not None and tier not in TIERS:
+            raise ValueError('pack.json 中 tier 仅允许 release 或 developing')
+        webp_quality = config.get('webp_quality', 92)
+        if type(webp_quality) is not int or not (60 <= webp_quality <= 100):
+            raise ValueError('pack.json 中 webp_quality 必须为 60..100 的整数')
+        originals_mode = config.get('originals_mode')
+        if originals_mode is not None and originals_mode not in ORIGINALS_MODES:
+            raise ValueError('pack.json 中 originals_mode 仅允许 none、smartisan 或 custom')
         self.style = config['style']
         self.updates = config['updates']
         self.grade = config['grade']
-        self.smartisan = config.get('smartisan', self.style in SMARTISAN_DEFAULT_STYLES)
+        self.webp_quality = webp_quality
+        self.smartisan = (
+            originals_mode != 'none'
+            if originals_mode is not None
+            else config.get('smartisan', self.style in SMARTISAN_DEFAULT_STYLES)
+        )
         self.backdrop = config.get('backdrop', self.style in BACKDROP_DEFAULT_STYLES)
         self.originals_label = config.get('originals_label', DEFAULT_ORIGINALS_LABEL).strip()
         self.originals_copyright = config.get('originals_copyright', DEFAULT_ORIGINALS_COPYRIGHT).strip()
         self.release_mode = release_mode
         self.on_demand = release_mode == 'on_demand'
+        self._explicit_tier = tier
+        self._explicit_originals_mode = originals_mode
         if self.style == 'toast' and self.on_demand:
             raise ValueError('基础主包 toast 不能设置为 on_demand 模式')
         if not re.fullmatch('[a-z][a-z0-9_]*', self.style) or not re.fullmatch('[a-z0-9][a-z0-9-]*', self.updates):
@@ -64,10 +85,17 @@ class Product:
         if {p.get(NS+'authorities') for p in app.findall('provider')} != {
                 self.package+'.'+suffix for suffix in ('updates','feedback','icons')}:
             raise ValueError('内容提供器与应用包名不一致')
+        self.tier = self._explicit_tier if self._explicit_tier is not None else ('developing' if '-dev' in self.version else 'release')
+        if self._explicit_originals_mode is not None:
+            self.originals_mode = self._explicit_originals_mode
+        elif not self.smartisan:
+            self.originals_mode = 'none'
+        elif self.style not in SMARTISAN_DEFAULT_STYLES and self._has_custom_originals_table():
+            self.originals_mode = 'custom'
+        else:
+            self.originals_mode = 'smartisan'
 
-    def has_custom_originals(self):
-        if not self.smartisan or self.style in SMARTISAN_DEFAULT_STYLES:
-            return False
+    def _has_custom_originals_table(self):
         table = self.root / 'design/originals.tsv'
         if not table.is_file():
             return False
@@ -76,12 +104,15 @@ class Product:
             for line in table.read_text(encoding='utf-8').splitlines()
         )
 
+    def has_custom_originals(self):
+        return self.originals_mode == 'custom'
+
     def has_originals_data(self):
-        if not self.smartisan:
+        if self.originals_mode == 'none':
             return False
+        if self.originals_mode == 'custom':
+            return self._has_custom_originals_table()
         if self.style in SMARTISAN_DEFAULT_STYLES:
-            return True
-        if self.has_custom_originals():
             return True
         sm_table = self.root / 'design/smartisan.tsv'
         if not sm_table.is_file():

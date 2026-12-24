@@ -122,9 +122,11 @@ internal fun SystemPackagesPage(
     }
 
     val allPackages = state.systemPackages.orEmpty()
+    val launcherIds = remember(state.apps) { state.apps?.entries?.mapTo(HashSet()) { it.id }.orEmpty() }
+    val actsCache = remember { mutableStateMapOf<String, List<CustomUiApps.ActivityEntry>>() }
     val q = query.trim().lowercase(Locale.ROOT)
     val hiddenCount = remember(allPackages) {
-        allPackages.count { it.isSystem && !it.hasLauncherEntry && it.activities.isNotEmpty() }
+        allPackages.count { it.isSystem && !it.hasLauncherEntry }
     }
     val sysCount = remember(allPackages) { allPackages.count { it.isSystem } }
     val tabs = listOf("隐藏 $hiddenCount", "系统 $sysCount", "全部 ${allPackages.size}")
@@ -132,7 +134,7 @@ internal fun SystemPackagesPage(
     val shownPackages = remember(allPackages, tabIndex, q) {
         allPackages.filter { pkg ->
             val tabMatch = when (tabIndex) {
-                0 -> pkg.isSystem && !pkg.hasLauncherEntry && pkg.activities.isNotEmpty()
+                0 -> pkg.isSystem && !pkg.hasLauncherEntry
                 1 -> pkg.isSystem
                 else -> true
             }
@@ -218,7 +220,7 @@ internal fun SystemPackagesPage(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    PackageIconImage(pkg.packageName, 40.dp)
+                                    PackageIconImage(state.iconLoader, pkg.packageName, 40.dp)
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         OrangeText(
                                             text = pkg.label,
@@ -241,7 +243,11 @@ internal fun SystemPackagesPage(
                                                 pkg.isSystem -> OrangeTag("系统", tone = OrangeTagTone.Neutral)
                                                 pkg.hasLauncherEntry -> OrangeTag("已有桌面入口", tone = OrangeTagTone.Success)
                                             }
-                                            OrangeTag("${pkg.activities.size} 入口", tone = OrangeTagTone.Neutral)
+                                            val loadedActs = actsCache[pkg.packageName] ?: pkg.activities
+                                            OrangeTag(
+                                                if (loadedActs != null) "${loadedActs.size} 入口" else "展开查看入口",
+                                                tone = OrangeTagTone.Neutral,
+                                            )
                                         }
                                     }
                                     if (isExpanded) {
@@ -256,11 +262,22 @@ internal fun SystemPackagesPage(
                                     enter = expandVertically() + fadeIn(),
                                     exit = shrinkVertically() + fadeOut(),
                                 ) {
-                                    val filteredActs = remember(pkg.activities, q) {
+                                    LaunchedEffect(pkg.packageName) {
+                                        if (actsCache[pkg.packageName] == null) {
+                                            val loaded = withContext(Dispatchers.IO) {
+                                                CustomUiApps.loadPackageActivities(ctx, pkg.packageName, pkg.label, launcherIds)
+                                            }
+                                            pkg.activities = loaded
+                                            actsCache[pkg.packageName] = loaded
+                                        }
+                                    }
+                                    val acts = actsCache[pkg.packageName] ?: pkg.activities
+                                    val filteredActs = remember(acts, q) {
+                                        val base = acts.orEmpty()
                                         val list = if (q.isEmpty() || pkg.label.lowercase(Locale.ROOT).contains(q) || pkg.packageName.lowercase(Locale.ROOT).contains(q)) {
-                                            pkg.activities
+                                            base
                                         } else {
-                                            pkg.activities.filter {
+                                            base.filter {
                                                 it.className.lowercase(Locale.ROOT).contains(q) || it.label.lowercase(Locale.ROOT).contains(q)
                                             }
                                         }
@@ -273,7 +290,13 @@ internal fun SystemPackagesPage(
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         OrangeDivider()
-                                        if (filteredActs.isEmpty()) {
+                                        if (acts == null) {
+                                            OrangeText(
+                                                text = "正在读取应用组件入口…",
+                                                fontSize = 12.sp,
+                                                color = colors.textSecondary,
+                                            )
+                                        } else if (filteredActs.isEmpty()) {
                                             OrangeText(
                                                 text = "未声明可见 Activity，可点击下方手动输入启动类。",
                                                 fontSize = 12.sp,
@@ -342,7 +365,7 @@ internal fun SystemPackagesPage(
                                                     }
                                                 }
                                             }
-                                            if (pkg.activities.size > 60) {
+                                            if ((acts?.size ?: 0) > 60) {
                                                 OrangeText(
                                                     text = "仅显示前 60 个入口，可输入类名关键词过滤。",
                                                     fontSize = 11.sp,
@@ -431,12 +454,12 @@ internal fun SystemPackagesPage(
 }
 
 @Composable
-private fun PackageIconImage(packageName: String, size: Dp) {
+private fun PackageIconImage(loader: IconLoader, packageName: String, size: Dp) {
     val ctx = LocalContext.current
-    val bmp by produceState<Bitmap?>(initialValue = null, packageName) {
-        value = withContext(Dispatchers.IO) {
-            CustomUiApps.loadPackageDrawable(ctx, packageName)?.let { d ->
-                runCatching { LocalIcons.render(d, 96) }.getOrNull()
+    val bmp by produceState<Bitmap?>(initialValue = loader.getCachedLauncherIcon("pkg:$packageName", 96), packageName) {
+        if (value == null) {
+            value = withContext(Dispatchers.IO) {
+                loader.loadPackageIconSync(ctx, packageName, 96)
             }
         }
     }
