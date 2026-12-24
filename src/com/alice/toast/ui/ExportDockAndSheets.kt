@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -599,6 +600,216 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
                 }
             } else {
                 gridContent()
+            }
+        }
+    }
+}
+
+/** Reverse picker sheet: assign any library icon directly to an installed app. */
+@Composable
+internal fun AssignToAppSheet(state: ToastAppState) {
+    val target = state.assignIconTarget ?: return
+    val colors = OrangeTheme.colors
+    val prefer = Product.SMARTISAN && state.preferOriginals
+    var query by remember(target.iconKey) { mutableStateOf("") }
+    var pendingOnly by remember(target.iconKey) { mutableStateOf(false) }
+
+    LaunchedEffect(target.iconKey) { state.ensureAppsLoaded() }
+
+    val q = query.trim().lowercase(Locale.ROOT)
+    val loaded = state.apps
+    val apps = remember(loaded, state.choices, prefer, pendingOnly, q) {
+        if (loaded == null) emptyList()
+        else loaded.entries.asSequence()
+            .filter { !loaded.stale.contains(it.id) }
+            .filter { app ->
+                val saved = app.id in state.choices
+                (!pendingOnly || app.needsAdaptation(saved, prefer)) &&
+                    (q.isEmpty() || app.keywords.contains(q))
+            }
+            .sortedBy { app ->
+                val saved = app.id in state.choices
+                if (app.needsAdaptation(saved, prefer)) 0 else 1
+            }
+            .toList()
+    }
+    val targetBackdrop = state.effectiveBackdropFor(target.iconKey)
+    val targetTone = state.effectiveToneFor(target.iconKey)
+    val targetGlass = state.needsDarkPreviewFor(target.iconKey)
+
+    OrangeBottomSheet(
+        visible = true,
+        onDismissRequest = { state.assignIconTarget = null },
+        title = "指派给本机应用",
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(G2RoundedCornerShape(14.dp))
+                .background(colors.pageBackground)
+                .border(1.dp, colors.textPrimary.copy(alpha = 0.08f), G2RoundedCornerShape(14.dp))
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .then(if (targetGlass) Modifier.clip(G2RoundedCornerShape(11.dp)) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (targetGlass) {
+                    GlassShowcaseSurface(
+                        state = state,
+                        allowLiveWindow = false,
+                        modifier = Modifier.matchParentSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ToastIconImage(
+                            loader = state.iconLoader,
+                            key = target.iconKey,
+                            tone = targetTone,
+                            size = 38.dp,
+                            backdrop = targetBackdrop,
+                        )
+                    }
+                } else {
+                    ToastIconImage(
+                        loader = state.iconLoader,
+                        key = target.iconKey,
+                        tone = targetTone,
+                        size = 42.dp,
+                        backdrop = targetBackdrop,
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                OrangeText(
+                    text = target.iconLabel,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                OrangeText(
+                    text = "点选下方应用即可替换图标（待适配已置顶）",
+                    fontSize = 11.sp,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        OrangeSearchBar(
+            query = query,
+            onQueryChange = { query = it },
+            placeholder = "搜索应用名或包名",
+            useGlass = false,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OrangeChip(
+                label = "全部",
+                selected = !pendingOnly,
+                minHeight = 30.dp,
+                onClick = { pendingOnly = false },
+            )
+            OrangeChip(
+                label = "仅待适配",
+                selected = pendingOnly,
+                minHeight = 30.dp,
+                onClick = { pendingOnly = true },
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+
+        when {
+            state.appsLoading -> {
+                Box(modifier = Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
+                    OrangeText("正在读取手机应用…", fontSize = 13.sp, color = colors.textSecondary)
+                }
+            }
+            state.appsError != null -> {
+                Box(modifier = Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OrangeText(state.appsError.orEmpty(), fontSize = 13.sp, color = colors.textSecondary)
+                        OrangeChip(label = "重新扫描", minHeight = 30.dp, onClick = { state.ensureAppsLoaded(force = true) })
+                    }
+                }
+            }
+            apps.isEmpty() -> {
+                Box(modifier = Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
+                    OrangeText(
+                        text = if (pendingOnly) "没有待适配应用" else "没有找到匹配应用",
+                        fontSize = 13.sp,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().height(320.dp).orangeOverScroll(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    contentPadding = PaddingValues(bottom = 8.dp),
+                ) {
+                    items(apps, key = { it.id }) { app ->
+                        val saved = app.id in state.choices
+                        val currentKey = if (saved) state.choices[app.id] else app.key(prefer, state.enabledSeries)
+                        val needs = app.needsAdaptation(saved, prefer)
+                        OrangeCard(
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                            onClick = {
+                                state.assignIconTarget = null
+                                state.saveChoice(
+                                    key = target.iconKey,
+                                    targetOverride = app.id,
+                                    successMessage = "已将「${target.iconLabel}」应用到「${app.label}」",
+                                )
+                            },
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                AppEntryIcon(
+                                    state = state,
+                                    app = app,
+                                    key = currentKey,
+                                    tone = state.effectiveToneFor(currentKey),
+                                    plainSize = 38.dp,
+                                    showcaseSize = 42.dp,
+                                    showcaseCorner = 11.dp,
+                                    showcaseIconSize = 34.dp,
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    OrangeText(
+                                        text = app.label,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    OrangeText(
+                                        text = app.id,
+                                        fontSize = 11.sp,
+                                        color = colors.textSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                when {
+                                    currentKey == target.iconKey -> OrangeTag("当前", tone = OrangeTagTone.Primary)
+                                    needs -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
+                                    saved -> OrangeTag("已自选", tone = OrangeTagTone.Primary)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

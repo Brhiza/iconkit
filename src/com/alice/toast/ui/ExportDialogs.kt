@@ -152,7 +152,7 @@ internal fun RedrawSheet(state: ToastAppState) {
                     style = OrangeButtonStyle.Primary,
                     modifier = Modifier.weight(1.1f),
                 ) {
-                    OrangeText("直接发邮件", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                    OrangeText("去一键反馈", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -383,7 +383,47 @@ internal fun AppDialogs(state: ToastAppState) {
         } else null,
         scrollable = true,
     ) {
-        OrangeText(exportRes?.message.orEmpty(), fontSize = 14.sp, color = OrangeTheme.colors.textPrimary)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            OrangeText(exportRes?.message.orEmpty(), fontSize = 14.sp, color = OrangeTheme.colors.textPrimary)
+            if (isFeedbackZip && exportRes != null && exportRes.sentRedrawKeys.isNotEmpty()) {
+                val remainingKeys = exportRes.sentRedrawKeys.filter { k -> state.redrawItems.any { it.key() == k } }
+                if (remainingKeys.isNotEmpty()) {
+                    OrangeButton(
+                        onClick = {
+                            state.removeRedraws(remainingKeys)
+                            state.toast("已清空 ${remainingKeys.size} 条重绘记录")
+                        },
+                        style = OrangeButtonStyle.Secondary,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        OrangeText(
+                            text = "清空本次已导出的 ${remainingKeys.size} 条重绘记录",
+                            color = OrangeTheme.colors.buttonGrayText,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    OrangeDialog(
+        visible = state.showClearAllChoicesConfirm && state.choices.isNotEmpty(),
+        onDismissRequest = { state.showClearAllChoicesConfirm = false },
+        title = "恢复全部自选图标？",
+        confirmText = "全部恢复默认",
+        onConfirm = {
+            state.showClearAllChoicesConfirm = false
+            state.clearAllChoices()
+        },
+        dismissText = "取消",
+        onDismiss = { state.showClearAllChoicesConfirm = false },
+    ) {
+        OrangeText(
+            text = "将清除全部 ${state.choices.size} 项手动替换（含本地导入图标），恢复为默认匹配图标。\n\n全局外观、底板、大小、单枚调色和配方不会受到影响。",
+            fontSize = 14.sp,
+            color = OrangeTheme.colors.textPrimary,
+        )
     }
 
     val updateData = state.updateDialogData

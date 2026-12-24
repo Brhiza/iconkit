@@ -671,6 +671,39 @@ private fun MyAppsContent(
                             }
                         }
 
+                        if (state.appsFilter == AppsFilter.CUSTOM && choices.isNotEmpty() && !multiSelect) {
+                            item(key = "custom_clear_cta") {
+                                OrangeCard(
+                                    containerColor = colors.destructive.copy(alpha = 0.08f),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        OrangeText(
+                                            text = "已自定义 ${choices.size} 款应用图标",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.textPrimary,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        OrangeButton(
+                                            onClick = { state.showClearAllChoicesConfirm = true },
+                                            enabled = !state.exportBusy,
+                                            style = OrangeButtonStyle.Destructive,
+                                            minHeight = 32.dp,
+                                            cornerRadius = 10.dp,
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                        ) {
+                                            OrangeText("全部恢复默认", fontSize = 12.sp, color = colors.destructive, fontWeight = FontWeight.SemiBold)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         items(visible, key = { it.id }) { app ->
                             val saved = app.id in choices
                             val seriesHit = !saved && app.isSeriesReplaced(state.enabledSeries)

@@ -105,6 +105,7 @@ data class ToastIconEntry(
 }
 
 data class SingleToneTarget(val key: String, val label: String)
+data class AssignIconTarget(val iconKey: String, val iconLabel: String)
 data class RedrawTarget(val iconId: String, val iconName: String, val component: String, val appLabel: String)
 @Immutable
 internal data class IconVariantOption(val key: String, val label: String)
@@ -129,6 +130,7 @@ data class ExportResultState(
     val isFeedbackZip: Boolean = false,
     val savedUri: Uri? = null,
     val savedMime: String? = null,
+    val sentRedrawKeys: List<String> = emptyList(),
 )
 
 internal class ToastAppState(
@@ -214,6 +216,8 @@ internal class ToastAppState(
     var hasPendingChanges by mutableStateOf(packPrefs.getBoolean("pending_export_changes", false))
         private set
     var quickPickerTarget by mutableStateOf<CustomUiApps.Entry?>(null)
+    var assignIconTarget by mutableStateOf<AssignIconTarget?>(null)
+    var showClearAllChoicesConfirm by mutableStateOf(false)
     var showExportSheet by mutableStateOf(false)
     var showSeriesSheet by mutableStateOf(false)
     var showAppearanceRecipeSheet by mutableStateOf(false)
@@ -260,6 +264,7 @@ internal class ToastAppState(
 
     // Feedback & SAF pending targets (persisted across Activity recreation)
     var pendingFeedbackFile: File? = null
+    var pendingFeedbackRedrawKeys: List<String> = emptyList()
     var pendingImportTargetId: String? = null
     var pendingImportTargetLabel: String? = null
     var pendingExportFormat: ExportDialog? = null
@@ -276,6 +281,9 @@ internal class ToastAppState(
         pendingImportTargetId?.let { outState.putString("pending_import_id", it) }
         pendingImportTargetLabel?.let { outState.putString("pending_import_label", it) }
         pendingFeedbackFile?.takeIf { it.isFile }?.let { outState.putString("pending_feedback_path", it.absolutePath) }
+        if (pendingFeedbackRedrawKeys.isNotEmpty()) {
+            outState.putStringArrayList("pending_feedback_redraws", ArrayList(pendingFeedbackRedrawKeys))
+        }
     }
 
     fun restorePendingState(inState: Bundle) {
@@ -288,6 +296,7 @@ internal class ToastAppState(
         pendingFeedbackFile = inState.getString("pending_feedback_path")
             ?.let(::File)
             ?.takeIf { it.isFile }
+        pendingFeedbackRedrawKeys = inState.getStringArrayList("pending_feedback_redraws")?.toList().orEmpty()
     }
 
     // Updates state
@@ -627,11 +636,33 @@ internal class ToastAppState(
     fun sampleToastKeys(count: Int): List<String> =
         library.asSequence().filter { !it.officialOnly }.take(count).map { "t/${it.id}" }.toList()
 
+    fun singleToneReferenceKeys(excludeKey: String): List<String> {
+        val result = ArrayList<String>(8)
+        val seen = HashSet<String>()
+        fun tryAdd(candidate: String) {
+            if (result.size >= 8 || candidate == excludeKey || !seen.add(candidate)) return
+            result.add(candidate)
+        }
+        val benchmarks = listOf(
+            "iconbe3df197", "icon9b94ba82", "icon2613de68", "icona992a3d6",
+            "icone350847b", "icon34b2a969", "iconf7872952", "cn_douyin", "toast_self",
+        )
+        for (id in benchmarks) {
+            if (id == "toast_self" || hasIcon(id)) tryAdd("t/$id")
+        }
+        apps?.entries?.asSequence()?.mapNotNull { it.toast }?.take(6)?.forEach { id ->
+            if (hasIcon(id)) tryAdd("t/$id")
+        }
+        sampleToastKeys(8).forEach(::tryAdd)
+        return if (result.isEmpty()) listOf(excludeKey) else result
+    }
+
     fun sampleOriginalKey(): String? =
         library.firstOrNull { it.original.isNotEmpty() }?.let { "s/${it.original}" }
 
     fun labelForKey(key: String?): String {
         if (key == null) return "未知图标"
+        if (key == "t/toast_self") return Product.NAME
         if (key.startsWith("u/")) {
             val match = apps?.entries?.firstOrNull { choices[it.id] == key }
             return if (match != null) "${match.label}（导入）" else "自选导入图"
@@ -1091,6 +1122,14 @@ internal class ToastAppState(
         redrawIconIds = next.mapTo(HashSet()) { it.iconId }
     }
 
+    fun removeRedraws(keys: Collection<String>) {
+        if (keys.isEmpty()) return
+        redrawStore.removeAll(keys)
+        val next = redrawStore.list()
+        redrawItems = next
+        redrawIconIds = next.mapTo(HashSet()) { it.iconId }
+    }
+
     fun saveChoice(key: String, targetOverride: String? = null, successMessage: String? = null) {
         val entry = targetOverride ?: return
         if (exportBusy) return
@@ -1137,6 +1176,38 @@ internal class ToastAppState(
                 showAppDetailSheet = false
             }
             toast("已恢复默认图标")
+        }
+    }
+
+    fun clearAllChoices() {
+        if (exportBusy || choices.isEmpty()) return
+        val oldChoices = choices.toMap()
+        appScope.launch {
+            val ok = prefsMutex.withLock {
+                withContext(Dispatchers.IO) {
+                    val editor = packPrefs.edit()
+                    oldChoices.keys.forEach { editor.remove(it) }
+                    val removed = editor.commit()
+                    if (removed) {
+                        oldChoices.values.forEach { LocalIcons.remove(appContext, it) }
+                    }
+                    removed
+                }
+            }
+            if (!ok) {
+                toast("全部恢复失败，请检查存储空间")
+                return@launch
+            }
+            choices = emptyMap()
+            markPendingChanges()
+            var nextApps = apps
+            oldChoices.keys.forEach { id -> nextApps = nextApps?.withoutStale(id) }
+            apps = nextApps
+            if (selectedApp?.id in oldChoices.keys) {
+                selectedApp = null
+                showAppDetailSheet = false
+            }
+            toast("已恢复全部 ${oldChoices.size} 项自选为默认图标")
         }
     }
 
@@ -1358,7 +1429,9 @@ internal class ToastAppState(
 
     fun openFeedbackZipToUri(uri: Uri) {
         val file = pendingFeedbackFile ?: return
+        val sentKeys = pendingFeedbackRedrawKeys
         pendingFeedbackFile = null
+        pendingFeedbackRedrawKeys = emptyList()
         appScope.launch {
             try {
                 withContext(Dispatchers.IO) { Feedback.copyZipToUri(appContext, file, uri) }
@@ -1369,6 +1442,7 @@ internal class ToastAppState(
                     isFeedbackZip = true,
                     savedUri = uri,
                     savedMime = "application/zip",
+                    sentRedrawKeys = sentKeys,
                 )
             } catch (_: IOException) {
                 toast("反馈保存失败，请检查空间或改存到本机")
@@ -1389,6 +1463,7 @@ internal class ToastAppState(
         appScope.cancel()
         pendingFeedbackFile?.delete()
         pendingFeedbackFile = null
+        pendingFeedbackRedrawKeys = emptyList()
         iconLoader.shutdown()
     }
 
