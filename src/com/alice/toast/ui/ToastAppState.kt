@@ -141,6 +141,7 @@ internal class ToastAppState(
 ) {
     private val appContext = context.applicationContext
     private val packPrefs = appContext.getSharedPreferences("personal_pack", Context.MODE_PRIVATE)
+    private val appearancePrefs = IconTone.appearancePrefs(appContext)
     private val favPrefs = appContext.getSharedPreferences("favorites", Context.MODE_PRIVATE)
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefsMutex = Mutex()
@@ -198,7 +199,7 @@ internal class ToastAppState(
     var enabledSeries by mutableStateOf(loadEnabledSeries())
         private set
     val glassIconTuning: GlassIconTuning = IconTone.Profile.loadGlassTuning(appContext)
-    var toneProfile by mutableStateOf(IconTone.Profile.load(packPrefs, glassIconTuning))
+    var toneProfile by mutableStateOf(IconTone.Profile.load(appearancePrefs, glassIconTuning))
         private set
     var redrawItems by mutableStateOf<List<RedrawStore.Item>>(redrawStore.list())
         private set
@@ -324,7 +325,12 @@ internal class ToastAppState(
     private fun loadInitialChoices(): Map<String, String> {
         val map = TreeMap<String, String>()
         packPrefs.all.forEach { (k, v) ->
-            if (v is String && k.contains("/") && (Product.SMARTISAN || !v.startsWith("s/"))) map[k] = v
+            if (v !is String) return@forEach
+            if (k.startsWith(IconTone.Profile.OVERRIDE_PREFIX) || k.startsWith(IconTone.Profile.STYLE_OVERRIDE_PREFIX)) return@forEach
+            val slash = k.indexOf('/')
+            if (slash <= 0 || slash == k.length - 1 || slash != k.lastIndexOf('/')) return@forEach
+            if (!(v.startsWith("t/") || v.startsWith("s/") || v.startsWith("r/") || v.startsWith("u/"))) return@forEach
+            if (Product.SMARTISAN || !v.startsWith("s/")) map[k] = v
         }
         return map
     }
@@ -344,7 +350,7 @@ internal class ToastAppState(
         PreviewBackdropMode.fromPref(packPrefs.getString("preview_backdrop_mode", null))
 
     private fun loadSavedAppearancePresets(): List<AppearanceRecipe.SavedPreset> =
-        AppearanceRecipe.loadSaved(packPrefs)
+        AppearanceRecipe.loadSaved(appearancePrefs)
 
     fun setPreviewBackdropModeValue(mode: PreviewBackdropMode) {
         previewBackdropMode = mode
@@ -1084,8 +1090,8 @@ internal class ToastAppState(
 
     fun saveBackdrop(next: IconBackdrop, message: String = "图标底板已保存") {
         if (!Product.BACKDROP) return
-        next.save(packPrefs)
-        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
+        next.save(appearancePrefs)
+        toneProfile = IconTone.Profile.load(appearancePrefs, glassIconTuning)
         liveBackdropDraft = null
         markPendingChanges()
         toast(message)
@@ -1238,19 +1244,19 @@ internal class ToastAppState(
     }
 
     fun saveCurrentAppearancePreset(name: String): Boolean {
-        val created = AppearanceRecipe.savePreset(packPrefs, name, effectiveBackdrop(), effectiveGlobalTone())
+        val created = AppearanceRecipe.savePreset(appearancePrefs, name, effectiveBackdrop(), effectiveGlobalTone())
         if (created == null) {
             toast("最多保存 ${AppearanceRecipe.MAX_SAVED} 组预设，请先删除旧预设")
             return false
         }
-        savedAppearancePresets = AppearanceRecipe.loadSaved(packPrefs)
+        savedAppearancePresets = AppearanceRecipe.loadSaved(appearancePrefs)
         toast("已保存预设「${created.name}」")
         return true
     }
 
     fun deleteSavedAppearancePreset(id: String) {
-        if (AppearanceRecipe.deletePreset(packPrefs, id)) {
-            savedAppearancePresets = AppearanceRecipe.loadSaved(packPrefs)
+        if (AppearanceRecipe.deletePreset(appearancePrefs, id)) {
+            savedAppearancePresets = AppearanceRecipe.loadSaved(appearancePrefs)
             toast("已删除预设")
         }
     }
@@ -1271,9 +1277,9 @@ internal class ToastAppState(
     }
 
     fun saveAppearance(nextBackdrop: IconBackdrop, nextTone: IconTone) {
-        if (Product.BACKDROP) nextBackdrop.save(packPrefs)
-        nextTone.save(packPrefs)
-        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
+        if (Product.BACKDROP) nextBackdrop.save(appearancePrefs)
+        nextTone.save(appearancePrefs)
+        toneProfile = IconTone.Profile.load(appearancePrefs, glassIconTuning)
         liveBackdropDraft = null
         liveToneDraft = null
         markPendingChanges()
@@ -1281,29 +1287,29 @@ internal class ToastAppState(
     }
 
     fun saveSingleTone(key: String, next: IconTone) {
-        IconTone.Profile.saveOverride(packPrefs, key, next)
-        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
+        IconTone.Profile.saveOverride(appearancePrefs, key, next)
+        toneProfile = IconTone.Profile.load(appearancePrefs, glassIconTuning)
         markPendingChanges()
         toast("已保存此图标的单独微调")
     }
 
     fun saveSingleStyle(key: String, nextBackdrop: IconBackdrop, nextTone: IconTone) {
-        IconTone.Profile.saveStyleOverride(packPrefs, key, nextBackdrop, nextTone)
-        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
+        IconTone.Profile.saveStyleOverride(appearancePrefs, key, nextBackdrop, nextTone)
+        toneProfile = IconTone.Profile.load(appearancePrefs, glassIconTuning)
         markPendingChanges()
         toast("已保存此图标的单独外观")
     }
 
     fun clearSingleTone(key: String) {
-        IconTone.Profile.clearOverride(packPrefs, key)
-        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
+        IconTone.Profile.clearOverride(appearancePrefs, key)
+        toneProfile = IconTone.Profile.load(appearancePrefs, glassIconTuning)
         markPendingChanges()
         toast("已恢复跟随全局")
     }
 
     fun clearAllSingleTones() {
-        IconTone.Profile.clearAllOverrides(packPrefs)
-        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
+        IconTone.Profile.clearAllOverrides(appearancePrefs)
+        toneProfile = IconTone.Profile.load(appearancePrefs, glassIconTuning)
         markPendingChanges()
         toast("已全部恢复跟随全局")
     }
