@@ -5,7 +5,7 @@ public final class PackInfo extends android.app.Activity {
         android.widget.TextView info=new android.widget.TextView(this);
         int pad=Math.round(22*getResources().getDisplayMetrics().density);
         info.setPadding(pad,pad,pad,pad);
-        String notice=PackInfoConfig.SMARTISAN?"\n\n锤子原版图标版权归锤子科技所有。":"";
+        String notice=PackInfoConfig.ORIGINALS_COPYRIGHT.isEmpty()?"":"\n\n"+PackInfoConfig.ORIGINALS_COPYRIGHT+"。";
         info.setText("请在桌面设置的图标包中选择「"+getApplicationInfo().loadLabel(getPackageManager())+"」。"+notice);
         setContentView(info);
     }

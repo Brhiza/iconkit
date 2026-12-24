@@ -45,7 +45,8 @@ final class PackWriter {
     private final Map<String,RegionSeries.Spec> regionSpecs=new HashMap<>(), regionSlots=new HashMap<>();
 
     interface RegionRenderer {
-        byte[] render(String baseDrawableId, InputStream baseStream, String badge) throws IOException;
+        void render(String baseDrawableId, InputStream baseStream, String badge,
+                    String selKey, Transform transform, OutputStream out) throws IOException;
     }
 
     private final PackMapping.Labels labels;
@@ -129,7 +130,7 @@ final class PackWriter {
                 result.put(e.getKey(),name);
                 continue;
             }
-            String id=key==null?null:key.substring(2);
+            String id=(key==null || key.length()<2)?null:key.substring(2);
             String path=id==null?null:resolvePath(id);
             boolean validPrefix=key!=null && (key.startsWith("s/") || key.startsWith("t/") || key.startsWith("r/"));
             boolean prefixMatches=path!=null && (
@@ -157,6 +158,12 @@ final class PackWriter {
     private PackMapping prepare(ZipFile source,boolean useOriginals,Map<String,String> seriesOverrides,
                         Map<String,String> choices,Set<String> installed,File localDirectory,
                         Map<String,File> local,boolean allocateRegionSlots) throws Exception {
+        return prepare(source,useOriginals,seriesOverrides,choices,installed,localDirectory,local,allocateRegionSlots,false);
+    }
+
+    private PackMapping prepare(ZipFile source,boolean useOriginals,Map<String,String> seriesOverrides,
+                        Map<String,String> choices,Set<String> installed,File localDirectory,
+                        Map<String,File> local,boolean allocateRegionSlots,boolean deviceOnly) throws Exception {
         readCatalog(source,"assets/catalog.tsv");
         readCatalog(source,"assets/aliases.tsv");
         readCatalog(source,"assets/official-variants.tsv");
@@ -203,13 +210,35 @@ final class PackWriter {
                     preferred.put(aliasId,targetId);
                 }
             }
-            // Then apply per-package synthetic region overrides (e.g. pkg/baseIconId -> region_base_hex).
+            // Then apply per-package synthetic region overrides (e.g. pkg/baseIconId -> region_base__u<hex>).
+            Set<String> allowedRegionPkgs=null;
+            if(deviceOnly) {
+                allowedRegionPkgs=new java.util.HashSet<>();
+                if(installed!=null) for(String flat:installed) {
+                    if(flat==null || flat.isEmpty()) continue;
+                    String c=flat.startsWith("ComponentInfo{") && flat.endsWith("}")
+                            ? flat.substring(14,flat.length()-1) : flat;
+                    int sl=c.indexOf('/');
+                    if(sl>0) allowedRegionPkgs.add(c.substring(0,sl));
+                }
+                if(choices!=null) for(String flat:choices.keySet()) {
+                    if(flat==null || flat.isEmpty()) continue;
+                    String c=flat.startsWith("ComponentInfo{") && flat.endsWith("}")
+                            ? flat.substring(14,flat.length()-1) : flat;
+                    int sl=c.indexOf('/');
+                    if(sl>0) allowedRegionPkgs.add(c.substring(0,sl));
+                }
+            }
             int nextSlot=local.size();
             Map<String,String> synthToSlot=new HashMap<>();
             for(Map.Entry<String,String> e:seriesOverrides.entrySet()) {
                 String keyName=e.getKey(), targetId=e.getValue();
                 RegionSeries.Spec spec=RegionSeries.parseSynthetic(targetId);
                 if(keyName==null || spec==null || resolvePath(spec.baseDrawableId)==null) continue;
+                int slash=keyName.indexOf('/');
+                if(allowedRegionPkgs!=null && slash>0 && !allowedRegionPkgs.contains(keyName.substring(0,slash))) {
+                    continue;
+                }
                 regionSpecs.put(targetId,spec);
                 String targetVal;
                 if(allocateRegionSlots) {
@@ -226,7 +255,6 @@ final class PackWriter {
                     targetVal=targetId;
                 }
                 preferred.put(keyName,targetVal);
-                int slash=keyName.indexOf('/');
                 if(slash>0) {
                     String pkg=keyName.substring(0,slash), baseId=keyName.substring(slash+1);
                     for(Map.Entry<String,String> a:aliasToBase.entrySet()) {
@@ -397,7 +425,7 @@ final class PackWriter {
             checkCancel(cancelled);
             if(deviceOnly && (installed==null || installed.isEmpty()) && (choices==null || choices.isEmpty()))
                 throw new IOException("未读取到本机应用列表，请改选「完整图库」或刷新应用列表后重试");
-            PackMapping mapping=prepare(source,useOriginals,seriesOverrides,choices,installed,localDirectory,local,regionRenderer!=null);
+            PackMapping mapping=prepare(source,useOriginals,seriesOverrides,choices,installed,localDirectory,local,regionRenderer!=null,deviceOnly);
             if(deviceOnly) {
                 mapping.filterToInstalled(installed,choices!=null?choices.keySet():java.util.Collections.emptySet());
             }
@@ -431,6 +459,7 @@ final class PackWriter {
                     if(!id.startsWith("calendar_d")) listed.add(id);
                 }
                 listed.addAll(local.keySet());
+                listed.addAll(regionSlots.keySet());
                 entry(out,counter,"assets/drawable.xml",PackMapping.drawableTextXml(listed));
                 entry(out,counter,"res/xml/drawable.xml",PackMapping.drawableBinaryXml(listed));
                 try(InputStream in=open(source,"assets/NOTICE.txt")) { entry(out,counter,"assets/NOTICE.txt",bytes(in)); }
@@ -456,27 +485,13 @@ final class PackWriter {
                     checkCancel(cancelled);
                     String slotName=rSlot.getKey();
                     RegionSeries.Spec spec=rSlot.getValue();
-                    byte[] rawData;
-                    try(InputStream in=image(source,spec.baseDrawableId)) {
-                        rawData=regionRenderer.render(spec.baseDrawableId,in,spec.badge);
-                    }
                     String path=DRAWABLE+slotName+".png";
                     String selKey=selectionKey(slotName);
-                    boolean doFilter=transform!=null && transform.applies(selKey);
-                    boolean doCompress=transform!=null && transform.alwaysCompress();
-                    if(doFilter) {
-                        out.putNextEntry(new ZipEntry(path));
-                        try(InputStream in=new java.io.ByteArrayInputStream(rawData)) { transform.write(selKey,in,out); }
-                        out.closeEntry();
-                    } else {
-                        byte[] outputData=rawData;
-                        if(doCompress) {
-                            ByteArrayOutputStream encoded=new ByteArrayOutputStream(rawData.length);
-                            try(InputStream in=new java.io.ByteArrayInputStream(rawData)) { transform.write(selKey,in,encoded); }
-                            if(encoded.size()>0 && encoded.size()<rawData.length) outputData=encoded.toByteArray();
-                        }
-                        entry(out,counter,path,outputData);
+                    ByteArrayOutputStream rendered=new ByteArrayOutputStream(32768);
+                    try(InputStream in=image(source,spec.baseDrawableId)) {
+                        regionRenderer.render(spec.baseDrawableId,in,spec.badge,selKey,transform,rendered);
                     }
+                    entry(out,counter,path,rendered.toByteArray());
                 }
             }
             for(Map.Entry<String,File> icon:local.entrySet()) {

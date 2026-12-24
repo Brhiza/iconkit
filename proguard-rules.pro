@@ -5,3 +5,6 @@
 -keep class com.alice.toast.Updates { *; }
 -keep class com.alice.toast.UpdateProvider { *; }
 -keep class com.alice.toast.FeedbackProvider { *; }
+-keepclassmembers class com.alice.toast.R$drawable {
+    public static int *;
+}
