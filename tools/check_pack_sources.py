@@ -144,6 +144,20 @@ def main():
                 missing_t1 = [cid for cid in t1_ids if cid not in seen]
                 if missing_t1:
                     raise SystemExit(f'按需发版要求完成全部常用 T1（当前 {t1_done}/{len(t1_ids)}，仍缺 {len(missing_t1)} 枚）：{", ".join(missing_t1[:10])}')
+            series_tsv = ROOT / 'assets/series-icons.tsv'
+            series_dir = ROOT / 'assets/series'
+            if series_tsv.is_file():
+                missing_series = []
+                for row in read_tsv(series_tsv):
+                    if len(row) != 4:
+                        continue
+                    sid_icon, _, _, target_id = row
+                    if sid_icon in present_ids and not (series_dir / f'{target_id}.png').is_file():
+                        missing_series.append(target_id)
+                if missing_series:
+                    raise SystemExit(
+                        f'按需发版已适配主图命中系列表但缺少系列图标 PNG（共 {len(missing_series)} 枚）：{", ".join(sorted(missing_series)[:10])}'
+                    )
         elif remaining:
             raise SystemExit('正式构建要求全目录定稿，请先补齐缺图及来源。')
 

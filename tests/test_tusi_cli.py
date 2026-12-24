@@ -66,6 +66,15 @@ class TusiCliTest(unittest.TestCase):
         self.assertIn('\t新阅读\t', (root / 'assets/catalog.tsv').read_text(encoding='utf-8'))
         tusi_cli.main(['adapt', '--root', str(root), 'alias', '--id', 'app_demo_reader', '--terms', '电子书 阅读器'])
         self.assertIn('app_demo_reader\t电子书 阅读器', (root / 'assets/search-aliases.tsv').read_text(encoding='utf-8'))
+        tusi_cli.main([
+            'adapt', '--root', str(root), 'region-series',
+            '--pkg', 'com.demo.reader.bj', '--base-id', 'app_demo_reader',
+            '--badge', '京', '--label', '北京阅读',
+        ])
+        self.assertIn(
+            'com.demo.reader.bj\tapp_demo_reader\t京\t北京阅读',
+            (root / 'assets/region-series.tsv').read_text(encoding='utf-8'),
+        )
 
     def test_adapt_rejects_bad_chars_and_rolls_back(self):
         root = self._make_repo()

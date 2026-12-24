@@ -501,8 +501,14 @@ class MainActivity : ComponentActivity() {
             if (mode != "r") throw FileNotFoundException()
             val key = validKey(uri)
             val ctx = context ?: throw FileNotFoundException()
+            val regionSpec = if (key.startsWith("r/")) RegionSeries.parseSynthetic(key.substring(2)) else null
+            val baseKey = if (regionSpec != null) {
+                (if (regionSpec.baseDrawableId.startsWith("series_")) "r/" else "t/") + regionSpec.baseDrawableId
+            } else {
+                key
+            }
             val preOpened: InputStream = try {
-                IconLoader.openIconStatic(ctx, key)
+                IconLoader.openIconStatic(ctx, baseKey)
             } catch (_: IOException) {
                 throw FileNotFoundException()
             }
@@ -515,15 +521,23 @@ class MainActivity : ComponentActivity() {
                         stream.use { src ->
                             val bitmap = BitmapFactory.decodeStream(src) ?: return@openPipeHelper
                             var transformed: Bitmap? = null
+                            var badged: Bitmap? = null
                             try {
-                                val out = if (active != null || bg != null) {
+                                val styled = if (active != null || bg != null) {
                                     transformed = IconTone.applyBitmap(bitmap, active, bg)
                                     transformed
                                 } else {
                                     bitmap
                                 }
+                                val out = if (regionSpec != null) {
+                                    badged = RegionBadge.apply(styled, regionSpec.badge)
+                                    badged
+                                } else {
+                                    styled
+                                }
                                 out.compress(Bitmap.CompressFormat.PNG, 100, dest)
                             } finally {
+                                if (badged != null && badged !== transformed && badged !== bitmap) badged.recycle()
                                 transformed?.recycle()
                                 bitmap.recycle()
                             }

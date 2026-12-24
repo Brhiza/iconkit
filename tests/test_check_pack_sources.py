@@ -121,6 +121,19 @@ class CheckPackSourcesTest(unittest.TestCase):
             self.assertNotEqual(bad_t1.returncode, 0)
             self.assertIn('常用 T1', bad_t1.stderr + bad_t1.stdout)
 
+            # 4. 已适配主图命中系列表但缺系列 PNG -> 拦截
+            (root / 'design/core-apps.tsv').write_text('app_core\tT1\t工具\t榜一\n', encoding='utf-8')
+            (root / 'assets/series-icons.tsv').write_text(
+                'app_core\tbank\t银行卡\tseries_app_core\n', encoding='utf-8'
+            )
+            bad_series = run_check('--require-release')
+            self.assertNotEqual(bad_series.returncode, 0)
+            self.assertIn('series_app_core', bad_series.stderr + bad_series.stdout)
+            (root / 'assets/series').mkdir(parents=True)
+            (root / 'assets/series/series_app_core.png').write_bytes(img)
+            ok_series = run_check('--require-release')
+            self.assertEqual(ok_series.returncode, 0, ok_series.stderr + ok_series.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()
