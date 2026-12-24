@@ -3032,7 +3032,7 @@ toast_feedback_duanju	全剧视界	娱乐	com.duanju.duanju_app
 toast_feedback_lmc	LMC8.4	摄影	com.gcamlinkon.lmc843	
 toast_feedback_gyro	陀螺仪修复器	玩机工具	com.gyrofix	
 toast_feedback_baibian	百变相机	摄影	com.kobbin.baibian.capture	
-toast_feedback_ncat	网飞猫	娱乐	com.ncatC200000V260818.T150254 com.ncatD8741251228.t160525 com.ncatD13099260525.t201155 com.catxk.n14 com.catxk.n23 com.ncatC200000V251231.T120312 com.ncatC200000V261209.T120628 com.ncatC200000V260625.T030045 com.ncatC200000V261112.T150554 com.ncatD468251228.t161102	
+toast_feedback_ncat	网飞猫	娱乐	com.ncatC200000V260818.T150254 com.ncatD8741251228.t160525 com.ncatD13099260525.t201155 com.catxk.n14 com.catxk.n23 com.ncatC200000V251231.T120312 com.ncatC200000V261209.T120628 com.ncatC200000V260625.T030045 com.ncatC200000V261112.T150554 com.ncatD468251228.t161102 com.ncat1.ys	
 toast_feedback_dongman	动漫共和国	娱乐	com.sdmnfowa.soad.p1 com.shizi.tool.p3	
 toast_feedback_shenshi	绅士磁力	工具	com.shenshicili	
 toast_feedback_zhibogou	直播购	购物	com.startpineapple.zhibogou	
@@ -3192,7 +3192,7 @@ toast_mail_e5a219e1cb	一汽丰田	出行	com.toyota.ftmsApp
 toast_mail_2309303909	音量君	工具	com.gzapp.volumeman	
 toast_mail_2b39404cf8	隐秘参数	玩机工具	com.x1y9.probe	
 toast_mail_8a556cc88c	应用更新管理器	工具	io.github.vay1314.updatesmanagerextendedmod	
-toast_mail_9e3e73c9be	永远的蔚蓝星球	游戏	com.songyue.yydwlxq.bilibili com.jsqq.yydwlxqxyx.minigame.minilaunch	
+toast_mail_9e3e73c9be	永远的蔚蓝星球	游戏	com.songyue.yydwlxq.bilibili com.jsqq.yydwlxqxyx.minigame.minilaunch com.yydwlxqcy02.weilan	
 toast_mail_2a23ce1712	有数	金融	com.zhumeng.assets	
 toast_mail_5aee17ccca	约个妞	社交	app.zdanaj.uwjqma	
 toast_mail_6284cd0fc6	约牌	游戏	com.uc108.mobile.tcyy.vivo	
@@ -5493,7 +5493,7 @@ app_cc_septnet_student_a5b650	七天学堂	工具	cc.septnet.student
 app_cc_vidhub_app_14e69e	视频库	娱乐	cc.vidhub.app	
 app_ch999_app_ui_3569e9	九机网	工具	ch999.app.UI	
 app_alhs_fqkill_a68675	番茄通(重构版)	工具	cn.alhs.FQKill	
-app_anc_aonicardv_papagodv_9b9e77	Papago!记录仪	出行	cn.anc.aonicardv.papagodvr	
+app_anc_aonicardv_papagodv_9b9e77	Papago!记录仪	出行	cn.anc.aonicardv.papagodvr com.haotek.papago.ui	
 app_beekee_zhongtong_6a9b66	中通快递	工具	cn.beekee.zhongtong	
 app_com_essence_stock_8fa835	国投证券	金融	cn.com.essence.stock	
 app_com_rektec_serviceone_4ea707	瑞云服务云	工具	cn.com.rektec.serviceone	
@@ -6246,3 +6246,65 @@ app_tupai_count_9b4b55	牛牛视频	娱乐	com.tupai.count
 app_zld_gushici_qgs_1c40e7	千古诵诗词	新闻阅读	com.zld.gushici.qgs	
 app_czh_mindnode_768a57	思维导图	办公	czh.mindnode	
 app_oroborogames_trainvall_0eb117	鬼谷八荒	游戏	net.oroborogames.TrainValley2.mtap	
+app_cn_bookreader_androi_9c5b00	绘本阅读器	阅读	cn.bookReader.android	
+app_buyaobushuo_songlist_eb8121	歌单助手	音乐	com.buyaobushuo.songlist_helper	
+app_eclipse_thermal_23e63b	定制温控	玩机工具	com.eclipse.thermal	
+app_fanggeek_shikamaru_4d7063	小鹿选房	生活服务	com.fanggeek.shikamaru	
+app_hchen_superlyric_0a9b7a	SuperLyric	玩机工具	com.hchen.superlyric	
+app_i61_dengta_a20686	小灯塔	教育	com.i61.dengta	
+app_jasi_harmonysettings_e15b04	鸿蒙风格设置	个性化	com.jasi.harmonysettings	
+app_jasi_hypernext_53eb65	Hyper NEXT	玩机工具	com.jasi.hypernext	
+app_leflycloud_app_b0f555	LeFlyCloud	工具	com.leflycloud.app	
+app_lingdonglanhe_cjd_1edfd9	灵动蓝盒	工具	com.lingdonglanhe.cjd	
+app_mhxy_wordking_22666d	速记单词王	教育	com.mhxy.wordking	
+app_mumu_remote_5eb5be	掌上MuMu	工具	com.mumu.remote	
+app_pd2324_oneroot_74aeb3	Root助手	玩机工具	com.pd2324.oneroot	
+app_ptfdc_2c18e0	莆仙网莆房网	生活服务	com.ptfdc	
+app_qihoo360_unifymobile_6e8658	极连快传	工具	com.qihoo360.unifymobile	
+app_smilegate_chaoszero_f66b75	Chaos Zero Nightmare	游戏	com.smilegate.chaoszero.stove.google	
+app_tongyi_funaudio_cosy_98b5ec	CosyVoice	AI助手	com.tongyi.funaudio.cosyvoice	
+app_topbright_sciencecan_f57ccc	science can bot	智能设备	com.topbright.sciencecan	
+app_wbg_video_01f808	片库	影音	com.wbg.video	
+app_zlongame_cn_epicseve_093064	第七史诗	游戏	com.zlongame.cn.epicseven	
+app_fitnesscoach_workout_a62998	健身教练	运动健康	fitnesscoach.workoutplanner.weightloss	
+app_hr_palamida_0c5f50	Dub音乐播放器	音乐	hr.palamida	
+app_io_github_askt_clot_0624a2	HyperAlive	玩机工具	io.github.askt_clot.hyperalive	
+app_io_github_yaoiwi_vpn_f31f5f	VPN 自动开关	工具	io.github.yaoiwi.vpnautoswitch	
+app_it_belloworld_mercur_a3d77b	Mercurygram	社交	it.belloworld.mercurygram	
+app_miru_miaomint_f897bf	Miru	影音	miru.miaomint	
+app_moe_chenxy_oppopods_ce9ad2	OPPOPods	智能设备	moe.chenxy.oppopods	
+app_qingwukeji_phoenix_1002a0	哇叽星球	社交	qingwukeji.phoenix	
+app_top_m7a_a5a170	三月七小助手	工具	top.m7a	
+app_app_hifastvpn_com_c71a86	Hi快VPN	工具	app.hifastvpn.com	
+app_as_mke_eatmem_24102a	吃掉内存2.0	玩机工具	as.mke.eatmem	
+app_saplin_cpdt_f23624	Cross Platfrom Disk Test	工具	com.Saplin.CPDT	
+app_android_geof_bntvoa_bc7a85	糖心漫画	阅读	com.android.geof.bntvoa	
+app_blinglearn_app_ed28c0	比邻好学	教育	com.blinglearn.app	
+app_blink_academy_protak_109886	Protake	摄影	com.blink.academy.protake	
+app_bstation_bbllbb_9a5833	B次元	影音	com.bstation.bbllbb	
+app_bxzz_bluelake_bce729	蓝湖	办公	com.bxzz.bluelake	
+app_chint_taichi_gfy_3e1602	泰极光伏云	工具	com.chint.taichi.gfy	
+app_clouddrive2_clouddri_5ede89	CloudDrive2	工具	com.clouddrive2.CloudDrive2	
+app_cutterman_psmirror_bdf105	Design Mirror	办公	com.cutterman.PSMirror	
+app_eebbk_parentalcontro_966e6c	家长管理	教育	com.eebbk.parentalcontrol	
+app_example_ai_u4642b914_cbb33d	AI Music	AI助手	com.example.ai.u4642b914b1	
+app_example_buzhaole_792599	不找了	工具	com.example.buzhaole	
+app_example_hiresbt_13115d	Hi-Res BT	智能设备	com.example.hiresbt	
+app_example_swift_79b8fa	黄果剧场	影音	com.example.swift	
+app_ford_fordpasscn_1c8462	福特派互联	出行	com.ford.fordpasscn	
+app_fucvjc_wqkmfckt_b78b15	男娘日记	社交	com.fucvjc.wqkmfckt	
+app_funkopd_iconpack_6b5783	Funko	个性化	com.funkopd.iconpack	
+app_github_shadowsocks_9b8baa	Shadowsocks	工具	com.github.shadowsocks	
+app_hndk_jyxns_6e2457	解压小能手	工具	com.hndk.jyxns	
+app_lanxinbox_410eec	蓝心工具箱	玩机工具	com.lanxinbox	
+app_madness_collision_81f4d4	斑朵	工具	com.madness.collision	
+app_mc_miband1_120317	Notify for Mi Band	运动健康	com.mc.miband1	
+app_nawgpzhn_ayatjq12102_75c366	50度灰	娱乐	com.nawgpzhn.ayatjq1210201001	
+app_onemore_connect_3f0ed7	1MORE	智能设备	com.onemore.connect	
+app_presvela_solace_0232ea	pear	生活服务	com.presvela.solace	
+app_shiyin_music_08abb2	拾音	音乐	com.shiyin.music	
+app_sulune_music_bd203f	苏澜音乐	音乐	com.sulune.music	
+app_vd_drag_c1cc2c	Dragon VPN	工具	com.vd.drag	
+app_vivotool_box_f75b23	VIVO 工具箱	玩机工具	com.vivotool.box	
+app_io_github_beetman_xd_44c3b9	XDRemux	影音	io.github.beetman.xdremux	
+app_net_ali213_catrepair_a2c58f	猫修	工具	net.ali213.catrepair	
