@@ -48,6 +48,8 @@ final class ThemeVendorRules {
         {"com.miui.cloudservice", "com.miui.micloudsync"},
         {"com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"},
         {"com.miui.password", "com.miui.passwords"},
+        {"com.miui.securitycenter", "com.miui.securitycenter.Main"},
+        {"com.miui.miservice", "com.mi.misupport"},
     };
     static final SystemFallback[] HYPEROS_FALLBACKS = new SystemFallback[]{
         new SystemFallback("status_bar_toggle_lock", "icon8ac90cfc", true),
@@ -63,6 +65,10 @@ final class ThemeVendorRules {
         new SystemFallback("com.miui.voiceassist", "toast_mail_2d7da5df00", false),
         new SystemFallback("com.miui.cloudservice", "icon891a20f7", false),
         new SystemFallback("com.xiaomi.gamecenter", "iconfe909574", false),
+        new SystemFallback("com.android.updater", "toast_mail_2b18067efe", false),
+        new SystemFallback("com.mi.misupport", "icon8a44bb5f", false),
+        new SystemFallback("com.miui.mishare.connectivity", "icon5fe0b167", false),
+        new SystemFallback("com.xiaomi.mirror", "toast_moto_connect", false),
     };
 
     static final String[] HUAWEI_HONOR_PREFIXES = new String[]{
@@ -97,6 +103,9 @@ final class ThemeVendorRules {
         {"com.huawei.fans", "com.honor.club"},
         {"com.huawei.ar.measure", "com.hihonor.ar.measure"},
         {"com.huawei.hicloud", "com.hihonor.hncloud"},
+        {"com.huawei.gamebox", "com.huawei.gamebox.global"},
+        {"com.huawei.KoBackup", "com.hihonor.KoBackup"},
+        {"com.huawei.tips", "com.hihonor.tips"},
     };
     static final SystemFallback[] HUAWEI_HONOR_FALLBACKS = new SystemFallback[]{
         new SystemFallback("com.hihonor.email", "iconbd864817", false),
@@ -114,6 +123,10 @@ final class ThemeVendorRules {
         new SystemFallback("com.huawei.ar.measure", "icon9c1e1240", false),
         new SystemFallback("com.hihonor.ar.measure", "icon9c1e1240", false),
         new SystemFallback("com.hihonor.hncloud", "icon891a20f7", false),
+        new SystemFallback("com.huawei.hicloud", "icon891a20f7", false),
+        new SystemFallback("com.huawei.KoBackup", "app_databackup_foss", false),
+        new SystemFallback("com.hihonor.KoBackup", "app_databackup_foss", false),
+        new SystemFallback("com.huawei.gamebox.global", "iconfe909574", false),
     };
 
     static final String[] VIVO_PREFIXES = new String[]{
@@ -128,12 +141,18 @@ final class ThemeVendorRules {
         {"com.vivo.space", "com.vivo.tips"},
         {"com.android.dialer", "com.android.dialer.BBKTwelveKeyDialer"},
         {"com.android.dialer.DialtactsActivity", "com.android.dialer.BBKTwelveKeyDialer"},
+        {"com.bbk.cloud", "com.vivo.cloud"},
     };
     static final SystemFallback[] VIVO_FALLBACKS = new SystemFallback[]{
         new SystemFallback("com.vivo.globalsearch", "iconf42174db", false),
         new SystemFallback("com.vivo.gamespace", "iconfe909574", false),
         new SystemFallback("com.bbk.calculator", "icon3c302a2d", false),
         new SystemFallback("com.vivo.video", "iconb516c70f", false),
+        new SystemFallback("com.vivo.cloud", "icon891a20f7", false),
+        new SystemFallback("com.vivo.assistant", "icon2e75b84c", false),
+        new SystemFallback("com.vivo.scanner", "icon63c38584", false),
+        new SystemFallback("com.vivo.smartshot", "app_sydo_longscreenshot_8db0a8", false),
+        new SystemFallback("com.vivo.videoeditor", "icon4a49a4da", false),
     };
 
     static final String[] COLOROS_PREFIXES = new String[]{
@@ -173,6 +192,8 @@ final class ThemeVendorRules {
         new SystemFallback("com.coloros.gamespaceui", "iconfe909574", false),
         new SystemFallback("com.coloros.findmyphone", "iconb9f239d6", false),
         new SystemFallback("com.oneplus.market", "toast_app_market", false),
+        new SystemFallback("com.coloros.floatassistant", "app_ksxkq_floating_8060a0", false),
+        new SystemFallback("com.oplus.linker", "toast_moto_connect", false),
     };
 
     static String vendorKey(ThemeArchive.Format format) {
