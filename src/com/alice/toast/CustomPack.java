@@ -187,6 +187,7 @@ final class CustomPack {
                     if(e.getValue()!=null && !e.getValue().startsWith("s/")) safeChoices.put(e.getKey(),e.getValue());
                 }
             }
+            CustomUiApps.supplementChoices(context,labels,safeChoices==null?null:safeChoices.keySet());
             int iconCount=new PackWriter(labels).build(context.getApplicationInfo().sourceDir,tmp,useOriginals,
                     seriesOverrides,safeChoices,labels.entries.keySet(),progress,IconTone.Profile.forCustomExport(tone),
                     LocalIcons.directory(context),cancelled,deviceOnly);

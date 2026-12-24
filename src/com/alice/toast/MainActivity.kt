@@ -163,24 +163,29 @@ class MainActivity : ComponentActivity() {
                     )
                 } else {
                     val useTwoPane = OrangeTheme.windowInfo.useTwoPaneLayout
+                    val hasSideDetail = useTwoPane && (
+                        (appState.workbenchView == WorkbenchView.MY_APPS && appState.selectedApp != null) ||
+                            (appState.workbenchView == WorkbenchView.LIBRARY && appState.selectedIcon != null)
+                        )
                     LaunchedEffect(useTwoPane) {
                         if (useTwoPane) {
                             appState.showIconDetailSheet = false
                             appState.showAppDetailSheet = false
-                            appState.inlineAppearanceTab?.let { tab ->
-                                appState.sideAppearanceTab = AppearanceTab.normalize(tab)
-                                appState.inlineAppearanceTab = null
-                            }
                         }
                     }
 
                     BackHandler(
-                        enabled = (!useTwoPane && appState.inlineAppearanceTab != null) ||
+                        enabled = appState.inlineAppearanceTab != null ||
+                            hasSideDetail ||
                             appState.activeSubPage != null ||
                             appState.workbenchView != WorkbenchView.MY_APPS,
                     ) {
                         when {
-                            !useTwoPane && appState.inlineAppearanceTab != null -> appState.cancelInlineAppearance()
+                            appState.inlineAppearanceTab != null -> appState.cancelInlineAppearance()
+                            hasSideDetail -> {
+                                appState.selectedApp = null
+                                appState.selectedIcon = null
+                            }
                             appState.activeSubPage is AppSubPage.InstalledPackPicker && appState.browsingPackIcons != null ->
                                 appState.browsingPackIcons = null
                             appState.activeSubPage != null -> appState.closeSubPage()
@@ -268,7 +273,7 @@ class MainActivity : ComponentActivity() {
                                 val startSafe = systemSafe.calculateStartPadding(layoutDir)
                                 val endSafe = systemSafe.calculateEndPadding(layoutDir)
                                 val bottomSafe = systemSafe.calculateBottomPadding()
-                                if (!useTwoPane && appState.inlineAppearanceTab != null) {
+                                if (appState.inlineAppearanceTab != null) {
                                     AppearanceLiveDock(
                                         state = appState,
                                         startSafePadding = startSafe,
@@ -314,6 +319,11 @@ class MainActivity : ComponentActivity() {
                             is AppSubPage.InstalledPackPicker -> InstalledPackPickerPage(
                                 state = appState,
                                 targetApp = subPage.target,
+                                contentPadding = contentPadding,
+                                onBack = { appState.closeSubPage() },
+                            )
+                            AppSubPage.SystemPackages -> SystemPackagesPage(
+                                state = appState,
                                 contentPadding = contentPadding,
                                 onBack = { appState.closeSubPage() },
                             )
