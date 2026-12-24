@@ -131,11 +131,24 @@ final class CustomPack {
         return new InstalledInfo(pkg,label,versionName,installedCode,conflict);
     }
 
+    static File tempDir(File cacheDir) throws IOException {
+        File dir=new File(cacheDir,"export-tmp");
+        if(!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建导出临时目录，请检查存储空间");
+        return dir;
+    }
+
     static void cleanupTempFiles(File cacheDir) {
         if(cacheDir==null) return;
+        long cutoff=System.currentTimeMillis()-STALE_TEMP_MS;
+        File exportTmp=new File(cacheDir,"export-tmp");
+        File[] nested=exportTmp.listFiles();
+        if(nested!=null) {
+            for(File f:nested) {
+                if(f.isFile() && f.lastModified()<cutoff) f.delete();
+            }
+        }
         File[] files=cacheDir.listFiles();
         if(files==null) return;
-        long cutoff=System.currentTimeMillis()-STALE_TEMP_MS;
         for(File f:files) {
             String name=f.getName();
             boolean isLegacyTemp=(name.startsWith("toast-custom-") || name.startsWith("toast-theme-")
@@ -153,27 +166,38 @@ final class CustomPack {
     }
 
     private static KeyStore signingStore() throws Exception {
-        KeyStore store=KeyStore.getInstance("AndroidKeyStore");
-        store.load(null);
-        if(!store.containsAlias(KEY)) {
-            Calendar cal=Calendar.getInstance();
-            cal.add(Calendar.DAY_OF_YEAR,-1);
-            Date notBefore=cal.getTime();
-            cal=Calendar.getInstance();
-            cal.add(Calendar.YEAR,30);
-            Date notAfter=cal.getTime();
-            KeyPairGenerator generator=KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA,"AndroidKeyStore");
-            generator.initialize(new KeyGenParameterSpec.Builder(KEY,KeyProperties.PURPOSE_SIGN)
-                    .setCertificateSubject(new X500Principal("CN="+Product.PREFIX+"-custom, O=Toast Icon Pack"))
-                    .setCertificateSerialNumber(new BigInteger(64,new SecureRandom()).abs().add(BigInteger.ONE))
-                    .setCertificateNotBefore(notBefore)
-                    .setCertificateNotAfter(notAfter)
-                    .setDigests(KeyProperties.DIGEST_SHA256)
-                    .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1)
-                    .setKeySize(2048).build());
-            generator.generateKeyPair();
+        try {
+            KeyStore store=KeyStore.getInstance("AndroidKeyStore");
+            store.load(null);
+            if(!store.containsAlias(KEY)) {
+                Calendar cal=Calendar.getInstance();
+                cal.add(Calendar.DAY_OF_YEAR,-1);
+                Date notBefore=cal.getTime();
+                cal=Calendar.getInstance();
+                cal.add(Calendar.YEAR,30);
+                Date notAfter=cal.getTime();
+                KeyPairGenerator generator=KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA,"AndroidKeyStore");
+                generator.initialize(new KeyGenParameterSpec.Builder(KEY,KeyProperties.PURPOSE_SIGN)
+                        .setCertificateSubject(new X500Principal("CN="+Product.PREFIX+"-custom, O=Toast Icon Pack"))
+                        .setCertificateSerialNumber(new BigInteger(64,new SecureRandom()).abs().add(BigInteger.ONE))
+                        .setCertificateNotBefore(notBefore)
+                        .setCertificateNotAfter(notAfter)
+                        .setDigests(KeyProperties.DIGEST_SHA256)
+                        .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1)
+                        .setKeySize(2048).build());
+                generator.generateKeyPair();
+            }
+            java.security.Key key=store.getKey(KEY,null);
+            Certificate cert=store.getCertificate(KEY);
+            if(!(key instanceof PrivateKey) || cert==null) {
+                throw new IOException("本机签名密钥损坏或不可用，请在系统设置中清除应用数据后重试");
+            }
+            return store;
+        } catch(IOException e) {
+            throw e;
+        } catch(Exception e) {
+            throw new IOException("本机签名密钥初始化或读取失败，请清除应用数据或重启设备后重试",e);
         }
-        return store;
     }
 
     static synchronized void export(Context context,Uri destination,boolean smartisanFirst,
@@ -188,7 +212,7 @@ final class CustomPack {
         Consumer<String> progress=onProgress!=null?onProgress:ignored->{};
         cleanupTempFiles(context.getCacheDir());
         progress.accept("正在核对本机应用入口");
-        File tmp=File.createTempFile("toast-custom-", ".tmp",context.getCacheDir());
+        File tmp=File.createTempFile("toast-custom-", ".tmp",tempDir(context.getCacheDir()));
         try {
             KeyStore store=signingStore();
             iconkit.PackMapping.Labels labels=CustomUiApps.launchers(context,false);
@@ -226,7 +250,8 @@ final class CustomPack {
             if(cancelled!=null && cancelled.get()) throw new InterruptedIOException("已取消导出");
             progress.accept("正在使用本机密钥签名并保存");
             try(OutputStream out=new BufferedOutputStream(destination,131072)) {
-                ApkV2Signer.sign(tmp,out,(PrivateKey)store.getKey(KEY,null),store.getCertificate(KEY).getEncoded());
+                ApkV2Signer.sign(tmp,out,(PrivateKey)store.getKey(KEY,null),store.getCertificate(KEY).getEncoded(),
+                        ()->cancelled!=null && cancelled.get());
             }
             return iconCount;
         } finally {
@@ -260,30 +285,42 @@ final class CustomPack {
         File parent=destination.getParentFile();
         if(parent!=null && !parent.isDirectory() && !parent.mkdirs())
             throw new IOException("无法创建缓存目录，请检查存储空间");
-        File tmpSigned=File.createTempFile("toast-signed-",".tmp",parent!=null?parent:context.getCacheDir());
+        File tmpSigned=File.createTempFile("toast-signed-",".tmp",parent!=null?parent:tempDir(context.getCacheDir()));
         boolean moved=false;
         try {
             int count;
             try(java.io.FileOutputStream dest=new java.io.FileOutputStream(tmpSigned)) {
                 count=buildAndSign(context,dest,deviceOnly,smartisanFirst,seriesOverrides,choices,tone,onProgress,cancelled);
             }
-            if(destination.exists() && !destination.delete())
-                throw new IOException("无法更新缓存安装包，请重试");
             if(tmpSigned.renameTo(destination)) {
                 moved=true;
             } else {
-                try(java.io.FileInputStream in=new java.io.FileInputStream(tmpSigned);
-                    java.io.FileOutputStream out=new java.io.FileOutputStream(destination)) {
-                    byte[] buf=new byte[65536];
-                    int n;
-                    while((n=in.read(buf))!=-1) out.write(buf,0,n);
+                File copyFallback=File.createTempFile("toast-copy-",".tmp",parent!=null?parent:tempDir(context.getCacheDir()));
+                try {
+                    try(java.io.FileInputStream in=new java.io.FileInputStream(tmpSigned);
+                        java.io.FileOutputStream out=new java.io.FileOutputStream(copyFallback)) {
+                        byte[] buf=new byte[65536];
+                        int n;
+                        while((n=in.read(buf))!=-1) out.write(buf,0,n);
+                    }
+                    if(copyFallback.renameTo(destination)) {
+                        moved=true;
+                    } else {
+                        try(java.io.FileInputStream in=new java.io.FileInputStream(copyFallback);
+                            java.io.FileOutputStream out=new java.io.FileOutputStream(destination)) {
+                            byte[] buf=new byte[65536];
+                            int n;
+                            while((n=in.read(buf))!=-1) out.write(buf,0,n);
+                        }
+                        moved=true;
+                    }
+                } finally {
+                    if(copyFallback.exists()) copyFallback.delete();
                 }
-                moved=true;
             }
             return count;
         } finally {
-            if(!moved) tmpSigned.delete();
-            else if(tmpSigned.exists()) tmpSigned.delete();
+            if(tmpSigned.exists()) tmpSigned.delete();
         }
     }
 }

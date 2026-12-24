@@ -5,10 +5,14 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT / 'framework'))
+from common import sdk_tools
+
 TUNING_TSV = ROOT / 'assets/glass-icon-tuning.tsv'
 CURATED_TSV = ROOT / 'design/glass-tuning-curated.tsv'
 CATALOG_TSV = ROOT / 'assets/catalog.tsv'
-ANDROID_JAR = Path('/Users/alice/Library/Android/sdk/platforms/android-36/android.jar')
+_, _, ANDROID_JAR = sdk_tools()
 
 STUB_ICON_TONE = r"""
 package com.alice.toast;
@@ -245,6 +249,8 @@ class GlassIconTuningTests(unittest.TestCase):
                 str(ROOT / 'src/com/alice/toast/RegionSeries.java'),
                 str(ROOT / 'src/com/alice/toast/RegionBadge.java'),
                 str(ROOT / 'src/com/alice/toast/GlassIconTuning.java'),
+                str(ROOT / 'src/com/alice/toast/IconForegroundPipeline.java'),
+                str(ROOT / 'src/com/alice/toast/BackdropRenderer.java'),
                 str(ROOT / 'src/com/alice/toast/IconBackdrop.java'),
                 str(ROOT / 'src/com/alice/toast/IconTone.java'),
                 str(ROOT / 'src/com/alice/toast/AppearanceRecipe.java'),
