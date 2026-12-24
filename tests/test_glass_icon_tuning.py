@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TUNING_TSV = ROOT / 'assets/glass-icon-tuning.tsv'
+CURATED_TSV = ROOT / 'design/glass-tuning-curated.tsv'
 CATALOG_TSV = ROOT / 'assets/catalog.tsv'
 ANDROID_JAR = Path('/Users/alice/Library/Android/sdk/platforms/android-36/android.jar')
 
@@ -102,15 +103,32 @@ public class CheckTuning {
     }
     public static void main(String[] args) throws Exception {
         GlassIconTuning tuning;
+        long t0 = System.nanoTime();
         try (FileInputStream in = new FileInputStream(args[0])) {
             tuning = GlassIconTuning.parse(in);
         }
+        long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
         check(!tuning.isEmpty(), "tuning must not be empty");
-        check(tuning.size() >= 10, "expected >= 10 curated entries");
+        check(tuning.size() >= 1000, "expected >= 1000 tuned entries, got " + tuning.size());
+        check(elapsedMs < 500, "parse took too long: " + elapsedMs + "ms");
         check(tuning.entryForKey("t/icone350847b") != null, "Amap t/ entry missing");
         check(tuning.entryForKey("icone350847b") != null, "Amap bare id entry missing");
         check(tuning.entryForKey("s/icone350847b") == null, "s/ prefix must not match");
         check(tuning.entryForKey("u/icone350847b") == null, "u/ prefix must not match");
+
+        // VIP spot checks
+        GlassIconTuning.Entry qq = tuning.entryForKey("t/iconc0cc5517");
+        check(qq != null, "QQ entry missing");
+        eq(qq.fgTintDelta, -6, "QQ fgTintDelta");
+        GlassIconTuning.Entry xhs = tuning.entryForKey("t/cn_red");
+        check(xhs != null, "Xiaohongshu entry missing");
+        eq(xhs.wireGlowDelta, 22, "Xiaohongshu wireGlowDelta");
+        GlassIconTuning.Entry play = tuning.entryForKey("t/iconb2e2fc08");
+        check(play != null, "Play Store entry missing");
+        eq(play.brandTint, 0xFF00E5A0, "Play Store tint");
+        GlassIconTuning.Entry chrome = tuning.entryForKey("t/iconb800c572");
+        check(chrome != null, "Chrome entry missing");
+        eq(chrome.brandTint, 0xFF4285F4, "Chrome tint");
 
         // Backdrop tint override
         IconBackdrop glass = new IconBackdrop(IconBackdrop.STYLE_LIQUID_GLASS, 0);
@@ -123,9 +141,9 @@ public class CheckTuning {
         // Tone deltas on glass auto -> resolves to frosted white internally
         IconTone glassTone = tuning.applyTone("t/icone350847b", null, tunedGlass);
         check(glassTone != null, "Amap glass tone should apply deltas");
-        eq(glassTone.scale, 104, "Amap scale delta +4");
-        eq(glassTone.fgTint, 62, "Amap fgTint delta +12");
-        eq(glassTone.fgEmboss, 10, "Amap emboss delta +10");
+        eq(glassTone.scale, 98, "Amap scale delta -2");
+        eq(glassTone.fgTint, 60, "Amap fgTint delta +10");
+        eq(glassTone.fgEmboss, 12, "Amap emboss delta +12");
         eq(glassTone.fgGlow, 0, "wire glow must not fire on non-outline glass");
 
         // Tone deltas on wireframe outline
@@ -134,7 +152,7 @@ public class CheckTuning {
                 IconTone.FG_OUTLINE_BRAND, 0xFF3B6DF6, 100, 48, 0, 64, 0, 315, 0xFF8B5CF6, 0, 0);
         IconTone tunedWire = tuning.applyTone("t/icone350847b", baseWire, wire);
         eq(tunedWire.fgGlow, 88, "Amap wire glow delta +24");
-        eq(tunedWire.fgTint, 60, "Amap wire thickness delta +12");
+        eq(tunedWire.fgTint, 58, "Amap wire thickness delta +10");
 
         // Unstyled bare icon with null tone stays null
         eq(tuning.applyTone("t/unknown_id", null, bare), null, "unknown id untouched");
@@ -148,36 +166,43 @@ public class CheckTuning {
 
 
 class GlassIconTuningTests(unittest.TestCase):
-    def test_tsv_schema_and_catalog_ids(self):
-        self.assertTrue(TUNING_TSV.is_file(), 'missing assets/glass-icon-tuning.tsv')
-        catalog_ids = {
-            line.split('\t', 1)[0]
-            for line in CATALOG_TSV.read_text(encoding='utf-8').splitlines()
-            if line.strip() and not line.startswith('#')
-        }
-        seen = set()
-        rows = []
-        for idx, line in enumerate(TUNING_TSV.read_text(encoding='utf-8').splitlines(), 1):
+    def _validate_tsv(self, path, catalog_ids):
+        seen = {}
+        for idx, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
             if not line.strip() or line.lstrip().startswith('#'):
                 continue
             cols = line.split('\t')
-            self.assertEqual(len(cols), 7, f'line {idx}: expected 7 columns, got {len(cols)}')
+            self.assertEqual(len(cols), 7, f'{path.name}:{idx}: expected 7 columns, got {len(cols)}')
             icon_id, tint, scale_d, fg_d, emboss_d, glow_d, note = cols
-            self.assertIn(icon_id, catalog_ids, f'line {idx}: unknown icon_id {icon_id}')
-            self.assertNotIn(icon_id, seen, f'line {idx}: duplicate icon_id {icon_id}')
-            seen.add(icon_id)
-            self.assertTrue(tint == '-' or re.fullmatch(r'#[0-9A-Fa-f]{6}', tint), f'line {idx}: invalid tint {tint}')
+            self.assertIn(icon_id, catalog_ids, f'{path.name}:{idx}: unknown icon_id {icon_id}')
+            self.assertNotIn(icon_id, seen, f'{path.name}:{idx}: duplicate icon_id {icon_id}')
+            self.assertTrue(tint == '-' or re.fullmatch(r'#[0-9A-Fa-f]{6}', tint), f'{path.name}:{idx}: invalid tint {tint}')
             for val, lo, hi in (
                 (int(scale_d), -20, 20),
                 (int(fg_d), -40, 40),
                 (int(emboss_d), -40, 40),
                 (int(glow_d), -40, 50),
             ):
-                self.assertTrue(lo <= val <= hi, f'line {idx}: delta {val} outside [{lo}, {hi}]')
-            self.assertTrue(note.strip(), f'line {idx}: missing note')
-            rows.append(icon_id)
-        self.assertIn('icone350847b', rows, 'Amap must be present in curated tuning table')
-        self.assertGreaterEqual(len(rows), 10)
+                self.assertTrue(lo <= val <= hi, f'{path.name}:{idx}: delta {val} outside [{lo}, {hi}]')
+            self.assertTrue(note.strip(), f'{path.name}:{idx}: missing note')
+            seen[icon_id] = (tint, int(scale_d), int(fg_d), int(emboss_d), int(glow_d))
+        return seen
+
+    def test_tsv_schema_and_catalog_ids(self):
+        self.assertTrue(TUNING_TSV.is_file(), 'missing assets/glass-icon-tuning.tsv')
+        self.assertTrue(CURATED_TSV.is_file(), 'missing design/glass-tuning-curated.tsv')
+        catalog_ids = {
+            line.split('\t', 1)[0]
+            for line in CATALOG_TSV.read_text(encoding='utf-8').splitlines()
+            if line.strip() and not line.startswith('#')
+        }
+        curated = self._validate_tsv(CURATED_TSV, catalog_ids)
+        generated = self._validate_tsv(TUNING_TSV, catalog_ids)
+        self.assertIn('icone350847b', generated, 'Amap must be present in curated tuning table')
+        self.assertGreaterEqual(len(generated), 1000)
+        for icon_id, params in curated.items():
+            self.assertIn(icon_id, generated, f'curated id missing in generated output: {icon_id}')
+            self.assertEqual(generated[icon_id], params, f'curated params mismatch for {icon_id}')
 
     def test_java_parser_and_apply_behavior(self):
         with tempfile.TemporaryDirectory() as tmp:
