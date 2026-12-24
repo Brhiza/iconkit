@@ -1,5 +1,6 @@
 package com.alice.toast
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,15 +62,24 @@ internal fun AppearanceLiveDock(
     var expandedAdvanced by remember { mutableStateOf(false) }
     val backdrop = state.effectiveBackdrop()
     val tone = state.effectiveGlobalTone()
-    val canReset = when (activeTab) {
-        AppearanceTab.BACKDROP -> backdrop.isEnabled || backdrop.official || backdrop.local
-        AppearanceTab.SIZE -> tone.scale != IconTone.DEFAULT_SCALE || (
+    val isGlassStudio = state.isGlassPack && activeTab != AppearanceTab.SIZE
+    val canReset = when {
+        isGlassStudio -> !IconBackdrop.HYPER_GLASS.matchesPreset(backdrop) ||
+            (tone.fgStyle != IconTone.FG_AUTO && tone.fgStyle != IconTone.FG_FROSTED_WHITE) ||
+            tone.brightness != 0 || tone.warmth != 0 || tone.saturation != 100 || tone.contrast != 0 ||
+            tone.fgOpacity != IconTone.DEFAULT_FG_OPACITY || tone.fgEmboss != 0 || tone.fgGlow != 0 ||
+            tone.fgShadow != IconTone.FG_SHADOW_AUTO ||
+            tone.colorHarmony != IconTone.HARMONY_NONE || tone.colorHarmonyStrength != 0 ||
+            backdrop.plateTexture != IconBackdrop.TEXTURE_NONE || backdrop.dualColorPlate ||
+            backdrop.local || tone.local
+        activeTab == AppearanceTab.BACKDROP -> backdrop.isEnabled || backdrop.official || backdrop.local
+        activeTab == AppearanceTab.SIZE -> tone.scale != IconTone.DEFAULT_SCALE || (
             Product.BACKDROP && backdrop.hasPlate() && (
                 backdrop.iconScale != IconBackdrop.defaultPresetFor(backdrop.style).iconScale ||
                     backdrop.outerInset != IconBackdrop.defaultPresetFor(backdrop.style).outerInset
                 )
             )
-        AppearanceTab.TONE -> tone.hasColorOrFx() || tone.official || tone.local
+        else -> tone.hasColorOrFx() || tone.official || tone.local
     }
     val shape = G2RoundedCornerShape(22.dp)
 
@@ -90,25 +102,51 @@ internal fun AppearanceLiveDock(
                     shape = shape,
                     cornerRadius = 22.dp,
                 )
+                .background(colors.pageBackground.copy(alpha = 0.90f), shape)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
-            AppearanceEditorContent(
-                state = state,
-                activeTab = activeTab,
-                onSelectTab = { state.inlineAppearanceTab = it },
-                expandedAdvanced = expandedAdvanced,
-                onToggleAdvanced = { expandedAdvanced = !expandedAdvanced },
-                onOpenOverrides = {
-                    state.cancelInlineAppearance()
-                    state.showOverridesSheet = true
-                },
-                onPickWallpaper = onPickWallpaper,
-                scrollableModifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = if (expandedAdvanced) 380.dp else 250.dp)
-                    .verticalScroll(rememberScrollState())
-                    .orangeOverScroll(),
-            )
+            if (isGlassStudio) {
+                val fadeColor = colors.pageBackground.copy(alpha = 0.90f)
+                GlassStudioContent(
+                    state = state,
+                    onOpenOverrides = {
+                        state.cancelInlineAppearance()
+                        state.showOverridesSheet = true
+                    },
+                    onPickWallpaper = onPickWallpaper,
+                    fadeColor = fadeColor,
+                    scrollableModifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 236.dp)
+                        .verticalScroll(rememberScrollState())
+                        .orangeOverScroll()
+                        .padding(vertical = 2.dp),
+                )
+            } else if (state.isGlassPack && activeTab == AppearanceTab.SIZE) {
+                GlassSizeOnlyContent(
+                    state = state,
+                    backdrop = backdrop,
+                    tone = tone,
+                )
+            } else {
+                AppearanceEditorContent(
+                    state = state,
+                    activeTab = activeTab,
+                    onSelectTab = { state.inlineAppearanceTab = it },
+                    expandedAdvanced = expandedAdvanced,
+                    onToggleAdvanced = { expandedAdvanced = !expandedAdvanced },
+                    onOpenOverrides = {
+                        state.cancelInlineAppearance()
+                        state.showOverridesSheet = true
+                    },
+                    onPickWallpaper = onPickWallpaper,
+                    scrollableModifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = if (expandedAdvanced) 380.dp else 250.dp)
+                        .verticalScroll(rememberScrollState())
+                        .orangeOverScroll(),
+                )
+            }
 
             Spacer(Modifier.height(8.dp))
             OrangeDivider()
@@ -122,10 +160,12 @@ internal fun AppearanceLiveDock(
                 if (canReset) {
                     OrangeButton(
                         onClick = {
-                            when (activeTab) {
-                                AppearanceTab.BACKDROP -> state.resetBackdropDraft()
-                                AppearanceTab.SIZE -> state.resetSizeDraft()
-                                AppearanceTab.TONE -> state.resetToneDraft()
+                            state.comparingOriginalAppearance = false
+                            when {
+                                isGlassStudio -> state.resetGlassStudioDraft()
+                                activeTab == AppearanceTab.BACKDROP -> state.resetBackdropDraft()
+                                activeTab == AppearanceTab.SIZE -> state.resetSizeDraft()
+                                else -> state.resetToneDraft()
                             }
                         },
                         style = OrangeButtonStyle.Secondary,
@@ -134,6 +174,14 @@ internal fun AppearanceLiveDock(
                     ) {
                         OrangeText("重置", fontSize = 13.sp, color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
                     }
+                }
+                if (state.hasAppearanceDraftChanges()) {
+                    OrangeChip(
+                        label = if (state.comparingOriginalAppearance) "原样" else "对比",
+                        selected = state.comparingOriginalAppearance,
+                        minHeight = 36.dp,
+                        onClick = { state.comparingOriginalAppearance = !state.comparingOriginalAppearance },
+                    )
                 }
                 Spacer(Modifier.weight(1f))
                 OrangeButton(
@@ -152,6 +200,66 @@ internal fun AppearanceLiveDock(
                 ) {
                     OrangeText("完成", fontSize = 13.sp, color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GlassSizeOnlyContent(
+    state: ToastAppState,
+    backdrop: IconBackdrop,
+    tone: IconTone,
+) {
+    val preset = IconBackdrop.defaultPresetFor(backdrop.style)
+    fun updateBackdrop(next: IconBackdrop) {
+        state.ensureAppearanceDraftInitialized()
+        state.updateBackdropDraft(next)
+    }
+    fun updateTone(next: IconTone) {
+        state.ensureAppearanceDraftInitialized()
+        state.updateToneDraft(next)
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        OrangeSegmentedTabRow(
+            tabs = listOf("风格", "大小"),
+            selectedIndex = 1,
+            onTabSelected = { if (it == 0) state.inlineAppearanceTab = AppearanceTab.BACKDROP },
+            accentSelected = true,
+            height = 36.dp,
+        )
+        Spacer(Modifier.height(10.dp))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            SIZE_QUICK_PRESETS.forEach { pct ->
+                OrangeChip(
+                    label = "$pct%",
+                    selected = tone.scale == pct,
+                    minHeight = 32.dp,
+                    onClick = { updateTone(tone.copy(scale = pct)) },
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        ToneSliderRow(
+            "图标大小",
+            "${tone.scale}%",
+            tone.scale.toFloat(),
+            IconTone.MIN_SCALE.toFloat()..IconTone.MAX_SCALE.toFloat(),
+            IconTone.DEFAULT_SCALE.toFloat(),
+        ) {
+            updateTone(tone.copy(scale = it.roundToInt()))
+        }
+        if (backdrop.hasPlate()) {
+            BackdropSlider("底板占比", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
+                updateBackdrop(backdrop.copy(iconScale = it))
+            }
+            BackdropSlider("底板边距", backdrop.outerInset, preset.outerInset, IconBackdrop.MIN_INSET..IconBackdrop.MAX_INSET) {
+                updateBackdrop(backdrop.copy(outerInset = it))
             }
         }
     }
