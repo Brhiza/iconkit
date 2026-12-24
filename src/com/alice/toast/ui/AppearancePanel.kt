@@ -675,7 +675,7 @@ private fun AppearanceEditorContent(
 
                     BackdropSectionTitle("适用范围")
                     if (Product.SMARTISAN) {
-                        BackdropCheckbox("${Product.ORIGINALS_LABEL}图标", tone.official, Modifier.fillMaxWidth()) {
+                        BackdropCheckbox("${Product.ORIGINALS_LABEL}图标（仅调色与质感）", tone.official, Modifier.fillMaxWidth()) {
                             updateTone(tone.copy(official = it))
                         }
                     }

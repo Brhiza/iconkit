@@ -805,9 +805,9 @@ internal class ToastAppState(
         val override = toneProfile.overrides[key]
         val g = effectiveGlobalTone()
         if (override != null && (Product.SMARTISAN || !key.startsWith("s/"))) {
-            return if (g.applies(key) && g.hasPixelEffect()) override.withForegroundFrom(g) else override
+            return if (g.appliesColor(key) && g.hasPixelEffect()) override.withForegroundFrom(g) else override
         }
-        return g.takeIf { it.applies(key) }
+        return g.resolveFor(key)
     }
 
     fun effectiveBackdropFor(key: String?): IconBackdrop? {
