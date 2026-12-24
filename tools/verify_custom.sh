@@ -126,7 +126,7 @@ public class Check {
     }
 }
 JAVA
-javac --release 11 -encoding UTF-8 -d "$tmp" framework/src/iconkit/*.java src/com/alice/toast/PackWriter.java "$tmp/Check.java"
+javac --release 11 -encoding UTF-8 -d "$tmp" framework/src/iconkit/*.java src/com/alice/toast/PackWriter.java src/com/alice/toast/RegionSeries.java "$tmp/Check.java"
 java -cp "$tmp" com.alice.toast.Check "$source_apk" "$tmp" "$smartisan" "$sparse" "$pick_a" "$pick_b"
 unset TEST_PASSWORD
 "$bt/apksigner" verify "$tmp/test.apk"
