@@ -92,8 +92,27 @@ for path in cli.apks:
             apk_sm = {n[len('assets/smartisan/'):-4] for n in names if n.startswith('assets/smartisan/') and n.endswith('.png')}
             assert apk_sm == mat.smartisan_refs, 'APK assets/smartisan/ 与预期集合不一致'
             assert product.originals_copyright in z.read('assets/NOTICE.txt').decode('utf-8')
-            for ref in mat.smartisan_refs:
-                assert z.read('assets/smartisan/' + ref + '.png') == (assets / 'smartisan' / (ref + '.png')).read_bytes()
+            if product.has_custom_originals():
+                for ref in mat.smartisan_refs:
+                    assert z.read('assets/smartisan/' + ref + '.png') == (assets / 'smartisan' / (ref + '.png')).read_bytes()
+            else:
+                from concurrent.futures import ThreadPoolExecutor
+                import originals_scale
+
+                sm_pairs = [(ref, z.read('assets/smartisan/' + ref + '.png')) for ref in sorted(mat.smartisan_refs)]
+
+                def _check_norm(item):
+                    ref, actual = item
+                    expected = originals_scale.normalize_bytes(
+                        (assets / 'smartisan' / (ref + '.png')).read_bytes(), product.style
+                    )
+                    if actual != expected:
+                        return ref
+                    return None
+
+                with ThreadPoolExecutor(max_workers=8) as pool:
+                    bad_norm = [r for r in pool.map(_check_norm, sm_pairs) if r]
+                assert not bad_norm, f'APK 归一化原版图标不一致：{bad_norm[:5]}'
         elif product.smartisan:
             assert 'assets/official-variants.tsv' in names
             assert 'assets/official-preferred.tsv' in names
