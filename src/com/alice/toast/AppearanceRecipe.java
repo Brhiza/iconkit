@@ -138,65 +138,67 @@ final class AppearanceRecipe {
     static Entry decode(String raw, boolean bOff, boolean bLoc, boolean tOff, boolean tLoc) {
         if (raw == null || raw.isEmpty()) return null;
         Matcher matcher = CODE_PATTERN.matcher(raw);
-        if (!matcher.find()) return null;
-        String token = matcher.group();
-        byte[] buf;
-        try {
-            buf = Base64.getUrlDecoder().decode(token.substring(PREFIX.length()));
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
-        int ver = buf.length >= 1 ? u8(buf[0]) : -1;
-        int payloadLen;
-        if (ver == FORMAT_VERSION_V1 && buf.length == PACKET_LEN_V1) {
-            payloadLen = PAYLOAD_LEN_V1;
-        } else if (ver == FORMAT_VERSION_V2 && buf.length == PACKET_LEN_V2) {
-            payloadLen = PAYLOAD_LEN_V2;
-        } else {
-            return null;
-        }
-        if (crc8(buf, payloadLen) != buf[payloadLen]) return null;
+        while (matcher.find()) {
+            String token = matcher.group();
+            byte[] buf;
+            try {
+                buf = Base64.getUrlDecoder().decode(token.substring(PREFIX.length()));
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            int ver = buf.length >= 1 ? u8(buf[0]) : -1;
+            int payloadLen;
+            if (ver == FORMAT_VERSION_V1 && buf.length == PACKET_LEN_V1) {
+                payloadLen = PAYLOAD_LEN_V1;
+            } else if (ver == FORMAT_VERSION_V2 && buf.length == PACKET_LEN_V2) {
+                payloadLen = PAYLOAD_LEN_V2;
+            } else {
+                continue;
+            }
+            if (crc8(buf, payloadLen) != buf[payloadLen]) continue;
 
-        int plateTexture = IconBackdrop.TEXTURE_NONE;
-        int plateTextureStrength = 0;
-        boolean dualColorPlate = false;
-        int secondaryColor = IconBackdrop.DEFAULT_SECONDARY_COLOR;
-        int fgSecondaryColor = IconTone.DEFAULT_FG_SECONDARY_COLOR;
-        int colorHarmony = IconTone.HARMONY_NONE;
-        int colorHarmonyStrength = 0;
-        if (ver == FORMAT_VERSION_V2) {
-            plateTexture = u8(buf[40]);
-            plateTextureStrength = u8(buf[41]);
-            dualColorPlate = (buf[42] & 1) != 0;
-            secondaryColor = 0xFF000000 | (u8(buf[43]) << 16) | (u8(buf[44]) << 8) | u8(buf[45]);
-            fgSecondaryColor = 0xFF000000 | (u8(buf[46]) << 16) | (u8(buf[47]) << 8) | u8(buf[48]);
-            colorHarmony = u8(buf[49]);
-            colorHarmonyStrength = u8(buf[50]);
-        }
+            int plateTexture = IconBackdrop.TEXTURE_NONE;
+            int plateTextureStrength = 0;
+            boolean dualColorPlate = false;
+            int secondaryColor = IconBackdrop.DEFAULT_SECONDARY_COLOR;
+            int fgSecondaryColor = IconTone.DEFAULT_FG_SECONDARY_COLOR;
+            int colorHarmony = IconTone.HARMONY_NONE;
+            int colorHarmonyStrength = 0;
+            if (ver == FORMAT_VERSION_V2) {
+                plateTexture = u8(buf[40]);
+                plateTextureStrength = u8(buf[41]);
+                dualColorPlate = (buf[42] & 1) != 0;
+                secondaryColor = 0xFF000000 | (u8(buf[43]) << 16) | (u8(buf[44]) << 8) | u8(buf[45]);
+                fgSecondaryColor = 0xFF000000 | (u8(buf[46]) << 16) | (u8(buf[47]) << 8) | u8(buf[48]);
+                colorHarmony = u8(buf[49]);
+                colorHarmonyStrength = u8(buf[50]);
+            }
 
-        IconBackdrop backdrop = IconBackdrop.NONE;
-        if (Product.BACKDROP) {
-            int customColor = 0xFF000000 | (u8(buf[11]) << 16) | (u8(buf[12]) << 8) | u8(buf[13]);
-            int lightAngle = (u8(buf[18]) << 8) | u8(buf[19]);
-            backdrop = new IconBackdrop(
-                u8(buf[1]), u8(buf[2]), u8(buf[3]), u8(buf[4]), bOff, bLoc,
-                u8(buf[5]), (buf[6] & 1) != 0,
-                u8(buf[7]), u8(buf[8]), u8(buf[9]), u8(buf[10]), customColor,
-                u8(buf[14]), u8(buf[15]), u8(buf[16]), u8(buf[17]),
-                lightAngle, u8(buf[20]), u8(buf[21]), u8(buf[22]), u8(buf[23]),
-                plateTexture, plateTextureStrength, secondaryColor, dualColorPlate
+            IconBackdrop backdrop = IconBackdrop.NONE;
+            if (Product.BACKDROP) {
+                int customColor = 0xFF000000 | (u8(buf[11]) << 16) | (u8(buf[12]) << 8) | u8(buf[13]);
+                int lightAngle = (u8(buf[18]) << 8) | u8(buf[19]);
+                backdrop = new IconBackdrop(
+                    u8(buf[1]), u8(buf[2]), u8(buf[3]), u8(buf[4]), bOff, bLoc,
+                    u8(buf[5]), (buf[6] & 1) != 0,
+                    u8(buf[7]), u8(buf[8]), u8(buf[9]), u8(buf[10]), customColor,
+                    u8(buf[14]), u8(buf[15]), u8(buf[16]), u8(buf[17]),
+                    lightAngle, u8(buf[20]), u8(buf[21]), u8(buf[22]), u8(buf[23]),
+                    plateTexture, plateTextureStrength, secondaryColor, dualColorPlate
+                );
+            }
+            int fgCustomColor = 0xFF000000 | (u8(buf[30]) << 16) | (u8(buf[31]) << 8) | u8(buf[32]);
+            int fgLightAngle = (u8(buf[38]) << 8) | u8(buf[39]);
+            IconTone tone = new IconTone(
+                u8(buf[24]) - 30, u8(buf[25]) - 40, u8(buf[26]), u8(buf[27]) - 30, u8(buf[28]),
+                tOff, tLoc,
+                u8(buf[29]), fgCustomColor, u8(buf[33]), u8(buf[34]),
+                u8(buf[35]), u8(buf[36]), u8(buf[37]) - 1, fgLightAngle,
+                fgSecondaryColor, colorHarmony, colorHarmonyStrength
             );
+            return new Entry(backdrop, tone);
         }
-        int fgCustomColor = 0xFF000000 | (u8(buf[30]) << 16) | (u8(buf[31]) << 8) | u8(buf[32]);
-        int fgLightAngle = (u8(buf[38]) << 8) | u8(buf[39]);
-        IconTone tone = new IconTone(
-            u8(buf[24]) - 30, u8(buf[25]) - 40, u8(buf[26]), u8(buf[27]) - 30, u8(buf[28]),
-            tOff, tLoc,
-            u8(buf[29]), fgCustomColor, u8(buf[33]), u8(buf[34]),
-            u8(buf[35]), u8(buf[36]), u8(buf[37]) - 1, fgLightAngle,
-            fgSecondaryColor, colorHarmony, colorHarmonyStrength
-        );
-        return new Entry(backdrop, tone);
+        return null;
     }
 
     private static int u8(byte b) { return b & 0xFF; }
@@ -237,6 +239,7 @@ final class AppearanceRecipe {
         String id = "r" + System.currentTimeMillis() + "_" + current.size();
         String code = encode(backdrop, tone);
         Entry decoded = decode(code, false, false, false, false);
+        if (decoded == null) return null;
         SavedPreset created = new SavedPreset(id, cleanName, code, decoded.backdrop, decoded.tone);
         current.add(created);
         persist(prefs, current);

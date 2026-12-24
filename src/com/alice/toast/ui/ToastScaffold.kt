@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -41,8 +42,8 @@ internal fun ToastThemeShell(
     content: @Composable () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
-    val initialTier = readSystemTexturedTier(activity)
-    val initialTouchLight = readSystemTouchLightEnabled(activity)
+    val initialTier = remember(activity) { readSystemTexturedTier(activity) }
+    val initialTouchLight = remember(activity) { readSystemTouchLightEnabled(activity) }
 
     DisposableEffect(darkTheme) {
         activity.enableEdgeToEdge(

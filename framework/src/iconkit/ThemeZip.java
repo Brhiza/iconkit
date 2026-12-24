@@ -3,6 +3,7 @@ package iconkit;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 import java.util.zip.CRC32;
 import java.util.zip.Deflater;
 
@@ -42,6 +43,7 @@ final class ThemeZip implements Closeable {
     private long maxBytes = Long.MAX_VALUE;
     private boolean finished;
     private boolean aborted;
+    private BooleanSupplier cancelled;
 
     ThemeZip(OutputStream out) {
         this(out, System.currentTimeMillis());
@@ -66,6 +68,16 @@ final class ThemeZip implements Closeable {
     void setLimits(int maxEntries, long maxBytes) {
         this.maxEntries = maxEntries;
         this.maxBytes = maxBytes;
+    }
+
+    void setCancelled(BooleanSupplier cancelled) {
+        this.cancelled = cancelled;
+    }
+
+    private void checkCancel() throws InterruptedIOException {
+        if (cancelled != null && cancelled.getAsBoolean()) {
+            throw new InterruptedIOException("已取消导出");
+        }
     }
 
     int count() {
@@ -105,6 +117,9 @@ final class ThemeZip implements Closeable {
             if (slash < 0) break;
             start = slash + 1;
         }
+        if (name.getBytes(StandardCharsets.UTF_8).length > 0xFFFF) {
+            throw new IOException("主题压缩路径过长");
+        }
     }
 
     private List<String> missingParents(String path) {
@@ -127,10 +142,14 @@ final class ThemeZip implements Closeable {
 
     private boolean canFit(List<String> dirs, String name, long compressedSize) {
         int addEntries = dirs.size() + 1;
-        if ((long) entries + addEntries > maxEntries) return false;
+        if ((long) entries + addEntries > maxEntries || (long) entries + addEntries > 0xFFFFL) return false;
         long addBytes = entryOverhead(name) + compressedSize;
-        for (String d : dirs) addBytes += entryOverhead(d);
-        if (offset + compressedSize > MAX_ZIP32) return false;
+        long localBytes = LOCAL_FIXED + name.getBytes(StandardCharsets.UTF_8).length + compressedSize;
+        for (String d : dirs) {
+            addBytes += entryOverhead(d);
+            localBytes += LOCAL_FIXED + d.getBytes(StandardCharsets.UTF_8).length;
+        }
+        if (offset + localBytes > MAX_ZIP32) return false;
         if (maxBytes != Long.MAX_VALUE && size() + addBytes > maxBytes) return false;
         return true;
     }
@@ -142,8 +161,14 @@ final class ThemeZip implements Closeable {
         if (hasLower(name)) return false;
         List<String> parents = missingParents(name.substring(0, name.length() - 1));
         long addBytes = entryOverhead(name);
-        for (String p : parents) addBytes += entryOverhead(p);
-        if ((long) entries + parents.size() + 1 > maxEntries) return false;
+        long localBytes = LOCAL_FIXED + name.getBytes(StandardCharsets.UTF_8).length;
+        for (String p : parents) {
+            addBytes += entryOverhead(p);
+            localBytes += LOCAL_FIXED + p.getBytes(StandardCharsets.UTF_8).length;
+        }
+        if ((long) entries + parents.size() + 1 > maxEntries
+                || (long) entries + parents.size() + 1 > 0xFFFFL
+                || offset + localBytes > MAX_ZIP32) return false;
         if (maxBytes != Long.MAX_VALUE && size() + addBytes > maxBytes) return false;
         for (String p : parents) writeDirEntry(p);
         writeDirEntry(name);
@@ -194,11 +219,18 @@ final class ThemeZip implements Closeable {
         validatePath(name, false);
         if (hasLower(name)) return false;
         long rawSize = file.length();
-        long crc = crc32File(file);
+        long crc = crc32File(file, cancelled);
+        return putFileWithCrc(name, file, crc, rawSize, deflate);
+    }
+
+    boolean putFileWithCrc(String name, File file, long crc, long rawSize, boolean deflate) throws IOException {
+        ensureOpen();
+        validatePath(name, false);
+        if (hasLower(name)) return false;
         if (deflate && rawSize > 0) {
             File tmp = File.createTempFile("toast-zip-", ".tmp", file.getParentFile());
             try {
-                long compSize = deflateFile(file, tmp);
+                long compSize = deflateFile(file, tmp, cancelled);
                 if (compSize < rawSize) {
                     return writeFileInternal(name, tmp, METHOD_DEFLATED, crc, compSize, rawSize);
                 }
@@ -222,6 +254,7 @@ final class ThemeZip implements Closeable {
         try (InputStream in = new FileInputStream(source)) {
             int n;
             while ((n = in.read(buf)) != -1) {
+                checkCancel();
                 out.write(buf, 0, n);
                 copied += n;
             }
@@ -235,11 +268,13 @@ final class ThemeZip implements Closeable {
     }
 
     private void ensureOpen() throws IOException {
+        checkCancel();
         if (finished || aborted) throw new IOException("主题压缩包已关闭");
     }
 
     private void writeLocalHeader(byte[] nameBytes, int method, long crc,
                                   long compressedSize, long rawSize) throws IOException {
+        if (nameBytes.length > 0xFFFF) throw new IOException("主题压缩路径过长");
         byte[] h = new byte[LOCAL_FIXED];
         putU32(h, 0, LOCAL_SIG);
         putU16(h, 4, VERSION_NEEDED);
@@ -318,12 +353,17 @@ final class ThemeZip implements Closeable {
         return crc.getValue();
     }
 
-    private static long crc32File(File file) throws IOException {
+    private static long crc32File(File file, BooleanSupplier cancelled) throws IOException {
         CRC32 crc = new CRC32();
         byte[] buf = new byte[BUFFER_SIZE];
         try (InputStream in = new FileInputStream(file)) {
             int n;
-            while ((n = in.read(buf)) != -1) crc.update(buf, 0, n);
+            while ((n = in.read(buf)) != -1) {
+                if (cancelled != null && cancelled.getAsBoolean()) {
+                    throw new InterruptedIOException("已取消导出");
+                }
+                crc.update(buf, 0, n);
+            }
         }
         return crc.getValue();
     }
@@ -345,7 +385,7 @@ final class ThemeZip implements Closeable {
         }
     }
 
-    private static long deflateFile(File source, File target) throws IOException {
+    private static long deflateFile(File source, File target, BooleanSupplier cancelled) throws IOException {
         Deflater deflater = new Deflater(6, true);
         byte[] inBuf = new byte[BUFFER_SIZE];
         byte[] outBuf = new byte[BUFFER_SIZE];
@@ -354,6 +394,9 @@ final class ThemeZip implements Closeable {
              OutputStream out = new BufferedOutputStream(new FileOutputStream(target), BUFFER_SIZE)) {
             int n;
             while ((n = in.read(inBuf)) != -1) {
+                if (cancelled != null && cancelled.getAsBoolean()) {
+                    throw new InterruptedIOException("已取消导出");
+                }
                 deflater.setInput(inBuf, 0, n);
                 while (!deflater.needsInput()) {
                     int m = deflater.deflate(outBuf);

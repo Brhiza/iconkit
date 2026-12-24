@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.xmlpull.v1.XmlPullParser;
 
 /** Pure data loaders for installed third-party icon packs and app launcher icons. */
@@ -47,15 +48,18 @@ final class IconSources {
     }
 
     static final class PackIcons {
+        private static final Pattern NAME_PATTERN = Pattern.compile("[a-zA-Z0-9_]+");
         final Resources resources;
         final String pkg;
         final Set<String> names = new LinkedHashSet<>();
+        private final Map<String, Integer> resolvedIds = new LinkedHashMap<>();
 
         PackIcons(Context context, String pkg, String target) throws Exception {
             this.pkg = pkg;
             resources = context.getPackageManager().getResourcesForApplication(pkg);
             Set<String> collected = new LinkedHashSet<>();
             for (String index : new String[]{"appfilter", "drawable"}) {
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedException("已取消读取图标包");
                 int id = resources.getIdentifier(index, "xml", pkg);
                 if (id != 0) {
                     try (XmlResourceParser parser = resources.getXml(id)) {
@@ -71,12 +75,21 @@ final class IconSources {
                 } catch (Resources.NotFoundException ignored) {}
             }
             names.addAll(collected);
-            names.removeIf(name -> resource(name) == 0);
+            for (java.util.Iterator<String> it = names.iterator(); it.hasNext(); ) {
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedException("已取消读取图标包");
+                String name = it.next();
+                int resId = lookupResource(name);
+                if (resId == 0) it.remove();
+                else resolvedIds.put(name, resId);
+            }
         }
 
         private void read(XmlPullParser parser, String target, Set<String> collected) throws Exception {
             int entries = 0;
             while (parser.next() != XmlPullParser.END_DOCUMENT && entries++ < 150000) {
+                if ((entries & 1023) == 0 && Thread.currentThread().isInterrupted()) {
+                    throw new InterruptedException("已取消读取图标包");
+                }
                 if (parser.getEventType() != XmlPullParser.START_TAG || !"item".equals(parser.getName())) continue;
                 String name = parser.getAttributeValue(null, "drawable");
                 String component = parser.getAttributeValue(null, "component");
@@ -89,16 +102,26 @@ final class IconSources {
         }
 
         private void add(Set<String> dest, String name) {
-            if (name != null && name.matches("[a-zA-Z0-9_]+")) dest.add(name);
+            if (name != null && NAME_PATTERN.matcher(name).matches()) dest.add(name);
         }
 
-        private int resource(String name) {
+        private int lookupResource(String name) {
             int id = resources.getIdentifier(name, "drawable", pkg);
             return id != 0 ? id : resources.getIdentifier(name, "mipmap", pkg);
         }
 
+        private int resource(String name) {
+            Integer cached = resolvedIds.get(name);
+            if (cached != null) return cached;
+            int id = lookupResource(name);
+            if (id != 0) resolvedIds.put(name, id);
+            return id;
+        }
+
         Bitmap bitmap(String name, int size) {
-            Drawable icon = resources.getDrawable(resource(name), null);
+            int resId = resource(name);
+            if (resId == 0) return null;
+            Drawable icon = resources.getDrawable(resId, null);
             return LocalIcons.render(icon, size);
         }
     }

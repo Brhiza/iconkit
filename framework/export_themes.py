@@ -4,11 +4,13 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import time
 import uuid
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,9 +18,29 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from PIL import Image, ImageDraw
 
-MIB = 1024 * 1024
-ENGINE_VERSION = "12.0.0"
-DEFAULT_COLOR_EDITOR_VERSION = "16000"
+try:
+    from theme_vendors import (
+        DEFAULT_COLOR_EDITOR_VERSION,
+        ENGINE_VERSION,
+        FORMATS as _VENDOR_FORMATS,
+        MIB,
+        REQUIRED_FILES,
+        is_vendor_system_key as _is_vendor_system_key,
+        vendor_aliases as _vendor_aliases,
+        vendor_fallbacks as _vendor_fallbacks,
+    )
+except ImportError:
+    from .theme_vendors import (
+        DEFAULT_COLOR_EDITOR_VERSION,
+        ENGINE_VERSION,
+        FORMATS as _VENDOR_FORMATS,
+        MIB,
+        REQUIRED_FILES,
+        is_vendor_system_key as _is_vendor_system_key,
+        vendor_aliases as _vendor_aliases,
+        vendor_fallbacks as _vendor_fallbacks,
+    )
+
 EDITOR_VERSION_RE = re.compile(r"[0-9]{4,6}")
 VALID_NAME = re.compile(r"[A-Za-z0-9_$]+(?:\.[A-Za-z0-9_$]+)*")
 MIUI_TRANSFORM_CONFIG = (
@@ -27,148 +49,29 @@ MIUI_TRANSFORM_CONFIG = (
     '  <Config name="SupportLayerIcon" value="false"/>\n'
     '  <Config name="UseDynamicIcon" value="false"/>\n'
     '  <Config name="ConfigIconMask" value="M100 63.2218C100 73.8128 100 79.1083 98.1974 84.809C95.9321 91.0327 91.0295 95.9353 84.8058 98.2006C79.7827 99.7891 75.0686 99.9776 66.7731 100H50H33.2269C24.9314 99.9776 20.2173 99.7891 15.1942 98.2006C8.97051 95.9353 4.06795 91.0327 1.80256 84.809C0 79.1083 0 73.8128 0 63.2218V50V36.7782C0 26.1872 0 20.8917 1.80256 15.191C4.06795 8.96731 8.97051 4.06474 15.1942 1.79936C20.2173 0.210897 24.9314 0.0224359 33.2269 0H50H66.7731C75.0686 0.0224359 79.7827 0.210897 84.8058 1.79936C91.0295 4.06474 95.9321 8.96731 98.1974 15.191C100 20.8917 100 26.1872 100 36.7782V50V63.2218Z"/>\n'
+    "  <PointsMapping>\n"
+    '    <Point fromX="0.0" fromY="0.0" toX="9.0" toY="9.0"/>\n'
+    '    <Point fromX="0.0" fromY="90.0" toX="9.0" toY="81.0"/>\n'
+    '    <Point fromX="90.0" fromY="90.0" toX="81.0" toY="81.0"/>\n'
+    '    <Point fromX="90.0" fromY="0.0" toX="81.0" toY="9.0"/>\n'
+    "  </PointsMapping>\n"
+    '  <OverridedIrregularContentWidth value="54dp"/>\n'
+    '  <OverridedIrregularContentHeight value="54dp"/>\n'
     "</IconTransform>\n"
 ).encode("utf-8")
 EMPTY_ZIP = b"PK\x05\x06" + b"\x00" * 18
-HYPEROS_ALIASES = (
-    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.contacts.TwelveKeyDialer"),
-    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.phone"),
-    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.providers.contacts.CallLogProvider"),
-    ("com.android.contacts", "com.android.providers.contacts"),
-    ("com.miui.weather2", "com.miui.weather"),
-    ("com.miui.gallery", "com.android.gallery"),
-    ("com.android.gallery3d", "com.cooliris.media"),
-    ("com.xiaomi.market", "com.miui.supermarket"),
-    ("com.wali.miui.networkassistant", "com.android.monitor"),
-    ("com.xiaomi.scanner", "com.miui.barcodescanner"),
-    ("com.miui.calculator", "com.android.calculator2"),
-    ("com.xiaomi.misettings", "com.android.settings"),
-    ("com.miui.themestore", "com.android.thememanager"),
-    ("com.android.thememanager", "com.miui.themestore"),
-    ("com.miui.securitymanager", "com.miui.securitycenter"),
-    ("com.android.browser", "com.mi.globalbrowser"),
-    ("com.android.providers.downloads.ui", "com.android.providers.downloads"),
-    ("com.android.calendar", "com.android.providers.calendar"),
-    ("com.miui.fm", "com.miui.fmradio"),
-    ("com.miui.findmy", "com.xiaomi.finddevice"),
-    ("com.miui.findmy", "com.xiaomi.xmsf.FindDevice"),
-    ("com.miui.cloudservice", "com.miui.micloudsync"),
-    ("com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"),
-    ("com.miui.password", "com.miui.passwords"),
-)
-HUAWEI_HONOR_ALIASES = (
-    ("com.android.contacts", "com.huawei.contacts"),
-    ("com.android.contacts", "com.hihonor.contacts"),
-    ("com.huawei.contacts", "com.hihonor.contacts"),
-    ("com.huawei.browser", "com.honor.browser"),
-    ("com.honor.browser", "com.hihonor.android.browser"),
-    ("com.honor.browser", "com.hihonor.baidu.browser"),
-    ("com.huawei.browser", "com.hihonor.android.browser"),
-    ("com.huawei.browser", "com.hihonor.baidu.browser"),
-    ("com.hihonor.android.totemweather", "com.hihonor.android.totemweatherapp"),
-    ("com.huawei.android.totemweather", "com.hihonor.android.totemweatherapp"),
-    ("com.huawei.himovie", "com.hihonor.video"),
-    ("com.huawei.himovie", "com.huawei.himovie.overseas"),
-    ("com.huawei.music", "com.hihonor.music"),
-    ("com.huawei.gamebox", "com.huawei.gamecenter"),
-    ("com.huawei.hwireader", "com.huawei.hwread.dz"),
-    ("com.huawei.hwireader", "com.huawei.hwread.al"),
-    ("com.huawei.hwireader", "com.huawei.hwread.dznew"),
-    ("com.huawei.hwireader", "com.hihonor.dz.reader"),
-    ("com.huawei.hwsearch", "com.huawei.search"),
-    ("com.huawei.hwsearch", "com.hihonor.search"),
-    ("com.huawei.mirror", "com.android.hwmirror"),
-    ("com.hihonor.mirror", "com.android.hwmirror"),
-    ("com.huawei.android.findmyphone", "com.hihonor.findmydevice"),
-    ("com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"),
-    ("com.huawei.fans", "com.honor.club"),
-    ("com.huawei.ar.measure", "com.hihonor.ar.measure"),
-)
-VIVO_ALIASES = (
-    ("com.android.bbkcalculator", "com.bbk.calculator"),
-    ("com.vivo.calculator", "com.bbk.calculator"),
-    ("com.android.notes", "com.vivo.notes"),
-    ("com.android.VideoPlayer", "com.vivo.video"),
-    ("com.vivo.space", "com.vivo.tips"),
-)
-COLOROS_ALIASES = (
-    ("com.heytap.themestore", "com.nearme.themespace"),
-    ("com.heytap.market", "com.oppo.market"),
-    ("com.coloros.weather2", "com.coloros.weather"),
-    ("com.coloros.weather2", "com.oneplus.weather"),
-    ("com.heytap.yoli", "com.coloros.video"),
-    ("com.coloros.soundrecorder", "com.oneplus.soundrecorder"),
-    ("com.oplus.games", "com.coloros.gamespace"),
-    ("com.oplus.games", "com.oplus.gamespace"),
-    ("com.oplus.games", "com.oneplus.gamespace"),
-    ("com.oplus.games", "com.coloros.gamespaceui"),
-    ("com.coloros.gamespace", "com.coloros.gamespaceui"),
-    ("com.android.dialer", "com.android.phone"),
-    ("com.android.contacts", "com.android.providers.contacts"),
-    ("com.coloros.calendar", "com.android.providers.calendar"),
-)
-HYPEROS_FALLBACKS = (
-    ("status_bar_toggle_lock", "icon8ac90cfc", True),
-    ("status_bar_toggle_lock_on", "icon8ac90cfc", True),
-    ("com.android.thememanager", "icon9f79cdd9", False),
-    ("com.miui.themestore", "icon9f79cdd9", False),
-    ("com.miui.calculator", "icon3c302a2d", False),
-    ("com.miui.calculator.go", "icon3c302a2d", False),
-    ("com.miui.video", "iconb516c70f", False),
-    ("com.miui.videoplayer", "iconb516c70f", False),
-    ("com.mi.android.globalFileexplorer", "icon4bd10688", False),
-    ("com.android.quicksearchbox", "iconf42174db", False),
-    ("com.miui.voiceassist", "toast_mail_2d7da5df00", False),
-    ("com.miui.cloudservice", "icon891a20f7", False),
-    ("com.xiaomi.gamecenter", "iconfe909574", False),
-)
-HUAWEI_HONOR_FALLBACKS = (
-    ("com.hihonor.email", "iconbd864817", False),
-    ("com.huawei.hinote", "icon10af872e", False),
-    ("com.huawei.hwsearch", "iconf42174db", False),
-    ("com.hihonor.search", "iconf42174db", False),
-    ("com.hihonor.wallet", "icon8af3ce61", False),
-    ("com.huawei.health", "icon9722ce79", False),
-    ("com.huawei.gameassistant", "iconfe909574", False),
-    ("com.huawei.hwireader", "icon51cde75c", False),
-    ("com.hihonor.video", "iconb516c70f", False),
-    ("com.hihonor.music", "iconeb4af34d", False),
-    ("com.huawei.gamebox", "iconfe909574", False),
-    ("com.hihonor.gamecenter", "iconfe909574", False),
-    ("com.huawei.ar.measure", "icon9c1e1240", False),
-    ("com.hihonor.ar.measure", "icon9c1e1240", False),
-)
-VIVO_FALLBACKS = (
-    ("com.vivo.globalsearch", "iconf42174db", False),
-    ("com.vivo.gamespace", "iconfe909574", False),
-    ("com.bbk.calculator", "icon3c302a2d", False),
-    ("com.vivo.video", "iconb516c70f", False),
-)
-COLOROS_FALLBACKS = (
-    ("com.android.contacts", "icon051c2cc1", False),
-    ("com.android.dialer", "icon55084832", False),
-    ("com.android.mms", "icon7eaca9fc", False),
-    ("com.android.browser", "iconb3978f8a", False),
-    ("com.android.email", "iconbd864817", False),
-    ("com.android.gallery3d", "icon1755db2a", False),
-    ("com.coloros.soundrecorder", "iconf77dd4e4", False),
-    ("com.heytap.smarthome", "icon2ac7d03b", False),
-    ("com.coloros.gamespace", "iconfe909574", False),
-    ("com.oplus.gamespace", "iconfe909574", False),
-    ("com.oneplus.gamespace", "iconfe909574", False),
-    ("com.heytap.quicksearchbox", "iconf42174db", False),
-    ("com.nearme.themespace", "icon9f79cdd9", False),
-    ("com.coloros.gamespaceui", "iconfe909574", False),
-    ("com.coloros.findmyphone", "iconb9f239d6", False),
-    ("com.oneplus.market", "toast_app_market", False),
-)
 FORMATS = {
-    "itz": {"prefix": "icons/", "size": 320, "inset": 34, "max_bytes": 240 * MIB, "max_icons": 2000, "nested": False, "activity": True},
-    "mtz": {"prefix": "res/drawable-xxhdpi/", "size": 256, "max_bytes": 240 * MIB, "max_icons": 18000, "nested": True, "activity": True},
-    "hwt": {"prefix": "", "size": 192, "max_bytes": 192 * MIB, "max_icons": 18000, "nested": True, "activity": True},
-    "hnt": {"prefix": "", "size": 192, "inset": 10, "max_bytes": 96 * MIB, "max_icons": 18000, "nested": True, "activity": True},
-    "theme": {"prefix": "res/drawable-xxhdpi/", "size": 192, "max_bytes": 240 * MIB, "max_icons": 18000, "nested": True, "activity": False},
-    "magisk": {"prefix": "res/drawable-xxhdpi/", "size": 256, "max_bytes": None, "max_icons": 18000, "nested": True, "activity": True},
+    key: {
+        "prefix": cfg["prefix"],
+        "size": cfg["size"],
+        "inset": cfg["inset"],
+        "max_bytes": cfg["maxBytes"],
+        "max_icons": cfg["maxIcons"],
+        "nested": cfg["nested"],
+        "activity": cfg["activity"],
+    }
+    for key, cfg in _VENDOR_FORMATS.items()
+    if key in ("itz", "mtz", "hwt", "hnt", "theme", "magisk")
 }
 MAGISK_UPDATER_SCRIPT = b"#MAGISK\n"
 MAGISK_UPDATE_BINARY = (
@@ -325,8 +228,8 @@ HUAWEI_UNLOCK = (
 VIVO_ICONSIZE = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     "<ICONSIZE>\n"
-    "  <width>52</width>\n"
-    "  <height>52</height>\n"
+    "  <width>63</width>\n"
+    "  <height>63</height>\n"
     "  <leftoffset>0</leftoffset>\n"
     "  <topoffset>0</topoffset>\n"
     "  <foldericonwidth>46</foldericonwidth>\n"
@@ -335,7 +238,38 @@ VIVO_ICONSIZE = (
     "  <folderpreviewrow>3</folderpreviewrow>\n"
     "  <folderpreviewpadding>0</folderpreviewpadding>\n"
     "  <version>1</version>\n"
+    "  <supporticonraduischange>1</supporticonraduischange>\n"
+    "  <variableiconradiusthemenum>1</variableiconradiusthemenum>\n"
+    "  <defaultvariableiconradius>48</defaultvariableiconradius>\n"
+    "  <variableiconminradius>12</variableiconminradius>\n"
+    "  <variableiconmaxradius>99</variableiconmaxradius>\n"
+    "  <roundiconradius>99</roundiconradius>\n"
     "  <folder_color>#80f7f7f7</folder_color>\n"
+    "  <originostheme>1</originostheme>\n"
+    "</ICONSIZE>\n"
+).encode("utf-8")
+VIVO_ICONSIZE_XXXHDPI = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    "<ICONSIZE>\n"
+    "  <width>52</width>\n"
+    "  <height>52</height>\n"
+    "  <leftoffset>0</leftoffset>\n"
+    "  <topoffset>0</topoffset>\n"
+    "  <foldericonwidth>42</foldericonwidth>\n"
+    "  <foldericonheight>42</foldericonheight>\n"
+    "  <folderpreviewcolumn>3</folderpreviewcolumn>\n"
+    "  <folderpreviewrow>3</folderpreviewrow>\n"
+    "  <folderpreviewpadding>0</folderpreviewpadding>\n"
+    "  <version>1</version>\n"
+    "  <supporticonraduischange>1</supporticonraduischange>\n"
+    "  <variableiconradiusthemenum>1</variableiconradiusthemenum>\n"
+    "  <defaultvariableiconradius>66</defaultvariableiconradius>\n"
+    "  <variableiconminradius>12</variableiconminradius>\n"
+    "  <variableiconmaxradius>132</variableiconmaxradius>\n"
+    "  <roundiconradius>132</roundiconradius>\n"
+    "  <shape>1</shape>\n"
+    "  <folder_color>#80f7f7f7</folder_color>\n"
+    "  <originostheme>1</originostheme>\n"
     "</ICONSIZE>\n"
 ).encode("utf-8")
 
@@ -432,11 +366,9 @@ class CompliantZip:
             self._zf.writestr(self._make_info(parent, ZIP_STORED, True), b"")
             self._lower.add(parent.lower())
             self._bytes += self._entry_overhead(parent)
-        self._zf.write(src, arcname=name, compress_type=ZIP_STORED)
+        # Write via writestr + ZipInfo so both LFH and CD get uniform DOS attrs and no data descriptor.
+        self._zf.writestr(self._make_info(name, ZIP_STORED, False), src.read_bytes())
         info = self._zf.getinfo(name)
-        info.create_system = 0
-        info.external_attr = 0x20
-        info.date_time = self._date_time
         self._lower.add(name.lower())
         self._bytes += self._entry_overhead(name) + info.compress_size
         return True
@@ -541,42 +473,8 @@ def resolve_entries(pkg_keys, pkg_items, allow_activity: bool):
     return entries, rows
 
 
-def _vendor_aliases(fmt: str, vivo_style=None):
-    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
-        return HYPEROS_ALIASES
-    if fmt in ("hwt", "hnt"):
-        return HUAWEI_HONOR_ALIASES
-    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
-        return VIVO_ALIASES
-    if fmt == "theme":
-        return COLOROS_ALIASES
-    return ()
-
-
-def _vendor_fallbacks(fmt: str, vivo_style=None):
-    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
-        return HYPEROS_FALLBACKS
-    if fmt in ("hwt", "hnt"):
-        return HUAWEI_HONOR_FALLBACKS
-    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
-        return VIVO_FALLBACKS
-    if fmt == "theme":
-        return COLOROS_FALLBACKS
-    return ()
-
-
 def is_vendor_system_key(fmt: str, key: str, vivo_style=None) -> bool:
-    if not key:
-        return False
-    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
-        return key.startswith(("com.miui.", "com.xiaomi.", "com.mi.", "com.wali.miui.", "status_bar_toggle_", "com.android."))
-    if fmt in ("hwt", "hnt"):
-        return key.startswith(("com.huawei.", "com.hihonor.", "com.honor.", "com.android.")) or key == "com.example.android.notepad"
-    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
-        return key.startswith(("com.vivo.", "com.bbk.", "com.iqoo.", "com.android."))
-    if fmt == "theme":
-        return key.startswith(("com.coloros.", "com.oplus.", "com.oppo.", "com.oneplus.", "com.heytap.", "com.nearme.", "com.realme.", "com.finshell.", "com.android."))
-    return False
+    return _is_vendor_system_key(fmt, key, vivo_style)
 
 
 def supplement_system_slots(
@@ -820,12 +718,15 @@ def render_grid(samples: list[bytes], offset: int, cols: int, rows: int, w: int,
     return buf.getvalue()
 
 
-def load_icon_png(apk: ZipFile, key: str, size: int, inset: int) -> bytes:
+def _read_icon_raw(apk: ZipFile, key: str) -> bytes:
     base = f"res/drawable-nodpi-v4/{key}"
     try:
-        raw = apk.read(base + ".webp")
+        return apk.read(base + ".webp")
     except KeyError:
-        raw = apk.read(base + ".png")
+        return apk.read(base + ".png")
+
+
+def _render_icon_png_bytes(raw: bytes, key: str, size: int, inset: int) -> bytes:
     with Image.open(BytesIO(raw)) as im:
         if im.format not in ("PNG", "WEBP") or im.width != im.height or im.width > 2048:
             raise ValueError(f"需要方形 PNG 或 WebP {key}")
@@ -838,6 +739,10 @@ def load_icon_png(apk: ZipFile, key: str, size: int, inset: int) -> bytes:
         buf = BytesIO()
         icon.save(buf, "PNG", compress_level=6)
         return buf.getvalue()
+
+
+def load_icon_png(apk: ZipFile, key: str, size: int, inset: int) -> bytes:
+    return _render_icon_png_bytes(_read_icon_raw(apk, key), key, size, inset)
 
 
 def collect_samples(apk: ZipFile, entries: dict[str, str], size: int, inset: int) -> list[bytes]:
@@ -860,12 +765,45 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
     rows = []
     seen_lower: set[str] = set()
     rendered: dict[str, bytes] = {}
+    color_key_to_file: dict[str, str] = {}
     icon_info = ET.Element("iconinfo") if fmt == "theme" else None
     written = 0
     hit_limit = False
     byte_cap = None if archive.max_bytes is None else max(0, archive.max_bytes - reserve_bytes)
+    ordered = sorted(entries, key=lambda n: (0 if is_vendor_system_key(fmt, n, style) else 1, n))
+    workers = min(8, os.cpu_count() or 4)
+    batch_size = 256
 
-    for name in sorted(entries, key=lambda n: (0 if is_vendor_system_key(fmt, n, style) else 1, n)):
+    def prefetch_keys(start_idx: int, remaining_slots: int):
+        batch: list[tuple[str, bytes]] = []
+        queued: set[str] = set()
+        seen_scan = set(seen_lower)
+        slots = remaining_slots
+        for cand_name in ordered[start_idx:]:
+            if slots <= 0 or len(batch) >= batch_size:
+                break
+            lower = cand_name.lower()
+            if lower in seen_scan:
+                continue
+            seen_scan.add(lower)
+            slots -= 1
+            cand_key = entries[cand_name]
+            if cand_key in rendered or cand_key in queued:
+                continue
+            queued.add(cand_key)
+            batch.append((cand_key, _read_icon_raw(apk, cand_key)))
+        if not batch:
+            return
+        if len(batch) < 8 or workers <= 1:
+            for cand_key, raw in batch:
+                rendered[cand_key] = _render_icon_png_bytes(raw, cand_key, size, inset)
+            return
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = pool.map(lambda item: (item[0], _render_icon_png_bytes(item[1], item[0], size, inset)), batch)
+            for cand_key, png_bytes in results:
+                rendered[cand_key] = png_bytes
+
+    for idx, name in enumerate(ordered):
         key = entries[name]
         if hit_limit or written >= max_icons:
             hit_limit = True
@@ -875,12 +813,17 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
         if lower in seen_lower:
             rows.append((name, "大小写重名跳过", key))
             continue
+        if icon_info is not None and key in color_key_to_file:
+            seen_lower.add(lower)
+            ET.SubElement(icon_info, "icon", name=color_key_to_file[key], package=name)
+            rows.append((name, "已导出", key))
+            written += 1
+            continue
+        if key not in rendered:
+            prefetch_keys(idx, max_icons - written)
         seen_lower.add(lower)
-        png = rendered.get(key)
-        if png is None:
-            png = load_icon_png(apk, key, size, inset)
-            rendered[key] = png
-        file_name = f"icon_{written + 1}.png" if fmt == "theme" else f"{name}.png"
+        png = rendered[key]
+        file_name = f"icon_{len(color_key_to_file) + 1}.png" if fmt == "theme" else f"{name}.png"
         path = prefix + file_name
         projected = archive.estimated_size + len(png) + 128 + 2 * len(path.encode("utf-8"))
         if byte_cap is not None and projected > byte_cap:
@@ -892,6 +835,7 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
             rows.append((name, "超限省略", key))
             continue
         if icon_info is not None:
+            color_key_to_file[key] = file_name
             ET.SubElement(icon_info, "icon", name=file_name, package=name)
         rows.append((name, "已导出", key))
         written += 1
@@ -1004,7 +948,7 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
                     assert home.testzip() is None
             if fmt == "itz":
                 assert not any(n.startswith("fonts/") for n in outer.namelist()), "ITZ 不应包含 fonts/ 目录"
-                for req in ("wallpaper/default_wallpaper.jpg", "wallpaper/default_lock_wallpaper.jpg", "launcher/iconsize.xml", "preview/preview_launcher_0.jpg", "preview/preview_lockscreen_0.jpg", "preview/preview_launcher_1.png", "thumb/thumb_0.png", "thumbnail.png"):
+                for req in ("wallpaper/default_wallpaper.jpg", "wallpaper/default_lock_wallpaper.jpg", "launcher/iconsize.xml", "launcher/xxxhdpi/iconsize.xml", "preview/preview_launcher_0.jpg", "preview/preview_lockscreen_0.jpg", "preview/preview_launcher_1.png", "thumb/thumb_0.png", "thumbnail.png"):
                     assert req in outer.namelist(), f"缺少 {req}"
 
         nested_bytes = outer.read("icons") if cfg["nested"] else None
@@ -1023,14 +967,17 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
             n for n in icons.namelist()
             if n.startswith(prefix) and n.endswith(".png") and "/" not in n[len(prefix):]
         ]
-        assert len(png_names) == len(expected_entries), f"图标数不符: {len(png_names)} != {len(expected_entries)}"
         if fmt == "theme":
+            assert 1 <= len(png_names) <= len(expected_entries), f"图标数不符: {len(png_names)} / {len(expected_entries)}"
             idx = ET.fromstring(icons.read("allApps.xml"))
             assert idx.tag == "iconinfo"
-            assert sorted(prefix + e.attrib["name"] for e in idx) == sorted(png_names)
-        elif fmt in ("mtz", "magisk"):
-            tc = ET.fromstring(icons.read("transform_config.xml"))
-            assert tc.tag == "IconTransform", f"transform_config.xml 根节点异常: {tc.tag}"
+            assert len(idx) == len(expected_entries), f"allApps.xml 映射数不符: {len(idx)} != {len(expected_entries)}"
+            assert {prefix + e.attrib["name"] for e in idx} == set(png_names)
+        else:
+            assert len(png_names) == len(expected_entries), f"图标数不符: {len(png_names)} != {len(expected_entries)}"
+            if fmt in ("mtz", "magisk"):
+                tc = ET.fromstring(icons.read("transform_config.xml"))
+                assert tc.tag == "IconTransform", f"transform_config.xml 根节点异常: {tc.tag}"
         for sample_name in (png_names[0], png_names[-1]):
             with Image.open(BytesIO(icons.read(sample_name))) as im:
                 assert im.format == "PNG" and im.size == (size, size) and im.mode == "RGBA"
@@ -1038,7 +985,7 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
                     bbox = im.split()[3].getbbox()
                     if bbox:
                         assert min(bbox[0], bbox[1]) >= inset and max(bbox[2], bbox[3]) <= size - inset
-    return len(png_names)
+    return len(expected_entries)
 
 
 def main():
@@ -1152,6 +1099,7 @@ def main():
                     outer.put_bytes("wallpaper/default_wallpaper.jpg", render_wallpaper(1080, 2376, False))
                     outer.put_bytes("wallpaper/default_lock_wallpaper.jpg", lock_wall)
                     outer.put_bytes("launcher/iconsize.xml", VIVO_ICONSIZE, deflate=True)
+                    outer.put_bytes("launcher/xxxhdpi/iconsize.xml", VIVO_ICONSIZE_XXXHDPI, deflate=True)
                     outer.put_bytes("preview/preview_launcher_0.jpg", render_grid(samples, 0, 4, 8, 1080, 2376))
                     outer.put_bytes("preview/preview_lockscreen_0.jpg", lock_wall)
                     full_png = render_grid(samples, 0, 4, 8, 1080, 2376, "PNG")

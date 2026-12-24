@@ -312,14 +312,19 @@ def materialize(root, product, require_complete=False):
             r[0] for r in read_tsv(root / 'design/smartisan-library.tsv')
             if r[4] in ('*', '=', '-')
         } if (root / 'design/smartisan-library.tsv').is_file() else set()
+        preferred_by_pkg_ref = {
+            (k.split('/', 1)[0], ref)
+            for k, ref in all_preferred.items()
+            if '/' in k and not k.startswith('ComponentInfo{') and not k.endswith('/')
+            and k.split('/', 1)[1] in active_drawables
+        }
         for v in all_variants:
             vid, _, _, vpkgs, vref, *_ = v
             if vid in active_alias_keys or vid in active_drawables or (vid.startswith('official_') and any(p in archive_pkgs for p in vpkgs.split())):
                 official_variants.append(tuple(v))
             elif vid.startswith('official_'):
                 # Supplement variant replacing an existing catalog target: keep only if that target is active.
-                if any(f'{p}/{t}' in all_preferred and all_preferred[f'{p}/{t}'] == vref and t in active_drawables
-                       for p in vpkgs.split() for t in active_drawables):
+                if any((p, vref) in preferred_by_pkg_ref for p in vpkgs.split()):
                     official_variants.append(tuple(v))
         # Deduplicate while preserving order
         dedup_variants = []
