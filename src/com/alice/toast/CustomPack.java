@@ -188,9 +188,24 @@ final class CustomPack {
                 }
             }
             CustomUiApps.supplementChoices(context,labels,safeChoices==null?null:safeChoices.keySet());
+            PackWriter.RegionRenderer regionRenderer=(baseId,baseStream,badge)->{
+                android.graphics.Bitmap base=android.graphics.BitmapFactory.decodeStream(baseStream);
+                if(base==null) throw new IOException("地区系列底图损坏，请重新安装图标包");
+                android.graphics.Bitmap badged=null;
+                try {
+                    badged=RegionBadge.apply(base,badge);
+                    java.io.ByteArrayOutputStream buf=new java.io.ByteArrayOutputStream(32768);
+                    if(!badged.compress(android.graphics.Bitmap.CompressFormat.PNG,100,buf))
+                        throw new IOException("地区铭牌合成失败，请检查存储空间");
+                    return buf.toByteArray();
+                } finally {
+                    if(badged!=null && badged!=base) badged.recycle();
+                    base.recycle();
+                }
+            };
             int iconCount=new PackWriter(labels).build(context.getApplicationInfo().sourceDir,tmp,useOriginals,
                     seriesOverrides,safeChoices,labels.entries.keySet(),progress,IconTone.Profile.forCustomExport(tone),
-                    LocalIcons.directory(context),cancelled,deviceOnly);
+                    LocalIcons.directory(context),cancelled,deviceOnly,regionRenderer);
             if(cancelled!=null && cancelled.get()) throw new InterruptedIOException("已取消导出");
             progress.accept("正在使用本机密钥签名并保存");
             try(OutputStream out=new BufferedOutputStream(destination,131072)) {
