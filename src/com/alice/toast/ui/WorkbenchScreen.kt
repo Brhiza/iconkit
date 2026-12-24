@@ -23,9 +23,11 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -80,68 +82,77 @@ internal fun WorkbenchScreen(
 ) {
     val colors = OrangeTheme.colors
     val isExpanded = OrangeTheme.windowInfo.useTwoPaneLayout
+    val hasActiveDetail = isExpanded && (
+        (state.workbenchView == WorkbenchView.MY_APPS && state.selectedApp != null) ||
+            (state.workbenchView == WorkbenchView.LIBRARY && state.selectedIcon != null)
+        )
 
-    OrangeTwoPaneLayout(
-        showDetailOnCompact = false,
-        maxMasterWidth = 480.dp,
-        masterPane = {
-            WorkbenchMasterPane(
-                state = state,
-                contentPadding = contentPadding,
-                isExpanded = isExpanded,
-                onPickWallpaper = onPickWallpaper,
-            )
-        },
-        detailPane = {
-            val layoutDir = LocalLayoutDirection.current
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (state.liveSystemWallpaperActive) Modifier.background(colors.pageBackground.copy(alpha = 0.90f))
-                        else Modifier,
-                    )
-                    .padding(
-                        top = contentPadding.calculateTopPadding(),
-                        end = contentPadding.calculateEndPadding(layoutDir) + 16.dp,
-                        bottom = contentPadding.calculateBottomPadding(),
-                    ),
-            ) {
-                Column(
+    if (!hasActiveDetail) {
+        WorkbenchMasterPane(
+            state = state,
+            contentPadding = contentPadding,
+            isExpanded = isExpanded,
+            showSideDetail = false,
+            onPickWallpaper = onPickWallpaper,
+        )
+    } else {
+        OrangeTwoPaneLayout(
+            showDetailOnCompact = false,
+            maxMasterWidth = 520.dp,
+            masterPane = {
+                WorkbenchMasterPane(
+                    state = state,
+                    contentPadding = contentPadding,
+                    isExpanded = isExpanded,
+                    showSideDetail = true,
+                    onPickWallpaper = onPickWallpaper,
+                )
+            },
+            detailPane = {
+                val layoutDir = LocalLayoutDirection.current
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .orangeOverScroll()
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                        .then(
+                            if (state.liveSystemWallpaperActive) Modifier.background(colors.pageBackground.copy(alpha = 0.90f))
+                            else Modifier,
+                        )
+                        .padding(
+                            top = contentPadding.calculateTopPadding(),
+                            end = contentPadding.calculateEndPadding(layoutDir) + 16.dp,
+                            bottom = contentPadding.calculateBottomPadding(),
+                        ),
                 ) {
-                    val activeApp = state.selectedApp
-                    val activeIcon = state.selectedIcon
-                    when {
-                        state.workbenchView == WorkbenchView.MY_APPS && activeApp != null -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .orangeOverScroll()
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                    ) {
+                        val activeApp = state.selectedApp
+                        val activeIcon = state.selectedIcon
+                        if (state.workbenchView == WorkbenchView.MY_APPS && activeApp != null) {
                             AppDetailPanel(
                                 state = state,
                                 app = activeApp,
                                 onPickImageFile = onPickImageFile,
                                 onDismiss = null,
-                                onBackToAppearance = { state.selectedApp = null },
+                                onCloseDetail = { state.selectedApp = null },
                             )
-                        }
-                        state.workbenchView == WorkbenchView.LIBRARY && activeIcon != null -> {
+                        } else if (state.workbenchView == WorkbenchView.LIBRARY && activeIcon != null) {
                             IconDetailPanel(
                                 state = state,
                                 icon = activeIcon,
                                 onDismiss = null,
-                                onBackToAppearance = { state.selectedIcon = null },
+                                onCloseDetail = { state.selectedIcon = null },
                             )
-                        }
-                        else -> {
-                            AppearanceSidePane(state, onPickWallpaper = onPickWallpaper)
                         }
                     }
                 }
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
 @Composable
@@ -149,6 +160,7 @@ private fun WorkbenchMasterPane(
     state: ToastAppState,
     contentPadding: PaddingValues,
     isExpanded: Boolean,
+    showSideDetail: Boolean,
     onPickWallpaper: () -> Unit,
 ) {
     val colors = OrangeTheme.colors
@@ -187,7 +199,7 @@ private fun WorkbenchMasterPane(
             .padding(
                 top = contentPadding.calculateTopPadding(),
                 start = contentPadding.calculateStartPadding(layoutDir) + 16.dp,
-                end = if (isExpanded) 12.dp else contentPadding.calculateEndPadding(layoutDir) + 16.dp,
+                end = if (showSideDetail) 12.dp else contentPadding.calculateEndPadding(layoutDir) + 16.dp,
                 bottom = navBottom,
             ),
     ) {
@@ -324,7 +336,7 @@ private fun WorkbenchMasterPane(
 
                 Spacer(Modifier.height(8.dp))
 
-                StyleQuickBar(state = state, isExpanded = isExpanded, onPickWallpaper = onPickWallpaper)
+                StyleQuickBar(state = state, onPickWallpaper = onPickWallpaper)
             }
         }
         if (state.liveSystemWallpaperActive) {
@@ -377,7 +389,6 @@ private fun WorkbenchMasterPane(
 @Composable
 private fun StyleQuickBar(
     state: ToastAppState,
-    isExpanded: Boolean,
     onPickWallpaper: () -> Unit,
 ) {
     val backdrop = state.effectiveBackdrop()
@@ -393,71 +404,47 @@ private fun StyleQuickBar(
     ) {
         if (Product.BACKDROP) {
             item(key = "backdrop") {
-                val active = if (isExpanded) {
-                    backdrop.isEnabled || (state.selectedApp == null && state.selectedIcon == null && state.sideAppearanceTab == AppearanceTab.BACKDROP)
-                } else {
-                    backdrop.isEnabled || state.inlineAppearanceTab == AppearanceTab.BACKDROP
-                }
+                val active = backdrop.isEnabled || state.inlineAppearanceTab == AppearanceTab.BACKDROP
                 OrangeChip(
                     label = if (backdrop.isEnabled) "底板 · ${backdrop.styleName()}" else "底板",
                     selected = active,
                     enabled = !state.exportBusy,
                     minHeight = 32.dp,
                     onClick = {
-                        if (isExpanded) {
-                            state.selectedApp = null
-                            state.selectedIcon = null
-                            state.sideAppearanceTab = AppearanceTab.BACKDROP
-                        } else {
-                            state.openInlineAppearance(AppearanceTab.BACKDROP)
-                        }
+                        state.selectedApp = null
+                        state.selectedIcon = null
+                        state.openInlineAppearance(AppearanceTab.BACKDROP)
                     },
                 )
             }
         }
         item(key = "size") {
             val scaleChanged = global.scale != IconTone.DEFAULT_SCALE
-            val active = if (isExpanded) {
-                scaleChanged || (state.selectedApp == null && state.selectedIcon == null && state.sideAppearanceTab == AppearanceTab.SIZE)
-            } else {
-                scaleChanged || state.inlineAppearanceTab == AppearanceTab.SIZE
-            }
+            val active = scaleChanged || state.inlineAppearanceTab == AppearanceTab.SIZE
             OrangeChip(
                 label = if (scaleChanged) "大小 · ${global.scale}%" else "大小",
                 selected = active,
                 enabled = !state.exportBusy,
                 minHeight = 32.dp,
                 onClick = {
-                    if (isExpanded) {
-                        state.selectedApp = null
-                        state.selectedIcon = null
-                        state.sideAppearanceTab = AppearanceTab.SIZE
-                    } else {
-                        state.openInlineAppearance(AppearanceTab.SIZE)
-                    }
+                    state.selectedApp = null
+                    state.selectedIcon = null
+                    state.openInlineAppearance(AppearanceTab.SIZE)
                 },
             )
         }
         item(key = "tone") {
             val toneChanged = global.hasColorOrFx()
-            val active = if (isExpanded) {
-                toneChanged || (state.selectedApp == null && state.selectedIcon == null && state.sideAppearanceTab == AppearanceTab.TONE)
-            } else {
-                toneChanged || state.inlineAppearanceTab == AppearanceTab.TONE
-            }
+            val active = toneChanged || state.inlineAppearanceTab == AppearanceTab.TONE
             OrangeChip(
                 label = if (!toneChanged) "调色" else "调色 · ${shortToneLabel(global)}",
                 selected = active,
                 enabled = !state.exportBusy,
                 minHeight = 32.dp,
                 onClick = {
-                    if (isExpanded) {
-                        state.selectedApp = null
-                        state.selectedIcon = null
-                        state.sideAppearanceTab = AppearanceTab.TONE
-                    } else {
-                        state.openInlineAppearance(AppearanceTab.TONE)
-                    }
+                    state.selectedApp = null
+                    state.selectedIcon = null
+                    state.openInlineAppearance(AppearanceTab.TONE)
                 },
             )
         }
@@ -626,7 +613,8 @@ private fun MyAppsContent(
                 val showcaseShape = G2RoundedCornerShape(22.dp)
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     val listBody: @Composable () -> Unit = {
-                        LazyColumn(
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(minSize = 310.dp),
                             modifier = Modifier
                                 .fillMaxSize()
                                 .orangeOverScroll(),
@@ -636,10 +624,11 @@ private fun MyAppsContent(
                                 top = if (useGlassWall) 8.dp else 2.dp,
                                 bottom = contentPadding.calculateBottomPadding() + (if (multiSelect) 72.dp else 12.dp),
                             ),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                         if (state.appsFilter == AppsFilter.PENDING && pendingIds.isNotEmpty() && !multiSelect) {
-                            item(key = "pending_batch_cta") {
+                            item(key = "pending_batch_cta", span = { GridItemSpan(maxLineSpan) }) {
                                 OrangeCard(
                                     containerColor = colors.primary.copy(alpha = 0.08f),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
@@ -672,7 +661,7 @@ private fun MyAppsContent(
                         }
 
                         if (state.appsFilter == AppsFilter.CUSTOM && choices.isNotEmpty() && !multiSelect) {
-                            item(key = "custom_clear_cta") {
+                            item(key = "custom_clear_cta", span = { GridItemSpan(maxLineSpan) }) {
                                 OrangeCard(
                                     containerColor = colors.destructive.copy(alpha = 0.08f),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
@@ -893,6 +882,7 @@ private fun MyAppsContent(
                         OrangeCard(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
+                                .widthIn(max = 560.dp)
                                 .fillMaxWidth()
                                 .padding(bottom = contentPadding.calculateBottomPadding() + 8.dp),
                             containerColor = colors.cardSurface,

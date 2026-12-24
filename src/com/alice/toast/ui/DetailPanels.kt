@@ -37,6 +37,7 @@ import com.orange.ui.OrangeButtonStyle
 import com.orange.ui.OrangeCard
 import com.orange.ui.OrangeChip
 import com.orange.ui.OrangeDivider
+import com.orange.ui.OrangeIconButton
 import com.orange.ui.OrangeListItem
 import com.orange.ui.OrangeTag
 import com.orange.ui.OrangeTagTone
@@ -48,7 +49,7 @@ internal fun AppDetailPanel(
     app: CustomUiApps.Entry,
     onPickImageFile: (CustomUiApps.Entry) -> Unit,
     onDismiss: (() -> Unit)?,
-    onBackToAppearance: (() -> Unit)? = null,
+    onCloseDetail: (() -> Unit)? = null,
 ) {
     val colors = OrangeTheme.colors
     val prefer = Product.SMARTISAN && state.preferOriginals
@@ -64,16 +65,28 @@ internal fun AppDetailPanel(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (onBackToAppearance != null) {
+        if (onCloseDetail != null) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OrangeChip(
-                    label = "外观",
-                    minHeight = 30.dp,
-                    onClick = onBackToAppearance,
+                OrangeText(
+                    text = app.label,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
+                OrangeIconButton(
+                    onClick = onCloseDetail,
+                    size = 32.dp,
+                    useGlass = false,
+                ) {
+                    ToastCloseIcon(size = 15.dp, tint = colors.textPrimary)
+                }
             }
         }
 
@@ -93,7 +106,7 @@ internal fun AppDetailPanel(
             )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                if (onDismiss == null) {
+                if (onDismiss == null && onCloseDetail == null) {
                     OrangeText(app.label, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary)
                 }
                 OrangeText(
@@ -259,7 +272,7 @@ internal fun IconDetailPanel(
     state: ToastAppState,
     icon: ToastIconEntry,
     onDismiss: (() -> Unit)?,
-    onBackToAppearance: (() -> Unit)? = null,
+    onCloseDetail: (() -> Unit)? = null,
 ) {
     val colors = OrangeTheme.colors
     val variants = remember(icon.id, icon.original, state.library, state.seriesIcons) {
@@ -288,16 +301,28 @@ internal fun IconDetailPanel(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (onBackToAppearance != null) {
+        if (onCloseDetail != null) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OrangeChip(
-                    label = "外观",
-                    minHeight = 30.dp,
-                    onClick = onBackToAppearance,
+                OrangeText(
+                    text = icon.name,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
+                OrangeIconButton(
+                    onClick = onCloseDetail,
+                    size = 32.dp,
+                    useGlass = false,
+                ) {
+                    ToastCloseIcon(size = 15.dp, tint = colors.textPrimary)
+                }
             }
         }
 
@@ -339,7 +364,7 @@ internal fun IconDetailPanel(
             }
         }
 
-        if (onDismiss == null) {
+        if (onDismiss == null && onCloseDetail == null) {
             Spacer(Modifier.height(12.dp))
             OrangeText(
                 text = icon.name,

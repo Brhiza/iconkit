@@ -209,7 +209,6 @@ internal class ToastAppState(
     var showIconDetailSheet by mutableStateOf(false)
     var showAppDetailSheet by mutableStateOf(false)
     var inlineAppearanceTab by mutableStateOf<AppearanceTab?>(null)
-    var sideAppearanceTab by mutableStateOf(AppearanceTab.available().first())
     var liveBackdropDraft by mutableStateOf<IconBackdrop?>(null)
     var liveToneDraft by mutableStateOf<IconTone?>(null)
     var activeSubPage by mutableStateOf<AppSubPage?>(null)
@@ -753,7 +752,6 @@ internal class ToastAppState(
         }
         if (liveBackdropDraft == null) liveBackdropDraft = toneProfile.backdrop
         if (liveToneDraft == null) liveToneDraft = toneProfile.global
-        sideAppearanceTab = target
         inlineAppearanceTab = target
     }
 

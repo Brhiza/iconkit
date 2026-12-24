@@ -4,8 +4,12 @@ import iconkit.PackMapping;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.LauncherActivityInfo;
+import android.content.pm.LauncherApps;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.os.Process;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -75,41 +79,74 @@ final class CustomUiApps {
         PackMapping.Labels labels=new PackMapping.Labels();
         if(!visibleOnly) labels.visible=new HashSet<>();
         PackageManager pm=app.getPackageManager();
-        Intent launcher=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        Intent[] intents=new Intent[]{
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
+                new Intent("vivo.intent.component.LAUNCHER")
+        };
         int flags=visibleOnly?0:PackageManager.MATCH_DISABLED_COMPONENTS;
         String customPkg=app.getPackageName()+".custom";
-        // Single IPC query for both visible and disabled components.
-        for(ResolveInfo info:pm.queryIntentActivities(launcher,flags)) {
-            if(info.activityInfo==null || !info.activityInfo.exported) continue;
-            String pkg=info.activityInfo.packageName;
-            ComponentName cn=new ComponentName(pkg,info.activityInfo.name);
-            String id=cn.flattenToString();
-            boolean isVisible=true;
-            if(!visibleOnly) {
+        // Query standard launcher entries plus OEM custom-desktop system components (e.g. vivo 变形器).
+        for(Intent query:intents) {
+            for(ResolveInfo info:pm.queryIntentActivities(query,flags)) {
+                if(info.activityInfo==null) continue;
+                ApplicationInfo appInfo=info.activityInfo.applicationInfo;
+                boolean isSystem=appInfo!=null && (appInfo.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0;
+                if(!info.activityInfo.exported && !isSystem) continue;
+                String pkg=info.activityInfo.packageName;
+                ComponentName cn=new ComponentName(pkg,info.activityInfo.name);
+                String id=cn.flattenToString();
+                boolean isVisible=true;
+                if(!visibleOnly) {
+                    try {
+                        int compState=pm.getComponentEnabledSetting(cn);
+                        boolean compEnabled=compState==PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                                || (compState==PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && info.activityInfo.enabled);
+                        isVisible=compEnabled && appInfo!=null && appInfo.enabled && !pkg.equals(customPkg);
+                    } catch(RuntimeException ignored) {
+                        isVisible=info.activityInfo.enabled && !pkg.equals(customPkg);
+                    }
+                } else if(pkg.equals(customPkg)) {
+                    continue;
+                }
+                if(isVisible && labels.visible!=null) labels.visible.add(id);
+                if(labels.entries.containsKey(id)) continue;
+                labels.entries.put(id,pkg);
                 try {
-                    int compState=pm.getComponentEnabledSetting(cn);
-                    boolean compEnabled=compState==PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                            || (compState==PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && info.activityInfo.enabled);
-                    isVisible=compEnabled && info.activityInfo.applicationInfo.enabled && !pkg.equals(customPkg);
+                    CharSequence appLabelChar=appInfo==null?null:appInfo.loadLabel(pm);
+                    String appLabelStr=appLabelChar==null?"":appLabelChar.toString().trim();
+                    if(!labels.apps.containsKey(pkg)) labels.apps.put(pkg,appLabelStr);
+                    CharSequence label=info.loadLabel(pm);
+                    String labelStr=label==null?"":label.toString().trim();
+                    if(labelStr.isEmpty() || labelStr.equals(pkg) || labelStr.equals(info.activityInfo.name)) {
+                        labelStr=appLabelStr;
+                    }
+                    if(!labelStr.isEmpty()) labels.entries.put(id,labelStr);
                 } catch(RuntimeException ignored) {
-                    isVisible=info.activityInfo.enabled && !pkg.equals(customPkg);
+                    // Unavailable resources must not block exact component matching.
                 }
-            } else if(pkg.equals(customPkg)) {
-                continue;
             }
-            if(isVisible && labels.visible!=null) labels.visible.add(id);
-            if(labels.entries.containsKey(id)) continue;
-            labels.entries.put(id,pkg);
-            try {
-                CharSequence label=info.loadLabel(pm);
-                if(label!=null) labels.entries.put(id,label.toString());
-                if(!labels.apps.containsKey(pkg)) {
-                    CharSequence name=info.activityInfo.applicationInfo.loadLabel(pm);
-                    labels.apps.put(pkg,name==null?"":name.toString());
+        }
+        try {
+            LauncherApps la=app.getSystemService(LauncherApps.class);
+            if(la!=null) {
+                for(LauncherActivityInfo lai:la.getActivityList(null,Process.myUserHandle())) {
+                    ComponentName cn=lai.getComponentName();
+                    String pkg=cn.getPackageName();
+                    if(pkg.equals(customPkg)) continue;
+                    String id=cn.flattenToString();
+                    if(labels.visible!=null) labels.visible.add(id);
+                    if(labels.entries.containsKey(id)) continue;
+                    CharSequence lbl=lai.getLabel();
+                    String resolved=lbl==null?"":lbl.toString().trim();
+                    labels.entries.put(id,resolved.isEmpty()?pkg:resolved);
+                    if(!labels.apps.containsKey(pkg)) {
+                        CharSequence appLbl=lai.getApplicationInfo().loadLabel(pm);
+                        labels.apps.put(pkg,appLbl==null?"":appLbl.toString());
+                    }
                 }
-            } catch(RuntimeException ignored) {
-                // Unavailable resources must not block exact component matching.
             }
+        } catch(RuntimeException ignored) {
+            // LauncherApps may be unavailable on restricted profiles or older OEM builds.
         }
         return labels;
     }
