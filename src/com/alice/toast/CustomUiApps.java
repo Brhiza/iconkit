@@ -362,42 +362,17 @@ final class CustomUiApps {
         this(new ArrayList<>(),new HashSet<>());
         PackMapping.Labels names=launchers(app,true);
         supplementChoices(app,names,selected);
-        Map<String,String> labels=names.entries, originals=new HashMap<>(), aliasToBase=new HashMap<>();
-        String[] tables=Product.SMARTISAN
-                ? new String[]{"catalog.tsv","aliases.tsv","official-preferred.tsv"}
-                : new String[]{"catalog.tsv","aliases.tsv"};
-        for(String file:tables) {
-            try(BufferedReader reader=new BufferedReader(new InputStreamReader(
-                    app.getAssets().open(file),StandardCharsets.UTF_8))) {
-                String line;
-                while((line=reader.readLine())!=null) {
-                    String[] row=line.split("\t",-1);
-                    names.readRow(row);
-                    if("aliases.tsv".equals(file) && row.length>=2 && !row[0].isEmpty() && !row[1].isEmpty()) {
-                        aliasToBase.put(row[0],row[1]);
-                    }
-                    if(Product.SMARTISAN) {
-                        String ref=row[row.length-1];
-                        if(!ref.isEmpty()) originals.put(row[0],ref);
-                    }
-                }
+        PackAssetsRepository.Snapshot snapshot=PackAssetsRepository.load(app);
+        snapshot.populateLabels(names);
+        Map<String,String> labels=names.entries, originals=snapshot.originalRefs, aliasToBase=snapshot.aliasToBase;
+        for(String[] row:snapshot.launcherLabelRows) {
+            if(row.length==2) {
+                names.readAlternates(new java.io.ByteArrayInputStream(
+                        (row[0]+"\t"+row[1]+"\n").getBytes(StandardCharsets.UTF_8)));
             }
         }
-        try(InputStream in=app.getAssets().open("launcher-labels.tsv")) {
-            names.readAlternates(in);
-        }
-        SeriesIcons series=SeriesIcons.EMPTY;
-        try(InputStream in=app.getAssets().open(SeriesIcons.ASSET_NAME)) {
-            series=SeriesIcons.parse(in);
-        } catch(java.io.IOException ignored) {
-            // Optional table for older packs without series mappings.
-        }
-        RegionSeries regionSeries=RegionSeries.EMPTY;
-        try(InputStream in=app.getAssets().open(RegionSeries.ASSET_NAME)) {
-            regionSeries=RegionSeries.parse(in);
-        } catch(java.io.IOException ignored) {
-            // Optional table for older packs without regional badge mappings.
-        }
+        SeriesIcons series=snapshot.seriesIcons;
+        RegionSeries regionSeries=snapshot.regionSeries;
         PackMapping rules=match(app,names,Collections.emptyMap());
         // Distinct base drawings (e.g. phone and dialer) can share one original.
         // Use the same resolution as the exporter for otherwise ambiguous entries.

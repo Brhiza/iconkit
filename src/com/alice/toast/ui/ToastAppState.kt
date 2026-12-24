@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -146,6 +148,8 @@ internal class ToastAppState(
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefsMutex = Mutex()
     private val isShutdown = AtomicBoolean(false)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var pendingForceAppsReload = false
     private var openPackIconsJob: Job? = null
     val iconLoader = IconLoader(appContext).also { it.preloadResIds() }
     val redrawStore = RedrawStore(appContext)
@@ -171,8 +175,11 @@ internal class ToastAppState(
     private var baseByAltId: Map<String, ToastIconEntry> = emptyMap()
     private var officialByPkg: Map<String, List<ToastIconEntry>> = emptyMap()
     private var keyLabels: Map<String, String> = emptyMap()
-    var defaultOriginalReady by mutableStateOf(false)
+    var libraryCategories by mutableStateOf<List<String>>(emptyList())
         private set
+    private val ctrlRegex = Regex("[\\p{Cntrl}]")
+    @Volatile private var favIds: Set<String> = emptySet()
+    @Volatile private var favOrigIds: Set<String> = emptySet()
     var favVersion by mutableIntStateOf(0)
         private set
 
@@ -198,8 +205,9 @@ internal class ToastAppState(
         private set
     var enabledSeries by mutableStateOf(loadEnabledSeries())
         private set
-    val glassIconTuning: GlassIconTuning = IconTone.Profile.loadGlassTuning(appContext)
-    var toneProfile by mutableStateOf(IconTone.Profile.load(appearancePrefs, glassIconTuning))
+    var glassIconTuning by mutableStateOf(GlassIconTuning.EMPTY)
+        private set
+    var toneProfile by mutableStateOf(IconTone.Profile.load(appearancePrefs, GlassIconTuning.EMPTY))
         private set
     var redrawItems by mutableStateOf<List<RedrawStore.Item>>(redrawStore.list())
         private set
@@ -298,6 +306,10 @@ internal class ToastAppState(
         if (pendingFeedbackRedrawKeys.isNotEmpty()) {
             outState.putStringArrayList("pending_feedback_redraws", ArrayList(pendingFeedbackRedrawKeys))
         }
+        pendingInstallApk?.takeIf { it.isFile }?.let { outState.putString("pending_install_apk", it.absolutePath) }
+        outState.putBoolean("pending_conflict_uninstall", pendingConflictUninstall)
+        outState.putString("workbench_view", workbenchView.name)
+        outState.putString("apps_filter", appsFilter.name)
     }
 
     fun restorePendingState(inState: Bundle) {
@@ -311,6 +323,16 @@ internal class ToastAppState(
             ?.let(::File)
             ?.takeIf { it.isFile }
         pendingFeedbackRedrawKeys = inState.getStringArrayList("pending_feedback_redraws")?.toList().orEmpty()
+        pendingInstallApk = inState.getString("pending_install_apk")
+            ?.let(::File)
+            ?.takeIf { it.isFile }
+        pendingConflictUninstall = inState.getBoolean("pending_conflict_uninstall", false)
+        inState.getString("workbench_view")?.let { name ->
+            runCatching { WorkbenchView.valueOf(name) }.getOrNull()?.let { workbenchView = it }
+        }
+        inState.getString("apps_filter")?.let { name ->
+            runCatching { AppsFilter.valueOf(name) }.getOrNull()?.let { appsFilter = it }
+        }
     }
 
     // Updates state
@@ -431,68 +453,25 @@ internal class ToastAppState(
         libraryLoading = true
         libraryError = null
         iconLoader.execute {
-            val data = ArrayList<ToastIconEntry>()
-            val aliases = HashMap<String, String>()
             try {
-                BufferedReader(InputStreamReader(appContext.assets.open("search-aliases.tsv"), StandardCharsets.UTF_8)).use { r ->
-                    var line = r.readLine()
-                    while (line != null) {
-                        val pair = line.split('\t', limit = 2)
-                        if (pair.size == 2) aliases[pair[0]] = pair[1]
-                        line = r.readLine()
-                    }
-                }
-            } catch (_: IOException) {}
-
-            val inactive = HashMap<String, String>()
-            try {
-                BufferedReader(InputStreamReader(appContext.assets.open("no-launcher.tsv"), StandardCharsets.UTF_8)).use { r ->
-                    var row = r.readLine()
-                    while (row != null) {
-                        if (row.isNotEmpty()) {
-                            val f = row.split('\t')
-                            if (f.size != 4) throw IOException("no-launcher format")
-                            inactive[f[0]] = "${f[0]} · ${f[2]} · ${f[3]}"
-                        }
-                        row = r.readLine()
-                    }
-                }
-                BufferedReader(InputStreamReader(appContext.assets.open("catalog.tsv"), StandardCharsets.UTF_8)).use { r ->
-                    var line = r.readLine()
-                    while (line != null) {
-                        if (line.isNotEmpty() && !line.startsWith("calendar_d")) {
-                            data.add(parseIconLine(line, aliases, inactive, false))
-                        }
-                        line = r.readLine()
+                val snapshot = PackAssetsRepository.load(appContext)
+                val loadedTuning = IconTone.Profile.loadGlassTuning(appContext)
+                val loadedProfile = IconTone.Profile.load(appearancePrefs, loadedTuning)
+                val aliases = snapshot.searchAliases
+                val inactive = snapshot.noLauncherNotes
+                val data = ArrayList<ToastIconEntry>(snapshot.catalogLines.size + snapshot.officialVariantLines.size)
+                for (line in snapshot.catalogLines) {
+                    if (!line.startsWith("calendar_d")) {
+                        data.add(parseIconLine(line, aliases, inactive, false))
                     }
                 }
                 if (data.isEmpty()) throw IOException("empty catalog")
                 if (Product.SMARTISAN) {
-                    BufferedReader(InputStreamReader(appContext.assets.open("official-variants.tsv"), StandardCharsets.UTF_8)).use { r ->
-                        var line = r.readLine()
-                        while (line != null) {
-                            if (line.isNotEmpty()) {
-                                data.add(parseIconLine(resolveArchiveLabel(line), aliases, inactive, true))
-                            }
-                            line = r.readLine()
-                        }
+                    for (line in snapshot.officialVariantLines) {
+                        data.add(parseIconLine(resolveArchiveLabel(line), aliases, inactive, true))
                     }
                 }
-                val aliasMap = HashMap<String, String>()
-                try {
-                    BufferedReader(InputStreamReader(appContext.assets.open("aliases.tsv"), StandardCharsets.UTF_8)).use { r ->
-                        var row = r.readLine()
-                        while (row != null) {
-                            if (row.isNotEmpty()) {
-                                val f = row.split('\t')
-                                if (f.size >= 2 && f[0].isNotEmpty() && f[1].isNotEmpty()) {
-                                    aliasMap[f[0]] = f[1]
-                                }
-                            }
-                            row = r.readLine()
-                        }
-                    }
-                } catch (_: IOException) {}
+                val aliasMap = snapshot.aliasToBase
                 val ids = HashSet<String>()
                 val byId = HashMap<String, ToastIconEntry>()
                 val primaryByName = HashMap<String, ToastIconEntry>()
@@ -533,16 +512,8 @@ internal class ToastAppState(
                     baseByAlt.putIfAbsent(icon.id, base)
                 }
                 secs.add(TOAST_NO_LAUNCHER)
-                val loadedSeries = try {
-                    appContext.assets.open(SeriesIcons.ASSET_NAME).use { SeriesIcons.parse(it) }
-                } catch (_: IOException) {
-                    SeriesIcons.EMPTY
-                }
-                val loadedRegion = try {
-                    appContext.assets.open(RegionSeries.ASSET_NAME).use { RegionSeries.parse(it) }
-                } catch (_: IOException) {
-                    RegionSeries.EMPTY
-                }
+                val loadedSeries = snapshot.seriesIcons
+                val loadedRegion = snapshot.regionSeries
                 for (entry in loadedSeries.entries()) {
                     val baseName = labels["t/${entry.iconId}"] ?: entry.iconId
                     labels.putIfAbsent("r/${entry.targetId}", "$baseName · ${entry.seriesName}系列")
@@ -551,8 +522,22 @@ internal class ToastAppState(
                     val synth = RegionSeries.syntheticId(re.iconId, re.badge)
                     if (synth != null) labels.putIfAbsent("r/$synth", "${re.label} · ${re.badge}")
                 }
-                val defOrigReady = Product.SMARTISAN && iconLoader.hasOriginalAsset("s_7c5bef4db09e4f29884bbba9eb28469c")
+                val loadedFavIds = HashSet<String>()
+                val loadedFavOrigIds = HashSet<String>()
+                favPrefs.all.forEach { (k, v) ->
+                    if (v != true) return@forEach
+                    if (k.startsWith("original_")) loadedFavOrigIds.add(k.removePrefix("original_"))
+                    else loadedFavIds.add(k)
+                }
+                val hasNoLauncher = data.any { !it.officialOnly && it.launcherNote.isNotEmpty() }
+                val orderedCats = ArrayList<String>(secs.size + 1).apply {
+                    addAll(secs)
+                    remove(TOAST_NO_LAUNCHER)
+                    if (hasNoLauncher) add(TOAST_NO_LAUNCHER)
+                }
                 runOnMain {
+                    glassIconTuning = loadedTuning
+                    toneProfile = loadedProfile
                     library = data
                     libraryIds = ids
                     libraryById = byId
@@ -561,9 +546,12 @@ internal class ToastAppState(
                     baseByAltId = baseByAlt
                     officialByPkg = offByPkg
                     keyLabels = labels
+                    libraryCategories = orderedCats
                     seriesIcons = loadedSeries
                     regionSeries = loadedRegion
-                    defaultOriginalReady = defOrigReady
+                    favIds = loadedFavIds
+                    favOrigIds = loadedFavOrigIds
+                    favVersion++
                     libraryLoading = false
                 }
             } catch (e: Exception) {
@@ -603,7 +591,7 @@ internal class ToastAppState(
         try {
             val pm = appContext.packageManager
             val local = pm.getApplicationLabel(pm.getApplicationInfo(row[3], 0))
-                ?.toString()?.replace(Regex("[\\p{Cntrl}]"), " ")?.trim().orEmpty()
+                ?.toString()?.replace(ctrlRegex, " ")?.trim().orEmpty()
             if (local.isNotEmpty() && local.length <= 100 && local != row[3]) {
                 val suffix = titleText.indexOf(" · ")
                 row[1] = local + if (suffix < 0) "" else titleText.substring(suffix)
@@ -619,7 +607,7 @@ internal class ToastAppState(
 
     fun isOriginalForMode(icon: ToastIconEntry, mode: LibraryMode): Boolean {
         if (!Product.SMARTISAN) return false
-        val useFavOrig = mode == LibraryMode.FAVORITES && favPrefs.getBoolean("original_${icon.id}", false)
+        val useFavOrig = mode == LibraryMode.FAVORITES && icon.id in favOrigIds
         return icon.replaced(icon.officialOnly || mode == LibraryMode.SMARTISAN || useFavOrig)
     }
 
@@ -628,13 +616,13 @@ internal class ToastAppState(
     fun inLibraryMode(icon: ToastIconEntry, mode: LibraryMode): Boolean = when (mode) {
         LibraryMode.GENERIC -> icon.id.startsWith("generic_")
         LibraryMode.SMARTISAN -> Product.SMARTISAN && icon.original.isNotEmpty()
-        LibraryMode.FAVORITES -> favPrefs.getBoolean(icon.id, false) &&
-            (Product.SMARTISAN || !favPrefs.getBoolean("original_${icon.id}", false))
+        LibraryMode.FAVORITES -> icon.id in favIds &&
+            (Product.SMARTISAN || icon.id !in favOrigIds)
         LibraryMode.ORIGINAL -> !icon.officialOnly
     }
 
-    fun filteredLibrary(sectionOverride: String = librarySection): List<ToastIconEntry> {
-        val q = libraryQuery.trim().lowercase(Locale.ROOT)
+    fun filteredLibrary(sectionOverride: String = librarySection, queryOverride: String = libraryQuery): List<ToastIconEntry> {
+        val q = queryOverride.trim().lowercase(Locale.ROOT)
         val raw = library.filter { it.keywords.contains(q) && inLibraryMode(it) && it.matchesSection(sectionOverride) }
         val sorted = if (q.isNotEmpty()) raw.sortedBy { it.searchRank(q) } else raw
         if (libraryMode != LibraryMode.SMARTISAN) return sorted
@@ -644,16 +632,20 @@ internal class ToastAppState(
 
     fun isFavorite(iconId: String): Boolean {
         favVersion // subscribe to updates
-        return favPrefs.getBoolean(iconId, false)
+        return iconId in favIds
     }
 
     fun toggleFavorite(icon: ToastIconEntry) {
         val isOrig = isOriginal(icon)
-        val saved = favPrefs.getBoolean(icon.id, false)
+        val saved = icon.id in favIds
         if (saved) {
+            favIds = favIds - icon.id
+            favOrigIds = favOrigIds - icon.id
             favPrefs.edit().remove(icon.id).remove("original_${icon.id}").apply()
             toast("已取消收藏")
         } else {
+            favIds = favIds + icon.id
+            favOrigIds = if (isOrig) favOrigIds + icon.id else favOrigIds - icon.id
             favPrefs.edit().putBoolean(icon.id, true).putBoolean("original_${icon.id}", isOrig).apply()
             toast("已收藏")
         }
@@ -686,9 +678,6 @@ internal class ToastAppState(
         return if (result.isEmpty()) listOf(excludeKey) else result
     }
 
-    fun sampleOriginalKey(): String? =
-        library.firstOrNull { it.original.isNotEmpty() }?.let { "s/${it.original}" }
-
     fun labelForKey(key: String?): String {
         if (key == null) return "未知图标"
         if (key == "t/toast_self") return Product.NAME
@@ -700,7 +689,11 @@ internal class ToastAppState(
     }
 
     fun ensureAppsLoaded(force: Boolean = false) {
-        if (appsLoading || (!force && apps != null)) return
+        if (appsLoading) {
+            if (force) pendingForceAppsReload = true
+            return
+        }
+        if (!force && apps != null) return
         appsLoading = true
         appsError = null
         val ids = HashSet(choices.keys)
@@ -712,6 +705,10 @@ internal class ToastAppState(
             } catch (_: Exception) {
                 appsLoading = false
                 appsError = "应用列表读取失败，请点击刷新重试"
+            }
+            if (pendingForceAppsReload && !isShutdown.get()) {
+                pendingForceAppsReload = false
+                ensureAppsLoaded(force = true)
             }
         }
     }
@@ -873,10 +870,12 @@ internal class ToastAppState(
     }
 
     fun updateBackdropDraft(next: IconBackdrop) {
+        comparingOriginalAppearance = false
         liveBackdropDraft = next
     }
 
     fun updateToneDraft(next: IconTone) {
+        comparingOriginalAppearance = false
         liveToneDraft = next
     }
 
@@ -1034,6 +1033,12 @@ internal class ToastAppState(
         } else if (baseId != null) {
             seriesIcons.entryFor(baseId)?.let { se ->
                 out.putIfAbsent("r/${se.targetId}", "${se.seriesName}系列")
+            }
+        }
+        if (app.regionBadge != null && baseId != null) {
+            val regBase = if (app.seriesTarget != null && app.seriesId in enabledSeries) app.seriesTarget else baseId
+            RegionSeries.syntheticId(regBase, app.regionBadge)?.let { synth ->
+                out.putIfAbsent("r/$synth", "地区 · ${app.regionBadge}")
             }
         }
         val appPkg = app.id.substringBefore('/')
@@ -1244,7 +1249,9 @@ internal class ToastAppState(
     }
 
     fun saveCurrentAppearancePreset(name: String): Boolean {
-        val created = AppearanceRecipe.savePreset(appearancePrefs, name, effectiveBackdrop(), effectiveGlobalTone())
+        val bd = if (Product.BACKDROP) (liveBackdropDraft ?: toneProfile.backdrop) else IconBackdrop.NONE
+        val tn = liveToneDraft ?: toneProfile.global
+        val created = AppearanceRecipe.savePreset(appearancePrefs, name, bd, tn)
         if (created == null) {
             toast("最多保存 ${AppearanceRecipe.MAX_SAVED} 组预设，请先删除旧预设")
             return false
@@ -1357,21 +1364,24 @@ internal class ToastAppState(
     fun saveChoice(key: String, targetOverride: String? = null, successMessage: String? = null) {
         val entry = targetOverride ?: return
         if (exportBusy) return
-        val previous = choices[entry]
         appScope.launch {
             val ok = prefsMutex.withLock {
-                withContext(Dispatchers.IO) {
-                    val saved = packPrefs.edit().putString(entry, key).commit()
-                    if (!saved) LocalIcons.remove(appContext, key)
+                val previous = choices[entry]
+                val saved = withContext(Dispatchers.IO) {
+                    val committed = packPrefs.edit().putString(entry, key).commit()
+                    if (!committed) LocalIcons.remove(appContext, key)
                     else if (key != previous) LocalIcons.remove(appContext, previous)
-                    saved
+                    committed
                 }
+                if (saved) {
+                    choices = TreeMap(choices).apply { put(entry, key) }
+                }
+                saved
             }
             if (!ok) {
                 toast("无法保存自选图标，请检查存储空间")
                 return@launch
             }
-            choices = TreeMap(choices).apply { put(entry, key) }
             markPendingChanges()
             if (apps?.entries?.none { it.id == entry } == true) {
                 ensureAppsLoaded(force = true)
@@ -1382,20 +1392,23 @@ internal class ToastAppState(
 
     fun removeChoice(entry: CustomUiApps.Entry) {
         if (exportBusy) return
-        val oldKey = choices[entry.id]
         appScope.launch {
             val ok = prefsMutex.withLock {
-                withContext(Dispatchers.IO) {
-                    val removed = packPrefs.edit().remove(entry.id).commit()
-                    if (removed) LocalIcons.remove(appContext, oldKey)
-                    removed
+                val oldKey = choices[entry.id]
+                val removed = withContext(Dispatchers.IO) {
+                    val committed = packPrefs.edit().remove(entry.id).commit()
+                    if (committed) LocalIcons.remove(appContext, oldKey)
+                    committed
                 }
+                if (removed) {
+                    choices = TreeMap(choices).apply { remove(entry.id) }
+                }
+                removed
             }
             if (!ok) {
                 toast("移除失败，请检查存储空间")
                 return@launch
             }
-            choices = TreeMap(choices).apply { remove(entry.id) }
             markPendingChanges()
             apps = apps?.withoutStale(entry.id)
             if (selectedApp?.id == entry.id) {
@@ -1408,33 +1421,39 @@ internal class ToastAppState(
 
     fun clearAllChoices() {
         if (exportBusy || choices.isEmpty()) return
-        val oldChoices = choices.toMap()
         appScope.launch {
+            var removedCount = 0
+            var removedKeys: Set<String> = emptySet()
             val ok = prefsMutex.withLock {
-                withContext(Dispatchers.IO) {
+                val oldChoices = choices.toMap()
+                if (oldChoices.isEmpty()) return@withLock false
+                removedCount = oldChoices.size
+                removedKeys = oldChoices.keys.toSet()
+                val removed = withContext(Dispatchers.IO) {
                     val editor = packPrefs.edit()
                     oldChoices.keys.forEach { editor.remove(it) }
-                    val removed = editor.commit()
-                    if (removed) {
+                    val committed = editor.commit()
+                    if (committed) {
                         oldChoices.values.forEach { LocalIcons.remove(appContext, it) }
                     }
-                    removed
+                    committed
                 }
+                if (removed) choices = emptyMap()
+                removed
             }
             if (!ok) {
-                toast("全部恢复失败，请检查存储空间")
+                if (removedCount > 0) toast("全部恢复失败，请检查存储空间")
                 return@launch
             }
-            choices = emptyMap()
             markPendingChanges()
             var nextApps = apps
-            oldChoices.keys.forEach { id -> nextApps = nextApps?.withoutStale(id) }
+            removedKeys.forEach { id -> nextApps = nextApps?.withoutStale(id) }
             apps = nextApps
-            if (selectedApp?.id in oldChoices.keys) {
+            if (selectedApp?.id in removedKeys) {
                 selectedApp = null
                 showAppDetailSheet = false
             }
-            toast("已恢复全部 ${oldChoices.size} 项自选为默认图标")
+            toast("已恢复全部 $removedCount 项自选为默认图标")
         }
     }
 
@@ -1647,6 +1666,7 @@ internal class ToastAppState(
         if (manual) toast("正在检查更新…")
         checkingUpdate = true
         Updates.checkAsync(appContext, Product.UPDATES, manual) { res ->
+            if (isShutdown.get()) return@checkAsync
             checkingUpdate = false
             hasPendingUpdateReminder = Updates.hasPending(appContext)
             if (res.updateData != null) updateDialogData = res.updateData
@@ -1696,7 +1716,7 @@ internal class ToastAppState(
 
     private fun runOnMain(block: () -> Unit) {
         if (isShutdown.get()) return
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
+        mainHandler.post {
             if (!isShutdown.get()) block()
         }
     }

@@ -227,6 +227,15 @@ def stage_manifest(work):
     nsc_attr = f'{{{ns_uri}}}networkSecurityConfig'
     if app is not None and nsc_attr not in app.attrib:
         app.set(nsc_attr, '@xml/network_security_config')
+    # Ensure foldables, theme switches, DPI, and font-scale changes do not tear down active exports.
+    cfg_attr = f'{{{ns_uri}}}configChanges'
+    required_cfg = ('orientation', 'screenSize', 'screenLayout', 'smallestScreenSize',
+                    'keyboardHidden', 'uiMode', 'density', 'fontScale', 'layoutDirection')
+    if app is not None:
+        for act in app.findall('activity'):
+            existing_cfg = [s for s in act.get(cfg_attr, '').split('|') if s]
+            merged = list(dict.fromkeys([*existing_cfg, *required_cfg]))
+            act.set(cfg_attr, '|'.join(merged))
     queries = root.find('queries')
     if queries is None:
         queries = ET.SubElement(root, 'queries')

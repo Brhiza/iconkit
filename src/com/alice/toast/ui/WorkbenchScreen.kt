@@ -37,10 +37,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,29 +93,32 @@ internal fun WorkbenchScreen(
             (state.workbenchView == WorkbenchView.LIBRARY && state.selectedIcon != null)
         )
 
+    val masterSlot = remember(state, isExpanded, onPickWallpaper) {
+        movableContentOf { showSide: Boolean, pad: PaddingValues ->
+            WorkbenchMasterPane(
+                state = state,
+                contentPadding = pad,
+                isExpanded = isExpanded,
+                showSideDetail = showSide,
+                onPickWallpaper = onPickWallpaper,
+            )
+        }
+    }
+
     if (!hasActiveDetail) {
-        WorkbenchMasterPane(
-            state = state,
-            contentPadding = contentPadding,
-            isExpanded = isExpanded,
-            showSideDetail = false,
-            onPickWallpaper = onPickWallpaper,
-        )
+        masterSlot(false, contentPadding)
     } else {
         OrangeTwoPaneLayout(
             showDetailOnCompact = false,
             maxMasterWidth = 520.dp,
             masterPane = {
-                WorkbenchMasterPane(
-                    state = state,
-                    contentPadding = contentPadding,
-                    isExpanded = isExpanded,
-                    showSideDetail = true,
-                    onPickWallpaper = onPickWallpaper,
-                )
+                masterSlot(true, contentPadding)
             },
             detailPane = {
                 val layoutDir = LocalLayoutDirection.current
+                val activeApp = state.selectedApp
+                val activeIcon = state.selectedIcon
+                val detailKey = "${state.workbenchView.name}:${activeApp?.id.orEmpty()}:${activeIcon?.id.orEmpty()}"
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -124,30 +132,30 @@ internal fun WorkbenchScreen(
                             bottom = contentPadding.calculateBottomPadding(),
                         ),
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .orangeOverScroll()
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
-                    ) {
-                        val activeApp = state.selectedApp
-                        val activeIcon = state.selectedIcon
-                        if (state.workbenchView == WorkbenchView.MY_APPS && activeApp != null) {
-                            AppDetailPanel(
-                                state = state,
-                                app = activeApp,
-                                onPickImageFile = onPickImageFile,
-                                onDismiss = null,
-                                onCloseDetail = { state.selectedApp = null },
-                            )
-                        } else if (state.workbenchView == WorkbenchView.LIBRARY && activeIcon != null) {
-                            IconDetailPanel(
-                                state = state,
-                                icon = activeIcon,
-                                onDismiss = null,
-                                onCloseDetail = { state.selectedIcon = null },
-                            )
+                    key(detailKey) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .orangeOverScroll()
+                                .padding(horizontal = 20.dp, vertical = 12.dp),
+                        ) {
+                            if (state.workbenchView == WorkbenchView.MY_APPS && activeApp != null) {
+                                AppDetailPanel(
+                                    state = state,
+                                    app = activeApp,
+                                    onPickImageFile = onPickImageFile,
+                                    onDismiss = null,
+                                    onCloseDetail = { state.selectedApp = null },
+                                )
+                            } else if (state.workbenchView == WorkbenchView.LIBRARY && activeIcon != null) {
+                                IconDetailPanel(
+                                    state = state,
+                                    icon = activeIcon,
+                                    onDismiss = null,
+                                    onCloseDetail = { state.selectedIcon = null },
+                                )
+                            }
                         }
                     }
                 }
@@ -605,11 +613,11 @@ private fun MyAppsContent(
     val choices = state.choices
     val q = state.appsQuery.trim().lowercase(Locale.ROOT)
     var multiSelect by remember { mutableStateOf(false) }
-    val selectedIds = remember { mutableStateListOf<String>() }
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     BackHandler(enabled = multiSelect) {
         multiSelect = false
-        selectedIds.clear()
+        selectedIds = emptySet()
     }
 
     val (visible, pendingIds, counts) = remember(loaded, prefer, choices, state.appsFilter, q) {
@@ -794,7 +802,7 @@ private fun MyAppsContent(
                             val clickMod = Modifier.combinedClickable(
                                 onClick = {
                                     if (multiSelect) {
-                                        if (isChecked) selectedIds.remove(app.id) else selectedIds.add(app.id)
+                                        selectedIds = if (isChecked) selectedIds - app.id else selectedIds + app.id
                                     } else {
                                         onSelectApp(app)
                                     }
@@ -802,8 +810,7 @@ private fun MyAppsContent(
                                 onLongClick = {
                                     if (!multiSelect) {
                                         multiSelect = true
-                                        selectedIds.clear()
-                                        selectedIds.add(app.id)
+                                        selectedIds = setOf(app.id)
                                     }
                                 },
                             )
@@ -872,8 +879,7 @@ private fun MyAppsContent(
                                                 OrangeCheckbox(
                                                     checked = isChecked,
                                                     onCheckedChange = { checked ->
-                                                        if (checked && app.id !in selectedIds) selectedIds.add(app.id)
-                                                        else if (!checked) selectedIds.remove(app.id)
+                                                        selectedIds = if (checked) selectedIds + app.id else selectedIds - app.id
                                                     },
                                                 )
                                             }
@@ -937,8 +943,7 @@ private fun MyAppsContent(
                                             OrangeCheckbox(
                                                 checked = isChecked,
                                                 onCheckedChange = { checked ->
-                                                    if (checked && app.id !in selectedIds) selectedIds.add(app.id)
-                                                    else if (!checked) selectedIds.remove(app.id)
+                                                    selectedIds = if (checked) selectedIds + app.id else selectedIds - app.id
                                                 },
                                             )
                                         }
@@ -990,7 +995,7 @@ private fun MyAppsContent(
                                 OrangeButton(
                                     onClick = {
                                         multiSelect = false
-                                        selectedIds.clear()
+                                        selectedIds = emptySet()
                                     },
                                     style = OrangeButtonStyle.Secondary,
                                     minHeight = 34.dp,
@@ -1000,9 +1005,9 @@ private fun MyAppsContent(
                                 }
                                 OrangeButton(
                                     onClick = {
-                                        val snap = selectedIds.toSet()
+                                        val snap = selectedIds
                                         multiSelect = false
-                                        selectedIds.clear()
+                                        selectedIds = emptySet()
                                         state.openFeedback(redrawOnly = false, preselectedAppIds = snap)
                                     },
                                     enabled = selectedIds.isNotEmpty(),
@@ -1029,12 +1034,7 @@ private fun LibraryContent(
     onIconClick: (ToastIconEntry) -> Unit,
 ) {
     val colors = OrangeTheme.colors
-    val origCategories = remember(state.library) {
-        val present = LinkedHashSet<String>()
-        state.library.forEach { if (!it.officialOnly) present.add(it.section) }
-        val list = present.sortedWith(java.text.Collator.getInstance(Locale.CHINA))
-        if (state.library.any { !it.officialOnly && it.launcherNote.isNotEmpty() }) list + TOAST_NO_LAUNCHER else list
-    }
+    val origCategories = state.libraryCategories
     val combinedTabs = remember(origCategories, state.availableLibraryModes) {
         buildList<Pair<LibraryMode, String>> {
             add(LibraryMode.ORIGINAL to TOAST_ALL)
@@ -1051,8 +1051,21 @@ private fun LibraryContent(
     val selectedCombinedIdx = combinedTabs.indexOfFirst { (mode, sec) ->
         mode == state.libraryMode && (mode != LibraryMode.ORIGINAL || sec == effectiveSection)
     }.coerceAtLeast(0)
-    val items = remember(state.library, state.libraryMode, effectiveSection, state.libraryQuery, state.favVersion) {
-        state.filteredLibrary(effectiveSection)
+    val debouncedQuery by produceState(initialValue = state.libraryQuery, key1 = state.libraryQuery) {
+        if (state.libraryQuery.isNotEmpty()) delay(150L)
+        value = state.libraryQuery
+    }
+    val items by produceState<List<ToastIconEntry>>(
+        initialValue = emptyList(),
+        state.library,
+        state.libraryMode,
+        effectiveSection,
+        debouncedQuery,
+        state.favVersion,
+    ) {
+        value = withContext(Dispatchers.Default) {
+            state.filteredLibrary(effectiveSection, debouncedQuery)
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1245,7 +1258,8 @@ internal fun LauncherPickerScreen(
                 color = colors.textPrimary,
                 modifier = Modifier.weight(1f),
             )
-            OrangeTag(text = "${state.library.count { !it.officialOnly }}", tone = OrangeTagTone.Neutral)
+            val origCount = remember(state.library) { state.library.count { !it.officialOnly } }
+            OrangeTag(text = "$origCount", tone = OrangeTagTone.Neutral)
         }
         OrangeSearchBar(
             query = state.libraryQuery,

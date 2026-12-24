@@ -4,8 +4,11 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+import java.util.zip.CRC32;
+import java.util.zip.CheckedOutputStream;
 
 /** Lightweight complete vendor theme shells containing static icons for reliable local import and mix-match. */
 public final class ThemeArchive {
@@ -250,6 +253,7 @@ public final class ThemeArchive {
         default void wallpaper(int w, int h, boolean lock, boolean png, OutputStream out) throws IOException {
             preview(lock ? 1 : 0, 3, 6, w, h, png, out);
         }
+        default void prepareBatch(List<String> keys) throws IOException {}
     }
 
     public static final class Result {
@@ -788,8 +792,53 @@ public final class ThemeArchive {
                 : File.createTempFile("toast-" + tag + "-", ".zip", tempDir);
     }
 
+    private static boolean flushIconBatch(ThemeZip z, Format format,
+                                          List<Map.Entry<String, String>> pending,
+                                          List<String> batchKeys, Renderer renderer,
+                                          ByteArrayOutputStream buffer, StringBuilder index,
+                                          long iconByteCap, BooleanSupplier cancelled,
+                                          int[] counters) throws IOException {
+        if (pending.isEmpty()) return false;
+        renderer.prepareBatch(batchKeys);
+        boolean hitByteLimit = false;
+        for (Map.Entry<String, String> item : pending) {
+            if (cancelled != null && cancelled.getAsBoolean()) {
+                throw new InterruptedIOException("已取消导出");
+            }
+            if (hitByteLimit) {
+                counters[2]++;
+                continue;
+            }
+            String itemName = item.getKey();
+            String file = format == Format.COLOR ? "icon_" + (counters[0] + 1) + ".png" : itemName + ".png";
+            String path = format.prefix + file;
+            buffer.reset();
+            renderer.icon(item.getValue(), buffer);
+            byte[] png = buffer.toByteArray();
+            long projected = z.size() + png.length + 128L + path.getBytes(StandardCharsets.UTF_8).length * 2L;
+            if (iconByteCap != Long.MAX_VALUE && projected > iconByteCap) {
+                hitByteLimit = true;
+                counters[2]++;
+                continue;
+            }
+            if (!z.putBytes(path, png, false)) {
+                hitByteLimit = true;
+                counters[2]++;
+                continue;
+            }
+            if (format == Format.COLOR) {
+                index.append("  <icon name=\"").append(file).append("\" package=\"").append(itemName).append("\"/>\n");
+            }
+            counters[0]++;
+        }
+        pending.clear();
+        batchKeys.clear();
+        return hitByteLimit;
+    }
+
     private static int[] writeIcons(ThemeZip z, Format format, Map<String, String> icons,
-                                    Renderer renderer, long maxArchiveBytes) throws IOException {
+                                    Renderer renderer, long maxArchiveBytes,
+                                    BooleanSupplier cancelled) throws IOException {
         int maxIcons = format.maxIcons();
         long xmlReserve = format == Format.COLOR
                 ? Math.min(2L * MIB, 65536L + icons.size() * 128L)
@@ -800,52 +849,51 @@ public final class ThemeArchive {
         Set<String> seenLower = new HashSet<>();
         StringBuilder index = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iconinfo>\n");
         ByteArrayOutputStream buffer = new ByteArrayOutputStream(32768);
-        int written = 0;
-        int caseSkipped = 0;
-        int limitSkipped = 0;
+        int[] counters = new int[3]; // written, caseSkipped, limitSkipped
         boolean hitLimit = false;
+        List<Map.Entry<String, String>> pending = new ArrayList<>(12);
+        List<String> batchKeys = new ArrayList<>(12);
         for (Map.Entry<String, String> entry : icons.entrySet()) {
+            if (cancelled != null && cancelled.getAsBoolean()) {
+                throw new InterruptedIOException("已取消导出");
+            }
             String name = entry.getKey();
             if (!VALID_NAME.matcher(name).matches()) {
                 throw new IOException("无法使用此包名导出主题");
             }
-            if (hitLimit || written >= maxIcons) {
+            if (hitLimit || counters[0] + pending.size() >= maxIcons) {
                 hitLimit = true;
-                limitSkipped++;
+                counters[2]++;
                 continue;
             }
             String lower = name.toLowerCase(Locale.ROOT);
             if (!seenLower.add(lower)) {
-                caseSkipped++;
+                counters[1]++;
                 continue;
             }
-            String file = format == Format.COLOR ? "icon_" + (written + 1) + ".png" : name + ".png";
-            String path = format.prefix + file;
-            buffer.reset();
-            renderer.icon(entry.getValue(), buffer);
-            byte[] png = buffer.toByteArray();
-            long projected = z.size() + png.length + 128L + path.getBytes(StandardCharsets.UTF_8).length * 2L;
-            if (iconByteCap != Long.MAX_VALUE && projected > iconByteCap) {
-                hitLimit = true;
-                limitSkipped++;
-                continue;
+            pending.add(entry);
+            batchKeys.add(entry.getValue());
+            if (pending.size() >= 12) {
+                hitLimit = flushIconBatch(z, format, pending, batchKeys, renderer, buffer, index,
+                        iconByteCap, cancelled, counters);
             }
-            if (!z.putBytes(path, png, false)) {
-                hitLimit = true;
-                limitSkipped++;
-                continue;
+        }
+        if (!pending.isEmpty()) {
+            if (hitLimit && counters[0] >= maxIcons) {
+                counters[2] += pending.size();
+                pending.clear();
+                batchKeys.clear();
+            } else {
+                flushIconBatch(z, format, pending, batchKeys, renderer, buffer, index,
+                        iconByteCap, cancelled, counters);
             }
-            if (format == Format.COLOR) {
-                index.append("  <icon name=\"").append(file).append("\" package=\"").append(name).append("\"/>\n");
-            }
-            written++;
         }
         if (format == Format.COLOR) {
             requirePutBytes(z, "allApps.xml", index.append("</iconinfo>\n").toString().getBytes(StandardCharsets.UTF_8), true);
         } else if (format == Format.MTZ || format.magisk()) {
             requirePutBytes(z, "transform_config.xml", MIUI_TRANSFORM_CONFIG.getBytes(StandardCharsets.UTF_8), true);
         }
-        return new int[]{written, caseSkipped, limitSkipped};
+        return counters;
     }
 
     private static void requirePutBytes(ThemeZip z, String path, byte[] data, boolean compress) throws IOException {
@@ -870,6 +918,13 @@ public final class ThemeArchive {
     public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
                                String author, String version, String colorEditorVersion, Map<String, String> icons,
                                Renderer renderer, File tempDir) throws IOException {
+        return write(destination, format, name, asciiTitle, author, version,
+                colorEditorVersion, icons, renderer, tempDir, null);
+    }
+
+    public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
+                               String author, String version, String colorEditorVersion, Map<String, String> icons,
+                               Renderer renderer, File tempDir, BooleanSupplier cancelled) throws IOException {
         if (icons.isEmpty()) {
             throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
         }
@@ -878,6 +933,7 @@ public final class ThemeArchive {
         File iconsTmp = null;
         File wallTmp = null;
         ThemeZip outer = new ThemeZip(destination);
+        outer.setCancelled(cancelled);
         try {
             outer.setLimits(Integer.MAX_VALUE, format.maxBytes());
             if (format == Format.HWT || format == Format.HNT) {
@@ -903,7 +959,11 @@ public final class ThemeArchive {
                 requirePutBytes(outer, "themeInfo.xml",
                         metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
                 wallTmp = tempZip(tempDir, "wall");
-                ThemeZip wz = new ThemeZip(new FileOutputStream(wallTmp));
+                CRC32 wallCrc = new CRC32();
+                CheckedOutputStream wallChecked = new CheckedOutputStream(
+                        new BufferedOutputStream(new FileOutputStream(wallTmp), 65536), wallCrc);
+                ThemeZip wz = new ThemeZip(wallChecked);
+                wz.setCancelled(cancelled);
                 try {
                     requirePutBytes(wz, "res/drawable-xxhdpi/oppo_default_wallpaper.jpg",
                             renderWallpaper(renderer, 1080, 2400, false, false), false);
@@ -916,7 +976,7 @@ public final class ThemeArchive {
                 } finally {
                     wz.close();
                 }
-                if (!outer.putFile("wallpaper", wallTmp, false)) {
+                if (!outer.putFileWithCrc("wallpaper", wallTmp, wallCrc.getValue(), wallTmp.length(), false)) {
                     throw new IOException("主题包容量已达厂商上限，无法写入核心文件：wallpaper");
                 }
                 requirePutBytes(outer, "picture/res/drawable-xxhdpi/preview_lock.png",
@@ -979,10 +1039,14 @@ public final class ThemeArchive {
                         ? Long.MAX_VALUE
                         : Math.max(0L, format.maxBytes() - outer.size() - 4096L);
                 iconsTmp = tempZip(tempDir, "icons");
-                ThemeZip inner = new ThemeZip(new FileOutputStream(iconsTmp));
+                CRC32 iconsCrc = new CRC32();
+                CheckedOutputStream iconsChecked = new CheckedOutputStream(
+                        new BufferedOutputStream(new FileOutputStream(iconsTmp), 65536), iconsCrc);
+                ThemeZip inner = new ThemeZip(iconsChecked);
+                inner.setCancelled(cancelled);
                 try {
                     inner.setLimits(Integer.MAX_VALUE, remaining);
-                    stats = writeIcons(inner, format, effectiveIcons, renderer, remaining);
+                    stats = writeIcons(inner, format, effectiveIcons, renderer, remaining, cancelled);
                     if (stats[0] == 0) {
                         throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
                     }
@@ -993,11 +1057,11 @@ public final class ThemeArchive {
                 } finally {
                     inner.close();
                 }
-                if (!outer.putFile("icons", iconsTmp, false)) {
+                if (!outer.putFileWithCrc("icons", iconsTmp, iconsCrc.getValue(), iconsTmp.length(), false)) {
                     throw new IOException("导出主题包超过厂商单包容量上限，请选择「仅本机应用」重试");
                 }
             } else {
-                stats = writeIcons(outer, format, effectiveIcons, renderer, format.maxBytes());
+                stats = writeIcons(outer, format, effectiveIcons, renderer, format.maxBytes(), cancelled);
                 if (stats[0] == 0) {
                     throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
                 }
