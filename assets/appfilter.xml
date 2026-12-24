@@ -10131,4 +10131,12 @@
   <item component="ComponentInfo{org.jelly.eletre/org.jelly.eletre.MainActivity}" drawable="app_jelly_eletre_c39a31" />
   <item component="ComponentInfo{uni.UNI58B2D89/com.android.wuyin.ui.MainActivity}" drawable="app_uni_uni58b2d89_0136c9" />
   <item component="ComponentInfo{cmccwm.mobilemusic/com.bubble.water.AliasIce}" drawable="app_cmccwm_mobilemusic_1c34d7" />
+  <package name="com.vivo.moodcube" drawable="app_vivo_moodcube" />
+  <item component="ComponentInfo{com.vivo.moodcube/com.vivo.moodcube.MainEmptyActivity}" drawable="app_vivo_moodcube" />
+  <package name="com.vivo.musicwidgetmix" drawable="app_vivo_origin_player" />
+  <item component="ComponentInfo{com.vivo.musicwidgetmix/com.vivo.musicwidgetmix.MainActivity}" drawable="app_vivo_origin_player" />
+  <package name="com.vivo.gamecube" drawable="icona9504baa" />
+  <item component="ComponentInfo{com.vivo.gamecube/com.vivo.gamecube.GameCubeMainActivity}" drawable="icona9504baa" />
+  <package name="com.vivo.carlauncher" drawable="toast_vivo_car" />
+  <item component="ComponentInfo{com.vivo.carlauncher/com.vivo.carlauncher.activity.CarLauncherActivity}" drawable="toast_vivo_car" />
 </resources>
