@@ -3854,12 +3854,12 @@ app_midu_space	密度空间	生活服务	com.znxh.medolife
 app_umtf1	uMTF1	工具	site.hlib.uMTF1	
 app_bifrost	Bifrost	玩机工具	tk.zwander.samsungfirmwaredownloader	
 app_xsaver	XSaver	工具	com.video.tweet.fast.hd.saver.x.twitter.downloader	
-app_toast_skeuomorphic	吐司拟物图标包	个性化	com.alice.toast	
-app_toast_sugar	吐司方糖图标包	个性化	com.alice.toast.sugar	
-app_toast_voxel	吐司像素图标包	个性化	com.alice.toast.voxel	
-app_toast_light	吐司轻拟物图标包	个性化	com.alice.toast.light	
-app_toast_fangwu	吐司方物图标包	个性化	com.alice.toast.fangwu	
-app_toast_glass	吐司玻璃图标包	个性化	com.alice.toast.glass	
+app_toast_skeuomorphic	吐司拟物	个性化	com.alice.toast	
+app_toast_sugar	吐司方糖	个性化	com.alice.toast.sugar	
+app_toast_voxel	吐司像素	个性化	com.alice.toast.voxel	
+app_toast_light	吐司轻拟物	个性化	com.alice.toast.light	
+app_toast_fangwu	吐司方物	个性化	com.alice.toast.fangwu	
+app_toast_glass	吐司玻璃	个性化	com.alice.toast.glass	
 app_fast_file_transfer	文件闪传	工具	app.eleven.com.fastfiletransfer	
 app_yu_tongxing	渝通行	出行	cn.com.whty.cqt	
 app_zwcad_viewer	CAD看图大师	办公	com.ZWSoft.ZWCAD	
@@ -4532,7 +4532,7 @@ app_prism	Prism	个性化	com.Prism.app
 app_yymusic_apm	新音悦播放器	音乐	com.YYmusic.apm	
 app_agc_gcam	相机	摄影	com.agc.gcam88 com.agc.gcam92	
 app_alensw_picfolder	图库	摄影	com.alensw.PicFolder	
-app_toast_liuli	吐司琉璃图标包	个性化	com.alice.toast.liuli	
+app_toast_liuli	吐司琉璃	个性化	com.alice.toast.liuli	
 app_wuying_jvs	JVS Claw	AI助手	com.aliyun.wuying.jvs	
 app_arcasgard_bohu	伯虎光影	摄影	com.arc_asgard.bohu	
 app_atomcloud_lotus	荷花工具箱	工具	com.atomcloud.lotus	
@@ -4658,11 +4658,11 @@ app_rainysummer_unicodet	Unicode字体支持测试	个性化	top.rainysummer.uni
 app_yukonga_fontweightte	字体字重测试	个性化	top.yukonga.fontWeightTest	
 app_extra_api	ShizukuX	玩机工具	xyz.shizuku.extra.api	
 app_shuncongci_leica	传奇一瞬	摄影	xyz.shuncongci.leica	
-app_toast_ios6	吐司水晶图标包	个性化	com.alice.toast.ios6	
-app_toast_kcute	吐司奶油图标包	个性化	com.alice.toast.kcute	
-app_toast_dotmatrix	吐司点阵图标包	个性化	com.alice.toast.dotmatrix	
-app_toast_sketch	吐司手绘图标包	个性化	com.alice.toast.sketch	
-app_toast_sticker	吐司贴纸图标包	个性化	com.alice.toast.sticker	
+app_toast_ios6	吐司水晶	个性化	com.alice.toast.ios6	
+app_toast_kcute	吐司奶油	个性化	com.alice.toast.kcute	
+app_toast_dotmatrix	吐司点阵	个性化	com.alice.toast.dotmatrix	
+app_toast_sketch	吐司手绘	个性化	com.alice.toast.sketch	
+app_toast_sticker	吐司贴纸	个性化	com.alice.toast.sticker	
 app_iduanju_21c433	i短剧	娱乐	app.iduanju	
 app_cc_baka_57a669	BakaMusic	娱乐	cc.baka.music	
 app_abitdo_advance_00512b	精英软件	工具	com.abitdo.advance	
