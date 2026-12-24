@@ -21,6 +21,7 @@ SHARED_TABLES = (
     'design/oem-packages.tsv',
     'design/core-apps.tsv',
     'design/glass-tuning-curated.tsv',
+    'design/theme-vendors.json',
     'design/evidence/components-feedback.tsv',
     'design/evidence/components-oem.tsv',
     'design/evidence/components-historical.tsv',
