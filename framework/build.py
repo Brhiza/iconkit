@@ -336,22 +336,6 @@ def publish_local(product, work, mode, apk, cache, grade_state, series_grade_sta
         if (work / 'old-graded').exists():
             (work / 'old-graded').rename(graded)
         raise
-    if series_grade_state is not None and (work / 'series_graded').is_dir():
-        s_graded = DIST / 'series-graded'
-        if s_graded.exists():
-            s_graded.rename(work / 'old-series-graded')
-        (work / 'series_graded').rename(s_graded)
-        tmp_sg = work / 'series-grade-cache.json'
-        tmp_sg.write_text(json.dumps(series_grade_state, sort_keys=True), encoding='utf-8')
-        tmp_sg.replace(DIST / '.series-grade-cache.json')
-    if norm_state is not None and (work / 'assets/smartisan').is_dir():
-        sm_norm = DIST / 'smartisan-norm'
-        if sm_norm.exists():
-            sm_norm.rename(work / 'old-smartisan-norm')
-        (work / 'assets/smartisan').rename(sm_norm)
-        tmp_sn = work / 'smartisan-norm-cache.json'
-        tmp_sn.write_text(json.dumps(norm_state, sort_keys=True), encoding='utf-8')
-        tmp_sn.replace(DIST / '.smartisan-norm-cache.json')
     if mode == 'release':
         digest = hashlib.sha256()
         with apk.open('rb') as stream:
@@ -359,14 +343,36 @@ def publish_local(product, work, mode, apk, cache, grade_state, series_grade_sta
                 digest.update(data)
         (work / 'checksum').write_text(digest.hexdigest() + '  ' + target.name + '\n', encoding='utf-8')
     apk.replace(target)
+    if series_grade_state is not None and (work / 'series_graded').is_dir():
+        s_graded = DIST / 'series-graded'
+        if s_graded.exists():
+            s_graded.rename(work / 'old-series-graded')
+        try:
+            (work / 'series_graded').rename(s_graded)
+            tmp_sg = work / 'series-grade-cache.json'
+            tmp_sg.write_text(json.dumps(series_grade_state, sort_keys=True), encoding='utf-8')
+            tmp_sg.replace(DIST / '.series-grade-cache.json')
+        except Exception:
+            if s_graded.exists():
+                s_graded.rename(work / 'series_graded')
+            if (work / 'old-series-graded').exists():
+                (work / 'old-series-graded').rename(s_graded)
+            raise
     if norm_state is not None and (work / 'assets/smartisan').is_dir():
         sm_norm = DIST / 'smartisan-norm'
         if sm_norm.exists():
             sm_norm.rename(work / 'old-smartisan-norm')
-        (work / 'assets/smartisan').rename(sm_norm)
-        tmp_sn = work / 'smartisan-norm-cache.json'
-        tmp_sn.write_text(json.dumps(norm_state, sort_keys=True), encoding='utf-8')
-        tmp_sn.replace(DIST / '.smartisan-norm-cache.json')
+        try:
+            (work / 'assets/smartisan').rename(sm_norm)
+            tmp_sn = work / 'smartisan-norm-cache.json'
+            tmp_sn.write_text(json.dumps(norm_state, sort_keys=True), encoding='utf-8')
+            tmp_sn.replace(DIST / '.smartisan-norm-cache.json')
+        except Exception:
+            if sm_norm.exists():
+                sm_norm.rename(work / 'assets/smartisan')
+            if (work / 'old-smartisan-norm').exists():
+                (work / 'old-smartisan-norm').rename(sm_norm)
+            raise
     if mode == 'release':
         (work / 'checksum').replace(target.with_suffix('.apk.sha256'))
     cache.publish(target, work / 'index.json')

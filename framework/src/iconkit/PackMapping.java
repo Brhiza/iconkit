@@ -186,7 +186,8 @@ public final class PackMapping {
         Set<String> installedPackages=new HashSet<>();
         Map<String,Integer> counts=new HashMap<>();
         for(String flat:installed) {
-            String component=normalize(flat);
+            String component=normalizeOrNull(flat);
+            if(component==null) continue;
             String p=pkg(component);
             normalizedInstalled.put(flat,component);
             installedPackages.add(p);
@@ -304,7 +305,13 @@ public final class PackMapping {
     public Map<String,String> themeEntries(Set<String> visible, boolean allowActivityNames,
                                            Set<String> conflicts) throws IOException {
         Map<String,String> pkgMap=new java.util.TreeMap<>(unique);
-        pkgMap.putAll(manual);
+        for(Map.Entry<String,String> e:manual.entrySet()) {
+            String p=e.getKey();
+            // For activity-aware theme formats, keep the multi-launcher sentinel ("") so
+            // sibling activities in the same package still get rescued; manual.get(p) serves as package fallback.
+            if(allowActivityNames && "".equals(unique.get(p))) continue;
+            pkgMap.put(p,e.getValue());
+        }
         Set<String> normalizedVisible=null;
         if(visible!=null) {
             Set<String> allowed=new HashSet<>();
@@ -392,7 +399,8 @@ public final class PackMapping {
         if(installed!=null) {
             for(String flat:installed) {
                 if(flat==null || flat.isEmpty()) continue;
-                String comp=normalize(flat);
+                String comp=normalizeOrNull(flat);
+                if(comp==null) continue;
                 keepComponents.add(comp);
                 keepPackages.add(pkg(comp));
             }

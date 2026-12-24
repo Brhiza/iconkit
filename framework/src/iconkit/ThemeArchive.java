@@ -841,11 +841,17 @@ public final class ThemeArchive {
             written++;
         }
         if (format == Format.COLOR) {
-            z.putBytes("allApps.xml", index.append("</iconinfo>\n").toString().getBytes(StandardCharsets.UTF_8), true);
+            requirePutBytes(z, "allApps.xml", index.append("</iconinfo>\n").toString().getBytes(StandardCharsets.UTF_8), true);
         } else if (format == Format.MTZ || format.magisk()) {
-            z.putBytes("transform_config.xml", MIUI_TRANSFORM_CONFIG.getBytes(StandardCharsets.UTF_8), true);
+            requirePutBytes(z, "transform_config.xml", MIUI_TRANSFORM_CONFIG.getBytes(StandardCharsets.UTF_8), true);
         }
         return new int[]{written, caseSkipped, limitSkipped};
+    }
+
+    private static void requirePutBytes(ThemeZip z, String path, byte[] data, boolean compress) throws IOException {
+        if (!z.putBytes(path, data, compress)) {
+            throw new IOException("主题包容量已达厂商上限，无法写入核心配置文件：" + path);
+        }
     }
 
     public static void write(OutputStream destination, Format format, String name, String author,
@@ -876,32 +882,32 @@ public final class ThemeArchive {
             outer.setLimits(Integer.MAX_VALUE, format.maxBytes());
             if (format == Format.HWT || format == Format.HNT) {
                 byte[] lockWall = renderWallpaper(renderer, 1080, 2160, true, false);
-                outer.putBytes("wallpaper/home_wallpaper_0.jpg", renderWallpaper(renderer, 2160, 2160, false, false), false);
-                outer.putBytes("wallpaper/unlock_wallpaper_0.jpg", lockWall, false);
-                outer.putBytes("unlock/theme.xml", HUAWEI_UNLOCK.getBytes(StandardCharsets.UTF_8), true);
-                outer.putBytes("preview/cover.jpg", renderPreview(renderer, 0, 3, 5, 1080, 1920, false), false);
-                outer.putBytes("preview/icon_small.jpg",
+                requirePutBytes(outer, "wallpaper/home_wallpaper_0.jpg", renderWallpaper(renderer, 2160, 2160, false, false), false);
+                requirePutBytes(outer, "wallpaper/unlock_wallpaper_0.jpg", lockWall, false);
+                requirePutBytes(outer, "unlock/theme.xml", HUAWEI_UNLOCK.getBytes(StandardCharsets.UTF_8), true);
+                requirePutBytes(outer, "preview/cover.jpg", renderPreview(renderer, 0, 3, 5, 1080, 1920, false), false);
+                requirePutBytes(outer, "preview/icon_small.jpg",
                         renderPreview(renderer, 0, 3, 2, 510, format == Format.HWT ? 340 : 345, false), false);
-                outer.putBytes("preview/icon_small_1.jpg", renderPreview(renderer, 0, 2, 2, 640, 640, false), false);
-                outer.putBytes("preview/preview_icons_0.jpg", renderPreview(renderer, 0, 4, 8, 1080, 2160, false), false);
-                outer.putBytes("preview/preview_icons_1.jpg", renderPreview(renderer, 32, 4, 8, 1080, 2160, false), false);
-                outer.putBytes("preview/preview_unlock_0.jpg", lockWall, false);
-                outer.putBytes("preview/preview_widget_0.jpg", renderPreview(renderer, 0, 4, 6, 1080, 2160, false), false);
-                outer.putBytes("preview/preview_widget_1.jpg", renderPreview(renderer, 24, 4, 6, 1080, 2160, false), false);
-                outer.putBytes("preview/preview_land_icons_0.jpg", renderPreview(renderer, 0, 6, 4, 2560, 1600, false), false);
-                outer.putBytes("preview/preview_land_unlock_0.jpg", renderWallpaper(renderer, 2560, 1600, true, false), false);
-                outer.putBytes("preview/preview_land_widget_0.jpg", renderPreview(renderer, 24, 6, 4, 2560, 1600, false), false);
-                outer.putBytes("description.xml",
+                requirePutBytes(outer, "preview/icon_small_1.jpg", renderPreview(renderer, 0, 2, 2, 640, 640, false), false);
+                requirePutBytes(outer, "preview/preview_icons_0.jpg", renderPreview(renderer, 0, 4, 8, 1080, 2160, false), false);
+                requirePutBytes(outer, "preview/preview_icons_1.jpg", renderPreview(renderer, 32, 4, 8, 1080, 2160, false), false);
+                requirePutBytes(outer, "preview/preview_unlock_0.jpg", lockWall, false);
+                requirePutBytes(outer, "preview/preview_widget_0.jpg", renderPreview(renderer, 0, 4, 6, 1080, 2160, false), false);
+                requirePutBytes(outer, "preview/preview_widget_1.jpg", renderPreview(renderer, 24, 4, 6, 1080, 2160, false), false);
+                requirePutBytes(outer, "preview/preview_land_icons_0.jpg", renderPreview(renderer, 0, 6, 4, 2560, 1600, false), false);
+                requirePutBytes(outer, "preview/preview_land_unlock_0.jpg", renderWallpaper(renderer, 2560, 1600, true, false), false);
+                requirePutBytes(outer, "preview/preview_land_widget_0.jpg", renderPreview(renderer, 24, 6, 4, 2560, 1600, false), false);
+                requirePutBytes(outer, "description.xml",
                         metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
             } else if (format == Format.COLOR) {
-                outer.putBytes("themeInfo.xml",
+                requirePutBytes(outer, "themeInfo.xml",
                         metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
                 wallTmp = tempZip(tempDir, "wall");
                 ThemeZip wz = new ThemeZip(new FileOutputStream(wallTmp));
                 try {
-                    wz.putBytes("res/drawable-xxhdpi/oppo_default_wallpaper.jpg",
+                    requirePutBytes(wz, "res/drawable-xxhdpi/oppo_default_wallpaper.jpg",
                             renderWallpaper(renderer, 1080, 2400, false, false), false);
-                    wz.putBytes("res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg",
+                    requirePutBytes(wz, "res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg",
                             renderWallpaper(renderer, 1080, 2400, true, false), false);
                     wz.finish();
                 } catch (Throwable t) {
@@ -910,57 +916,59 @@ public final class ThemeArchive {
                 } finally {
                     wz.close();
                 }
-                outer.putFile("wallpaper", wallTmp, false);
-                outer.putBytes("picture/res/drawable-xxhdpi/preview_lock.png",
+                if (!outer.putFile("wallpaper", wallTmp, false)) {
+                    throw new IOException("主题包容量已达厂商上限，无法写入核心文件：wallpaper");
+                }
+                requirePutBytes(outer, "picture/res/drawable-xxhdpi/preview_lock.png",
                         renderWallpaper(renderer, 1080, 2160, true, true), false);
-                outer.putBytes("picture/res/drawable-xxhdpi/preview_menu.png",
+                requirePutBytes(outer, "picture/res/drawable-xxhdpi/preview_menu.png",
                         renderPreview(renderer, 0, 4, 8, 1080, 2160, true), false);
-                outer.putBytes("picture/res/drawable-xxhdpi/preview_third.png",
+                requirePutBytes(outer, "picture/res/drawable-xxhdpi/preview_third.png",
                         renderPreview(renderer, 32, 4, 8, 1080, 2160, true), false);
-                outer.putBytes("picture/res/drawable-xxhdpi/thumbnail.png",
+                requirePutBytes(outer, "picture/res/drawable-xxhdpi/thumbnail.png",
                         renderPreview(renderer, 0, 3, 4, 540, 720, true), false);
             } else if (format == Format.MTZ) {
                 byte[] lockWall = renderWallpaper(renderer, 1080, 2160, true, false);
                 byte[] preview0 = renderPreview(renderer, 0, 4, 8, 1080, 2160, false);
-                outer.putBytes("description.xml",
+                requirePutBytes(outer, "description.xml",
                         metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
-                outer.putBytes("wallpaper/default_wallpaper.jpg",
+                requirePutBytes(outer, "wallpaper/default_wallpaper.jpg",
                         renderWallpaper(renderer, 1080, 2160, false, false), false);
-                outer.putBytes("wallpaper/default_lock_wallpaper.jpg", lockWall, false);
-                outer.putBytes("preview/preview_icons_0.jpg", preview0, false);
-                outer.putBytes("preview/preview_launcher_0.jpg", preview0, false);
-                outer.putBytes("preview/en_US_icons_0.jpg", preview0, false);
-                outer.putBytes("preview/en_US_launcher_0.jpg", preview0, false);
-                outer.putBytes("preview/preview_lockscreen_0.jpg", lockWall, false);
-                outer.putBytes("com.miui.home", EMPTY_ZIP, false);
+                requirePutBytes(outer, "wallpaper/default_lock_wallpaper.jpg", lockWall, false);
+                requirePutBytes(outer, "preview/preview_icons_0.jpg", preview0, false);
+                requirePutBytes(outer, "preview/preview_launcher_0.jpg", preview0, false);
+                requirePutBytes(outer, "preview/en_US_icons_0.jpg", preview0, false);
+                requirePutBytes(outer, "preview/en_US_launcher_0.jpg", preview0, false);
+                requirePutBytes(outer, "preview/preview_lockscreen_0.jpg", lockWall, false);
+                requirePutBytes(outer, "com.miui.home", EMPTY_ZIP, false);
             } else if (format.vivo()) {
                 byte[] lockWall = renderWallpaper(renderer, 1080, 2376, true, false);
-                outer.putBytes("description.xml",
+                requirePutBytes(outer, "description.xml",
                         metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
-                outer.putBytes("wallpaper/default_wallpaper.jpg",
+                requirePutBytes(outer, "wallpaper/default_wallpaper.jpg",
                         renderWallpaper(renderer, 1080, 2376, false, false), false);
-                outer.putBytes("wallpaper/default_lock_wallpaper.jpg", lockWall, false);
-                outer.putBytes("launcher/iconsize.xml",
+                requirePutBytes(outer, "wallpaper/default_lock_wallpaper.jpg", lockWall, false);
+                requirePutBytes(outer, "launcher/iconsize.xml",
                         VIVO_ICONSIZE.getBytes(StandardCharsets.UTF_8), true);
-                outer.putBytes("preview/preview_launcher_0.jpg",
+                requirePutBytes(outer, "preview/preview_launcher_0.jpg",
                         renderPreview(renderer, 0, 4, 8, 1080, 2376, false), false);
-                outer.putBytes("preview/preview_lockscreen_0.jpg", lockWall, false);
+                requirePutBytes(outer, "preview/preview_lockscreen_0.jpg", lockWall, false);
                 byte[] fullPng = renderPreview(renderer, 0, 4, 8, 1080, 2376, true);
-                outer.putBytes("preview/preview_launcher_1.png", fullPng, false);
-                outer.putBytes("thumb/thumb_0.png", fullPng, false);
-                outer.putBytes("thumbnail.png", renderPreview(renderer, 0, 3, 4, 540, 720, true), false);
+                requirePutBytes(outer, "preview/preview_launcher_1.png", fullPng, false);
+                requirePutBytes(outer, "thumb/thumb_0.png", fullPng, false);
+                requirePutBytes(outer, "thumbnail.png", renderPreview(renderer, 0, 3, 4, 540, 720, true), false);
             } else if (format.magisk()) {
-                outer.putBytes("META-INF/com/google/android/updater-script",
+                requirePutBytes(outer, "META-INF/com/google/android/updater-script",
                         MAGISK_UPDATER_SCRIPT.getBytes(StandardCharsets.UTF_8), true);
-                outer.putBytes("META-INF/com/google/android/update-binary",
+                requirePutBytes(outer, "META-INF/com/google/android/update-binary",
                         MAGISK_UPDATE_BINARY.getBytes(StandardCharsets.UTF_8), true);
-                outer.putBytes("module.prop",
+                requirePutBytes(outer, "module.prop",
                         moduleProp(name, safeAscii, author, version).getBytes(StandardCharsets.UTF_8), true);
-                outer.putBytes("customize.sh",
+                requirePutBytes(outer, "customize.sh",
                         MAGISK_CUSTOMIZE.getBytes(StandardCharsets.UTF_8), true);
-                outer.putBytes("post-fs-data.sh",
+                requirePutBytes(outer, "post-fs-data.sh",
                         MAGISK_POST_FS_DATA.getBytes(StandardCharsets.UTF_8), true);
-                outer.putBytes("uninstall.sh",
+                requirePutBytes(outer, "uninstall.sh",
                         MAGISK_UNINSTALL.getBytes(StandardCharsets.UTF_8), true);
             }
 

@@ -172,6 +172,22 @@ class Check {
                 "usedDrawables 缺少必需图标");
         check(!used.contains("ico_drop_pkg") && !used.contains("ico_drop_item") && !used.contains("drop_d1"),
                 "usedDrawables 包含未安装图标");
+
+        // Multi-launcher package with a manual override on one entry must still rescue sibling activities.
+        String multiXml = "<resources>"
+                + "<item component='ComponentInfo{com.demo.contacts/com.demo.contacts.PeopleActivity}' drawable='ico_people'/>"
+                + "<item component='ComponentInfo{com.demo.contacts/com.demo.contacts.DialtactsActivity}' drawable='ico_dial'/>"
+                + "</resources>";
+        PackMapping multiRescue = new PackMapping(new ByteArrayInputStream(multiXml.getBytes(StandardCharsets.UTF_8)),
+                Map.of(),
+                Map.of("com.demo.contacts/com.demo.contacts.PeopleActivity", "ico_people_custom"),
+                Set.of("com.demo.contacts/com.demo.contacts.PeopleActivity",
+                       "com.demo.contacts/com.demo.contacts.DialtactsActivity",
+                       "bad malformed oem entry"));
+        Map<String, String> themeRes = multiRescue.themeEntries(null, true, new java.util.HashSet<>());
+        check("ico_people_custom".equals(themeRes.get("com.demo.contacts.PeopleActivity")), "手选入口未保留");
+        check("ico_dial".equals(themeRes.get("com.demo.contacts.DialtactsActivity")), "多入口包手选单枚后同包兄弟入口丢失");
+        check("ico_people_custom".equals(themeRes.get("com.demo.contacts")), "多入口包手选兜底未生效");
         System.out.println("PackMapping 核心与边界校验通过");
     }
 

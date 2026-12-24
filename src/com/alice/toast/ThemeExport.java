@@ -148,6 +148,21 @@ final class ThemeExport implements ThemeArchive.Renderer {
         }
     }
 
+    private static String readColorOsEditorVersion() {
+        try {
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            Object val = sp.getMethod("get", String.class, String.class)
+                    .invoke(null, "ro.oplus.theme.version", "");
+            if (val instanceof String) {
+                String digits = ((String) val).trim();
+                if (digits.matches("\\d{3,8}")) return digits;
+            }
+        } catch (Throwable ignored) {
+            // Fall back to default ColorOS EditorVersion on non-Oplus / restricted builds.
+        }
+        return ThemeArchive.DEFAULT_COLOR_EDITOR_VERSION;
+    }
+
     private static boolean isVivoDevice() {
         String brand=(android.os.Build.BRAND==null?"":android.os.Build.BRAND).toLowerCase(Locale.ROOT);
         String maker=(android.os.Build.MANUFACTURER==null?"":android.os.Build.MANUFACTURER).toLowerCase(Locale.ROOT);
@@ -219,8 +234,11 @@ final class ThemeExport implements ThemeArchive.Renderer {
             String title=customized?(Product.CUSTOM+" "+version):(Product.NAME+" "+version);
             String asciiTitle=asciiProduct(Product.PREFIX)+" "+version+(customized?" Custom":"");
             ThemeArchive.Result stats;
+            String editorVersion = format == ThemeArchive.Format.COLOR
+                    ? readColorOsEditorVersion()
+                    : ThemeArchive.DEFAULT_COLOR_EDITOR_VERSION;
             try(OutputStream file=new FileOutputStream(tmp)) {
-                stats=ThemeArchive.write(file,format,title,asciiTitle,"Brhiza",version,ThemeArchive.DEFAULT_COLOR_EDITOR_VERSION,icons,export,app.getCacheDir());
+                stats=ThemeArchive.write(file,format,title,asciiTitle,"Brhiza",version,editorVersion,icons,export,app.getCacheDir());
             }
             checkCancel(cancelled);
             progress.accept("正在保存 "+format.suffix.toUpperCase(Locale.ROOT));
@@ -266,26 +284,37 @@ final class ThemeExport implements ThemeArchive.Renderer {
         try(InputStream in=file==null?catalog.image(source,openKey):new FileInputStream(file)) {
             Bitmap raw=BitmapFactory.decodeStream(in);
             if(raw==null) throw new IOException("图标文件损坏，请重新选图");
-            Bitmap bitmap=regionSpec!=null?RegionBadge.apply(raw,regionSpec.badge):raw;
+            Bitmap composed=null;
+            Bitmap badged=null;
             try {
                 String selKey=catalog.selectionKey(key);
                 IconTone active=tone==null?null:tone.resolve(selKey);
                 IconBackdrop bg=tone==null?null:tone.resolveBackdrop(selKey);
-                if(bg!=null || (active!=null && active.hasPixelEffect())) {
-                    IconBackdrop.drawForegroundOnBackdrop(canvas,new RectF(area),bitmap,active,bg,paint);
-                } else {
-                    paint.setColorFilter(active==null?null:active.filter);
-                    float scale=Math.min((float)area.width()/bitmap.getWidth(),(float)area.height()/bitmap.getHeight());
-                    if(active!=null) scale*=active.scaleFactor();
-                    float x=bitmap.getWidth()*scale/2, y=bitmap.getHeight()*scale/2;
+                if(regionSpec!=null) {
+                    // Composite backdrop/tone on the clean base icon first, then overlay the region badge last.
+                    composed=IconTone.applyBitmap(raw,active,bg,Math.max(area.width(),area.height()));
+                    badged=RegionBadge.apply(composed,regionSpec.badge);
+                    paint.setColorFilter(null);
                     canvas.save();
                     canvas.clipRect(area);
-                    canvas.drawBitmap(bitmap,null,new RectF(area.centerX()-x,area.centerY()-y,
+                    canvas.drawBitmap(badged,null,new RectF(area),paint);
+                    canvas.restore();
+                } else if(bg!=null || (active!=null && active.hasPixelEffect())) {
+                    IconBackdrop.drawForegroundOnBackdrop(canvas,new RectF(area),raw,active,bg,paint);
+                } else {
+                    paint.setColorFilter(active==null?null:active.filter);
+                    float scale=Math.min((float)area.width()/raw.getWidth(),(float)area.height()/raw.getHeight());
+                    if(active!=null) scale*=active.scaleFactor();
+                    float x=raw.getWidth()*scale/2, y=raw.getHeight()*scale/2;
+                    canvas.save();
+                    canvas.clipRect(area);
+                    canvas.drawBitmap(raw,null,new RectF(area.centerX()-x,area.centerY()-y,
                             area.centerX()+x,area.centerY()+y),paint);
                     canvas.restore();
                 }
             } finally {
-                if(bitmap!=raw) bitmap.recycle();
+                if(badged!=null && badged!=composed) badged.recycle();
+                if(composed!=null && composed!=raw) composed.recycle();
                 raw.recycle();
             }
         }
