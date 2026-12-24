@@ -14,7 +14,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ICONS_DIR = Path('/Users/alice/Documents/github/toast-worktrees/glass/res/drawable-nodpi')
+_WORKTREE_GLASS_ICONS = ROOT.parent / 'toast-worktrees/glass/res/drawable-nodpi'
+DEFAULT_ICONS_DIR = _WORKTREE_GLASS_ICONS if _WORKTREE_GLASS_ICONS.is_dir() else ROOT / 'res/drawable-nodpi'
 DEFAULT_CURATED = ROOT / 'design/glass-tuning-curated.tsv'
 DEFAULT_CATALOG = ROOT / 'assets/catalog.tsv'
 DEFAULT_CORE = ROOT / 'design/core-apps.tsv'

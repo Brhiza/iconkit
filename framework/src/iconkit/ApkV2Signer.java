@@ -3,6 +3,7 @@ package iconkit;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
@@ -14,6 +15,7 @@ import java.security.Signature;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * 纯 Java Android APK Signature Scheme v2 签名器（SHA256withRSA, 0x0103，含 4096 页对齐填充）。
@@ -28,18 +30,31 @@ public final class ApkV2Signer {
     private static final byte[] MAGIC = "APK Sig Block 42".getBytes(StandardCharsets.US_ASCII);
 
     public static void sign(File unsignedApk, OutputStream fos, PrivateKey privateKey, byte[] x509Cert) throws Exception {
+        sign(unsignedApk, fos, privateKey, x509Cert, null);
+    }
+
+    public static void sign(File unsignedApk, OutputStream fos, PrivateKey privateKey, byte[] x509Cert,
+                            BooleanSupplier cancelled) throws Exception {
         try (RandomAccessFile raf = new RandomAccessFile(unsignedApk, "r")) {
+            checkCancel(cancelled);
             long fileLen = raf.length();
             long eocdOffset = findEocd(raf, fileLen);
             if (eocdOffset < 0) throw new IOException("无效 APK：未找到 EOCD");
 
-            raf.seek(eocdOffset + 12);
-            byte[] cdInfo = new byte[8];
-            raf.readFully(cdInfo);
-            ByteBuffer cdBuf = ByteBuffer.wrap(cdInfo).order(ByteOrder.LITTLE_ENDIAN);
+            raf.seek(eocdOffset + 4);
+            byte[] eocdFields = new byte[16];
+            raf.readFully(eocdFields);
+            ByteBuffer cdBuf = ByteBuffer.wrap(eocdFields).order(ByteOrder.LITTLE_ENDIAN);
+            int diskNo = cdBuf.getShort() & 0xFFFF;
+            int cdDiskNo = cdBuf.getShort() & 0xFFFF;
+            int entriesOnDisk = cdBuf.getShort() & 0xFFFF;
+            int totalEntries = cdBuf.getShort() & 0xFFFF;
             long cdSize = cdBuf.getInt() & ZIP_UINT32_MAX;
             long cdOffset = cdBuf.getInt() & ZIP_UINT32_MAX;
-            if (cdOffset == ZIP_UINT32_MAX || cdSize == ZIP_UINT32_MAX)
+            if (diskNo != 0 || cdDiskNo != 0)
+                throw new IOException("暂不支持分卷 ZIP 格式 APK");
+            if (entriesOnDisk == 0xFFFF || totalEntries == 0xFFFF
+                    || cdOffset == ZIP_UINT32_MAX || cdSize == ZIP_UINT32_MAX)
                 throw new IOException("暂不支持 ZIP64 格式 APK");
             if (cdOffset < 0 || cdOffset + cdSize != eocdOffset)
                 throw new IOException("无效 APK：中央目录与 EOCD 偏移不一致");
@@ -63,9 +78,9 @@ public final class ApkV2Signer {
             chunkHeader[0] = (byte) 0xa5;
 
             List<byte[]> chunkDigests = new ArrayList<>();
-            digestSection(raf, 0, cdOffset, chunkMd, sharedBuf, chunkHeader, chunkDigests);
-            digestSection(raf, cdOffset, cdSize, chunkMd, sharedBuf, chunkHeader, chunkDigests);
-            digestBytes(eocdBytes, chunkMd, chunkHeader, chunkDigests);
+            digestSection(raf, 0, cdOffset, chunkMd, sharedBuf, chunkHeader, chunkDigests, cancelled);
+            digestSection(raf, cdOffset, cdSize, chunkMd, sharedBuf, chunkHeader, chunkDigests, cancelled);
+            digestBytes(eocdBytes, chunkMd, chunkHeader, chunkDigests, cancelled);
 
             chunkMd.reset();
             chunkMd.update((byte) 0x5a);
@@ -133,9 +148,9 @@ public final class ApkV2Signer {
             newEocd.putInt(16, (int) newCdOffset);
 
             // 写出最终签名 APK
-            copyRange(raf, 0, cdOffset, sharedBuf, fos);
+            copyRange(raf, 0, cdOffset, sharedBuf, fos, cancelled);
             fos.write(signingBlock);
-            copyRange(raf, cdOffset, cdSize, sharedBuf, fos);
+            copyRange(raf, cdOffset, cdSize, sharedBuf, fos, cancelled);
             fos.write(newEocd.array());
         }
     }
@@ -154,11 +169,19 @@ public final class ApkV2Signer {
         out[off + 3] = (byte) (v >>> 24);
     }
 
+    private static void checkCancel(BooleanSupplier cancelled) throws InterruptedIOException {
+        if (cancelled != null && cancelled.getAsBoolean()) {
+            throw new InterruptedIOException("已取消签名");
+        }
+    }
+
     private static void digestSection(RandomAccessFile raf, long offset, long length,
-                                      MessageDigest md, byte[] buf, byte[] header, List<byte[]> out) throws IOException {
+                                      MessageDigest md, byte[] buf, byte[] header, List<byte[]> out,
+                                      BooleanSupplier cancelled) throws IOException {
         raf.seek(offset);
         long remaining = length;
         while (remaining > 0) {
+            checkCancel(cancelled);
             int toRead = (int) Math.min(CHUNK_SIZE, remaining);
             raf.readFully(buf, 0, toRead);
             md.reset();
@@ -170,10 +193,12 @@ public final class ApkV2Signer {
         }
     }
 
-    private static void digestBytes(byte[] data, MessageDigest md, byte[] header, List<byte[]> out) {
+    private static void digestBytes(byte[] data, MessageDigest md, byte[] header, List<byte[]> out,
+                                    BooleanSupplier cancelled) throws IOException {
         int offset = 0;
         int remaining = data.length;
         while (remaining > 0) {
+            checkCancel(cancelled);
             int toRead = Math.min(CHUNK_SIZE, remaining);
             md.reset();
             writeIntLe(header, 1, toRead);
@@ -185,10 +210,12 @@ public final class ApkV2Signer {
         }
     }
 
-    private static void copyRange(RandomAccessFile raf, long offset, long length, byte[] buf, OutputStream fos) throws IOException {
+    private static void copyRange(RandomAccessFile raf, long offset, long length, byte[] buf, OutputStream fos,
+                                  BooleanSupplier cancelled) throws IOException {
         raf.seek(offset);
         long remaining = length;
         while (remaining > 0) {
+            checkCancel(cancelled);
             int n = raf.read(buf, 0, (int) Math.min(buf.length, remaining));
             if (n <= 0) throw new IOException("读取 APK 失败");
             fos.write(buf, 0, n);
