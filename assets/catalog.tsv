@@ -6247,7 +6247,7 @@ app_zld_gushici_qgs_1c40e7	千古诵诗词	新闻阅读	com.zld.gushici.qgs
 app_czh_mindnode_768a57	思维导图	办公	czh.mindnode	
 app_oroborogames_trainvall_0eb117	鬼谷八荒	游戏	net.oroborogames.TrainValley2.mtap	
 app_cn_bookreader_androi_9c5b00	绘本阅读器	阅读	cn.bookReader.android	
-app_buyaobushuo_songlist_eb8121	歌单助手	音乐	com.buyaobushuo.songlist_helper	
+app_buyaobushuo_songlist_eb8121	歌单助手	工具	com.buyaobushuo.songlist_helper	
 app_eclipse_thermal_23e63b	定制温控	玩机工具	com.eclipse.thermal	
 app_fanggeek_shikamaru_4d7063	小鹿选房	生活服务	com.fanggeek.shikamaru	
 app_hchen_superlyric_0a9b7a	SuperLyric	玩机工具	com.hchen.superlyric	
@@ -6306,5 +6306,5 @@ app_shiyin_music_08abb2	拾音	音乐	com.shiyin.music
 app_sulune_music_bd203f	苏澜音乐	音乐	com.sulune.music	
 app_vd_drag_c1cc2c	Dragon VPN	工具	com.vd.drag	
 app_vivotool_box_f75b23	VIVO 工具箱	玩机工具	com.vivotool.box	
-app_io_github_beetman_xd_44c3b9	XDRemux	影音	io.github.beetman.xdremux	
+app_io_github_beetman_xd_44c3b9	XDRemux	工具	io.github.beetman.xdremux	
 app_net_ali213_catrepair_a2c58f	猫修	工具	net.ali213.catrepair	

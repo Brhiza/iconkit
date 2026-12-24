@@ -198,7 +198,7 @@ final class CustomUiApps {
     static final class PackageEntry {
         final String packageName, label, version, keywords;
         final boolean isSystem, hasLauncherEntry;
-        final List<ActivityEntry> activities;
+        volatile List<ActivityEntry> activities;
         PackageEntry(String packageName, String label, String version, boolean isSystem,
                      boolean hasLauncherEntry, List<ActivityEntry> activities, String keywords) {
             this.packageName = packageName;
@@ -245,11 +245,24 @@ final class CustomUiApps {
         }
     }
 
+    @SuppressWarnings("deprecation")
+    private static String versionLabel(PackageInfo pi) {
+        if (pi.versionName != null && !pi.versionName.isEmpty()) return pi.versionName;
+        return String.valueOf(android.os.Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
+    }
+
     static List<PackageEntry> listInstalledPackages(Context app, Set<String> launcherIds) {
         PackageManager pm = app.getPackageManager();
         String customPkg = app.getPackageName() + ".custom";
-        List<PackageInfo> installed = pm.getInstalledPackages(
-                PackageManager.GET_ACTIVITIES | PackageManager.MATCH_DISABLED_COMPONENTS);
+        Set<String> launcherPkgs = new HashSet<>();
+        if (launcherIds != null) {
+            for (String id : launcherIds) {
+                int slash = id.indexOf('/');
+                if (slash > 0) launcherPkgs.add(id.substring(0, slash));
+            }
+        }
+        // Query lightweight package headers only to avoid Binder 1 MiB TransactionTooLargeException.
+        List<PackageInfo> installed = pm.getInstalledPackages(0);
         List<PackageEntry> out = new ArrayList<>(installed.size());
         for (PackageInfo pi : installed) {
             String pkg = pi.packageName;
@@ -264,48 +277,54 @@ final class CustomUiApps {
                     if (c != null && !c.toString().trim().isEmpty()) appLabel = c.toString().trim();
                 } catch (RuntimeException ignored) {}
             }
-            String version = pi.versionName == null || pi.versionName.isEmpty()
-                    ? String.valueOf(pi.versionCode) : pi.versionName;
-            List<ActivityEntry> acts = new ArrayList<>();
-            boolean hasLauncher = false;
-            StringBuilder kw = new StringBuilder(appLabel).append(' ').append(pkg);
-            if (pi.activities != null) {
-                Set<String> seen = new HashSet<>();
-                for (ActivityInfo ai : pi.activities) {
-                    if (ai == null || ai.name == null) continue;
-                    ComponentName cn = new ComponentName(pkg, ai.name);
-                    String id = cn.flattenToString();
-                    if (!seen.add(id)) continue;
-                    boolean inLauncher = launcherIds != null && launcherIds.contains(id);
-                    if (inLauncher) hasLauncher = true;
-                    String shortName = ai.name.startsWith(pkg + ".")
-                            ? ai.name.substring(pkg.length())
-                            : (ai.name.contains(".") ? ai.name.substring(ai.name.lastIndexOf('.')) : ai.name);
-                    String actLabel = appLabel;
-                    try {
-                        CharSequence lc = ai.loadLabel(pm);
-                        String ls = lc == null ? "" : lc.toString().trim();
-                        if (!ls.isEmpty() && !ls.equals(pkg) && !ls.equals(ai.name)) actLabel = ls;
-                    } catch (RuntimeException ignored) {}
-                    acts.add(new ActivityEntry(id, ai.name, shortName, actLabel, ai.exported, ai.enabled, inLauncher));
-                    kw.append(' ').append(ai.name);
-                    if (!actLabel.equals(appLabel)) kw.append(' ').append(actLabel);
-                }
-                acts.sort((a, b) -> {
-                    if (a.inLauncher != b.inLauncher) return a.inLauncher ? -1 : 1;
-                    boolean aGood = a.exported && a.enabled;
-                    boolean bGood = b.exported && b.enabled;
-                    if (aGood != bGood) return aGood ? -1 : 1;
-                    if (a.enabled != b.enabled) return a.enabled ? -1 : 1;
-                    return a.className.compareTo(b.className);
-                });
-            }
-            out.add(new PackageEntry(pkg, appLabel, version, isSystem, hasLauncher, acts,
-                    kw.toString().toLowerCase(Locale.ROOT)));
+            String version = versionLabel(pi);
+            boolean hasLauncher = launcherPkgs.contains(pkg);
+            String kw = (appLabel + " " + pkg).toLowerCase(Locale.ROOT);
+            out.add(new PackageEntry(pkg, appLabel, version, isSystem, hasLauncher, null, kw));
         }
         Collator collator = Collator.getInstance(Locale.CHINA);
         out.sort((a, b) -> collator.compare(a.label, b.label));
         return out;
+    }
+
+    static List<ActivityEntry> loadPackageActivities(Context app, String pkg, String appLabel, Set<String> launcherIds) {
+        if (pkg == null || pkg.isEmpty()) return Collections.emptyList();
+        PackageManager pm = app.getPackageManager();
+        PackageInfo pi;
+        try {
+            pi = pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES | PackageManager.MATCH_DISABLED_COMPONENTS);
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return Collections.emptyList();
+        }
+        if (pi.activities == null || pi.activities.length == 0) return Collections.emptyList();
+        List<ActivityEntry> acts = new ArrayList<>(pi.activities.length);
+        Set<String> seen = new HashSet<>();
+        for (ActivityInfo ai : pi.activities) {
+            if (ai == null || ai.name == null) continue;
+            ComponentName cn = new ComponentName(pkg, ai.name);
+            String id = cn.flattenToString();
+            if (!seen.add(id)) continue;
+            boolean inLauncher = launcherIds != null && launcherIds.contains(id);
+            String shortName = ai.name.startsWith(pkg + ".")
+                    ? ai.name.substring(pkg.length())
+                    : (ai.name.contains(".") ? ai.name.substring(ai.name.lastIndexOf('.')) : ai.name);
+            String actLabel = appLabel != null && !appLabel.isEmpty() ? appLabel : pkg;
+            try {
+                CharSequence lc = ai.loadLabel(pm);
+                String ls = lc == null ? "" : lc.toString().trim();
+                if (!ls.isEmpty() && !ls.equals(pkg) && !ls.equals(ai.name)) actLabel = ls;
+            } catch (RuntimeException ignored) {}
+            acts.add(new ActivityEntry(id, ai.name, shortName, actLabel, ai.exported, ai.enabled, inLauncher));
+        }
+        acts.sort((a, b) -> {
+            if (a.inLauncher != b.inLauncher) return a.inLauncher ? -1 : 1;
+            boolean aGood = a.exported && a.enabled;
+            boolean bGood = b.exported && b.enabled;
+            if (aGood != bGood) return aGood ? -1 : 1;
+            if (a.enabled != b.enabled) return a.enabled ? -1 : 1;
+            return a.className.compareTo(b.className);
+        });
+        return acts;
     }
 
     static Entry adHocEntry(Context app, String componentId, String fallbackLabel) {
