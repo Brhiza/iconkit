@@ -3,6 +3,11 @@ import hashlib
 import re
 from xml.etree import ElementTree as ET
 
+if __package__:
+    from .common import component_package
+else:
+    from common import component_package
+
 
 def rows(path):
     for line in path.read_text(encoding='utf-8').splitlines():
@@ -45,7 +50,7 @@ def library(root, verify=False):
     targets = {}
     for node in ET.parse(root/'assets/appfilter.xml').getroot():
         if node.tag in ('package','item'):
-            pkg = node.get('name') or node.get('component')[14:].split('/')[0]
+            pkg = node.get('name') or component_package(node.get('component'))
             key = node.attrib['drawable']
             targets.setdefault(pkg,{}).setdefault(aliases.get(key,key),set()).add(key)
     variants, preferred, firmware = [], {}, {}

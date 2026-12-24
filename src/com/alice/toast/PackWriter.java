@@ -60,6 +60,13 @@ final class PackWriter {
         return source.getInputStream(entry);
     }
 
+    private static String smartisanPath(ZipFile source,String ref) {
+        String webp="assets/smartisan/"+ref+".webp";
+        if(source.getEntry(webp)!=null) return webp;
+        String png="assets/smartisan/"+ref+".png";
+        return source.getEntry(png)!=null?png:null;
+    }
+
     private void readCatalog(ZipFile source,String table) throws IOException {
         boolean isAliases=table.endsWith("aliases.tsv");
         boolean isVariants=table.endsWith("official-variants.tsv");
@@ -74,15 +81,16 @@ final class PackWriter {
             while((line=rows.readLine())!=null) {
                 String[] fields=line.split("\t",-1);
                 if(fields.length==2) {
-                    if(source.getEntry("assets/smartisan/"+fields[1]+".png")!=null) {
+                    if(smartisanPath(source,fields[1])!=null) {
                         originals.put(fields[0],fields[1]);
                     }
                     continue;
                 }
                 if(isVariants) {
                     String ref=fields[4];
-                    if(source.getEntry("assets/smartisan/"+ref+".png")!=null) {
-                        images.put(ref,"assets/smartisan/"+ref+".png");
+                    String smPath=smartisanPath(source,ref);
+                    if(smPath!=null) {
+                        images.put(ref,smPath);
                     }
                     continue;
                 }
@@ -90,16 +98,18 @@ final class PackWriter {
                 String id=fields[0], original=fields[fields.length-1];
                 if(isAliases && fields.length==3) {
                     aliasToBase.put(id,fields[1]);
-                    if(!original.isEmpty() && source.getEntry("assets/smartisan/"+original+".png")!=null) {
-                        images.put(original,"assets/smartisan/"+original+".png");
+                    String smPath=original.isEmpty()?null:smartisanPath(source,original);
+                    if(smPath!=null) {
+                        images.put(original,smPath);
                         originals.put(id,original);
                     }
                     continue;
                 }
                 String webp=DRAWABLE+id+".webp";
                 images.put(id,source.getEntry(webp)!=null?webp:DRAWABLE+id+".png");
-                if(!original.isEmpty() && source.getEntry("assets/smartisan/"+original+".png")!=null) {
-                    images.put(original,"assets/smartisan/"+original+".png");
+                String smPath=original.isEmpty()?null:smartisanPath(source,original);
+                if(smPath!=null) {
+                    images.put(original,smPath);
                     originals.put(id,original);
                 }
             }
@@ -313,8 +323,16 @@ final class PackWriter {
             e.setCrc(crc.getValue());
             long nameBytes=name.getBytes(StandardCharsets.UTF_8).length;
             long headerSize=30L+nameBytes;
-            int pad=(int)((4L-((counter.count+headerSize)%4L))%4L);
-            if(pad>0) e.setExtra(new byte[pad]);
+            int rem=(int)((counter.count+headerSize)%4L);
+            if(rem!=0) {
+                int dataLen=4-rem;
+                byte[] extra=new byte[4+dataLen];
+                extra[0]=0x35;
+                extra[1]=(byte)0xD9;
+                extra[2]=(byte)(dataLen & 0xFF);
+                extra[3]=(byte)((dataLen >>> 8) & 0xFF);
+                e.setExtra(extra);
+            }
         }
         out.putNextEntry(e);
         out.write(data);
@@ -532,6 +550,8 @@ final class PackWriter {
                 int workers=Math.min(4,Math.max(2,Runtime.getRuntime().availableProcessors()/2));
                 int batchSize=workers*2;
                 ExecutorService pool=Executors.newFixedThreadPool(workers);
+                List<ZipFile> workerZips=java.util.Collections.synchronizedList(new ArrayList<>());
+                ThreadLocal<ZipFile> localZip=new ThreadLocal<>();
                 try {
                     for(int start=0;start<allIcons.size();start+=batchSize) {
                         checkCancel(cancelled);
@@ -547,9 +567,13 @@ final class PackWriter {
                             final boolean srcWebp=entryPath.endsWith(".webp");
                             pending.add(pool.submit(()->{
                                 byte[] rawData;
-                                synchronized(source) {
-                                    try(InputStream in=open(source,entryPath)) { rawData=bytes(in); }
+                                ZipFile wz=localZip.get();
+                                if(wz==null) {
+                                    wz=new ZipFile(apk);
+                                    localZip.set(wz);
+                                    workerZips.add(wz);
                                 }
+                                try(InputStream in=open(wz,entryPath)) { rawData=bytes(in); }
                                 if(!doFilter && !doCompress && (packed || !srcWebp)) return rawData;
                                 ByteArrayOutputStream encoded=new ByteArrayOutputStream(rawData.length);
                                 try(InputStream in=new java.io.ByteArrayInputStream(rawData)) {
@@ -576,6 +600,11 @@ final class PackWriter {
                     }
                 } finally {
                     pool.shutdownNow();
+                    try { pool.awaitTermination(5,java.util.concurrent.TimeUnit.SECONDS); }
+                    catch(InterruptedException ignored) { Thread.currentThread().interrupt(); }
+                    for(ZipFile wz:workerZips) {
+                        try { wz.close(); } catch(IOException ignored) {}
+                    }
                 }
             }
             return allIcons.size()+local.size()+regionSlots.size();

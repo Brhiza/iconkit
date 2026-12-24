@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.function.Consumer;
 import org.json.JSONObject;
 
@@ -141,32 +142,48 @@ public final class Updates extends BroadcastReceiver {
     static JSONObject fetch(String id, String pkg) throws Exception {
         java.util.List<String> endpoints = UpdatePolicy.manifestEndpoints(id);
         Exception lastError = null;
+        long deadlineMs = System.currentTimeMillis() + 15_000L;
+        boolean saw404 = false;
+        boolean sawNon404Failure = false;
         for (int round = 0; round < 2; round++) {
             for (int i = 0; i < endpoints.size(); i++) {
+                long remaining = deadlineMs - System.currentTimeMillis();
+                if (remaining <= 0) {
+                    break;
+                }
                 String url = endpoints.get(i);
                 HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
                 c.setInstanceFollowRedirects(false);
                 c.setUseCaches(false);
-                c.setConnectTimeout(5000);
-                c.setReadTimeout(7000);
+                c.setConnectTimeout((int) Math.min(5000L, remaining));
+                c.setReadTimeout((int) Math.min(7000L, remaining));
                 c.setRequestProperty("Accept", "application/json");
                 try {
                     int status = c.getResponseCode();
-                    if (status == 404 && localPreview() && round == 0 && i == 0) return new JSONObject();
-                    if (status != 200 || c.getContentType() == null || !c.getContentType().startsWith("application/json")) {
+                    if (status == 404 && localPreview()) {
+                        saw404 = true;
+                        lastError = new IOException("HTTP 404");
+                        continue;
+                    }
+                    String ct = c.getContentType();
+                    if (status != 200 || ct == null || !ct.toLowerCase(Locale.ROOT).startsWith("application/json")) {
+                        sawNon404Failure = true;
                         lastError = new IOException("HTTP " + status);
                         continue;
                     }
                     try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                         byte[] block = new byte[4096];
                         for (int n; (n = in.read(block)) != -1; ) {
+                            if (System.currentTimeMillis() > deadlineMs) throw new IOException("timeout");
                             if (out.size() + n > 65536) throw new IOException();
                             out.write(block, 0, n);
                         }
                         JSONObject d = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
+                        Object rawSize = d.get("apkSize");
+                        boolean validSize = rawSize instanceof Integer || rawSize instanceof Long;
                         if (!Integer.valueOf(1).equals(d.get("schemaVersion")) || !"latest".equals(d.getString("channel"))
                                 || !"android".equals(d.getString("platform")) || !(d.get("versionCode") instanceof Integer)
-                                || !(d.get("apkSize") instanceof Integer)
+                                || !validSize
                                 || !UpdateFile.metadata(d.getLong("apkSize"), d.getString("sha256"))
                                 || !UpdatePolicy.valid(id, pkg, d.getString("appId"), d.getString("packageName"),
                                 d.getString("version"), d.getString("fileName"), d.getString("apkUrl"), d.getInt("versionCode")))
@@ -174,12 +191,15 @@ public final class Updates extends BroadcastReceiver {
                         return d;
                     }
                 } catch (Exception e) {
+                    sawNon404Failure = true;
                     lastError = e;
                 } finally {
                     c.disconnect();
                 }
             }
+            if (System.currentTimeMillis() >= deadlineMs) break;
         }
+        if (localPreview() && saw404 && !sawNon404Failure) return new JSONObject();
         throw lastError != null ? lastError : new IOException();
     }
 }
