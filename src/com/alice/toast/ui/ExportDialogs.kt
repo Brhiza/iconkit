@@ -300,15 +300,11 @@ internal fun AppDialogs(state: ToastAppState) {
                 res?.needsUninstallConflict == true -> {
                     state.exportResult = null
                     try {
-                        ctx.startActivity(CustomPack.uninstallIntent(ctx))
+                        ctx.startActivity(CustomPack.appDetailsIntent(ctx))
                     } catch (_: Exception) {
-                        try {
-                            ctx.startActivity(CustomPack.appDetailsIntent(ctx))
-                        } catch (_: Exception) {
-                            state.pendingInstallApk = null
-                            state.pendingConflictUninstall = false
-                            state.toast("无法打开系统卸载界面，请在系统应用管理中搜索「自选」卸载")
-                        }
+                        state.pendingInstallApk = null
+                        state.pendingConflictUninstall = false
+                        state.toast("无法打开系统卸载界面，请在系统应用管理中搜索「自选」卸载")
                     }
                 }
                 res?.needsInstallPermission == true -> {
@@ -385,8 +381,9 @@ internal fun AppDialogs(state: ToastAppState) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OrangeText(exportRes?.message.orEmpty(), fontSize = 14.sp, color = OrangeTheme.colors.textPrimary)
-            if (isFeedbackZip && exportRes != null && exportRes.sentRedrawKeys.isNotEmpty()) {
-                val remainingKeys = exportRes.sentRedrawKeys.filter { k -> state.redrawItems.any { it.key() == k } }
+            val redrawKeys = exportRes?.sentRedrawKeys.orEmpty()
+            if (isFeedbackZip && redrawKeys.isNotEmpty()) {
+                val remainingKeys = redrawKeys.filter { k -> state.redrawItems.any { it.key() == k } }
                 if (remainingKeys.isNotEmpty()) {
                     OrangeButton(
                         onClick = {
