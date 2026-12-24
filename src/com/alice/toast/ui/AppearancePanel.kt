@@ -2,6 +2,7 @@ package com.alice.toast
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -69,171 +71,86 @@ internal fun AppearanceLiveDock(
     }
     val shape = G2RoundedCornerShape(22.dp)
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(
                 start = startSafePadding + 12.dp,
                 end = endSafePadding + 12.dp,
                 bottom = bottomSafePadding + 10.dp,
-            )
-            .orangeGlass(
-                level = OrangeGlassLevel.L3,
-                shape = shape,
-                cornerRadius = 22.dp,
-            )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        AppearanceEditorContent(
-            state = state,
-            activeTab = activeTab,
-            onSelectTab = { state.inlineAppearanceTab = it },
-            expandedAdvanced = expandedAdvanced,
-            onToggleAdvanced = { expandedAdvanced = !expandedAdvanced },
-            onOpenOverrides = {
-                state.cancelInlineAppearance()
-                state.showOverridesSheet = true
-            },
-            onPickWallpaper = onPickWallpaper,
-            scrollableModifier = Modifier
+        Column(
+            modifier = Modifier
+                .widthIn(max = 560.dp)
                 .fillMaxWidth()
-                .heightIn(max = if (expandedAdvanced) 380.dp else 250.dp)
-                .verticalScroll(rememberScrollState())
-                .orangeOverScroll(),
-        )
-
-        Spacer(Modifier.height(8.dp))
-        OrangeDivider()
-        Spacer(Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (canReset) {
-                OrangeButton(
-                    onClick = {
-                        when (activeTab) {
-                            AppearanceTab.BACKDROP -> state.resetBackdropDraft()
-                            AppearanceTab.SIZE -> state.resetSizeDraft()
-                            AppearanceTab.TONE -> state.resetToneDraft()
-                        }
-                    },
-                    style = OrangeButtonStyle.Secondary,
-                    minHeight = 36.dp,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                ) {
-                    OrangeText("重置", fontSize = 13.sp, color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
-                }
-            }
-            Spacer(Modifier.weight(1f))
-            OrangeButton(
-                onClick = { state.cancelInlineAppearance() },
-                style = OrangeButtonStyle.Secondary,
-                minHeight = 36.dp,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-            ) {
-                OrangeText("取消", fontSize = 13.sp, color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
-            }
-            OrangeButton(
-                onClick = { state.commitInlineAppearance() },
-                style = OrangeButtonStyle.Primary,
-                minHeight = 36.dp,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-            ) {
-                OrangeText("完成", fontSize = 13.sp, color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
-            }
-        }
-    }
-}
-
-/** Persistent right-hand appearance editor for foldable / tablet two-pane layouts. */
-@Composable
-internal fun AppearanceSidePane(
-    state: ToastAppState,
-    onPickWallpaper: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = OrangeTheme.colors
-    var expandedAdvanced by remember { mutableStateOf(false) }
-    val activeTab = AppearanceTab.normalize(state.sideAppearanceTab)
-    val backdrop = state.effectiveBackdrop()
-    val tone = state.effectiveGlobalTone()
-    val hasDraftChanges = state.hasAppearanceDraftChanges()
-    val canReset = when (activeTab) {
-        AppearanceTab.BACKDROP -> backdrop.isEnabled || backdrop.official || backdrop.local
-        AppearanceTab.SIZE -> tone.scale != IconTone.DEFAULT_SCALE || (
-            Product.BACKDROP && backdrop.hasPlate() && (
-                backdrop.iconScale != IconBackdrop.defaultPresetFor(backdrop.style).iconScale ||
-                    backdrop.outerInset != IconBackdrop.defaultPresetFor(backdrop.style).outerInset
+                .orangeGlass(
+                    level = OrangeGlassLevel.L3,
+                    shape = shape,
+                    cornerRadius = 22.dp,
                 )
-            )
-        AppearanceTab.TONE -> tone.hasColorOrFx() || tone.official || tone.local
-    }
-
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
-            OrangeText(
-                text = "外观调节",
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.textPrimary,
-                modifier = Modifier.weight(1f),
+            AppearanceEditorContent(
+                state = state,
+                activeTab = activeTab,
+                onSelectTab = { state.inlineAppearanceTab = it },
+                expandedAdvanced = expandedAdvanced,
+                onToggleAdvanced = { expandedAdvanced = !expandedAdvanced },
+                onOpenOverrides = {
+                    state.cancelInlineAppearance()
+                    state.showOverridesSheet = true
+                },
+                onPickWallpaper = onPickWallpaper,
+                scrollableModifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = if (expandedAdvanced) 380.dp else 250.dp)
+                    .verticalScroll(rememberScrollState())
+                    .orangeOverScroll(),
             )
-            if (canReset) {
-                OrangeChip(
-                    label = "重置",
-                    minHeight = 30.dp,
-                    onClick = {
-                        state.ensureAppearanceDraftInitialized()
-                        when (activeTab) {
-                            AppearanceTab.BACKDROP -> state.resetBackdropDraft()
-                            AppearanceTab.SIZE -> state.resetSizeDraft()
-                            AppearanceTab.TONE -> state.resetToneDraft()
-                        }
-                    },
-                )
-            }
-        }
 
-        Spacer(Modifier.height(10.dp))
-
-        AppearanceEditorContent(
-            state = state,
-            activeTab = activeTab,
-            onSelectTab = { state.sideAppearanceTab = it },
-            expandedAdvanced = expandedAdvanced,
-            onToggleAdvanced = { expandedAdvanced = !expandedAdvanced },
-            onOpenOverrides = { state.showOverridesSheet = true },
-            onPickWallpaper = onPickWallpaper,
-            scrollableModifier = Modifier.fillMaxWidth(),
-        )
-
-        if (hasDraftChanges) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             OrangeDivider()
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (canReset) {
+                    OrangeButton(
+                        onClick = {
+                            when (activeTab) {
+                                AppearanceTab.BACKDROP -> state.resetBackdropDraft()
+                                AppearanceTab.SIZE -> state.resetSizeDraft()
+                                AppearanceTab.TONE -> state.resetToneDraft()
+                            }
+                        },
+                        style = OrangeButtonStyle.Secondary,
+                        minHeight = 36.dp,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        OrangeText("重置", fontSize = 13.sp, color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Spacer(Modifier.weight(1f))
                 OrangeButton(
                     onClick = { state.cancelInlineAppearance() },
                     style = OrangeButtonStyle.Secondary,
-                    modifier = Modifier.weight(1f),
+                    minHeight = 36.dp,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                 ) {
-                    OrangeText("取消", color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
+                    OrangeText("取消", fontSize = 13.sp, color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
                 }
                 OrangeButton(
                     onClick = { state.commitInlineAppearance() },
                     style = OrangeButtonStyle.Primary,
-                    modifier = Modifier.weight(1.3f),
+                    minHeight = 36.dp,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                 ) {
-                    OrangeText("保存外观", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                    OrangeText("完成", fontSize = 13.sp, color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
