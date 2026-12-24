@@ -78,6 +78,67 @@ public class CheckCore {
                 badInstalled);
         check("icon_b".equals(badMapping.drawableFor("com.demo.multi/com.demo.multi.B")),
                 "Short class / malformed installed entries broke lookup");
+
+        // Verify single-parse RawAppFilter produces identical results to dual-stream parsing.
+        String prefXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?><resources>"
+                + "<scale factor=\"1.0\"/>"
+                + "<item component=\"ComponentInfo{com.demo.one/com.demo.one.Main}\" drawable=\"icon_one\"/>"
+                + "<package name=\"com.demo.pkg\" drawable=\"icon_pkg\"/>"
+                + "<calendar component=\"ComponentInfo{com.demo.cal/com.demo.cal.Main}\" prefix=\"calendar_d\"/>"
+                + "</resources>";
+        Map<String, String> preferred = Collections.singletonMap("com.demo.one/icon_one", "s_demo_one");
+        Set<String> sampleInstalled = new LinkedHashSet<>();
+        sampleInstalled.add("com.demo.one/com.demo.one.Main");
+        sampleInstalled.add("com.demo.pkg/com.demo.pkg.Launch");
+        sampleInstalled.add("com.demo.cal/com.demo.cal.Main");
+        PackMapping.RawAppFilter raw = PackMapping.parse(
+                new ByteArrayInputStream(prefXml.getBytes(StandardCharsets.UTF_8)));
+        PackMapping cachedBase = new PackMapping(raw, Collections.emptyMap(), Collections.emptyMap(),
+                sampleInstalled, new PackMapping.Labels());
+        PackMapping cachedPref = new PackMapping(raw, preferred, Collections.emptyMap(),
+                sampleInstalled, new PackMapping.Labels());
+        PackMapping streamBase = new PackMapping(
+                new ByteArrayInputStream(prefXml.getBytes(StandardCharsets.UTF_8)),
+                Collections.emptyMap(), Collections.emptyMap(), sampleInstalled);
+        PackMapping streamPref = new PackMapping(
+                new ByteArrayInputStream(prefXml.getBytes(StandardCharsets.UTF_8)),
+                preferred, Collections.emptyMap(), sampleInstalled);
+        check(cachedBase.drawableFor("com.demo.one/com.demo.one.Main")
+                .equals(streamBase.drawableFor("com.demo.one/com.demo.one.Main")),
+                "RawAppFilter base item mismatch");
+        check("s_demo_one".equals(cachedPref.drawableFor("com.demo.one/com.demo.one.Main"))
+                && cachedPref.drawableFor("com.demo.one/com.demo.one.Main")
+                .equals(streamPref.drawableFor("com.demo.one/com.demo.one.Main")),
+                "RawAppFilter preferred item mismatch");
+        check(cachedBase.autoMatched().equals(streamBase.autoMatched())
+                && cachedBase.usedDrawables().equals(streamBase.usedDrawables())
+                && cachedPref.usedDrawables().equals(streamPref.usedDrawables()),
+                "RawAppFilter autoMatched/usedDrawables mismatch");
+
+        // Verify Labels.addAlternateRow matches readAlternates and rejects invalid rows.
+        PackMapping.Labels rowLabels = new PackMapping.Labels();
+        rowLabels.readRow(new String[]{"icon_one", "应用甲", "类别", "com.demo.one", ""});
+        rowLabels.addAlternateRow(new String[]{"icon_one", "甲别名|AppOne"});
+        rowLabels.apps.put("com.demo.one", "甲别名");
+        rowLabels.entries.put("com.demo.one/com.demo.one.Alias", "甲别名");
+        PackMapping.Labels streamLabels = new PackMapping.Labels();
+        streamLabels.readRow(new String[]{"icon_one", "应用甲", "类别", "com.demo.one", ""});
+        streamLabels.readAlternates(new ByteArrayInputStream("icon_one\t甲别名|AppOne\n".getBytes(StandardCharsets.UTF_8)));
+        streamLabels.apps.put("com.demo.one", "甲别名");
+        streamLabels.entries.put("com.demo.one/com.demo.one.Alias", "甲别名");
+        Set<String> altInstalled = Collections.singleton("com.demo.one/com.demo.one.Alias");
+        PackMapping altFromRow = new PackMapping(raw, Collections.emptyMap(), Collections.emptyMap(), altInstalled, rowLabels);
+        PackMapping altFromStream = new PackMapping(raw, Collections.emptyMap(), Collections.emptyMap(), altInstalled, streamLabels);
+        check("icon_one".equals(altFromRow.drawableFor("com.demo.one/com.demo.one.Alias"))
+                && altFromRow.autoMatched().equals(altFromStream.autoMatched()),
+                "Labels.addAlternateRow behavior mismatch");
+        boolean rejectedInvalid = false;
+        try {
+            rowLabels.addAlternateRow(new String[]{"missing_id", "别名"});
+        } catch (IOException expected) {
+            rejectedInvalid = true;
+        }
+        check(rejectedInvalid, "Labels.addAlternateRow should reject unknown catalog id");
     }
 
     private static void testThemeArchiveByteCap() throws Exception {

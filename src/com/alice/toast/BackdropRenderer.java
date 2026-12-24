@@ -26,8 +26,10 @@ final class BackdropRenderer {
     private static final ConcurrentHashMap<Integer, float[]> UNIT_SQUIRCLE_CACHE = new ConcurrentHashMap<>();
 
     private static volatile Bitmap sFrostGrainTile;
+    private static volatile BitmapShader sFrostGrainShader;
     private static volatile Bitmap sBrushedMetalTile;
     private static volatile Bitmap sMicroGridTile;
+    private static volatile BitmapShader sMicroGridShader;
 
     private BackdropRenderer() {}
 
@@ -137,7 +139,8 @@ final class BackdropRenderer {
         int lightAngle = hasPlate ? plateCfg.lightAngle : toneCfg.fgLightAngle;
 
         // Single-pass source analysis shared across glass tint, brand plate, guards, and optical centering.
-        IconForegroundPipeline.SourceAnalysis analysis = IconForegroundPipeline.analyze(source);
+        boolean[] srcPixelsReady = new boolean[1];
+        IconForegroundPipeline.SourceAnalysis analysis = IconForegroundPipeline.analyzeForPipeline(source, srcPixelsReady);
         if (cancelled != null && cancelled.getAsBoolean()) return;
 
         Paint platePaint = hasPlate ? new Paint(Paint.ANTI_ALIAS_FLAG) : null;
@@ -191,7 +194,7 @@ final class BackdropRenderer {
                 ? analysis.darkClass : IconForegroundPipeline.DARK_FG_NONE;
 
         Bitmap foreground = IconForegroundPipeline.processForeground(
-                source, analysis, fgStyle, isDarkPlate, lightTone, toneCfg, lightAngle, cancelled);
+                source, analysis, fgStyle, isDarkPlate, lightTone, toneCfg, lightAngle, cancelled, srcPixelsReady[0]);
         if (foreground == null) return;
 
         Bitmap drawn = foreground;
@@ -249,32 +252,21 @@ final class BackdropRenderer {
                 try {
                     drawAmbientGlowLayer(canvas, small, dest, 9.5f, glowColor, Math.round(115 * glowStrength));
                     drawAmbientGlowLayer(canvas, small, dest, 4.5f, glowColor, Math.round(55 * glowStrength));
+                    drawAmbientGlowLayer(canvas, small, dest, Math.max(1.0f, sw * 0.018f),
+                            0x0E1118, Math.round(140 * glowStrength));
                 } finally {
                     if (small != drawn) small.recycle();
                 }
-                drawAmbientGlowLayer(canvas, drawn, dest, Math.max(1.5f, drawn.getWidth() * 0.018f),
-                        0x0E1118, Math.round(140 * glowStrength));
             }
             if (darkClass == IconForegroundPipeline.DARK_FG_MIXED_MASCOT && dest.width() >= 16f) {
-                float haloRadius = Math.max(2f, drawn.getWidth() * .042f);
-                Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                blurPaint.setMaskFilter(new BlurMaskFilter(haloRadius, BlurMaskFilter.Blur.NORMAL));
-                int[] haloOffset = new int[2];
-                Bitmap halo = drawn.extractAlpha(blurPaint, haloOffset);
-                if (halo != null) {
-                    try {
-                        float drawScale = dest.width() / Math.max(1f, drawn.getWidth());
-                        RectF haloDest = new RectF(
-                                dest.left + haloOffset[0] * drawScale,
-                                dest.top + haloOffset[1] * drawScale,
-                                dest.left + (haloOffset[0] + halo.getWidth()) * drawScale,
-                                dest.top + (haloOffset[1] + halo.getHeight()) * drawScale);
-                        Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-                        haloPaint.setColor(0x66DCE8FF);
-                        canvas.drawBitmap(halo, null, haloDest, haloPaint);
-                    } finally {
-                        halo.recycle();
-                    }
+                float ratio = 64f / Math.max(1, Math.max(drawn.getWidth(), drawn.getHeight()));
+                int sw = Math.max(1, Math.round(drawn.getWidth() * ratio));
+                int sh = Math.max(1, Math.round(drawn.getHeight() * ratio));
+                Bitmap small = Bitmap.createScaledBitmap(drawn, sw, sh, true);
+                try {
+                    drawAmbientGlowLayer(canvas, small, dest, Math.max(1.5f, sw * 0.042f), 0xDCE8FF, 0x66);
+                } finally {
+                    if (small != drawn) small.recycle();
                 }
             }
             Paint paint = new Paint(fgPaint);
@@ -750,11 +742,14 @@ final class BackdropRenderer {
         if (strength <= 0f) return;
         int alpha = IconForegroundPipeline.limit(Math.round((b.plateTexture == IconBackdrop.TEXTURE_BRUSHED_METAL ? 76
                 : b.plateTexture == IconBackdrop.TEXTURE_MICRO_GRID ? 66 : 54) * strength), 0, 140);
-        BitmapShader shader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+        BitmapShader shader;
         if (b.plateTexture == IconBackdrop.TEXTURE_BRUSHED_METAL) {
+            shader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
             Matrix m = new Matrix();
             m.setRotate((b.lightAngle + 90) % 360, card.centerX(), card.centerY());
             shader.setLocalMatrix(m);
+        } else {
+            shader = getStaticTextureShader(b.plateTexture, tile);
         }
         int checkpoint = canvas.save();
         try {
@@ -769,6 +764,30 @@ final class BackdropRenderer {
             paint.setAlpha(255);
             canvas.restoreToCount(checkpoint);
         }
+    }
+
+    private static BitmapShader getStaticTextureShader(int texture, Bitmap tile) {
+        if (texture == IconBackdrop.TEXTURE_FROST_GRAIN) {
+            BitmapShader cached = sFrostGrainShader;
+            if (cached != null) return cached;
+            synchronized (BackdropRenderer.class) {
+                if (sFrostGrainShader == null) {
+                    sFrostGrainShader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sFrostGrainShader;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_MICRO_GRID) {
+            BitmapShader cached = sMicroGridShader;
+            if (cached != null) return cached;
+            synchronized (BackdropRenderer.class) {
+                if (sMicroGridShader == null) {
+                    sMicroGridShader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sMicroGridShader;
+            }
+        }
+        return new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
     }
 
     private static Bitmap getTextureTile(int texture) {
@@ -786,6 +805,7 @@ final class BackdropRenderer {
                         px[i] = Color.argb(a, v, v, v);
                     }
                     sFrostGrainTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                    sFrostGrainShader = new BitmapShader(sFrostGrainTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
                 }
                 return sFrostGrainTile;
             }
@@ -831,6 +851,7 @@ final class BackdropRenderer {
                         }
                     }
                     sMicroGridTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                    sMicroGridShader = new BitmapShader(sMicroGridTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
                 }
                 return sMicroGridTile;
             }

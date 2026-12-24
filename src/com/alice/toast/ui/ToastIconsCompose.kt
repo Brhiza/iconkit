@@ -12,9 +12,10 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key as compositionKey
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +55,12 @@ private val IconDecodeDispatcher = Dispatchers.IO.limitedParallelism(4)
 @OptIn(ExperimentalCoroutinesApi::class)
 private val BackdropRenderDispatcher = Dispatchers.Default.limitedParallelism(2)
 
+private fun quantizeIconPx(rawPx: Int): Int = when {
+    rawPx <= 128 -> 128
+    rawPx <= 192 -> 192
+    else -> 256
+}
+
 /** Convert IconTone parameters into the exact same Compose ColorFilter as IconTone.java. */
 internal fun toastColorFilter(tone: IconTone?): ColorFilter? {
     if (tone == null || tone.isColorDefault) return null
@@ -85,36 +92,34 @@ internal fun ToastIconImage(
     val regionSpec = remember(key) {
         if (key.startsWith("r/")) RegionSeries.parseSynthetic(key.substring(2)) else null
     }
-    val targetPx = with(LocalDensity.current) { size.roundToPx().coerceIn(96, 256) }
-    val bitmap = compositionKey(loader, key, targetPx, fullRes) {
-        val cachedInitial = remember(loader, key, targetPx, fullRes) {
-            if (fullRes) loader.getCachedFull(key) ?: loader.getCachedThumbnail(key, targetPx)
-            else loader.getCachedThumbnail(key, targetPx)
-        }
-        val bitmap by produceState<Bitmap?>(initialValue = cachedInitial, loader, key, targetPx, fullRes) {
-            val exact = if (fullRes) loader.getCachedFull(key) else loader.getCachedThumbnail(key, targetPx)
-            if (exact != null) {
-                value = exact
-            } else {
-                value = cachedInitial
-                value = withContext(IconDecodeDispatcher) {
-                    if (fullRes) loader.loadBaseFullSync(key) else loader.loadBaseThumbnailSync(key, targetPx)
-                }
+    val targetPx = quantizeIconPx(with(LocalDensity.current) { size.roundToPx() })
+    val cachedInitial = remember(loader, key, targetPx, fullRes) {
+        if (fullRes) loader.getCachedBaseFull(key) ?: loader.getCachedBaseThumbnail(key, targetPx)
+        else loader.getCachedBaseThumbnail(key, targetPx)
+    }
+    val bitmap by produceState<Bitmap?>(initialValue = cachedInitial, loader, key, targetPx, fullRes) {
+        val exact = if (fullRes) loader.getCachedBaseFull(key) else loader.getCachedBaseThumbnail(key, targetPx)
+        if (exact != null) {
+            value = exact
+        } else {
+            value = cachedInitial
+            value = withContext(IconDecodeDispatcher) {
+                if (fullRes) loader.loadBaseFullSync(key) else loader.loadBaseThumbnailSync(key, targetPx)
             }
         }
-        bitmap
     }
     val current = bitmap?.takeUnless { it.isRecycled }
     val needsBitmap = (backdrop != null && backdrop.isEnabled) || (tone != null && tone.hasPixelEffect()) || regionSpec != null
     if (needsBitmap) {
         BackdropIconImage(loader, key, current, targetPx, tone, backdrop ?: IconBackdrop.NONE, regionSpec, modifier.size(size))
     } else if (current != null) {
+        val imageBitmap = remember(current) { current.asImageBitmap() }
         val filter = remember(tone?.brightness, tone?.warmth, tone?.saturation, tone?.contrast) {
             toastColorFilter(tone)
         }
         val scale = tone?.scaleFactor() ?: 1f
         Image(
-            bitmap = current.asImageBitmap(),
+            bitmap = imageBitmap,
             contentDescription = null,
             contentScale = ContentScale.Fit,
             colorFilter = filter,
@@ -172,8 +177,9 @@ internal fun GlassShowcaseSurface(
         contentAlignment = contentAlignment,
     ) {
         if (mode == PreviewBackdropMode.CUSTOM && customBmp != null) {
+            val customImage = remember(customBmp) { customBmp.asImageBitmap() }
             Image(
-                bitmap = customBmp.asImageBitmap(),
+                bitmap = customImage,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
@@ -199,18 +205,26 @@ private fun BackdropIconImage(
     val cacheKey = remember(key, targetPx, toneKey, backdropKey, regionSpec?.badge) {
         "bp:$targetPx:$key|${toneKey.orEmpty()}|$backdropKey|${regionSpec?.badge.orEmpty()}"
     }
-    val composite by produceState<Bitmap?>(loader.getBackdropPreview(cacheKey), current, cacheKey) {
+    var lastRenderedKey by remember { mutableStateOf<String?>(null) }
+    val composite by produceState<Bitmap?>(loader.getBackdropPreview(cacheKey), current, cacheKey, key) {
         val hit = loader.getBackdropPreview(cacheKey)
         if (hit != null) {
+            lastRenderedKey = key
             value = hit
             return@produceState
+        }
+        val sameIcon = lastRenderedKey == key
+        if (!sameIcon) {
+            value = null
         }
         if (current == null || current.isRecycled) {
             value = null
             return@produceState
         }
-        // Light 32ms coalescing keeps slider drags responsive without flooding render threads.
-        delay(32L)
+        // Only coalesce slider drags/style edits on the already-displayed icon; cold grid scroll renders immediately.
+        if (sameIcon && value != null) {
+            delay(32L)
+        }
         val cancelFlag = AtomicBoolean(false)
         val job = coroutineContext[kotlinx.coroutines.Job]
         val handle = job?.invokeOnCompletion { cancelFlag.set(true) }
@@ -221,6 +235,7 @@ private fun BackdropIconImage(
             }
             if (rendered != null && isActive && !cancelFlag.get()) {
                 loader.putBackdropPreview(cacheKey, rendered)
+                lastRenderedKey = key
                 value = rendered
             } else if (rendered != null && rendered !== value) {
                 rendered.recycle()
@@ -231,8 +246,9 @@ private fun BackdropIconImage(
     }
     val rendered = composite
     if (rendered != null && !rendered.isRecycled) {
+        val imageBitmap = remember(rendered) { rendered.asImageBitmap() }
         Image(
-            bitmap = rendered.asImageBitmap(),
+            bitmap = imageBitmap,
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = modifier,
@@ -304,12 +320,13 @@ internal fun PackPreviewImage(
     val targetPx = with(LocalDensity.current) { size.roundToPx().coerceIn(96, 192) }
     val bitmap by produceState<Bitmap?>(initialValue = null, pack.pkg, name, targetPx) {
         value = null
-        value = withContext(Dispatchers.IO) { loader.loadPackPreviewSync(pack, name, targetPx) }
+        value = withContext(IconDecodeDispatcher) { loader.loadPackPreviewSync(pack, name, targetPx) }
     }
     val current = bitmap
     if (current != null) {
+        val imageBitmap = remember(current) { current.asImageBitmap() }
         Image(
-            bitmap = current.asImageBitmap(),
+            bitmap = imageBitmap,
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = modifier.size(size),
@@ -342,7 +359,7 @@ internal fun LauncherDrawableImage(
             value = cached
         } else {
             value = null
-            value = withContext(Dispatchers.IO) {
+            value = withContext(IconDecodeDispatcher) {
                 if (loader != null) {
                     loader.loadLauncherIconSync(component, px)
                 } else {
@@ -354,8 +371,9 @@ internal fun LauncherDrawableImage(
     }
     val current = bitmap
     if (current != null) {
+        val imageBitmap = remember(current) { current.asImageBitmap() }
         Image(
-            bitmap = current.asImageBitmap(),
+            bitmap = imageBitmap,
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = modifier.size(size),

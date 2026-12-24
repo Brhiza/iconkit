@@ -611,7 +611,11 @@ private fun MyAppsContent(
     val loaded = state.apps
     val prefer = Product.SMARTISAN && state.preferOriginals
     val choices = state.choices
-    val q = state.appsQuery.trim().lowercase(Locale.ROOT)
+    val debouncedAppsQuery by produceState(initialValue = state.appsQuery, key1 = state.appsQuery) {
+        if (state.appsQuery.isNotEmpty()) delay(120L)
+        value = state.appsQuery
+    }
+    val q = debouncedAppsQuery.trim().lowercase(Locale.ROOT)
     var multiSelect by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
@@ -620,31 +624,44 @@ private fun MyAppsContent(
         selectedIds = emptySet()
     }
 
-    val (visible, pendingIds, counts) = remember(loaded, prefer, choices, state.appsFilter, q) {
-        if (loaded == null) return@remember Triple(emptyList<CustomUiApps.Entry>(), emptySet<String>(), intArrayOf(0, 0, choices.size, 0))
-        var pending = 0
-        var automatic = 0
-        val pIds = HashSet<String>()
-        val out = ArrayList<CustomUiApps.Entry>()
-        for (app in loaded.entries) {
-            val saved = app.id in choices
-            val needs = app.needsAdaptation(saved, prefer)
-            if (needs) {
-                pending++
-                pIds.add(app.id)
-            }
-            val byPkg = app.byPackage(prefer) && !saved
-            if (byPkg) automatic++
-            val pass = when (state.appsFilter) {
-                AppsFilter.ALL -> true
-                AppsFilter.PENDING -> needs
-                AppsFilter.CUSTOM -> saved
-                AppsFilter.BY_PACKAGE -> byPkg
-            }
-            if (pass && app.keywords.contains(q)) out.add(app)
+    val filterResult by produceState(
+        initialValue = Triple(emptyList<CustomUiApps.Entry>(), emptySet<String>(), intArrayOf(0, 0, choices.size, 0)),
+        loaded,
+        prefer,
+        choices,
+        state.appsFilter,
+        q,
+    ) {
+        if (loaded == null) {
+            value = Triple(emptyList(), emptySet(), intArrayOf(0, 0, choices.size, 0))
+            return@produceState
         }
-        Triple(out, pIds, intArrayOf(loaded.entries.size, pending, choices.size, automatic))
+        value = withContext(Dispatchers.Default) {
+            var pending = 0
+            var automatic = 0
+            val pIds = HashSet<String>()
+            val out = ArrayList<CustomUiApps.Entry>()
+            for (app in loaded.entries) {
+                val saved = app.id in choices
+                val needs = app.needsAdaptation(saved, prefer)
+                if (needs) {
+                    pending++
+                    pIds.add(app.id)
+                }
+                val byPkg = app.byPackage(prefer) && !saved
+                if (byPkg) automatic++
+                val pass = when (state.appsFilter) {
+                    AppsFilter.ALL -> true
+                    AppsFilter.PENDING -> needs
+                    AppsFilter.CUSTOM -> saved
+                    AppsFilter.BY_PACKAGE -> byPkg
+                }
+                if (pass && (q.isEmpty() || app.keywords.contains(q))) out.add(app)
+            }
+            Triple(out, pIds, intArrayOf(loaded.entries.size, pending, choices.size, automatic))
+        }
     }
+    val (visible, pendingIds, counts) = filterResult
 
     val tabs = listOf(
         "全部 ${counts[0]}",
@@ -720,7 +737,7 @@ private fun MyAppsContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                         if (state.appsFilter == AppsFilter.PENDING && pendingIds.isNotEmpty() && !multiSelect) {
-                            item(key = "pending_batch_cta", span = { GridItemSpan(maxLineSpan) }) {
+                            item(key = "pending_batch_cta", span = { GridItemSpan(maxLineSpan) }, contentType = "cta") {
                                 OrangeCard(
                                     containerColor = colors.primary.copy(alpha = 0.08f),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
@@ -753,7 +770,7 @@ private fun MyAppsContent(
                         }
 
                         if (state.appsFilter == AppsFilter.CUSTOM && choices.isNotEmpty() && !multiSelect) {
-                            item(key = "custom_clear_cta", span = { GridItemSpan(maxLineSpan) }) {
+                            item(key = "custom_clear_cta", span = { GridItemSpan(maxLineSpan) }, contentType = "cta") {
                                 OrangeCard(
                                     containerColor = colors.destructive.copy(alpha = 0.08f),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
@@ -785,7 +802,7 @@ private fun MyAppsContent(
                             }
                         }
 
-                        items(visible, key = { it.id }) { app ->
+                        items(visible, key = { it.id }, contentType = { "app_row" }) { app ->
                             val saved = app.id in choices
                             val seriesHit = !saved && app.isSeriesReplaced(state.enabledSeries)
                             val key = if (saved) choices[app.id] else app.key(prefer, state.enabledSeries)
@@ -1146,7 +1163,11 @@ private fun LibraryContent(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        items(items, key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" }) { icon ->
+                        items(
+                            items,
+                            key = { "${state.libraryMode}:${it.officialOnly}:${it.id}:${it.original}" },
+                            contentType = { "icon_cell" },
+                        ) { icon ->
                             val isOrig = state.isOriginal(icon)
                             val key = state.libraryPreviewKey(icon)
                             val tone = state.effectiveToneFor(key)

@@ -127,18 +127,48 @@ public class Check {
         }
         choices.put("net.test.local/.Main","u/"+localId);
         new PackWriter().build(args[0],unsigned,true,choices,launchers,msg->{},null,dir);
-        // Verify deviceOnly=true + synthetic RegionSeries slot rendering.
+        // Verify deviceOnly=true + synthetic RegionSeries slot rendering using a real mapped entry from appfilter.xml.
+        String realComp = null, realPkg = null, realDrawable = null;
+        try(java.util.zip.ZipFile src=new java.util.zip.ZipFile(args[0]);
+            InputStream xml=src.getInputStream(src.getEntry("assets/appfilter.xml"))) {
+            javax.xml.parsers.DocumentBuilderFactory dbf=javax.xml.parsers.DocumentBuilderFactory.newInstance();
+            org.w3c.dom.Document doc=dbf.newDocumentBuilder().parse(xml);
+            org.w3c.dom.NodeList nodes=doc.getElementsByTagName("item");
+            for(int i=0;i<nodes.getLength();i++) {
+                org.w3c.dom.Element el=(org.w3c.dom.Element)nodes.item(i);
+                String comp=el.getAttribute("component");
+                String draw=el.getAttribute("drawable");
+                if(comp==null || draw==null || draw.isEmpty() || "toast_self".equals(draw) || draw.startsWith("calendar_d")) continue;
+                if(!comp.startsWith("ComponentInfo{") || !comp.endsWith("}")) continue;
+                if(src.getEntry("res/drawable-nodpi-v4/"+draw+".png")==null
+                        && src.getEntry("res/drawable-nodpi-v4/"+draw+".webp")==null) continue;
+                String flat=comp.substring(14,comp.length()-1);
+                int slash=flat.indexOf('/');
+                if(slash<=0) continue;
+                realComp=flat;
+                realPkg=flat.substring(0,slash);
+                realDrawable=draw;
+                break;
+            }
+        }
+        if(realComp==null) throw new AssertionError("未找到可用于 RegionSeries 测试的真实映射");
         File deviceOnlyOut=new File(dir,"device-only.unsigned");
         Map<String,String> regionOverrides=new LinkedHashMap<>();
-        String regionKey=RegionSeries.syntheticId(pickA,"京");
-        regionOverrides.put("net.test.region/"+pickA,regionKey);
+        String regionKey=RegionSeries.syntheticId(realDrawable,"京");
+        regionOverrides.put(realPkg+"/"+realDrawable,regionKey);
         Set<String> deviceLaunchers=new LinkedHashSet<>();
-        deviceLaunchers.add("net.test.region/net.test.region.Main");
+        deviceLaunchers.add(realComp);
         deviceLaunchers.add("net.test.local/.Main");
+        final String expectedBase=realDrawable;
+        final boolean[] regionHit=new boolean[1];
         int deviceCount=new PackWriter().build(args[0],deviceOnlyOut,false,regionOverrides,
                 Map.of("net.test.local/.Main","u/"+localId),deviceLaunchers,msg->{},null,dir,null,true,
-                (baseId,baseStream,badge,selKey,transform,out)->baseStream.transferTo(out));
+                (baseId,baseStream,badge,selKey,transform,out)->{
+                    if(expectedBase.equals(baseId) && "京".equals(badge)) regionHit[0]=true;
+                    baseStream.transferTo(out);
+                });
         if(deviceCount<2) throw new AssertionError("deviceOnly + region 输出图标数异常: "+deviceCount);
+        if(!regionHit[0]) throw new AssertionError("deviceOnly + region 未命中真实 RegionSeries 渲染回调: "+realComp);
         try(java.util.zip.ZipFile dz=new java.util.zip.ZipFile(deviceOnlyOut)) {
             if(dz.getEntry("res/drawable-nodpi-v4/toast_local_0.png")==null
                     || dz.getEntry("res/drawable-nodpi-v4/toast_local_1.png")==null) {

@@ -134,7 +134,7 @@ internal fun GlassStudioContent(
         )
         val found = ArrayList<Pair<String, String>>(4)
         for ((id, label) in preferredSpecs) {
-            if (state.library.any { !it.officialOnly && it.id == id }) {
+            if (state.hasIcon(id)) {
                 found.add("t/$id" to label)
             }
         }

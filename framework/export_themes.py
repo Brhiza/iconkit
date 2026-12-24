@@ -4,11 +4,13 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import time
 import uuid
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -677,12 +679,15 @@ def render_grid(samples: list[bytes], offset: int, cols: int, rows: int, w: int,
     return buf.getvalue()
 
 
-def load_icon_png(apk: ZipFile, key: str, size: int, inset: int) -> bytes:
+def _read_icon_raw(apk: ZipFile, key: str) -> bytes:
     base = f"res/drawable-nodpi-v4/{key}"
     try:
-        raw = apk.read(base + ".webp")
+        return apk.read(base + ".webp")
     except KeyError:
-        raw = apk.read(base + ".png")
+        return apk.read(base + ".png")
+
+
+def _render_icon_png_bytes(raw: bytes, key: str, size: int, inset: int) -> bytes:
     with Image.open(BytesIO(raw)) as im:
         if im.format not in ("PNG", "WEBP") or im.width != im.height or im.width > 2048:
             raise ValueError(f"需要方形 PNG 或 WebP {key}")
@@ -695,6 +700,10 @@ def load_icon_png(apk: ZipFile, key: str, size: int, inset: int) -> bytes:
         buf = BytesIO()
         icon.save(buf, "PNG", compress_level=6)
         return buf.getvalue()
+
+
+def load_icon_png(apk: ZipFile, key: str, size: int, inset: int) -> bytes:
+    return _render_icon_png_bytes(_read_icon_raw(apk, key), key, size, inset)
 
 
 def collect_samples(apk: ZipFile, entries: dict[str, str], size: int, inset: int) -> list[bytes]:
@@ -721,8 +730,40 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
     written = 0
     hit_limit = False
     byte_cap = None if archive.max_bytes is None else max(0, archive.max_bytes - reserve_bytes)
+    ordered = sorted(entries, key=lambda n: (0 if is_vendor_system_key(fmt, n, style) else 1, n))
+    workers = min(8, os.cpu_count() or 4)
+    batch_size = 256
 
-    for name in sorted(entries, key=lambda n: (0 if is_vendor_system_key(fmt, n, style) else 1, n)):
+    def prefetch_keys(start_idx: int, remaining_slots: int):
+        batch: list[tuple[str, bytes]] = []
+        queued: set[str] = set()
+        seen_scan = set(seen_lower)
+        slots = remaining_slots
+        for cand_name in ordered[start_idx:]:
+            if slots <= 0 or len(batch) >= batch_size:
+                break
+            lower = cand_name.lower()
+            if lower in seen_scan:
+                continue
+            seen_scan.add(lower)
+            slots -= 1
+            cand_key = entries[cand_name]
+            if cand_key in rendered or cand_key in queued:
+                continue
+            queued.add(cand_key)
+            batch.append((cand_key, _read_icon_raw(apk, cand_key)))
+        if not batch:
+            return
+        if len(batch) < 8 or workers <= 1:
+            for cand_key, raw in batch:
+                rendered[cand_key] = _render_icon_png_bytes(raw, cand_key, size, inset)
+            return
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = pool.map(lambda item: (item[0], _render_icon_png_bytes(item[1], item[0], size, inset)), batch)
+            for cand_key, png_bytes in results:
+                rendered[cand_key] = png_bytes
+
+    for idx, name in enumerate(ordered):
         key = entries[name]
         if hit_limit or written >= max_icons:
             hit_limit = True
@@ -732,11 +773,10 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
         if lower in seen_lower:
             rows.append((name, "大小写重名跳过", key))
             continue
+        if key not in rendered:
+            prefetch_keys(idx, max_icons - written)
         seen_lower.add(lower)
-        png = rendered.get(key)
-        if png is None:
-            png = load_icon_png(apk, key, size, inset)
-            rendered[key] = png
+        png = rendered[key]
         file_name = f"icon_{written + 1}.png" if fmt == "theme" else f"{name}.png"
         path = prefix + file_name
         projected = archive.estimated_size + len(png) + 128 + 2 * len(path.encode("utf-8"))

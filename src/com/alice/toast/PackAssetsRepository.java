@@ -34,13 +34,14 @@ final class PackAssetsRepository {
         final List<String[]> launcherLabelRows;
         final SeriesIcons seriesIcons;
         final RegionSeries regionSeries;
+        final PackMapping.RawAppFilter rawAppFilter;
 
         Snapshot(List<String> catalogLines, List<String> officialVariantLines,
                  Map<String, String> aliasToBase, Map<String, String> searchAliases,
                  Map<String, String> noLauncherNotes, Map<String, String> originalRefs,
                  List<String[]> catalogRows, List<String[]> aliasRows,
                  List<String[]> officialPreferredRows, List<String[]> launcherLabelRows,
-                 SeriesIcons seriesIcons, RegionSeries regionSeries) {
+                 SeriesIcons seriesIcons, RegionSeries regionSeries, PackMapping.RawAppFilter rawAppFilter) {
             this.catalogLines = Collections.unmodifiableList(catalogLines);
             this.officialVariantLines = Collections.unmodifiableList(officialVariantLines);
             this.aliasToBase = Collections.unmodifiableMap(aliasToBase);
@@ -53,6 +54,7 @@ final class PackAssetsRepository {
             this.launcherLabelRows = Collections.unmodifiableList(launcherLabelRows);
             this.seriesIcons = seriesIcons;
             this.regionSeries = regionSeries;
+            this.rawAppFilter = rawAppFilter;
         }
 
         void populateLabels(PackMapping.Labels labels) {
@@ -182,8 +184,17 @@ final class PackAssetsRepository {
             regionSeries = RegionSeries.parse(in);
         } catch (IOException ignored) {}
 
+        PackMapping.RawAppFilter rawAppFilter;
+        try (InputStream in = ctx.getAssets().open("appfilter.xml")) {
+            rawAppFilter = PackMapping.parse(in);
+        } catch (IOException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("图标包映射表解析失败，请重新安装完整图标包", e);
+        }
+
         return new Snapshot(catalogLines, officialVariantLines, aliasToBase, searchAliases,
                 noLauncherNotes, originalRefs, catalogRows, aliasRows, officialPreferredRows,
-                launcherLabelRows, seriesIcons, regionSeries);
+                launcherLabelRows, seriesIcons, regionSeries, rawAppFilter);
     }
 }

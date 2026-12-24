@@ -14,10 +14,6 @@ import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
 import android.os.Process;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.text.Collator;
 import java.util.*;
 
@@ -141,9 +137,12 @@ final class CustomUiApps {
                 if(labels.entries.containsKey(id)) continue;
                 labels.entries.put(id,pkg);
                 try {
-                    CharSequence appLabelChar=appInfo==null?null:appInfo.loadLabel(pm);
-                    String appLabelStr=appLabelChar==null?"":appLabelChar.toString().trim();
-                    if(!labels.apps.containsKey(pkg)) labels.apps.put(pkg,appLabelStr);
+                    String appLabelStr=labels.apps.get(pkg);
+                    if(appLabelStr==null) {
+                        CharSequence appLabelChar=appInfo==null?null:appInfo.loadLabel(pm);
+                        appLabelStr=appLabelChar==null?"":appLabelChar.toString().trim();
+                        labels.apps.put(pkg,appLabelStr);
+                    }
                     CharSequence label=info.loadLabel(pm);
                     String labelStr=label==null?"":label.toString().trim();
                     if(labelStr.isEmpty() || labelStr.equals(pkg) || labelStr.equals(info.activityInfo.name)) {
@@ -367,16 +366,18 @@ final class CustomUiApps {
         Map<String,String> labels=names.entries, originals=snapshot.originalRefs, aliasToBase=snapshot.aliasToBase;
         for(String[] row:snapshot.launcherLabelRows) {
             if(row.length==2) {
-                names.readAlternates(new java.io.ByteArrayInputStream(
-                        (row[0]+"\t"+row[1]+"\n").getBytes(StandardCharsets.UTF_8)));
+                names.addAlternateRow(row);
             }
         }
         SeriesIcons series=snapshot.seriesIcons;
         RegionSeries regionSeries=snapshot.regionSeries;
-        PackMapping rules=match(app,names,Collections.emptyMap());
+        PackMapping rules=new PackMapping(snapshot.rawAppFilter,Collections.emptyMap(),
+                Collections.emptyMap(),names.entries.keySet(),names);
         // Distinct base drawings (e.g. phone and dialer) can share one original.
         // Use the same resolution as the exporter for otherwise ambiguous entries.
-        PackMapping preferred=Product.SMARTISAN?match(app,names,originals):null;
+        PackMapping preferred=Product.SMARTISAN
+                ? new PackMapping(snapshot.rawAppFilter,originals,Collections.emptyMap(),names.entries.keySet(),names)
+                : null;
         for(Map.Entry<String,String> item:labels.entrySet()) {
             String id=item.getKey(), key=rules.drawableFor(id);
             String resolved=preferred==null?null:preferred.drawableFor(id);
@@ -396,11 +397,5 @@ final class CustomUiApps {
         }
         Collator collator=Collator.getInstance(Locale.CHINA);
         entries.sort((a,b)->collator.compare(a.label,b.label));
-    }
-
-    private static PackMapping match(Context app,PackMapping.Labels names,Map<String,String> preferred) throws Exception {
-        try(InputStream input=app.getAssets().open("appfilter.xml")) {
-            return new PackMapping(input,preferred,Collections.emptyMap(),names.entries.keySet(),names);
-        }
     }
 }

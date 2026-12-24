@@ -209,6 +209,11 @@ internal class ToastAppState(
         private set
     var toneProfile by mutableStateOf(IconTone.Profile.load(appearancePrefs, GlassIconTuning.EMPTY))
         private set
+    private var cachedStyleGlobal: IconTone? = null
+    private var cachedStyleBackdrop: IconBackdrop? = null
+    private var cachedStyleProfile: IconTone.Profile? = null
+    private val resolvedBackdropCache = HashMap<String, IconBackdrop?>()
+    private val resolvedToneCache = HashMap<String, IconTone?>()
     var redrawItems by mutableStateOf<List<RedrawStore.Item>>(redrawStore.list())
         private set
     var redrawIconIds by mutableStateOf<Set<String>>(redrawItems.mapTo(HashSet()) { it.iconId })
@@ -720,6 +725,12 @@ internal class ToastAppState(
 
     fun trimMemory(aggressive: Boolean) {
         iconLoader.trimMemory(aggressive)
+        IconForegroundPipeline.clearCaches()
+        resolvedBackdropCache.clear()
+        resolvedToneCache.clear()
+        cachedStyleGlobal = null
+        cachedStyleBackdrop = null
+        cachedStyleProfile = null
     }
 
     fun setPreferOriginalsValue(on: Boolean) {
@@ -922,42 +933,65 @@ internal class ToastAppState(
     fun needsDarkPreviewFor(key: String?): Boolean =
         useDarkShowcase(effectiveBackdropFor(key), effectiveToneFor(key))
 
+    private fun ensureStyleCacheFresh(g: IconTone, bd: IconBackdrop) {
+        if (g !== cachedStyleGlobal || bd !== cachedStyleBackdrop || toneProfile !== cachedStyleProfile) {
+            resolvedBackdropCache.clear()
+            resolvedToneCache.clear()
+            cachedStyleGlobal = g
+            cachedStyleBackdrop = bd
+            cachedStyleProfile = toneProfile
+        }
+    }
+
     fun effectiveToneFor(key: String?): IconTone? {
         if (key == null) return null
         val g = effectiveGlobalTone()
         val bd = effectiveBackdrop()
-        if (Product.SMARTISAN || !key.startsWith("s/")) {
-            val full = toneProfile.styleOverrides[key]
-            if (full != null) {
-                return if (full.tone.isDefault) null else full.tone
+        ensureStyleCacheFresh(g, bd)
+        if (resolvedToneCache.containsKey(key)) return resolvedToneCache[key]
+        val computed: IconTone? = run {
+            if (Product.SMARTISAN || !key.startsWith("s/")) {
+                val full = toneProfile.styleOverrides[key]
+                if (full != null) {
+                    return@run if (full.tone.isDefault) null else full.tone
+                }
+                val override = toneProfile.overrides[key]
+                if (override != null) {
+                    return@run if (g.appliesColor(key) && g.hasPixelEffect()) override.withForegroundFrom(g) else override
+                }
             }
-            val override = toneProfile.overrides[key]
-            if (override != null) {
-                return if (g.appliesColor(key) && g.hasPixelEffect()) override.withForegroundFrom(g) else override
+            val base = g.resolveFor(key)
+            val tuningActive = !glassIconTuning.isEmpty && ((Product.BACKDROP && bd.isEnabled) || !g.isDefault)
+            if (tuningActive) {
+                val resolvedBd = effectiveBackdropFor(key)
+                glassIconTuning.applyTone(key, base, resolvedBd)
+            } else {
+                base
             }
         }
-        val base = g.resolveFor(key)
-        val tuningActive = !glassIconTuning.isEmpty && ((Product.BACKDROP && bd.isEnabled) || !g.isDefault)
-        if (tuningActive) {
-            val resolvedBd = effectiveBackdropFor(key)
-            return glassIconTuning.applyTone(key, base, resolvedBd)
-        }
-        return base
+        resolvedToneCache[key] = computed
+        return computed
     }
 
     fun effectiveBackdropFor(key: String?): IconBackdrop? {
         if (!Product.BACKDROP || key == null) return null
-        if (Product.SMARTISAN || !key.startsWith("s/")) {
-            val full = toneProfile.styleOverrides[key]
-            if (full != null) {
-                return full.backdrop.takeIf { it.isEnabled }
-            }
-        }
-        val b = effectiveBackdrop()
-        if (!b.applies(key)) return null
         val g = effectiveGlobalTone()
-        val tuningActive = !glassIconTuning.isEmpty && (b.isEnabled || !g.isDefault)
-        return if (tuningActive) glassIconTuning.applyBackdrop(key, b) else b
+        val b = effectiveBackdrop()
+        ensureStyleCacheFresh(g, b)
+        if (resolvedBackdropCache.containsKey(key)) return resolvedBackdropCache[key]
+        val computed: IconBackdrop? = run {
+            if (Product.SMARTISAN || !key.startsWith("s/")) {
+                val full = toneProfile.styleOverrides[key]
+                if (full != null) {
+                    return@run full.backdrop.takeIf { it.isEnabled }
+                }
+            }
+            if (!b.applies(key)) return@run null
+            val tuningActive = !glassIconTuning.isEmpty && (b.isEnabled || !g.isDefault)
+            if (tuningActive) glassIconTuning.applyBackdrop(key, b) else b
+        }
+        resolvedBackdropCache[key] = computed
+        return computed
     }
 
     fun librarySeriesEntry(icon: ToastIconEntry): SeriesIcons.Entry? {

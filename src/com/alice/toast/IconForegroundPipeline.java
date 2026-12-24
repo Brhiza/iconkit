@@ -5,6 +5,8 @@ import android.graphics.Color;
 import android.graphics.RectF;
 
 import java.util.Arrays;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -27,8 +29,16 @@ final class IconForegroundPipeline {
     private static final int[] OCT_DIR_Y = {0, 0, 1, -1, 1, 1, -1, -1};
 
     private static final ThreadLocal<BufferPool> BUFFERS = ThreadLocal.withInitial(BufferPool::new);
+    private static final int MAX_ANALYSIS_CACHE_ENTRIES = 512;
+    private static final Map<Bitmap, SourceAnalysis> ANALYSIS_CACHE = new WeakHashMap<>();
 
     private IconForegroundPipeline() {}
+
+    static void clearCaches() {
+        synchronized (ANALYSIS_CACHE) {
+            ANALYSIS_CACHE.clear();
+        }
+    }
 
     private static final class BufferPool {
         int[] src;
@@ -132,6 +142,11 @@ final class IconForegroundPipeline {
     }
 
     static SourceAnalysis analyze(Bitmap source) {
+        return analyzeForPipeline(source, null);
+    }
+
+    static SourceAnalysis analyzeForPipeline(Bitmap source, boolean[] srcPixelsReadyOut) {
+        if (srcPixelsReadyOut != null && srcPixelsReadyOut.length > 0) srcPixelsReadyOut[0] = false;
         int[] ceramic = {0, Color.WHITE, CERAMIC_BOTTOM};
         if (source == null || source.isRecycled()) {
             return new SourceAnalysis(0, 0, FALLBACK_TINT, ceramic, DARK_FG_NONE,
@@ -144,11 +159,25 @@ final class IconForegroundPipeline {
                     false, false, 0f, 128f, 255f, false, false, false, false,
                     0f, 0f, 0f, 0f, 0.5f, 0.5f, false);
         }
+        synchronized (ANALYSIS_CACHE) {
+            SourceAnalysis cached = ANALYSIS_CACHE.get(source);
+            if (cached != null && cached.width == width && cached.height == height) {
+                return cached;
+            }
+        }
         BufferPool pool = BUFFERS.get();
         int len = width * height;
         int[] pixels = pool.ensureSrc(len);
         source.getPixels(pixels, 0, width, 0, 0, width, height);
-        return analyzePixels(pixels, width, height, pool);
+        SourceAnalysis result = analyzePixels(pixels, width, height, pool);
+        synchronized (ANALYSIS_CACHE) {
+            if (ANALYSIS_CACHE.size() >= MAX_ANALYSIS_CACHE_ENTRIES) {
+                ANALYSIS_CACHE.clear();
+            }
+            ANALYSIS_CACHE.put(source, result);
+        }
+        if (srcPixelsReadyOut != null && srcPixelsReadyOut.length > 0) srcPixelsReadyOut[0] = true;
+        return result;
     }
 
     private static SourceAnalysis analyzePixels(int[] pixels, int width, int height, BufferPool pool) {
@@ -388,38 +417,59 @@ final class IconForegroundPipeline {
     static Bitmap processForeground(Bitmap source, SourceAnalysis analysis, int fgStyle,
                                     boolean isDarkPlate, boolean lightTone, IconTone toneCfg,
                                     int lightAngle, BooleanSupplier cancelled) {
+        return processForeground(source, analysis, fgStyle, isDarkPlate, lightTone, toneCfg,
+                lightAngle, cancelled, false);
+    }
+
+    static Bitmap processForeground(Bitmap source, SourceAnalysis analysis, int fgStyle,
+                                    boolean isDarkPlate, boolean lightTone, IconTone toneCfg,
+                                    int lightAngle, BooleanSupplier cancelled, boolean srcPixelsReady) {
         if (source == null || source.isRecycled()) return source;
         if (cancelled != null && cancelled.getAsBoolean()) return null;
 
         int width = source.getWidth(), height = source.getHeight();
+        boolean darkBranch = isDarkPlate && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO);
+        boolean doDarkLift = darkBranch && analysis.darkClass != DARK_FG_NONE;
+        boolean doLightTone = !darkBranch && lightTone;
+        boolean isOutlineStyle = fgStyle == IconTone.FG_OUTLINE_BRAND
+                || fgStyle == IconTone.FG_OUTLINE_WHITE
+                || fgStyle == IconTone.FG_OUTLINE_CUSTOM;
+        boolean doFgStyle = !darkBranch && !lightTone && fgStyle > IconTone.FG_ORIGINAL
+                && (!isOutlineStyle || (width >= 4 && height >= 4));
+        boolean doHarmony = toneCfg.colorHarmony > IconTone.HARMONY_NONE && toneCfg.colorHarmonyStrength > 0
+                && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO || fgStyle == IconTone.FG_TINTED_GLASS);
+        boolean doEmboss = toneCfg.fgEmboss > 0 && width >= 3 && height >= 3;
+        if (!doDarkLift && !doLightTone && !doFgStyle && !doHarmony && !doEmboss) {
+            return source;
+        }
+
         int len = width * height;
         BufferPool pool = BUFFERS.get();
-        int[] srcPixels = pool.ensureSrc(len);
-        source.getPixels(srcPixels, 0, width, 0, 0, width, height);
+        int[] srcPixels;
+        if (srcPixelsReady && pool.src != null && pool.src.length >= len) {
+            srcPixels = pool.src;
+        } else {
+            srcPixels = pool.ensureSrc(len);
+            source.getPixels(srcPixels, 0, width, 0, 0, width, height);
+        }
         int[] cur = srcPixels;
         int[] alt = pool.ensureDst(len);
         boolean modified = false;
 
-        if (isDarkPlate && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO)) {
-            if (analysis.darkClass != DARK_FG_NONE) {
-                if (!liftDarkPixels(cur, alt, len, analysis, cancelled)) return null;
-                int[] swap = cur; cur = alt; alt = swap;
-                modified = true;
-            }
-        } else if (lightTone) {
+        if (doDarkLift) {
+            if (!liftDarkPixels(cur, alt, len, analysis, cancelled)) return null;
+            int[] swap = cur; cur = alt; alt = swap;
+            modified = true;
+        } else if (doLightTone) {
             if (!toneLightPixels(cur, alt, len, pool.hsv, cancelled)) return null;
             int[] swap = cur; cur = alt; alt = swap;
             modified = true;
-        } else if (fgStyle > IconTone.FG_ORIGINAL) {
-            if (fgStyle == IconTone.FG_OUTLINE_BRAND
-                    || fgStyle == IconTone.FG_OUTLINE_WHITE
-                    || fgStyle == IconTone.FG_OUTLINE_CUSTOM) {
-                if (width >= 4 && height >= 4) {
-                    if (!extractWireframePixels(cur, alt, width, height, fgStyle,
-                            toneCfg.fgTint, toneCfg.fgCustomColor, pool.hsv, cancelled)) return null;
-                    int[] swap = cur; cur = alt; alt = swap;
-                    modified = true;
-                }
+        } else if (doFgStyle) {
+            if (isOutlineStyle) {
+                if (!extractWireframePixels(cur, alt, width, height, fgStyle,
+                        toneCfg.fgTint, toneCfg.fgCustomColor, pool.hsv, cancelled)) return null;
+                int[] swap = cur; cur = alt; alt = swap;
+                modified = true;
             } else {
                 if (!transformPixels(cur, alt, width, height, analysis, fgStyle,
                         toneCfg.fgTint, toneCfg.fgCustomColor, toneCfg.fgSecondaryColor, lightAngle, cancelled)) {
@@ -430,15 +480,14 @@ final class IconForegroundPipeline {
             }
         }
 
-        if (toneCfg.colorHarmony > IconTone.HARMONY_NONE && toneCfg.colorHarmonyStrength > 0
-                && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO || fgStyle == IconTone.FG_TINTED_GLASS)) {
+        if (doHarmony) {
             if (!applyColorHarmonyPixels(cur, alt, len, toneCfg.colorHarmony,
                     toneCfg.colorHarmonyStrength, toneCfg.fgCustomColor, pool, cancelled)) return null;
             int[] swap = cur; cur = alt; alt = swap;
             modified = true;
         }
 
-        if (toneCfg.fgEmboss > 0 && width >= 3 && height >= 3) {
+        if (doEmboss) {
             if (!applyEmbossPixels(cur, alt, width, height, toneCfg.fgEmboss, lightAngle, cancelled)) return null;
             int[] swap = cur; cur = alt; alt = swap;
             modified = true;
