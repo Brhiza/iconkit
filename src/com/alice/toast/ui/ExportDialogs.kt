@@ -179,7 +179,7 @@ internal fun LocalIconConfirmSheet(state: ToastAppState) {
     val confirm = state.localConfirm ?: return
     val colors = OrangeTheme.colors
     val tone = remember(state.toneProfile) {
-        if (state.toneProfile.global.applies("u/")) state.toneProfile.global else null
+        state.toneProfile.global.resolveFor("u/")
     }
     val backdrop = remember(state.toneProfile) {
         state.toneProfile.resolveBackdrop("u/")
