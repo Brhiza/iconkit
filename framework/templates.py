@@ -1,5 +1,6 @@
 """Build both custom-pack resource tables with one offline activity and one dex."""
 import base64
+import json
 import re
 import shutil
 import struct
@@ -63,10 +64,12 @@ def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
 
     source = product.root / 'tools/PackInfo.java'
     config = work / 'PackInfoConfig.java'
+    copyright_text = product.originals_copyright if product.smartisan else ''
     config.write_text(
         'package com.alice.toast.custom;\n'
         'final class PackInfoConfig {\n'
         f'    static final boolean SMARTISAN = {str(product.smartisan).lower()};\n'
+        f'    static final String ORIGINALS_COPYRIGHT = {json.dumps(copyright_text, ensure_ascii=False)};\n'
         '}\n',
         encoding='utf-8',
     )
@@ -77,7 +80,10 @@ def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
     tiny = work / 'tiny.png'
     tiny.write_bytes(TINY)
     writer = product.root / 'src/com/alice/toast/PackWriter.java'
-    limit = int(re.search(r'LOCAL_ICON_LIMIT=(\d+)', writer.read_text(encoding='utf-8'))[1])
+    limit_match = re.search(r'LOCAL_ICON_LIMIT\s*=\s*(\d+)', writer.read_text(encoding='utf-8'))
+    if not limit_match:
+        raise ValueError('无法从 PackWriter.java 读取 LOCAL_ICON_LIMIT')
+    limit = int(limit_match[1])
 
     # Shared resources compiled ONCE (placeholders, smartisan, launcher stub, xml, alias_icons).
     res_common = work / 'res_common'

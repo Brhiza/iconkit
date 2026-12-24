@@ -138,8 +138,10 @@ final class CustomPack {
         long cutoff=System.currentTimeMillis()-STALE_TEMP_MS;
         for(File f:files) {
             String name=f.getName();
-            if((name.startsWith("toast-custom-") || name.startsWith("toast-theme-"))
-                    && name.endsWith(".tmp") && f.lastModified()<cutoff) {
+            boolean isLegacyTemp=(name.startsWith("toast-custom-") || name.startsWith("toast-theme-")
+                    || name.startsWith("toast-signed-") || name.startsWith("toast-zip-")) && name.endsWith(".tmp");
+            boolean isNestedTemp=(name.startsWith("toast-icons-") || name.startsWith("toast-wall-")) && name.endsWith(".zip");
+            if((isLegacyTemp || isNestedTemp) && f.lastModified()<cutoff) {
                 f.delete();
             }
         }
@@ -199,18 +201,22 @@ final class CustomPack {
                 }
             }
             CustomUiApps.supplementChoices(context,labels,safeChoices==null?null:safeChoices.keySet());
-            PackWriter.RegionRenderer regionRenderer=(baseId,baseStream,badge)->{
+            PackWriter.RegionRenderer regionRenderer=(baseId,baseStream,badge,selKey,transform,out)->{
                 android.graphics.Bitmap base=android.graphics.BitmapFactory.decodeStream(baseStream);
                 if(base==null) throw new IOException("地区系列底图损坏，请重新安装图标包");
+                android.graphics.Bitmap styled=null;
                 android.graphics.Bitmap badged=null;
                 try {
-                    badged=RegionBadge.apply(base,badge);
-                    java.io.ByteArrayOutputStream buf=new java.io.ByteArrayOutputStream(32768);
-                    if(!badged.compress(android.graphics.Bitmap.CompressFormat.PNG,100,buf))
+                    IconTone.Profile p=(transform instanceof IconTone.Profile)?(IconTone.Profile)transform:null;
+                    IconTone active=p==null?null:p.resolve(selKey);
+                    IconBackdrop bg=p==null?null:p.resolveBackdrop(selKey);
+                    styled=IconTone.applyBitmap(base,active,bg,IconTone.CUSTOM_PACK_SIZE);
+                    badged=RegionBadge.apply(styled,badge);
+                    if(!badged.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out))
                         throw new IOException("地区铭牌合成失败，请检查存储空间");
-                    return buf.toByteArray();
                 } finally {
-                    if(badged!=null && badged!=base) badged.recycle();
+                    if(badged!=null && badged!=styled) badged.recycle();
+                    if(styled!=null && styled!=base) styled.recycle();
                     base.recycle();
                 }
             };

@@ -8,11 +8,53 @@ from xml.etree import ElementTree as ET
 SDK_PLATFORM = 'android-36'
 BUILD_TOOLS = '37.0.0'
 COMPONENT_RE = re.compile(r'ComponentInfo\{([^/{}]+)/([^/{}]+)\}')
+SHARED_TABLES = (
+    'assets/catalog.tsv',
+    'assets/appfilter.xml',
+    'assets/aliases.tsv',
+    'assets/launcher-labels.tsv',
+    'assets/no-launcher.tsv',
+    'assets/search-aliases.tsv',
+    'assets/series-icons.tsv',
+    'assets/region-series.tsv',
+    'assets/glass-icon-tuning.tsv',
+    'design/oem-packages.tsv',
+    'design/core-apps.tsv',
+    'design/glass-tuning-curated.tsv',
+    'design/evidence/components-feedback.tsv',
+    'design/evidence/components-oem.tsv',
+    'design/evidence/components-historical.tsv',
+    'design/evidence/manifests.tsv',
+    'design/evidence/vivo-review.tsv',
+)
+SMARTISAN_TABLES = (
+    'design/smartisan.tsv',
+    'design/smartisan-exclusions.tsv',
+    'design/smartisan-preferences.tsv',
+    'design/smartisan-firmware.tsv',
+    'design/smartisan-library.tsv',
+    'design/smartisan-roles.tsv',
+    'design/smartisan-components.tsv',
+    'design/smartisan-labels.tsv',
+    'design/smartisan-apks.tsv',
+    'design/smartisan-tables.tsv',
+)
 
 
 def read_tsv(path):
     """Read UTF-8 tab-separated rows without CSV quote interpretation."""
     return [line.split('\t') for line in Path(path).read_text(encoding='utf-8').splitlines()]
+
+
+def read_tsv_data(path):
+    """Read UTF-8 tab-separated rows, skipping blank and #-comment lines."""
+    rows = []
+    for line in Path(path).read_text(encoding='utf-8').splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith('#'):
+            continue
+        rows.append(line.split('\t'))
+    return rows
 
 
 def parse_appfilter(source):

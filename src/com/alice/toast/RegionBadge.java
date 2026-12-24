@@ -12,14 +12,16 @@ import android.graphics.Typeface;
  * onto the lower-right safe area of a base icon Bitmap without mutating the source.
  */
 final class RegionBadge {
+    private static final Typeface BADGE_TYPEFACE = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private RegionBadge() {}
 
     static Bitmap apply(Bitmap source, String badge) {
-        if (source == null || badge == null || badge.trim().isEmpty()) return source;
+        if (source == null || source.isRecycled() || badge == null || badge.trim().isEmpty()) return source;
         String text = badge.trim();
         int w = Math.max(1, source.getWidth());
         int h = Math.max(1, source.getHeight());
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setDensity(source.getDensity());
         Canvas canvas = new Canvas(out);
         canvas.drawBitmap(source, 0f, 0f, null);
 
@@ -57,7 +59,7 @@ final class RegionBadge {
 
         Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         tp.setColor(textColor);
-        tp.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tp.setTypeface(BADGE_TYPEFACE);
         tp.setTextAlign(Paint.Align.CENTER);
         tp.setTextSize(badgeH * (singleChar ? 0.66f : 0.51f));
         Paint.FontMetrics fm = tp.getFontMetrics();

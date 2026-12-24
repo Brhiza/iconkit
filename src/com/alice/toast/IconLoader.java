@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 /** Shared thumbnail/full icon decoder with cached R.drawable IDs and backdrop preview cache. */
 final class IconLoader {
     private static final Pattern STRICT_KEY = Pattern.compile("[tsr]/[a-zA-Z0-9_]+");
+    private static final ConcurrentHashMap<String, Integer> STATIC_RES_CACHE = new ConcurrentHashMap<>();
     private final Context app;
     private final LruCache<String, Bitmap> cache;
     private final LruCache<String, Bitmap> packCache;
@@ -66,40 +67,60 @@ final class IconLoader {
     }
 
     static InputStream openIconStatic(Context context, String key) throws IOException {
-        return openIconStatic(context, key, null);
+        return openIconStatic(context, key, STATIC_RES_CACHE);
     }
 
-    private static InputStream openIconStatic(Context context, String key, ConcurrentHashMap<String, Integer> resCache)
+    static InputStream openIconStatic(Context context, String key, ConcurrentHashMap<String, Integer> resCache)
             throws IOException {
         if (key != null && key.startsWith("u/")) return new FileInputStream(LocalIcons.file(context, key));
         if (!isValidKey(key)) throw new FileNotFoundException();
         String id = key.substring(2);
         if (key.startsWith("s/")) {
             if (!Product.SMARTISAN) throw new FileNotFoundException();
-            return context.getAssets().open("smartisan/" + id + ".png");
+            try { return context.getAssets().open("smartisan/" + id + ".webp"); }
+            catch (IOException ignored) { return context.getAssets().open("smartisan/" + id + ".png"); }
         }
         if (key.startsWith("r/")) {
+            RegionSeries.Spec spec = RegionSeries.parseSynthetic(id);
+            if (spec != null) {
+                String baseKey = (spec.baseDrawableId.startsWith("series_") ? "r/" : "t/") + spec.baseDrawableId;
+                return openIconStatic(context, baseKey, resCache);
+            }
             try { return context.getAssets().open("series/" + id + ".webp"); }
             catch (IOException ignored) { return context.getAssets().open("series/" + id + ".png"); }
         }
-        Integer cached = resCache == null ? null : resCache.get(id);
+        ConcurrentHashMap<String, Integer> map = resCache != null ? resCache : STATIC_RES_CACHE;
+        Integer cached = map.get(id);
         int res;
         if (cached != null) {
             res = cached;
         } else {
             res = context.getResources().getIdentifier(id, "drawable", context.getPackageName());
-            if (resCache != null) resCache.put(id, res);
+            map.put(id, res);
         }
         if (res == 0) throw new FileNotFoundException();
         return context.getResources().openRawResource(res);
     }
 
+    static Bitmap decodeBaseForKey(Context context, String key, int maxEdge) {
+        if (key == null) return null;
+        RegionSeries.Spec spec = key.startsWith("r/") ? RegionSeries.parseSynthetic(key.substring(2)) : null;
+        String baseKey = spec != null
+                ? ((spec.baseDrawableId.startsWith("series_") ? "r/" : "t/") + spec.baseDrawableId)
+                : key;
+        return decodeSampledStatic(context, baseKey, maxEdge, STATIC_RES_CACHE);
+    }
+
     boolean hasOriginalAsset(String id) {
         if (!Product.SMARTISAN || id == null || !id.matches("[a-zA-Z0-9_]+")) return false;
-        try (InputStream ignored = app.getAssets().open("smartisan/" + id + ".png")) {
+        try (InputStream ignored = app.getAssets().open("smartisan/" + id + ".webp")) {
             return true;
-        } catch (IOException e) {
-            return false;
+        } catch (IOException ignored) {
+            try (InputStream ignored2 = app.getAssets().open("smartisan/" + id + ".png")) {
+                return true;
+            } catch (IOException e) {
+                return false;
+            }
         }
     }
 
@@ -163,6 +184,22 @@ final class IconLoader {
         }
     }
 
+    Bitmap loadPackageIconSync(Context ctx, String packageName, int targetPx) {
+        if (packageName == null || packageName.isEmpty()) return null;
+        String cacheKey = "app:" + targetPx + ":pkg:" + packageName;
+        Bitmap cached = packCache.get(cacheKey);
+        if (cached != null) return cached;
+        android.graphics.drawable.Drawable drawable = CustomUiApps.loadPackageDrawable(ctx, packageName);
+        if (drawable == null) return null;
+        try {
+            Bitmap loaded = LocalIcons.render(drawable, targetPx);
+            if (loaded != null) packCache.put(cacheKey, loaded);
+            return loaded;
+        } catch (RuntimeException | OutOfMemoryError e) {
+            return null;
+        }
+    }
+
     Bitmap getBackdropPreview(String cacheKey) {
         Bitmap bmp = backdropCache.get(cacheKey);
         return (bmp != null && !bmp.isRecycled()) ? bmp : null;
@@ -188,6 +225,29 @@ final class IconLoader {
     }
 
     private Bitmap decodeSampled(String key, int maxEdge) {
+        return decodeSampledStatic(app, key, maxEdge, resIds);
+    }
+
+    /** Decode base icon bitmap cleanly at target size (without baking RegionBadge yet). */
+    Bitmap loadBaseThumbnailSync(String key, int targetPx) {
+        if (key == null) return null;
+        RegionSeries.Spec spec = key.startsWith("r/") ? RegionSeries.parseSynthetic(key.substring(2)) : null;
+        if (spec == null) return loadThumbnailSync(key, targetPx);
+        String baseKey = (spec.baseDrawableId.startsWith("series_") ? "r/" : "t/") + spec.baseDrawableId;
+        return loadThumbnailSync(baseKey, targetPx);
+    }
+
+    /** Decode base icon bitmap cleanly at full resolution (without baking RegionBadge yet). */
+    Bitmap loadBaseFullSync(String key) {
+        if (key == null) return null;
+        RegionSeries.Spec spec = key.startsWith("r/") ? RegionSeries.parseSynthetic(key.substring(2)) : null;
+        if (spec == null) return loadFullSync(key);
+        String baseKey = (spec.baseDrawableId.startsWith("series_") ? "r/" : "t/") + spec.baseDrawableId;
+        return loadFullSync(baseKey);
+    }
+
+    private static Bitmap decodeSampledStatic(Context context, String key, int maxEdge,
+                                              ConcurrentHashMap<String, Integer> resCache) {
         try {
             RegionSeries.Spec regionSpec = (key != null && key.startsWith("r/"))
                     ? RegionSeries.parseSynthetic(key.substring(2)) : null;
@@ -197,9 +257,9 @@ final class IconLoader {
                         + regionSpec.baseDrawableId;
             }
             BitmapFactory.Options opts = new BitmapFactory.Options();
-            if (maxEdge > 0 && regionSpec == null) {
+            if (maxEdge > 0) {
                 opts.inJustDecodeBounds = true;
-                try (InputStream bounds = openIcon(baseKey)) {
+                try (InputStream bounds = openIconStatic(context, baseKey, resCache)) {
                     BitmapFactory.decodeStream(bounds, null, opts);
                 }
                 int longest = Math.max(opts.outWidth, opts.outHeight);
@@ -211,17 +271,10 @@ final class IconLoader {
             }
             opts.inScaled = false;
             Bitmap bitmap;
-            try (InputStream in = openIcon(baseKey)) {
+            try (InputStream in = openIconStatic(context, baseKey, resCache)) {
                 bitmap = BitmapFactory.decodeStream(in, null, opts);
             }
             if (bitmap == null) return null;
-            if (regionSpec != null) {
-                Bitmap badged = RegionBadge.apply(bitmap, regionSpec.badge);
-                if (badged != bitmap) {
-                    bitmap.recycle();
-                    bitmap = badged;
-                }
-            }
             if (maxEdge > 0) {
                 int w = bitmap.getWidth(), h = bitmap.getHeight();
                 int longest = Math.max(w, h);
@@ -233,6 +286,13 @@ final class IconLoader {
                         bitmap.recycle();
                         bitmap = scaled;
                     }
+                }
+            }
+            if (regionSpec != null) {
+                Bitmap badged = RegionBadge.apply(bitmap, regionSpec.badge);
+                if (badged != bitmap) {
+                    bitmap.recycle();
+                    bitmap = badged;
                 }
             }
             bitmap.setHasMipMap(true);
