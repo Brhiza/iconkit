@@ -364,7 +364,7 @@ internal fun FeedbackPage(
                         when {
                             busy -> "打包中…"
                             totalSelected == 0 -> "请先勾选条目"
-                            else -> "邮件反馈 ($totalSelected)"
+                            else -> "一键反馈 ($totalSelected)"
                         },
                         color = colors.onPrimary,
                         fontWeight = FontWeight.SemiBold,

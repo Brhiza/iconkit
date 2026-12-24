@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -170,6 +173,14 @@ private fun WorkbenchMasterPane(
         if (activeQuery.isNotEmpty()) searchOpen = true
     }
 
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val innerContentPadding = PaddingValues(
+        start = contentPadding.calculateStartPadding(layoutDir),
+        top = contentPadding.calculateTopPadding(),
+        end = contentPadding.calculateEndPadding(layoutDir),
+        bottom = (contentPadding.calculateBottomPadding() - navBottom).coerceAtLeast(0.dp),
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -177,6 +188,7 @@ private fun WorkbenchMasterPane(
                 top = contentPadding.calculateTopPadding(),
                 start = contentPadding.calculateStartPadding(layoutDir) + 16.dp,
                 end = if (isExpanded) 12.dp else contentPadding.calculateEndPadding(layoutDir) + 16.dp,
+                bottom = navBottom,
             ),
     ) {
         val headerContent: @Composable () -> Unit = {
@@ -259,17 +271,6 @@ private fun WorkbenchMasterPane(
                         }
                     }
 
-                    if (state.workbenchView == WorkbenchView.MY_APPS && !searchOpen) {
-                        OrangeIconButton(
-                            onClick = { state.ensureAppsLoaded(force = true) },
-                            enabled = !state.appsLoading,
-                            size = 34.dp,
-                            useGlass = false,
-                        ) {
-                            ToastRefreshIcon(size = 16.dp, tint = colors.textPrimary)
-                        }
-                    }
-
                     OrangeIconButton(
                         onClick = {
                             if (searchOpen) {
@@ -347,7 +348,7 @@ private fun WorkbenchMasterPane(
             if (state.workbenchView == WorkbenchView.MY_APPS) {
                 MyAppsContent(
                     state = state,
-                    contentPadding = contentPadding,
+                    contentPadding = innerContentPadding,
                     isExpanded = isExpanded,
                     onSelectApp = { app ->
                         if (state.exportBusy) {
@@ -361,7 +362,7 @@ private fun WorkbenchMasterPane(
             } else {
                 LibraryContent(
                     state = state,
-                    contentPadding = contentPadding,
+                    contentPadding = innerContentPadding,
                     isExpanded = isExpanded,
                     onIconClick = { icon ->
                         state.selectedIcon = icon
@@ -574,12 +575,25 @@ private fun MyAppsContent(
     )
 
     Column(modifier = Modifier.fillMaxSize()) {
-        OrangeScrollableTabRow(
-            tabs = tabs,
-            selectedIndex = state.appsFilter.ordinal,
-            onTabSelected = { state.appsFilter = AppsFilter.entries[it] },
-            contentPadding = PaddingValues(horizontal = 0.dp),
-        )
+        val appsTabRow: @Composable () -> Unit = {
+            OrangeScrollableTabRow(
+                tabs = tabs,
+                selectedIndex = state.appsFilter.ordinal,
+                onTabSelected = { state.appsFilter = AppsFilter.entries[it] },
+                contentPadding = PaddingValues(horizontal = 0.dp),
+            )
+        }
+        if (state.liveSystemWallpaperActive) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(G2RoundedCornerShape(14.dp))
+                    .background(colors.pageBackground.copy(alpha = 0.88f))
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+            ) { appsTabRow() }
+        } else {
+            appsTabRow()
+        }
         Spacer(Modifier.height(6.dp))
 
         when {
@@ -933,16 +947,29 @@ private fun LibraryContent(
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (tabLabels.size > 1) {
-            OrangeScrollableTabRow(
-                tabs = tabLabels,
-                selectedIndex = selectedCombinedIdx,
-                onTabSelected = { idx ->
-                    val (mode, sec) = combinedTabs[idx]
-                    state.libraryMode = mode
-                    state.librarySection = sec
-                },
-                contentPadding = PaddingValues(horizontal = 0.dp),
-            )
+            val libTabRow: @Composable () -> Unit = {
+                OrangeScrollableTabRow(
+                    tabs = tabLabels,
+                    selectedIndex = selectedCombinedIdx,
+                    onTabSelected = { idx ->
+                        val (mode, sec) = combinedTabs[idx]
+                        state.libraryMode = mode
+                        state.librarySection = sec
+                    },
+                    contentPadding = PaddingValues(horizontal = 0.dp),
+                )
+            }
+            if (state.liveSystemWallpaperActive) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(G2RoundedCornerShape(14.dp))
+                        .background(colors.pageBackground.copy(alpha = 0.88f))
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                ) { libTabRow() }
+            } else {
+                libTabRow()
+            }
         }
         if (Product.SMARTISAN && state.libraryMode == LibraryMode.SMARTISAN) {
             Spacer(Modifier.height(6.dp))

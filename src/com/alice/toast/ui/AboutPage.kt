@@ -5,7 +5,15 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,16 +21,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.orange.core.motion.orangeOverScroll
+import com.orange.core.shape.G2RoundedCornerShape
 import com.orange.core.theme.OrangeTheme
 import com.orange.preference.OrangeNavigationPreference
 import com.orange.preference.OrangePreferenceCategory
@@ -37,7 +55,7 @@ import com.orange.ui.OrangeText
 private const val AUTHOR_SITE_HOST = "lk.sydf.cc"
 private const val AUTHOR_SITE_URL = "https://lk.sydf.cc"
 
-/** Full-screen About page: product intro, usage guide, feedback email, author site (with donation QR), and updates. */
+/** Full-screen About page: Support Author (top) -> collapsible illustrated tutorial (collapsed by default) -> feedback & updates. */
 @Composable
 internal fun AboutPage(
     state: ToastAppState,
@@ -47,6 +65,7 @@ internal fun AboutPage(
     val colors = OrangeTheme.colors
     val ctx = LocalContext.current
     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    var tutorialExpanded by remember { mutableStateOf(false) }
 
     fun copyText(label: String, value: String, toastMessage: String) {
         if (cm != null) {
@@ -55,9 +74,8 @@ internal fun AboutPage(
         state.toast(toastMessage)
     }
 
-    val appearanceHint = if (Product.BACKDROP) "底板、大小、调色与系列" else "大小、调色与系列"
     val footerText = buildString {
-        append("自有代码采用 MIT 开源许可，各应用名称、商标与原图标归各自权利人所有。")
+        append("MIT 开源 · 各应用商标归各自权利人所有")
         if (Product.SMARTISAN) {
             append('\n')
             append(TOAST_COPYRIGHT)
@@ -76,68 +94,130 @@ internal fun AboutPage(
                 .verticalScroll(rememberScrollState())
                 .orangeOverScroll()
                 .padding(top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // 1. Top-most: Support Author
             OrangeCard(
-                containerColor = colors.cardSurface,
-                contentPadding = PaddingValues(16.dp),
+                containerColor = colors.primary.copy(alpha = 0.10f),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 15.dp),
+                onClick = {
+                    try {
+                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AUTHOR_SITE_URL)))
+                    } catch (_: Exception) {
+                        copyText("作者主页", AUTHOR_SITE_URL, "无法打开浏览器，已复制 $AUTHOR_SITE_URL")
+                    }
+                },
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    ToastIconImage(
-                        loader = state.iconLoader,
-                        key = "t/toast_self",
-                        tone = null,
-                        size = 52.dp,
-                    )
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            OrangeText(
-                                text = Product.NAME,
-                                fontSize = 19.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = colors.textPrimary,
-                            )
-                            OrangeTag(text = "v${state.versionName}", tone = OrangeTagTone.Primary)
-                        }
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(colors.primary.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ToastHeartIcon(filled = true, size = 22.dp, tint = colors.primary)
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         OrangeText(
-                            text = "离线桌面图标包与自选打包工具，支持单枚换图、外观微调及厂商主题导出。仅在检查更新时联网，不收集账号或设备标识。",
+                            text = "支持作者",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary,
+                        )
+                        OrangeText(
+                            text = "$AUTHOR_SITE_HOST · 收款码与作者主页",
+                            fontSize = 12.sp,
+                            color = colors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    OrangeTag("前往", tone = OrangeTagTone.Primary)
+                }
+            }
+
+            // 2. Default-collapsed illustrated tutorial
+            OrangeCard(
+                containerColor = colors.cardSurface,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp),
+                onClick = { tutorialExpanded = !tutorialExpanded },
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        OrangeText(
+                            text = "使用图文教程",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary,
+                        )
+                        OrangeText(
+                            text = if (tutorialExpanded) "点击收起" else "4 步看懂应用、自选导包与主题导出",
                             fontSize = 12.sp,
                             color = colors.textSecondary,
                         )
                     }
+                    if (tutorialExpanded) {
+                        ToastChevronUpIcon(size = 18.dp, tint = colors.textSecondary)
+                    } else {
+                        ToastChevronDownIcon(size = 18.dp, tint = colors.textSecondary)
+                    }
                 }
             }
 
-            OrangePreferenceCategory(title = "使用教程") {
-                TutorialStepRow(
-                    title = "1. 桌面直接应用",
-                    detail = "在支持第三方图标包的桌面设置中选择「${Product.NAME}」即可直接生效。",
-                )
-                OrangePreferenceDivider()
-                TutorialStepRow(
-                    title = "2. 自定义与自选包",
-                    detail = "在「本机应用」可单枚换图或微调，顶部快捷栏可调$appearanceHint；修改后点底部「导出并安装」，桌面选用「${Product.CUSTOM}」。",
-                )
-                OrangePreferenceDivider()
-                TutorialStepRow(
-                    title = "3. 厂商主题与模块",
-                    detail = "点底部导出条可切换 vivo ITZ、小米 MTZ、华为 HWT、荣耀 HNT、ColorOS 主题或 Magisk 模块；导入后在系统主题「混搭 → 图标」仅选图标。",
-                )
-                OrangePreferenceDivider()
-                TutorialStepRow(
-                    title = "4. 反馈与冲突处理",
-                    detail = "缺图或想重绘可点顶栏反馈按钮发至 ${Feedback.EMAIL}；覆盖安装旧自选包若提示冲突，在导出页点「卸载冲突自选包」后再装即可。",
-                )
+            AnimatedVisibility(
+                visible = tutorialExpanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    TutorialDiagramCard(
+                        step = "1",
+                        title = "桌面直接应用",
+                        detail = "在支持第三方图标包的桌面设置里，直接选中「${Product.NAME}」。",
+                    ) {
+                        LauncherSelectIllustration(state = state)
+                    }
+                    TutorialDiagramCard(
+                        step = "2",
+                        title = "自定义与导出自选包",
+                        detail = "点应用换图或在顶部调大小/调色，再点底部「导出并安装」，桌面选「${Product.CUSTOM}」。",
+                    ) {
+                        CustomExportIllustration(state = state)
+                    }
+                    TutorialDiagramCard(
+                        step = "3",
+                        title = "厂商主题与模块",
+                        detail = "点底部导出条切换 ITZ / MTZ / HWT / HNT / THEME / Magisk，导入后在「混搭」只勾「图标」。",
+                    ) {
+                        ThemeExportIllustration()
+                    }
+                    TutorialDiagramCard(
+                        step = "4",
+                        title = "缺图反馈与冲突处理",
+                        detail = "顶栏反馈可一键发至 ${Feedback.EMAIL}；覆盖旧自选包报冲突时，在导出页点「卸载冲突自选包」再装。",
+                    ) {
+                        FeedbackConflictIllustration()
+                    }
+                }
             }
 
-            OrangePreferenceCategory(title = "反馈与支持") {
+            // 3. Feedback & updates
+            OrangePreferenceCategory(
+                title = "反馈与版本",
+                footer = footerText,
+            ) {
                 OrangeNavigationPreference(
                     title = "反馈邮箱",
                     summary = Feedback.EMAIL,
@@ -146,42 +226,9 @@ internal fun AboutPage(
                     onClick = { copyText("反馈邮箱", Feedback.EMAIL, "已复制邮箱 ${Feedback.EMAIL}") },
                 )
                 OrangePreferenceDivider()
-                OrangeNavigationPreference(
-                    title = "打开反馈中心",
-                    summary = "勾选待适配应用或重绘建议",
-                    value = if (state.redrawItems.isNotEmpty()) "重绘 ${state.redrawItems.size}" else null,
-                    onClick = { state.openFeedback(redrawOnly = false) },
-                )
-                OrangePreferenceDivider()
-                OrangeNavigationPreference(
-                    title = "作者主页与收款码",
-                    summary = "访问 $AUTHOR_SITE_HOST（含收款码与项目信息）",
-                    value = "打开",
-                    leading = { ToastHeartIcon(filled = false, size = 18.dp, tint = colors.primary) },
-                    onClick = {
-                        try {
-                            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AUTHOR_SITE_URL)))
-                        } catch (_: Exception) {
-                            copyText("作者主页", AUTHOR_SITE_URL, "无法打开浏览器，已复制 $AUTHOR_SITE_URL")
-                        }
-                    },
-                )
-                OrangePreferenceDivider()
-                OrangeTextPreference(
-                    title = "复制网址",
-                    summary = AUTHOR_SITE_URL,
-                    value = "复制",
-                    onClick = { copyText("作者主页", AUTHOR_SITE_URL, "已复制 $AUTHOR_SITE_URL") },
-                )
-            }
-
-            OrangePreferenceCategory(
-                title = "版本与维护",
-                footer = footerText,
-            ) {
                 OrangeTextPreference(
                     title = "检查新版本",
-                    summary = "当前版本 ${state.versionName}",
+                    summary = "当前版本 v${state.versionName}",
                     value = if (state.checkingUpdate) "检查中…" else "检查",
                     enabled = !state.checkingUpdate,
                     onClick = { state.checkUpdates(manual = true) },
@@ -218,24 +265,230 @@ internal fun AboutPage(
 }
 
 @Composable
-private fun TutorialStepRow(title: String, detail: String) {
+private fun TutorialDiagramCard(
+    step: String,
+    title: String,
+    detail: String,
+    diagram: @Composable () -> Unit,
+) {
     val colors = OrangeTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+    OrangeCard(
+        containerColor = colors.cardSurface,
+        contentPadding = PaddingValues(14.dp),
     ) {
-        OrangeText(
-            text = title,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.textPrimary,
-        )
-        OrangeText(
-            text = detail,
-            fontSize = 12.sp,
-            color = colors.textSecondary,
-        )
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(colors.primary),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    OrangeText(step, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.onPrimary)
+                }
+                OrangeText(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary)
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(G2RoundedCornerShape(14.dp))
+                    .background(colors.buttonGrayFill.copy(alpha = 0.72f))
+                    .border(1.dp, colors.textPrimary.copy(alpha = 0.06f), G2RoundedCornerShape(14.dp))
+                    .padding(horizontal = 12.dp, vertical = 11.dp),
+            ) {
+                diagram()
+            }
+            OrangeText(detail, fontSize = 12.sp, color = colors.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun LauncherSelectIllustration(state: ToastAppState) {
+    val colors = OrangeTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        MiniMockPill("桌面设置 → 图标包")
+        OrangeText("→", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = colors.textTertiary)
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .clip(G2RoundedCornerShape(12.dp))
+                .background(colors.cardSurface)
+                .border(1.5.dp, colors.primary, G2RoundedCornerShape(12.dp))
+                .padding(horizontal = 9.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            ToastIconImage(state.iconLoader, "t/toast_self", null, 28.dp)
+            OrangeText(
+                Product.NAME,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Box(
+                modifier = Modifier
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(colors.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                ToastCheckIcon(size = 12.dp, tint = colors.onPrimary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CustomExportIllustration(state: ToastAppState) {
+    val colors = OrangeTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .clip(G2RoundedCornerShape(12.dp))
+                .background(colors.cardSurface)
+                .padding(horizontal = 9.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            ToastIconImage(state.iconLoader, "t/toast_self", null, 28.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                MiniAccentPill("大小 / 调色")
+                OrangeText("或点单枚换图", fontSize = 10.sp, color = colors.textSecondary, maxLines = 1)
+            }
+        }
+        OrangeText("→", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = colors.textTertiary)
+        Box(
+            modifier = Modifier
+                .clip(G2RoundedCornerShape(12.dp))
+                .background(colors.primary)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                OrangeText("导出并安装", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.onPrimary, maxLines = 1)
+                OrangeText(Product.CUSTOM, fontSize = 9.sp, color = colors.onPrimary.copy(alpha = 0.88f), maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeExportIllustration() {
+    val colors = OrangeTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                MiniMockPill("ITZ")
+                MiniMockPill("MTZ")
+                MiniMockPill("HWT")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                MiniMockPill("HNT")
+                MiniMockPill("THEME")
+                MiniMockPill("Magisk")
+            }
+        }
+        OrangeText("→", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = colors.textTertiary)
+        Column(
+            modifier = Modifier
+                .clip(G2RoundedCornerShape(12.dp))
+                .background(colors.cardSurface)
+                .border(1.5.dp, colors.primary, G2RoundedCornerShape(12.dp))
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            OrangeText("主题 → 混搭", fontSize = 10.sp, color = colors.textSecondary, maxLines = 1)
+            MiniAccentPill("仅勾「图标」")
+        }
+    }
+}
+
+@Composable
+private fun FeedbackConflictIllustration() {
+    val colors = OrangeTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clip(G2RoundedCornerShape(12.dp))
+                .background(colors.cardSurface)
+                .padding(horizontal = 9.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            MiniAccentPill("一键反馈")
+            OrangeText(
+                Feedback.EMAIL,
+                fontSize = 10.sp,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clip(G2RoundedCornerShape(12.dp))
+                .background(colors.cardSurface)
+                .padding(horizontal = 9.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            MiniMockPill("遇安装冲突")
+            OrangeText("导出页点卸载重装", fontSize = 10.sp, color = colors.textSecondary, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun MiniMockPill(label: String) {
+    val colors = OrangeTheme.colors
+    Box(
+        modifier = Modifier
+            .clip(G2RoundedCornerShape(8.dp))
+            .background(colors.cardSurface)
+            .padding(horizontal = 7.dp, vertical = 4.dp),
+    ) {
+        OrangeText(label, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, maxLines = 1)
+    }
+}
+
+@Composable
+private fun MiniAccentPill(label: String) {
+    val colors = OrangeTheme.colors
+    Box(
+        modifier = Modifier
+            .clip(G2RoundedCornerShape(8.dp))
+            .background(colors.primary.copy(alpha = 0.14f))
+            .padding(horizontal = 7.dp, vertical = 3.dp),
+    ) {
+        OrangeText(label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = colors.primary, maxLines = 1)
     }
 }
