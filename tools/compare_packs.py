@@ -40,8 +40,12 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     own = {'com.alice.toast'} | {ET.parse(d / 'AndroidManifest.xml').getroot().get('package') for d in (root, args.peer)}
+    def _uses_smartisan_data(d):
+        p = Product(d)
+        return p.has_originals_data() and not p.has_custom_originals()
+
     both_smartisan = (
-        Product(root).smartisan and Product(args.peer).smartisan
+        _uses_smartisan_data(root) and _uses_smartisan_data(args.peer)
         if (root / 'pack.json').is_file() and (args.peer / 'pack.json').is_file()
         else True
     )
