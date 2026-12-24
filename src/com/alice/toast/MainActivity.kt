@@ -322,6 +322,11 @@ class MainActivity : ComponentActivity() {
                                 contentPadding = contentPadding,
                                 onBack = { appState.closeSubPage() },
                             )
+                            AppSubPage.SystemPackages -> SystemPackagesPage(
+                                state = appState,
+                                contentPadding = contentPadding,
+                                onBack = { appState.closeSubPage() },
+                            )
                             AppSubPage.About -> AboutPage(
                                 state = appState,
                                 contentPadding = contentPadding,

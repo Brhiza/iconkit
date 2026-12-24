@@ -504,6 +504,16 @@ private fun StyleQuickBar(
                 )
             }
         }
+        if (state.workbenchView == WorkbenchView.MY_APPS) {
+            item(key = "sys_pkgs") {
+                OrangeChip(
+                    label = "系统包",
+                    enabled = !state.exportBusy,
+                    minHeight = 32.dp,
+                    onClick = { state.openSystemPackages() },
+                )
+            }
+        }
     }
 }
 

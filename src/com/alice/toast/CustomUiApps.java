@@ -4,11 +4,14 @@ import iconkit.PackMapping;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.drawable.Drawable;
 import android.os.Process;
 
 import java.io.BufferedReader;
@@ -151,9 +154,169 @@ final class CustomUiApps {
         return labels;
     }
 
+    static final class ActivityEntry {
+        final String id, className, shortName, label;
+        final boolean exported, enabled, inLauncher;
+        ActivityEntry(String id, String className, String shortName, String label,
+                      boolean exported, boolean enabled, boolean inLauncher) {
+            this.id = id;
+            this.className = className;
+            this.shortName = shortName;
+            this.label = label;
+            this.exported = exported;
+            this.enabled = enabled;
+            this.inLauncher = inLauncher;
+        }
+    }
+
+    static final class PackageEntry {
+        final String packageName, label, version, keywords;
+        final boolean isSystem, hasLauncherEntry;
+        final List<ActivityEntry> activities;
+        PackageEntry(String packageName, String label, String version, boolean isSystem,
+                     boolean hasLauncherEntry, List<ActivityEntry> activities, String keywords) {
+            this.packageName = packageName;
+            this.label = label;
+            this.version = version;
+            this.isSystem = isSystem;
+            this.hasLauncherEntry = hasLauncherEntry;
+            this.activities = activities;
+            this.keywords = keywords;
+        }
+    }
+
+    static void supplementChoices(Context app, PackMapping.Labels labels, Set<String> selected) {
+        if (selected == null || selected.isEmpty()) return;
+        PackageManager pm = app.getPackageManager();
+        for (String id : selected) {
+            if (id == null || id.isEmpty() || labels.entries.containsKey(id)) continue;
+            ComponentName cn = ComponentName.unflattenFromString(id);
+            if (cn == null) continue;
+            String pkg = cn.getPackageName();
+            ApplicationInfo appInfo;
+            try {
+                appInfo = pm.getApplicationInfo(pkg, 0);
+            } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+                continue;
+            }
+            String appLabelStr = pkg;
+            try {
+                CharSequence c = appInfo.loadLabel(pm);
+                if (c != null && !c.toString().trim().isEmpty()) appLabelStr = c.toString().trim();
+            } catch (RuntimeException ignored) {}
+            String resolvedLabel = appLabelStr;
+            try {
+                ActivityInfo ai = pm.getActivityInfo(cn, PackageManager.MATCH_DISABLED_COMPONENTS);
+                CharSequence lc = ai.loadLabel(pm);
+                String ls = lc == null ? "" : lc.toString().trim();
+                if (!ls.isEmpty() && !ls.equals(pkg) && !ls.equals(ai.name)) {
+                    resolvedLabel = ls;
+                }
+            } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {}
+            labels.entries.put(id, resolvedLabel);
+            if (!labels.apps.containsKey(pkg)) labels.apps.put(pkg, appLabelStr);
+            if (labels.visible != null) labels.visible.add(id);
+        }
+    }
+
+    static List<PackageEntry> listInstalledPackages(Context app, Set<String> launcherIds) {
+        PackageManager pm = app.getPackageManager();
+        String customPkg = app.getPackageName() + ".custom";
+        List<PackageInfo> installed = pm.getInstalledPackages(
+                PackageManager.GET_ACTIVITIES | PackageManager.MATCH_DISABLED_COMPONENTS);
+        List<PackageEntry> out = new ArrayList<>(installed.size());
+        for (PackageInfo pi : installed) {
+            String pkg = pi.packageName;
+            if (pkg == null || pkg.equals(customPkg)) continue;
+            ApplicationInfo appInfo = pi.applicationInfo;
+            boolean isSystem = appInfo != null && (appInfo.flags
+                    & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
+            String appLabel = pkg;
+            if (appInfo != null) {
+                try {
+                    CharSequence c = appInfo.loadLabel(pm);
+                    if (c != null && !c.toString().trim().isEmpty()) appLabel = c.toString().trim();
+                } catch (RuntimeException ignored) {}
+            }
+            String version = pi.versionName == null || pi.versionName.isEmpty()
+                    ? String.valueOf(pi.versionCode) : pi.versionName;
+            List<ActivityEntry> acts = new ArrayList<>();
+            boolean hasLauncher = false;
+            StringBuilder kw = new StringBuilder(appLabel).append(' ').append(pkg);
+            if (pi.activities != null) {
+                Set<String> seen = new HashSet<>();
+                for (ActivityInfo ai : pi.activities) {
+                    if (ai == null || ai.name == null) continue;
+                    ComponentName cn = new ComponentName(pkg, ai.name);
+                    String id = cn.flattenToString();
+                    if (!seen.add(id)) continue;
+                    boolean inLauncher = launcherIds != null && launcherIds.contains(id);
+                    if (inLauncher) hasLauncher = true;
+                    String shortName = ai.name.startsWith(pkg + ".")
+                            ? ai.name.substring(pkg.length())
+                            : (ai.name.contains(".") ? ai.name.substring(ai.name.lastIndexOf('.')) : ai.name);
+                    String actLabel = appLabel;
+                    try {
+                        CharSequence lc = ai.loadLabel(pm);
+                        String ls = lc == null ? "" : lc.toString().trim();
+                        if (!ls.isEmpty() && !ls.equals(pkg) && !ls.equals(ai.name)) actLabel = ls;
+                    } catch (RuntimeException ignored) {}
+                    acts.add(new ActivityEntry(id, ai.name, shortName, actLabel, ai.exported, ai.enabled, inLauncher));
+                    kw.append(' ').append(ai.name);
+                    if (!actLabel.equals(appLabel)) kw.append(' ').append(actLabel);
+                }
+                acts.sort((a, b) -> {
+                    if (a.inLauncher != b.inLauncher) return a.inLauncher ? -1 : 1;
+                    boolean aGood = a.exported && a.enabled;
+                    boolean bGood = b.exported && b.enabled;
+                    if (aGood != bGood) return aGood ? -1 : 1;
+                    if (a.enabled != b.enabled) return a.enabled ? -1 : 1;
+                    return a.className.compareTo(b.className);
+                });
+            }
+            out.add(new PackageEntry(pkg, appLabel, version, isSystem, hasLauncher, acts,
+                    kw.toString().toLowerCase(Locale.ROOT)));
+        }
+        Collator collator = Collator.getInstance(Locale.CHINA);
+        out.sort((a, b) -> collator.compare(a.label, b.label));
+        return out;
+    }
+
+    static Entry adHocEntry(Context app, String componentId, String fallbackLabel) {
+        String label = fallbackLabel == null ? "" : fallbackLabel.trim();
+        ComponentName cn = ComponentName.unflattenFromString(componentId);
+        if (label.isEmpty() && cn != null) {
+            PackageManager pm = app.getPackageManager();
+            try {
+                ActivityInfo ai = pm.getActivityInfo(cn, PackageManager.MATCH_DISABLED_COMPONENTS);
+                CharSequence c = ai.loadLabel(pm);
+                if (c != null && !c.toString().trim().isEmpty()) label = c.toString().trim();
+            } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {}
+            if (label.isEmpty()) {
+                try {
+                    ApplicationInfo info = pm.getApplicationInfo(cn.getPackageName(), 0);
+                    CharSequence c = info.loadLabel(pm);
+                    if (c != null && !c.toString().trim().isEmpty()) label = c.toString().trim();
+                } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {}
+            }
+        }
+        if (label.isEmpty()) label = cn != null ? cn.getPackageName() : componentId;
+        return new Entry(label, componentId, null, null, false, false);
+    }
+
+    static Drawable loadPackageDrawable(Context context, String packageName) {
+        if (packageName == null || packageName.isEmpty()) return null;
+        try {
+            return context.getPackageManager().getApplicationIcon(packageName);
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return null;
+        }
+    }
+
     CustomUiApps(Context app,Set<String> selected) throws Exception {
         this(new ArrayList<>(),new HashSet<>());
         PackMapping.Labels names=launchers(app,true);
+        supplementChoices(app,names,selected);
         Map<String,String> labels=names.entries, originals=new HashMap<>(), aliasToBase=new HashMap<>();
         String[] tables=Product.SMARTISAN
                 ? new String[]{"catalog.tsv","aliases.tsv","official-preferred.tsv"}

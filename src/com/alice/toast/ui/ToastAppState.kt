@@ -109,15 +109,17 @@ data class AssignIconTarget(val iconKey: String, val iconLabel: String)
 data class RedrawTarget(val iconId: String, val iconName: String, val component: String, val appLabel: String)
 @Immutable
 internal data class IconVariantOption(val key: String, val label: String)
-data class FeedbackSession(
+internal data class FeedbackSession(
     val redrawOnly: Boolean,
     val focusedAppId: String? = null,
     val preselectedAppIds: Set<String> = emptySet(),
+    val extraApps: List<CustomUiApps.Entry> = emptyList(),
 )
 
 internal sealed class AppSubPage {
     data class Feedback(val session: FeedbackSession) : AppSubPage()
     data class InstalledPackPicker(val target: CustomUiApps.Entry) : AppSubPage()
+    data object SystemPackages : AppSubPage()
     data object About : AppSubPage()
 }
 data class LocalConfirmState(val bitmap: Bitmap, val entryId: String, val entryLabel: String)
@@ -179,6 +181,11 @@ internal class ToastAppState(
     var appsError by mutableStateOf<String?>(null)
     var appsFilter by mutableStateOf(AppsFilter.ALL)
     var appsQuery by mutableStateOf("")
+
+    var systemPackages by mutableStateOf<List<CustomUiApps.PackageEntry>?>(null)
+        private set
+    var systemPackagesLoading by mutableStateOf(false)
+    var systemPackagesError by mutableStateOf<String?>(null)
 
     var choices by mutableStateOf<Map<String, String>>(loadInitialChoices())
         private set
@@ -718,8 +725,37 @@ internal class ToastAppState(
         markPendingChanges()
     }
 
-    fun openFeedback(redrawOnly: Boolean = false, focusedAppId: String? = null, preselectedAppIds: Set<String> = emptySet()) {
-        activeSubPage = AppSubPage.Feedback(FeedbackSession(redrawOnly, focusedAppId, preselectedAppIds))
+    fun openFeedback(
+        redrawOnly: Boolean = false,
+        focusedAppId: String? = null,
+        preselectedAppIds: Set<String> = emptySet(),
+        extraApps: List<CustomUiApps.Entry> = emptyList(),
+    ) {
+        activeSubPage = AppSubPage.Feedback(FeedbackSession(redrawOnly, focusedAppId, preselectedAppIds, extraApps))
+    }
+
+    fun openSystemPackages() {
+        activeSubPage = AppSubPage.SystemPackages
+        ensureSystemPackagesLoaded()
+    }
+
+    fun ensureSystemPackagesLoaded(force: Boolean = false) {
+        if (systemPackagesLoading || (!force && systemPackages != null)) return
+        systemPackagesLoading = true
+        systemPackagesError = null
+        val launcherIds = apps?.entries?.mapTo(HashSet()) { it.id } ?: emptySet()
+        appScope.launch {
+            try {
+                val loaded = withContext(Dispatchers.IO) {
+                    CustomUiApps.listInstalledPackages(appContext, launcherIds)
+                }
+                systemPackages = loaded
+                systemPackagesLoading = false
+            } catch (_: Exception) {
+                systemPackagesLoading = false
+                systemPackagesError = "系统包列表读取失败，请重试"
+            }
+        }
     }
 
     fun openAbout() {
@@ -1147,6 +1183,9 @@ internal class ToastAppState(
             }
             choices = TreeMap(choices).apply { put(entry, key) }
             markPendingChanges()
+            if (apps?.entries?.none { it.id == entry } == true) {
+                ensureAppsLoaded(force = true)
+            }
             toast(successMessage ?: "已更新，点底部导出即可生效")
         }
     }
