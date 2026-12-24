@@ -19,6 +19,64 @@ import java.util.Map;
 
 /** Immutable global tone + foreground material/effect parameters and per-icon override Profile. */
 final class IconTone implements PackWriter.Transform {
+    static final String APPEARANCE_PREFS = "toast_appearance";
+    private static final String LEGACY_PREFS = "personal_pack";
+    private static final String PREF_APPEARANCE_MIGRATED = "appearance_prefs_migrated_v1";
+    private static volatile boolean sAppearanceMigrated;
+
+    static SharedPreferences appearancePrefs(Context ctx) {
+        Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        migrateAppearancePrefsIfNeeded(app);
+        return app.getSharedPreferences(APPEARANCE_PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static boolean isAppearanceKey(String k) {
+        if (k == null) return false;
+        return k.startsWith("tone_") || k.startsWith("backdrop_")
+                || k.startsWith(Profile.OVERRIDE_PREFIX)
+                || k.startsWith(Profile.STYLE_OVERRIDE_PREFIX)
+                || AppearanceRecipe.PREF_SAVED_KEY.equals(k);
+    }
+
+    static void migrateAppearancePrefsIfNeeded(Context ctx) {
+        if (sAppearanceMigrated || ctx == null) return;
+        synchronized (IconTone.class) {
+            if (sAppearanceMigrated) return;
+            SharedPreferences target = ctx.getSharedPreferences(APPEARANCE_PREFS, Context.MODE_PRIVATE);
+            if (!target.getBoolean(PREF_APPEARANCE_MIGRATED, false)) {
+                SharedPreferences legacy = ctx.getSharedPreferences(LEGACY_PREFS, Context.MODE_PRIVATE);
+                Map<String, ?> all = legacy.getAll();
+                SharedPreferences.Editor dst = target.edit();
+                SharedPreferences.Editor src = legacy.edit();
+                boolean changedLegacy = false;
+                for (Map.Entry<String, ?> e : all.entrySet()) {
+                    String k = e.getKey();
+                    if (!isAppearanceKey(k)) continue;
+                    Object v = e.getValue();
+                    if (!target.contains(k)) {
+                        if (v instanceof Boolean) dst.putBoolean(k, (Boolean) v);
+                        else if (v instanceof Integer) dst.putInt(k, (Integer) v);
+                        else if (v instanceof Long) dst.putLong(k, (Long) v);
+                        else if (v instanceof Float) dst.putFloat(k, (Float) v);
+                        else if (v instanceof String) dst.putString(k, (String) v);
+                        else if (v instanceof java.util.Set<?>) {
+                            java.util.Set<String> copy = new java.util.HashSet<>();
+                            for (Object item : (java.util.Set<?>) v) {
+                                if (item instanceof String) copy.add((String) item);
+                            }
+                            dst.putStringSet(k, copy);
+                        }
+                    }
+                    src.remove(k);
+                    changedLegacy = true;
+                }
+                dst.putBoolean(PREF_APPEARANCE_MIGRATED, true).commit();
+                if (changedLegacy) src.apply();
+            }
+            sAppearanceMigrated = true;
+        }
+    }
+
     static final int MIN_SCALE = 70, MAX_SCALE = 120, DEFAULT_SCALE = 100;
     static final int CUSTOM_PACK_SIZE = 192;
     static final int CUSTOM_WEBP_QUALITY = 90;
@@ -500,7 +558,7 @@ final class IconTone implements PackWriter.Transform {
         }
 
         static Profile load(Context ctx) {
-            return load(ctx.getSharedPreferences("personal_pack", Context.MODE_PRIVATE), loadGlassTuning(ctx));
+            return load(appearancePrefs(ctx), loadGlassTuning(ctx));
         }
 
         static Profile load(SharedPreferences p) {

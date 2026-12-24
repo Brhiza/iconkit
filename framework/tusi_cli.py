@@ -1,6 +1,8 @@
 """Unified CLI entrypoint (./tusi) for Tusi Icon Pack framework and adaptation tables."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+import json
 from pathlib import Path
 import re
 import shutil
@@ -13,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / 'framework') not in sys.path:
     sys.path.insert(0, str(ROOT / 'framework'))
 
-from common import read_tsv
+from common import read_tsv, read_tsv_data
 
 NEW_ID_RE = re.compile(r'^(?:app|generic)_[a-z0-9]+(?:_[a-z0-9]+)*$')
 PKG_RE = re.compile(r'^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+$')
@@ -23,10 +25,27 @@ SERIES_IDS = frozenset({
     'bank', 'drive', 'video', 'music', 'ai', 'browser', 'proxy',
     'mail', 'reader', 'shop', 'note', 'camera', 'store',
 })
-PACK_TIERS = {
-    'release': ('toast', 'sugar', 'voxel'),
-    'developing': ('light', 'glass', 'fangwu', 'liuli', 'ios6', 'kcute', 'dotmatrix', 'sketch', 'sticker'),
-}
+
+
+def _pack_tier(pack_root: Path) -> str:
+    pack_json = pack_root / 'pack.json'
+    if pack_json.is_file():
+        try:
+            cfg = json.loads(pack_json.read_text(encoding='utf-8'))
+            tier = cfg.get('tier')
+            if tier in ('release', 'developing'):
+                return tier
+        except (OSError, ValueError):
+            pass
+    mf_path = pack_root / 'AndroidManifest.xml'
+    if mf_path.is_file():
+        try:
+            ver = ET.parse(mf_path).getroot().get(NS + 'versionName', '')
+            if '-dev' in ver:
+                return 'developing'
+        except (OSError, ET.ParseError):
+            pass
+    return 'release'
 
 
 def _clean_field(value: str, label: str, allow_empty=False) -> str:
@@ -92,7 +111,10 @@ def _resolve_targets(repo_root: Path, tokens):
     selected = []
     seen = set()
     for tok in tokens:
-        names = PACK_TIERS.get(tok, (tok,))
+        if tok in ('release', 'developing'):
+            names = [name for name, path in sorted(packs.items()) if _pack_tier(path) == tok]
+        else:
+            names = [tok]
         for name in names:
             if name not in packs:
                 raise SystemExit(f'未找到图标包工作区：{name}（当前可用：{", ".join(sorted(packs))}）')
@@ -191,12 +213,22 @@ def _cmd_sync(args):
 
 def _cmd_build(args):
     targets = _resolve_targets(ROOT, args.targets)
-    for style, path in targets:
+    jobs = max(1, int(getattr(args, 'jobs', 1) or 1))
+
+    def _run_one(item):
+        style, path = item
         print(f'=== 构建 pack/{style} ({args.mode}) ===', flush=True)
         cmd = ['bash', str(path / 'build.sh'), args.mode]
         if args.no_cache:
             cmd.append('--no-cache')
         subprocess.run(cmd, cwd=path, check=True)
+
+    if jobs <= 1 or len(targets) <= 1:
+        for item in targets:
+            _run_one(item)
+    else:
+        with ThreadPoolExecutor(max_workers=min(jobs, len(targets))) as pool:
+            list(pool.map(_run_one, targets))
 
 
 def _cmd_status(args):
@@ -240,7 +272,10 @@ def _cmd_status(args):
 def _cmd_verify(args):
     targets = _resolve_targets(ROOT, args.targets)
     toast_ws = _worktrees(ROOT).get('toast')
-    for style, path in targets:
+    jobs = max(1, int(getattr(args, 'jobs', 1) or 1))
+
+    def _verify_one(item):
+        style, path = item
         print(f'=== 校验 pack/{style} ===', flush=True)
         subprocess.run([sys.executable, 'tools/catalog.py'], cwd=path, check=True)
         subprocess.run([sys.executable, 'framework/oem.py'], cwd=path, check=True)
@@ -254,6 +289,13 @@ def _cmd_verify(args):
         subprocess.run([sys.executable, 'tools/sync_docs.py'], cwd=path, check=True)
         if toast_ws and path != toast_ws:
             subprocess.run([sys.executable, 'tools/compare_packs.py', str(path)], cwd=toast_ws, check=True)
+
+    if jobs <= 1 or len(targets) <= 1:
+        for item in targets:
+            _verify_one(item)
+    else:
+        with ThreadPoolExecutor(max_workers=min(jobs, len(targets))) as pool:
+            list(pool.map(_verify_one, targets))
     print(f'校验完成：{len(targets)} 套产品全部通过')
 
 
@@ -417,6 +459,35 @@ def _cmd_adapt(args):
         print(f'已新增系列映射 {icon_id} -> {target}')
         return
 
+    if args.action == 'region-series':
+        pkg = _clean_field(args.pkg, '包名')
+        if not PKG_RE.fullmatch(pkg):
+            raise SystemExit(f'包名格式无效：{pkg}')
+        base_id = _clean_field(args.base_id, '基准图标 ID')
+        badge = _clean_field(args.badge, '地区短字')
+        label = _clean_field(args.label, '显示名称')
+        cat_ids = {r[0] for r in read_tsv(cat_path)}
+        if base_id not in cat_ids:
+            raise SystemExit(f'基准图标 ID 不在 catalog.tsv：{base_id}')
+        rp = assets / 'region-series.tsv'
+        raw_lines = rp.read_text(encoding='utf-8').splitlines() if rp.is_file() else []
+        updated_lines = []
+        replaced = False
+        for line in raw_lines:
+            stripped = line.strip()
+            if stripped and not stripped.startswith('#'):
+                cols = line.split('\t')
+                if len(cols) >= 1 and cols[0].strip() == pkg:
+                    updated_lines.append('\t'.join([pkg, base_id, badge, label]))
+                    replaced = True
+                    continue
+            updated_lines.append(line)
+        if not replaced:
+            updated_lines.append('\t'.join([pkg, base_id, badge, label]))
+        _atomic_write(rp, ('\n'.join(updated_lines) + '\n').encode('utf-8'))
+        print(f'已{"更新" if replaced else "新增"}地区系列映射 {pkg} -> {base_id} ({badge})')
+        return
+
     if args.action == 'no-launcher':
         pkg = _clean_field(args.pkg, '包名')
         if not PKG_RE.fullmatch(pkg):
@@ -456,6 +527,7 @@ def build_parser():
     pv.add_argument('targets', nargs='*', default=['all'])
     pv.add_argument('--require-complete', action='store_true')
     pv.add_argument('--require-release', action='store_true')
+    pv.add_argument('--jobs', type=int, default=1, help='并发校验任务数')
     pv.set_defaults(func=_cmd_verify)
 
     ps = sub.add_parser('sync', help='将 main 公共改动同步到产品分支')
@@ -466,6 +538,7 @@ def build_parser():
     pb.add_argument('targets', nargs='+', help='all / release / developing / 风格键')
     pb.add_argument('--mode', choices=('debug', 'release'), default='debug')
     pb.add_argument('--no-cache', action='store_true')
+    pb.add_argument('--jobs', type=int, default=1, help='并发构建任务数')
     pb.set_defaults(func=_cmd_build)
 
     pbm = sub.add_parser('bump', help='批量递增产品版本并刷新 README 统计')
@@ -516,6 +589,12 @@ def build_parser():
     c_ser.add_argument('--id', required=True)
     c_ser.add_argument('--series', required=True)
     c_ser.add_argument('--series-name', required=True)
+
+    c_reg = asub.add_parser('region-series', help='新增或更新地区系列字铭牌映射')
+    c_reg.add_argument('--pkg', required=True)
+    c_reg.add_argument('--base-id', required=True)
+    c_reg.add_argument('--badge', required=True)
+    c_reg.add_argument('--label', required=True)
 
     c_nl = asub.add_parser('no-launcher', help='登记无独立桌面入口应用')
     c_nl.add_argument('--pkg', required=True)

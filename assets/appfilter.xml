@@ -771,7 +771,6 @@
   <item component="ComponentInfo{my.PCamera/my.PCamera.PocoCamera}" drawable="iconbc04e7fb" />
   <item component="ComponentInfo{com.soft.blued/com.soft.blued.icon0}" drawable="iconcc299351" />
   <item component="ComponentInfo{com.soft.blued/com.soft.blued.ui.welcome.FirstActivity}" drawable="iconcc299351" />
-  <item component="ComponentInfo{com.soft.blued/.icon0}" drawable="iconcc299351" />
   <item component="ComponentInfo{com.soft.blued/com.soft.blued.icon2}" drawable="iconcc299351" />
   <item component="ComponentInfo{com.ting.mp3.android/com.baidu.music.ui.splash.SplashActivity}" drawable="icon32197e7f" />
   <item component="ComponentInfo{com.mmbox.xbrowser/com.mmbox.xbrowser.BrowserActivity}" drawable="icon7f6035cc" />
