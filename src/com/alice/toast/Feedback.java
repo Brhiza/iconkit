@@ -40,8 +40,13 @@ import static com.alice.toast.CustomUiApps.Entry;
 /** Pure offline feedback report builder, ZIP packer, and mail intent helper. */
 final class Feedback {
     static final String EMAIL = "tusiicon@163.com";
+    private static final String DOWNLOAD_BASE = "https://tusi.cc/download/";
     private static final int PREVIEW_TEXT_LIMIT = 60000;
     private static final int PREVIEW_ITEM_LIMIT = 20;
+
+    static String downloadUrl() {
+        return DOWNLOAD_BASE + Product.UPDATES;
+    }
 
     static final class PackResult {
         final File file;
@@ -201,6 +206,8 @@ final class Feedback {
                 .put("吐司版本", version(ctx, ctx.getPackageName()))
                 .put("风格", Product.NAME)
                 .put("风格键", Product.PREFIX)
+                .put("更新标识", Product.UPDATES)
+                .put("下载页", downloadUrl())
                 .put("Android", Build.VERSION.RELEASE)
                 .put("品牌", Build.BRAND)
                 .put("入口", entries);
@@ -223,6 +230,8 @@ final class Feedback {
                     .put("品牌", doc.optString("品牌"))
                     .put("入口总数", entries.length())
                     .put("预览前项", head);
+            if (doc.has("更新标识")) slim.put("更新标识", doc.optString("更新标识"));
+            if (doc.has("下载页")) slim.put("下载页", doc.optString("下载页"));
             JSONArray redraws = doc.optJSONArray("重绘建议");
             if (redraws != null && redraws.length() > 0) slim.put("重绘建议", redraws);
             return slim.toString(2) + "\n\n（共 " + entries.length() + " 个入口，仅预览前 "
@@ -310,10 +319,11 @@ final class Feedback {
     static Intent buildMailIntent(Context ctx, File file, int appCount, int redrawCount) {
         Uri uri = new Uri.Builder().scheme("content").authority(ctx.getPackageName() + ".feedback")
                 .appendPath(file.getName()).build();
-        String body = (appCount > 0 && redrawCount > 0)
+        String body = ((appCount > 0 && redrawCount > 0)
                 ? "适配反馈、重绘建议及对应原图标见附件。"
                 : redrawCount > 0 ? "图标重绘建议及对应原图标见附件。"
-                : "适配反馈及所选应用的原图标见附件。";
+                : "适配反馈及所选应用的原图标见附件。")
+                + "\n所属图标包：" + Product.NAME + "（" + downloadUrl() + "）";
         Intent send = new Intent(Intent.ACTION_SEND).setType("application/zip")
                 .putExtra(Intent.EXTRA_EMAIL, new String[]{EMAIL})
                 .putExtra(Intent.EXTRA_SUBJECT, subjectText(appCount, redrawCount))
@@ -328,7 +338,7 @@ final class Feedback {
         Intent send = new Intent(Intent.ACTION_SEND).setType("application/zip")
                 .putExtra(Intent.EXTRA_EMAIL, new String[]{EMAIL})
                 .putExtra(Intent.EXTRA_SUBJECT, Product.NAME + "图标反馈")
-                .putExtra(Intent.EXTRA_TEXT, "反馈 ZIP 附件，收件邮箱：" + EMAIL)
+                .putExtra(Intent.EXTRA_TEXT, "反馈 ZIP 附件，收件邮箱：" + EMAIL + "\n所属图标包：" + Product.NAME + "（" + downloadUrl() + "）")
                 .putExtra(Intent.EXTRA_STREAM, zipUri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         send.setClipData(ClipData.newRawUri("反馈附件", zipUri));

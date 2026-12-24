@@ -36,7 +36,7 @@ def _manifest_xml(package, name):
         '        <intent><action android:name="com.anddoes.launcher.THEME"/></intent>\n'
         '        <intent><action android:name="com.gau.go.launcherex.theme"/></intent>\n'
         '    </queries>\n'
-        '    <application android:label="' + name + '图标包" android:icon="@mipmap/ic_launcher" '
+        '    <application android:label="' + name + '" android:icon="@mipmap/ic_launcher" '
         'android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" '
         'android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" '
         'android:resizeableActivity="true">\n'
