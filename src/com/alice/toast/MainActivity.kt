@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
                 } else {
                     appState.pendingFeedbackFile?.delete()
                     appState.pendingFeedbackFile = null
+                    appState.pendingFeedbackRedrawKeys = emptyList()
                 }
             }
 
@@ -209,6 +210,7 @@ class MainActivity : ComponentActivity() {
                         catch (_: Exception) {
                             zipFile.delete()
                             appState.pendingFeedbackFile = null
+                            appState.pendingFeedbackRedrawKeys = emptyList()
                             appState.toast("无法创建反馈文件，请检查系统文件管理")
                         }
                     }
@@ -315,6 +317,11 @@ class MainActivity : ComponentActivity() {
                                 contentPadding = contentPadding,
                                 onBack = { appState.closeSubPage() },
                             )
+                            AppSubPage.About -> AboutPage(
+                                state = appState,
+                                contentPadding = contentPadding,
+                                onBack = { appState.closeSubPage() },
+                            )
                             null -> WorkbenchScreen(
                                 state = appState,
                                 contentPadding = contentPadding,
@@ -356,6 +363,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         QuickIconPickerSheet(appState)
+                        AssignToAppSheet(appState)
                         ExportSheet(
                             state = appState,
                             onInstallApk = { devOnly -> appState.startCustomApkInstall(devOnly, launchCustomInstall) },
@@ -365,7 +373,6 @@ class MainActivity : ComponentActivity() {
                         SeriesSheet(appState)
                         AppearanceRecipeSheet(appState)
                         OverridesSheet(appState)
-                        SettingsAboutSheet(appState)
                         SingleToneSheet(appState)
                         RedrawSheet(appState)
                         LocalIconConfirmSheet(appState)

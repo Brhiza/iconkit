@@ -1,5 +1,8 @@
 package com.alice.toast
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +52,14 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+internal fun copyFeedbackEmail(ctx: Context, state: ToastAppState, notify: Boolean = true) {
+    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    if (cm != null) {
+        cm.setPrimaryClip(ClipData.newPlainText("反馈邮箱", Feedback.EMAIL))
+    }
+    if (notify) state.toast("已复制邮箱 ${Feedback.EMAIL}")
+}
+
 @Composable
 internal fun FeedbackPage(
     state: ToastAppState,
@@ -110,6 +121,7 @@ internal fun FeedbackPage(
     var query by remember { mutableStateOf("") }
     var previewDisplay by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var recentSentRedrawKeys by remember(session) { mutableStateOf<List<String>>(emptyList()) }
 
     BackHandler(enabled = previewDisplay != null) { previewDisplay = null }
 
@@ -118,12 +130,31 @@ internal fun FeedbackPage(
     val q = query.trim().lowercase(Locale.ROOT)
     val tabs = listOf("待适配 $missingCount", "按包名 $autoCount", "重绘 ${allRedraws.size}", "全部 ${allApps.size}")
     val totalSelected = selectedApps.size + selectedRedraws.size
+    val shownRedraws = remember(allRedraws, q) {
+        allRedraws.filter {
+            ("${it.iconName} ${it.appLabel} ${it.iconId} ${it.component} ${it.summaryText()}").lowercase(Locale.ROOT).contains(q)
+        }
+    }
+    val shownApps = remember(allApps, filter, q) {
+        allApps.filter {
+            val match = filter == 3 || (if (filter == 1) it.auto else it.toast == null)
+            match && it.keywords.contains(q)
+        }
+    }
+    val visibleKeys = if (filter == 2) shownRedraws.map { it.key() } else shownApps.map { it.id }
+    val allVisibleSelected = visibleKeys.isNotEmpty() && if (filter == 2) {
+        visibleKeys.all { it in selectedRedraws }
+    } else {
+        visibleKeys.all { it in selectedApps }
+    }
+    val pendingClearRedraws = recentSentRedrawKeys.filter { k -> allRedraws.any { it.key() == k } }
 
     fun sendFeedback(asZip: Boolean) {
         if (totalSelected == 0 || busy) return
         busy = true
         val appsSnap = allApps.filter { it.id in selectedApps }
         val redrawSnap = allRedraws.filter { it.key() in selectedRedraws }
+        val redrawKeySnap = redrawSnap.map { it.key() }
         val choicesSnap = state.choices.toMap()
         val preferSnap = Product.SMARTISAN && state.preferOriginals
         val enabledSeriesSnap = state.enabledSeries.toSet()
@@ -136,12 +167,20 @@ internal fun FeedbackPage(
                 busy = false
                 if (packed.missingIcons > 0) state.toast("${packed.missingIcons} 个入口的原图标读取失败")
                 if (asZip) {
+                    state.pendingFeedbackRedrawKeys = redrawKeySnap
                     onRequestSaveZip(packed.file)
                 } else {
+                    copyFeedbackEmail(ctx, state, notify = false)
                     val intent = Feedback.buildMailIntent(ctx, packed.file, appsSnap.size, redrawSnap.size)
-                    try { ctx.startActivity(intent) }
-                    catch (_: Exception) {
-                        state.toast("无法打开邮箱，改为导出 ZIP 文件")
+                    try {
+                        state.toast("已复制收件邮箱 ${Feedback.EMAIL}，正在打开邮箱…")
+                        ctx.startActivity(intent)
+                        if (redrawKeySnap.isNotEmpty()) {
+                            recentSentRedrawKeys = redrawKeySnap
+                        }
+                    } catch (_: Exception) {
+                        state.toast("未找到邮箱应用，已复制邮箱 ${Feedback.EMAIL}，请保存 ZIP 后手动发送")
+                        state.pendingFeedbackRedrawKeys = redrawKeySnap
                         onRequestSaveZip(packed.file)
                     }
                 }
@@ -211,6 +250,69 @@ internal fun FeedbackPage(
                 OrangeText(activePreview, fontSize = 11.sp, color = colors.textPrimary)
             }
         } else {
+            OrangeCard(
+                containerColor = colors.primary.copy(alpha = 0.08f),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        OrangeText("反馈邮箱", fontSize = 11.sp, color = colors.textSecondary)
+                        OrangeText(
+                            text = Feedback.EMAIL,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        OrangeText(
+                            text = "邮箱无法自动打开时，导出 ZIP 手动发至此邮箱",
+                            fontSize = 11.sp,
+                            color = colors.textSecondary,
+                        )
+                    }
+                    OrangeChip(
+                        label = "复制邮箱",
+                        minHeight = 30.dp,
+                        onClick = { copyFeedbackEmail(ctx, state) },
+                    )
+                }
+            }
+            if (pendingClearRedraws.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                OrangeCard(
+                    containerColor = colors.cardSurface,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OrangeText(
+                            text = "已调起邮箱发送 ${pendingClearRedraws.size} 条重绘建议，发完可清空避免重复提交",
+                            fontSize = 11.sp,
+                            color = colors.textSecondary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OrangeChip(
+                            label = "清空已发重绘",
+                            minHeight = 28.dp,
+                            onClick = {
+                                state.removeRedraws(pendingClearRedraws)
+                                selectedRedraws.removeAll(pendingClearRedraws.toSet())
+                                recentSentRedrawKeys = emptyList()
+                                state.toast("已清空 ${pendingClearRedraws.size} 条已发重绘记录")
+                            },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             OrangeSearchBar(
                 query = query,
                 onQueryChange = { query = it },
@@ -224,17 +326,56 @@ internal fun FeedbackPage(
                 onTabSelected = { filter = it },
                 contentPadding = PaddingValues(0.dp),
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val countSummary = if (selectedApps.isNotEmpty() && selectedRedraws.isNotEmpty()) {
+                    "已选 $totalSelected 项（应用 ${selectedApps.size} · 重绘 ${selectedRedraws.size}）"
+                } else {
+                    "已选 $totalSelected 项"
+                }
+                OrangeText(
+                    text = countSummary,
+                    fontSize = 12.sp,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                OrangeChip(
+                    label = if (allVisibleSelected) "清空本页" else "全选本页",
+                    minHeight = 28.dp,
+                    enabled = visibleKeys.isNotEmpty(),
+                    onClick = {
+                        if (filter == 2) {
+                            if (allVisibleSelected) {
+                                selectedRedraws.removeAll(visibleKeys.toSet())
+                            } else {
+                                val existing = selectedRedraws.toHashSet()
+                                visibleKeys.forEach { if (existing.add(it)) selectedRedraws.add(it) }
+                            }
+                        } else {
+                            if (allVisibleSelected) {
+                                selectedApps.removeAll(visibleKeys.toSet())
+                            } else {
+                                val existing = selectedApps.toHashSet()
+                                visibleKeys.forEach { if (existing.add(it)) selectedApps.add(it) }
+                            }
+                        }
+                    },
+                )
+            }
+            Spacer(Modifier.height(6.dp))
 
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f).orangeOverScroll(),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                     if (filter == 2) {
-                        val shown = allRedraws.filter {
-                            ("${it.iconName} ${it.appLabel} ${it.iconId} ${it.component} ${it.summaryText()}").lowercase(Locale.ROOT).contains(q)
-                        }
-                        items(shown, key = { it.key() }) { item ->
+                        items(shownRedraws, key = { it.key() }) { item ->
                             val checked = item.key() in selectedRedraws
                             OrangeCard(
                                 containerColor = if (checked) colors.primary.copy(alpha = 0.08f) else colors.cardSurface,
@@ -255,11 +396,7 @@ internal fun FeedbackPage(
                             }
                         }
                     } else {
-                        val shown = allApps.filter {
-                            val match = filter == 3 || (if (filter == 1) it.auto else it.toast == null)
-                            match && it.keywords.contains(q)
-                        }
-                        items(shown, key = { it.id }) { app ->
+                        items(shownApps, key = { it.id }) { app ->
                             val checked = app.id in selectedApps
                             OrangeCard(
                                 containerColor = if (checked) colors.primary.copy(alpha = 0.08f) else colors.cardSurface,
@@ -317,7 +454,7 @@ internal fun FeedbackPage(
                         when {
                             busy -> "打包中…"
                             totalSelected == 0 -> "请先勾选条目"
-                            else -> "邮件反馈 ($totalSelected)"
+                            else -> "一键反馈 ($totalSelected)"
                         },
                         color = colors.onPrimary,
                         fontWeight = FontWeight.SemiBold,
