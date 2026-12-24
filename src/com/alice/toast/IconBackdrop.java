@@ -2,10 +2,12 @@ package com.alice.toast;
 
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
@@ -13,6 +15,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 
 import java.util.Arrays;
+import java.util.Random;
 
 /** Immutable adjustable icon backdrop shared across Compose previews, picker, APK, and theme exports. */
 final class IconBackdrop {
@@ -31,6 +34,9 @@ final class IconBackdrop {
     static final int GLASS_TINT_SMOKE = 2;
     static final int GLASS_TINT_BRAND = 3;
     static final int GLASS_TINT_CUSTOM = 4;
+    static final int GLASS_TINT_AURORA = 5;
+    static final int GLASS_TINT_FROST = 6;
+    static final int GLASS_TINT_ROSE_GOLD = 7;
     static final int MIN_FILL = 0, MAX_FILL = 100;
 
     static final int DEFAULT_LIGHT_ANGLE = 315;
@@ -42,6 +48,12 @@ final class IconBackdrop {
     static final int BRAND_MODE_WHITE = 3;
     static final int BRAND_MODE_TINT = 4;
     static final int DEFAULT_CUSTOM_COLOR = 0xFF3B6DF6;
+    static final int DEFAULT_SECONDARY_COLOR = 0xFF8B5CF6;
+
+    static final int TEXTURE_NONE = 0;
+    static final int TEXTURE_FROST_GRAIN = 1;
+    static final int TEXTURE_BRUSHED_METAL = 2;
+    static final int TEXTURE_MICRO_GRID = 3;
 
     static final int MIN_CORNER = 0, MAX_CORNER = 50, DEFAULT_CORNER = 26;
     static final int MIN_ICON_SCALE = 52, MAX_ICON_SCALE = 86, DEFAULT_ICON_SCALE = 68;
@@ -75,19 +87,83 @@ final class IconBackdrop {
     static final IconBackdrop CRYSTAL_CAUSTICS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
             false, false, 90, true, GLASS_TINT_ICE, 16, 46, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
             50, 54, 62, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 72, 64);
+    static final IconBackdrop AURORA_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, 94, true, GLASS_TINT_AURORA, 38, 76, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 56, 66, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 52, 64);
+    static final IconBackdrop FROST_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, 82, true, GLASS_TINT_FROST, 62, 18, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 42, 48, 38, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 42);
+    static final IconBackdrop TINTED_BRAND_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, 90, true, GLASS_TINT_BRAND, 44, 48, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 54, 58, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 64, 58);
+    static final IconBackdrop AMBER_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, 92, true, GLASS_TINT_ROSE_GOLD, 40, 56, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 52, 62, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 48, 62);
+    static final IconBackdrop OBSIDIAN_GOLD = new IconBackdrop(STYLE_DARK, 25, 64, DEFAULT_INSET,
+            false, false, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            14, 32, 18, 34, 0, 118, 42, 0, 0);
+    static final IconBackdrop VIVID_BRAND = new IconBackdrop(STYLE_BRAND, 25, 64, DEFAULT_INSET,
+            false, false, 38, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_ALL, DEFAULT_CUSTOM_COLOR,
+            54, 48, 24, 34, 0, DEFAULT_RIM_WIDTH, 0, 0, 0);
+    static final IconBackdrop SAGE_PLATE = new IconBackdrop(STYLE_BRAND, 25, 64, DEFAULT_INSET,
+            false, false, 40, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_CUSTOM, 0xFF6B9080,
+            56, 42, 24, 34, 0, DEFAULT_RIM_WIDTH, 0, 0, 0);
     static final IconBackdrop MINIMAL_FRAME = new IconBackdrop(STYLE_OUTLINE, 25, 66, DEFAULT_INSET,
             false, false, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
             50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0);
+    static final IconBackdrop NEON_FRAME = new IconBackdrop(STYLE_OUTLINE, 25, 66, DEFAULT_INSET,
+            false, false, 96, true, GLASS_TINT_BRAND, 26, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, 115, 76, 0, 0);
+    static final IconBackdrop MONET_PLATE = new IconBackdrop(STYLE_BRAND, 25, 64, DEFAULT_INSET,
+            false, false, 42, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_CUSTOM, 0xFF5B8DEF,
+            58, 44, 26, 34, 0, DEFAULT_RIM_WIDTH, 0, 0, 0);
+    static final IconBackdrop AG_FROST_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, 92, true, GLASS_TINT_ICE, 24, 38, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 48, 60, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 32, 48,
+            TEXTURE_FROST_GRAIN, 68, DEFAULT_SECONDARY_COLOR, false);
+    static final IconBackdrop DUAL_PEACH_CYAN_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, 94, true, GLASS_TINT_CUSTOM, 44, 62, BRAND_MODE_MIX, 0xFF38BDF8,
+            50, 56, 66, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 48, 62,
+            TEXTURE_NONE, 0, 0xFFF472B6, true);
+    static final IconBackdrop BRUSHED_TITANIUM = new IconBackdrop(STYLE_DARK, 25, 64, DEFAULT_INSET,
+            false, false, 90, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            22, 38, 22, 36, DEFAULT_LIGHT_ANGLE, 118, 28, 0, 0,
+            TEXTURE_BRUSHED_METAL, 74, DEFAULT_SECONDARY_COLOR, false);
+    static final IconBackdrop CARBON_DARK = new IconBackdrop(STYLE_DARK, 25, 65, DEFAULT_INSET,
+            false, false, 92, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            16, 28, 12, 30, DEFAULT_LIGHT_ANGLE, 122, 82, 0, 0,
+            TEXTURE_MICRO_GRID, 72, DEFAULT_SECONDARY_COLOR, false);
+    static final IconBackdrop WIRE_CYBER_FRAME = new IconBackdrop(STYLE_OUTLINE, 25, 68, DEFAULT_INSET,
+            false, false, 96, true, GLASS_TINT_BRAND, 34, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, 116, 78, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false);
+    static final IconBackdrop WIRE_GLASS_SHELL = new IconBackdrop(STYLE_LIQUID_GLASS, 25, 68, DEFAULT_INSET,
+            false, false, 92, true, GLASS_TINT_ICE, 16, 44, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 50, 62, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 42, 54,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false);
+    static final IconBackdrop MORANDI_CERAMIC = new IconBackdrop(STYLE_BRAND, 24, 66, DEFAULT_INSET,
+            false, false, 30, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_WHITE, DEFAULT_CUSTOM_COLOR,
+            96, 30, 14, 38, 0, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_FROST_GRAIN, 42, DEFAULT_SECONDARY_COLOR, false);
+    static final IconBackdrop FILM_FROST_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, 82, true, GLASS_TINT_FROST, 58, 18, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 42, 48, 38, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 40,
+            TEXTURE_FROST_GRAIN, 36, DEFAULT_SECONDARY_COLOR, false);
 
     private static final int CERAMIC_BOTTOM = 0xFFEFF3F8;
     private static final int FALLBACK_TINT = 0xFF8EA4C2;
     private static final int CHARCOAL = 0xFF171A20;
 
+    private static volatile Bitmap sFrostGrainTile;
+    private static volatile Bitmap sBrushedMetalTile;
+    private static volatile Bitmap sMicroGridTile;
+
     final int style, corner, iconScale, outerInset, rim;
     final int glassTint, fillOpacity, chromatic, brandMode, customColor;
     final int plateLightness, plateGradient, innerGlow, shadow;
     final int lightAngle, rimWidth, ambientGlow, caustics, specularSweep;
-    final boolean official, local, squircle;
+    final int plateTexture, plateTextureStrength, secondaryColor, tintOverride;
+    final boolean official, local, squircle, dualColorPlate;
 
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local) {
         this(style, corner, iconScale, outerInset, official, local, defaultRim(style), isGlass(style));
@@ -108,6 +184,29 @@ final class IconBackdrop {
                  int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
                  int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
                  int lightAngle, int rimWidth, int ambientGlow, int caustics, int specularSweep) {
+        this(style, corner, iconScale, outerInset, official, local, rim, squircle, glassTint, fillOpacity,
+                chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
+                lightAngle, rimWidth, ambientGlow, caustics, specularSweep,
+                TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false);
+    }
+
+    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
+                 int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
+                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
+                 int lightAngle, int rimWidth, int ambientGlow, int caustics, int specularSweep,
+                 int plateTexture, int plateTextureStrength, int secondaryColor, boolean dualColorPlate) {
+        this(style, corner, iconScale, outerInset, official, local, rim, squircle, glassTint, fillOpacity,
+                chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
+                lightAngle, rimWidth, ambientGlow, caustics, specularSweep,
+                plateTexture, plateTextureStrength, secondaryColor, dualColorPlate, 0);
+    }
+
+    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
+                 int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
+                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
+                 int lightAngle, int rimWidth, int ambientGlow, int caustics, int specularSweep,
+                 int plateTexture, int plateTextureStrength, int secondaryColor, boolean dualColorPlate,
+                 int tintOverride) {
         this.style = normalizeStyle(style);
         this.corner = limit(corner, MIN_CORNER, MAX_CORNER);
         this.iconScale = limit(iconScale, MIN_ICON_SCALE, MAX_ICON_SCALE);
@@ -116,7 +215,7 @@ final class IconBackdrop {
         this.local = local;
         this.rim = limit(rim, 0, 100);
         this.squircle = squircle;
-        this.glassTint = limit(glassTint, GLASS_TINT_CLEAR, GLASS_TINT_CUSTOM);
+        this.glassTint = limit(glassTint, GLASS_TINT_CLEAR, GLASS_TINT_ROSE_GOLD);
         this.fillOpacity = limit(fillOpacity, MIN_FILL, MAX_FILL);
         this.chromatic = limit(chromatic, 0, 100);
         this.brandMode = limit(brandMode, BRAND_MODE_MIX, BRAND_MODE_TINT);
@@ -130,6 +229,21 @@ final class IconBackdrop {
         this.ambientGlow = limit(ambientGlow, 0, 100);
         this.caustics = limit(caustics, 0, 100);
         this.specularSweep = limit(specularSweep, 0, 100);
+        this.plateTexture = limit(plateTexture, TEXTURE_NONE, TEXTURE_MICRO_GRID);
+        this.plateTextureStrength = limit(plateTextureStrength, 0, 100);
+        this.secondaryColor = withAlpha(secondaryColor, 255);
+        this.dualColorPlate = dualColorPlate;
+        this.tintOverride = tintOverride == 0 ? 0 : withAlpha(tintOverride, 255);
+    }
+
+    IconBackdrop withTintOverride(int color) {
+        int norm = color == 0 ? 0 : withAlpha(color, 255);
+        if (this.tintOverride == norm) return this;
+        return new IconBackdrop(style, corner, iconScale, outerInset, official, local,
+                rim, squircle, glassTint, fillOpacity, chromatic, brandMode, customColor,
+                plateLightness, plateGradient, innerGlow, shadow, lightAngle, rimWidth,
+                ambientGlow, caustics, specularSweep, plateTexture, plateTextureStrength,
+                secondaryColor, dualColorPlate, norm);
     }
 
     private static int normalizeStyle(int rawStyle) {
@@ -231,7 +345,9 @@ final class IconBackdrop {
                 + ":" + glassTint + ":" + fillOpacity + ":" + chromatic + ":" + brandMode + ":" + customColor
                 + ":" + plateLightness + ":" + plateGradient + ":" + innerGlow + ":" + shadow
                 + ":" + lightAngle + ":" + rimWidth + ":" + ambientGlow
-                + ":" + caustics + ":" + specularSweep;
+                + ":" + caustics + ":" + specularSweep
+                + ":" + plateTexture + ":" + plateTextureStrength + ":" + secondaryColor + ":" + dualColorPlate
+                + (tintOverride != 0 ? ":" + tintOverride : "");
     }
 
     boolean matchesPreset(IconBackdrop other) {
@@ -245,7 +361,11 @@ final class IconBackdrop {
                 && innerGlow == other.innerGlow && shadow == other.shadow
                 && lightAngle == other.lightAngle && rimWidth == other.rimWidth
                 && ambientGlow == other.ambientGlow && caustics == other.caustics
-                && specularSweep == other.specularSweep;
+                && specularSweep == other.specularSweep
+                && plateTexture == other.plateTexture
+                && plateTextureStrength == other.plateTextureStrength
+                && dualColorPlate == other.dualColorPlate
+                && (!dualColorPlate || secondaryColor == other.secondaryColor);
     }
 
     private static int limit(int n, int lo, int hi) { return Math.max(lo, Math.min(hi, n)); }
@@ -278,8 +398,13 @@ final class IconBackdrop {
                     case BRAND_MODE_CUSTOM: return "自选色";
                     default: return "浅混搭";
                 }
-            case STYLE_LIQUID_GLASS: return "液态玻璃";
-            case STYLE_OUTLINE: return "细框";
+            case STYLE_LIQUID_GLASS:
+                if (glassTint == GLASS_TINT_AURORA) return "极光玻璃";
+                if (glassTint == GLASS_TINT_FROST) return "乳霜玻璃";
+                if (glassTint == GLASS_TINT_ROSE_GOLD) return "暖珀玻璃";
+                if (glassTint == GLASS_TINT_BRAND) return "微染玻璃";
+                return "液态玻璃";
+            case STYLE_OUTLINE: return ambientGlow > 0 ? "霓虹细框" : "细框";
             case STYLE_NONE:
             default: return "无底板";
         }
@@ -348,7 +473,11 @@ final class IconBackdrop {
             p.getInt("backdrop_rim_width", defaults.rimWidth),
             p.getInt("backdrop_ambient_glow", defaults.ambientGlow),
             p.getInt("backdrop_caustics", defaults.caustics),
-            p.getInt("backdrop_specular_sweep", defaults.specularSweep)
+            p.getInt("backdrop_specular_sweep", defaults.specularSweep),
+            p.getInt("backdrop_plate_texture", defaults.plateTexture),
+            p.getInt("backdrop_plate_texture_strength", defaults.plateTextureStrength),
+            p.getInt("backdrop_secondary_color", defaults.secondaryColor),
+            p.getBoolean("backdrop_dual_color", defaults.dualColorPlate)
         );
     }
 
@@ -377,31 +506,75 @@ final class IconBackdrop {
             .putInt("backdrop_ambient_glow", ambientGlow)
             .putInt("backdrop_caustics", caustics)
             .putInt("backdrop_specular_sweep", specularSweep)
+            .putInt("backdrop_plate_texture", plateTexture)
+            .putInt("backdrop_plate_texture_strength", plateTextureStrength)
+            .putInt("backdrop_secondary_color", secondaryColor)
+            .putBoolean("backdrop_dual_color", dualColorPlate)
             .apply();
+    }
+
+    private static int resolveTintColor(IconBackdrop b, Bitmap source) {
+        return (b != null && b.tintOverride != 0) ? b.tintOverride : extractTintColor(source);
     }
 
     static int extractTintColor(Bitmap source) {
         if (source == null || source.isRecycled()) return FALLBACK_TINT;
         int w = source.getWidth(), h = source.getHeight();
         if (w <= 0 || h <= 0) return FALLBACK_TINT;
-        long sumR = 0, sumG = 0, sumB = 0, totalWeight = 0;
-        for (int row = 0; row < 10; row++) {
-            int y = Math.min(h - 1, (int) ((row + 0.5f) * h / 10f));
-            for (int col = 0; col < 10; col++) {
-                int x = Math.min(w - 1, (int) ((col + 0.5f) * w / 10f));
+        int bins = 12;
+        long[] binWeight = new long[bins];
+        long[] binR = new long[bins];
+        long[] binG = new long[bins];
+        long[] binB = new long[bins];
+        float[] hsv = new float[3];
+        for (int row = 0; row < 12; row++) {
+            int y = Math.min(h - 1, (int) ((row + 0.5f) * h / 12f));
+            for (int col = 0; col < 12; col++) {
+                int x = Math.min(w - 1, (int) ((col + 0.5f) * w / 12f));
                 int pixel = source.getPixel(x, y);
                 if (Color.alpha(pixel) < 96) continue;
                 int r = Color.red(pixel), g = Color.green(pixel), b = Color.blue(pixel);
                 int max = Math.max(r, Math.max(g, b));
                 int min = Math.min(r, Math.min(g, b));
-                int weight = (max - min) + 16;
-                sumR += (long) r * weight;
-                sumG += (long) g * weight;
-                sumB += (long) b * weight;
-                totalWeight += weight;
+                int chroma = max - min;
+                float lum = luminance(pixel);
+                if ((lum > 220f && chroma < 45) || (lum < 32f && chroma < 30)) continue;
+                if (chroma < 28) continue;
+                Color.colorToHSV(pixel, hsv);
+                int bin = ((int) (hsv[0] / 30f)) % bins;
+                if (bin < 0) bin = 0;
+                long weight = ((long) chroma * chroma) / 64L + chroma;
+                binWeight[bin] += weight;
+                binR[bin] += (long) r * weight;
+                binG[bin] += (long) g * weight;
+                binB[bin] += (long) b * weight;
             }
         }
-        if (totalWeight == 0) return FALLBACK_TINT;
+        int best = -1;
+        long peakWeight = 0;
+        for (int i = 0; i < bins; i++) {
+            if (binWeight[i] > peakWeight) {
+                peakWeight = binWeight[i];
+                best = i;
+            }
+        }
+        if (best < 0 || peakWeight == 0) return FALLBACK_TINT;
+        long sumR = binR[best], sumG = binG[best], sumB = binB[best], totalWeight = peakWeight;
+        int prev = (best + bins - 1) % bins;
+        int next = (best + 1) % bins;
+        double neighborFloor = peakWeight * 0.35;
+        if (binWeight[prev] >= neighborFloor) {
+            sumR += binR[prev];
+            sumG += binG[prev];
+            sumB += binB[prev];
+            totalWeight += binWeight[prev];
+        }
+        if (binWeight[next] >= neighborFloor) {
+            sumR += binR[next];
+            sumG += binG[next];
+            sumB += binB[next];
+            totalWeight += binWeight[next];
+        }
         int avgR = (int) (sumR / totalWeight);
         int avgG = (int) (sumG / totalWeight);
         int avgB = (int) (sumB / totalWeight);
@@ -557,20 +730,35 @@ final class IconBackdrop {
     }
 
     static Bitmap transformForeground(Bitmap source, int effFgStyle) {
-        return transformForeground(source, effFgStyle, IconTone.DEFAULT_FG_TINT, IconTone.DEFAULT_FG_CUSTOM_COLOR);
+        return transformForeground(source, effFgStyle, IconTone.DEFAULT_FG_TINT,
+                IconTone.DEFAULT_FG_CUSTOM_COLOR, IconTone.DEFAULT_FG_SECONDARY_COLOR, DEFAULT_LIGHT_ANGLE);
     }
 
     static Bitmap transformForeground(Bitmap source, int effFgStyle, int fgTint) {
-        return transformForeground(source, effFgStyle, fgTint, IconTone.DEFAULT_FG_CUSTOM_COLOR);
+        return transformForeground(source, effFgStyle, fgTint,
+                IconTone.DEFAULT_FG_CUSTOM_COLOR, IconTone.DEFAULT_FG_SECONDARY_COLOR, DEFAULT_LIGHT_ANGLE);
     }
 
     static Bitmap transformForeground(Bitmap source, int effFgStyle, int fgTint, int fgCustomColor) {
+        return transformForeground(source, effFgStyle, fgTint, fgCustomColor,
+                IconTone.DEFAULT_FG_SECONDARY_COLOR, DEFAULT_LIGHT_ANGLE);
+    }
+
+    static Bitmap transformForeground(Bitmap source, int effFgStyle, int fgTint, int fgCustomColor,
+                                      int fgSecondaryColor, int lightAngle) {
         if (effFgStyle <= IconTone.FG_ORIGINAL || source == null || source.isRecycled()) return source;
+        if (effFgStyle == IconTone.FG_OUTLINE_BRAND
+                || effFgStyle == IconTone.FG_OUTLINE_WHITE
+                || effFgStyle == IconTone.FG_OUTLINE_CUSTOM) {
+            return extractWireframeForeground(source, effFgStyle, fgTint, fgCustomColor);
+        }
         float tintFactor = limit(fgTint, 0, 100) / 100f;
         int width = source.getWidth(), height = source.getHeight();
         int[] srcPixels = new int[width * height];
         int[] outPixels = new int[width * height];
         source.getPixels(srcPixels, 0, width, 0, 0, width, height);
+        float[] lv = lightVector(lightAngle);
+        float gradDenom = Math.max(1f, (Math.abs(lv[0]) * width + Math.abs(lv[1]) * height));
 
         // A bounded sample measures tonal spread, dark accents, and small white cutouts before the pixel pass.
         int grid = 24;
@@ -599,6 +787,7 @@ final class IconBackdrop {
         }
         float span = Math.max(1f, p90 - p10);
         boolean smallWhiteCutout = white > 0 && white <= visible * .16f && vivid >= visible * .32f;
+        boolean largeWhiteGraphic = !smallWhiteCutout && white > visible * .16f && white <= visible * .42f && vivid >= visible * .35f;
         boolean recessDark = !smallWhiteCutout && dark > 0 && dark <= visible * .28f && median >= 96f;
         boolean hasTonalLayers = (p90 - p10) >= 42f;
         float darkHigh = Math.min(72f, median - 28f);
@@ -623,6 +812,9 @@ final class IconBackdrop {
                 float tone = hasTonalLayers
                         ? Math.max(0f, Math.min(1f, (lightness - p10) / span))
                         : smoothStep(35f, 230f, lightness);
+                if (largeWhiteGraphic) {
+                    tone = 0.18f + 0.82f * tone;
+                }
                 float cutout = 1f;
                 if (recessDark) {
                     float darkCut = 1f - smoothStep(darkLow, Math.max(darkLow + 20f, darkHigh), lightness);
@@ -654,11 +846,21 @@ final class IconBackdrop {
                     }
                     if (maxJump > 0.18f) {
                         float seam = smoothStep(0.18f, 0.45f, maxJump);
-                        cutout *= 1f - (0.48f * depth + 0.14f) * seam;
+                        cutout *= 1f - (largeWhiteGraphic ? (0.56f * depth + 0.18f) : (0.48f * depth + 0.14f)) * seam;
                     }
                 }
                 cutout = Math.max(.08f, Math.min(1f, cutout));
-                if (effFgStyle == IconTone.FG_MONO_CUSTOM) {
+                if (effFgStyle == IconTone.FG_DUOTONE) {
+                    float gx = (x - width * 0.5f) * (-lv[0]);
+                    float gy = (y - height * 0.5f) * (-lv[1]);
+                    float g = Math.max(0f, Math.min(1f, 0.5f + (gx + gy) / gradDenom));
+                    int baseGrad = mixArgb(withAlpha(fgCustomColor, 255), withAlpha(fgSecondaryColor, 255), g);
+                    float bodyOp = hasTonalLayers ? (0.90f + 0.10f * tone) : 1f;
+                    int shaded = tone < 0.5f
+                            ? mixRgb(baseGrad, 0x0A1220, (0.5f - tone) * 0.52f * depth, 255)
+                            : mixRgb(baseGrad, Color.WHITE, (tone - 0.5f) * 0.60f * depth, 255);
+                    outPixels[index] = withAlpha(shaded, Math.round(alpha * bodyOp * cutout));
+                } else if (effFgStyle == IconTone.FG_MONO_CUSTOM) {
                     float bodyOp = hasTonalLayers ? (0.90f + 0.10f * tone) : 1f;
                     int baseCustom = withAlpha(fgCustomColor, 255);
                     int shaded = tone < 0.5f
@@ -675,10 +877,10 @@ final class IconBackdrop {
                     int shaded = mixRgb(0xC8D6E8, Color.WHITE, whiteMix, 255);
                     outPixels[index] = withAlpha(shaded, Math.round(alpha * bodyOp * cutout));
                 } else {
-                    float baseOp = .60f + .30f * tintFactor;
+                    float baseOp = .76f + .20f * tintFactor;
                     float bodyOp = hasTonalLayers ? (baseOp + (1f - baseOp) * smoothStep(0f, 1f, tone)) : 1f;
                     float spread = .5f + tintFactor;
-                    int pearl = limit(Math.round(255 - (41 * (1f - tone) + 10 * sheen) * spread), 160, 255);
+                    int pearl = limit(Math.round(255 - (30 * (1f - tone) + 8 * sheen) * spread), 208, 255);
                     outPixels[index] = Color.argb(Math.round(alpha * bodyOp * cutout), pearl,
                             Math.min(255, pearl + 3), Math.min(255, pearl + 7));
                 }
@@ -995,12 +1197,30 @@ final class IconBackdrop {
                 }
             }
             drawInnerGlow(canvas, card, plate, platePaint, plateCfg, brandColor);
+            if (plateCfg.plateTexture != TEXTURE_NONE && plateCfg.plateTextureStrength > 0) {
+                drawPlateTexture(canvas, card, plate, platePaint, plateCfg);
+            }
             if (glass && plateCfg.specularSweep > 0) {
                 drawGlassSpecularSweep(canvas, card, plate, platePaint, plateCfg);
             }
+        } else if (hasPlate && outline && plateCfg.fillOpacity > 0) {
+            int backingAlpha = limit(Math.round(190 * (plateCfg.fillOpacity / 100f)), 0, 255);
+            int backingColor;
+            if (plateCfg.glassTint == GLASS_TINT_BRAND) {
+                backingColor = mixRgb(resolveTintColor(plateCfg, source), 0xFF0A101D, 0.72f, backingAlpha);
+            } else if (plateCfg.glassTint == GLASS_TINT_CUSTOM) {
+                backingColor = mixRgb(plateCfg.customColor, 0xFF0A101D, 0.72f, backingAlpha);
+            } else {
+                backingColor = withAlpha(0x0B1220, backingAlpha);
+            }
+            platePaint.setStyle(Paint.Style.FILL);
+            platePaint.setShader(null);
+            platePaint.setColor(backingColor);
+            canvas.drawPath(plate, platePaint);
         }
         boolean lightTone = false, lightShadow = false;
-        if (plateCfg.style == STYLE_BRAND && !brandColor
+        boolean frostLightPlate = plateCfg.isGlass() && plateCfg.glassTint == GLASS_TINT_FROST && plateCfg.fillOpacity >= 45;
+        if (((plateCfg.style == STYLE_BRAND && !brandColor) || frostLightPlate)
                 && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO)) {
             boolean[] lightGuard = analyzeLightPlateGuard(source);
             lightTone = lightGuard[0];
@@ -1014,7 +1234,18 @@ final class IconBackdrop {
         } else if (lightTone) {
             foreground = toneLightForeground(source);
         } else {
-            foreground = transformForeground(source, fgStyle, toneCfg.fgTint, toneCfg.fgCustomColor);
+            foreground = transformForeground(source, fgStyle, toneCfg.fgTint,
+                    toneCfg.fgCustomColor, toneCfg.fgSecondaryColor, lightAngle);
+        }
+        if (toneCfg.colorHarmony > IconTone.HARMONY_NONE && toneCfg.colorHarmonyStrength > 0
+                && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO || fgStyle == IconTone.FG_TINTED_GLASS)
+                && foreground != null && !foreground.isRecycled()) {
+            Bitmap harmonized = applyColorHarmony(foreground, toneCfg.colorHarmony,
+                    toneCfg.colorHarmonyStrength, toneCfg.fgCustomColor);
+            if (harmonized != foreground) {
+                if (foreground != source) foreground.recycle();
+                foreground = harmonized;
+            }
         }
         if (toneCfg.fgEmboss > 0 && foreground != null && !foreground.isRecycled()) {
             Bitmap embossed = applyForegroundEmboss(foreground, toneCfg.fgEmboss, lightAngle);
@@ -1044,14 +1275,17 @@ final class IconBackdrop {
             if (toneCfg.fgGlow > 0 && dest.width() >= 16f) {
                 float glowStrength = toneCfg.fgGlow / 100f;
                 int glowColor;
-                if (fgStyle == IconTone.FG_MONO_CUSTOM) {
+                if (fgStyle == IconTone.FG_MONO_CUSTOM || fgStyle == IconTone.FG_OUTLINE_CUSTOM) {
                     glowColor = boostGlowColor(toneCfg.fgCustomColor);
-                } else if (fgStyle == IconTone.FG_MONO_WHITE || fgStyle == IconTone.FG_FROSTED_WHITE) {
+                } else if (fgStyle == IconTone.FG_DUOTONE) {
+                    glowColor = boostGlowColor(mixArgb(toneCfg.fgCustomColor, toneCfg.fgSecondaryColor, 0.5f));
+                } else if (fgStyle == IconTone.FG_MONO_WHITE || fgStyle == IconTone.FG_FROSTED_WHITE
+                        || fgStyle == IconTone.FG_OUTLINE_WHITE) {
                     glowColor = 0xFFDCEBFF;
                 } else if (fgStyle == IconTone.FG_MONO_CHARCOAL) {
                     glowColor = 0xFF64748B;
                 } else {
-                    glowColor = boostGlowColor(extractTintColor(source));
+                    glowColor = boostGlowColor(resolveTintColor(plateCfg, source));
                 }
                 float ratio = 64f / Math.max(1, Math.max(drawn.getWidth(), drawn.getHeight()));
                 int sw = Math.max(1, Math.round(drawn.getWidth() * ratio));
@@ -1065,7 +1299,7 @@ final class IconBackdrop {
                 }
             } else if (plateCfg.style == STYLE_DARK && plateCfg.ambientGlow > 0 && dest.width() >= 16f) {
                 float glowStrength = plateCfg.ambientGlow / 100f;
-                int rawTint = extractTintColor(
+                int rawTint = resolveTintColor(plateCfg,
                         fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO ? foreground : source);
                 int glowColor = boostGlowColor(rawTint);
                 float ratio = 64f / Math.max(1, Math.max(drawn.getWidth(), drawn.getHeight()));
@@ -1115,7 +1349,9 @@ final class IconBackdrop {
                 float[] lv = lightVector(lightAngle);
                 float refSide = Math.min(card.width(), card.height());
                 float dist = refSide * (.006f + .020f * sh);
-                paint.setShadowLayer(refSide * (.010f + .030f * sh), -lv[0] * dist, -lv[1] * dist,
+                boolean crispWhite = fgStyle == IconTone.FG_FROSTED_WHITE || fgStyle == IconTone.FG_MONO_WHITE;
+                float blurRadius = refSide * (crispWhite ? (.008f + .020f * sh) : (.010f + .030f * sh));
+                paint.setShadowLayer(blurRadius, -lv[0] * dist, -lv[1] * dist,
                         withAlpha(glass ? 0x04122B : 0x0B1727, limit(Math.round((glass ? 168 : 110) * sh), 0, 255)));
             } else if (lightShadow) {
                 paint.setShadowLayer(card.width() * .022f, 0, card.width() * .011f, 0x380B1729);
@@ -1153,6 +1389,7 @@ final class IconBackdrop {
         if (b.fillOpacity == 0) return;
         float strength = b.fillOpacity / 100f;
         int top, center, bottom;
+        int[] auroraColors = null;
         switch (b.glassTint) {
             case GLASS_TINT_ICE:
                 top = scaledAlpha(0xC4EAFF, 215, strength);
@@ -1165,16 +1402,50 @@ final class IconBackdrop {
                 bottom = scaledAlpha(0x0A101C, 255, strength);
                 break;
             case GLASS_TINT_BRAND:
-                int tint = extractTintColor(source);
+                int tint = resolveTintColor(b, source);
                 top = mixRgb(tint, Color.WHITE, .22f, limit(Math.round(242 * strength), 0, 255));
                 center = scaledAlpha(tint, 178, strength);
                 bottom = mixRgb(tint, Color.BLACK, .14f, limit(Math.round(187 * strength), 0, 255));
                 break;
             case GLASS_TINT_CUSTOM:
                 int custom = b.customColor;
-                top = mixRgb(custom, Color.WHITE, .26f, limit(Math.round(238 * strength), 0, 255));
-                center = scaledAlpha(custom, 188, strength);
-                bottom = mixRgb(custom, Color.BLACK, .18f, limit(Math.round(212 * strength), 0, 255));
+                if (b.dualColorPlate) {
+                    int sec = b.secondaryColor;
+                    top = withAlpha(custom, limit(Math.round(224 * strength), 0, 255));
+                    center = mixRgb(custom, sec, 0.5f, limit(Math.round(188 * strength), 0, 255));
+                    bottom = withAlpha(sec, limit(Math.round(218 * strength), 0, 255));
+                } else {
+                    top = mixRgb(custom, Color.WHITE, .26f, limit(Math.round(238 * strength), 0, 255));
+                    center = scaledAlpha(custom, 188, strength);
+                    bottom = mixRgb(custom, Color.BLACK, .18f, limit(Math.round(212 * strength), 0, 255));
+                }
+                break;
+            case GLASS_TINT_AURORA:
+                auroraColors = new int[]{
+                        scaledAlpha(0x9EEBFF, 224, strength),
+                        scaledAlpha(0xB79CFF, 186, strength),
+                        scaledAlpha(0xF4A8E8, 176, strength),
+                        scaledAlpha(0x7DD8FF, 214, strength),
+                };
+                top = auroraColors[0];
+                center = auroraColors[1];
+                bottom = auroraColors[3];
+                break;
+            case GLASS_TINT_ROSE_GOLD:
+                auroraColors = new int[]{
+                        scaledAlpha(0xFFF1D6, 224, strength),
+                        scaledAlpha(0xF6C89F, 192, strength),
+                        scaledAlpha(0xE8A87C, 182, strength),
+                        scaledAlpha(0xFCE6C2, 214, strength),
+                };
+                top = auroraColors[0];
+                center = auroraColors[1];
+                bottom = auroraColors[3];
+                break;
+            case GLASS_TINT_FROST:
+                top = scaledAlpha(0xFFFFFF, 238, strength);
+                center = scaledAlpha(0xF3F7FC, 196, strength);
+                bottom = scaledAlpha(0xE4EEF9, 220, strength);
                 break;
             default:
                 top = scaledAlpha(0xF2FAFF, 224, strength);
@@ -1183,7 +1454,17 @@ final class IconBackdrop {
                 break;
         }
         float gradDiff = (b.plateGradient - 50) / 50f;
-        if (gradDiff < 0f) {
+        if (auroraColors != null) {
+            if (gradDiff < 0f) {
+                float flat = -gradDiff;
+                for (int i = 0; i < auroraColors.length; i++) {
+                    auroraColors[i] = mixArgb(auroraColors[i], center, flat * .75f);
+                }
+            } else if (gradDiff > 0f) {
+                auroraColors[0] = mixArgb(auroraColors[0], withAlpha(Color.WHITE, Color.alpha(auroraColors[0])), gradDiff * .24f);
+                auroraColors[3] = mixArgb(auroraColors[3], withAlpha(0x0B1530, Color.alpha(auroraColors[3])), gradDiff * .22f);
+            }
+        } else if (gradDiff < 0f) {
             float flat = -gradDiff;
             top = mixArgb(top, center, flat);
             bottom = mixArgb(bottom, center, flat);
@@ -1195,13 +1476,25 @@ final class IconBackdrop {
             paint.setShader(null);
             paint.setColor(scaledAlpha(0x0B1F42, 68, strength));
             canvas.drawPath(plate, paint);
+        } else if (b.glassTint == GLASS_TINT_AURORA) {
+            paint.setShader(null);
+            paint.setColor(scaledAlpha(0x0B1530, 44, strength));
+            canvas.drawPath(plate, paint);
+        } else if (b.glassTint == GLASS_TINT_ROSE_GOLD) {
+            paint.setShader(null);
+            paint.setColor(scaledAlpha(0x1C1108, 36, strength));
+            canvas.drawPath(plate, paint);
         } else if (b.glassTint == GLASS_TINT_CUSTOM && relativeLuminance(b.customColor) < 0.25) {
             paint.setShader(null);
             paint.setColor(scaledAlpha(0x0B1424, 60, strength));
             canvas.drawPath(plate, paint);
         }
         paint.setColor(Color.WHITE);
-        paint.setShader(directional(card, b.lightAngle, new int[]{top, center, bottom}, new float[]{0, .55f, 1}));
+        if (auroraColors != null) {
+            paint.setShader(directional(card, b.lightAngle, auroraColors, new float[]{0f, 0.34f, 0.68f, 1f}));
+        } else {
+            paint.setShader(directional(card, b.lightAngle, new int[]{top, center, bottom}, new float[]{0, .55f, 1}));
+        }
         canvas.drawPath(plate, paint);
         paint.setShader(null);
     }
@@ -1223,17 +1516,20 @@ final class IconBackdrop {
             return new int[]{rgb(top, top, top + 3), rgb(bottom, bottom + 2, bottom + 6), 0};
         }
         if (b.brandMode == BRAND_MODE_TINT) {
-            int tint = extractTintColor(source);
+            int tint = resolveTintColor(b, source);
             return new int[]{mixRgb(Color.WHITE, tint, .17f - .12f * gradient, 255),
                     mixRgb(Color.WHITE, tint, .17f + .14f * gradient, 255), 0};
         }
         if (b.brandMode == BRAND_MODE_CUSTOM) {
+            if (b.dualColorPlate) {
+                return new int[]{withAlpha(b.customColor, 255), withAlpha(b.secondaryColor, 255), 1};
+            }
             int lift = Math.round(12 + gradient * 36);
             return new int[]{shiftRgb(b.customColor, lift), shiftRgb(b.customColor, -Math.round(.85f * lift)), 1};
         }
         if (b.brandMode == BRAND_MODE_ALL) {
             float[] hsv = new float[3];
-            Color.colorToHSV(extractTintColor(source), hsv);
+            Color.colorToHSV(resolveTintColor(b, source), hsv);
             hsv[1] = Math.max(.51f, Math.min(1f, hsv[1] * 1.12f));
             hsv[2] = Math.max(.62f, Math.min(.88f, hsv[2]));
             int base = Color.HSVToColor(hsv);
@@ -1310,8 +1606,10 @@ final class IconBackdrop {
 
     private static void drawDispersion(Canvas canvas, RectF card, Paint paint, IconBackdrop b) {
         float strength = b.chromatic / 100f;
+        boolean aurora = b.glassTint == GLASS_TINT_AURORA;
+        float boost = aurora ? 1.2f : 1f;
         float rimScale = .6f + .4f * (b.rimWidth / 100f);
-        float offset = Math.min(1.6f, card.width() / 6f) * rimScale;
+        float offset = Math.min(1.6f * boost, card.width() / 6f) * rimScale;
         float[] lv = lightVector(b.lightAngle);
         float ox = lv[0] * offset * 1.414f;
         float oy = lv[1] * offset * 1.414f;
@@ -1322,11 +1620,13 @@ final class IconBackdrop {
         // A slight offset along the light axis keeps the cyan/pink fringe independent of the white rim.
         paint.setStrokeWidth(offset);
         fringe.offset(ox, oy);
-        paint.setShader(directional(card, b.lightAngle, new int[]{scaledAlpha(0x91F2FF, 126, strength), 0x0091F2FF},
+        paint.setShader(directional(card, b.lightAngle,
+                new int[]{scaledAlpha(0x91F2FF, Math.round(126 * boost), strength), 0x0091F2FF},
                 new float[]{0, .68f}));
         canvas.drawPath(fringe, paint);
         fringe.offset(-2f * ox, -2f * oy);
-        paint.setShader(directional(card, b.lightAngle, new int[]{0x00FFC2EF, scaledAlpha(0xFFC2EF, 113, strength)},
+        paint.setShader(directional(card, b.lightAngle,
+                new int[]{0x00FFC2EF, scaledAlpha(0xFFC2EF, Math.round(113 * boost), strength)},
                 new float[]{.32f, 1}));
         canvas.drawPath(fringe, paint);
     }
@@ -1372,7 +1672,7 @@ final class IconBackdrop {
                                           IconBackdrop b, IconTone t, Bitmap source) {
         if (!b.isGlass() || b.caustics <= 0) return;
         float strength = b.caustics / 100f;
-        int rawTint = t.fgStyle == IconTone.FG_MONO_CUSTOM ? t.fgCustomColor : extractTintColor(source);
+        int rawTint = t.fgStyle == IconTone.FG_MONO_CUSTOM ? t.fgCustomColor : resolveTintColor(b, source);
         int causticColor = boostGlowColor(rawTint);
         float[] lv = lightVector(b.lightAngle);
         float cx = card.centerX() - lv[0] * card.width() * 0.24f;
@@ -1445,20 +1745,45 @@ final class IconBackdrop {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(width);
         if (outline) {
+            boolean dualOutline = b.glassTint == GLASS_TINT_CUSTOM && b.dualColorPlate;
             int baseColor;
             if (b.glassTint == GLASS_TINT_BRAND) {
-                baseColor = boostGlowColor(extractTintColor(source));
+                baseColor = boostGlowColor(resolveTintColor(b, source));
             } else if (b.glassTint == GLASS_TINT_CUSTOM) {
                 baseColor = b.customColor;
             } else {
                 baseColor = 0xE8F4FF;
             }
-            int lit = mixRgb(baseColor, Color.WHITE, 0.42f, limit(Math.round(244 * strength), 0, 255));
-            int mid = withAlpha(baseColor, limit(Math.round(138 * strength), 0, 255));
-            int tail = mixRgb(baseColor, Color.WHITE, 0.22f, limit(Math.round(204 * strength), 0, 255));
-            paint.setShader(directional(card, b.lightAngle,
-                    new int[]{lit, mid, scaledAlpha(baseColor, 76, strength), mid, tail},
-                    new float[]{0f, 0.25f, 0.5f, 0.75f, 1f}));
+            int secColor = dualOutline ? b.secondaryColor : baseColor;
+            if (b.ambientGlow > 0) {
+                float glowRadius = Math.max(2f, card.width() * 0.036f);
+                int gAlpha = limit(Math.round(165 * (b.ambientGlow / 100f) * strength), 0, 255);
+                paint.setMaskFilter(new BlurMaskFilter(glowRadius, BlurMaskFilter.Blur.NORMAL));
+                if (dualOutline) {
+                    paint.setShader(directional(card, b.lightAngle,
+                            new int[]{withAlpha(baseColor, gAlpha), withAlpha(secColor, gAlpha)},
+                            new float[]{0f, 1f}));
+                } else {
+                    paint.setShader(null);
+                    paint.setColor(withAlpha(baseColor, gAlpha));
+                }
+                canvas.drawPath(rim, paint);
+                paint.setMaskFilter(null);
+            }
+            if (dualOutline) {
+                int lit = mixRgb(baseColor, Color.WHITE, 0.36f, limit(Math.round(244 * strength), 0, 255));
+                int mid = mixRgb(baseColor, secColor, 0.5f, limit(Math.round(170 * strength), 0, 255));
+                int tail = mixRgb(secColor, Color.WHITE, 0.28f, limit(Math.round(230 * strength), 0, 255));
+                paint.setShader(directional(card, b.lightAngle,
+                        new int[]{lit, mid, tail}, new float[]{0f, 0.5f, 1f}));
+            } else {
+                int lit = mixRgb(baseColor, Color.WHITE, 0.42f, limit(Math.round(244 * strength), 0, 255));
+                int mid = withAlpha(baseColor, limit(Math.round(138 * strength), 0, 255));
+                int tail = mixRgb(baseColor, Color.WHITE, 0.22f, limit(Math.round(204 * strength), 0, 255));
+                paint.setShader(directional(card, b.lightAngle,
+                        new int[]{lit, mid, scaledAlpha(baseColor, 76, strength), mid, tail},
+                        new float[]{0f, 0.25f, 0.5f, 0.75f, 1f}));
+            }
             canvas.drawPath(rim, paint);
             paint.setShader(null);
             return;
@@ -1492,5 +1817,245 @@ final class IconBackdrop {
                 new int[]{scaledAlpha(0xE1F6FF, 91, strength), 0x00E1F6FF, scaledAlpha(0xE1F6FF, 80, strength)},
                 new float[]{0, .5f, 1}));
         canvas.drawPath(rim, paint);
+    }
+
+    /** Extracts crisp alpha-contour and internal color-seam wireframe from a transparent mark. */
+    private static Bitmap extractWireframeForeground(Bitmap source, int fgStyle, int fgTint, int fgCustomColor) {
+        int width = source.getWidth(), height = source.getHeight();
+        if (width < 4 || height < 4) return source;
+        int[] src = new int[width * height];
+        int[] dst = new int[width * height];
+        source.getPixels(src, 0, width, 0, 0, width, height);
+        float tintFactor = limit(fgTint, 0, 100) / 100f;
+        int radius = Math.max(1, Math.min(6, Math.round(Math.min(width, height) * (0.013f + 0.020f * tintFactor))));
+        int diag = Math.max(1, Math.round(radius * 0.71f));
+        int[] dx = {radius, -radius, 0, 0, diag, -diag, diag, -diag};
+        int[] dy = {0, 0, radius, -radius, diag, diag, -diag, -diag};
+        float[] hsv = new float[3];
+        for (int y = 0, index = 0; y < height; y++) {
+            for (int x = 0; x < width; x++, index++) {
+                int pixel = src[index];
+                int alpha = Color.alpha(pixel);
+                if (alpha < 20) continue;
+                int maxAlphaDiff = 0;
+                float maxColorDiff = 0f;
+                int r0 = Color.red(pixel), g0 = Color.green(pixel), b0 = Color.blue(pixel);
+                for (int d = 0; d < 8; d++) {
+                    int nx = x + dx[d], ny = y + dy[d];
+                    int nPixel = (nx < 0 || nx >= width || ny < 0 || ny >= height) ? 0 : src[ny * width + nx];
+                    int nAlpha = Color.alpha(nPixel);
+                    int aDiff = Math.abs(alpha - nAlpha);
+                    if (aDiff > maxAlphaDiff) maxAlphaDiff = aDiff;
+                    if (d < 4 && nAlpha >= 140 && alpha >= 140) {
+                        float cDiff = (Math.abs(r0 - Color.red(nPixel))
+                                + Math.abs(g0 - Color.green(nPixel))
+                                + Math.abs(b0 - Color.blue(nPixel))) / (3f * 255f);
+                        if (cDiff > maxColorDiff) maxColorDiff = cDiff;
+                    }
+                }
+                float alphaEdge = smoothStep(48f, 180f, maxAlphaDiff);
+                float colorEdge = maxColorDiff > 0.14f ? smoothStep(0.14f, 0.36f, maxColorDiff) * 0.92f : 0f;
+                float edge = Math.max(alphaEdge, colorEdge);
+                if (edge <= 0.04f) continue;
+                int outColor;
+                if (fgStyle == IconTone.FG_OUTLINE_WHITE) {
+                    outColor = 0xFFF4FAFF;
+                } else if (fgStyle == IconTone.FG_OUTLINE_CUSTOM) {
+                    outColor = mixRgb(fgCustomColor, Color.WHITE, 0.14f, 255);
+                } else {
+                    Color.colorToHSV(pixel, hsv);
+                    if (hsv[1] < 0.18f && hsv[2] < 0.55f) {
+                        outColor = 0xFFE6EFFB;
+                    } else {
+                        hsv[1] = Math.min(1f, hsv[1] * 1.14f);
+                        hsv[2] = Math.max(0.88f, hsv[2]);
+                        outColor = Color.HSVToColor(hsv);
+                        float outLum = luminance(outColor);
+                        if (outLum < 145f) {
+                            float lift = Math.max(0f, Math.min(0.36f, (145f - outLum) / 220f));
+                            outColor = mixRgb(outColor, Color.WHITE, lift, 255);
+                        }
+                    }
+                }
+                dst[index] = withAlpha(outColor, limit(Math.round(edge * 255f), 0, 255));
+            }
+        }
+        Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        result.setPixels(dst, 0, width, 0, 0, width, height);
+        return result;
+    }
+
+    /** Softly harmonizes original colors into a unified atmospheric palette while preserving icon identity. */
+    private static Bitmap applyColorHarmony(Bitmap source, int mode, int strengthPct, int anchorColor) {
+        if (mode <= IconTone.HARMONY_NONE || strengthPct <= 0) return source;
+        int width = source.getWidth(), height = source.getHeight();
+        int[] src = new int[width * height];
+        int[] dst = new int[width * height];
+        source.getPixels(src, 0, width, 0, 0, width, height);
+        float s = limit(strengthPct, 0, 100) / 100f;
+        float[] hsv = new float[3];
+        float[] anchorHsv = new float[3];
+        if (mode == IconTone.HARMONY_WALLPAPER) {
+            Color.colorToHSV(withAlpha(anchorColor, 255), anchorHsv);
+        }
+        for (int i = 0; i < src.length; i++) {
+            int pixel = src[i];
+            int alpha = Color.alpha(pixel);
+            if (alpha == 0) continue;
+            int out;
+            switch (mode) {
+                case IconTone.HARMONY_FILM: {
+                    float lum = luminance(pixel) / 255f;
+                    int toned = mixRgb(pixel, lum < 0.45f ? 0xFF1F3B4D : 0xFFFFF0D4, 0.22f * s, 255);
+                    Color.colorToHSV(toned, hsv);
+                    hsv[1] *= (1f - 0.26f * s);
+                    hsv[2] = Math.min(0.96f, hsv[2] + (0.04f - lum * 0.02f) * s);
+                    out = withAlpha(Color.HSVToColor(hsv), alpha);
+                    break;
+                }
+                case IconTone.HARMONY_MORANDI: {
+                    Color.colorToHSV(pixel, hsv);
+                    hsv[1] = hsv[1] * (1f - 0.48f * s);
+                    hsv[2] = hsv[2] + (0.82f - hsv[2]) * 0.24f * s;
+                    int base = Color.HSVToColor(hsv);
+                    out = mixRgb(base, 0xFFE6DED8, 0.20f * s, alpha);
+                    break;
+                }
+                case IconTone.HARMONY_WARM_AUTUMN: {
+                    Color.colorToHSV(pixel, hsv);
+                    float diff = shortestHueDelta(hsv[0], 32f);
+                    hsv[0] = (hsv[0] + diff * 0.42f * s + 360f) % 360f;
+                    hsv[1] = Math.min(1f, hsv[1] * (1f - 0.14f * s));
+                    out = mixRgb(Color.HSVToColor(hsv), 0xFFE6A15C, 0.16f * s, alpha);
+                    break;
+                }
+                case IconTone.HARMONY_CYBER_COOL: {
+                    Color.colorToHSV(pixel, hsv);
+                    float targetHue = hsv[0] > 235f || hsv[0] < 35f ? 278f : 196f;
+                    float diff = shortestHueDelta(hsv[0], targetHue);
+                    hsv[0] = (hsv[0] + diff * 0.46f * s + 360f) % 360f;
+                    hsv[1] = Math.min(1f, hsv[1] * (1f + 0.08f * s));
+                    out = mixRgb(Color.HSVToColor(hsv), 0xFF38BDF8, 0.14f * s, alpha);
+                    break;
+                }
+                case IconTone.HARMONY_WALLPAPER: {
+                    Color.colorToHSV(pixel, hsv);
+                    float diff = shortestHueDelta(hsv[0], anchorHsv[0]);
+                    hsv[0] = (hsv[0] + diff * 0.45f * s + 360f) % 360f;
+                    hsv[1] = hsv[1] * (1f - 0.18f * s) + anchorHsv[1] * 0.18f * s;
+                    out = withAlpha(Color.HSVToColor(hsv), alpha);
+                    break;
+                }
+                default:
+                    out = pixel;
+                    break;
+            }
+            dst[i] = out;
+        }
+        Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        result.setPixels(dst, 0, width, 0, 0, width, height);
+        return result;
+    }
+
+    private static float shortestHueDelta(float from, float to) {
+        float d = (to - from) % 360f;
+        if (d > 180f) d -= 360f;
+        if (d < -180f) d += 360f;
+        return d;
+    }
+
+    private static void drawPlateTexture(Canvas canvas, RectF card, Path plate, Paint paint, IconBackdrop b) {
+        Bitmap tile = getTextureTile(b.plateTexture);
+        if (tile == null) return;
+        float strength = b.plateTextureStrength / 100f;
+        if (strength <= 0f) return;
+        int alpha = limit(Math.round((b.plateTexture == TEXTURE_BRUSHED_METAL ? 76
+                : b.plateTexture == TEXTURE_MICRO_GRID ? 66 : 54) * strength), 0, 140);
+        BitmapShader shader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+        if (b.plateTexture == TEXTURE_BRUSHED_METAL) {
+            Matrix m = new Matrix();
+            m.setRotate((b.lightAngle + 90) % 360, card.centerX(), card.centerY());
+            shader.setLocalMatrix(m);
+        }
+        int checkpoint = canvas.save();
+        try {
+            canvas.clipPath(plate);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.WHITE);
+            paint.setAlpha(alpha);
+            paint.setShader(shader);
+            canvas.drawPath(plate, paint);
+        } finally {
+            paint.setShader(null);
+            paint.setAlpha(255);
+            canvas.restoreToCount(checkpoint);
+        }
+    }
+
+    private static Bitmap getTextureTile(int texture) {
+        if (texture == TEXTURE_FROST_GRAIN) {
+            Bitmap b = sFrostGrainTile;
+            if (b != null) return b;
+            synchronized (IconBackdrop.class) {
+                if (sFrostGrainTile == null) {
+                    int sz = 128;
+                    int[] px = new int[sz * sz];
+                    Random rnd = new Random(20261225L);
+                    for (int i = 0; i < px.length; i++) {
+                        int v = rnd.nextBoolean() ? 255 : 0;
+                        int a = 40 + rnd.nextInt(110);
+                        px[i] = Color.argb(a, v, v, v);
+                    }
+                    sFrostGrainTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                }
+                return sFrostGrainTile;
+            }
+        }
+        if (texture == TEXTURE_BRUSHED_METAL) {
+            Bitmap b = sBrushedMetalTile;
+            if (b != null) return b;
+            synchronized (IconBackdrop.class) {
+                if (sBrushedMetalTile == null) {
+                    int sz = 128;
+                    int[] px = new int[sz * sz];
+                    Random rnd = new Random(20260401L);
+                    for (int y = 0; y < sz; y++) {
+                        int rowBright = rnd.nextBoolean() ? 245 : 18;
+                        int rowAlpha = 26 + rnd.nextInt(96);
+                        for (int x = 0; x < sz; x++) {
+                            int jitter = rnd.nextInt(32) - 16;
+                            int a = limit(rowAlpha + jitter, 0, 145);
+                            px[y * sz + x] = Color.argb(a, rowBright, rowBright, rowBright);
+                        }
+                    }
+                    sBrushedMetalTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                }
+                return sBrushedMetalTile;
+            }
+        }
+        if (texture == TEXTURE_MICRO_GRID) {
+            Bitmap b = sMicroGridTile;
+            if (b != null) return b;
+            synchronized (IconBackdrop.class) {
+                if (sMicroGridTile == null) {
+                    int sz = 32;
+                    int[] px = new int[sz * sz];
+                    for (int y = 0; y < sz; y++) {
+                        for (int x = 0; x < sz; x++) {
+                            int cell = ((x / 4) + (y / 4)) & 1;
+                            int u = x & 3, v = y & 3;
+                            if (cell == 0) {
+                                px[y * sz + x] = (v == 0) ? 0x60FFFFFF : (v == 3 ? 0x58000000 : 0x18FFFFFF);
+                            } else {
+                                px[y * sz + x] = (u == 0) ? 0x60FFFFFF : (u == 3 ? 0x58000000 : 0x18000000);
+                            }
+                        }
+                    }
+                    sMicroGridTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                }
+                return sMicroGridTile;
+            }
+        }
+        return null;
     }
 }
