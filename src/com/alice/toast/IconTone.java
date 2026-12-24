@@ -30,17 +30,30 @@ final class IconTone implements PackWriter.Transform {
     static final int FG_MONO_WHITE = 4;
     static final int FG_MONO_CHARCOAL = 5;
     static final int FG_MONO_CUSTOM = 6;
+    static final int FG_OUTLINE_BRAND = 7;
+    static final int FG_OUTLINE_WHITE = 8;
+    static final int FG_OUTLINE_CUSTOM = 9;
+    static final int FG_DUOTONE = 10;
+
+    static final int HARMONY_NONE = 0;
+    static final int HARMONY_FILM = 1;
+    static final int HARMONY_MORANDI = 2;
+    static final int HARMONY_WARM_AUTUMN = 3;
+    static final int HARMONY_CYBER_COOL = 4;
+    static final int HARMONY_WALLPAPER = 5;
 
     static final int MIN_FG_OPACITY = 25, MAX_FG_OPACITY = 100, DEFAULT_FG_OPACITY = 100;
     static final int DEFAULT_FG_TINT = 50;
     static final int FG_SHADOW_AUTO = -1;
     static final int DEFAULT_FG_LIGHT_ANGLE = 315;
     static final int DEFAULT_FG_CUSTOM_COLOR = 0xFF3B6DF6;
+    static final int DEFAULT_FG_SECONDARY_COLOR = 0xFF8B5CF6;
 
     static final IconTone DEFAULT = new IconTone(0, 0, 100, 0);
 
     final int brightness, warmth, saturation, contrast, scale;
-    final int fgStyle, fgCustomColor, fgOpacity, fgTint, fgEmboss, fgGlow, fgShadow, fgLightAngle;
+    final int fgStyle, fgCustomColor, fgSecondaryColor, fgOpacity, fgTint, fgEmboss, fgGlow, fgShadow, fgLightAngle;
+    final int colorHarmony, colorHarmonyStrength;
     final ColorMatrix colorMatrix;
     final ColorMatrixColorFilter filter;
     final boolean official, local;
@@ -58,6 +71,15 @@ final class IconTone implements PackWriter.Transform {
     IconTone(int brightness, int warmth, int saturation, int contrast, int scale, boolean official, boolean local,
              int fgStyle, int fgCustomColor, int fgOpacity, int fgTint,
              int fgEmboss, int fgGlow, int fgShadow, int fgLightAngle) {
+        this(brightness, warmth, saturation, contrast, scale, official, local,
+                fgStyle, fgCustomColor, fgOpacity, fgTint, fgEmboss, fgGlow, fgShadow, fgLightAngle,
+                DEFAULT_FG_SECONDARY_COLOR, HARMONY_NONE, 0);
+    }
+
+    IconTone(int brightness, int warmth, int saturation, int contrast, int scale, boolean official, boolean local,
+             int fgStyle, int fgCustomColor, int fgOpacity, int fgTint,
+             int fgEmboss, int fgGlow, int fgShadow, int fgLightAngle,
+             int fgSecondaryColor, int colorHarmony, int colorHarmonyStrength) {
         this.official = official;
         this.local = local;
         this.brightness = limit(brightness, -30, 30);
@@ -65,14 +87,17 @@ final class IconTone implements PackWriter.Transform {
         this.saturation = limit(saturation, 0, 160);
         this.contrast = limit(contrast, -30, 30);
         this.scale = limit(scale, MIN_SCALE, MAX_SCALE);
-        this.fgStyle = limit(fgStyle, FG_AUTO, FG_MONO_CUSTOM);
+        this.fgStyle = limit(fgStyle, FG_AUTO, FG_DUOTONE);
         this.fgCustomColor = (fgCustomColor & 0x00FFFFFF) | 0xFF000000;
+        this.fgSecondaryColor = (fgSecondaryColor & 0x00FFFFFF) | 0xFF000000;
         this.fgOpacity = limit(fgOpacity, MIN_FG_OPACITY, MAX_FG_OPACITY);
         this.fgTint = limit(fgTint, 0, 100);
         this.fgEmboss = limit(fgEmboss, 0, 100);
         this.fgGlow = limit(fgGlow, 0, 100);
         this.fgShadow = fgShadow < 0 ? FG_SHADOW_AUTO : limit(fgShadow, 0, 100);
         this.fgLightAngle = ((fgLightAngle % 360) + 360) % 360;
+        this.colorHarmony = limit(colorHarmony, HARMONY_NONE, HARMONY_WALLPAPER);
+        this.colorHarmonyStrength = limit(colorHarmonyStrength, 0, 100);
         ColorMatrix matrix = new ColorMatrix();
         matrix.setSaturation(this.saturation / 100f);
         float gain = 1 + this.contrast / 100f;
@@ -97,7 +122,12 @@ final class IconTone implements PackWriter.Transform {
 
     boolean hasPixelEffect() {
         return fgStyle > FG_ORIGINAL || fgOpacity < MAX_FG_OPACITY
-                || fgEmboss > 0 || fgGlow > 0 || fgShadow > 0;
+                || fgEmboss > 0 || fgGlow > 0 || fgShadow > 0
+                || (colorHarmony > HARMONY_NONE && colorHarmonyStrength > 0);
+    }
+
+    boolean isOutlineStyle() {
+        return fgStyle == FG_OUTLINE_BRAND || fgStyle == FG_OUTLINE_WHITE || fgStyle == FG_OUTLINE_CUSTOM;
     }
 
     boolean hasColorOrFx() { return !isColorDefault() || hasPixelEffect(); }
@@ -106,8 +136,16 @@ final class IconTone implements PackWriter.Transform {
 
     boolean needsDarkPreviewWithoutPlate() {
         if (fgGlow > 0) return true;
-        if (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_TINTED_GLASS || fgStyle == FG_MONO_WHITE) {
+        if (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_TINTED_GLASS || fgStyle == FG_MONO_WHITE
+                || fgStyle == FG_OUTLINE_WHITE || fgStyle == FG_OUTLINE_BRAND) {
             return true;
+        }
+        if (fgStyle == FG_OUTLINE_CUSTOM) {
+            return IconBackdrop.relativeLuminance(fgCustomColor) >= 0.35;
+        }
+        if (fgStyle == FG_DUOTONE) {
+            return 0.5 * (IconBackdrop.relativeLuminance(fgCustomColor)
+                    + IconBackdrop.relativeLuminance(fgSecondaryColor)) >= 0.42;
         }
         return fgStyle == FG_MONO_CUSTOM && IconBackdrop.relativeLuminance(fgCustomColor) >= 0.42;
     }
@@ -127,7 +165,8 @@ final class IconTone implements PackWriter.Transform {
         return new IconTone(
             brightness, warmth, saturation, contrast, scale, official, local,
             source.fgStyle, source.fgCustomColor, source.fgOpacity, source.fgTint,
-            source.fgEmboss, source.fgGlow, source.fgShadow, source.fgLightAngle
+            source.fgEmboss, source.fgGlow, source.fgShadow, source.fgLightAngle,
+            source.fgSecondaryColor, source.colorHarmony, source.colorHarmonyStrength
         );
     }
 
@@ -136,17 +175,22 @@ final class IconTone implements PackWriter.Transform {
         return brightness == other.brightness && warmth == other.warmth
                 && saturation == other.saturation && contrast == other.contrast
                 && scale == other.scale && fgStyle == other.fgStyle
-                && fgCustomColor == other.fgCustomColor && fgOpacity == other.fgOpacity
+                && fgCustomColor == other.fgCustomColor
+                && fgSecondaryColor == other.fgSecondaryColor
+                && fgOpacity == other.fgOpacity
                 && fgTint == other.fgTint && fgEmboss == other.fgEmboss
                 && fgGlow == other.fgGlow && fgShadow == other.fgShadow
-                && fgLightAngle == other.fgLightAngle;
+                && fgLightAngle == other.fgLightAngle
+                && colorHarmony == other.colorHarmony
+                && colorHarmonyStrength == other.colorHarmonyStrength;
     }
 
     String cacheKey() {
         return brightness + "," + warmth + "," + saturation + "," + contrast + "," + scale
                 + ":" + official + ":" + local + ":" + fgStyle + ":" + fgCustomColor
-                + ":" + fgOpacity + ":" + fgTint + ":" + fgEmboss + ":" + fgGlow
-                + ":" + fgShadow + ":" + fgLightAngle;
+                + ":" + fgSecondaryColor + ":" + fgOpacity + ":" + fgTint + ":" + fgEmboss
+                + ":" + fgGlow + ":" + fgShadow + ":" + fgLightAngle
+                + ":" + colorHarmony + ":" + colorHarmonyStrength;
     }
 
     /** Compact 5-field format used exclusively for per-icon tone overrides. */
@@ -179,14 +223,30 @@ final class IconTone implements PackWriter.Transform {
             case FG_MONO_WHITE: return "纯白";
             case FG_MONO_CHARCOAL: return "深炭";
             case FG_MONO_CUSTOM: return "纯色";
+            case FG_OUTLINE_BRAND: return "原彩线框";
+            case FG_OUTLINE_WHITE: return "纯白线框";
+            case FG_OUTLINE_CUSTOM: return "自选线框";
+            case FG_DUOTONE: return "双色渐变";
             case FG_ORIGINAL: return "原彩";
             case FG_AUTO:
             default: return "自动";
         }
     }
 
+    String harmonyShortName() {
+        switch (colorHarmony) {
+            case HARMONY_FILM: return "胶片";
+            case HARMONY_MORANDI: return "莫兰迪";
+            case HARMONY_WARM_AUTUMN: return "焦糖";
+            case HARMONY_CYBER_COOL: return "冷青";
+            case HARMONY_WALLPAPER: return "氛围";
+            default: return "";
+        }
+    }
+
     String foregroundTag() {
         if (fgStyle > FG_ORIGINAL) return fgStyleName();
+        if (colorHarmony > HARMONY_NONE && colorHarmonyStrength > 0) return harmonyShortName();
         if (fgGlow > 0) return "辉光";
         if (fgEmboss > 0) return "浮雕";
         if (fgOpacity < MAX_FG_OPACITY) return "透明 " + fgOpacity + "%";
@@ -229,7 +289,10 @@ final class IconTone implements PackWriter.Transform {
                 p.getInt("tone_fg_emboss", 0),
                 p.getInt("tone_fg_glow", 0),
                 p.getInt("tone_fg_shadow", FG_SHADOW_AUTO),
-                p.getInt("tone_fg_light_angle", DEFAULT_FG_LIGHT_ANGLE));
+                p.getInt("tone_fg_light_angle", DEFAULT_FG_LIGHT_ANGLE),
+                p.getInt("tone_fg_secondary_color", DEFAULT_FG_SECONDARY_COLOR),
+                p.getInt("tone_color_harmony", HARMONY_NONE),
+                p.getInt("tone_color_harmony_strength", 0));
         }
         // One-time silent read migration from legacy backdrop_fg_* keys.
         if (Product.BACKDROP && p.contains("backdrop_fg_style")) {
@@ -264,6 +327,9 @@ final class IconTone implements PackWriter.Transform {
             .putInt("tone_fg_glow", fgGlow)
             .putInt("tone_fg_shadow", fgShadow)
             .putInt("tone_fg_light_angle", fgLightAngle)
+            .putInt("tone_fg_secondary_color", fgSecondaryColor)
+            .putInt("tone_color_harmony", colorHarmony)
+            .putInt("tone_color_harmony_strength", colorHarmonyStrength)
             .apply();
     }
 
@@ -377,18 +443,39 @@ final class IconTone implements PackWriter.Transform {
     /** Combined global tone, adjustable backdrop, and per-icon overrides. Single-icon overrides keep global foreground fx. */
     static final class Profile implements PackWriter.Transform {
         static final String OVERRIDE_PREFIX = "tone_item:";
+        static final String STYLE_OVERRIDE_PREFIX = "style_item:";
         static final Profile EXPORT_DEFAULT = new Profile(DEFAULT, IconBackdrop.NONE, Collections.emptyMap());
+        private static volatile GlassIconTuning sGlassTuningCache;
+
         final IconTone global;
         final IconBackdrop backdrop;
         final Map<String, IconTone> overrides;
+        final Map<String, AppearanceRecipe.Entry> styleOverrides;
+        final GlassIconTuning tuning;
 
         Profile(IconTone global, IconBackdrop backdrop, Map<String, IconTone> overrides) {
+            this(global, backdrop, overrides, Collections.emptyMap(), GlassIconTuning.EMPTY);
+        }
+
+        Profile(IconTone global, IconBackdrop backdrop, Map<String, IconTone> overrides,
+                Map<String, AppearanceRecipe.Entry> styleOverrides, GlassIconTuning tuning) {
             this.global = global == null ? DEFAULT : global;
             this.backdrop = backdrop == null ? IconBackdrop.NONE : backdrop;
+            this.tuning = tuning == null ? GlassIconTuning.EMPTY : tuning;
+            Map<String, AppearanceRecipe.Entry> styleCopy = new LinkedHashMap<>();
+            if (styleOverrides != null) {
+                for (Map.Entry<String, AppearanceRecipe.Entry> e : styleOverrides.entrySet()) {
+                    if (e.getKey() != null && e.getValue() != null) {
+                        styleCopy.put(e.getKey(), e.getValue());
+                    }
+                }
+            }
+            this.styleOverrides = Collections.unmodifiableMap(styleCopy);
             Map<String, IconTone> copy = new LinkedHashMap<>();
             if (overrides != null) {
                 for (Map.Entry<String, IconTone> e : overrides.entrySet()) {
-                    if (e.getKey() != null && e.getValue() != null && !e.getValue().isDefault()) {
+                    if (e.getKey() != null && !styleCopy.containsKey(e.getKey())
+                            && e.getValue() != null && !e.getValue().isDefault()) {
                         copy.put(e.getKey(), e.getValue());
                     }
                 }
@@ -396,63 +483,164 @@ final class IconTone implements PackWriter.Transform {
             this.overrides = Collections.unmodifiableMap(copy);
         }
 
+        static GlassIconTuning loadGlassTuning(Context ctx) {
+            if (!"glass".equals(Product.STYLE) || ctx == null) return GlassIconTuning.EMPTY;
+            GlassIconTuning cached = sGlassTuningCache;
+            if (cached != null) return cached;
+            synchronized (Profile.class) {
+                if (sGlassTuningCache == null) {
+                    try (InputStream in = ctx.getAssets().open(GlassIconTuning.ASSET_NAME)) {
+                        sGlassTuningCache = GlassIconTuning.parse(in);
+                    } catch (IOException e) {
+                        sGlassTuningCache = GlassIconTuning.EMPTY;
+                    }
+                }
+                return sGlassTuningCache;
+            }
+        }
+
         static Profile load(Context ctx) {
-            return load(ctx.getSharedPreferences("personal_pack", Context.MODE_PRIVATE));
+            return load(ctx.getSharedPreferences("personal_pack", Context.MODE_PRIVATE), loadGlassTuning(ctx));
         }
 
         static Profile load(SharedPreferences p) {
+            return load(p, GlassIconTuning.EMPTY);
+        }
+
+        static Profile load(SharedPreferences p, GlassIconTuning tuning) {
             IconTone g = IconTone.load(p);
             IconBackdrop b = IconBackdrop.load(p);
+            Map<String, AppearanceRecipe.Entry> styleMap = new LinkedHashMap<>();
             Map<String, IconTone> map = new LinkedHashMap<>();
-            for (Map.Entry<String, ?> entry : p.getAll().entrySet()) {
+            Map<String, ?> all = p.getAll();
+            for (Map.Entry<String, ?> entry : all.entrySet()) {
+                String k = entry.getKey();
+                if (k.startsWith(STYLE_OVERRIDE_PREFIX) && entry.getValue() instanceof String) {
+                    String targetKey = k.substring(STYLE_OVERRIDE_PREFIX.length());
+                    if (!Product.SMARTISAN && targetKey.startsWith("s/")) continue;
+                    AppearanceRecipe.Entry decoded = AppearanceRecipe.decode((String) entry.getValue(), false, false, false, false);
+                    if (decoded != null) styleMap.put(targetKey, decoded);
+                }
+            }
+            for (Map.Entry<String, ?> entry : all.entrySet()) {
                 String k = entry.getKey();
                 if (k.startsWith(OVERRIDE_PREFIX) && entry.getValue() instanceof String) {
                     String targetKey = k.substring(OVERRIDE_PREFIX.length());
                     if (!Product.SMARTISAN && targetKey.startsWith("s/")) continue;
+                    if (styleMap.containsKey(targetKey)) continue;
                     IconTone t = decode((String) entry.getValue());
                     if (t != null) map.put(targetKey, t);
                 }
             }
-            return new Profile(g, b, map);
+            return new Profile(g, b, map, styleMap, tuning);
         }
 
         static void saveOverride(SharedPreferences p, String key, IconTone t) {
             if (key == null || key.isEmpty()) return;
             SharedPreferences.Editor ed = p.edit();
+            ed.remove(STYLE_OVERRIDE_PREFIX + key);
             if (t == null || t.isDefault()) ed.remove(OVERRIDE_PREFIX + key);
             else ed.putString(OVERRIDE_PREFIX + key, t.encode());
             ed.apply();
         }
 
+        static void saveStyleOverride(SharedPreferences p, String key, IconBackdrop b, IconTone t) {
+            if (key == null || key.isEmpty()) return;
+            SharedPreferences.Editor ed = p.edit();
+            ed.remove(OVERRIDE_PREFIX + key);
+            ed.putString(STYLE_OVERRIDE_PREFIX + key, AppearanceRecipe.encode(b, t));
+            ed.apply();
+        }
+
+        static void clearOverride(SharedPreferences p, String key) {
+            if (key == null || key.isEmpty()) return;
+            p.edit()
+                .remove(OVERRIDE_PREFIX + key)
+                .remove(STYLE_OVERRIDE_PREFIX + key)
+                .apply();
+        }
+
         static void clearAllOverrides(SharedPreferences p) {
             SharedPreferences.Editor ed = p.edit();
             for (String k : p.getAll().keySet()) {
-                if (k.startsWith(OVERRIDE_PREFIX)) ed.remove(k);
+                if (k.startsWith(OVERRIDE_PREFIX) || k.startsWith(STYLE_OVERRIDE_PREFIX)) ed.remove(k);
             }
             ed.apply();
         }
 
+        private boolean tuningActive() {
+            return !tuning.isEmpty() && ((Product.BACKDROP && backdrop.isEnabled()) || !global.isDefault());
+        }
+
         IconTone resolve(String key) {
             if (key == null) return null;
-            IconTone single = overrides.get(key);
-            if (single != null) {
-                return (global.appliesColor(key) && global.hasPixelEffect())
-                        ? single.withForegroundFrom(global)
-                        : single;
+            if (Product.SMARTISAN || !key.startsWith("s/")) {
+                AppearanceRecipe.Entry full = styleOverrides.get(key);
+                if (full != null) {
+                    return full.tone.isDefault() ? null : full.tone;
+                }
+                IconTone single = overrides.get(key);
+                if (single != null) {
+                    return (global.appliesColor(key) && global.hasPixelEffect())
+                            ? single.withForegroundFrom(global)
+                            : single;
+                }
             }
-            return global.resolveFor(key);
+            IconTone base = global.resolveFor(key);
+            if (tuningActive()) {
+                IconBackdrop resolvedBd = resolveBackdrop(key);
+                return tuning.applyTone(key, base, resolvedBd);
+            }
+            return base;
         }
 
         IconBackdrop resolveBackdrop(String key) {
-            return backdrop.applies(key) ? backdrop : null;
+            if (key == null) return null;
+            if (Product.SMARTISAN || !key.startsWith("s/")) {
+                AppearanceRecipe.Entry full = styleOverrides.get(key);
+                if (full != null) {
+                    return (Product.BACKDROP && full.backdrop.isEnabled()) ? full.backdrop : null;
+                }
+            }
+            if (!backdrop.applies(key)) return null;
+            return tuningActive() ? tuning.applyBackdrop(key, backdrop) : backdrop;
         }
 
         boolean hasOverride(String key) {
-            return key != null && overrides.containsKey(key);
+            return key != null && (styleOverrides.containsKey(key) || overrides.containsKey(key));
         }
 
-        int overrideCount() { return overrides.size(); }
-        boolean hasAny() { return !global.isDefault() || (Product.BACKDROP && backdrop.isEnabled()) || !overrides.isEmpty(); }
+        boolean hasFullStyleOverride(String key) {
+            return key != null && styleOverrides.containsKey(key);
+        }
+
+        java.util.List<String> allOverrideKeys() {
+            java.util.List<String> keys = new java.util.ArrayList<>(styleOverrides.size() + overrides.size());
+            keys.addAll(styleOverrides.keySet());
+            for (String k : overrides.keySet()) {
+                if (!styleOverrides.containsKey(k)) keys.add(k);
+            }
+            return keys;
+        }
+
+        String overrideSummary(String key) {
+            AppearanceRecipe.Entry full = styleOverrides.get(key);
+            if (full != null) {
+                boolean hasBd = Product.BACKDROP && full.backdrop.isEnabled();
+                String bd = hasBd ? full.backdrop.styleName() + "底板" : "无底板";
+                String tn = full.tone.summary();
+                if (!hasBd) return "无底板 · " + tn;
+                return "默认".equals(tn) ? bd : bd + " · " + tn;
+            }
+            IconTone t = overrides.get(key);
+            return t == null ? "默认" : t.summary();
+        }
+
+        int overrideCount() { return styleOverrides.size() + overrides.size(); }
+        boolean hasAny() {
+            return !global.isDefault() || (Product.BACKDROP && backdrop.isEnabled())
+                    || !overrides.isEmpty() || !styleOverrides.isEmpty();
+        }
 
         @Override public boolean applies(String key) {
             return resolve(key) != null || resolveBackdrop(key) != null;

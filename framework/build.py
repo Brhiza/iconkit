@@ -129,6 +129,9 @@ def stage(product, work, cache, use_cache, release=False):
     assets = work / 'assets'
     assets.mkdir()
     shutil.copyfile(Path('assets/NOTICE.txt'), assets / 'NOTICE.txt')
+    tuning_path = ROOT / 'assets/glass-icon-tuning.tsv'
+    if product.style == 'glass' and tuning_path.is_file():
+        shutil.copyfile(tuning_path, assets / 'glass-icon-tuning.tsv')
     mat = materialize(ROOT, product, require_complete=(release and not product.on_demand))
     write_staged_assets(mat, assets)
     if mat.is_sparse:
