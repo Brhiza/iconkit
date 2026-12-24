@@ -3792,3 +3792,5 @@ toast_feedback_ncat	com.ncat1.ys	com.salmon.film.main.ui.SplashActivity	反馈 3
 app_anc_aonicardv_papagodv_9b9e77	com.haotek.papago.ui	com.polaroid.carcam.ui.HomeActivity	反馈 1.7.3（maildec25a），目检核实与既有 app_anc_aonicardv_papagodv_9b9e77 同品牌复用
 toast_mail_9e3e73c9be	com.yydwlxqcy02.weilan	com.shiyue.sdk.M9377ChuangYueSplashActivity	反馈 1.3.3（maildec25a），目检核实与既有 toast_mail_9e3e73c9be 同品牌复用
 toast_pilipala	com.guozhigq.pilipala	com.ryanheise.audioservice.AudioServiceActivity	反馈 1.0.21（maildec25a），目检核实与既有 toast_pilipala 同品牌复用
+icon50f5052f	com.midea.ai.appliances	com.midea.meiju.welcome.WelcomeActivityMeiJu	反馈 11.7.16.1，补录既有 feedback_icon 证据（未独立核验 APK 或设备）
+icon6cc8d834	com.hengye.share	com.hengye.share.Launcher	反馈 3.9.6，补录既有 feedback_icon 证据（未独立核验 APK 或设备）
