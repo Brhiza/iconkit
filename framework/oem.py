@@ -4,6 +4,11 @@ import csv
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+if __package__:
+    from .common import COMPONENT_RE, component_package
+else:
+    from common import COMPONENT_RE, component_package
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -56,7 +61,7 @@ def inventory(root):
             continue
         key = node.attrib['drawable']
         component = node.get('component')
-        pkg = node.get('name') or component[14:].split('/')[0]
+        pkg = node.get('name') or component_package(component)
         targets.setdefault(key, set()).add(pkg)
         if use_custom:
             base = aliases[key][0] if key in aliases else key
@@ -66,7 +71,7 @@ def inventory(root):
             ref = preferred.get(pkg + '/' + key, preferred.get(key, ref)) if smartisan else ''
         data.setdefault(pkg, {}).setdefault((base, ref), set())
         if component:
-            data[pkg][base, ref].add(component[14:-1].split('/', 1)[1])
+            data[pkg][base, ref].add(COMPONENT_RE.fullmatch(component)[2])
     if use_custom:
         return catalog, data, custom_variants
     if not smartisan:

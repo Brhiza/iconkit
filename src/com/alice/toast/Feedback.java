@@ -9,7 +9,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
@@ -20,6 +19,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.json.JSONArray;
@@ -147,10 +148,8 @@ final class Feedback {
         try {
             Drawable icon = launcherIcon(pm, component, item);
             if (icon == null) throw new IOException("图标为空");
-            Bitmap bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
+            Bitmap bitmap = LocalIcons.render(icon, 256);
             try {
-                icon.setBounds(0, 0, 256, 256);
-                icon.draw(new Canvas(bitmap));
                 ByteArrayOutputStream bytes = new ByteArrayOutputStream();
                 if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, bytes)) throw new IOException("无法编码图标");
                 return bytes.toByteArray();
@@ -242,12 +241,17 @@ final class Feedback {
     }
 
     static PackResult packZip(Context ctx, String report) throws Exception {
+        return packZip(ctx, report, null);
+    }
+
+    static PackResult packZip(Context ctx, String report, AtomicBoolean cancelled) throws Exception {
         File dir = FeedbackProvider.directory(ctx);
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建缓存目录");
         File[] old = dir.listFiles();
         if (old != null) {
+            long cutoff = System.currentTimeMillis() - 86400000L;
             for (File f : old) {
-                if (f.lastModified() < System.currentTimeMillis() - 7L * 86400000L) f.delete();
+                if (f.lastModified() < cutoff) f.delete();
             }
         }
         File file = File.createTempFile("feedback-", ".zip", dir);
@@ -260,6 +264,9 @@ final class Feedback {
             PackageManager pm = ctx.getPackageManager();
             try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(file))) {
                 for (int i = 0; i < items.length(); i++) {
+                    if ((cancelled != null && cancelled.get()) || Thread.currentThread().isInterrupted()) {
+                        throw new InterruptedIOException("已取消打包反馈");
+                    }
                     JSONObject item = items.getJSONObject(i);
                     ComponentName component = new ComponentName(item.getString("包名"), item.getString("启动类"));
                     byte[] png = readComponentIcon(pm, component, item);
@@ -277,6 +284,9 @@ final class Feedback {
                 }
                 if (redraws != null) {
                     for (int i = 0; i < redraws.length(); i++) {
+                        if ((cancelled != null && cancelled.get()) || Thread.currentThread().isInterrupted()) {
+                            throw new InterruptedIOException("已取消打包反馈");
+                        }
                         JSONObject r = redraws.getJSONObject(i);
                         String pkg = r.optString("包名", "");
                         String cls = r.optString("启动类", "");
@@ -352,9 +362,8 @@ final class Feedback {
             byte[] buf = new byte[32768];
             int n;
             while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-        } finally {
-            file.delete();
         }
+        file.delete();
         Updates.requested(ctx);
     }
 }

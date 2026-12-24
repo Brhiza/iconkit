@@ -153,7 +153,7 @@ internal fun AppearanceLiveDock(
             Spacer(Modifier.height(8.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(44.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -637,32 +637,15 @@ private fun AppearanceEditorContent(
 
                 if (expandedAdvanced) {
                     BackdropSectionTitle("前景质感")
-                    BackdropSlider("不透明度", tone.fgOpacity, IconTone.DEFAULT_FG_OPACITY, IconTone.MIN_FG_OPACITY..IconTone.MAX_FG_OPACITY) {
-                        updateTone(tone.copy(fgOpacity = it))
-                    }
-                    if (displayedFgStyle != IconTone.FG_ORIGINAL) {
-                        BackdropSlider("材质融合", tone.fgTint, IconTone.DEFAULT_FG_TINT) {
-                            updateTone(tone.copy(fgTint = it))
-                        }
-                    }
-                    BackdropSlider("立体浮雕", tone.fgEmboss, 0) {
-                        updateTone(tone.copy(fgEmboss = it))
-                    }
-                    BackdropSlider("品牌辉光", tone.fgGlow, 0) {
-                        updateTone(tone.copy(fgGlow = it))
-                    }
+                    ForegroundFxSliders(
+                        tone = tone,
+                        backdrop = backdrop,
+                        hasPlate = hasPlate,
+                        showOpacity = true,
+                        tintLabel = "材质融合",
+                        onChange = ::updateTone,
+                    )
                     val resolvedShadow = tone.resolvedFgShadow(backdrop)
-                    val defaultShadow = if (hasPlate) IconBackdrop.defaultFgShadow(backdrop.style) else 0
-                    ToneSliderRow(
-                        "前景投影",
-                        "$resolvedShadow%",
-                        resolvedShadow.toFloat(),
-                        0f..100f,
-                        defaultShadow.toFloat(),
-                    ) { value ->
-                        val next = value.roundToInt()
-                        updateTone(tone.copy(fgShadow = if (hasPlate && next == defaultShadow) IconTone.FG_SHADOW_AUTO else next))
-                    }
                     if (!hasPlate && (resolvedShadow > 0 || tone.fgEmboss > 0)) {
                         ToneSliderRow(
                             "光向角度",
