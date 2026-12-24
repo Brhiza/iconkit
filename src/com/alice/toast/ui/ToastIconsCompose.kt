@@ -562,3 +562,11 @@ fun ToastChevronUpIcon(size: Dp = 16.dp, tint: Color = OrangeTheme.colors.textSe
         }
         drawPath(p, color, style = st)
     }
+
+@Composable
+fun ToastInfoIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
+    VectorGlyph(size, tint) { u, color, st ->
+        drawCircle(color, 8.4f * u, Offset(12f * u, 12f * u), style = st)
+        drawLine(color, Offset(12f * u, 11f * u), Offset(12f * u, 16.2f * u), st.width, StrokeCap.Round)
+        drawCircle(color, 1.1f * u, Offset(12f * u, 7.8f * u))
+    }

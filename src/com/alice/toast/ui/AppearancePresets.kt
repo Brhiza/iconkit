@@ -455,7 +455,15 @@ internal fun ToneSliderRow(
             .height(42.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OrangeText(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, modifier = Modifier.width(56.dp))
+        OrangeText(
+            label,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.textPrimary,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.width(64.dp),
+        )
         OrangeSlider(
             value = value,
             onValueChange = onChange,
