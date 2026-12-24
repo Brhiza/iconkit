@@ -1,6 +1,7 @@
 package com.alice.toast
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.orange.core.motion.orangeOverScroll
@@ -66,9 +68,12 @@ internal fun SingleToneSheet(state: ToastAppState) {
             previewTone
         }
     }
-    val refKey = remember(state.library, target.key) {
-        state.sampleToastKeys(4).firstOrNull { it != target.key } ?: target.key
+    val refCandidates = remember(state.library, state.apps, target.key) {
+        state.singleToneReferenceKeys(target.key)
     }
+    var refIndex by remember(target.key) { mutableIntStateOf(0) }
+    val refKey = refCandidates[refIndex % refCandidates.size]
+    val canCycleRef = refCandidates.size > 1
 
     OrangeBottomSheet(
         visible = true,
@@ -91,7 +96,14 @@ internal fun SingleToneSheet(state: ToastAppState) {
                     .padding(vertical = 14.dp, horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(G2RoundedCornerShape(12.dp))
+                        .then(if (canCycleRef) Modifier.clickable { refIndex = (refIndex + 1) % refCandidates.size } else Modifier)
+                        .padding(vertical = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     ToastIconImage(
                         state.iconLoader,
                         refKey,
@@ -101,10 +113,12 @@ internal fun SingleToneSheet(state: ToastAppState) {
                     )
                     Spacer(Modifier.height(6.dp))
                     OrangeText(
-                        "参考（全局）",
+                        if (canCycleRef) "${state.labelForKey(refKey)} · 换参照" else "参考（全局）",
                         fontSize = 11.sp,
                         color = if (singleDarkText) Color(0xFFD7D9DF) else LIGHT_STAGE_SECONDARY,
                         style = if (singleGlassWall) GlassWallpaperLabelStyle else androidx.compose.ui.text.TextStyle.Default,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Box(modifier = Modifier.width(1.dp).height(68.dp).background(if (singleDarkText) Color(0x33FFFFFF) else Color(0x22000000)))
