@@ -50,6 +50,8 @@ class NewPackTest(unittest.TestCase):
             manifest = (target / 'AndroidManifest.xml').read_text(encoding='utf-8')
             self.assertIn('android:theme="@style/AppTheme"', manifest)
             self.assertIn('android.permission.REQUEST_DELETE_PACKAGES', manifest)
+            self.assertIn('android.permission.QUERY_ALL_PACKAGES', manifest)
+            self.assertIn('vivo.intent.component.LAUNCHER', manifest)
             self.assertIn('com.alice.toast.neon.custom', manifest)
             self.assertIn('com.teslacoilsw.launcher.THEME', manifest)
             self.assertIn('org.adw.launcher.THEMES', manifest)
