@@ -48,7 +48,6 @@ internal object PreviewWallpaper {
             FileOutputStream(tmp).use { out ->
                 if (!decoded.compress(Bitmap.CompressFormat.JPEG, 90, out)) throw IOException("encode failed")
             }
-            if (target.exists()) target.delete()
             ok = tmp.renameTo(target)
             if (!ok) {
                 tmp.copyTo(target, overwrite = true)
@@ -71,12 +70,6 @@ internal object PreviewWallpaper {
         } catch (_: Exception) {
             null
         }
-    }
-
-    fun clearCustom(context: Context) {
-        try {
-            customFile(context).delete()
-        } catch (_: Exception) {}
     }
 
     fun readSystemColors(context: Context): Brush {
@@ -115,7 +108,6 @@ internal object PreviewWallpaper {
         val h = bitmap.height
         if (w < 4 || h < 4) return emptyList()
         val grid = 24
-        val buckets = IntArray(12)
         val sumR = LongArray(12)
         val sumG = LongArray(12)
         val sumB = LongArray(12)
@@ -142,7 +134,6 @@ internal object PreviewWallpaper {
                 if (hsv[1] < 0.18f || hsv[2] < 0.16f) continue
                 val bucket = ((hsv[0] / 30f).toInt()).coerceIn(0, 11)
                 val weight = ((hsv[1] * 100f) * (0.4f + 0.6f * hsv[2])).toLong().coerceAtLeast(1L)
-                buckets[bucket]++
                 sumR[bucket] += r * weight
                 sumG[bucket] += g * weight
                 sumB[bucket] += b * weight

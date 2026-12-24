@@ -4,16 +4,18 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+import java.util.zip.CRC32;
+import java.util.zip.CheckedOutputStream;
 
 /** Lightweight complete vendor theme shells containing static icons for reliable local import and mix-match. */
 public final class ThemeArchive {
-    private static final long MIB = 1024L * 1024L;
-    public static final String DEFAULT_COLOR_EDITOR_VERSION = "16000";
+    public static final String DEFAULT_COLOR_EDITOR_VERSION = ThemeVendorRules.DEFAULT_COLOR_EDITOR_VERSION;
     private static final Pattern VALID_NAME = Pattern.compile("[a-zA-Z0-9_$]+(\\.[a-zA-Z0-9_$]+)*");
     private static final Pattern EDITOR_VERSION = Pattern.compile("[0-9]{4,6}");
-    private static final String ENGINE_VERSION = "12.0.0";
+    private static final String ENGINE_VERSION = ThemeVendorRules.ENGINE_VERSION;
     private static final byte[] EMPTY_ZIP = new byte[]{
             0x50, 0x4B, 0x05, 0x06,
             0x00, 0x00, 0x00, 0x00,
@@ -22,157 +24,20 @@ public final class ThemeArchive {
             0x00, 0x00, 0x00, 0x00,
             0x00, 0x00
     };
-    private static final String[][] HYPEROS_ALIASES = new String[][]{
-            {"com.android.contacts.activities.TwelveKeyDialer", "com.android.contacts.TwelveKeyDialer"},
-            {"com.android.contacts.activities.TwelveKeyDialer", "com.android.phone"},
-            {"com.android.contacts.activities.TwelveKeyDialer", "com.android.providers.contacts.CallLogProvider"},
-            {"com.android.contacts", "com.android.providers.contacts"},
-            {"com.miui.weather2", "com.miui.weather"},
-            {"com.miui.gallery", "com.android.gallery"},
-            {"com.android.gallery3d", "com.cooliris.media"},
-            {"com.xiaomi.market", "com.miui.supermarket"},
-            {"com.wali.miui.networkassistant", "com.android.monitor"},
-            {"com.xiaomi.scanner", "com.miui.barcodescanner"},
-            {"com.miui.calculator", "com.android.calculator2"},
-            {"com.xiaomi.misettings", "com.android.settings"},
-            {"com.miui.themestore", "com.android.thememanager"},
-            {"com.android.thememanager", "com.miui.themestore"},
-            {"com.miui.securitymanager", "com.miui.securitycenter"},
-            {"com.android.browser", "com.mi.globalbrowser"},
-            {"com.android.providers.downloads.ui", "com.android.providers.downloads"},
-            {"com.android.calendar", "com.android.providers.calendar"},
-            {"com.miui.fm", "com.miui.fmradio"},
-            {"com.miui.findmy", "com.xiaomi.finddevice"},
-            {"com.miui.findmy", "com.xiaomi.xmsf.FindDevice"},
-            {"com.miui.cloudservice", "com.miui.micloudsync"},
-            {"com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"},
-            {"com.miui.password", "com.miui.passwords"}
-    };
-    private static final String[][] HUAWEI_HONOR_ALIASES = new String[][]{
-            {"com.android.contacts", "com.huawei.contacts"},
-            {"com.android.contacts", "com.hihonor.contacts"},
-            {"com.huawei.contacts", "com.hihonor.contacts"},
-            {"com.huawei.browser", "com.honor.browser"},
-            {"com.honor.browser", "com.hihonor.android.browser"},
-            {"com.honor.browser", "com.hihonor.baidu.browser"},
-            {"com.huawei.browser", "com.hihonor.android.browser"},
-            {"com.huawei.browser", "com.hihonor.baidu.browser"},
-            {"com.hihonor.android.totemweather", "com.hihonor.android.totemweatherapp"},
-            {"com.huawei.android.totemweather", "com.hihonor.android.totemweatherapp"},
-            {"com.huawei.himovie", "com.hihonor.video"},
-            {"com.huawei.himovie", "com.huawei.himovie.overseas"},
-            {"com.huawei.music", "com.hihonor.music"},
-            {"com.huawei.gamebox", "com.huawei.gamecenter"},
-            {"com.huawei.hwireader", "com.huawei.hwread.dz"},
-            {"com.huawei.hwireader", "com.huawei.hwread.al"},
-            {"com.huawei.hwireader", "com.huawei.hwread.dznew"},
-            {"com.huawei.hwireader", "com.hihonor.dz.reader"},
-            {"com.huawei.hwsearch", "com.huawei.search"},
-            {"com.huawei.hwsearch", "com.hihonor.search"},
-            {"com.huawei.mirror", "com.android.hwmirror"},
-            {"com.hihonor.mirror", "com.android.hwmirror"},
-            {"com.huawei.android.findmyphone", "com.hihonor.findmydevice"},
-            {"com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"},
-            {"com.huawei.fans", "com.honor.club"},
-            {"com.huawei.ar.measure", "com.hihonor.ar.measure"}
-    };
-    private static final String[][] VIVO_ALIASES = new String[][]{
-            {"com.android.bbkcalculator", "com.bbk.calculator"},
-            {"com.vivo.calculator", "com.bbk.calculator"},
-            {"com.android.notes", "com.vivo.notes"},
-            {"com.android.VideoPlayer", "com.vivo.video"},
-            {"com.vivo.space", "com.vivo.tips"}
-    };
-    private static final String[][] COLOROS_ALIASES = new String[][]{
-            {"com.heytap.themestore", "com.nearme.themespace"},
-            {"com.heytap.market", "com.oppo.market"},
-            {"com.coloros.weather2", "com.coloros.weather"},
-            {"com.coloros.weather2", "com.oneplus.weather"},
-            {"com.heytap.yoli", "com.coloros.video"},
-            {"com.coloros.soundrecorder", "com.oneplus.soundrecorder"},
-            {"com.oplus.games", "com.coloros.gamespace"},
-            {"com.oplus.games", "com.oplus.gamespace"},
-            {"com.oplus.games", "com.oneplus.gamespace"},
-            {"com.oplus.games", "com.coloros.gamespaceui"},
-            {"com.coloros.gamespace", "com.coloros.gamespaceui"},
-            {"com.android.dialer", "com.android.phone"},
-            {"com.android.contacts", "com.android.providers.contacts"},
-            {"com.coloros.calendar", "com.android.providers.calendar"}
-    };
-
-    private static final class SystemFallback {
-        final String target;
-        final String drawableId;
-        final boolean alwaysEmit;
-
-        SystemFallback(String target, String drawableId, boolean alwaysEmit) {
-            this.target = target;
-            this.drawableId = drawableId;
-            this.alwaysEmit = alwaysEmit;
-        }
-    }
-
-    private static final SystemFallback[] HYPEROS_FALLBACKS = new SystemFallback[]{
-            new SystemFallback("status_bar_toggle_lock", "icon8ac90cfc", true),
-            new SystemFallback("status_bar_toggle_lock_on", "icon8ac90cfc", true),
-            new SystemFallback("com.android.thememanager", "icon9f79cdd9", false),
-            new SystemFallback("com.miui.themestore", "icon9f79cdd9", false),
-            new SystemFallback("com.miui.calculator", "icon3c302a2d", false),
-            new SystemFallback("com.miui.calculator.go", "icon3c302a2d", false),
-            new SystemFallback("com.miui.video", "iconb516c70f", false),
-            new SystemFallback("com.miui.videoplayer", "iconb516c70f", false),
-            new SystemFallback("com.mi.android.globalFileexplorer", "icon4bd10688", false),
-            new SystemFallback("com.android.quicksearchbox", "iconf42174db", false),
-            new SystemFallback("com.miui.voiceassist", "toast_mail_2d7da5df00", false),
-            new SystemFallback("com.miui.cloudservice", "icon891a20f7", false),
-            new SystemFallback("com.xiaomi.gamecenter", "iconfe909574", false)
-    };
-    private static final SystemFallback[] HUAWEI_HONOR_FALLBACKS = new SystemFallback[]{
-            new SystemFallback("com.hihonor.email", "iconbd864817", false),
-            new SystemFallback("com.huawei.hinote", "icon10af872e", false),
-            new SystemFallback("com.huawei.hwsearch", "iconf42174db", false),
-            new SystemFallback("com.hihonor.search", "iconf42174db", false),
-            new SystemFallback("com.hihonor.wallet", "icon8af3ce61", false),
-            new SystemFallback("com.huawei.health", "icon9722ce79", false),
-            new SystemFallback("com.huawei.gameassistant", "iconfe909574", false),
-            new SystemFallback("com.huawei.hwireader", "icon51cde75c", false),
-            new SystemFallback("com.hihonor.video", "iconb516c70f", false),
-            new SystemFallback("com.hihonor.music", "iconeb4af34d", false),
-            new SystemFallback("com.huawei.gamebox", "iconfe909574", false),
-            new SystemFallback("com.hihonor.gamecenter", "iconfe909574", false),
-            new SystemFallback("com.huawei.ar.measure", "icon9c1e1240", false),
-            new SystemFallback("com.hihonor.ar.measure", "icon9c1e1240", false)
-    };
-    private static final SystemFallback[] VIVO_FALLBACKS = new SystemFallback[]{
-            new SystemFallback("com.vivo.globalsearch", "iconf42174db", false),
-            new SystemFallback("com.vivo.gamespace", "iconfe909574", false),
-            new SystemFallback("com.bbk.calculator", "icon3c302a2d", false),
-            new SystemFallback("com.vivo.video", "iconb516c70f", false)
-    };
-    private static final SystemFallback[] COLOROS_FALLBACKS = new SystemFallback[]{
-            new SystemFallback("com.android.contacts", "icon051c2cc1", false),
-            new SystemFallback("com.android.dialer", "icon55084832", false),
-            new SystemFallback("com.android.mms", "icon7eaca9fc", false),
-            new SystemFallback("com.android.browser", "iconb3978f8a", false),
-            new SystemFallback("com.android.email", "iconbd864817", false),
-            new SystemFallback("com.android.gallery3d", "icon1755db2a", false),
-            new SystemFallback("com.coloros.soundrecorder", "iconf77dd4e4", false),
-            new SystemFallback("com.heytap.smarthome", "icon2ac7d03b", false),
-            new SystemFallback("com.coloros.gamespace", "iconfe909574", false),
-            new SystemFallback("com.oplus.gamespace", "iconfe909574", false),
-            new SystemFallback("com.oneplus.gamespace", "iconfe909574", false),
-            new SystemFallback("com.heytap.quicksearchbox", "iconf42174db", false),
-            new SystemFallback("com.nearme.themespace", "icon9f79cdd9", false),
-            new SystemFallback("com.coloros.gamespaceui", "iconfe909574", false),
-            new SystemFallback("com.coloros.findmyphone", "iconb9f239d6", false),
-            new SystemFallback("com.oneplus.market", "toast_app_market", false)
-    };
     private static final String MIUI_TRANSFORM_CONFIG =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             + "<IconTransform>\n"
             + "  <Config name=\"SupportLayerIcon\" value=\"false\"/>\n"
             + "  <Config name=\"UseDynamicIcon\" value=\"false\"/>\n"
             + "  <Config name=\"ConfigIconMask\" value=\"M100 63.2218C100 73.8128 100 79.1083 98.1974 84.809C95.9321 91.0327 91.0295 95.9353 84.8058 98.2006C79.7827 99.7891 75.0686 99.9776 66.7731 100H50H33.2269C24.9314 99.9776 20.2173 99.7891 15.1942 98.2006C8.97051 95.9353 4.06795 91.0327 1.80256 84.809C0 79.1083 0 73.8128 0 63.2218V50V36.7782C0 26.1872 0 20.8917 1.80256 15.191C4.06795 8.96731 8.97051 4.06474 15.1942 1.79936C20.2173 0.210897 24.9314 0.0224359 33.2269 0H50H66.7731C75.0686 0.0224359 79.7827 0.210897 84.8058 1.79936C91.0295 4.06474 95.9321 8.96731 98.1974 15.191C100 20.8917 100 26.1872 100 36.7782V50V63.2218Z\"/>\n"
+            + "  <PointsMapping>\n"
+            + "    <Point fromX=\"0.0\" fromY=\"0.0\" toX=\"9.0\" toY=\"9.0\"/>\n"
+            + "    <Point fromX=\"0.0\" fromY=\"90.0\" toX=\"9.0\" toY=\"81.0\"/>\n"
+            + "    <Point fromX=\"90.0\" fromY=\"90.0\" toX=\"81.0\" toY=\"81.0\"/>\n"
+            + "    <Point fromX=\"90.0\" fromY=\"0.0\" toX=\"81.0\" toY=\"9.0\"/>\n"
+            + "  </PointsMapping>\n"
+            + "  <OverridedIrregularContentWidth value=\"54dp\"/>\n"
+            + "  <OverridedIrregularContentHeight value=\"54dp\"/>\n"
             + "</IconTransform>\n";
     private static final String HUAWEI_UNLOCK =
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
@@ -183,8 +48,8 @@ public final class ThemeArchive {
     private static final String VIVO_ICONSIZE =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             + "<ICONSIZE>\n"
-            + "  <width>52</width>\n"
-            + "  <height>52</height>\n"
+            + "  <width>63</width>\n"
+            + "  <height>63</height>\n"
             + "  <leftoffset>0</leftoffset>\n"
             + "  <topoffset>0</topoffset>\n"
             + "  <foldericonwidth>46</foldericonwidth>\n"
@@ -193,8 +58,40 @@ public final class ThemeArchive {
             + "  <folderpreviewrow>3</folderpreviewrow>\n"
             + "  <folderpreviewpadding>0</folderpreviewpadding>\n"
             + "  <version>1</version>\n"
+            + "  <supporticonraduischange>1</supporticonraduischange>\n"
+            + "  <variableiconradiusthemenum>1</variableiconradiusthemenum>\n"
+            + "  <defaultvariableiconradius>48</defaultvariableiconradius>\n"
+            + "  <variableiconminradius>12</variableiconminradius>\n"
+            + "  <variableiconmaxradius>99</variableiconmaxradius>\n"
+            + "  <roundiconradius>99</roundiconradius>\n"
             + "  <folder_color>#80f7f7f7</folder_color>\n"
+            + "  <originostheme>1</originostheme>\n"
             + "</ICONSIZE>\n";
+    private static final String VIVO_ICONSIZE_XXXHDPI =
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            + "<ICONSIZE>\n"
+            + "  <width>52</width>\n"
+            + "  <height>52</height>\n"
+            + "  <leftoffset>0</leftoffset>\n"
+            + "  <topoffset>0</topoffset>\n"
+            + "  <foldericonwidth>42</foldericonwidth>\n"
+            + "  <foldericonheight>42</foldericonheight>\n"
+            + "  <folderpreviewcolumn>3</folderpreviewcolumn>\n"
+            + "  <folderpreviewrow>3</folderpreviewrow>\n"
+            + "  <folderpreviewpadding>0</folderpreviewpadding>\n"
+            + "  <version>1</version>\n"
+            + "  <supporticonraduischange>1</supporticonraduischange>\n"
+            + "  <variableiconradiusthemenum>1</variableiconradiusthemenum>\n"
+            + "  <defaultvariableiconradius>66</defaultvariableiconradius>\n"
+            + "  <variableiconminradius>12</variableiconminradius>\n"
+            + "  <variableiconmaxradius>132</variableiconmaxradius>\n"
+            + "  <roundiconradius>132</roundiconradius>\n"
+            + "  <shape>1</shape>\n"
+            + "  <folder_color>#80f7f7f7</folder_color>\n"
+            + "  <originostheme>1</originostheme>\n"
+            + "</ICONSIZE>\n";
+
+    private static final long MIB = 1024L * 1024L;
 
     public enum Format {
         ITZ("itz", "icons/"),
@@ -217,30 +114,17 @@ public final class ThemeArchive {
 
         public boolean vivo() { return this == ITZ || this == ITZ_COMPAT; }
         public boolean magisk() { return this == MAGISK || this == MAGISK_VIVO; }
-        public int canvas() { return (this == ITZ || this == MAGISK_VIVO) ? 320 : (this == MTZ || this == MAGISK) ? 256 : 192; }
-        public int inset() { return (this == ITZ || this == MAGISK_VIVO) ? 34 : this == HNT ? 10 : 0; }
+        public int canvas() { return ThemeVendorRules.canvas(this); }
+        public int inset() { return ThemeVendorRules.inset(this); }
         public boolean supportsActivityNames() { return this == HWT || this == HNT || vivo() || this == MTZ || magisk(); }
         boolean nested() { return !vivo() && this != ZIP; }
 
         public long maxBytes() {
-            switch (this) {
-                case HNT: return 96L * MIB;
-                case HWT: return 192L * MIB;
-                case ITZ:
-                case ITZ_COMPAT:
-                case MTZ:
-                case COLOR: return 240L * MIB;
-                case ZIP:
-                case MAGISK:
-                case MAGISK_VIVO:
-                default: return Long.MAX_VALUE;
-            }
+            return ThemeVendorRules.maxBytes(this);
         }
 
         public int maxIcons() {
-            if (vivo()) return 2000;
-            if (this == ZIP) return Integer.MAX_VALUE;
-            return 18000;
+            return ThemeVendorRules.maxIcons(this);
         }
     }
 
@@ -250,6 +134,7 @@ public final class ThemeArchive {
         default void wallpaper(int w, int h, boolean lock, boolean png, OutputStream out) throws IOException {
             preview(lock ? 1 : 0, 3, 6, w, h, png, out);
         }
+        default void prepareBatch(List<String> keys) throws IOException {}
     }
 
     public static final class Result {
@@ -507,70 +392,15 @@ public final class ThemeArchive {
     }
 
     private static String[][] vendorAliases(Format format) {
-        switch (format) {
-            case MTZ:
-            case MAGISK:
-                return HYPEROS_ALIASES;
-            case HWT:
-            case HNT:
-                return HUAWEI_HONOR_ALIASES;
-            case ITZ:
-            case ITZ_COMPAT:
-            case MAGISK_VIVO:
-                return VIVO_ALIASES;
-            case COLOR:
-                return COLOROS_ALIASES;
-            default:
-                return null;
-        }
+        return ThemeVendorRules.aliases(format);
     }
 
-    private static SystemFallback[] vendorFallbacks(Format format) {
-        switch (format) {
-            case MTZ:
-            case MAGISK:
-                return HYPEROS_FALLBACKS;
-            case HWT:
-            case HNT:
-                return HUAWEI_HONOR_FALLBACKS;
-            case ITZ:
-            case ITZ_COMPAT:
-            case MAGISK_VIVO:
-                return VIVO_FALLBACKS;
-            case COLOR:
-                return COLOROS_FALLBACKS;
-            default:
-                return null;
-        }
+    private static ThemeVendorRules.SystemFallback[] vendorFallbacks(Format format) {
+        return ThemeVendorRules.fallbacks(format);
     }
 
     public static boolean isVendorSystemKey(Format format, String key) {
-        if (key == null) return false;
-        switch (format) {
-            case MTZ:
-            case MAGISK:
-                return key.startsWith("com.miui.") || key.startsWith("com.xiaomi.")
-                        || key.startsWith("com.mi.") || key.startsWith("com.wali.miui.")
-                        || key.startsWith("status_bar_toggle_") || key.startsWith("com.android.");
-            case HWT:
-            case HNT:
-                return key.startsWith("com.huawei.") || key.startsWith("com.hihonor.")
-                        || key.startsWith("com.honor.") || key.equals("com.example.android.notepad")
-                        || key.startsWith("com.android.");
-            case ITZ:
-            case ITZ_COMPAT:
-            case MAGISK_VIVO:
-                return key.startsWith("com.vivo.") || key.startsWith("com.bbk.")
-                        || key.startsWith("com.iqoo.") || key.startsWith("com.android.");
-            case COLOR:
-                return key.startsWith("com.coloros.") || key.startsWith("com.oplus.")
-                        || key.startsWith("com.oppo.") || key.startsWith("com.oneplus.")
-                        || key.startsWith("com.heytap.") || key.startsWith("com.nearme.")
-                        || key.startsWith("com.realme.") || key.startsWith("com.finshell.")
-                        || key.startsWith("com.android.");
-            default:
-                return false;
-        }
+        return ThemeVendorRules.isVendorSystemKey(format, key);
     }
 
     public static LinkedHashMap<String, String> supplementSystemSlots(
@@ -579,7 +409,7 @@ public final class ThemeArchive {
             Function<String, String> resolveAvailableDrawable,
             Set<String> installedPackages) {
         LinkedHashMap<String, String> out = new LinkedHashMap<>(icons);
-        SystemFallback[] rules = vendorFallbacks(format);
+        ThemeVendorRules.SystemFallback[] rules = vendorFallbacks(format);
         if (rules == null || resolveAvailableDrawable == null) {
             return out;
         }
@@ -587,7 +417,7 @@ public final class ThemeArchive {
         for (String key : out.keySet()) {
             existingLower.add(key.toLowerCase(Locale.ROOT));
         }
-        for (SystemFallback rule : rules) {
+        for (ThemeVendorRules.SystemFallback rule : rules) {
             String lower = rule.target.toLowerCase(Locale.ROOT);
             if (existingLower.contains(lower)) {
                 continue;
@@ -788,8 +618,66 @@ public final class ThemeArchive {
                 : File.createTempFile("toast-" + tag + "-", ".zip", tempDir);
     }
 
+    private static boolean flushIconBatch(ThemeZip z, Format format,
+                                          List<Map.Entry<String, String>> pending,
+                                          List<String> batchKeys, Renderer renderer,
+                                          ByteArrayOutputStream buffer, StringBuilder index,
+                                          Map<String, String> colorKeyToFile,
+                                          long iconByteCap, BooleanSupplier cancelled,
+                                          int[] counters) throws IOException {
+        if (pending.isEmpty()) return false;
+        if (!batchKeys.isEmpty()) {
+            renderer.prepareBatch(batchKeys);
+        }
+        boolean hitByteLimit = false;
+        for (Map.Entry<String, String> item : pending) {
+            if (cancelled != null && cancelled.getAsBoolean()) {
+                throw new InterruptedIOException("已取消导出");
+            }
+            if (hitByteLimit) {
+                counters[2]++;
+                continue;
+            }
+            String itemName = item.getKey();
+            String drawableKey = item.getValue();
+            if (format == Format.COLOR) {
+                String sharedFile = colorKeyToFile.get(drawableKey);
+                if (sharedFile != null) {
+                    index.append("  <icon name=\"").append(sharedFile).append("\" package=\"").append(itemName).append("\"/>\n");
+                    counters[0]++;
+                    continue;
+                }
+            }
+            String file = format == Format.COLOR ? "icon_" + (colorKeyToFile.size() + 1) + ".png" : itemName + ".png";
+            String path = format.prefix + file;
+            buffer.reset();
+            renderer.icon(drawableKey, buffer);
+            byte[] png = buffer.toByteArray();
+            long projected = z.size() + png.length + 128L + path.getBytes(StandardCharsets.UTF_8).length * 2L;
+            if (iconByteCap != Long.MAX_VALUE && projected > iconByteCap) {
+                hitByteLimit = true;
+                counters[2]++;
+                continue;
+            }
+            if (!z.putBytes(path, png, false)) {
+                hitByteLimit = true;
+                counters[2]++;
+                continue;
+            }
+            if (format == Format.COLOR) {
+                colorKeyToFile.put(drawableKey, file);
+                index.append("  <icon name=\"").append(file).append("\" package=\"").append(itemName).append("\"/>\n");
+            }
+            counters[0]++;
+        }
+        pending.clear();
+        batchKeys.clear();
+        return hitByteLimit;
+    }
+
     private static int[] writeIcons(ThemeZip z, Format format, Map<String, String> icons,
-                                    Renderer renderer, long maxArchiveBytes) throws IOException {
+                                    Renderer renderer, long maxArchiveBytes,
+                                    BooleanSupplier cancelled) throws IOException {
         int maxIcons = format.maxIcons();
         long xmlReserve = format == Format.COLOR
                 ? Math.min(2L * MIB, 65536L + icons.size() * 128L)
@@ -798,54 +686,56 @@ public final class ThemeArchive {
                 ? Long.MAX_VALUE
                 : Math.max(0L, maxArchiveBytes - xmlReserve);
         Set<String> seenLower = new HashSet<>();
+        Map<String, String> colorKeyToFile = format == Format.COLOR ? new HashMap<>() : null;
         StringBuilder index = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iconinfo>\n");
         ByteArrayOutputStream buffer = new ByteArrayOutputStream(32768);
-        int written = 0;
-        int caseSkipped = 0;
-        int limitSkipped = 0;
+        int[] counters = new int[3]; // written, caseSkipped, limitSkipped
         boolean hitLimit = false;
+        List<Map.Entry<String, String>> pending = new ArrayList<>(12);
+        List<String> batchKeys = new ArrayList<>(12);
         for (Map.Entry<String, String> entry : icons.entrySet()) {
+            if (cancelled != null && cancelled.getAsBoolean()) {
+                throw new InterruptedIOException("已取消导出");
+            }
             String name = entry.getKey();
             if (!VALID_NAME.matcher(name).matches()) {
                 throw new IOException("无法使用此包名导出主题");
             }
-            if (hitLimit || written >= maxIcons) {
+            if (hitLimit || counters[0] + pending.size() >= maxIcons) {
                 hitLimit = true;
-                limitSkipped++;
+                counters[2]++;
                 continue;
             }
             String lower = name.toLowerCase(Locale.ROOT);
             if (!seenLower.add(lower)) {
-                caseSkipped++;
+                counters[1]++;
                 continue;
             }
-            String file = format == Format.COLOR ? "icon_" + (written + 1) + ".png" : name + ".png";
-            String path = format.prefix + file;
-            buffer.reset();
-            renderer.icon(entry.getValue(), buffer);
-            byte[] png = buffer.toByteArray();
-            long projected = z.size() + png.length + 128L + path.getBytes(StandardCharsets.UTF_8).length * 2L;
-            if (iconByteCap != Long.MAX_VALUE && projected > iconByteCap) {
-                hitLimit = true;
-                limitSkipped++;
-                continue;
+            pending.add(entry);
+            if (colorKeyToFile == null || !colorKeyToFile.containsKey(entry.getValue())) {
+                batchKeys.add(entry.getValue());
             }
-            if (!z.putBytes(path, png, false)) {
-                hitLimit = true;
-                limitSkipped++;
-                continue;
+            if (pending.size() >= 12) {
+                hitLimit = flushIconBatch(z, format, pending, batchKeys, renderer, buffer, index,
+                        colorKeyToFile, iconByteCap, cancelled, counters);
             }
-            if (format == Format.COLOR) {
-                index.append("  <icon name=\"").append(file).append("\" package=\"").append(name).append("\"/>\n");
+        }
+        if (!pending.isEmpty()) {
+            if (hitLimit && counters[0] >= maxIcons) {
+                counters[2] += pending.size();
+                pending.clear();
+                batchKeys.clear();
+            } else {
+                flushIconBatch(z, format, pending, batchKeys, renderer, buffer, index,
+                        colorKeyToFile, iconByteCap, cancelled, counters);
             }
-            written++;
         }
         if (format == Format.COLOR) {
             requirePutBytes(z, "allApps.xml", index.append("</iconinfo>\n").toString().getBytes(StandardCharsets.UTF_8), true);
         } else if (format == Format.MTZ || format.magisk()) {
             requirePutBytes(z, "transform_config.xml", MIUI_TRANSFORM_CONFIG.getBytes(StandardCharsets.UTF_8), true);
         }
-        return new int[]{written, caseSkipped, limitSkipped};
+        return counters;
     }
 
     private static void requirePutBytes(ThemeZip z, String path, byte[] data, boolean compress) throws IOException {
@@ -870,6 +760,13 @@ public final class ThemeArchive {
     public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
                                String author, String version, String colorEditorVersion, Map<String, String> icons,
                                Renderer renderer, File tempDir) throws IOException {
+        return write(destination, format, name, asciiTitle, author, version,
+                colorEditorVersion, icons, renderer, tempDir, null);
+    }
+
+    public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
+                               String author, String version, String colorEditorVersion, Map<String, String> icons,
+                               Renderer renderer, File tempDir, BooleanSupplier cancelled) throws IOException {
         if (icons.isEmpty()) {
             throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
         }
@@ -878,6 +775,7 @@ public final class ThemeArchive {
         File iconsTmp = null;
         File wallTmp = null;
         ThemeZip outer = new ThemeZip(destination);
+        outer.setCancelled(cancelled);
         try {
             outer.setLimits(Integer.MAX_VALUE, format.maxBytes());
             if (format == Format.HWT || format == Format.HNT) {
@@ -903,7 +801,11 @@ public final class ThemeArchive {
                 requirePutBytes(outer, "themeInfo.xml",
                         metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
                 wallTmp = tempZip(tempDir, "wall");
-                ThemeZip wz = new ThemeZip(new FileOutputStream(wallTmp));
+                CRC32 wallCrc = new CRC32();
+                CheckedOutputStream wallChecked = new CheckedOutputStream(
+                        new BufferedOutputStream(new FileOutputStream(wallTmp), 65536), wallCrc);
+                ThemeZip wz = new ThemeZip(wallChecked);
+                wz.setCancelled(cancelled);
                 try {
                     requirePutBytes(wz, "res/drawable-xxhdpi/oppo_default_wallpaper.jpg",
                             renderWallpaper(renderer, 1080, 2400, false, false), false);
@@ -916,7 +818,7 @@ public final class ThemeArchive {
                 } finally {
                     wz.close();
                 }
-                if (!outer.putFile("wallpaper", wallTmp, false)) {
+                if (!outer.putFileWithCrc("wallpaper", wallTmp, wallCrc.getValue(), wallTmp.length(), false)) {
                     throw new IOException("主题包容量已达厂商上限，无法写入核心文件：wallpaper");
                 }
                 requirePutBytes(outer, "picture/res/drawable-xxhdpi/preview_lock.png",
@@ -950,6 +852,8 @@ public final class ThemeArchive {
                 requirePutBytes(outer, "wallpaper/default_lock_wallpaper.jpg", lockWall, false);
                 requirePutBytes(outer, "launcher/iconsize.xml",
                         VIVO_ICONSIZE.getBytes(StandardCharsets.UTF_8), true);
+                requirePutBytes(outer, "launcher/xxxhdpi/iconsize.xml",
+                        VIVO_ICONSIZE_XXXHDPI.getBytes(StandardCharsets.UTF_8), true);
                 requirePutBytes(outer, "preview/preview_launcher_0.jpg",
                         renderPreview(renderer, 0, 4, 8, 1080, 2376, false), false);
                 requirePutBytes(outer, "preview/preview_lockscreen_0.jpg", lockWall, false);
@@ -979,10 +883,14 @@ public final class ThemeArchive {
                         ? Long.MAX_VALUE
                         : Math.max(0L, format.maxBytes() - outer.size() - 4096L);
                 iconsTmp = tempZip(tempDir, "icons");
-                ThemeZip inner = new ThemeZip(new FileOutputStream(iconsTmp));
+                CRC32 iconsCrc = new CRC32();
+                CheckedOutputStream iconsChecked = new CheckedOutputStream(
+                        new BufferedOutputStream(new FileOutputStream(iconsTmp), 65536), iconsCrc);
+                ThemeZip inner = new ThemeZip(iconsChecked);
+                inner.setCancelled(cancelled);
                 try {
                     inner.setLimits(Integer.MAX_VALUE, remaining);
-                    stats = writeIcons(inner, format, effectiveIcons, renderer, remaining);
+                    stats = writeIcons(inner, format, effectiveIcons, renderer, remaining, cancelled);
                     if (stats[0] == 0) {
                         throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
                     }
@@ -993,11 +901,11 @@ public final class ThemeArchive {
                 } finally {
                     inner.close();
                 }
-                if (!outer.putFile("icons", iconsTmp, false)) {
+                if (!outer.putFileWithCrc("icons", iconsTmp, iconsCrc.getValue(), iconsTmp.length(), false)) {
                     throw new IOException("导出主题包超过厂商单包容量上限，请选择「仅本机应用」重试");
                 }
             } else {
-                stats = writeIcons(outer, format, effectiveIcons, renderer, format.maxBytes());
+                stats = writeIcons(outer, format, effectiveIcons, renderer, format.maxBytes(), cancelled);
                 if (stats[0] == 0) {
                     throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
                 }

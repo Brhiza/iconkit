@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,8 +29,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -130,7 +135,7 @@ internal fun ExportActionBar(
                 OrangeLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             } else {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -396,17 +401,29 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
     var mode by remember(target.id) { mutableStateOf(LibraryMode.ORIGINAL) }
 
     val availableModes = state.availableLibraryModes
-    val q = query.trim().lowercase(Locale.ROOT)
+    val debouncedQuery by produceState(initialValue = query, key1 = query) {
+        if (query.isNotEmpty()) delay(150L)
+        value = query
+    }
+    val q = debouncedQuery.trim().lowercase(Locale.ROOT)
     val labelLower = target.label.lowercase(Locale.ROOT)
 
-    val icons = remember(state.library, mode, q, state.favVersion) {
-        val raw = state.library.filter { icon ->
-            state.inLibraryMode(icon, mode) && (q.isEmpty() || icon.keywords.contains(q))
-        }
-        val sorted = if (q.isNotEmpty()) raw.sortedBy { it.searchRank(q) } else raw
-        if (mode != LibraryMode.SMARTISAN) sorted else {
-            val seen = HashSet<String>()
-            sorted.filter { seen.add(it.original) }
+    val icons by produceState<List<ToastIconEntry>>(
+        initialValue = emptyList(),
+        state.library,
+        mode,
+        q,
+        state.favVersion,
+    ) {
+        value = withContext(Dispatchers.Default) {
+            val raw = state.library.filter { icon ->
+                state.inLibraryMode(icon, mode) && (q.isEmpty() || icon.keywords.contains(q))
+            }
+            val sorted = if (q.isNotEmpty()) raw.sortedBy { it.searchRank(q) } else raw
+            if (mode != LibraryMode.SMARTISAN) sorted else {
+                val seen = HashSet<String>()
+                sorted.filter { seen.add(it.original) }
+            }
         }
     }
 
@@ -546,10 +563,11 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
         } else {
             val gridContent: @Composable () -> Unit = {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(4),
+                    columns = GridCells.Adaptive(minSize = 72.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(320.dp)
+                        .heightIn(min = 180.dp, max = 380.dp)
+                        .imePadding()
                         .orangeOverScroll(),
                     contentPadding = PaddingValues(horizontal = if (useGlassWall) 6.dp else 0.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -557,7 +575,14 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
                 ) {
                     items(icons, key = { "pk_${mode}_${it.id}_${it.original}" }) { icon ->
                         val isOrig = state.isOriginalForMode(icon, mode)
-                        val key = if (isOrig && icon.original.isNotEmpty()) "s/${icon.original}" else "t/${icon.id}"
+                        val series = if (isOrig || mode == LibraryMode.GENERIC || state.enabledSeries.isEmpty()) null else {
+                            state.seriesIcons.entryFor(icon.id)?.takeIf { it.seriesId in state.enabledSeries }
+                        }
+                        val key = when {
+                            isOrig && icon.original.isNotEmpty() -> "s/${icon.original}"
+                            series != null -> "r/${series.targetId}"
+                            else -> "t/${icon.id}"
+                        }
                         Column(
                             modifier = Modifier
                                 .clip(G2RoundedCornerShape(12.dp))
@@ -750,7 +775,7 @@ internal fun AssignToAppSheet(state: ToastAppState) {
             }
             else -> {
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth().height(320.dp).orangeOverScroll(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 380.dp).imePadding().orangeOverScroll(),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     contentPadding = PaddingValues(bottom = 8.dp),
                 ) {

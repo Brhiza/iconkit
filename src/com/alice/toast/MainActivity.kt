@@ -20,6 +20,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -42,6 +47,33 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 
+class ToastAppViewModel(application: android.app.Application) : AndroidViewModel(application) {
+    private var holder: ToastAppState? = null
+    private var initialized = false
+
+    internal fun obtain(picking: Boolean): ToastAppState {
+        val current = holder
+        if (current != null && current.picking == picking) return current
+        current?.shutdown()
+        return ToastAppState(getApplication(), picking).also {
+            holder = it
+            initialized = false
+        }
+    }
+
+    fun markBootstrapped(): Boolean {
+        if (initialized) return false
+        initialized = true
+        return true
+    }
+
+    override fun onCleared() {
+        holder?.shutdown()
+        holder = null
+        super.onCleared()
+    }
+}
+
 class MainActivity : ComponentActivity() {
     private lateinit var appState: ToastAppState
 
@@ -53,13 +85,16 @@ class MainActivity : ComponentActivity() {
             "org.adw.launcher.icons.ACTION_PICK_ICON" == action ||
             "com.phonemetra.turbo.launcher.icons.ACTION_PICK_ICON" == action
 
-        appState = ToastAppState(this, picking)
+        val vm = ViewModelProvider(this, ViewModelProvider.AndroidViewModelFactory.getInstance(application))[ToastAppViewModel::class.java]
+        appState = vm.obtain(picking)
         savedInstanceState?.let { appState.restorePendingState(it) }
-        appState.loadLibraryAsync()
-        if (!picking) {
-            appState.ensureAppsLoaded()
-            appState.loadCustomWallpaperAsync()
-            appState.refreshSystemWallpaperColors()
+        if (vm.markBootstrapped()) {
+            appState.loadLibraryAsync()
+            if (!picking) {
+                appState.ensureAppsLoaded()
+                appState.loadCustomWallpaperAsync()
+                appState.refreshSystemWallpaperColors()
+            }
         }
 
         setContent {
@@ -118,31 +153,36 @@ class MainActivity : ComponentActivity() {
             val onPickLauncherIcon: (ToastIconEntry) -> Unit = { icon ->
                 val key = appState.libraryPreviewKey(icon)
                 appState.iconLoader.execute {
-                    val bmp = appState.iconLoader.loadFullSync(key)
+                    val bmp = appState.iconLoader.loadBaseFullSync(key)
+                    if (bmp == null) {
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed) appState.toast("图标读取失败，请重新安装完整版本")
+                        }
+                        return@execute
+                    }
+                    val profile = IconTone.Profile.load(this@MainActivity)
+                    val active = profile.resolve(key)
+                    val bg = profile.resolveBackdrop(key)
+                    val regionSpec = if (key.startsWith("r/")) RegionSeries.parseSynthetic(key.substring(2)) else null
+                    val processed = if (active != null || bg != null) IconTone.applyBitmap(bmp, active, bg) else null
+                    val badged = if (regionSpec != null) RegionBadge.apply(processed ?: bmp, regionSpec.badge) else null
+                    val finalSrc = badged ?: processed ?: bmp
+                    val scaled = Bitmap.createScaledBitmap(finalSrc, 192, 192, true)
+                    if (badged != null && badged !== scaled) badged.recycle()
+                    if (processed != null && processed !== badged && processed !== scaled) processed.recycle()
                     runOnUiThread {
-                        if (isFinishing || isDestroyed) return@runOnUiThread
-                        if (bmp == null) {
-                            appState.toast("图标读取失败，请重新安装完整版本")
+                        if (isFinishing || isDestroyed) {
+                            if (scaled !== bmp) scaled.recycle()
                             return@runOnUiThread
                         }
-                        val profile = IconTone.Profile.load(this@MainActivity)
-                        val active = profile.resolve(key)
-                        val bg = profile.resolveBackdrop(key)
-                        val processed = if (active != null || bg != null) IconTone.applyBitmap(bmp, active, bg) else null
-                        var scaled: Bitmap? = null
-                        try {
-                            scaled = Bitmap.createScaledBitmap(processed ?: bmp, 192, 192, true)
-                            val uri = Uri.parse("content://$packageName.icons/$key")
-                            setResult(
-                                RESULT_OK,
-                                Intent().setDataAndType(uri, "image/png")
-                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    .putExtra("icon", scaled),
-                            )
-                            finish()
-                        } finally {
-                            if (processed != null && processed !== scaled) processed.recycle()
-                        }
+                        val uri = Uri.parse("content://$packageName.icons/$key")
+                        setResult(
+                            RESULT_OK,
+                            Intent().setDataAndType(uri, "image/png")
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                .putExtra("icon", scaled),
+                        )
+                        finish()
                     }
                 }
             }
@@ -264,9 +304,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    val useLiveWallpaper by remember { derivedStateOf { appState.liveSystemWallpaperActive } }
                     OrangeScaffold(
                         modifier = Modifier.fillMaxSize(),
-                        containerColor = if (appState.liveSystemWallpaperActive) Color.Transparent else OrangeTheme.colors.pageBackground,
+                        containerColor = if (useLiveWallpaper) Color.Transparent else OrangeTheme.colors.pageBackground,
                         contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
                         bottomBar = {
                             if (appState.activeSubPage == null) {
@@ -481,7 +522,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (::appState.isInitialized) appState.shutdown()
+        // ToastAppState lifecycle is owned by ToastAppViewModel so configuration changes never abort exports.
         super.onDestroy()
     }
 

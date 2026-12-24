@@ -83,6 +83,9 @@ final class GlassIconTuning {
         if (key.startsWith("t/")) {
             return byIconId.get(key.substring(2));
         }
+        if (key.startsWith("r/series_")) {
+            return byIconId.get(key.substring("r/series_".length()));
+        }
         if (key.indexOf('/') < 0) {
             return byIconId.get(key);
         }

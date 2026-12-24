@@ -11,9 +11,13 @@ from io import BytesIO
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile, ZIP_STORED, ZipFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "framework"))
+from theme_vendors import REQUIRED_FILES, VENDORS, format_max_bytes
 
 try:
     from PIL import Image
@@ -28,139 +32,17 @@ COLOR_SKIP_EXACT = {"themeInfo.xml", "themeinfo.xml"}
 COLOR_SKIP_PREFIX = ("picture/", "previews/", "descriptions/", "resources/")
 COLOR_VER_RE = re.compile(r"^(.*)_(\d{2,3})$")
 
-HYPEROS_ALIASES = (
-    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.contacts.TwelveKeyDialer"),
-    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.phone"),
-    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.providers.contacts.CallLogProvider"),
-    ("com.android.contacts", "com.android.providers.contacts"),
-    ("com.miui.weather2", "com.miui.weather"),
-    ("com.miui.gallery", "com.android.gallery"),
-    ("com.android.gallery3d", "com.cooliris.media"),
-    ("com.xiaomi.market", "com.miui.supermarket"),
-    ("com.wali.miui.networkassistant", "com.android.monitor"),
-    ("com.xiaomi.scanner", "com.miui.barcodescanner"),
-    ("com.miui.calculator", "com.android.calculator2"),
-    ("com.xiaomi.misettings", "com.android.settings"),
-    ("com.miui.themestore", "com.android.thememanager"),
-    ("com.android.thememanager", "com.miui.themestore"),
-    ("com.miui.securitymanager", "com.miui.securitycenter"),
-    ("com.android.browser", "com.mi.globalbrowser"),
-    ("com.android.providers.downloads.ui", "com.android.providers.downloads"),
-    ("com.android.calendar", "com.android.providers.calendar"),
-    ("com.miui.fm", "com.miui.fmradio"),
-    ("com.miui.findmy", "com.xiaomi.finddevice"),
-    ("com.miui.findmy", "com.xiaomi.xmsf.FindDevice"),
-    ("com.miui.cloudservice", "com.miui.micloudsync"),
-    ("com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"),
-    ("com.miui.password", "com.miui.passwords"),
-)
+HYPEROS_ALIASES = tuple(tuple(p) for p in VENDORS["hyperos"]["aliases"])
+HUAWEI_HONOR_ALIASES = tuple(tuple(p) for p in VENDORS["huawei_honor"]["aliases"])
+VIVO_ALIASES = tuple(tuple(p) for p in VENDORS["vivo"]["aliases"])
+COLOROS_ALIASES = tuple(tuple(p) for p in VENDORS["coloros"]["aliases"])
 
-HUAWEI_HONOR_ALIASES = (
-    ("com.android.contacts", "com.huawei.contacts"),
-    ("com.android.contacts", "com.hihonor.contacts"),
-    ("com.huawei.contacts", "com.hihonor.contacts"),
-    ("com.huawei.browser", "com.honor.browser"),
-    ("com.honor.browser", "com.hihonor.android.browser"),
-    ("com.honor.browser", "com.hihonor.baidu.browser"),
-    ("com.huawei.browser", "com.hihonor.android.browser"),
-    ("com.huawei.browser", "com.hihonor.baidu.browser"),
-    ("com.hihonor.android.totemweather", "com.hihonor.android.totemweatherapp"),
-    ("com.huawei.android.totemweather", "com.hihonor.android.totemweatherapp"),
-    ("com.huawei.himovie", "com.hihonor.video"),
-    ("com.huawei.himovie", "com.huawei.himovie.overseas"),
-    ("com.huawei.music", "com.hihonor.music"),
-    ("com.huawei.gamebox", "com.huawei.gamecenter"),
-    ("com.huawei.hwireader", "com.huawei.hwread.dz"),
-    ("com.huawei.hwireader", "com.huawei.hwread.al"),
-    ("com.huawei.hwireader", "com.huawei.hwread.dznew"),
-    ("com.huawei.hwireader", "com.hihonor.dz.reader"),
-    ("com.huawei.hwsearch", "com.huawei.search"),
-    ("com.huawei.hwsearch", "com.hihonor.search"),
-    ("com.huawei.mirror", "com.android.hwmirror"),
-    ("com.hihonor.mirror", "com.android.hwmirror"),
-    ("com.huawei.android.findmyphone", "com.hihonor.findmydevice"),
-    ("com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"),
-    ("com.huawei.fans", "com.honor.club"),
-    ("com.huawei.ar.measure", "com.hihonor.ar.measure"),
-)
-
-VIVO_ALIASES = (
-    ("com.android.bbkcalculator", "com.bbk.calculator"),
-    ("com.vivo.calculator", "com.bbk.calculator"),
-    ("com.android.notes", "com.vivo.notes"),
-    ("com.android.VideoPlayer", "com.vivo.video"),
-    ("com.vivo.space", "com.vivo.tips"),
-)
-
-COLOROS_ALIASES = (
-    ("com.heytap.themestore", "com.nearme.themespace"),
-    ("com.heytap.market", "com.oppo.market"),
-    ("com.coloros.weather2", "com.coloros.weather"),
-    ("com.coloros.weather2", "com.oneplus.weather"),
-    ("com.heytap.yoli", "com.coloros.video"),
-    ("com.coloros.soundrecorder", "com.oneplus.soundrecorder"),
-    ("com.oplus.games", "com.coloros.gamespace"),
-    ("com.oplus.games", "com.oplus.gamespace"),
-    ("com.oplus.games", "com.oneplus.gamespace"),
-    ("com.oplus.games", "com.coloros.gamespaceui"),
-    ("com.coloros.gamespace", "com.coloros.gamespaceui"),
-    ("com.android.dialer", "com.android.phone"),
-    ("com.android.contacts", "com.android.providers.contacts"),
-    ("com.coloros.calendar", "com.android.providers.calendar"),
-)
-
-FORMAT_MAX_BYTES = {
-    "itz": 240 * MIB,
-    "mtz": 240 * MIB,
-    "hwt": 192 * MIB,
-    "hnt": 96 * MIB,
-    "theme": 240 * MIB,
-    "magisk": None,
-}
-
-HWT_HNT_REQUIRED = (
-    "wallpaper/home_wallpaper_0.jpg",
-    "wallpaper/unlock_wallpaper_0.jpg",
-    "unlock/theme.xml",
-    "preview/cover.jpg",
-    "preview/preview_icons_0.jpg",
-    "preview/preview_widget_1.jpg",
-    "preview/preview_land_icons_0.jpg",
-    "preview/preview_land_unlock_0.jpg",
-    "preview/preview_land_widget_0.jpg",
-)
-
-MTZ_REQUIRED = (
-    "wallpaper/default_wallpaper.jpg",
-    "wallpaper/default_lock_wallpaper.jpg",
-    "preview/preview_icons_0.jpg",
-    "preview/preview_launcher_0.jpg",
-    "preview/en_US_icons_0.jpg",
-    "preview/en_US_launcher_0.jpg",
-    "preview/preview_lockscreen_0.jpg",
-    "com.miui.home",
-)
-
-ITZ_REQUIRED = (
-    "wallpaper/default_wallpaper.jpg",
-    "wallpaper/default_lock_wallpaper.jpg",
-    "launcher/iconsize.xml",
-    "preview/preview_launcher_0.jpg",
-    "preview/preview_lockscreen_0.jpg",
-    "preview/preview_launcher_1.png",
-    "thumb/thumb_0.png",
-    "thumbnail.png",
-)
-
-MAGISK_REQUIRED = (
-    "META-INF/com/google/android/updater-script",
-    "META-INF/com/google/android/update-binary",
-    "module.prop",
-    "customize.sh",
-    "post-fs-data.sh",
-    "uninstall.sh",
-    "icons",
-)
+FORMAT_MAX_BYTES = format_max_bytes()
+HWT_HNT_REQUIRED = REQUIRED_FILES["hwt_hnt"]
+MTZ_REQUIRED = REQUIRED_FILES["mtz"]
+ITZ_REQUIRED = REQUIRED_FILES["itz"]
+COLOR_REQUIRED = REQUIRED_FILES["color"]
+MAGISK_REQUIRED = REQUIRED_FILES["magisk"]
 
 
 def detect_format(path: Path, explicit: str | None = None) -> str:
@@ -230,6 +112,24 @@ def _check_zip_container(zf: ZipFile, label: str, errors: list[str]) -> list[str
             errors.append(f"[{label}] 包含 Data Descriptor 标志（bit 3）：{name}")
         if info.create_system != 0:
             errors.append(f"[{label}] 非 DOS/FAT 来源（create_system={info.create_system}）：{name}")
+        if zf.fp is not None:
+            try:
+                pos = zf.fp.tell()
+                zf.fp.seek(info.header_offset)
+                lfh = zf.fp.read(30)
+                zf.fp.seek(pos)
+                if len(lfh) == 30 and lfh[:4] == b"PK\x03\x04":
+                    lfh_flags, lfh_method, lfh_crc, lfh_csize, lfh_size = struct.unpack(
+                        "<HHIII", lfh[6:10] + lfh[14:26]
+                    )
+                    if (lfh_flags & 0x08) != 0:
+                        errors.append(f"[{label}] LFH 包含 Data Descriptor 标志（bit 3）：{name}")
+                    if (lfh_flags != info.flag_bits or lfh_method != info.compress_type
+                            or lfh_crc != info.CRC or lfh_csize != info.compress_size
+                            or lfh_size != info.file_size):
+                        errors.append(f"[{label}] LFH 与中央目录头不一致：{name}")
+            except OSError:
+                pass
         expected_attr = 0x10 if is_dir else 0x20
         if info.external_attr != expected_attr:
             errors.append(f"[{label}] DOS 属性异常（{info.external_attr:#x} != {expected_attr:#x}）：{name}")
@@ -286,6 +186,15 @@ def _open_nested(outer: ZipFile, name: str, label: str, errors: list[str]) -> Zi
     return zf
 
 
+def _png_size(raw: bytes) -> tuple[int, int] | None:
+    if len(raw) >= 24 and raw[:8] == b"\x89PNG\r\n\x1a\n" and raw[12:16] == b"IHDR":
+        return struct.unpack(">II", raw[16:24])
+    if Image is not None:
+        with Image.open(BytesIO(raw)) as im:
+            return im.size
+    return None
+
+
 def _check_image_size(zf: ZipFile, name: str, expected: tuple[int, int], label: str, warnings: list[str]):
     if Image is None or name not in zf.namelist():
         return
@@ -338,6 +247,10 @@ def _audit_color(outer: ZipFile, names: list[str], label: str, device_color_edit
         errors.append(f"[{label}] 存在未在 <packageInfo> 声明的模块：{', '.join(undeclared)}")
     if ghost:
         errors.append(f"[{label}] <packageInfo> 声明了不存在的幽灵模块：{', '.join(ghost)}")
+    name_set = set(names)
+    for req in COLOR_REQUIRED:
+        if req not in name_set:
+            errors.append(f"[{label}] 缺少必备预览文件：{req}")
 
     wall = _open_nested(outer, "wallpaper", label, errors)
     if wall is not None:
@@ -356,6 +269,7 @@ def _audit_color(outer: ZipFile, names: list[str], label: str, device_color_edit
             inames = set(icons.namelist())
             prefix = "res/drawable-xxhdpi/"
             pngs = {n for n in inames if n.startswith(prefix) and n.endswith(".png") and "/" not in n[len(prefix):]}
+            metrics["unique_pngs"] = len(pngs)
             metrics["icons"] = len(pngs)
             if not pngs:
                 errors.append(f"[{label}:icons] 未找到 {prefix}*.png 图标")
@@ -363,10 +277,14 @@ def _audit_color(outer: ZipFile, names: list[str], label: str, device_color_edit
             if idx is not None:
                 if idx.tag != "iconinfo":
                     errors.append(f"[{label}:icons] allApps.xml 根节点非法：{idx.tag}")
+                metrics["icons"] = len(idx)
                 referenced = {prefix + (el.attrib.get("name") or "") for el in idx}
                 missing = sorted(referenced - pngs)
                 if missing:
                     errors.append(f"[{label}:icons] allApps.xml 引用了不存在的 PNG（前 5 项）：{', '.join(missing[:5])}")
+                orphans = sorted(pngs - referenced)
+                if orphans:
+                    warnings.append(f"[{label}:icons] 存在 {len(orphans)} 个未被 allApps.xml 引用的孤立 PNG（前 5 项）：{', '.join(orphans[:5])}")
                 pkgs_lower = {el.attrib["package"].lower() for el in idx if el.attrib.get("package")}
                 _check_vendor_aliases(pkgs_lower, COLOROS_ALIASES, "ColorOS", f"{label}:icons", warnings)
 
@@ -395,6 +313,8 @@ def _audit_itz(outer: ZipFile, names: list[str], label: str, errors: list[str], 
             errors.append(f"[{label}] 缺少必备文件：{req}")
     if "launcher/iconsize.xml" in name_set:
         _parse_xml(outer, "launcher/iconsize.xml", label, errors)
+    if "launcher/xxxhdpi/iconsize.xml" in name_set:
+        _parse_xml(outer, "launcher/xxxhdpi/iconsize.xml", label, errors)
     pngs = [n for n in names if n.startswith("icons/") and n.endswith(".png") and "/" not in n[len("icons/"):]]
     metrics["icons"] = len(pngs)
     if not pngs:
@@ -545,13 +465,12 @@ def _audit_magisk(outer: ZipFile, names: list[str], label: str, errors: list[str
             metrics["icons"] = len(pngs)
             if not pngs:
                 errors.append(f"[{label}:icons] 未找到 {prefix}*.png 图标")
-            elif Image is not None:
-                with Image.open(BytesIO(icons.read(pngs[0]))) as im:
-                    if im.size == (320, 320):
-                        if len(pngs) < 2000:
-                            _check_vendor_aliases(_png_stems_lower(pngs), VIVO_ALIASES, "vivo", f"{label}:icons", warnings)
-                    else:
-                        _check_hyperos_aliases(pngs, f"{label}:icons", warnings)
+            else:
+                size = _png_size(icons.read(pngs[0]))
+                if size == (320, 320):
+                    _check_vendor_aliases(_png_stems_lower(pngs), VIVO_ALIASES, "vivo", f"{label}:icons", warnings)
+                else:
+                    _check_hyperos_aliases(pngs, f"{label}:icons", warnings)
 
 
 def audit_theme(path: Path, fmt: str | None = None, device_color_editor: str | None = None) -> dict:

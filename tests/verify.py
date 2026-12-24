@@ -10,12 +10,13 @@ import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'framework'))
-from common import parse_appfilter, read_tsv, sdk_tools
+from common import component_package, parse_appfilter, read_tsv, sdk_tools
 from pack_data import materialize
 from product import Product
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--graded-dir', type=Path, help='复用当次构建已生成的校色目录（仍抽样重算核对）')
+parser.add_argument('--smartisan-norm-dir', type=Path, help='复用当次构建已生成的归一化原版 PNG 目录（抽样核对）')
 parser.add_argument('apks', nargs='+')
 cli = parser.parse_args()
 
@@ -79,9 +80,15 @@ for path in cli.apks:
         assert z.read('assets/search-aliases.tsv') == _tsv_bytes(mat.search_aliases_rows), 'search-aliases.tsv'
         if mat.series_rows:
             assert z.read('assets/series-icons.tsv') == _tsv_bytes(mat.series_rows), 'series-icons.tsv'
-            for row in mat.series_rows:
-                target_id = row[3]
+            expected_series = {row[3] for row in mat.series_rows}
+            for target_id in expected_series:
                 assert (f'assets/series/{target_id}.webp' in names) or (f'assets/series/{target_id}.png' in names), f'APK 缺少系列图标 {target_id}'
+            if not product.grade and (assets / 'series').is_dir():
+                subprocess.run([sys.executable, '-c',
+                    'import sys; sys.path.insert(0, "framework"); from icon_resources import verify; '
+                    'verify(sys.argv[1], __import__("pathlib").Path(sys.argv[2]), apk_prefix="assets/series/", expected_stems=set(sys.argv[3].split()))',
+                    str(Path(path).resolve()), str((assets / 'series').resolve()), ' '.join(sorted(expected_series))],
+                    cwd=root, check=True)
         if mat.region_series_rows:
             assert 'assets/region-series.tsv' in names, 'APK 缺少 assets/region-series.tsv'
             assert z.read('assets/region-series.tsv') == _tsv_bytes(mat.region_series_rows), 'region-series.tsv 不一致'
@@ -92,30 +99,43 @@ for path in cli.apks:
             actual_pref = dict(line.split('\t') for line in z.read('assets/official-preferred.tsv').decode('utf-8').splitlines() if line)
             assert actual_pref == mat.official_preferred, 'official-preferred.tsv 不一致'
             assert searchable == mat.smartisan_refs, '原版存在手选不可见的资源'
-            apk_sm = {n[len('assets/smartisan/'):-4] for n in names if n.startswith('assets/smartisan/') and n.endswith('.png')}
+            apk_sm = {
+                Path(n).stem for n in names
+                if n.startswith('assets/smartisan/') and '/' not in n[len('assets/smartisan/'):] and n.endswith(('.png', '.webp'))
+            }
             assert apk_sm == mat.smartisan_refs, 'APK assets/smartisan/ 与预期集合不一致'
             assert product.originals_copyright in z.read('assets/NOTICE.txt').decode('utf-8')
             if product.has_custom_originals():
-                for ref in mat.smartisan_refs:
-                    assert z.read('assets/smartisan/' + ref + '.png') == (assets / 'smartisan' / (ref + '.png')).read_bytes()
+                import icon_resources
+                icon_resources.verify(Path(path).resolve(), assets / 'smartisan',
+                                      apk_prefix='assets/smartisan/', expected_stems=mat.smartisan_refs)
+            elif cli.smartisan_norm_dir is not None:
+                import icon_resources
+                import originals_scale
+                sorted_refs = sorted(mat.smartisan_refs)
+                step = max(1, len(sorted_refs) // 31)
+                for ref in sorted_refs[::step][:32]:
+                    expected = originals_scale.normalize_bytes((assets / 'smartisan' / (ref + '.png')).read_bytes(), product.style)
+                    actual = (cli.smartisan_norm_dir / (ref + '.png')).read_bytes()
+                    assert actual == expected, f'归一化原版缓存抽样不一致：{ref}'
+                icon_resources.verify(Path(path).resolve(), cli.smartisan_norm_dir.resolve(),
+                                      apk_prefix='assets/smartisan/', expected_stems=mat.smartisan_refs)
             else:
                 from concurrent.futures import ThreadPoolExecutor
+                import icon_resources
                 import originals_scale
 
-                sm_pairs = [(ref, z.read('assets/smartisan/' + ref + '.png')) for ref in sorted(mat.smartisan_refs)]
-
-                def _check_norm(item):
-                    ref, actual = item
-                    expected = originals_scale.normalize_bytes(
-                        (assets / 'smartisan' / (ref + '.png')).read_bytes(), product.style
-                    )
-                    if actual != expected:
-                        return ref
-                    return None
-
-                with ThreadPoolExecutor(max_workers=8) as pool:
-                    bad_norm = [r for r in pool.map(_check_norm, sm_pairs) if r]
-                assert not bad_norm, f'APK 归一化原版图标不一致：{bad_norm[:5]}'
+                with tempfile.TemporaryDirectory() as norm_tmp:
+                    norm_dir = Path(norm_tmp)
+                    def _write_norm(ref):
+                        expected = originals_scale.normalize_bytes(
+                            (assets / 'smartisan' / (ref + '.png')).read_bytes(), product.style
+                        )
+                        (norm_dir / (ref + '.png')).write_bytes(expected)
+                    with ThreadPoolExecutor(max_workers=8) as pool:
+                        list(pool.map(_write_norm, sorted(mat.smartisan_refs)))
+                    icon_resources.verify(Path(path).resolve(), norm_dir,
+                                          apk_prefix='assets/smartisan/', expected_stems=mat.smartisan_refs)
         elif product.smartisan:
             assert 'assets/official-variants.tsv' in names
             assert 'assets/official-preferred.tsv' in names
@@ -221,11 +241,11 @@ assert len(components) == len(master_doc.findall('item')), '启动组件重复'
 assert len(packages) == len(master_doc.findall('package')), '包名默认映射重复'
 declared = {(pkg, key) for key, _, _, pkgs, _ in master_rows for pkg in pkgs.split()}
 mapped = {(pkg, bases.get(key, key)) for pkg, key in packages.items()}
-mapped.update((component[14:].split('/')[0], bases.get(key, key)) for component, key in components.items())
+mapped.update((component_package(component), bases.get(key, key)) for component, key in components.items())
 assert declared == mapped, ('主目录与实际映射不一致', sorted(declared ^ mapped)[:10])
 no_launcher = {r.split('\t')[0] for r in (assets / 'no-launcher.tsv').read_text(encoding='utf-8').splitlines() if r}
 pending = {r.split('\t')[0] for r in mat.master_package_only if r}
-exact = {c[14:].split('/')[0] for c in components}
+exact = {component_package(c) for c in components}
 assert not pending & no_launcher and pending | no_launcher == packages.keys() - exact
 assert {'1.3.0', '1.4.0', '1.4.1'} <= hist_by_tag.keys()
 evidence_rows = [(i, p, a, n) for r in hist_rows for i, p, a, n, tag in [r] if tag != '1.2.0']
