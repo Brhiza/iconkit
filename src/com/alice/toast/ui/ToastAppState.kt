@@ -1127,7 +1127,16 @@ internal class ToastAppState(
             if (hsv[2] < 0.72f) hsv[2] = 0.84f
             android.graphics.Color.HSVToColor(hsv)
         }
+        val secondary = wallpaperPaletteColors.getOrNull(1) ?: brightColor
         when {
+            curTone.colorHarmony == IconTone.HARMONY_WALLPAPER -> {
+                updateToneDraft(
+                    curTone.copy(
+                        fgCustomColor = primary,
+                        colorHarmonyStrength = if (curTone.colorHarmonyStrength < 20) 65 else curTone.colorHarmonyStrength,
+                    ),
+                )
+            }
             !curBackdrop.hasPlate() -> {
                 updateToneDraft(
                     curTone.copy(
@@ -1145,6 +1154,7 @@ internal class ToastAppState(
                     curBackdrop.copy(
                         glassTint = IconBackdrop.GLASS_TINT_CUSTOM,
                         customColor = primary,
+                        secondaryColor = if (curBackdrop.dualColorPlate) secondary else curBackdrop.secondaryColor,
                         fillOpacity = if (curBackdrop.fillOpacity < 26) 36 else curBackdrop.fillOpacity,
                     ),
                 )
@@ -1160,6 +1170,7 @@ internal class ToastAppState(
                     curBackdrop.copy(
                         glassTint = IconBackdrop.GLASS_TINT_CUSTOM,
                         customColor = brightColor,
+                        secondaryColor = if (curBackdrop.dualColorPlate) secondary else curBackdrop.secondaryColor,
                         ambientGlow = curBackdrop.ambientGlow.coerceAtLeast(68),
                         fillOpacity = curBackdrop.fillOpacity.coerceAtLeast(24),
                     ),

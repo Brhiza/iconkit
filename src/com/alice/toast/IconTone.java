@@ -30,17 +30,30 @@ final class IconTone implements PackWriter.Transform {
     static final int FG_MONO_WHITE = 4;
     static final int FG_MONO_CHARCOAL = 5;
     static final int FG_MONO_CUSTOM = 6;
+    static final int FG_OUTLINE_BRAND = 7;
+    static final int FG_OUTLINE_WHITE = 8;
+    static final int FG_OUTLINE_CUSTOM = 9;
+    static final int FG_DUOTONE = 10;
+
+    static final int HARMONY_NONE = 0;
+    static final int HARMONY_FILM = 1;
+    static final int HARMONY_MORANDI = 2;
+    static final int HARMONY_WARM_AUTUMN = 3;
+    static final int HARMONY_CYBER_COOL = 4;
+    static final int HARMONY_WALLPAPER = 5;
 
     static final int MIN_FG_OPACITY = 25, MAX_FG_OPACITY = 100, DEFAULT_FG_OPACITY = 100;
     static final int DEFAULT_FG_TINT = 50;
     static final int FG_SHADOW_AUTO = -1;
     static final int DEFAULT_FG_LIGHT_ANGLE = 315;
     static final int DEFAULT_FG_CUSTOM_COLOR = 0xFF3B6DF6;
+    static final int DEFAULT_FG_SECONDARY_COLOR = 0xFF8B5CF6;
 
     static final IconTone DEFAULT = new IconTone(0, 0, 100, 0);
 
     final int brightness, warmth, saturation, contrast, scale;
-    final int fgStyle, fgCustomColor, fgOpacity, fgTint, fgEmboss, fgGlow, fgShadow, fgLightAngle;
+    final int fgStyle, fgCustomColor, fgSecondaryColor, fgOpacity, fgTint, fgEmboss, fgGlow, fgShadow, fgLightAngle;
+    final int colorHarmony, colorHarmonyStrength;
     final ColorMatrix colorMatrix;
     final ColorMatrixColorFilter filter;
     final boolean official, local;
@@ -58,6 +71,15 @@ final class IconTone implements PackWriter.Transform {
     IconTone(int brightness, int warmth, int saturation, int contrast, int scale, boolean official, boolean local,
              int fgStyle, int fgCustomColor, int fgOpacity, int fgTint,
              int fgEmboss, int fgGlow, int fgShadow, int fgLightAngle) {
+        this(brightness, warmth, saturation, contrast, scale, official, local,
+                fgStyle, fgCustomColor, fgOpacity, fgTint, fgEmboss, fgGlow, fgShadow, fgLightAngle,
+                DEFAULT_FG_SECONDARY_COLOR, HARMONY_NONE, 0);
+    }
+
+    IconTone(int brightness, int warmth, int saturation, int contrast, int scale, boolean official, boolean local,
+             int fgStyle, int fgCustomColor, int fgOpacity, int fgTint,
+             int fgEmboss, int fgGlow, int fgShadow, int fgLightAngle,
+             int fgSecondaryColor, int colorHarmony, int colorHarmonyStrength) {
         this.official = official;
         this.local = local;
         this.brightness = limit(brightness, -30, 30);
@@ -65,14 +87,17 @@ final class IconTone implements PackWriter.Transform {
         this.saturation = limit(saturation, 0, 160);
         this.contrast = limit(contrast, -30, 30);
         this.scale = limit(scale, MIN_SCALE, MAX_SCALE);
-        this.fgStyle = limit(fgStyle, FG_AUTO, FG_MONO_CUSTOM);
+        this.fgStyle = limit(fgStyle, FG_AUTO, FG_DUOTONE);
         this.fgCustomColor = (fgCustomColor & 0x00FFFFFF) | 0xFF000000;
+        this.fgSecondaryColor = (fgSecondaryColor & 0x00FFFFFF) | 0xFF000000;
         this.fgOpacity = limit(fgOpacity, MIN_FG_OPACITY, MAX_FG_OPACITY);
         this.fgTint = limit(fgTint, 0, 100);
         this.fgEmboss = limit(fgEmboss, 0, 100);
         this.fgGlow = limit(fgGlow, 0, 100);
         this.fgShadow = fgShadow < 0 ? FG_SHADOW_AUTO : limit(fgShadow, 0, 100);
         this.fgLightAngle = ((fgLightAngle % 360) + 360) % 360;
+        this.colorHarmony = limit(colorHarmony, HARMONY_NONE, HARMONY_WALLPAPER);
+        this.colorHarmonyStrength = limit(colorHarmonyStrength, 0, 100);
         ColorMatrix matrix = new ColorMatrix();
         matrix.setSaturation(this.saturation / 100f);
         float gain = 1 + this.contrast / 100f;
@@ -97,7 +122,12 @@ final class IconTone implements PackWriter.Transform {
 
     boolean hasPixelEffect() {
         return fgStyle > FG_ORIGINAL || fgOpacity < MAX_FG_OPACITY
-                || fgEmboss > 0 || fgGlow > 0 || fgShadow > 0;
+                || fgEmboss > 0 || fgGlow > 0 || fgShadow > 0
+                || (colorHarmony > HARMONY_NONE && colorHarmonyStrength > 0);
+    }
+
+    boolean isOutlineStyle() {
+        return fgStyle == FG_OUTLINE_BRAND || fgStyle == FG_OUTLINE_WHITE || fgStyle == FG_OUTLINE_CUSTOM;
     }
 
     boolean hasColorOrFx() { return !isColorDefault() || hasPixelEffect(); }
@@ -106,8 +136,16 @@ final class IconTone implements PackWriter.Transform {
 
     boolean needsDarkPreviewWithoutPlate() {
         if (fgGlow > 0) return true;
-        if (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_TINTED_GLASS || fgStyle == FG_MONO_WHITE) {
+        if (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_TINTED_GLASS || fgStyle == FG_MONO_WHITE
+                || fgStyle == FG_OUTLINE_WHITE || fgStyle == FG_OUTLINE_BRAND) {
             return true;
+        }
+        if (fgStyle == FG_OUTLINE_CUSTOM) {
+            return IconBackdrop.relativeLuminance(fgCustomColor) >= 0.35;
+        }
+        if (fgStyle == FG_DUOTONE) {
+            return 0.5 * (IconBackdrop.relativeLuminance(fgCustomColor)
+                    + IconBackdrop.relativeLuminance(fgSecondaryColor)) >= 0.42;
         }
         return fgStyle == FG_MONO_CUSTOM && IconBackdrop.relativeLuminance(fgCustomColor) >= 0.42;
     }
@@ -127,7 +165,8 @@ final class IconTone implements PackWriter.Transform {
         return new IconTone(
             brightness, warmth, saturation, contrast, scale, official, local,
             source.fgStyle, source.fgCustomColor, source.fgOpacity, source.fgTint,
-            source.fgEmboss, source.fgGlow, source.fgShadow, source.fgLightAngle
+            source.fgEmboss, source.fgGlow, source.fgShadow, source.fgLightAngle,
+            source.fgSecondaryColor, source.colorHarmony, source.colorHarmonyStrength
         );
     }
 
@@ -136,17 +175,22 @@ final class IconTone implements PackWriter.Transform {
         return brightness == other.brightness && warmth == other.warmth
                 && saturation == other.saturation && contrast == other.contrast
                 && scale == other.scale && fgStyle == other.fgStyle
-                && fgCustomColor == other.fgCustomColor && fgOpacity == other.fgOpacity
+                && fgCustomColor == other.fgCustomColor
+                && fgSecondaryColor == other.fgSecondaryColor
+                && fgOpacity == other.fgOpacity
                 && fgTint == other.fgTint && fgEmboss == other.fgEmboss
                 && fgGlow == other.fgGlow && fgShadow == other.fgShadow
-                && fgLightAngle == other.fgLightAngle;
+                && fgLightAngle == other.fgLightAngle
+                && colorHarmony == other.colorHarmony
+                && colorHarmonyStrength == other.colorHarmonyStrength;
     }
 
     String cacheKey() {
         return brightness + "," + warmth + "," + saturation + "," + contrast + "," + scale
                 + ":" + official + ":" + local + ":" + fgStyle + ":" + fgCustomColor
-                + ":" + fgOpacity + ":" + fgTint + ":" + fgEmboss + ":" + fgGlow
-                + ":" + fgShadow + ":" + fgLightAngle;
+                + ":" + fgSecondaryColor + ":" + fgOpacity + ":" + fgTint + ":" + fgEmboss
+                + ":" + fgGlow + ":" + fgShadow + ":" + fgLightAngle
+                + ":" + colorHarmony + ":" + colorHarmonyStrength;
     }
 
     /** Compact 5-field format used exclusively for per-icon tone overrides. */
@@ -179,14 +223,30 @@ final class IconTone implements PackWriter.Transform {
             case FG_MONO_WHITE: return "纯白";
             case FG_MONO_CHARCOAL: return "深炭";
             case FG_MONO_CUSTOM: return "纯色";
+            case FG_OUTLINE_BRAND: return "原彩线框";
+            case FG_OUTLINE_WHITE: return "纯白线框";
+            case FG_OUTLINE_CUSTOM: return "自选线框";
+            case FG_DUOTONE: return "双色渐变";
             case FG_ORIGINAL: return "原彩";
             case FG_AUTO:
             default: return "自动";
         }
     }
 
+    String harmonyShortName() {
+        switch (colorHarmony) {
+            case HARMONY_FILM: return "胶片";
+            case HARMONY_MORANDI: return "莫兰迪";
+            case HARMONY_WARM_AUTUMN: return "焦糖";
+            case HARMONY_CYBER_COOL: return "冷青";
+            case HARMONY_WALLPAPER: return "氛围";
+            default: return "";
+        }
+    }
+
     String foregroundTag() {
         if (fgStyle > FG_ORIGINAL) return fgStyleName();
+        if (colorHarmony > HARMONY_NONE && colorHarmonyStrength > 0) return harmonyShortName();
         if (fgGlow > 0) return "辉光";
         if (fgEmboss > 0) return "浮雕";
         if (fgOpacity < MAX_FG_OPACITY) return "透明 " + fgOpacity + "%";
@@ -229,7 +289,10 @@ final class IconTone implements PackWriter.Transform {
                 p.getInt("tone_fg_emboss", 0),
                 p.getInt("tone_fg_glow", 0),
                 p.getInt("tone_fg_shadow", FG_SHADOW_AUTO),
-                p.getInt("tone_fg_light_angle", DEFAULT_FG_LIGHT_ANGLE));
+                p.getInt("tone_fg_light_angle", DEFAULT_FG_LIGHT_ANGLE),
+                p.getInt("tone_fg_secondary_color", DEFAULT_FG_SECONDARY_COLOR),
+                p.getInt("tone_color_harmony", HARMONY_NONE),
+                p.getInt("tone_color_harmony_strength", 0));
         }
         // One-time silent read migration from legacy backdrop_fg_* keys.
         if (Product.BACKDROP && p.contains("backdrop_fg_style")) {
@@ -264,6 +327,9 @@ final class IconTone implements PackWriter.Transform {
             .putInt("tone_fg_glow", fgGlow)
             .putInt("tone_fg_shadow", fgShadow)
             .putInt("tone_fg_light_angle", fgLightAngle)
+            .putInt("tone_fg_secondary_color", fgSecondaryColor)
+            .putInt("tone_color_harmony", colorHarmony)
+            .putInt("tone_color_harmony_strength", colorHarmonyStrength)
             .apply();
     }
 

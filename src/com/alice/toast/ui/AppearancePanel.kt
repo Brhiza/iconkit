@@ -68,7 +68,10 @@ internal fun AppearanceLiveDock(
             (tone.fgStyle != IconTone.FG_AUTO && tone.fgStyle != IconTone.FG_FROSTED_WHITE) ||
             tone.brightness != 0 || tone.warmth != 0 || tone.saturation != 100 || tone.contrast != 0 ||
             tone.fgOpacity != IconTone.DEFAULT_FG_OPACITY || tone.fgEmboss != 0 || tone.fgGlow != 0 ||
-            tone.fgShadow != IconTone.FG_SHADOW_AUTO || backdrop.local || tone.local
+            tone.fgShadow != IconTone.FG_SHADOW_AUTO ||
+            tone.colorHarmony != IconTone.HARMONY_NONE || tone.colorHarmonyStrength != 0 ||
+            backdrop.plateTexture != IconBackdrop.TEXTURE_NONE || backdrop.dualColorPlate ||
+            backdrop.local || tone.local
         activeTab == AppearanceTab.BACKDROP -> backdrop.isEnabled || backdrop.official || backdrop.local
         activeTab == AppearanceTab.SIZE -> tone.scale != IconTone.DEFAULT_SCALE || (
             Product.BACKDROP && backdrop.hasPlate() && (
