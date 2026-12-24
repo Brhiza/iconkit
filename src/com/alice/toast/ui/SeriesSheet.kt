@@ -44,8 +44,13 @@ internal fun SeriesSheet(state: ToastAppState) {
     if (!state.showSeriesSheet) return
     val colors = OrangeTheme.colors
     val groups = state.seriesIcons.groups()
+    val region = state.regionSeries
+    val hasRegion = !region.isEmpty()
     val enabled = state.enabledSeries
-    val allSelected = groups.isNotEmpty() && groups.all { it.id in enabled }
+    val hasAnyGroup = groups.isNotEmpty() || hasRegion
+    val allSelected = hasAnyGroup &&
+        groups.all { it.id in enabled } &&
+        (!hasRegion || RegionSeries.SERIES_ID in enabled)
     var sheetTab by remember { mutableIntStateOf(0) }
     var previewScope by remember { mutableIntStateOf(0) }
 
@@ -62,6 +67,9 @@ internal fun SeriesSheet(state: ToastAppState) {
         loadedApps?.entries?.forEach { app ->
             val sid = app.seriesId
             if (sid != null) map[sid] = (map[sid] ?: 0) + 1
+            if (app.regionBadge != null && app.toast != null) {
+                map[RegionSeries.SERIES_ID] = (map[RegionSeries.SERIES_ID] ?: 0) + 1
+            }
         }
         map
     }
@@ -72,15 +80,18 @@ internal fun SeriesSheet(state: ToastAppState) {
     val deviceReplacedCount = remember(devicePreview, choices) {
         devicePreview.count { it.id !in choices }
     }
-    val catalogPreview = remember(state.seriesIcons, enabled) {
-        state.seriesIcons.entriesFor(enabled)
+    val catalogPreview = remember(state.seriesIcons, region, enabled) {
+        val base = state.seriesIcons.entriesFor(enabled)
+        base
     }
+    val regionChecked = RegionSeries.SERIES_ID in enabled
+    val regionCatalogCount = if (hasRegion && regionChecked) region.entries().size else 0
 
     OrangeBottomSheet(
         visible = true,
         onDismissRequest = { state.showSeriesSheet = false },
         title = "系列图标",
-        headerTrailing = if (groups.isNotEmpty()) {
+        headerTrailing = if (hasAnyGroup) {
             {
                 OrangeChip(
                     label = if (allSelected) "全关" else "全选",
@@ -92,7 +103,7 @@ internal fun SeriesSheet(state: ToastAppState) {
             null
         },
     ) {
-        if (groups.isEmpty()) {
+        if (!hasAnyGroup) {
             OrangeText(
                 text = "当前版本暂未配置系列映射。",
                 fontSize = 13.sp,
@@ -113,9 +124,9 @@ internal fun SeriesSheet(state: ToastAppState) {
         ) {
             OrangeText(
                 text = if (loadedApps != null) {
-                    "将替换本机 $deviceReplacedCount 款 · 图库 ${catalogPreview.size} 枚"
+                    "将替换本机 $deviceReplacedCount 款 · 图库 ${catalogPreview.size + regionCatalogCount} 枚"
                 } else {
-                    "已选 ${enabled.size} 类 · 将替换图库 ${catalogPreview.size} 枚"
+                    "已选 ${enabled.size} 类 · 将替换图库 ${catalogPreview.size + regionCatalogCount} 枚"
                 },
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -148,6 +159,69 @@ internal fun SeriesSheet(state: ToastAppState) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 8.dp),
             ) {
+                if (hasRegion) {
+                    item(key = "g_region") {
+                        val devCnt = deviceCounts[RegionSeries.SERIES_ID] ?: 0
+                        val previews = remember(region) { region.previewEntries(5) }
+                        OrangeCard(
+                            containerColor = if (regionChecked) colors.primary.copy(alpha = 0.07f) else colors.cardSurface,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
+                            onClick = { state.toggleSeries(RegionSeries.SERIES_ID, !regionChecked) },
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        OrangeText(
+                                            text = RegionSeries.SERIES_NAME,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.textPrimary,
+                                        )
+                                        OrangeText(
+                                            text = if (loadedApps != null) "本机 $devCnt / 规则 ${region.entries().size}" else "规则 ${region.entries().size}",
+                                            fontSize = 11.sp,
+                                            color = colors.textSecondary,
+                                        )
+                                    }
+                                    Spacer(Modifier.height(2.dp))
+                                    OrangeText(
+                                        text = "同标多地区应用右下角叠加字铭牌",
+                                        fontSize = 11.sp,
+                                        color = colors.textSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        previews.forEach { entry ->
+                                            val synth = RegionSeries.syntheticId(entry.iconId, entry.badge)
+                                            if (synth != null) {
+                                                ToastIconImage(
+                                                    loader = state.iconLoader,
+                                                    key = "r/$synth",
+                                                    tone = null,
+                                                    size = 24.dp,
+                                                    backdrop = state.effectiveBackdropFor("t/${entry.iconId}"),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                OrangeCheckbox(
+                                    checked = regionChecked,
+                                    onCheckedChange = { state.toggleSeries(RegionSeries.SERIES_ID, it) },
+                                )
+                            }
+                        }
+                    }
+                }
                 items(groups, key = { "g_${it.id}" }) { group ->
                     val checked = group.id in enabled
                     val devCnt = deviceCounts[group.id] ?: 0
@@ -235,19 +309,35 @@ internal fun SeriesSheet(state: ToastAppState) {
                                 state = state,
                                 title = app.label,
                                 subtitle = app.id,
-                                seriesName = app.seriesName.orEmpty(),
+                                seriesName = app.effectiveSeriesLabel(enabled),
                                 beforeKey = app.key(prefer),
-                                afterKey = "r/${app.seriesTarget}",
+                                afterKey = app.key(prefer, enabled) ?: "r/${app.seriesTarget}",
                                 manualKept = app.id in choices,
                             )
                         }
                     }
                 } else {
-                    if (catalogPreview.isEmpty()) {
+                    if (catalogPreview.isEmpty() && !regionChecked) {
                         item(key = "cat_empty") {
                             OrangeText("开启任一系列即可预览图库替换效果。", fontSize = 12.sp, color = colors.textSecondary, modifier = Modifier.padding(vertical = 12.dp))
                         }
                     } else {
+                        if (regionChecked && hasRegion) {
+                            items(region.entries(), key = { "rcp_${it.packageName}" }) { entry ->
+                                val baseKey = state.seriesIcons.entryFor(entry.iconId)
+                                    ?.takeIf { it.seriesId in enabled }?.targetId ?: entry.iconId
+                                val synth = RegionSeries.syntheticId(baseKey, entry.badge) ?: baseKey
+                                SeriesPreviewRow(
+                                    state = state,
+                                    title = entry.label.ifEmpty { state.labelForKey("t/${entry.iconId}") },
+                                    subtitle = entry.packageName,
+                                    seriesName = RegionSeries.SERIES_NAME,
+                                    beforeKey = "t/${entry.iconId}",
+                                    afterKey = "r/$synth",
+                                    manualKept = false,
+                                )
+                            }
+                        }
                         items(catalogPreview, key = { "cp_${it.iconId}" }) { entry ->
                             SeriesPreviewRow(
                                 state = state,
