@@ -267,10 +267,25 @@ final class IconTone implements PackWriter.Transform {
             .apply();
     }
 
-    @Override public boolean applies(String key) {
-        return !isDefault() && key != null && (key.startsWith("t/") || key.startsWith("r/")
+    boolean appliesColor(String key) {
+        return key != null && (key.startsWith("t/") || key.startsWith("r/")
                 || (Product.SMARTISAN && official && key.startsWith("s/"))
                 || (local && key.startsWith("u/")));
+    }
+
+    IconTone scaleOnly() {
+        return scale == DEFAULT_SCALE ? null : new IconTone(0, 0, 100, 0, scale, false, false);
+    }
+
+    IconTone resolveFor(String key) {
+        if (key == null) return null;
+        if (appliesColor(key)) return isDefault() ? null : this;
+        if (Product.SMARTISAN && key.startsWith("s/") && scale != DEFAULT_SCALE) return scaleOnly();
+        return null;
+    }
+
+    @Override public boolean applies(String key) {
+        return resolveFor(key) != null;
     }
 
     private static final ThreadLocal<Paint> THREAD_PAINT = ThreadLocal.withInitial(Paint::new);
@@ -421,11 +436,11 @@ final class IconTone implements PackWriter.Transform {
             if (key == null) return null;
             IconTone single = overrides.get(key);
             if (single != null) {
-                return (global.applies(key) && global.hasPixelEffect())
+                return (global.appliesColor(key) && global.hasPixelEffect())
                         ? single.withForegroundFrom(global)
                         : single;
             }
-            return global.applies(key) ? global : null;
+            return global.resolveFor(key);
         }
 
         IconBackdrop resolveBackdrop(String key) {
