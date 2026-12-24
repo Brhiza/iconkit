@@ -118,9 +118,20 @@ class PackDataTest(unittest.TestCase):
         self.assertEqual(items['ComponentInfo{com.alice.toast/com.alice.toast.MainActivity}'], 'app_toast_skeuomorphic')
         self.assertEqual(pkgs['com.alice.toast'], 'app_toast_skeuomorphic')
         cat_map = {r[0]: r[3] for r in mat.catalog_rows}
+        cat_names = {r[0]: r[1] for r in mat.catalog_rows}
+        self.assertEqual(cat_names['toast_self'], '吐司演示')
         self.assertEqual(cat_map['toast_self'], 'com.alice.toast.demo')
         self.assertEqual(cat_map['app_toast_demo'], '')
         self.assertEqual(cat_map['app_toast_skeuomorphic'], 'com.alice.toast')
+        no_suffix_root = self._setup_repo(smartisan=False)
+        manifest_path = no_suffix_root / 'AndroidManifest.xml'
+        manifest_path.write_text(
+            manifest_path.read_text(encoding='utf-8').replace('吐司演示图标包', '吐司演示'),
+            encoding='utf-8',
+        )
+        p_no_suffix = Product(no_suffix_root)
+        self.assertEqual(p_no_suffix.name, '吐司演示')
+        self.assertEqual(p_no_suffix.custom, '演示 · 自选')
 
     def test_sparse_smartisan_filters_refs(self):
         root = self._setup_repo(smartisan=True)
