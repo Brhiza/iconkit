@@ -74,8 +74,15 @@ internal fun FeedbackPage(
 
     LaunchedEffect(session) { state.ensureAppsLoaded() }
 
-    val allApps = remember(state.apps) {
-        state.apps?.entries?.filter { !state.apps!!.stale.contains(it.id) }.orEmpty()
+    val allApps = remember(state.apps, session.extraApps) {
+        val base = state.apps?.entries?.filter { !state.apps!!.stale.contains(it.id) }.orEmpty()
+        if (session.extraApps.isEmpty()) base
+        else {
+            val map = LinkedHashMap<String, CustomUiApps.Entry>()
+            base.forEach { map[it.id] = it }
+            session.extraApps.forEach { map.putIfAbsent(it.id, it) }
+            ArrayList(map.values)
+        }
     }
     val allRedraws = state.redrawItems
 
@@ -107,6 +114,7 @@ internal fun FeedbackPage(
         val focusedApp = focused?.let { id -> allApps.firstOrNull { it.id == id } }
         filter = when {
             session.redrawOnly -> 2
+            session.extraApps.isNotEmpty() -> 3
             preselected.isNotEmpty() -> 3
             focusedApp != null -> when {
                 focusedApp.toast == null -> 0
@@ -344,6 +352,11 @@ internal fun FeedbackPage(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
+                )
+                OrangeChip(
+                    label = "系统包",
+                    minHeight = 28.dp,
+                    onClick = { state.openSystemPackages() },
                 )
                 OrangeChip(
                     label = if (allVisibleSelected) "清空本页" else "全选本页",
