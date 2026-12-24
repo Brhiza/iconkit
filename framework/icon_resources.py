@@ -44,10 +44,10 @@ def quality_ok(original, result):
     return max(ImageStat.Stat(ImageChops.difference(c1, c2)).rms) <= MAX_RGB_RMS
 
 
-def pack(source, output, cache=None, apk_prefix=PREFIX):
+def pack(source, output, cache=None, apk_prefix=PREFIX, quality=WEBP_QUALITY):
     if not features.check('webp'):
         raise RuntimeError('请安装支持 WebP 的 Pillow')
-    output.mkdir()
+    output.mkdir(parents=True, exist_ok=True)
 
     def encode(path):
         if path.name != 'toast_self.png':
@@ -58,7 +58,7 @@ def pack(source, output, cache=None, apk_prefix=PREFIX):
             if cached is PNG_SKIP:
                 copyfile(path, output / path.name)
                 if cache:
-                    cache.remember_png(fingerprint)
+                    cache.remember_png(fingerprint, apk_prefix)
                 return 0
             hit = cached is not None
             data = cached
@@ -66,7 +66,7 @@ def pack(source, output, cache=None, apk_prefix=PREFIX):
                 with Image.open(BytesIO(raw)) as im:
                     rgba = im.convert('RGBA')
                     encoded = BytesIO()
-                    rgba.save(encoded, 'WEBP', lossless=False, quality=WEBP_QUALITY, method=4)
+                    rgba.save(encoded, 'WEBP', lossless=False, quality=quality, method=6)
                     if encoded.tell() < len(raw):
                         encoded.seek(0)
                         with Image.open(encoded) as result:
@@ -78,7 +78,7 @@ def pack(source, output, cache=None, apk_prefix=PREFIX):
                     cache.remember(fingerprint, name, data, apk_prefix)
                 return 2 if hit else 1
             if cache:
-                cache.remember_png(fingerprint)
+                cache.remember_png(fingerprint, apk_prefix)
         copyfile(path, output / path.name)
         return 0
 
@@ -87,16 +87,19 @@ def pack(source, output, cache=None, apk_prefix=PREFIX):
     with ThreadPoolExecutor(workers) as pool:
         stats = list(pool.map(encode, images))
     count = len(stats) - stats.count(0)
-    print(f'WebP(q={WEBP_QUALITY}) {count} 枚，保留 PNG {len(images) - count} 枚，复用 {stats.count(2)} 枚', flush=True)
+    print(f'WebP(q={quality}) {count} 枚，保留 PNG {len(images) - count} 枚，复用 {stats.count(2)} 枚', flush=True)
     return stats.count(2)
 
 
-def verify(apk, source):
+def verify(apk, source, apk_prefix=PREFIX, expected_stems=None):
     with ZipFile(apk) as archive:
-        paths = [n for n in archive.namelist() if n.startswith(PREFIX) and n.endswith(('.png', '.webp'))]
-    expected = {p.stem for p in source.glob('*.png')}
+        paths = [
+            n for n in archive.namelist()
+            if n.startswith(apk_prefix) and '/' not in n[len(apk_prefix):] and n.endswith(('.png', '.webp'))
+        ]
+    expected = set(expected_stems) if expected_stems is not None else {p.stem for p in source.glob('*.png')}
     if not expected or len(paths) != len(expected) or {Path(n).stem for n in paths} != expected:
-        raise ValueError('APK 图标目录与源图不符')
+        raise ValueError(f'APK 图标目录与源图不符：{apk_prefix}')
 
     local = threading.local()
     lock = threading.Lock()
@@ -114,8 +117,10 @@ def verify(apk, source):
     def check(name):
         path = source / (Path(name).stem + '.png')
         data = thread_zip().read(name)
+        ext = Path(name).suffix[1:].upper()
+        if ext == 'PNG' and path.read_bytes() == data:
+            return
         with Image.open(path) as original, Image.open(BytesIO(data)) as result:
-            ext = Path(name).suffix[1:].upper()
             if result.format != ext:
                 raise ValueError(f'格式不一致 {name}')
             if ext == 'WEBP':
@@ -131,7 +136,7 @@ def verify(apk, source):
     finally:
         for z in opened:
             z.close()
-    print(f'APK 图像验证通过 {len(paths)} 枚')
+    print(f'APK 图像验证通过 {len(paths)} 枚（{apk_prefix}）')
 
 
 if __name__ == '__main__':

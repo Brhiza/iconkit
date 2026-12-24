@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -86,9 +85,9 @@ internal fun FeedbackPage(
     }
     val allRedraws = state.redrawItems
 
-    val selectedApps = remember(session) { mutableStateListOf<String>() }
-    val selectedRedraws = remember(session) {
-        mutableStateListOf<String>().apply { allRedraws.forEach { add(it.key()) } }
+    var selectedApps by remember(session) { mutableStateOf<Set<String>>(emptySet()) }
+    var selectedRedraws by remember(session) {
+        mutableStateOf<Set<String>>(allRedraws.mapTo(HashSet()) { it.key() })
     }
     var initialized by remember(session) { mutableStateOf(false) }
     var filter by remember(session) {
@@ -105,11 +104,11 @@ internal fun FeedbackPage(
         initialized = true
         val preselected = session.preselectedAppIds
         val focused = session.focusedAppId
-        selectedApps.clear()
-        when {
-            preselected.isNotEmpty() -> allApps.forEach { if (it.id in preselected) selectedApps.add(it.id) }
-            focused != null -> if (allApps.any { it.id == focused }) selectedApps.add(focused)
-            !session.redrawOnly -> allApps.forEach { if (it.auto || it.toast == null) selectedApps.add(it.id) }
+        selectedApps = when {
+            preselected.isNotEmpty() -> allApps.mapNotNullTo(HashSet()) { if (it.id in preselected) it.id else null }
+            focused != null -> if (allApps.any { it.id == focused }) setOf(focused) else emptySet()
+            !session.redrawOnly -> allApps.mapNotNullTo(HashSet()) { if (it.auto || it.toast == null) it.id else null }
+            else -> emptySet()
         }
         val focusedApp = focused?.let { id -> allApps.firstOrNull { it.id == id } }
         filter = when {
@@ -312,7 +311,7 @@ internal fun FeedbackPage(
                             minHeight = 28.dp,
                             onClick = {
                                 state.removeRedraws(pendingClearRedraws)
-                                selectedRedraws.removeAll(pendingClearRedraws.toSet())
+                                selectedRedraws = selectedRedraws - pendingClearRedraws.toSet()
                                 recentSentRedrawKeys = emptyList()
                                 state.toast("已清空 ${pendingClearRedraws.size} 条已发重绘记录")
                             },
@@ -364,18 +363,16 @@ internal fun FeedbackPage(
                     enabled = visibleKeys.isNotEmpty(),
                     onClick = {
                         if (filter == 2) {
-                            if (allVisibleSelected) {
-                                selectedRedraws.removeAll(visibleKeys.toSet())
+                            selectedRedraws = if (allVisibleSelected) {
+                                selectedRedraws - visibleKeys.toSet()
                             } else {
-                                val existing = selectedRedraws.toHashSet()
-                                visibleKeys.forEach { if (existing.add(it)) selectedRedraws.add(it) }
+                                selectedRedraws + visibleKeys
                             }
                         } else {
-                            if (allVisibleSelected) {
-                                selectedApps.removeAll(visibleKeys.toSet())
+                            selectedApps = if (allVisibleSelected) {
+                                selectedApps - visibleKeys.toSet()
                             } else {
-                                val existing = selectedApps.toHashSet()
-                                visibleKeys.forEach { if (existing.add(it)) selectedApps.add(it) }
+                                selectedApps + visibleKeys
                             }
                         }
                     },
@@ -393,7 +390,7 @@ internal fun FeedbackPage(
                             OrangeCard(
                                 containerColor = if (checked) colors.primary.copy(alpha = 0.08f) else colors.cardSurface,
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                onClick = { if (checked) selectedRedraws.remove(item.key()) else selectedRedraws.add(item.key()) },
+                                onClick = { selectedRedraws = if (checked) selectedRedraws - item.key() else selectedRedraws + item.key() },
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     ToastIconImage(state.iconLoader, "t/${item.iconId}", null, 36.dp)
@@ -403,7 +400,7 @@ internal fun FeedbackPage(
                                         OrangeText(item.summaryText(), fontSize = 11.sp, color = colors.primary)
                                     }
                                     OrangeCheckbox(checked = checked, onCheckedChange = {
-                                        if (it) selectedRedraws.add(item.key()) else selectedRedraws.remove(item.key())
+                                        selectedRedraws = if (it) selectedRedraws + item.key() else selectedRedraws - item.key()
                                     })
                                 }
                             }
@@ -414,7 +411,7 @@ internal fun FeedbackPage(
                             OrangeCard(
                                 containerColor = if (checked) colors.primary.copy(alpha = 0.08f) else colors.cardSurface,
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                onClick = { if (checked) selectedApps.remove(app.id) else selectedApps.add(app.id) },
+                                onClick = { selectedApps = if (checked) selectedApps - app.id else selectedApps + app.id },
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     val iconKey = state.choices[app.id] ?: app.key(Product.SMARTISAN && state.preferOriginals, state.enabledSeries)
@@ -435,7 +432,7 @@ internal fun FeedbackPage(
                                         )
                                     }
                                     OrangeCheckbox(checked = checked, onCheckedChange = {
-                                        if (it) selectedApps.add(app.id) else selectedApps.remove(app.id)
+                                        selectedApps = if (it) selectedApps + app.id else selectedApps - app.id
                                     })
                                 }
                             }

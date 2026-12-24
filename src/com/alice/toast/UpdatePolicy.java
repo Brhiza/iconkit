@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -54,6 +55,57 @@ final class UpdatePolicy {
         ));
     }
 
+    private static boolean isBlockedHost(String rawHost) {
+        if (rawHost == null || rawHost.isEmpty()) return true;
+        String host = rawHost.toLowerCase(Locale.ROOT);
+        if (host.startsWith("[") && host.endsWith("]")) {
+            host = host.substring(1, host.length() - 1);
+        }
+        if (host.equals("localhost") || host.endsWith(".localhost") || host.endsWith(".local")) {
+            return true;
+        }
+        if (host.equals("::1") || host.equals("0:0:0:0:0:0:0:1") || host.equals("::")) {
+            return true;
+        }
+        if (host.indexOf(':') >= 0) {
+            return host.startsWith("fc") || host.startsWith("fd")
+                || host.startsWith("fe8") || host.startsWith("fe9")
+                || host.startsWith("fea") || host.startsWith("feb");
+        }
+        String[] parts = host.split("\\.", -1);
+        if (parts.length == 4) {
+            int[] octets = new int[4];
+            boolean allNum = true;
+            for (int i = 0; i < 4; i++) {
+                if (parts[i].isEmpty() || parts[i].length() > 3) {
+                    allNum = false;
+                    break;
+                }
+                for (int j = 0; j < parts[i].length(); j++) {
+                    char c = parts[i].charAt(j);
+                    if (c < '0' || c > '9') {
+                        allNum = false;
+                        break;
+                    }
+                }
+                if (!allNum) break;
+                octets[i] = Integer.parseInt(parts[i]);
+                if (octets[i] > 255) {
+                    allNum = false;
+                    break;
+                }
+            }
+            if (allNum) {
+                int a = octets[0], b = octets[1];
+                if (a == 0 || a == 10 || a == 127) return true;
+                if (a == 169 && b == 254) return true;
+                if (a == 172 && b >= 16 && b <= 31) return true;
+                if (a == 192 && b == 168) return true;
+            }
+        }
+        return false;
+    }
+
     static boolean validMirrorPrefix(String prefix) {
         if (prefix == null || !MIRROR_PREFIX.matcher(prefix).matches()) return false;
         try {
@@ -61,6 +113,7 @@ final class UpdatePolicy {
             return "https".equals(uri.getScheme())
                 && uri.getHost() != null
                 && !uri.getHost().isEmpty()
+                && !isBlockedHost(uri.getHost())
                 && uri.getRawUserInfo() == null
                 && uri.getPort() == -1
                 && "/".equals(uri.getRawPath())
@@ -126,7 +179,7 @@ final class UpdatePolicy {
                 return null;
             }
             if ("https".equalsIgnoreCase(scheme)) {
-                return target.toString();
+                return isBlockedHost(host) ? null : target.toString();
             }
             if (allowLocalHttp && "http".equalsIgnoreCase(scheme) && "127.0.0.1".equals(host)) {
                 return target.toString();

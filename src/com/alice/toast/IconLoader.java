@@ -4,11 +4,16 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.LruCache;
+import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -18,6 +23,12 @@ import java.util.regex.Pattern;
 final class IconLoader {
     private static final Pattern STRICT_KEY = Pattern.compile("[tsr]/[a-zA-Z0-9_]+");
     private static final ConcurrentHashMap<String, Integer> STATIC_RES_CACHE = new ConcurrentHashMap<>();
+    private static final int MAX_SINGLE_READ_BYTES = 2 * 1024 * 1024;
+    private static final int MAX_REUSED_BUF_BYTES = 512 * 1024;
+    private static final ThreadLocal<ByteArrayOutputStream> DECODE_BUF =
+            ThreadLocal.withInitial(() -> new ByteArrayOutputStream(32 * 1024));
+    private static volatile Set<String> sSeriesAssets;
+    private static volatile Set<String> sSmartisanAssets;
     private final Context app;
     private final LruCache<String, Bitmap> cache;
     private final LruCache<String, Bitmap> packCache;
@@ -70,6 +81,35 @@ final class IconLoader {
         return openIconStatic(context, key, STATIC_RES_CACHE);
     }
 
+    private static Set<String> assetSet(Context context, String dir) {
+        boolean isSeries = "series".equals(dir);
+        Set<String> cached = isSeries ? sSeriesAssets : sSmartisanAssets;
+        if (cached != null) return cached;
+        synchronized (IconLoader.class) {
+            cached = isSeries ? sSeriesAssets : sSmartisanAssets;
+            if (cached != null) return cached;
+            Set<String> loaded = Collections.emptySet();
+            try {
+                String[] names = context.getAssets().list(dir);
+                if (names != null && names.length > 0) {
+                    loaded = new HashSet<>(Arrays.asList(names));
+                }
+            } catch (IOException ignored) {
+                loaded = Collections.emptySet();
+            }
+            if (isSeries) sSeriesAssets = loaded;
+            else sSmartisanAssets = loaded;
+            return loaded;
+        }
+    }
+
+    static String resolveBaseKey(String key) {
+        if (key == null || !key.startsWith("r/")) return key;
+        RegionSeries.Spec spec = RegionSeries.parseSynthetic(key.substring(2));
+        if (spec == null) return key;
+        return (spec.baseDrawableId.startsWith("series_") ? "r/" : "t/") + spec.baseDrawableId;
+    }
+
     static InputStream openIconStatic(Context context, String key, ConcurrentHashMap<String, Integer> resCache)
             throws IOException {
         if (key != null && key.startsWith("u/")) return new FileInputStream(LocalIcons.file(context, key));
@@ -77,6 +117,14 @@ final class IconLoader {
         String id = key.substring(2);
         if (key.startsWith("s/")) {
             if (!Product.SMARTISAN) throw new FileNotFoundException();
+            Set<String> files = assetSet(context, "smartisan");
+            if (!files.isEmpty()) {
+                String webp = id + ".webp";
+                if (files.contains(webp)) return context.getAssets().open("smartisan/" + webp);
+                String png = id + ".png";
+                if (files.contains(png)) return context.getAssets().open("smartisan/" + png);
+                throw new FileNotFoundException();
+            }
             try { return context.getAssets().open("smartisan/" + id + ".webp"); }
             catch (IOException ignored) { return context.getAssets().open("smartisan/" + id + ".png"); }
         }
@@ -85,6 +133,14 @@ final class IconLoader {
             if (spec != null) {
                 String baseKey = (spec.baseDrawableId.startsWith("series_") ? "r/" : "t/") + spec.baseDrawableId;
                 return openIconStatic(context, baseKey, resCache);
+            }
+            Set<String> files = assetSet(context, "series");
+            if (!files.isEmpty()) {
+                String webp = id + ".webp";
+                if (files.contains(webp)) return context.getAssets().open("series/" + webp);
+                String png = id + ".png";
+                if (files.contains(png)) return context.getAssets().open("series/" + png);
+                throw new FileNotFoundException();
             }
             try { return context.getAssets().open("series/" + id + ".webp"); }
             catch (IOException ignored) { return context.getAssets().open("series/" + id + ".png"); }
@@ -113,6 +169,10 @@ final class IconLoader {
 
     boolean hasOriginalAsset(String id) {
         if (!Product.SMARTISAN || id == null || !id.matches("[a-zA-Z0-9_]+")) return false;
+        Set<String> files = assetSet(app, "smartisan");
+        if (!files.isEmpty()) {
+            return files.contains(id + ".webp") || files.contains(id + ".png");
+        }
         try (InputStream ignored = app.getAssets().open("smartisan/" + id + ".webp")) {
             return true;
         } catch (IOException ignored) {
@@ -130,6 +190,16 @@ final class IconLoader {
 
     Bitmap getCachedFull(String key) {
         return key == null ? null : cache.get("f:" + key);
+    }
+
+    Bitmap getCachedBaseThumbnail(String key, int targetPx) {
+        String baseKey = resolveBaseKey(key);
+        return baseKey == null ? null : getCachedThumbnail(baseKey, targetPx);
+    }
+
+    Bitmap getCachedBaseFull(String key) {
+        String baseKey = resolveBaseKey(key);
+        return baseKey == null ? null : getCachedFull(baseKey);
     }
 
     Bitmap loadThumbnailSync(String key, int targetPx) {
@@ -257,22 +327,61 @@ final class IconLoader {
                         + regionSpec.baseDrawableId;
             }
             BitmapFactory.Options opts = new BitmapFactory.Options();
-            if (maxEdge > 0) {
-                opts.inJustDecodeBounds = true;
-                try (InputStream bounds = openIconStatic(context, baseKey, resCache)) {
-                    BitmapFactory.decodeStream(bounds, null, opts);
-                }
-                int longest = Math.max(opts.outWidth, opts.outHeight);
-                if (longest <= 0) return null;
-                int sample = 1;
-                while (longest / (sample * 2) >= maxEdge) sample *= 2;
-                opts.inJustDecodeBounds = false;
-                opts.inSampleSize = sample;
-            }
             opts.inScaled = false;
             Bitmap bitmap;
-            try (InputStream in = openIconStatic(context, baseKey, resCache)) {
-                bitmap = BitmapFactory.decodeStream(in, null, opts);
+            if (maxEdge > 0) {
+                ByteArrayOutputStream baos = DECODE_BUF.get();
+                baos.reset();
+                byte[] chunk = new byte[16 * 1024];
+                int total = 0;
+                boolean overflow = false;
+                try (InputStream in = openIconStatic(context, baseKey, resCache)) {
+                    int n;
+                    while ((n = in.read(chunk)) != -1) {
+                        total += n;
+                        if (total > MAX_SINGLE_READ_BYTES) {
+                            overflow = true;
+                            break;
+                        }
+                        baos.write(chunk, 0, n);
+                    }
+                }
+                if (overflow) {
+                    DECODE_BUF.set(new ByteArrayOutputStream(32 * 1024));
+                    opts.inJustDecodeBounds = true;
+                    try (InputStream bounds = openIconStatic(context, baseKey, resCache)) {
+                        BitmapFactory.decodeStream(bounds, null, opts);
+                    }
+                    int longest = Math.max(opts.outWidth, opts.outHeight);
+                    if (longest <= 0) return null;
+                    int sample = 1;
+                    while (longest / (sample * 2) >= maxEdge) sample *= 2;
+                    opts.inJustDecodeBounds = false;
+                    opts.inSampleSize = sample;
+                    try (InputStream in = openIconStatic(context, baseKey, resCache)) {
+                        bitmap = BitmapFactory.decodeStream(in, null, opts);
+                    }
+                } else {
+                    byte[] data = baos.toByteArray();
+                    if (baos.size() > MAX_REUSED_BUF_BYTES) {
+                        DECODE_BUF.set(new ByteArrayOutputStream(32 * 1024));
+                    } else {
+                        baos.reset();
+                    }
+                    opts.inJustDecodeBounds = true;
+                    BitmapFactory.decodeByteArray(data, 0, data.length, opts);
+                    int longest = Math.max(opts.outWidth, opts.outHeight);
+                    if (longest <= 0) return null;
+                    int sample = 1;
+                    while (longest / (sample * 2) >= maxEdge) sample *= 2;
+                    opts.inJustDecodeBounds = false;
+                    opts.inSampleSize = sample;
+                    bitmap = BitmapFactory.decodeByteArray(data, 0, data.length, opts);
+                }
+            } else {
+                try (InputStream in = openIconStatic(context, baseKey, resCache)) {
+                    bitmap = BitmapFactory.decodeStream(in, null, opts);
+                }
             }
             if (bitmap == null) return null;
             if (maxEdge > 0) {

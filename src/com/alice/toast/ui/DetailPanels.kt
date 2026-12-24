@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -377,9 +379,10 @@ internal fun IconDetailPanel(
         }
 
         Spacer(Modifier.height(10.dp))
-        Row(
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             OrangeTag(text = icon.section, tone = OrangeTagTone.Neutral)
             OrangeTag(
@@ -647,6 +650,7 @@ internal fun AppEntryIcon(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AppStatusTags(
     app: CustomUiApps.Entry,
@@ -657,7 +661,10 @@ internal fun AppStatusTags(
     hasOverride: Boolean,
     markedRedraw: Boolean,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         when {
             key == null -> OrangeTag("待适配", tone = OrangeTagTone.Destructive)
             saved -> OrangeTag(
