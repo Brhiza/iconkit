@@ -109,14 +109,32 @@ def verify_pack(root, product=None):
         raise ValueError('\n'.join(errors))
 
     warnings = []
-    if getattr(product, 'smartisan', False) and 'drawables' in stats:
+    if getattr(product, 'has_custom_originals', lambda: False)():
+        sm_measured = _scan_dir(root / 'assets/smartisan')
+        if sm_measured:
+            sm_ratios = [r for _, r in sm_measured]
+            sm_med = statistics.median(sm_ratios)
+            stats['originals'] = (len(sm_measured), sm_med)
+            sm_bad = [(name, round(r, 3)) for name, r in sm_measured if r < lo or r > hi]
+            if sm_bad:
+                sample = ', '.join(f'{n}={r}' for n, r in sm_bad[:10])
+                errors.append(
+                    f'[{style}] originals 存在 {len(sm_bad)} 枚原版图标画布占比越界（标准 {lo:.2f}–{hi:.2f}）：{sample}'
+                )
+            if sm_med < med_lo or sm_med > med_hi:
+                errors.append(
+                    f'[{style}] originals 画布占比中位数漂移：{sm_med:.3f}（标准 {med_lo:.3f}–{med_hi:.3f}）'
+                )
+            if errors:
+                raise ValueError('\n'.join(errors))
+    elif getattr(product, 'smartisan', False) and 'drawables' in stats:
         sm = _scan_dir(root / 'assets/smartisan')
         if sm:
             sm_med = statistics.median([r for _, r in sm])
             d_med = stats['drawables'][1]
             if abs(sm_med - d_med) > SMARTISAN_WARN_DELTA:
                 warnings.append(
-                    f'⚠️  [{style}] 提示：锤子原版中位占比 {sm_med:.3f} 与主图 {d_med:.3f} 差距 {abs(sm_med - d_med):.3f} > {SMARTISAN_WARN_DELTA:.2f}，上线前请评估对齐'
+                    f'ℹ️  [{style}] 提示：源锤子原版中位占比 {sm_med:.3f} 与主图 {d_med:.3f} 差距 {abs(sm_med - d_med):.3f} > {SMARTISAN_WARN_DELTA:.2f}（构建时已自动归一化至目标尺寸）'
                 )
                 for w in warnings:
                     print(w, file=sys.stderr)
