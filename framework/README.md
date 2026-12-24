@@ -1,6 +1,6 @@
 # 吐司图标包框架
 
-Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘子 UI](https://github.com/Brhiza/orange-ui)（`orange-ui`），提供启动组件映射、个性版 APK 签名及静态主题导出。完整应用见 [吐司拟物](https://github.com/Brhiza/tusi-icons/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/tusi-icons/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/tusi-icons/tree/pack/voxel) · [吐司轻拟物](https://github.com/Brhiza/tusi-icons/tree/pack/light) · [吐司玻璃](https://github.com/Brhiza/tusi-icons/tree/pack/glass) · [吐司方物](https://github.com/Brhiza/tusi-icons/tree/pack/fangwu)。
+Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘子 UI](https://github.com/Brhiza/orange-ui)（`orange-ui`），提供启动组件映射、个性版 APK 签名及静态主题导出。当前支持 12 套产品分支动态接入（由 `tusi-studio/studio/styles.json` 与各分支 `pack.json` 驱动），包括 [吐司拟物](https://github.com/Brhiza/tusi-icons/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/tusi-icons/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/tusi-icons/tree/pack/voxel) · [吐司轻拟物](https://github.com/Brhiza/tusi-icons/tree/pack/light) · [吐司玻璃](https://github.com/Brhiza/tusi-icons/tree/pack/glass) · [吐司方物](https://github.com/Brhiza/tusi-icons/tree/pack/fangwu) 等。
 
 ## Java
 
@@ -10,7 +10,7 @@ Android 图标包框架，客户端界面基于 Kotlin + Jetpack Compose + [橘�
 
 在 macOS 或 Linux 准备 JDK 17、Python 3.9+ 和支持 WebP 的 Pillow 11+。在 main 统一使用 `./tusi check`（等价 `./build.sh check`）检查映射、主题、新 ID 规范和构建逻辑。打包另需 Android SDK 36（compileSdk 36 / minSdk 26 / targetSdk 34）、Gradle 8.14.3（内置 wrapper）及调试密钥，可用 ANDROID_HOME 指定 SDK。
 
-产品分支运行 `./build.sh debug`。构建共用 `dist/.images-cache.json` 复用内容未变的 WebP 与 PNG 判定结果（按包名隔离），并通过 `dist/.grade-cache.json` 与 `dist/.series-grade-cache.json` 对主图及系列校色产物（`dist/graded/`、`dist/series-graded/`）增量复用，仍对最终包逐张核验图像尺寸与画质、抽样重算校色并验证签名、映射和自选包。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
+产品分支运行 `./build.sh debug`。构建通过固定 `.gradle-stage/` 增量同步与 `org.gradle.caching=true` 加速 Gradle 复用，共用 `dist/.images-cache.json` 按路径前缀与包名隔离复用主图、系列与原版 WebP/PNG 判定结果，并通过 `dist/.grade-cache.json`、`dist/.series-grade-cache.json` 与 `dist/.smartisan-norm-cache.json` 对校色和原版归一化产物增量复用，仍对最终包核验图像尺寸与画质、抽样重算校色与归一化并验证签名、映射和自选包。厂商主题限制、系统别名与兜底规则统一收口在 `design/theme-vendors.json`。删除缓存或运行 `./build.sh debug --no-cache` 可全量重做。`./build.sh release` 需要独立的本机正式签名，只生成本地产物。
 
 渠道别名通过 `res/values/alias_icons.xml` 声明单跳资源引用，避免在主包与自选包重复存放相同图像。自选模板（`TPL1`）仅保留差异资源表、清单与 `classes.dex`，启动图标与 `res/xml/drawable.xml` 导出时直接复用主包字节以保持校色一致。
 
@@ -44,7 +44,7 @@ python3 tools/audit_themes.py output.hwt output.itz output.mtz output.theme [--c
 
 ## 图标 WebP 压缩
 
-使用支持 WebP 的 Pillow 11+。运行 `python3 framework/icon_resources.py pack 校色后PNG目录 新的临时目录`，保留原始分辨率，仅在体积更小且透明通道与可见画质通过阈值校验时使用高质 WebP（`q=92`）。启动图 `toast_self` 与锤子原版保持 PNG。运行 `python3 framework/icon_resources.py verify 主包.apk 校色后PNG目录` 逐张检查最终资源。主题导出兼容两种格式，输出仍为 PNG。
+使用支持 WebP 的 Pillow 11+。运行 `python3 framework/icon_resources.py pack 校色后PNG目录 新的临时目录`，保留原始分辨率，仅在体积更小且透明通道与可见画质通过阈值校验时使用高质 WebP（默认 `q=92`，可在 `pack.json` 的 `webp_quality` 覆盖）。主图、系列图标与原版补充图统一走按需 WebP 压缩，启动图 `toast_self` 保持 PNG。运行 `python3 framework/icon_resources.py verify 主包.apk 校色后PNG目录` 逐张检查最终资源。主题导出兼容两种格式，输出仍为 PNG。
 
 ## 厂商与原图核对
 

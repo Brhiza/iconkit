@@ -39,8 +39,11 @@ def checks(work):
     out = work / 'checks'
     out.mkdir()
     run('javac', '--release', '11', '-encoding', 'UTF-8', '-d', out,
-        *CORE.glob('*.java'), *(Path('tests') / n for n in ('Check.java', 'CheckApk.java', 'CheckThemes.java')))
-    for name in ['Check', 'CheckThemes', 'iconkit.CheckApk']:
+        *CORE.glob('*.java'),
+        *(Path('tests') / n for n in ('Check.java', 'CheckApk.java', 'CheckThemes.java', 'CheckCore.java')),
+        'src/com/alice/toast/RegionSeries.java',
+        'src/com/alice/toast/PackWriter.java')
+    for name in ['Check', 'CheckThemes', 'iconkit.CheckApk', 'com.alice.toast.CheckCore']:
         run('java', '-ea', '-cp', out, name)
     run(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py')
     run('javac', '--release', '11', '-encoding', 'UTF-8', '-d', out,
@@ -138,11 +141,11 @@ def stage(product, work, cache, use_cache, release=False):
         print(f'稀疏开发模式：打包 {len(mat.available_ids)} / {mat.master_count} 枚图标', flush=True)
     norm_state = None
     if product.smartisan and mat.smartisan_refs:
-        sm_dst = assets / 'smartisan'
+        sm_src = work / 'smartisan_src'
         if product.has_custom_originals():
-            sm_dst.mkdir()
+            sm_src.mkdir()
             for ref in sorted(mat.smartisan_refs):
-                link_or_copy(ROOT / 'assets/smartisan' / f'{ref}.png', sm_dst / f'{ref}.png')
+                link_or_copy(ROOT / 'assets/smartisan' / f'{ref}.png', sm_src / f'{ref}.png')
         else:
             from originals_scale import stage_normalized_originals
             norm_state = stage_normalized_originals(
@@ -151,7 +154,7 @@ def stage(product, work, cache, use_cache, release=False):
                 product.style,
                 DIST / 'smartisan-norm',
                 DIST / '.smartisan-norm-cache.json',
-                sm_dst,
+                sm_src,
                 use_cache=use_cache,
             )
     res = work / 'res'
@@ -180,7 +183,10 @@ def stage(product, work, cache, use_cache, release=False):
     shutil.copyfile(graded / 'toast_self.png', launcher)
     series_grade_state = None
     try:
-        pack(graded, res / 'drawable-nodpi', cache, apk_prefix='res/drawable-nodpi-v4/')
+        pack(graded, res / 'drawable-nodpi', cache, apk_prefix='res/drawable-nodpi-v4/', quality=product.webp_quality)
+        if product.smartisan and mat.smartisan_refs:
+            pack(work / 'smartisan_src', assets / 'smartisan', cache,
+                 apk_prefix='assets/smartisan/', quality=product.webp_quality)
         series_src = ROOT / 'assets/series'
         active_series_files = sorted(
             series_src / f'{row[3]}.png' for row in mat.series_rows
@@ -198,7 +204,7 @@ def stage(product, work, cache, use_cache, release=False):
                 series_graded.mkdir()
                 for p in active_series_files:
                     link_or_copy(p, series_graded / p.name)
-            pack(series_graded, assets / 'series', cache, apk_prefix='assets/series/')
+            pack(series_graded, assets / 'series', cache, apk_prefix='assets/series/', quality=product.webp_quality)
     finally:
         cache.close()
     build_templates(product, work / 'templates', assets, res / 'drawable-nodpi', BT, JAR, res_dir=res)
@@ -229,6 +235,7 @@ def stage_manifest(work):
         app.set(nsc_attr, '@xml/network_security_config')
     # Ensure foldables, theme switches, DPI, and font-scale changes do not tear down active exports.
     cfg_attr = f'{{{ns_uri}}}configChanges'
+    theme_attr = f'{{{ns_uri}}}theme'
     required_cfg = ('orientation', 'screenSize', 'screenLayout', 'smallestScreenSize',
                     'keyboardHidden', 'uiMode', 'density', 'fontScale', 'layoutDirection')
     if app is not None:
@@ -236,6 +243,8 @@ def stage_manifest(work):
             existing_cfg = [s for s in act.get(cfg_attr, '').split('|') if s]
             merged = list(dict.fromkeys([*existing_cfg, *required_cfg]))
             act.set(cfg_attr, '|'.join(merged))
+            if act.get(name_attr) == 'com.alice.toast.UpdateActivity':
+                act.set(theme_attr, '@style/UpdateTheme')
     queries = root.find('queries')
     if queries is None:
         queries = ET.SubElement(root, 'queries')
@@ -280,19 +289,62 @@ def gradle_proxy_args():
     return args
 
 
+def sync_stage(work, stage_dir):
+    """Incrementally sync staged Gradle inputs into fixed .gradle-stage/ to preserve build cache hits."""
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    expected = set()
+    items = [('AndroidManifest.xml', work / 'AndroidManifest.xml')]
+    for sub in ('gen', 'res', 'assets'):
+        src_root = work / sub
+        if not src_root.is_dir():
+            continue
+        for src in sorted(src_root.rglob('*')):
+            if src.is_file():
+                rel = src.relative_to(work)
+                items.append((rel.as_posix(), src))
+
+    def _sync_one(pair):
+        rel_str, src = pair
+        dst = stage_dir / rel_str
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if dst.is_file():
+            ss, ds = src.stat(), dst.stat()
+            if ss.st_ino == ds.st_ino and ss.st_dev == ds.st_dev:
+                return rel_str
+            if ss.st_size == ds.st_size and src.read_bytes() == dst.read_bytes():
+                return rel_str
+            dst.unlink()
+        link_or_copy(src, dst)
+        return rel_str
+
+    for rel_str, _ in items:
+        expected.add(rel_str)
+    with ThreadPoolExecutor(min(os.cpu_count() or 4, 8)) as pool:
+        list(pool.map(_sync_one, items))
+
+    for existing in sorted(stage_dir.rglob('*'), reverse=True):
+        rel_str = existing.relative_to(stage_dir).as_posix()
+        if existing.is_file() or existing.is_symlink():
+            if rel_str not in expected:
+                existing.unlink()
+        elif existing.is_dir() and not any(existing.iterdir()):
+            existing.rmdir()
+
+
 def compile_app(product, work):
     gen = work / 'gen'
     gen.mkdir(exist_ok=True)
     (gen / 'Product.java').write_text(product.java(), encoding='utf-8')
     stage_manifest(work)
+    stage_dir = ROOT / '.gradle-stage'
+    sync_stage(work, stage_dir)
     out_dir = ROOT / 'build/outputs/apk/release'
     if out_dir.exists():
         shutil.rmtree(out_dir)
     cmd = [
         str(ROOT / 'gradlew'),
         'assembleRelease',
-        '--no-configuration-cache',
-        f'-PtoastStageDir={work.resolve()}',
+        f'-PtoastStageDir={stage_dir.resolve()}',
         f'-PtoastAppId={product.package}',
         f'-PtoastVersionCode={product.code}',
         f'-PtoastVersionName={product.version}',
@@ -331,20 +383,25 @@ def sign(product, work, release):
 def publish_local(product, work, mode, apk, cache, grade_state, series_grade_state=None, norm_state=None):
     target = DIST / product.filename(mode)
     graded = DIST / 'graded'
-    if graded.exists():
-        graded.rename(work / 'old-graded')
-    try:
-        (work / 'graded').rename(graded)
-        if product.grade:
+    moved_graded = False
+    if product.grade:
+        if graded.exists():
+            graded.rename(work / 'old-graded')
+        try:
+            (work / 'graded').rename(graded)
+            moved_graded = True
             run(*JAVA, 'preview')
+            run(sys.executable, 'tools/gallery.py')
+            run(sys.executable, 'tools/sync_docs.py', '--write')
+        except Exception:
+            if moved_graded and graded.exists():
+                graded.rename(work / 'graded')
+            if (work / 'old-graded').exists():
+                (work / 'old-graded').rename(graded)
+            raise
+    else:
         run(sys.executable, 'tools/gallery.py')
         run(sys.executable, 'tools/sync_docs.py', '--write')
-    except Exception:
-        if graded.exists():
-            graded.rename(work / 'graded')
-        if (work / 'old-graded').exists():
-            (work / 'old-graded').rename(graded)
-        raise
     if mode == 'release':
         digest = hashlib.sha256()
         with apk.open('rb') as stream:
@@ -367,18 +424,18 @@ def publish_local(product, work, mode, apk, cache, grade_state, series_grade_sta
             if (work / 'old-series-graded').exists():
                 (work / 'old-series-graded').rename(s_graded)
             raise
-    if norm_state is not None and (work / 'assets/smartisan').is_dir():
+    if norm_state is not None and (work / 'smartisan_src').is_dir():
         sm_norm = DIST / 'smartisan-norm'
         if sm_norm.exists():
             sm_norm.rename(work / 'old-smartisan-norm')
         try:
-            (work / 'assets/smartisan').rename(sm_norm)
+            (work / 'smartisan_src').rename(sm_norm)
             tmp_sn = work / 'smartisan-norm-cache.json'
             tmp_sn.write_text(json.dumps(norm_state, sort_keys=True), encoding='utf-8')
             tmp_sn.replace(DIST / '.smartisan-norm-cache.json')
         except Exception:
             if sm_norm.exists():
-                sm_norm.rename(work / 'assets/smartisan')
+                sm_norm.rename(work / 'smartisan_src')
             if (work / 'old-smartisan-norm').exists():
                 (work / 'old-smartisan-norm').rename(sm_norm)
             raise
@@ -406,13 +463,15 @@ def build(args, work):
     validate(product, release)
     DIST.mkdir(exist_ok=True)
     use_cache = not args.no_cache
-    cache = ImageCache(DIST / '.images-cache.json', product.package, use_cache)
+    cache = ImageCache(DIST / '.images-cache.json', product.package, use_cache, quality=product.webp_quality)
     grade_state, series_grade_state, norm_state = stage(product, work, cache, use_cache, release=release)
     compile_app(product, work)
     output = sign(product, work, release)
     verify_cmd = [sys.executable, 'tests/verify.py', output]
     if product.grade:
         verify_cmd.extend(['--graded-dir', work / 'graded'])
+    if norm_state is not None and (work / 'smartisan_src').is_dir():
+        verify_cmd.extend(['--smartisan-norm-dir', work / 'smartisan_src'])
     run(*verify_cmd)
     run('bash', 'tools/verify_custom.sh', output)
     publish_local(product, work, args.mode, output, cache, grade_state, series_grade_state, norm_state)

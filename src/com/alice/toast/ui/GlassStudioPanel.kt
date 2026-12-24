@@ -494,7 +494,7 @@ private fun GlassPresetsTab(
                 if (plateUsesCustomColor) {
                     val nextBd = backdrop.copy(customColor = color)
                     if (backdrop.style == IconBackdrop.STYLE_BRAND) {
-                        val bright = IconBackdrop.relativeLuminance(color) > 0.56
+                        val bright = ColorContrastPolicy.isBright(color)
                         val nextFg = if (bright) IconTone.FG_MONO_CHARCOAL else IconTone.FG_MONO_WHITE
                         onApplyPair(nextBd, tone.copy(fgStyle = nextFg))
                     } else {
@@ -1109,15 +1109,6 @@ private fun GlassAdvancedTab(
     }
 
     BackdropSectionTitle("前景材质精调")
-    BackdropSlider("不透明度", tone.fgOpacity, IconTone.DEFAULT_FG_OPACITY, IconTone.MIN_FG_OPACITY..IconTone.MAX_FG_OPACITY) {
-        onUpdateTone(tone.copy(fgOpacity = it))
-    }
-    if (displayedFg != IconTone.FG_ORIGINAL) {
-        val fgTintLabel = if (tone.isOutlineStyle()) "线条粗细" else "材质融合"
-        BackdropSlider(fgTintLabel, tone.fgTint, IconTone.DEFAULT_FG_TINT) {
-            onUpdateTone(tone.copy(fgTint = it))
-        }
-    }
     if (hasPlate && backdrop.plateTexture != IconBackdrop.TEXTURE_NONE) {
         BackdropSlider("纹理强度", backdrop.plateTextureStrength, 62) {
             onUpdateBackdrop(backdrop.copy(plateTextureStrength = it))
@@ -1128,24 +1119,15 @@ private fun GlassAdvancedTab(
             onUpdateTone(tone.copy(colorHarmonyStrength = it))
         }
     }
-    BackdropSlider("立体浮雕", tone.fgEmboss, 0) {
-        onUpdateTone(tone.copy(fgEmboss = it))
-    }
-    BackdropSlider("品牌辉光", tone.fgGlow, 0) {
-        onUpdateTone(tone.copy(fgGlow = it))
-    }
+    ForegroundFxSliders(
+        tone = tone,
+        backdrop = backdrop,
+        hasPlate = hasPlate,
+        showOpacity = true,
+        tintLabel = if (tone.isOutlineStyle()) "线条粗细" else "材质融合",
+        onChange = onUpdateTone,
+    )
     val resolvedShadow = tone.resolvedFgShadow(backdrop)
-    val defaultShadow = if (hasPlate) IconBackdrop.defaultFgShadow(backdrop.style) else 0
-    ToneSliderRow(
-        "前景投影",
-        "$resolvedShadow%",
-        resolvedShadow.toFloat(),
-        0f..100f,
-        defaultShadow.toFloat(),
-    ) { value ->
-        val next = value.roundToInt()
-        onUpdateTone(tone.copy(fgShadow = if (hasPlate && next == defaultShadow) IconTone.FG_SHADOW_AUTO else next))
-    }
     if (!hasPlate && (resolvedShadow > 0 || tone.fgEmboss > 0)) {
         ToneSliderRow(
             "光向角度",
@@ -1195,30 +1177,7 @@ private fun GlassAdvancedTab(
         }
     }
     Spacer(Modifier.height(4.dp))
-    ToneSliderRow(
-        "亮度",
-        "${if (tone.brightness > 0) "+" else ""}${tone.brightness}",
-        tone.brightness.toFloat(),
-        -30f..30f,
-        0f,
-    ) { onUpdateTone(tone.copy(brightness = it.roundToInt())) }
-    ToneSliderRow(
-        "冷暖",
-        if (tone.warmth == 0) "0" else if (tone.warmth < 0) "冷 ${-tone.warmth}" else "暖 ${tone.warmth}",
-        tone.warmth.toFloat(),
-        -40f..40f,
-        0f,
-    ) { onUpdateTone(tone.copy(warmth = it.roundToInt())) }
-    ToneSliderRow("饱和度", "${tone.saturation}%", tone.saturation.toFloat(), 0f..160f, 100f) {
-        onUpdateTone(tone.copy(saturation = it.roundToInt()))
-    }
-    ToneSliderRow(
-        "对比度",
-        "${if (tone.contrast > 0) "+" else ""}${tone.contrast}",
-        tone.contrast.toFloat(),
-        -30f..30f,
-        0f,
-    ) { onUpdateTone(tone.copy(contrast = it.roundToInt())) }
+    ToneColorSliders(tone = tone, onChange = onUpdateTone)
 
     BackdropSectionTitle("适用范围")
     BackdropCheckbox("自选导入图（相册 / 原图 / 其他图标包）", tone.local, Modifier.fillMaxWidth()) { checked ->

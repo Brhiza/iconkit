@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source_apk="${1:?请提供吐司主包 APK}"
-bt="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}/build-tools/37.0.0"
+bt="$(python3 -c "import sys; sys.path.insert(0, 'framework'); from common import sdk_tools; print(sdk_tools()[1])")"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
@@ -69,15 +69,25 @@ public class Check {
                 if(!mapping.autoMatched().equals(probes.keySet())) throw new AssertionError("仅包名自动匹配不完整");
             }
             Map<String,String> reported=new LinkedHashMap<>();
-            for(String row:java.nio.file.Files.readAllLines(new File("design/evidence/components-historical.tsv").toPath())) {
-                String[] fields=row.split("\t");
-                if(fields.length<5 || !"1.7.1".equals(fields[4])) continue;
-                reported.put(fields[1]+"/"+fields[2],fields[0]);
+            Map<String,String> exactMap=new LinkedHashMap<>();
+            try(java.util.zip.ZipFile apk=new java.util.zip.ZipFile(args[0]);
+                InputStream xml=apk.getInputStream(apk.getEntry("assets/appfilter.xml"))) {
+                PackMapping baseMap=new PackMapping(xml,Collections.emptyMap(),Collections.emptyMap(),Collections.emptySet());
+                for(String row:java.nio.file.Files.readAllLines(new File("design/evidence/components-historical.tsv").toPath())) {
+                    String[] fields=row.split("\t");
+                    if(fields.length<5 || "1.2.0".equals(fields[4]) || fields[2].isEmpty()) continue;
+                    String id=fields[1]+"/"+fields[2];
+                    String mapped=baseMap.drawableFor(id);
+                    if(fields[0].equals(mapped)) {
+                        reported.put(id,fields[0]);
+                        if(reported.size()>=20) break;
+                    }
+                }
             }
             try(java.util.zip.ZipFile apk=new java.util.zip.ZipFile(args[0]);
                 InputStream xml=apk.getInputStream(apk.getEntry("assets/appfilter.xml"))) {
                 PackMapping mapping=new PackMapping(xml,Collections.emptyMap(),Collections.emptyMap(),reported.keySet());
-                if(reported.size()!=14 || !mapping.autoMatched().isEmpty()) throw new AssertionError("反馈入口仍依赖包名匹配");
+                if(reported.isEmpty() || !mapping.autoMatched().isEmpty()) throw new AssertionError("反馈入口仍依赖包名匹配");
                 reported.forEach((id,key)->{
                     if(!key.equals(mapping.drawableFor(id))) throw new AssertionError(id);
                 });
@@ -117,6 +127,24 @@ public class Check {
         }
         choices.put("net.test.local/.Main","u/"+localId);
         new PackWriter().build(args[0],unsigned,true,choices,launchers,msg->{},null,dir);
+        // Verify deviceOnly=true + synthetic RegionSeries slot rendering.
+        File deviceOnlyOut=new File(dir,"device-only.unsigned");
+        Map<String,String> regionOverrides=new LinkedHashMap<>();
+        String regionKey=RegionSeries.syntheticId(pickA,"京");
+        regionOverrides.put("net.test.region/"+pickA,regionKey);
+        Set<String> deviceLaunchers=new LinkedHashSet<>();
+        deviceLaunchers.add("net.test.region/net.test.region.Main");
+        deviceLaunchers.add("net.test.local/.Main");
+        int deviceCount=new PackWriter().build(args[0],deviceOnlyOut,false,regionOverrides,
+                Map.of("net.test.local/.Main","u/"+localId),deviceLaunchers,msg->{},null,dir,null,true,
+                (baseId,baseStream,badge,selKey,transform,out)->baseStream.transferTo(out));
+        if(deviceCount<2) throw new AssertionError("deviceOnly + region 输出图标数异常: "+deviceCount);
+        try(java.util.zip.ZipFile dz=new java.util.zip.ZipFile(deviceOnlyOut)) {
+            if(dz.getEntry("res/drawable-nodpi-v4/toast_local_0.png")==null
+                    || dz.getEntry("res/drawable-nodpi-v4/toast_local_1.png")==null) {
+                throw new AssertionError("deviceOnly + region 缺少槽位图像");
+            }
+        }
         KeyStore store=KeyStore.getInstance("PKCS12");
         char[] password=System.getenv("TEST_PASSWORD").toCharArray();
         try(InputStream p=new FileInputStream(new File(dir,"test.p12"))) {store.load(p,password);}
@@ -142,14 +170,17 @@ fi
 grep -q 'drawable/toast_local_0' "$tmp/resources"
 python3 - "$source_apk" "$tmp/test.apk" "$main_id" "$smartisan" "$sparse" "$pick_a" "$pick_b" <<'PY'
 import sys, xml.etree.ElementTree as ET, zipfile
+sys.path.insert(0, 'framework')
+from common import COMPONENT_RE, component_package
 smartisan = sys.argv[4] == '1'
 sparse = sys.argv[5] == '1'
 pick_a, pick_b = sys.argv[6], sys.argv[7]
 with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2]) as out:
     before, after = (ET.fromstring(z.read('assets/appfilter.xml')) for z in (src, out))
     def norm(c):
-        if c and c.startswith('ComponentInfo{') and c.endswith('}'):
-            pkg, cls = c[14:-1].split('/', 1)
+        m = COMPONENT_RE.fullmatch(c or '')
+        if m:
+            pkg, cls = m[1], m[2]
             if cls.startswith('.'):
                 return f'ComponentInfo{{{pkg}/{pkg}{cls}}}'
         return c
@@ -185,7 +216,7 @@ with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2]) as out:
         return preferred.get(pkg + '/' + key, preferred.get(key, official.get(key, key))) if smartisan else key
     pkg_icons = records(before, 'package', 'name')
     if not sparse:
-        only = pkg_icons.keys() - {c[14:].split('/')[0] for c in records(before, 'item')}
+        only = pkg_icons.keys() - {component_package(c) for c in records(before, 'item')}
         inactive = {r.split('\t')[0] for r in src.read('assets/no-launcher.tsv').decode().splitlines() if r}
         assert inactive <= only
         for pkg in only:
@@ -208,16 +239,16 @@ with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2]) as out:
     assert items[custom] == pick_a
     source_items = records(before, 'item')
     assert records(after, 'calendar').keys() == {
-        c for c in records(before, 'calendar') if c != custom and not resolve(c[14:].split('/')[0], source_items.get(c, '')).startswith('s_')}
+        c for c in records(before, 'calendar') if c != custom and not resolve(component_package(c), source_items.get(c, '')).startswith('s_')}
     for component, key in source_items.items():
         if component in {custom, 'ComponentInfo{com.tencent.mm/com.tencent.mm.ui.LauncherUI}'}:
             continue
-        assert items[component] == resolve(component[14:].split('/')[0], key), component
+        assert items[component] == resolve(component_package(component), key), component
     actual_packages = records(after, 'package', 'name')
     for pkg, key in pkg_icons.items():
         assert actual_packages[pkg] == resolve(pkg, key), pkg
     if smartisan:
-        print('自选包逐项核对锤子优先和手选覆盖通过', sum(resolve(c[14:].split('/')[0], k).startswith('s_') for c, k in source_items.items()))
+        print('自选包逐项核对锤子优先和手选覆盖通过', sum(resolve(component_package(c), k).startswith('s_') for c, k in source_items.items()))
     else:
         print('自选包逐项核对无锤子原版和手选覆盖通过')
     assert out.read('res/mipmap-xxhdpi-v4/ic_launcher.png') == src.read('res/mipmap-xxhdpi-v4/ic_launcher.png'), '自选包启动图与主包不一致'

@@ -16,9 +16,29 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from PIL import Image, ImageDraw
 
-MIB = 1024 * 1024
-ENGINE_VERSION = "12.0.0"
-DEFAULT_COLOR_EDITOR_VERSION = "16000"
+try:
+    from theme_vendors import (
+        DEFAULT_COLOR_EDITOR_VERSION,
+        ENGINE_VERSION,
+        FORMATS as _VENDOR_FORMATS,
+        MIB,
+        REQUIRED_FILES,
+        is_vendor_system_key as _is_vendor_system_key,
+        vendor_aliases as _vendor_aliases,
+        vendor_fallbacks as _vendor_fallbacks,
+    )
+except ImportError:
+    from .theme_vendors import (
+        DEFAULT_COLOR_EDITOR_VERSION,
+        ENGINE_VERSION,
+        FORMATS as _VENDOR_FORMATS,
+        MIB,
+        REQUIRED_FILES,
+        is_vendor_system_key as _is_vendor_system_key,
+        vendor_aliases as _vendor_aliases,
+        vendor_fallbacks as _vendor_fallbacks,
+    )
+
 EDITOR_VERSION_RE = re.compile(r"[0-9]{4,6}")
 VALID_NAME = re.compile(r"[A-Za-z0-9_$]+(?:\.[A-Za-z0-9_$]+)*")
 MIUI_TRANSFORM_CONFIG = (
@@ -30,145 +50,18 @@ MIUI_TRANSFORM_CONFIG = (
     "</IconTransform>\n"
 ).encode("utf-8")
 EMPTY_ZIP = b"PK\x05\x06" + b"\x00" * 18
-HYPEROS_ALIASES = (
-    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.contacts.TwelveKeyDialer"),
-    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.phone"),
-    ("com.android.contacts.activities.TwelveKeyDialer", "com.android.providers.contacts.CallLogProvider"),
-    ("com.android.contacts", "com.android.providers.contacts"),
-    ("com.miui.weather2", "com.miui.weather"),
-    ("com.miui.gallery", "com.android.gallery"),
-    ("com.android.gallery3d", "com.cooliris.media"),
-    ("com.xiaomi.market", "com.miui.supermarket"),
-    ("com.wali.miui.networkassistant", "com.android.monitor"),
-    ("com.xiaomi.scanner", "com.miui.barcodescanner"),
-    ("com.miui.calculator", "com.android.calculator2"),
-    ("com.xiaomi.misettings", "com.android.settings"),
-    ("com.miui.themestore", "com.android.thememanager"),
-    ("com.android.thememanager", "com.miui.themestore"),
-    ("com.miui.securitymanager", "com.miui.securitycenter"),
-    ("com.android.browser", "com.mi.globalbrowser"),
-    ("com.android.providers.downloads.ui", "com.android.providers.downloads"),
-    ("com.android.calendar", "com.android.providers.calendar"),
-    ("com.miui.fm", "com.miui.fmradio"),
-    ("com.miui.findmy", "com.xiaomi.finddevice"),
-    ("com.miui.findmy", "com.xiaomi.xmsf.FindDevice"),
-    ("com.miui.cloudservice", "com.miui.micloudsync"),
-    ("com.miui.cloudservice", "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"),
-    ("com.miui.password", "com.miui.passwords"),
-)
-HUAWEI_HONOR_ALIASES = (
-    ("com.android.contacts", "com.huawei.contacts"),
-    ("com.android.contacts", "com.hihonor.contacts"),
-    ("com.huawei.contacts", "com.hihonor.contacts"),
-    ("com.huawei.browser", "com.honor.browser"),
-    ("com.honor.browser", "com.hihonor.android.browser"),
-    ("com.honor.browser", "com.hihonor.baidu.browser"),
-    ("com.huawei.browser", "com.hihonor.android.browser"),
-    ("com.huawei.browser", "com.hihonor.baidu.browser"),
-    ("com.hihonor.android.totemweather", "com.hihonor.android.totemweatherapp"),
-    ("com.huawei.android.totemweather", "com.hihonor.android.totemweatherapp"),
-    ("com.huawei.himovie", "com.hihonor.video"),
-    ("com.huawei.himovie", "com.huawei.himovie.overseas"),
-    ("com.huawei.music", "com.hihonor.music"),
-    ("com.huawei.gamebox", "com.huawei.gamecenter"),
-    ("com.huawei.hwireader", "com.huawei.hwread.dz"),
-    ("com.huawei.hwireader", "com.huawei.hwread.al"),
-    ("com.huawei.hwireader", "com.huawei.hwread.dznew"),
-    ("com.huawei.hwireader", "com.hihonor.dz.reader"),
-    ("com.huawei.hwsearch", "com.huawei.search"),
-    ("com.huawei.hwsearch", "com.hihonor.search"),
-    ("com.huawei.mirror", "com.android.hwmirror"),
-    ("com.hihonor.mirror", "com.android.hwmirror"),
-    ("com.huawei.android.findmyphone", "com.hihonor.findmydevice"),
-    ("com.huawei.hiskytone", "com.hihonor.redteamobile.roaming"),
-    ("com.huawei.fans", "com.honor.club"),
-    ("com.huawei.ar.measure", "com.hihonor.ar.measure"),
-)
-VIVO_ALIASES = (
-    ("com.android.bbkcalculator", "com.bbk.calculator"),
-    ("com.vivo.calculator", "com.bbk.calculator"),
-    ("com.android.notes", "com.vivo.notes"),
-    ("com.android.VideoPlayer", "com.vivo.video"),
-    ("com.vivo.space", "com.vivo.tips"),
-)
-COLOROS_ALIASES = (
-    ("com.heytap.themestore", "com.nearme.themespace"),
-    ("com.heytap.market", "com.oppo.market"),
-    ("com.coloros.weather2", "com.coloros.weather"),
-    ("com.coloros.weather2", "com.oneplus.weather"),
-    ("com.heytap.yoli", "com.coloros.video"),
-    ("com.coloros.soundrecorder", "com.oneplus.soundrecorder"),
-    ("com.oplus.games", "com.coloros.gamespace"),
-    ("com.oplus.games", "com.oplus.gamespace"),
-    ("com.oplus.games", "com.oneplus.gamespace"),
-    ("com.oplus.games", "com.coloros.gamespaceui"),
-    ("com.coloros.gamespace", "com.coloros.gamespaceui"),
-    ("com.android.dialer", "com.android.phone"),
-    ("com.android.contacts", "com.android.providers.contacts"),
-    ("com.coloros.calendar", "com.android.providers.calendar"),
-)
-HYPEROS_FALLBACKS = (
-    ("status_bar_toggle_lock", "icon8ac90cfc", True),
-    ("status_bar_toggle_lock_on", "icon8ac90cfc", True),
-    ("com.android.thememanager", "icon9f79cdd9", False),
-    ("com.miui.themestore", "icon9f79cdd9", False),
-    ("com.miui.calculator", "icon3c302a2d", False),
-    ("com.miui.calculator.go", "icon3c302a2d", False),
-    ("com.miui.video", "iconb516c70f", False),
-    ("com.miui.videoplayer", "iconb516c70f", False),
-    ("com.mi.android.globalFileexplorer", "icon4bd10688", False),
-    ("com.android.quicksearchbox", "iconf42174db", False),
-    ("com.miui.voiceassist", "toast_mail_2d7da5df00", False),
-    ("com.miui.cloudservice", "icon891a20f7", False),
-    ("com.xiaomi.gamecenter", "iconfe909574", False),
-)
-HUAWEI_HONOR_FALLBACKS = (
-    ("com.hihonor.email", "iconbd864817", False),
-    ("com.huawei.hinote", "icon10af872e", False),
-    ("com.huawei.hwsearch", "iconf42174db", False),
-    ("com.hihonor.search", "iconf42174db", False),
-    ("com.hihonor.wallet", "icon8af3ce61", False),
-    ("com.huawei.health", "icon9722ce79", False),
-    ("com.huawei.gameassistant", "iconfe909574", False),
-    ("com.huawei.hwireader", "icon51cde75c", False),
-    ("com.hihonor.video", "iconb516c70f", False),
-    ("com.hihonor.music", "iconeb4af34d", False),
-    ("com.huawei.gamebox", "iconfe909574", False),
-    ("com.hihonor.gamecenter", "iconfe909574", False),
-    ("com.huawei.ar.measure", "icon9c1e1240", False),
-    ("com.hihonor.ar.measure", "icon9c1e1240", False),
-)
-VIVO_FALLBACKS = (
-    ("com.vivo.globalsearch", "iconf42174db", False),
-    ("com.vivo.gamespace", "iconfe909574", False),
-    ("com.bbk.calculator", "icon3c302a2d", False),
-    ("com.vivo.video", "iconb516c70f", False),
-)
-COLOROS_FALLBACKS = (
-    ("com.android.contacts", "icon051c2cc1", False),
-    ("com.android.dialer", "icon55084832", False),
-    ("com.android.mms", "icon7eaca9fc", False),
-    ("com.android.browser", "iconb3978f8a", False),
-    ("com.android.email", "iconbd864817", False),
-    ("com.android.gallery3d", "icon1755db2a", False),
-    ("com.coloros.soundrecorder", "iconf77dd4e4", False),
-    ("com.heytap.smarthome", "icon2ac7d03b", False),
-    ("com.coloros.gamespace", "iconfe909574", False),
-    ("com.oplus.gamespace", "iconfe909574", False),
-    ("com.oneplus.gamespace", "iconfe909574", False),
-    ("com.heytap.quicksearchbox", "iconf42174db", False),
-    ("com.nearme.themespace", "icon9f79cdd9", False),
-    ("com.coloros.gamespaceui", "iconfe909574", False),
-    ("com.coloros.findmyphone", "iconb9f239d6", False),
-    ("com.oneplus.market", "toast_app_market", False),
-)
 FORMATS = {
-    "itz": {"prefix": "icons/", "size": 320, "inset": 34, "max_bytes": 240 * MIB, "max_icons": 2000, "nested": False, "activity": True},
-    "mtz": {"prefix": "res/drawable-xxhdpi/", "size": 256, "max_bytes": 240 * MIB, "max_icons": 18000, "nested": True, "activity": True},
-    "hwt": {"prefix": "", "size": 192, "max_bytes": 192 * MIB, "max_icons": 18000, "nested": True, "activity": True},
-    "hnt": {"prefix": "", "size": 192, "inset": 10, "max_bytes": 96 * MIB, "max_icons": 18000, "nested": True, "activity": True},
-    "theme": {"prefix": "res/drawable-xxhdpi/", "size": 192, "max_bytes": 240 * MIB, "max_icons": 18000, "nested": True, "activity": False},
-    "magisk": {"prefix": "res/drawable-xxhdpi/", "size": 256, "max_bytes": None, "max_icons": 18000, "nested": True, "activity": True},
+    key: {
+        "prefix": cfg["prefix"],
+        "size": cfg["size"],
+        "inset": cfg["inset"],
+        "max_bytes": cfg["maxBytes"],
+        "max_icons": cfg["maxIcons"],
+        "nested": cfg["nested"],
+        "activity": cfg["activity"],
+    }
+    for key, cfg in _VENDOR_FORMATS.items()
+    if key in ("itz", "mtz", "hwt", "hnt", "theme", "magisk")
 }
 MAGISK_UPDATER_SCRIPT = b"#MAGISK\n"
 MAGISK_UPDATE_BINARY = (
@@ -432,11 +325,9 @@ class CompliantZip:
             self._zf.writestr(self._make_info(parent, ZIP_STORED, True), b"")
             self._lower.add(parent.lower())
             self._bytes += self._entry_overhead(parent)
-        self._zf.write(src, arcname=name, compress_type=ZIP_STORED)
+        # Write via writestr + ZipInfo so both LFH and CD get uniform DOS attrs and no data descriptor.
+        self._zf.writestr(self._make_info(name, ZIP_STORED, False), src.read_bytes())
         info = self._zf.getinfo(name)
-        info.create_system = 0
-        info.external_attr = 0x20
-        info.date_time = self._date_time
         self._lower.add(name.lower())
         self._bytes += self._entry_overhead(name) + info.compress_size
         return True
@@ -541,42 +432,8 @@ def resolve_entries(pkg_keys, pkg_items, allow_activity: bool):
     return entries, rows
 
 
-def _vendor_aliases(fmt: str, vivo_style=None):
-    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
-        return HYPEROS_ALIASES
-    if fmt in ("hwt", "hnt"):
-        return HUAWEI_HONOR_ALIASES
-    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
-        return VIVO_ALIASES
-    if fmt == "theme":
-        return COLOROS_ALIASES
-    return ()
-
-
-def _vendor_fallbacks(fmt: str, vivo_style=None):
-    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
-        return HYPEROS_FALLBACKS
-    if fmt in ("hwt", "hnt"):
-        return HUAWEI_HONOR_FALLBACKS
-    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
-        return VIVO_FALLBACKS
-    if fmt == "theme":
-        return COLOROS_FALLBACKS
-    return ()
-
-
 def is_vendor_system_key(fmt: str, key: str, vivo_style=None) -> bool:
-    if not key:
-        return False
-    if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
-        return key.startswith(("com.miui.", "com.xiaomi.", "com.mi.", "com.wali.miui.", "status_bar_toggle_", "com.android."))
-    if fmt in ("hwt", "hnt"):
-        return key.startswith(("com.huawei.", "com.hihonor.", "com.honor.", "com.android.")) or key == "com.example.android.notepad"
-    if fmt == "itz" or (fmt == "magisk" and vivo_style is True):
-        return key.startswith(("com.vivo.", "com.bbk.", "com.iqoo.", "com.android."))
-    if fmt == "theme":
-        return key.startswith(("com.coloros.", "com.oplus.", "com.oppo.", "com.oneplus.", "com.heytap.", "com.nearme.", "com.realme.", "com.finshell.", "com.android."))
-    return False
+    return _is_vendor_system_key(fmt, key, vivo_style)
 
 
 def supplement_system_slots(

@@ -60,6 +60,13 @@ final class PackWriter {
         return source.getInputStream(entry);
     }
 
+    private static String smartisanPath(ZipFile source,String ref) {
+        String webp="assets/smartisan/"+ref+".webp";
+        if(source.getEntry(webp)!=null) return webp;
+        String png="assets/smartisan/"+ref+".png";
+        return source.getEntry(png)!=null?png:null;
+    }
+
     private void readCatalog(ZipFile source,String table) throws IOException {
         boolean isAliases=table.endsWith("aliases.tsv");
         boolean isVariants=table.endsWith("official-variants.tsv");
@@ -74,15 +81,16 @@ final class PackWriter {
             while((line=rows.readLine())!=null) {
                 String[] fields=line.split("\t",-1);
                 if(fields.length==2) {
-                    if(source.getEntry("assets/smartisan/"+fields[1]+".png")!=null) {
+                    if(smartisanPath(source,fields[1])!=null) {
                         originals.put(fields[0],fields[1]);
                     }
                     continue;
                 }
                 if(isVariants) {
                     String ref=fields[4];
-                    if(source.getEntry("assets/smartisan/"+ref+".png")!=null) {
-                        images.put(ref,"assets/smartisan/"+ref+".png");
+                    String smPath=smartisanPath(source,ref);
+                    if(smPath!=null) {
+                        images.put(ref,smPath);
                     }
                     continue;
                 }
@@ -90,16 +98,18 @@ final class PackWriter {
                 String id=fields[0], original=fields[fields.length-1];
                 if(isAliases && fields.length==3) {
                     aliasToBase.put(id,fields[1]);
-                    if(!original.isEmpty() && source.getEntry("assets/smartisan/"+original+".png")!=null) {
-                        images.put(original,"assets/smartisan/"+original+".png");
+                    String smPath=original.isEmpty()?null:smartisanPath(source,original);
+                    if(smPath!=null) {
+                        images.put(original,smPath);
                         originals.put(id,original);
                     }
                     continue;
                 }
                 String webp=DRAWABLE+id+".webp";
                 images.put(id,source.getEntry(webp)!=null?webp:DRAWABLE+id+".png");
-                if(!original.isEmpty() && source.getEntry("assets/smartisan/"+original+".png")!=null) {
-                    images.put(original,"assets/smartisan/"+original+".png");
+                String smPath=original.isEmpty()?null:smartisanPath(source,original);
+                if(smPath!=null) {
+                    images.put(original,smPath);
                     originals.put(id,original);
                 }
             }

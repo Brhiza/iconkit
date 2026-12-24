@@ -1,0 +1,709 @@
+{
+  "engineVersion": "12.0.0",
+  "defaultColorEditorVersion": "16000",
+  "formats": {
+    "itz": {
+      "prefix": "icons/",
+      "size": 320,
+      "inset": 34,
+      "maxBytes": 251658240,
+      "maxIcons": 2000,
+      "nested": false,
+      "activity": true
+    },
+    "itz_compat": {
+      "prefix": "icons/",
+      "size": 192,
+      "inset": 0,
+      "maxBytes": 251658240,
+      "maxIcons": 2000,
+      "nested": false,
+      "activity": true
+    },
+    "mtz": {
+      "prefix": "res/drawable-xxhdpi/",
+      "size": 256,
+      "inset": 0,
+      "maxBytes": 251658240,
+      "maxIcons": 18000,
+      "nested": true,
+      "activity": true
+    },
+    "hwt": {
+      "prefix": "",
+      "size": 192,
+      "inset": 0,
+      "maxBytes": 201326592,
+      "maxIcons": 18000,
+      "nested": true,
+      "activity": true
+    },
+    "hnt": {
+      "prefix": "",
+      "size": 192,
+      "inset": 10,
+      "maxBytes": 100663296,
+      "maxIcons": 18000,
+      "nested": true,
+      "activity": true
+    },
+    "theme": {
+      "prefix": "res/drawable-xxhdpi/",
+      "size": 192,
+      "inset": 0,
+      "maxBytes": 251658240,
+      "maxIcons": 18000,
+      "nested": true,
+      "activity": false
+    },
+    "magisk": {
+      "prefix": "res/drawable-xxhdpi/",
+      "size": 256,
+      "inset": 0,
+      "maxBytes": null,
+      "maxIcons": 18000,
+      "nested": true,
+      "activity": true
+    },
+    "magisk_vivo": {
+      "prefix": "res/drawable-xxhdpi/",
+      "size": 320,
+      "inset": 34,
+      "maxBytes": null,
+      "maxIcons": 18000,
+      "nested": true,
+      "activity": true
+    }
+  },
+  "vendors": {
+    "hyperos": {
+      "label": "HyperOS",
+      "systemPrefixes": [
+        "com.miui.",
+        "com.xiaomi.",
+        "com.mi.",
+        "com.wali.miui.",
+        "status_bar_toggle_",
+        "com.android."
+      ],
+      "systemExact": [],
+      "aliases": [
+        [
+          "com.android.contacts.activities.TwelveKeyDialer",
+          "com.android.contacts.TwelveKeyDialer"
+        ],
+        [
+          "com.android.contacts.activities.TwelveKeyDialer",
+          "com.android.phone"
+        ],
+        [
+          "com.android.contacts.activities.TwelveKeyDialer",
+          "com.android.providers.contacts.CallLogProvider"
+        ],
+        [
+          "com.android.contacts",
+          "com.android.providers.contacts"
+        ],
+        [
+          "com.miui.weather2",
+          "com.miui.weather"
+        ],
+        [
+          "com.miui.gallery",
+          "com.android.gallery"
+        ],
+        [
+          "com.android.gallery3d",
+          "com.cooliris.media"
+        ],
+        [
+          "com.xiaomi.market",
+          "com.miui.supermarket"
+        ],
+        [
+          "com.wali.miui.networkassistant",
+          "com.android.monitor"
+        ],
+        [
+          "com.xiaomi.scanner",
+          "com.miui.barcodescanner"
+        ],
+        [
+          "com.miui.calculator",
+          "com.android.calculator2"
+        ],
+        [
+          "com.xiaomi.misettings",
+          "com.android.settings"
+        ],
+        [
+          "com.miui.themestore",
+          "com.android.thememanager"
+        ],
+        [
+          "com.android.thememanager",
+          "com.miui.themestore"
+        ],
+        [
+          "com.miui.securitymanager",
+          "com.miui.securitycenter"
+        ],
+        [
+          "com.android.browser",
+          "com.mi.globalbrowser"
+        ],
+        [
+          "com.android.providers.downloads.ui",
+          "com.android.providers.downloads"
+        ],
+        [
+          "com.android.calendar",
+          "com.android.providers.calendar"
+        ],
+        [
+          "com.miui.fm",
+          "com.miui.fmradio"
+        ],
+        [
+          "com.miui.findmy",
+          "com.xiaomi.finddevice"
+        ],
+        [
+          "com.miui.findmy",
+          "com.xiaomi.xmsf.FindDevice"
+        ],
+        [
+          "com.miui.cloudservice",
+          "com.miui.micloudsync"
+        ],
+        [
+          "com.miui.cloudservice",
+          "com.xiaomi.xmsf.account.ui.MiCloudSettingsActivity"
+        ],
+        [
+          "com.miui.password",
+          "com.miui.passwords"
+        ]
+      ],
+      "fallbacks": [
+        {
+          "target": "status_bar_toggle_lock",
+          "drawable": "icon8ac90cfc",
+          "always": true
+        },
+        {
+          "target": "status_bar_toggle_lock_on",
+          "drawable": "icon8ac90cfc",
+          "always": true
+        },
+        {
+          "target": "com.android.thememanager",
+          "drawable": "icon9f79cdd9",
+          "always": false
+        },
+        {
+          "target": "com.miui.themestore",
+          "drawable": "icon9f79cdd9",
+          "always": false
+        },
+        {
+          "target": "com.miui.calculator",
+          "drawable": "icon3c302a2d",
+          "always": false
+        },
+        {
+          "target": "com.miui.calculator.go",
+          "drawable": "icon3c302a2d",
+          "always": false
+        },
+        {
+          "target": "com.miui.video",
+          "drawable": "iconb516c70f",
+          "always": false
+        },
+        {
+          "target": "com.miui.videoplayer",
+          "drawable": "iconb516c70f",
+          "always": false
+        },
+        {
+          "target": "com.mi.android.globalFileexplorer",
+          "drawable": "icon4bd10688",
+          "always": false
+        },
+        {
+          "target": "com.android.quicksearchbox",
+          "drawable": "iconf42174db",
+          "always": false
+        },
+        {
+          "target": "com.miui.voiceassist",
+          "drawable": "toast_mail_2d7da5df00",
+          "always": false
+        },
+        {
+          "target": "com.miui.cloudservice",
+          "drawable": "icon891a20f7",
+          "always": false
+        },
+        {
+          "target": "com.xiaomi.gamecenter",
+          "drawable": "iconfe909574",
+          "always": false
+        }
+      ]
+    },
+    "huawei_honor": {
+      "label": "华为/荣耀",
+      "systemPrefixes": [
+        "com.huawei.",
+        "com.hihonor.",
+        "com.honor.",
+        "com.android."
+      ],
+      "systemExact": [
+        "com.example.android.notepad"
+      ],
+      "aliases": [
+        [
+          "com.android.contacts",
+          "com.huawei.contacts"
+        ],
+        [
+          "com.android.contacts",
+          "com.hihonor.contacts"
+        ],
+        [
+          "com.huawei.contacts",
+          "com.hihonor.contacts"
+        ],
+        [
+          "com.huawei.browser",
+          "com.honor.browser"
+        ],
+        [
+          "com.honor.browser",
+          "com.hihonor.android.browser"
+        ],
+        [
+          "com.honor.browser",
+          "com.hihonor.baidu.browser"
+        ],
+        [
+          "com.huawei.browser",
+          "com.hihonor.android.browser"
+        ],
+        [
+          "com.huawei.browser",
+          "com.hihonor.baidu.browser"
+        ],
+        [
+          "com.hihonor.android.totemweather",
+          "com.hihonor.android.totemweatherapp"
+        ],
+        [
+          "com.huawei.android.totemweather",
+          "com.hihonor.android.totemweatherapp"
+        ],
+        [
+          "com.huawei.himovie",
+          "com.hihonor.video"
+        ],
+        [
+          "com.huawei.himovie",
+          "com.huawei.himovie.overseas"
+        ],
+        [
+          "com.huawei.music",
+          "com.hihonor.music"
+        ],
+        [
+          "com.huawei.gamebox",
+          "com.huawei.gamecenter"
+        ],
+        [
+          "com.huawei.hwireader",
+          "com.huawei.hwread.dz"
+        ],
+        [
+          "com.huawei.hwireader",
+          "com.huawei.hwread.al"
+        ],
+        [
+          "com.huawei.hwireader",
+          "com.huawei.hwread.dznew"
+        ],
+        [
+          "com.huawei.hwireader",
+          "com.hihonor.dz.reader"
+        ],
+        [
+          "com.huawei.hwsearch",
+          "com.huawei.search"
+        ],
+        [
+          "com.huawei.hwsearch",
+          "com.hihonor.search"
+        ],
+        [
+          "com.huawei.mirror",
+          "com.android.hwmirror"
+        ],
+        [
+          "com.hihonor.mirror",
+          "com.android.hwmirror"
+        ],
+        [
+          "com.huawei.android.findmyphone",
+          "com.hihonor.findmydevice"
+        ],
+        [
+          "com.huawei.hiskytone",
+          "com.hihonor.redteamobile.roaming"
+        ],
+        [
+          "com.huawei.fans",
+          "com.honor.club"
+        ],
+        [
+          "com.huawei.ar.measure",
+          "com.hihonor.ar.measure"
+        ]
+      ],
+      "fallbacks": [
+        {
+          "target": "com.hihonor.email",
+          "drawable": "iconbd864817",
+          "always": false
+        },
+        {
+          "target": "com.huawei.hinote",
+          "drawable": "icon10af872e",
+          "always": false
+        },
+        {
+          "target": "com.huawei.hwsearch",
+          "drawable": "iconf42174db",
+          "always": false
+        },
+        {
+          "target": "com.hihonor.search",
+          "drawable": "iconf42174db",
+          "always": false
+        },
+        {
+          "target": "com.hihonor.wallet",
+          "drawable": "icon8af3ce61",
+          "always": false
+        },
+        {
+          "target": "com.huawei.health",
+          "drawable": "icon9722ce79",
+          "always": false
+        },
+        {
+          "target": "com.huawei.gameassistant",
+          "drawable": "iconfe909574",
+          "always": false
+        },
+        {
+          "target": "com.huawei.hwireader",
+          "drawable": "icon51cde75c",
+          "always": false
+        },
+        {
+          "target": "com.hihonor.video",
+          "drawable": "iconb516c70f",
+          "always": false
+        },
+        {
+          "target": "com.hihonor.music",
+          "drawable": "iconeb4af34d",
+          "always": false
+        },
+        {
+          "target": "com.huawei.gamebox",
+          "drawable": "iconfe909574",
+          "always": false
+        },
+        {
+          "target": "com.hihonor.gamecenter",
+          "drawable": "iconfe909574",
+          "always": false
+        },
+        {
+          "target": "com.huawei.ar.measure",
+          "drawable": "icon9c1e1240",
+          "always": false
+        },
+        {
+          "target": "com.hihonor.ar.measure",
+          "drawable": "icon9c1e1240",
+          "always": false
+        }
+      ]
+    },
+    "vivo": {
+      "label": "vivo",
+      "systemPrefixes": [
+        "com.vivo.",
+        "com.bbk.",
+        "com.iqoo.",
+        "com.android."
+      ],
+      "systemExact": [],
+      "aliases": [
+        [
+          "com.android.bbkcalculator",
+          "com.bbk.calculator"
+        ],
+        [
+          "com.vivo.calculator",
+          "com.bbk.calculator"
+        ],
+        [
+          "com.android.notes",
+          "com.vivo.notes"
+        ],
+        [
+          "com.android.VideoPlayer",
+          "com.vivo.video"
+        ],
+        [
+          "com.vivo.space",
+          "com.vivo.tips"
+        ]
+      ],
+      "fallbacks": [
+        {
+          "target": "com.vivo.globalsearch",
+          "drawable": "iconf42174db",
+          "always": false
+        },
+        {
+          "target": "com.vivo.gamespace",
+          "drawable": "iconfe909574",
+          "always": false
+        },
+        {
+          "target": "com.bbk.calculator",
+          "drawable": "icon3c302a2d",
+          "always": false
+        },
+        {
+          "target": "com.vivo.video",
+          "drawable": "iconb516c70f",
+          "always": false
+        }
+      ]
+    },
+    "coloros": {
+      "label": "ColorOS",
+      "systemPrefixes": [
+        "com.coloros.",
+        "com.oplus.",
+        "com.oppo.",
+        "com.oneplus.",
+        "com.heytap.",
+        "com.nearme.",
+        "com.realme.",
+        "com.finshell.",
+        "com.android."
+      ],
+      "systemExact": [],
+      "aliases": [
+        [
+          "com.heytap.themestore",
+          "com.nearme.themespace"
+        ],
+        [
+          "com.heytap.market",
+          "com.oppo.market"
+        ],
+        [
+          "com.coloros.weather2",
+          "com.coloros.weather"
+        ],
+        [
+          "com.coloros.weather2",
+          "com.oneplus.weather"
+        ],
+        [
+          "com.heytap.yoli",
+          "com.coloros.video"
+        ],
+        [
+          "com.coloros.soundrecorder",
+          "com.oneplus.soundrecorder"
+        ],
+        [
+          "com.oplus.games",
+          "com.coloros.gamespace"
+        ],
+        [
+          "com.oplus.games",
+          "com.oplus.gamespace"
+        ],
+        [
+          "com.oplus.games",
+          "com.oneplus.gamespace"
+        ],
+        [
+          "com.oplus.games",
+          "com.coloros.gamespaceui"
+        ],
+        [
+          "com.coloros.gamespace",
+          "com.coloros.gamespaceui"
+        ],
+        [
+          "com.android.dialer",
+          "com.android.phone"
+        ],
+        [
+          "com.android.contacts",
+          "com.android.providers.contacts"
+        ],
+        [
+          "com.coloros.calendar",
+          "com.android.providers.calendar"
+        ]
+      ],
+      "fallbacks": [
+        {
+          "target": "com.android.contacts",
+          "drawable": "icon051c2cc1",
+          "always": false
+        },
+        {
+          "target": "com.android.dialer",
+          "drawable": "icon55084832",
+          "always": false
+        },
+        {
+          "target": "com.android.mms",
+          "drawable": "icon7eaca9fc",
+          "always": false
+        },
+        {
+          "target": "com.android.browser",
+          "drawable": "iconb3978f8a",
+          "always": false
+        },
+        {
+          "target": "com.android.email",
+          "drawable": "iconbd864817",
+          "always": false
+        },
+        {
+          "target": "com.android.gallery3d",
+          "drawable": "icon1755db2a",
+          "always": false
+        },
+        {
+          "target": "com.coloros.soundrecorder",
+          "drawable": "iconf77dd4e4",
+          "always": false
+        },
+        {
+          "target": "com.heytap.smarthome",
+          "drawable": "icon2ac7d03b",
+          "always": false
+        },
+        {
+          "target": "com.coloros.gamespace",
+          "drawable": "iconfe909574",
+          "always": false
+        },
+        {
+          "target": "com.oplus.gamespace",
+          "drawable": "iconfe909574",
+          "always": false
+        },
+        {
+          "target": "com.oneplus.gamespace",
+          "drawable": "iconfe909574",
+          "always": false
+        },
+        {
+          "target": "com.heytap.quicksearchbox",
+          "drawable": "iconf42174db",
+          "always": false
+        },
+        {
+          "target": "com.nearme.themespace",
+          "drawable": "icon9f79cdd9",
+          "always": false
+        },
+        {
+          "target": "com.coloros.gamespaceui",
+          "drawable": "iconfe909574",
+          "always": false
+        },
+        {
+          "target": "com.coloros.findmyphone",
+          "drawable": "iconb9f239d6",
+          "always": false
+        },
+        {
+          "target": "com.oneplus.market",
+          "drawable": "toast_app_market",
+          "always": false
+        }
+      ]
+    }
+  },
+  "requiredFiles": {
+    "hwt_hnt": [
+      "wallpaper/home_wallpaper_0.jpg",
+      "wallpaper/unlock_wallpaper_0.jpg",
+      "unlock/theme.xml",
+      "preview/cover.jpg",
+      "preview/icon_small.jpg",
+      "preview/icon_small_1.jpg",
+      "preview/preview_icons_0.jpg",
+      "preview/preview_icons_1.jpg",
+      "preview/preview_unlock_0.jpg",
+      "preview/preview_widget_0.jpg",
+      "preview/preview_widget_1.jpg",
+      "preview/preview_land_icons_0.jpg",
+      "preview/preview_land_unlock_0.jpg",
+      "preview/preview_land_widget_0.jpg"
+    ],
+    "mtz": [
+      "wallpaper/default_wallpaper.jpg",
+      "wallpaper/default_lock_wallpaper.jpg",
+      "preview/preview_icons_0.jpg",
+      "preview/preview_launcher_0.jpg",
+      "preview/en_US_icons_0.jpg",
+      "preview/en_US_launcher_0.jpg",
+      "preview/preview_lockscreen_0.jpg",
+      "com.miui.home"
+    ],
+    "itz": [
+      "wallpaper/default_wallpaper.jpg",
+      "wallpaper/default_lock_wallpaper.jpg",
+      "launcher/iconsize.xml",
+      "preview/preview_launcher_0.jpg",
+      "preview/preview_lockscreen_0.jpg",
+      "preview/preview_launcher_1.png",
+      "thumb/thumb_0.png",
+      "thumbnail.png"
+    ],
+    "color": [
+      "picture/res/drawable-xxhdpi/preview_lock.png",
+      "picture/res/drawable-xxhdpi/preview_menu.png",
+      "picture/res/drawable-xxhdpi/preview_third.png",
+      "picture/res/drawable-xxhdpi/thumbnail.png"
+    ],
+    "magisk": [
+      "META-INF/com/google/android/updater-script",
+      "META-INF/com/google/android/update-binary",
+      "module.prop",
+      "customize.sh",
+      "post-fs-data.sh",
+      "uninstall.sh",
+      "icons"
+    ]
+  }
+}

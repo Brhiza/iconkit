@@ -72,12 +72,6 @@ internal object PreviewWallpaper {
         }
     }
 
-    fun clearCustom(context: Context) {
-        try {
-            customFile(context).delete()
-        } catch (_: Exception) {}
-    }
-
     fun readSystemColors(context: Context): Brush {
         if (Build.VERSION.SDK_INT < 27) return GlassShowcaseBrush
         return try {

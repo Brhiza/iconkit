@@ -135,7 +135,7 @@ internal fun ExportActionBar(
                 OrangeLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             } else {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {

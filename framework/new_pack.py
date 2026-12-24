@@ -40,7 +40,7 @@ def _manifest_xml(package, name):
         'android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" '
         'android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" '
         'android:resizeableActivity="true">\n'
-        '        <activity android:name="com.alice.toast.UpdateActivity" android:exported="false"\n'
+        '        <activity android:name="com.alice.toast.UpdateActivity" android:exported="false" android:theme="@style/UpdateTheme"\n'
         '            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|fontScale|layoutDirection"/>\n'
         f'        <provider android:name="com.alice.toast.UpdateProvider" android:authorities="{package}.updates"\n'
         '            android:exported="false" android:grantUriPermissions="true"/>\n'

@@ -492,26 +492,6 @@ fun ToastRedrawIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrima
     }
 
 @Composable
-fun ToastRefreshIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
-    VectorGlyph(size, tint) { u, color, st ->
-        drawArc(
-            color = color,
-            startAngle = -60f,
-            sweepAngle = 285f,
-            useCenter = false,
-            topLeft = Offset(4.5f * u, 4.5f * u),
-            size = Size(15f * u, 15f * u),
-            style = st,
-        )
-        val p = Path().apply {
-            moveTo(15.5f * u, 3.8f * u)
-            lineTo(18.8f * u, 6.6f * u)
-            lineTo(15f * u, 9.2f * u)
-        }
-        drawPath(p, color, style = st)
-    }
-
-@Composable
 fun ToastTrashIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
     VectorGlyph(size, tint) { u, color, st ->
         drawLine(color, Offset(4.5f * u, 6.8f * u), Offset(19.5f * u, 6.8f * u), st.width, StrokeCap.Round)
@@ -565,13 +545,6 @@ fun ToastImageIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimar
             lineTo(19.5f * u, 17f * u)
         }
         drawPath(p, color, style = st)
-    }
-
-@Composable
-fun ToastBackdropIcon(size: Dp = 20.dp, tint: Color = OrangeTheme.colors.textPrimary) =
-    VectorGlyph(size, tint) { u, color, st ->
-        drawRoundRect(color, Offset(3.6f * u, 3.6f * u), Size(16.8f * u, 16.8f * u), CornerRadius(4.6f * u), st)
-        drawCircle(color, 3.8f * u, Offset(12f * u, 12f * u), style = st)
     }
 
 @Composable
