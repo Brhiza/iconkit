@@ -79,6 +79,31 @@ class CanvasCheckTest(unittest.TestCase):
             res = canvas_check.verify_pack(root, prod)
             self.assertEqual(res['stats']['drawables'][0], 1)
 
+    def test_undersized_custom_original_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = 'com.alice.toast.ios6'
+            (root / 'pack.json').write_text(
+                json.dumps({'style': 'ios6', 'updates': 'toast-ios6', 'grade': False, 'smartisan': True}),
+                encoding='utf-8',
+            )
+            (root / 'AndroidManifest.xml').write_text(
+                f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{pkg}" android:versionCode="1" android:versionName="1.0.0">'
+                f'<application android:label="吐司水晶图标包">'
+                f'<provider android:authorities="{pkg}.updates"/>'
+                f'<provider android:authorities="{pkg}.feedback"/>'
+                f'<provider android:authorities="{pkg}.icons"/>'
+                f'</application></manifest>',
+                encoding='utf-8',
+            )
+            (root / 'design').mkdir(parents=True)
+            (root / 'design/originals.tsv').write_text('-\ts_test\tTest\t工具\t-\thttps://example.com/' + 'a'*40 + '/t.png\t' + '0'*64 + '\n', encoding='utf-8')
+            _write_icon(root / 'res/drawable-nodpi/icon_a.png', 236)
+            _write_icon(root / 'assets/smartisan/s_test.png', 114)
+            prod = Product(root)
+            with self.assertRaisesRegex(ValueError, 'originals'):
+                canvas_check.verify_pack(root, prod)
+
 
 if __name__ == '__main__':
     unittest.main()
