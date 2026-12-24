@@ -124,6 +124,10 @@ internal val GlassShowcaseBrush = Brush.linearGradient(
     listOf(Color(0xFF0E2356), Color(0xFF144C72), Color(0xFF156E7F), Color(0xFF0E224F)),
 )
 
+internal val GlassLightShowcaseBrush = Brush.linearGradient(
+    listOf(Color(0xFFF3F6FC), Color(0xFFE5EDF8), Color(0xFFEDF2FA)),
+)
+
 internal val GlassWallpaperLabelStyle = TextStyle(
     shadow = Shadow(
         color = Color(0xB8000000),
@@ -147,8 +151,9 @@ internal fun GlassShowcaseSurface(
     val mode = state.previewBackdropMode
     val bgModifier = when {
         mode == PreviewBackdropMode.CUSTOM && customBmp != null -> Modifier
-        mode == PreviewBackdropMode.SYSTEM && allowLiveWindow -> Modifier
+        mode == PreviewBackdropMode.SYSTEM && allowLiveWindow -> Modifier.background(Color(0x280B1426))
         mode == PreviewBackdropMode.SYSTEM -> Modifier.background(state.systemWallpaperBrush)
+        mode == PreviewBackdropMode.LIGHT -> Modifier.background(GlassLightShowcaseBrush)
         else -> Modifier.background(GlassShowcaseBrush)
     }
     Box(
