@@ -189,10 +189,17 @@ final class IconLoader {
 
     private Bitmap decodeSampled(String key, int maxEdge) {
         try {
+            RegionSeries.Spec regionSpec = (key != null && key.startsWith("r/"))
+                    ? RegionSeries.parseSynthetic(key.substring(2)) : null;
+            String baseKey = key;
+            if (regionSpec != null) {
+                baseKey = (regionSpec.baseDrawableId.startsWith("series_") ? "r/" : "t/")
+                        + regionSpec.baseDrawableId;
+            }
             BitmapFactory.Options opts = new BitmapFactory.Options();
-            if (maxEdge > 0) {
+            if (maxEdge > 0 && regionSpec == null) {
                 opts.inJustDecodeBounds = true;
-                try (InputStream bounds = openIcon(key)) {
+                try (InputStream bounds = openIcon(baseKey)) {
                     BitmapFactory.decodeStream(bounds, null, opts);
                 }
                 int longest = Math.max(opts.outWidth, opts.outHeight);
@@ -204,10 +211,17 @@ final class IconLoader {
             }
             opts.inScaled = false;
             Bitmap bitmap;
-            try (InputStream in = openIcon(key)) {
+            try (InputStream in = openIcon(baseKey)) {
                 bitmap = BitmapFactory.decodeStream(in, null, opts);
             }
             if (bitmap == null) return null;
+            if (regionSpec != null) {
+                Bitmap badged = RegionBadge.apply(bitmap, regionSpec.badge);
+                if (badged != bitmap) {
+                    bitmap.recycle();
+                    bitmap = badged;
+                }
+            }
             if (maxEdge > 0) {
                 int w = bitmap.getWidth(), h = bitmap.getHeight();
                 int longest = Math.max(w, h);
