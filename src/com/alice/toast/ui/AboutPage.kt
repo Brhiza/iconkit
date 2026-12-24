@@ -147,14 +147,14 @@ internal fun AboutPage(
                 CollapsibleTutorialItem(
                     step = 1,
                     title = "桌面直接应用",
-                    subtitle = "适合支持第三方图标包的桌面",
+                    subtitle = "桌面支持第三方图标包时直接选用",
                     expanded = 1 in expandedSteps,
                     onToggle = { toggleStep(1) },
                     diagram = { LauncherSelectIllustration(state = state) },
                 ) {
-                    TutorialBulletLine("①", "适用桌面：", "ColorOS 12+ / 一加 / 真我自带桌面，以及 Nova、Lawnchair、Smart 等第三方桌面；华为、荣耀、小米、vivo 原厂桌面请直接看第 3 步。")
-                    TutorialBulletLine("②", "操作路径：", "长按桌面空白处 → 设置 / 个性化 → 图标 / 图标包 → 选中「${Product.NAME}」后点击应用。")
-                    TutorialBulletLine("③", "什么时候去第 2 步：", "如果你只想换掉某几个不喜欢的图标，或者想统一调整大小、颜色、底板，直接到第 2 步导出「自选包」。")
+                    TutorialBulletLine("①", "直接使用：", "只要你的系统桌面或第三方桌面支持图标包，直接选用「${Product.NAME}」即可生效，无需额外导出。")
+                    TutorialBulletLine("②", "操作路径：", "长按桌面空白处 → 桌面设置 / 个性化 → 图标 / 图标包 → 选中「${Product.NAME}」并应用。")
+                    TutorialBulletLine("③", "其他情况：", "若当前桌面不支持直选图标包，可看第 3 步尝试导出主题或模块；想换图、改大小或调色请看第 2 步。")
                 }
 
                 OrangePreferenceDivider()
@@ -179,16 +179,14 @@ internal fun AboutPage(
                 CollapsibleTutorialItem(
                     step = 3,
                     title = "厂商主题与 Magisk 模块",
-                    subtitle = "华为 / 荣耀 / 小米 / vivo / OPPO",
+                    subtitle = "桌面不支持图标包时的备选方案",
                     expanded = 3 in expandedSteps,
                     onToggle = { toggleStep(3) },
                     diagram = { ThemeExportIllustration() },
                 ) {
-                    TutorialBulletLine("①", "切换格式：", "点底部导出条左侧切换目标格式，建议开启「仅本机应用」减小体积、提高导入成功率。")
-                    TutorialBulletLine("②", "华为 / 荣耀：", "导出 HWT 放入 Huawei/Themes/；导出 HNT 放入 Honor/Themes/（新版 MagicOS 若未识别放入 Android/data/com.hihonor.android.thememanager/files/Download/Honor/Themes/）。打开「主题 → 我的」应用或在混搭里只选「图标」。")
-                    TutorialBulletLine("③", "vivo / iQOO：", "导出 ITZ（默认 320px，老工具可勾「192px 兼容模式」）。新版 i主题需配合 VFont（Shizuku）或 zTheme 等兼容工具导入并仅应用图标。")
-                    TutorialBulletLine("④", "小米 / 澎湃：", "导出 MTZ 需通过设计师账号或第三方工具导入后在「混搭 → 图标」使用；有 Root（Magisk / KernelSU / APatch）可直接导出并刷入 Magisk 模块后重启。")
-                    TutorialBulletLine("⑤", "OPPO / ColorOS：", "ColorOS 12+ 桌面可直接套用吐司 APK（无试用限制，优先推荐）；.theme 文件在部分系统版本存在 5 分钟试用限制。")
+                    TutorialBulletLine("①", "切换格式：", "点底部导出条左侧可切换 ITZ、MTZ、HWT、HNT、THEME 或 Magisk 模块，建议保持「仅本机应用」减小体积。")
+                    TutorialBulletLine("②", "导入与应用：", "将导出文件导入系统主题后，在「混搭」中只勾选「图标」应用；有 Root 环境可直接刷入 Magisk 模块后重启。")
+                    TutorialBulletLine("③", "重要提示：", "第三方主题包可能因系统校验或试用限制无法正常应用，若系统主题无法直接导入，建议自行搜索对应机型或系统的主题导入工具。")
                 }
 
                 OrangePreferenceDivider()
@@ -328,8 +326,8 @@ private fun CollapsibleTutorialItem(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(G2RoundedCornerShape(14.dp))
-                        .background(colors.buttonGrayFill.copy(alpha = 0.72f))
-                        .border(1.dp, colors.textPrimary.copy(alpha = 0.06f), G2RoundedCornerShape(14.dp))
+                        .background(colors.pageBackground)
+                        .border(1.dp, colors.textPrimary.copy(alpha = 0.08f), G2RoundedCornerShape(14.dp))
                         .padding(horizontal = 12.dp, vertical = 11.dp),
                 ) {
                     diagram()
@@ -509,8 +507,8 @@ private fun ThemeExportIllustration() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            MiniMockPill("华为/荣耀：Themes/")
-            MiniMockPill("vivo：VFont / zTheme")
+            MiniMockPill("第三方主题可能无法应用")
+            MiniMockPill("建议自寻对应主题工具")
         }
     }
 }
@@ -570,6 +568,7 @@ private fun MiniMockPill(label: String) {
         modifier = Modifier
             .clip(G2RoundedCornerShape(8.dp))
             .background(colors.cardSurface)
+            .border(1.dp, colors.textPrimary.copy(alpha = 0.08f), G2RoundedCornerShape(8.dp))
             .padding(horizontal = 7.dp, vertical = 4.dp),
     ) {
         OrangeText(label, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, maxLines = 1)
