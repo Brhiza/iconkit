@@ -117,6 +117,7 @@ data class FeedbackSession(
 internal sealed class AppSubPage {
     data class Feedback(val session: FeedbackSession) : AppSubPage()
     data class InstalledPackPicker(val target: CustomUiApps.Entry) : AppSubPage()
+    data object About : AppSubPage()
 }
 data class LocalConfirmState(val bitmap: Bitmap, val entryId: String, val entryLabel: String)
 data class ExportResultState(
@@ -125,6 +126,7 @@ data class ExportResultState(
     val installApkFile: File? = null,
     val needsInstallPermission: Boolean = false,
     val needsUninstallConflict: Boolean = false,
+    val isFeedbackZip: Boolean = false,
     val savedUri: Uri? = null,
     val savedMime: String? = null,
 )
@@ -218,7 +220,6 @@ internal class ToastAppState(
     var showOverridesSheet by mutableStateOf(false)
     var savedAppearancePresets by mutableStateOf<List<AppearanceRecipe.SavedPreset>>(loadSavedAppearancePresets())
         private set
-    var showAboutSheet by mutableStateOf(false)
     var singleToneTarget by mutableStateOf<SingleToneTarget?>(null)
     var redrawTarget by mutableStateOf<RedrawTarget?>(null)
     var installedPacksMap by mutableStateOf<Map<String, String>>(emptyMap())
@@ -689,6 +690,10 @@ internal class ToastAppState(
 
     fun openFeedback(redrawOnly: Boolean = false, focusedAppId: String? = null, preselectedAppIds: Set<String> = emptySet()) {
         activeSubPage = AppSubPage.Feedback(FeedbackSession(redrawOnly, focusedAppId, preselectedAppIds))
+    }
+
+    fun openAbout() {
+        activeSubPage = AppSubPage.About
     }
 
     fun closeSubPage() {
@@ -1358,7 +1363,13 @@ internal class ToastAppState(
             try {
                 withContext(Dispatchers.IO) { Feedback.copyZipToUri(appContext, file, uri) }
                 hasPendingUpdateReminder = Updates.hasPending(appContext)
-                toast("反馈文件已保存，可以分享给维护者")
+                exportResult = ExportResultState(
+                    failed = false,
+                    message = "反馈 ZIP 已保存。\n\n请用任意邮箱（QQ 邮箱、网易邮箱或网页邮箱）将此文件作为附件发送到：\n${Feedback.EMAIL}\n\n可点击下方「复制邮箱」，或直接「分享附件」发送。",
+                    isFeedbackZip = true,
+                    savedUri = uri,
+                    savedMime = "application/zip",
+                )
             } catch (_: IOException) {
                 toast("反馈保存失败，请检查空间或改存到本机")
             }

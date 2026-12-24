@@ -1,5 +1,8 @@
 package com.alice.toast
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +52,14 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+internal fun copyFeedbackEmail(ctx: Context, state: ToastAppState, notify: Boolean = true) {
+    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    if (cm != null) {
+        cm.setPrimaryClip(ClipData.newPlainText("反馈邮箱", Feedback.EMAIL))
+    }
+    if (notify) state.toast("已复制邮箱 ${Feedback.EMAIL}")
+}
+
 @Composable
 internal fun FeedbackPage(
     state: ToastAppState,
@@ -138,10 +149,13 @@ internal fun FeedbackPage(
                 if (asZip) {
                     onRequestSaveZip(packed.file)
                 } else {
+                    copyFeedbackEmail(ctx, state, notify = false)
                     val intent = Feedback.buildMailIntent(ctx, packed.file, appsSnap.size, redrawSnap.size)
-                    try { ctx.startActivity(intent) }
-                    catch (_: Exception) {
-                        state.toast("无法打开邮箱，改为导出 ZIP 文件")
+                    try {
+                        state.toast("已复制收件邮箱 ${Feedback.EMAIL}，正在打开邮箱…")
+                        ctx.startActivity(intent)
+                    } catch (_: Exception) {
+                        state.toast("未找到邮箱应用，已复制邮箱 ${Feedback.EMAIL}，请保存 ZIP 后手动发送")
                         onRequestSaveZip(packed.file)
                     }
                 }
@@ -211,6 +225,39 @@ internal fun FeedbackPage(
                 OrangeText(activePreview, fontSize = 11.sp, color = colors.textPrimary)
             }
         } else {
+            OrangeCard(
+                containerColor = colors.primary.copy(alpha = 0.08f),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        OrangeText("反馈邮箱", fontSize = 11.sp, color = colors.textSecondary)
+                        OrangeText(
+                            text = Feedback.EMAIL,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        OrangeText(
+                            text = "邮箱无法自动打开时，导出 ZIP 手动发至此邮箱",
+                            fontSize = 11.sp,
+                            color = colors.textSecondary,
+                        )
+                    }
+                    OrangeChip(
+                        label = "复制邮箱",
+                        minHeight = 30.dp,
+                        onClick = { copyFeedbackEmail(ctx, state) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             OrangeSearchBar(
                 query = query,
                 onQueryChange = { query = it },

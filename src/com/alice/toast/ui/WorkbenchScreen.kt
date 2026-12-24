@@ -212,7 +212,7 @@ private fun WorkbenchMasterPane(
                         Row(
                             modifier = Modifier
                                 .clip(G2RoundedCornerShape(8.dp))
-                                .clickable { state.showAboutSheet = true }
+                                .clickable { state.openAbout() }
                                 .padding(horizontal = 5.dp, vertical = 3.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -288,6 +288,14 @@ private fun WorkbenchMasterPane(
                         } else {
                             ToastSearchIcon(size = 16.dp, tint = colors.textPrimary)
                         }
+                    }
+
+                    OrangeIconButton(
+                        onClick = { state.openAbout() },
+                        size = 34.dp,
+                        useGlass = false,
+                    ) {
+                        ToastInfoIcon(size = 16.dp, tint = colors.textPrimary)
                     }
                 }
 

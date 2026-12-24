@@ -315,6 +315,11 @@ class MainActivity : ComponentActivity() {
                                 contentPadding = contentPadding,
                                 onBack = { appState.closeSubPage() },
                             )
+                            AppSubPage.About -> AboutPage(
+                                state = appState,
+                                contentPadding = contentPadding,
+                                onBack = { appState.closeSubPage() },
+                            )
                             null -> WorkbenchScreen(
                                 state = appState,
                                 contentPadding = contentPadding,
@@ -365,7 +370,6 @@ class MainActivity : ComponentActivity() {
                         SeriesSheet(appState)
                         AppearanceRecipeSheet(appState)
                         OverridesSheet(appState)
-                        SettingsAboutSheet(appState)
                         SingleToneSheet(appState)
                         RedrawSheet(appState)
                         LocalIconConfirmSheet(appState)

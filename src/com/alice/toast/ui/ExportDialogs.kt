@@ -260,17 +260,20 @@ internal fun AppDialogs(state: ToastAppState) {
     val exportRes = state.exportResult
     val canUninstallConflict = exportRes != null && exportRes.needsUninstallConflict
     val canOpenPermission = exportRes != null && exportRes.needsInstallPermission
-    val canInstallNow = exportRes != null && !exportRes.failed && !exportRes.needsUninstallConflict && !exportRes.needsInstallPermission && exportRes.installApkFile != null
-    val canOpenSaved = exportRes != null && !exportRes.failed && exportRes.savedUri != null
+    val isFeedbackZip = exportRes != null && !exportRes.failed && exportRes.isFeedbackZip
+    val canInstallNow = exportRes != null && !exportRes.failed && !exportRes.needsUninstallConflict && !exportRes.needsInstallPermission && !exportRes.isFeedbackZip && exportRes.installApkFile != null
+    val canOpenSaved = exportRes != null && !exportRes.failed && !exportRes.isFeedbackZip && exportRes.savedUri != null
     val confirmLabel = when {
         canUninstallConflict -> "卸载旧自选包"
         canOpenPermission -> "去开启权限"
+        isFeedbackZip -> "复制邮箱"
         canInstallNow -> "立即安装"
         else -> "知道了"
     }
     val dismissLabel = when {
         canUninstallConflict -> "稍后"
         canOpenPermission -> "稍后"
+        isFeedbackZip -> "分享附件"
         canInstallNow -> "知道了"
         canOpenSaved -> if (exportRes?.savedMime == UpdateProvider.TYPE) "立即安装" else "用其他应用打开"
         else -> null
@@ -284,7 +287,12 @@ internal fun AppDialogs(state: ToastAppState) {
             }
             state.exportResult = null
         },
-        title = if (exportRes?.failed == true) "导出已停止" else if (canUninstallConflict) "检测到旧自选包冲突" else "导出完成",
+        title = when {
+            exportRes?.failed == true -> "导出已停止"
+            canUninstallConflict -> "检测到旧自选包冲突"
+            isFeedbackZip -> "反馈包已保存"
+            else -> "导出完成"
+        },
         confirmText = confirmLabel,
         onConfirm = {
             val res = exportRes
@@ -316,6 +324,10 @@ internal fun AppDialogs(state: ToastAppState) {
                         state.toast("请在系统设置中为本应用开启「安装未知应用」后返回")
                     }
                 }
+                res?.isFeedbackZip == true && !res.failed -> {
+                    state.exportResult = null
+                    copyFeedbackEmail(ctx, state)
+                }
                 res?.installApkFile != null -> {
                     state.exportResult = null
                     try {
@@ -340,7 +352,14 @@ internal fun AppDialogs(state: ToastAppState) {
                     state.pendingConflictUninstall = false
                 }
                 state.exportResult = null
-                if (canOpenSaved && res?.savedUri != null) {
+                if (isFeedbackZip && res?.savedUri != null) {
+                    copyFeedbackEmail(ctx, state, notify = false)
+                    try {
+                        ctx.startActivity(Feedback.buildShareZipIntent(ctx, res.savedUri))
+                    } catch (_: Exception) {
+                        state.toast("请手动打开邮箱，将刚保存的 ZIP 作为附件发往 ${Feedback.EMAIL}")
+                    }
+                } else if (canOpenSaved && res?.savedUri != null) {
                     val mime = res.savedMime ?: "application/octet-stream"
                     try {
                         ctx.startActivity(

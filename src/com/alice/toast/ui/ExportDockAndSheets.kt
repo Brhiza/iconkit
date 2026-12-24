@@ -47,8 +47,6 @@ import com.orange.glass.orangeGlass
 import com.orange.preference.OrangeNavigationPreference
 import com.orange.preference.OrangePreferenceCategory
 import com.orange.preference.OrangePreferenceDivider
-import com.orange.preference.OrangeSwitchPreference
-import com.orange.preference.OrangeTextPreference
 import com.orange.ui.OrangeBottomSheet
 import com.orange.ui.OrangeButton
 import com.orange.ui.OrangeButtonStyle
@@ -601,74 +599,6 @@ internal fun QuickIconPickerSheet(state: ToastAppState) {
                 }
             } else {
                 gridContent()
-            }
-        }
-    }
-}
-
-/** Lightweight sheet opened from the header version badge: updates, rescan, and copyright. */
-@Composable
-internal fun SettingsAboutSheet(state: ToastAppState) {
-    if (!state.showAboutSheet) return
-    val colors = OrangeTheme.colors
-    OrangeBottomSheet(
-        visible = true,
-        onDismissRequest = { state.showAboutSheet = false },
-        title = "${Product.NAME} · v${state.versionName}",
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-            OrangePreferenceCategory(
-                title = "版本与更新",
-                footer = if (Product.SMARTISAN) TOAST_COPYRIGHT else null,
-            ) {
-                OrangeTextPreference(
-                    title = "检查新版本",
-                    summary = "当前版本 ${state.versionName}",
-                    value = if (state.checkingUpdate) "检查中…" else "检查",
-                    enabled = !state.checkingUpdate,
-                    onClick = { state.checkUpdates(manual = true) },
-                )
-                OrangePreferenceDivider()
-                OrangeSwitchPreference(
-                    title = "打开时自动检查更新",
-                    summary = "每 24 小时最多联网检查一次",
-                    checked = state.autoUpdate,
-                    onCheckedChange = { state.setAutoUpdateEnabled(it) },
-                )
-                if (state.hasPendingUpdateReminder) {
-                    OrangePreferenceDivider()
-                    OrangeSwitchPreference(
-                        title = "反馈后提醒新版一次",
-                        checked = true,
-                        onCheckedChange = { state.setPendingReminderEnabled(it) },
-                    )
-                }
-                OrangePreferenceDivider()
-                OrangeNavigationPreference(
-                    title = "重新扫描本机应用",
-                    summary = if (state.appsLoading) "正在扫描…" else "刷新桌面启动入口与匹配状态",
-                    leading = { ToastRefreshIcon(size = 18.dp, tint = colors.primary) },
-                    enabled = !state.appsLoading,
-                    onClick = {
-                        state.showAboutSheet = false
-                        state.ensureAppsLoaded(force = true)
-                    },
-                )
-            }
-
-            if (state.redrawItems.isNotEmpty()) {
-                Spacer(Modifier.height(12.dp))
-                OrangePreferenceCategory(title = "待处理") {
-                    OrangeNavigationPreference(
-                        title = "待发重绘建议",
-                        value = "${state.redrawItems.size} 枚",
-                        leading = { ToastRedrawIcon(size = 18.dp, tint = colors.destructive) },
-                        onClick = {
-                            state.showAboutSheet = false
-                            state.openFeedback(redrawOnly = true)
-                        },
-                    )
-                }
             }
         }
     }
