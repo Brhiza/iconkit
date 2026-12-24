@@ -33,6 +33,7 @@ final class IconBackdrop {
     static final int GLASS_TINT_CUSTOM = 4;
     static final int GLASS_TINT_AURORA = 5;
     static final int GLASS_TINT_FROST = 6;
+    static final int GLASS_TINT_ROSE_GOLD = 7;
     static final int MIN_FILL = 0, MAX_FILL = 100;
 
     static final int DEFAULT_LIGHT_ANGLE = 315;
@@ -83,6 +84,21 @@ final class IconBackdrop {
     static final IconBackdrop FROST_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
             false, false, 82, true, GLASS_TINT_FROST, 62, 18, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
             50, 42, 48, 38, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 42);
+    static final IconBackdrop TINTED_BRAND_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, 90, true, GLASS_TINT_BRAND, 44, 48, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 54, 58, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 64, 58);
+    static final IconBackdrop AMBER_GLASS = new IconBackdrop(STYLE_LIQUID_GLASS, 25, DEFAULT_ICON_SCALE, DEFAULT_INSET,
+            false, false, 92, true, GLASS_TINT_ROSE_GOLD, 40, 56, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            50, 52, 62, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 48, 62);
+    static final IconBackdrop OBSIDIAN_GOLD = new IconBackdrop(STYLE_DARK, 25, 64, DEFAULT_INSET,
+            false, false, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            14, 32, 18, 34, 0, 118, 42, 0, 0);
+    static final IconBackdrop VIVID_BRAND = new IconBackdrop(STYLE_BRAND, 25, 64, DEFAULT_INSET,
+            false, false, 38, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_ALL, DEFAULT_CUSTOM_COLOR,
+            54, 48, 24, 34, 0, DEFAULT_RIM_WIDTH, 0, 0, 0);
+    static final IconBackdrop SAGE_PLATE = new IconBackdrop(STYLE_BRAND, 25, 64, DEFAULT_INSET,
+            false, false, 40, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_CUSTOM, 0xFF6B9080,
+            56, 42, 24, 34, 0, DEFAULT_RIM_WIDTH, 0, 0, 0);
     static final IconBackdrop MINIMAL_FRAME = new IconBackdrop(STYLE_OUTLINE, 25, 66, DEFAULT_INSET,
             false, false, 88, true, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
             50, 50, 0, 0, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0);
@@ -130,7 +146,7 @@ final class IconBackdrop {
         this.local = local;
         this.rim = limit(rim, 0, 100);
         this.squircle = squircle;
-        this.glassTint = limit(glassTint, GLASS_TINT_CLEAR, GLASS_TINT_FROST);
+        this.glassTint = limit(glassTint, GLASS_TINT_CLEAR, GLASS_TINT_ROSE_GOLD);
         this.fillOpacity = limit(fillOpacity, MIN_FILL, MAX_FILL);
         this.chromatic = limit(chromatic, 0, 100);
         this.brandMode = limit(brandMode, BRAND_MODE_MIX, BRAND_MODE_TINT);
@@ -295,6 +311,8 @@ final class IconBackdrop {
             case STYLE_LIQUID_GLASS:
                 if (glassTint == GLASS_TINT_AURORA) return "极光玻璃";
                 if (glassTint == GLASS_TINT_FROST) return "乳霜玻璃";
+                if (glassTint == GLASS_TINT_ROSE_GOLD) return "暖珀玻璃";
+                if (glassTint == GLASS_TINT_BRAND) return "微染玻璃";
                 return "液态玻璃";
             case STYLE_OUTLINE: return ambientGlow > 0 ? "霓虹细框" : "细框";
             case STYLE_NONE:
@@ -692,10 +710,10 @@ final class IconBackdrop {
                     int shaded = mixRgb(0xC8D6E8, Color.WHITE, whiteMix, 255);
                     outPixels[index] = withAlpha(shaded, Math.round(alpha * bodyOp * cutout));
                 } else {
-                    float baseOp = .60f + .30f * tintFactor;
+                    float baseOp = .76f + .20f * tintFactor;
                     float bodyOp = hasTonalLayers ? (baseOp + (1f - baseOp) * smoothStep(0f, 1f, tone)) : 1f;
                     float spread = .5f + tintFactor;
-                    int pearl = limit(Math.round(255 - (41 * (1f - tone) + 10 * sheen) * spread), 160, 255);
+                    int pearl = limit(Math.round(255 - (30 * (1f - tone) + 8 * sheen) * spread), 208, 255);
                     outPixels[index] = Color.argb(Math.round(alpha * bodyOp * cutout), pearl,
                             Math.min(255, pearl + 3), Math.min(255, pearl + 7));
                 }
@@ -1147,7 +1165,9 @@ final class IconBackdrop {
                 float[] lv = lightVector(lightAngle);
                 float refSide = Math.min(card.width(), card.height());
                 float dist = refSide * (.006f + .020f * sh);
-                paint.setShadowLayer(refSide * (.010f + .030f * sh), -lv[0] * dist, -lv[1] * dist,
+                boolean crispWhite = fgStyle == IconTone.FG_FROSTED_WHITE || fgStyle == IconTone.FG_MONO_WHITE;
+                float blurRadius = refSide * (crispWhite ? (.008f + .020f * sh) : (.010f + .030f * sh));
+                paint.setShadowLayer(blurRadius, -lv[0] * dist, -lv[1] * dist,
                         withAlpha(glass ? 0x04122B : 0x0B1727, limit(Math.round((glass ? 168 : 110) * sh), 0, 255)));
             } else if (lightShadow) {
                 paint.setShadowLayer(card.width() * .022f, 0, card.width() * .011f, 0x380B1729);
@@ -1220,6 +1240,17 @@ final class IconBackdrop {
                 center = auroraColors[1];
                 bottom = auroraColors[3];
                 break;
+            case GLASS_TINT_ROSE_GOLD:
+                auroraColors = new int[]{
+                        scaledAlpha(0xFFF1D6, 224, strength),
+                        scaledAlpha(0xF6C89F, 192, strength),
+                        scaledAlpha(0xE8A87C, 182, strength),
+                        scaledAlpha(0xFCE6C2, 214, strength),
+                };
+                top = auroraColors[0];
+                center = auroraColors[1];
+                bottom = auroraColors[3];
+                break;
             case GLASS_TINT_FROST:
                 top = scaledAlpha(0xFFFFFF, 238, strength);
                 center = scaledAlpha(0xF3F7FC, 196, strength);
@@ -1257,6 +1288,10 @@ final class IconBackdrop {
         } else if (b.glassTint == GLASS_TINT_AURORA) {
             paint.setShader(null);
             paint.setColor(scaledAlpha(0x0B1530, 44, strength));
+            canvas.drawPath(plate, paint);
+        } else if (b.glassTint == GLASS_TINT_ROSE_GOLD) {
+            paint.setShader(null);
+            paint.setColor(scaledAlpha(0x1C1108, 36, strength));
             canvas.drawPath(plate, paint);
         } else if (b.glassTint == GLASS_TINT_CUSTOM && relativeLuminance(b.customColor) < 0.25) {
             paint.setShader(null);

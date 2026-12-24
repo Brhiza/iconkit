@@ -26,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,7 +65,7 @@ internal fun AppearanceLiveDock(
     val isGlassStudio = state.isGlassPack && activeTab != AppearanceTab.SIZE
     val canReset = when {
         isGlassStudio -> !IconBackdrop.HYPER_GLASS.matchesPreset(backdrop) ||
-            tone.fgStyle != IconTone.FG_FROSTED_WHITE ||
+            (tone.fgStyle != IconTone.FG_AUTO && tone.fgStyle != IconTone.FG_FROSTED_WHITE) ||
             tone.brightness != 0 || tone.warmth != 0 || tone.saturation != 100 || tone.contrast != 0 ||
             tone.fgOpacity != IconTone.DEFAULT_FG_OPACITY || tone.fgEmboss != 0 || tone.fgGlow != 0 ||
             tone.fgShadow != IconTone.FG_SHADOW_AUTO || backdrop.local || tone.local
@@ -101,6 +103,7 @@ internal fun AppearanceLiveDock(
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             if (isGlassStudio) {
+                val fadeColor = colors.pageBackground.copy(alpha = 0.90f)
                 GlassStudioContent(
                     state = state,
                     onOpenOverrides = {
@@ -108,6 +111,7 @@ internal fun AppearanceLiveDock(
                         state.showOverridesSheet = true
                     },
                     onPickWallpaper = onPickWallpaper,
+                    fadeColor = fadeColor,
                     scrollableModifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 236.dp)
@@ -153,6 +157,7 @@ internal fun AppearanceLiveDock(
                 if (canReset) {
                     OrangeButton(
                         onClick = {
+                            state.comparingOriginalAppearance = false
                             when {
                                 isGlassStudio -> state.resetGlassStudioDraft()
                                 activeTab == AppearanceTab.BACKDROP -> state.resetBackdropDraft()
@@ -166,6 +171,14 @@ internal fun AppearanceLiveDock(
                     ) {
                         OrangeText("重置", fontSize = 13.sp, color = colors.buttonGrayText, fontWeight = FontWeight.SemiBold)
                     }
+                }
+                if (state.hasAppearanceDraftChanges()) {
+                    OrangeChip(
+                        label = if (state.comparingOriginalAppearance) "原样" else "对比",
+                        selected = state.comparingOriginalAppearance,
+                        minHeight = 36.dp,
+                        onClick = { state.comparingOriginalAppearance = !state.comparingOriginalAppearance },
+                    )
                 }
                 Spacer(Modifier.weight(1f))
                 OrangeButton(

@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,7 +29,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -105,32 +111,56 @@ internal fun GlassStudioContent(
     state: ToastAppState,
     onOpenOverrides: () -> Unit,
     onPickWallpaper: () -> Unit,
+    fadeColor: Color = OrangeTheme.colors.pageBackground.copy(alpha = 0.90f),
     scrollableModifier: Modifier,
 ) {
     var activeTabIndex by remember { mutableIntStateOf(0) }
     val activeTab = GlassStudioTab.entries[activeTabIndex.coerceIn(0, GlassStudioTab.entries.lastIndex)]
     var selectedCategory by remember { mutableStateOf(GlassLookCategory.ALL) }
+    var sampleIndex by remember { mutableIntStateOf(0) }
 
     val backdrop = state.effectiveBackdrop()
     val tone = state.effectiveGlobalTone()
-    val sampleKey = remember(state.library) {
-        val preferred = state.library.firstOrNull { !it.officialOnly && it.id == "iconbe3df197" }
-            ?: state.library.firstOrNull { !it.officialOnly && it.name == "微信" }
-            ?: state.library.firstOrNull { !it.officialOnly }
-        preferred?.let { "t/${it.id}" } ?: "t/toast_self"
+    val sampleOptions = remember(state.library) {
+        val preferredSpecs = listOf(
+            "iconbe3df197" to "微信",
+            "cn_red" to "小红书",
+            "icone350847b" to "高德",
+            "iconb800c572" to "Chrome",
+        )
+        val found = ArrayList<Pair<String, String>>(4)
+        for ((id, label) in preferredSpecs) {
+            if (state.library.any { !it.officialOnly && it.id == id }) {
+                found.add("t/$id" to label)
+            }
+        }
+        if (found.isEmpty()) {
+            state.library.asSequence().filter { !it.officialOnly }.take(4).forEach {
+                found.add("t/${it.id}" to it.shortLabel)
+            }
+        }
+        if (found.isEmpty()) {
+            found.add("t/toast_self" to "自身")
+        }
+        found.toList()
     }
+    val safeSampleIndex = sampleIndex.coerceIn(0, sampleOptions.lastIndex)
+    val (sampleKey, sampleLabel) = sampleOptions[safeSampleIndex]
 
     fun updateBackdrop(next: IconBackdrop) {
+        state.comparingOriginalAppearance = false
         state.ensureAppearanceDraftInitialized()
         state.updateBackdropDraft(next)
     }
 
     fun updateTone(next: IconTone) {
+        state.comparingOriginalAppearance = false
         state.ensureAppearanceDraftInitialized()
         state.updateToneDraft(next)
     }
 
     fun applyPair(nextBd: IconBackdrop, nextTone: IconTone) {
+        state.comparingOriginalAppearance = false
         state.ensureAppearanceDraftInitialized()
         state.updateBackdropDraft(nextBd)
         state.updateToneDraft(nextTone)
@@ -146,35 +176,55 @@ internal fun GlassStudioContent(
         )
         Spacer(Modifier.height(8.dp))
 
-        GlassStudioQuickRow(state = state, onPickWallpaper = onPickWallpaper)
+        GlassStudioQuickRow(state = state, fadeColor = fadeColor, onPickWallpaper = onPickWallpaper)
         Spacer(Modifier.height(8.dp))
 
-        Column(modifier = scrollableModifier) {
-            when (activeTab) {
-                GlassStudioTab.PRESETS -> GlassPresetsTab(
-                    state = state,
-                    sampleKey = sampleKey,
-                    backdrop = backdrop,
-                    tone = tone,
-                    selectedCategory = selectedCategory,
-                    onSelectCategory = { selectedCategory = it },
-                    onApplyPair = ::applyPair,
-                )
-                GlassStudioTab.CUSTOM -> GlassCustomTab(
-                    state = state,
-                    backdrop = backdrop,
-                    tone = tone,
-                    onUpdateBackdrop = ::updateBackdrop,
-                    onUpdateTone = ::updateTone,
-                    onApplyPair = ::applyPair,
-                )
-                GlassStudioTab.ADVANCED -> GlassAdvancedTab(
-                    state = state,
-                    backdrop = backdrop,
-                    tone = tone,
-                    onUpdateBackdrop = ::updateBackdrop,
-                    onUpdateTone = ::updateTone,
-                    onOpenOverrides = onOpenOverrides,
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = scrollableModifier) {
+                when (activeTab) {
+                    GlassStudioTab.PRESETS -> GlassPresetsTab(
+                        state = state,
+                        sampleKey = sampleKey,
+                        sampleLabel = sampleLabel,
+                        showSampleSwitch = sampleOptions.size > 1,
+                        onCycleSample = { sampleIndex = (safeSampleIndex + 1) % sampleOptions.size },
+                        backdrop = backdrop,
+                        tone = tone,
+                        fadeColor = fadeColor,
+                        selectedCategory = selectedCategory,
+                        onSelectCategory = { selectedCategory = it },
+                        onUpdateBackdrop = ::updateBackdrop,
+                        onUpdateTone = ::updateTone,
+                        onApplyPair = ::applyPair,
+                    )
+                    GlassStudioTab.CUSTOM -> GlassCustomTab(
+                        state = state,
+                        backdrop = backdrop,
+                        tone = tone,
+                        onUpdateBackdrop = ::updateBackdrop,
+                        onUpdateTone = ::updateTone,
+                        onApplyPair = ::applyPair,
+                    )
+                    GlassStudioTab.ADVANCED -> GlassAdvancedTab(
+                        state = state,
+                        backdrop = backdrop,
+                        tone = tone,
+                        onUpdateBackdrop = ::updateBackdrop,
+                        onUpdateTone = ::updateTone,
+                        onOpenOverrides = onOpenOverrides,
+                    )
+                }
+                if (activeTab != GlassStudioTab.PRESETS) {
+                    Spacer(Modifier.height(10.dp))
+                }
+            }
+            if (activeTab != GlassStudioTab.PRESETS) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(16.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, fadeColor))),
                 )
             }
         }
@@ -184,73 +234,91 @@ internal fun GlassStudioContent(
 @Composable
 private fun GlassStudioQuickRow(
     state: ToastAppState,
+    fadeColor: Color,
     onPickWallpaper: () -> Unit,
 ) {
-    LazyRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        item(key = "bg_system") {
-            OrangeChip(
-                label = "系统",
-                selected = state.previewBackdropMode == PreviewBackdropMode.SYSTEM,
-                minHeight = 28.dp,
-                onClick = { state.setPreviewBackdropModeValue(PreviewBackdropMode.SYSTEM) },
-            )
-        }
-        item(key = "bg_custom") {
-            OrangeChip(
-                label = "相册",
-                selected = state.previewBackdropMode == PreviewBackdropMode.CUSTOM,
-                minHeight = 28.dp,
-                onClick = {
-                    if (state.customWallpaperBitmap == null) onPickWallpaper()
-                    else state.setPreviewBackdropModeValue(PreviewBackdropMode.CUSTOM)
-                },
-            )
-        }
-        if (state.customWallpaperBitmap != null) {
-            item(key = "bg_pick") {
+    Box(modifier = Modifier.fillMaxWidth()) {
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(end = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            item(key = "bg_system") {
                 OrangeChip(
-                    label = "换图",
+                    label = "系统",
+                    selected = state.previewBackdropMode == PreviewBackdropMode.SYSTEM,
                     minHeight = 28.dp,
-                    onClick = onPickWallpaper,
+                    onClick = { state.setPreviewBackdropModeValue(PreviewBackdropMode.SYSTEM) },
+                )
+            }
+            item(key = "bg_custom") {
+                OrangeChip(
+                    label = "相册",
+                    selected = state.previewBackdropMode == PreviewBackdropMode.CUSTOM,
+                    minHeight = 28.dp,
+                    onClick = {
+                        if (state.customWallpaperBitmap == null) onPickWallpaper()
+                        else state.setPreviewBackdropModeValue(PreviewBackdropMode.CUSTOM)
+                    },
+                )
+            }
+            if (state.customWallpaperBitmap != null) {
+                item(key = "bg_pick") {
+                    OrangeChip(
+                        label = "换图",
+                        minHeight = 28.dp,
+                        onClick = onPickWallpaper,
+                    )
+                }
+            }
+            item(key = "bg_preset") {
+                OrangeChip(
+                    label = "深蓝",
+                    selected = state.previewBackdropMode == PreviewBackdropMode.PRESET,
+                    minHeight = 28.dp,
+                    onClick = { state.setPreviewBackdropModeValue(PreviewBackdropMode.PRESET) },
+                )
+            }
+            item(key = "bg_light") {
+                OrangeChip(
+                    label = "浅雾",
+                    selected = state.previewBackdropMode == PreviewBackdropMode.LIGHT,
+                    minHeight = 28.dp,
+                    onClick = { state.setPreviewBackdropModeValue(PreviewBackdropMode.LIGHT) },
+                )
+            }
+            if (state.wallpaperPaletteColors.isNotEmpty()) {
+                item(key = "harmony") {
+                    OrangeChip(
+                        label = "随壁纸配色",
+                        minHeight = 28.dp,
+                        onClick = { state.applyGlassWallpaperHarmony() },
+                    )
+                }
+            }
+            item(key = "size_jump") {
+                OrangeChip(
+                    label = "大小",
+                    minHeight = 28.dp,
+                    onClick = { state.inlineAppearanceTab = AppearanceTab.SIZE },
+                )
+            }
+            item(key = "recipe") {
+                OrangeChip(
+                    label = if (state.savedAppearancePresets.isEmpty()) "我的配方" else "配方 ${state.savedAppearancePresets.size}",
+                    minHeight = 28.dp,
+                    onClick = { state.showAppearanceRecipeSheet = true },
                 )
             }
         }
-        item(key = "bg_preset") {
-            OrangeChip(
-                label = "深蓝",
-                selected = state.previewBackdropMode == PreviewBackdropMode.PRESET,
-                minHeight = 28.dp,
-                onClick = { state.setPreviewBackdropModeValue(PreviewBackdropMode.PRESET) },
-            )
-        }
-        item(key = "bg_light") {
-            OrangeChip(
-                label = "浅雾",
-                selected = state.previewBackdropMode == PreviewBackdropMode.LIGHT,
-                minHeight = 28.dp,
-                onClick = { state.setPreviewBackdropModeValue(PreviewBackdropMode.LIGHT) },
-            )
-        }
-        if (state.wallpaperPaletteColors.isNotEmpty()) {
-            item(key = "harmony") {
-                OrangeChip(
-                    label = "随壁纸配色",
-                    minHeight = 28.dp,
-                    onClick = { state.applyGlassWallpaperHarmony() },
-                )
-            }
-        }
-        item(key = "recipe") {
-            OrangeChip(
-                label = if (state.savedAppearancePresets.isEmpty()) "我的配方" else "配方 ${state.savedAppearancePresets.size}",
-                minHeight = 28.dp,
-                onClick = { state.showAppearanceRecipeSheet = true },
-            )
-        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(18.dp)
+                .height(28.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
+        )
     }
 }
 
@@ -258,89 +326,208 @@ private fun GlassStudioQuickRow(
 private fun GlassPresetsTab(
     state: ToastAppState,
     sampleKey: String,
+    sampleLabel: String,
+    showSampleSwitch: Boolean,
+    onCycleSample: () -> Unit,
     backdrop: IconBackdrop,
     tone: IconTone,
+    fadeColor: Color,
     selectedCategory: GlassLookCategory,
     onSelectCategory: (GlassLookCategory) -> Unit,
+    onUpdateBackdrop: (IconBackdrop) -> Unit,
+    onUpdateTone: (IconTone) -> Unit,
     onApplyPair: (IconBackdrop, IconTone) -> Unit,
 ) {
     val filtered = remember(selectedCategory) {
         if (selectedCategory == GlassLookCategory.ALL) GLASS_LOOK_PRESETS
         else GLASS_LOOK_PRESETS.filter { it.category == selectedCategory }
     }
-    LazyRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        items(GlassLookCategory.entries, key = { it.name }) { cat ->
-            OrangeChip(
-                label = cat.label,
-                selected = selectedCategory == cat,
-                minHeight = 30.dp,
-                onClick = { onSelectCategory(cat) },
-            )
+    Box(modifier = Modifier.fillMaxWidth()) {
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(end = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(GlassLookCategory.entries, key = { it.name }) { cat ->
+                OrangeChip(
+                    label = cat.label,
+                    selected = selectedCategory == cat,
+                    minHeight = 30.dp,
+                    onClick = { onSelectCategory(cat) },
+                )
+            }
+            item(key = "shuffle") {
+                OrangeChip(
+                    label = "随机灵感",
+                    minHeight = 30.dp,
+                    onClick = {
+                        val candidates = filtered.filterNot { it.matches(backdrop, tone) }.ifEmpty { GLASS_LOOK_PRESETS }
+                        val pick = candidates[Random.nextInt(candidates.size)]
+                        val (nb, nt) = pick.applyTo(backdrop, tone)
+                        onApplyPair(nb, nt)
+                    },
+                )
+            }
+            if (showSampleSwitch) {
+                item(key = "sample_switch") {
+                    OrangeChip(
+                        label = "样板 · $sampleLabel",
+                        minHeight = 30.dp,
+                        onClick = onCycleSample,
+                    )
+                }
+            }
         }
-        item(key = "shuffle") {
-            OrangeChip(
-                label = "随机灵感",
-                minHeight = 30.dp,
-                onClick = {
-                    val candidates = filtered.filterNot { it.matches(backdrop, tone) }.ifEmpty { GLASS_LOOK_PRESETS }
-                    val pick = candidates[Random.nextInt(candidates.size)]
-                    val (nb, nt) = pick.applyTo(backdrop, tone)
-                    onApplyPair(nb, nt)
-                },
-            )
-        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(18.dp)
+                .height(30.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
+        )
     }
     Spacer(Modifier.height(10.dp))
 
-    LazyRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        if (selectedCategory == GlassLookCategory.ALL && state.savedAppearancePresets.isNotEmpty()) {
-            items(state.savedAppearancePresets, key = { "saved_${it.id}" }) { saved ->
+    Box(modifier = Modifier.fillMaxWidth()) {
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(end = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            if (selectedCategory == GlassLookCategory.ALL && state.savedAppearancePresets.isNotEmpty()) {
+                items(state.savedAppearancePresets, key = { "saved_${it.id}" }) { saved ->
+                    GlassLookPreviewCard(
+                        loader = state.iconLoader,
+                        sampleKey = sampleKey,
+                        label = saved.name,
+                        backdrop = saved.backdrop,
+                        tone = saved.tone,
+                        darkStage = IconBackdrop.needsDarkPreview(saved.backdrop, saved.tone),
+                        selected = saved.matches(backdrop, tone),
+                        onClick = {
+                            onApplyPair(
+                                saved.backdrop.copy(official = backdrop.official, local = backdrop.local),
+                                saved.tone.copy(
+                                    scale = tone.scale,
+                                    official = tone.official,
+                                    local = tone.local,
+                                ),
+                            )
+                        },
+                    )
+                }
+            }
+            items(filtered, key = { it.id }) { preset ->
                 GlassLookPreviewCard(
                     loader = state.iconLoader,
                     sampleKey = sampleKey,
-                    label = saved.name,
-                    backdrop = saved.backdrop,
-                    tone = saved.tone,
-                    darkStage = IconBackdrop.needsDarkPreview(saved.backdrop, saved.tone),
-                    selected = saved.matches(backdrop, tone),
+                    label = preset.name,
+                    backdrop = preset.backdrop,
+                    tone = preset.tone,
+                    darkStage = preset.darkCardStage,
+                    selected = preset.matches(backdrop, tone),
                     onClick = {
-                        onApplyPair(
-                            saved.backdrop.copy(official = backdrop.official, local = backdrop.local),
-                            saved.tone.copy(
-                                scale = tone.scale,
-                                official = tone.official,
-                                local = tone.local,
-                            ),
-                        )
+                        val (nb, nt) = preset.applyTo(backdrop, tone)
+                        onApplyPair(nb, nt)
                     },
                 )
             }
         }
-        items(filtered, key = { it.id }) { preset ->
-            GlassLookPreviewCard(
-                loader = state.iconLoader,
-                sampleKey = sampleKey,
-                label = preset.name,
-                backdrop = preset.backdrop,
-                tone = preset.tone,
-                darkStage = preset.darkCardStage,
-                selected = preset.matches(backdrop, tone),
-                onClick = {
-                    val (nb, nt) = preset.applyTo(backdrop, tone)
-                    onApplyPair(nb, nt)
-                },
-            )
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(18.dp)
+                .height(82.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
+        )
+    }
+
+    val plateUsesCustomColor = backdrop.hasPlate() && (
+        ((backdrop.isGlass() || backdrop.isOutline()) && backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM) ||
+            (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM)
+        )
+    val fgUsesCustomColor = tone.fgStyle == IconTone.FG_MONO_CUSTOM
+    if (plateUsesCustomColor || fgUsesCustomColor) {
+        val activeColor = if (plateUsesCustomColor) backdrop.customColor else tone.fgCustomColor
+        Spacer(Modifier.height(6.dp))
+        MonetQuickColorStrip(
+            selected = activeColor,
+            wallpaperColors = state.wallpaperPaletteColors,
+            fadeColor = fadeColor,
+            onSelect = { color ->
+                if (plateUsesCustomColor) {
+                    val nextBd = backdrop.copy(customColor = color)
+                    if (backdrop.style == IconBackdrop.STYLE_BRAND) {
+                        val bright = IconBackdrop.relativeLuminance(color) > 0.56
+                        val nextFg = if (bright) IconTone.FG_MONO_CHARCOAL else IconTone.FG_MONO_WHITE
+                        onApplyPair(nextBd, tone.copy(fgStyle = nextFg))
+                    } else {
+                        onUpdateBackdrop(nextBd)
+                    }
+                } else {
+                    onUpdateTone(tone.copy(fgCustomColor = color))
+                }
+            },
+        )
+    }
+    Spacer(Modifier.height(4.dp))
+}
+
+@Composable
+private fun MonetQuickColorStrip(
+    selected: Int,
+    wallpaperColors: List<Int>,
+    fadeColor: Color,
+    onSelect: (Int) -> Unit,
+) {
+    val colors = OrangeTheme.colors
+    val palette = remember(wallpaperColors) {
+        buildList {
+            wallpaperColors.forEachIndexed { idx, c -> add("壁纸色 ${idx + 1}" to c) }
+            MONET_QUICK_COLORS.forEach { (label, c) ->
+                if (none { it.second == c }) add(label to c)
+            }
         }
     }
-    Spacer(Modifier.height(6.dp))
+    Box(modifier = Modifier.fillMaxWidth()) {
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(end = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(palette, key = { "${it.first}_${it.second}" }) { (label, value) ->
+                val checked = selected == value
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .selectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(value) })
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (checked) {
+                        Box(Modifier.size(28.dp).border(2.dp, colors.textPrimary, CircleShape))
+                    }
+                    Box(
+                        Modifier
+                            .size(22.dp)
+                            .background(Color(value), CircleShape)
+                            .border(1.dp, colors.textPrimary.copy(alpha = 0.24f), CircleShape),
+                    )
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(18.dp)
+                .height(32.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
+        )
+    }
 }
 
 @Composable

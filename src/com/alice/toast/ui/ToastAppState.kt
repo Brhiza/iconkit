@@ -220,6 +220,7 @@ internal class ToastAppState(
     var inlineAppearanceTab by mutableStateOf<AppearanceTab?>(null)
     var liveBackdropDraft by mutableStateOf<IconBackdrop?>(null)
     var liveToneDraft by mutableStateOf<IconTone?>(null)
+    var comparingOriginalAppearance by mutableStateOf(false)
     var activeSubPage by mutableStateOf<AppSubPage?>(null)
     var hasPendingChanges by mutableStateOf(packPrefs.getBoolean("pending_export_changes", false))
         private set
@@ -813,6 +814,7 @@ internal class ToastAppState(
         }
         if (liveBackdropDraft == null) liveBackdropDraft = toneProfile.backdrop
         if (liveToneDraft == null) liveToneDraft = toneProfile.global
+        comparingOriginalAppearance = false
         inlineAppearanceTab = target
     }
 
@@ -879,6 +881,7 @@ internal class ToastAppState(
         inlineAppearanceTab = null
         liveBackdropDraft = null
         liveToneDraft = null
+        comparingOriginalAppearance = false
         if (changed) {
             saveAppearance(nextBackdrop, nextTone)
         }
@@ -888,12 +891,17 @@ internal class ToastAppState(
         inlineAppearanceTab = null
         liveBackdropDraft = null
         liveToneDraft = null
+        comparingOriginalAppearance = false
     }
 
     fun effectiveBackdrop(): IconBackdrop =
-        if (!Product.BACKDROP) IconBackdrop.NONE else liveBackdropDraft ?: toneProfile.backdrop
+        if (!Product.BACKDROP) IconBackdrop.NONE
+        else if (comparingOriginalAppearance) toneProfile.backdrop
+        else liveBackdropDraft ?: toneProfile.backdrop
 
-    fun effectiveGlobalTone(): IconTone = liveToneDraft ?: toneProfile.global
+    fun effectiveGlobalTone(): IconTone =
+        if (comparingOriginalAppearance) toneProfile.global
+        else liveToneDraft ?: toneProfile.global
 
     fun effectiveNeedsDarkPreview(): Boolean =
         IconBackdrop.needsDarkPreview(effectiveBackdrop(), effectiveGlobalTone())

@@ -110,10 +110,22 @@ internal val GLASS_TINTS = listOf(
     "清透" to IconBackdrop.GLASS_TINT_CLEAR,
     "冰蓝" to IconBackdrop.GLASS_TINT_ICE,
     "极光" to IconBackdrop.GLASS_TINT_AURORA,
+    "暖珀" to IconBackdrop.GLASS_TINT_ROSE_GOLD,
     "乳霜" to IconBackdrop.GLASS_TINT_FROST,
     "烟熏" to IconBackdrop.GLASS_TINT_SMOKE,
     "微染" to IconBackdrop.GLASS_TINT_BRAND,
     "自选色" to IconBackdrop.GLASS_TINT_CUSTOM,
+)
+
+internal val MONET_QUICK_COLORS = listOf(
+    "雾蓝" to 0xFF5B8DEF.toInt(),
+    "鼠尾草" to 0xFF6B9080.toInt(),
+    "烟粉" to 0xFFD98A9C.toInt(),
+    "香芋" to 0xFF8B7AD9.toInt(),
+    "琥珀" to 0xFFE09F5A.toInt(),
+    "鎏金" to 0xFFE9C46A.toInt(),
+    "冰青" to 0xFF5BB5D5.toInt(),
+    "暮灰" to 0xFF6E7B8B.toInt(),
 )
 
 internal val OUTLINE_TINTS = listOf(
@@ -237,24 +249,31 @@ private fun glassTone(
 )
 
 internal val GLASS_LOOK_PRESETS = listOf(
-    // 通透 (5)
+    // 通透 (7)
     GlassLookPreset("liquid_ice", "液态冰晶", GlassLookCategory.GLASS, IconBackdrop.HYPER_GLASS, glassTone(IconTone.FG_FROSTED_WHITE), darkCardStage = true),
     GlassLookPreset("crystal_caustics", "水晶焦散", GlassLookCategory.GLASS, IconBackdrop.CRYSTAL_CAUSTICS, glassTone(IconTone.FG_FROSTED_WHITE, fgEmboss = 58, fgShadow = 58), darkCardStage = true),
     GlassLookPreset("aurora_glass", "极光琉璃", GlassLookCategory.GLASS, IconBackdrop.AURORA_GLASS, glassTone(IconTone.FG_FROSTED_WHITE, fgEmboss = 36, fgShadow = 52), darkCardStage = true),
+    GlassLookPreset("tinted_brand", "霓彩琉璃", GlassLookCategory.GLASS, IconBackdrop.TINTED_BRAND_GLASS, glassTone(IconTone.FG_FROSTED_WHITE, fgEmboss = 28, fgShadow = 48), darkCardStage = true),
+    GlassLookPreset("amber_glass", "暖珀流金", GlassLookCategory.GLASS, IconBackdrop.AMBER_GLASS, glassTone(IconTone.FG_FROSTED_WHITE, fgEmboss = 32, fgShadow = 50), darkCardStage = true),
     GlassLookPreset("clear_original", "清透原彩", GlassLookCategory.GLASS, IconBackdrop.CLEAR_GLASS, glassTone(IconTone.FG_ORIGINAL), darkCardStage = true),
     GlassLookPreset("frost_glass", "乳霜磨砂", GlassLookCategory.GLASS, IconBackdrop.FROST_GLASS, glassTone(IconTone.FG_ORIGINAL, fgShadow = 22), darkCardStage = false),
-    // 暗夜 (4)
+    // 暗夜 (6)
     GlassLookPreset("smoke_glass", "烟熏暗玻", GlassLookCategory.DARK, IconBackdrop.SMOKE_GLASS, glassTone(IconTone.FG_FROSTED_WHITE), darkCardStage = true),
     GlassLookPreset("obsidian_glow", "黑曜流光", GlassLookCategory.DARK, IconBackdrop.OBSIDIAN_SQUIRCLE, glassTone(IconTone.FG_ORIGINAL, fgShadow = 58), darkCardStage = true),
+    GlassLookPreset("obsidian_gold", "黑曜鎏金", GlassLookCategory.DARK, IconBackdrop.OBSIDIAN_GOLD, glassTone(IconTone.FG_MONO_CUSTOM, fgTint = 68, fgCustomColor = 0xFFE9C46A.toInt(), fgEmboss = 42, fgGlow = 24, fgShadow = 44), darkCardStage = true),
     GlassLookPreset("neon_frame", "霓虹细框", GlassLookCategory.DARK, IconBackdrop.NEON_FRAME, glassTone(IconTone.FG_ORIGINAL, fgGlow = 32, fgShadow = 28), darkCardStage = true),
+    GlassLookPreset("minimal_frame", "极简霜框", GlassLookCategory.DARK, IconBackdrop.MINIMAL_FRAME, glassTone(IconTone.FG_FROSTED_WHITE, fgShadow = 26), darkCardStage = true),
     GlassLookPreset("obsidian_white", "暗夜纯白", GlassLookCategory.DARK, IconBackdrop.OBSIDIAN_MONO, glassTone(IconTone.FG_MONO_WHITE, fgOpacity = 96, fgShadow = 45), darkCardStage = true),
-    // 纯彩 (4)
+    // 纯彩 (6)
     GlassLookPreset("ceramic_white", "纯白陶瓷", GlassLookCategory.SOLID, IconBackdrop.CERAMIC_SQUIRCLE, glassTone(IconTone.FG_ORIGINAL, fgShadow = 18), darkCardStage = false),
     GlassLookPreset("pastel_soft", "柔彩淡雅", GlassLookCategory.SOLID, IconBackdrop.PASTEL_SQUIRCLE, glassTone(IconTone.FG_ORIGINAL, fgShadow = 18), darkCardStage = false),
-    GlassLookPreset("monet_plate", "莫奈纯色", GlassLookCategory.SOLID, IconBackdrop.MONET_PLATE, glassTone(IconTone.FG_MONO_WHITE, fgEmboss = 28, fgShadow = 26), darkCardStage = false),
+    GlassLookPreset("vivid_brand", "全彩渐变", GlassLookCategory.SOLID, IconBackdrop.VIVID_BRAND, glassTone(IconTone.FG_AUTO), darkCardStage = false),
     GlassLookPreset("light_mix", "浅色混搭", GlassLookCategory.SOLID, IconBackdrop.LIGHT_ADAPTIVE, glassTone(IconTone.FG_AUTO), darkCardStage = false),
-    // 无底 (5)
+    GlassLookPreset("monet_plate", "莫奈雾蓝", GlassLookCategory.SOLID, IconBackdrop.MONET_PLATE, glassTone(IconTone.FG_MONO_WHITE, fgEmboss = 28, fgShadow = 26), darkCardStage = false),
+    GlassLookPreset("sage_plate", "莫奈鼠尾草", GlassLookCategory.SOLID, IconBackdrop.SAGE_PLATE, glassTone(IconTone.FG_MONO_WHITE, fgEmboss = 28, fgShadow = 26), darkCardStage = false),
+    // 无底 (6)
     GlassLookPreset("bare_original", "无底原彩", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_ORIGINAL), darkCardStage = false),
+    GlassLookPreset("bare_frosted", "无底霜白", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_FROSTED_WHITE, fgOpacity = 100, fgEmboss = 36, fgShadow = 32), darkCardStage = true),
     GlassLookPreset("bare_white", "无底纯白", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_MONO_WHITE, fgOpacity = 100, fgEmboss = 48, fgShadow = 35), darkCardStage = true),
     GlassLookPreset("bare_charcoal", "无底深炭", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_MONO_CHARCOAL, fgOpacity = 100, fgEmboss = 30, fgShadow = 18), darkCardStage = false),
     GlassLookPreset("bare_neon", "无底霓虹", GlassLookCategory.FRAMELESS, IconBackdrop.NONE, glassTone(IconTone.FG_ORIGINAL, fgOpacity = 100, fgEmboss = 28, fgGlow = 72, fgShadow = 0), darkCardStage = true),
