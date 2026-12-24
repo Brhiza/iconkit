@@ -152,7 +152,7 @@ internal fun RedrawSheet(state: ToastAppState) {
                     style = OrangeButtonStyle.Primary,
                     modifier = Modifier.weight(1.1f),
                 ) {
-                    OrangeText("直接发邮件", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
+                    OrangeText("去一键反馈", color = colors.onPrimary, fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -260,17 +260,20 @@ internal fun AppDialogs(state: ToastAppState) {
     val exportRes = state.exportResult
     val canUninstallConflict = exportRes != null && exportRes.needsUninstallConflict
     val canOpenPermission = exportRes != null && exportRes.needsInstallPermission
-    val canInstallNow = exportRes != null && !exportRes.failed && !exportRes.needsUninstallConflict && !exportRes.needsInstallPermission && exportRes.installApkFile != null
-    val canOpenSaved = exportRes != null && !exportRes.failed && exportRes.savedUri != null
+    val isFeedbackZip = exportRes != null && !exportRes.failed && exportRes.isFeedbackZip
+    val canInstallNow = exportRes != null && !exportRes.failed && !exportRes.needsUninstallConflict && !exportRes.needsInstallPermission && !exportRes.isFeedbackZip && exportRes.installApkFile != null
+    val canOpenSaved = exportRes != null && !exportRes.failed && !exportRes.isFeedbackZip && exportRes.savedUri != null
     val confirmLabel = when {
         canUninstallConflict -> "卸载旧自选包"
         canOpenPermission -> "去开启权限"
+        isFeedbackZip -> "复制邮箱"
         canInstallNow -> "立即安装"
         else -> "知道了"
     }
     val dismissLabel = when {
         canUninstallConflict -> "稍后"
         canOpenPermission -> "稍后"
+        isFeedbackZip -> "分享附件"
         canInstallNow -> "知道了"
         canOpenSaved -> if (exportRes?.savedMime == UpdateProvider.TYPE) "立即安装" else "用其他应用打开"
         else -> null
@@ -284,7 +287,12 @@ internal fun AppDialogs(state: ToastAppState) {
             }
             state.exportResult = null
         },
-        title = if (exportRes?.failed == true) "导出已停止" else if (canUninstallConflict) "检测到旧自选包冲突" else "导出完成",
+        title = when {
+            exportRes?.failed == true -> "导出已停止"
+            canUninstallConflict -> "检测到旧自选包冲突"
+            isFeedbackZip -> "反馈包已保存"
+            else -> "导出完成"
+        },
         confirmText = confirmLabel,
         onConfirm = {
             val res = exportRes
@@ -316,6 +324,10 @@ internal fun AppDialogs(state: ToastAppState) {
                         state.toast("请在系统设置中为本应用开启「安装未知应用」后返回")
                     }
                 }
+                res?.isFeedbackZip == true && !res.failed -> {
+                    state.exportResult = null
+                    copyFeedbackEmail(ctx, state)
+                }
                 res?.installApkFile != null -> {
                     state.exportResult = null
                     try {
@@ -340,7 +352,14 @@ internal fun AppDialogs(state: ToastAppState) {
                     state.pendingConflictUninstall = false
                 }
                 state.exportResult = null
-                if (canOpenSaved && res?.savedUri != null) {
+                if (isFeedbackZip && res?.savedUri != null) {
+                    copyFeedbackEmail(ctx, state, notify = false)
+                    try {
+                        ctx.startActivity(Feedback.buildShareZipIntent(ctx, res.savedUri))
+                    } catch (_: Exception) {
+                        state.toast("请手动打开邮箱，将刚保存的 ZIP 作为附件发往 ${Feedback.EMAIL}")
+                    }
+                } else if (canOpenSaved && res?.savedUri != null) {
                     val mime = res.savedMime ?: "application/octet-stream"
                     try {
                         ctx.startActivity(
@@ -364,7 +383,47 @@ internal fun AppDialogs(state: ToastAppState) {
         } else null,
         scrollable = true,
     ) {
-        OrangeText(exportRes?.message.orEmpty(), fontSize = 14.sp, color = OrangeTheme.colors.textPrimary)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            OrangeText(exportRes?.message.orEmpty(), fontSize = 14.sp, color = OrangeTheme.colors.textPrimary)
+            if (isFeedbackZip && exportRes != null && exportRes.sentRedrawKeys.isNotEmpty()) {
+                val remainingKeys = exportRes.sentRedrawKeys.filter { k -> state.redrawItems.any { it.key() == k } }
+                if (remainingKeys.isNotEmpty()) {
+                    OrangeButton(
+                        onClick = {
+                            state.removeRedraws(remainingKeys)
+                            state.toast("已清空 ${remainingKeys.size} 条重绘记录")
+                        },
+                        style = OrangeButtonStyle.Secondary,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        OrangeText(
+                            text = "清空本次已导出的 ${remainingKeys.size} 条重绘记录",
+                            color = OrangeTheme.colors.buttonGrayText,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    OrangeDialog(
+        visible = state.showClearAllChoicesConfirm && state.choices.isNotEmpty(),
+        onDismissRequest = { state.showClearAllChoicesConfirm = false },
+        title = "恢复全部自选图标？",
+        confirmText = "全部恢复默认",
+        onConfirm = {
+            state.showClearAllChoicesConfirm = false
+            state.clearAllChoices()
+        },
+        dismissText = "取消",
+        onDismiss = { state.showClearAllChoicesConfirm = false },
+    ) {
+        OrangeText(
+            text = "将清除全部 ${state.choices.size} 项手动替换（含本地导入图标），恢复为默认匹配图标。\n\n全局外观、底板、大小、单枚调色和配方不会受到影响。",
+            fontSize = 14.sp,
+            color = OrangeTheme.colors.textPrimary,
+        )
     }
 
     val updateData = state.updateDialogData
