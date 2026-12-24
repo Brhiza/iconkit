@@ -482,11 +482,12 @@ internal fun IconBackdrop.copy(
     plateTextureStrength: Int = this.plateTextureStrength,
     secondaryColor: Int = this.secondaryColor,
     dualColorPlate: Boolean = this.dualColorPlate,
+    tintOverride: Int = this.tintOverride,
 ): IconBackdrop = IconBackdrop(
     style, corner, iconScale, outerInset, official, local, rim, squircle,
     glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
     lightAngle, rimWidth, ambientGlow, caustics, specularSweep,
-    plateTexture, plateTextureStrength, secondaryColor, dualColorPlate,
+    plateTexture, plateTextureStrength, secondaryColor, dualColorPlate, tintOverride,
 )
 
 internal fun formatAngleLabel(angle: Int): String = when (((angle % 360) + 360) % 360) {

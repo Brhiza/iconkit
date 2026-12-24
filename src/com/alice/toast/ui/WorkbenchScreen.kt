@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -395,13 +396,16 @@ private fun StyleQuickBar(
     val global = state.effectiveGlobalTone()
     val overrideCount = state.toneProfile.overrideCount()
 
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(34.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val colors = OrangeTheme.colors
+    Box(modifier = Modifier.fillMaxWidth()) {
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(34.dp),
+            contentPadding = PaddingValues(end = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
     if (state.isGlassPack) {
         item(key = "glass_style") {
             val styleLabel = shortGlassStyleLabel(backdrop, global)
@@ -576,6 +580,14 @@ private fun StyleQuickBar(
                 )
             }
         }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(18.dp)
+                .height(34.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, colors.pageBackground.copy(alpha = 0.88f)))),
+        )
     }
 }
 

@@ -58,7 +58,7 @@ private enum class GlassStudioTab(val label: String) {
     ADVANCED("精调"),
 }
 
-private enum class GlassBaseFamily(val label: String) {
+internal enum class GlassBaseFamily(val label: String) {
     NONE("无底板"),
     LIQUID("液态玻璃"),
     OUTLINE("细框"),
@@ -66,7 +66,7 @@ private enum class GlassBaseFamily(val label: String) {
     SOLID("陶瓷纯彩"),
 }
 
-private fun currentBaseFamily(backdrop: IconBackdrop): GlassBaseFamily = when {
+internal fun currentBaseFamily(backdrop: IconBackdrop): GlassBaseFamily = when {
     !backdrop.hasPlate() -> GlassBaseFamily.NONE
     backdrop.isGlass() -> GlassBaseFamily.LIQUID
     backdrop.isOutline() -> GlassBaseFamily.OUTLINE
@@ -74,7 +74,7 @@ private fun currentBaseFamily(backdrop: IconBackdrop): GlassBaseFamily = when {
     else -> GlassBaseFamily.SOLID
 }
 
-private fun switchBaseFamily(
+internal fun switchBaseFamily(
     family: GlassBaseFamily,
     curBackdrop: IconBackdrop,
     curTone: IconTone,
@@ -412,6 +412,7 @@ private fun GlassPresetsTab(
                         label = saved.name,
                         backdrop = saved.backdrop,
                         tone = saved.tone,
+                        tuning = state.glassIconTuning,
                         darkStage = IconBackdrop.needsDarkPreview(saved.backdrop, saved.tone),
                         selected = saved.matches(backdrop, tone),
                         onClick = {
@@ -435,6 +436,7 @@ private fun GlassPresetsTab(
                     label = preset.name,
                     backdrop = preset.backdrop,
                     tone = preset.tone,
+                    tuning = state.glassIconTuning,
                     darkStage = preset.darkCardStage,
                     selected = preset.matches(backdrop, tone),
                     onClick = {
@@ -508,7 +510,7 @@ private fun GlassPresetsTab(
 }
 
 @Composable
-private fun DuotonePaletteStrip(
+internal fun DuotonePaletteStrip(
     selectedStart: Int,
     selectedEnd: Int,
     fadeColor: Color,
@@ -566,7 +568,7 @@ private fun DuotonePaletteStrip(
 }
 
 @Composable
-private fun MonetQuickColorStrip(
+internal fun MonetQuickColorStrip(
     selected: Int,
     wallpaperColors: List<Int>,
     fadeColor: Color,
@@ -627,6 +629,7 @@ private fun GlassLookPreviewCard(
     label: String,
     backdrop: IconBackdrop,
     tone: IconTone,
+    tuning: GlassIconTuning = GlassIconTuning.EMPTY,
     darkStage: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
@@ -634,7 +637,15 @@ private fun GlassLookPreviewCard(
     val colors = OrangeTheme.colors
     val stageShape = G2RoundedCornerShape(16.dp)
     val cardShape = G2RoundedCornerShape(18.dp)
-    val previewTone = remember(tone.cacheKey()) { tone.copy(scale = IconTone.DEFAULT_SCALE) }
+    val tuningActive = !tuning.isEmpty && (backdrop.isEnabled || !tone.isDefault)
+    val tunedBackdrop = remember(sampleKey, backdrop.cacheKey(), tuning, tuningActive) {
+        if (backdrop.isEnabled && tuningActive) tuning.applyBackdrop(sampleKey, backdrop)
+        else backdrop.takeIf { it.isEnabled }
+    }
+    val previewTone = remember(sampleKey, tone.cacheKey(), tunedBackdrop?.cacheKey(), tuning, tuningActive) {
+        val base = tone.copy(scale = IconTone.DEFAULT_SCALE)
+        if (tuningActive) tuning.applyTone(sampleKey, base, tunedBackdrop) ?: base else base
+    }
     Column(
         modifier = Modifier
             .width(78.dp)
@@ -660,7 +671,7 @@ private fun GlassLookPreviewCard(
                 key = sampleKey,
                 tone = previewTone,
                 size = 48.dp,
-                backdrop = backdrop.takeIf { it.isEnabled },
+                backdrop = tunedBackdrop,
             )
         }
         Spacer(Modifier.height(5.dp))

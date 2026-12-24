@@ -443,18 +443,39 @@ final class IconTone implements PackWriter.Transform {
     /** Combined global tone, adjustable backdrop, and per-icon overrides. Single-icon overrides keep global foreground fx. */
     static final class Profile implements PackWriter.Transform {
         static final String OVERRIDE_PREFIX = "tone_item:";
+        static final String STYLE_OVERRIDE_PREFIX = "style_item:";
         static final Profile EXPORT_DEFAULT = new Profile(DEFAULT, IconBackdrop.NONE, Collections.emptyMap());
+        private static volatile GlassIconTuning sGlassTuningCache;
+
         final IconTone global;
         final IconBackdrop backdrop;
         final Map<String, IconTone> overrides;
+        final Map<String, AppearanceRecipe.Entry> styleOverrides;
+        final GlassIconTuning tuning;
 
         Profile(IconTone global, IconBackdrop backdrop, Map<String, IconTone> overrides) {
+            this(global, backdrop, overrides, Collections.emptyMap(), GlassIconTuning.EMPTY);
+        }
+
+        Profile(IconTone global, IconBackdrop backdrop, Map<String, IconTone> overrides,
+                Map<String, AppearanceRecipe.Entry> styleOverrides, GlassIconTuning tuning) {
             this.global = global == null ? DEFAULT : global;
             this.backdrop = backdrop == null ? IconBackdrop.NONE : backdrop;
+            this.tuning = tuning == null ? GlassIconTuning.EMPTY : tuning;
+            Map<String, AppearanceRecipe.Entry> styleCopy = new LinkedHashMap<>();
+            if (styleOverrides != null) {
+                for (Map.Entry<String, AppearanceRecipe.Entry> e : styleOverrides.entrySet()) {
+                    if (e.getKey() != null && e.getValue() != null) {
+                        styleCopy.put(e.getKey(), e.getValue());
+                    }
+                }
+            }
+            this.styleOverrides = Collections.unmodifiableMap(styleCopy);
             Map<String, IconTone> copy = new LinkedHashMap<>();
             if (overrides != null) {
                 for (Map.Entry<String, IconTone> e : overrides.entrySet()) {
-                    if (e.getKey() != null && e.getValue() != null && !e.getValue().isDefault()) {
+                    if (e.getKey() != null && !styleCopy.containsKey(e.getKey())
+                            && e.getValue() != null && !e.getValue().isDefault()) {
                         copy.put(e.getKey(), e.getValue());
                     }
                 }
@@ -462,63 +483,164 @@ final class IconTone implements PackWriter.Transform {
             this.overrides = Collections.unmodifiableMap(copy);
         }
 
+        static GlassIconTuning loadGlassTuning(Context ctx) {
+            if (!"glass".equals(Product.STYLE) || ctx == null) return GlassIconTuning.EMPTY;
+            GlassIconTuning cached = sGlassTuningCache;
+            if (cached != null) return cached;
+            synchronized (Profile.class) {
+                if (sGlassTuningCache == null) {
+                    try (InputStream in = ctx.getAssets().open(GlassIconTuning.ASSET_NAME)) {
+                        sGlassTuningCache = GlassIconTuning.parse(in);
+                    } catch (IOException e) {
+                        sGlassTuningCache = GlassIconTuning.EMPTY;
+                    }
+                }
+                return sGlassTuningCache;
+            }
+        }
+
         static Profile load(Context ctx) {
-            return load(ctx.getSharedPreferences("personal_pack", Context.MODE_PRIVATE));
+            return load(ctx.getSharedPreferences("personal_pack", Context.MODE_PRIVATE), loadGlassTuning(ctx));
         }
 
         static Profile load(SharedPreferences p) {
+            return load(p, GlassIconTuning.EMPTY);
+        }
+
+        static Profile load(SharedPreferences p, GlassIconTuning tuning) {
             IconTone g = IconTone.load(p);
             IconBackdrop b = IconBackdrop.load(p);
+            Map<String, AppearanceRecipe.Entry> styleMap = new LinkedHashMap<>();
             Map<String, IconTone> map = new LinkedHashMap<>();
-            for (Map.Entry<String, ?> entry : p.getAll().entrySet()) {
+            Map<String, ?> all = p.getAll();
+            for (Map.Entry<String, ?> entry : all.entrySet()) {
+                String k = entry.getKey();
+                if (k.startsWith(STYLE_OVERRIDE_PREFIX) && entry.getValue() instanceof String) {
+                    String targetKey = k.substring(STYLE_OVERRIDE_PREFIX.length());
+                    if (!Product.SMARTISAN && targetKey.startsWith("s/")) continue;
+                    AppearanceRecipe.Entry decoded = AppearanceRecipe.decode((String) entry.getValue(), false, false, false, false);
+                    if (decoded != null) styleMap.put(targetKey, decoded);
+                }
+            }
+            for (Map.Entry<String, ?> entry : all.entrySet()) {
                 String k = entry.getKey();
                 if (k.startsWith(OVERRIDE_PREFIX) && entry.getValue() instanceof String) {
                     String targetKey = k.substring(OVERRIDE_PREFIX.length());
                     if (!Product.SMARTISAN && targetKey.startsWith("s/")) continue;
+                    if (styleMap.containsKey(targetKey)) continue;
                     IconTone t = decode((String) entry.getValue());
                     if (t != null) map.put(targetKey, t);
                 }
             }
-            return new Profile(g, b, map);
+            return new Profile(g, b, map, styleMap, tuning);
         }
 
         static void saveOverride(SharedPreferences p, String key, IconTone t) {
             if (key == null || key.isEmpty()) return;
             SharedPreferences.Editor ed = p.edit();
+            ed.remove(STYLE_OVERRIDE_PREFIX + key);
             if (t == null || t.isDefault()) ed.remove(OVERRIDE_PREFIX + key);
             else ed.putString(OVERRIDE_PREFIX + key, t.encode());
             ed.apply();
         }
 
+        static void saveStyleOverride(SharedPreferences p, String key, IconBackdrop b, IconTone t) {
+            if (key == null || key.isEmpty()) return;
+            SharedPreferences.Editor ed = p.edit();
+            ed.remove(OVERRIDE_PREFIX + key);
+            ed.putString(STYLE_OVERRIDE_PREFIX + key, AppearanceRecipe.encode(b, t));
+            ed.apply();
+        }
+
+        static void clearOverride(SharedPreferences p, String key) {
+            if (key == null || key.isEmpty()) return;
+            p.edit()
+                .remove(OVERRIDE_PREFIX + key)
+                .remove(STYLE_OVERRIDE_PREFIX + key)
+                .apply();
+        }
+
         static void clearAllOverrides(SharedPreferences p) {
             SharedPreferences.Editor ed = p.edit();
             for (String k : p.getAll().keySet()) {
-                if (k.startsWith(OVERRIDE_PREFIX)) ed.remove(k);
+                if (k.startsWith(OVERRIDE_PREFIX) || k.startsWith(STYLE_OVERRIDE_PREFIX)) ed.remove(k);
             }
             ed.apply();
         }
 
+        private boolean tuningActive() {
+            return !tuning.isEmpty() && ((Product.BACKDROP && backdrop.isEnabled()) || !global.isDefault());
+        }
+
         IconTone resolve(String key) {
             if (key == null) return null;
-            IconTone single = overrides.get(key);
-            if (single != null) {
-                return (global.appliesColor(key) && global.hasPixelEffect())
-                        ? single.withForegroundFrom(global)
-                        : single;
+            if (Product.SMARTISAN || !key.startsWith("s/")) {
+                AppearanceRecipe.Entry full = styleOverrides.get(key);
+                if (full != null) {
+                    return full.tone.isDefault() ? null : full.tone;
+                }
+                IconTone single = overrides.get(key);
+                if (single != null) {
+                    return (global.appliesColor(key) && global.hasPixelEffect())
+                            ? single.withForegroundFrom(global)
+                            : single;
+                }
             }
-            return global.resolveFor(key);
+            IconTone base = global.resolveFor(key);
+            if (tuningActive()) {
+                IconBackdrop resolvedBd = resolveBackdrop(key);
+                return tuning.applyTone(key, base, resolvedBd);
+            }
+            return base;
         }
 
         IconBackdrop resolveBackdrop(String key) {
-            return backdrop.applies(key) ? backdrop : null;
+            if (key == null) return null;
+            if (Product.SMARTISAN || !key.startsWith("s/")) {
+                AppearanceRecipe.Entry full = styleOverrides.get(key);
+                if (full != null) {
+                    return (Product.BACKDROP && full.backdrop.isEnabled()) ? full.backdrop : null;
+                }
+            }
+            if (!backdrop.applies(key)) return null;
+            return tuningActive() ? tuning.applyBackdrop(key, backdrop) : backdrop;
         }
 
         boolean hasOverride(String key) {
-            return key != null && overrides.containsKey(key);
+            return key != null && (styleOverrides.containsKey(key) || overrides.containsKey(key));
         }
 
-        int overrideCount() { return overrides.size(); }
-        boolean hasAny() { return !global.isDefault() || (Product.BACKDROP && backdrop.isEnabled()) || !overrides.isEmpty(); }
+        boolean hasFullStyleOverride(String key) {
+            return key != null && styleOverrides.containsKey(key);
+        }
+
+        java.util.List<String> allOverrideKeys() {
+            java.util.List<String> keys = new java.util.ArrayList<>(styleOverrides.size() + overrides.size());
+            keys.addAll(styleOverrides.keySet());
+            for (String k : overrides.keySet()) {
+                if (!styleOverrides.containsKey(k)) keys.add(k);
+            }
+            return keys;
+        }
+
+        String overrideSummary(String key) {
+            AppearanceRecipe.Entry full = styleOverrides.get(key);
+            if (full != null) {
+                boolean hasBd = Product.BACKDROP && full.backdrop.isEnabled();
+                String bd = hasBd ? full.backdrop.styleName() + "底板" : "无底板";
+                String tn = full.tone.summary();
+                if (!hasBd) return "无底板 · " + tn;
+                return "默认".equals(tn) ? bd : bd + " · " + tn;
+            }
+            IconTone t = overrides.get(key);
+            return t == null ? "默认" : t.summary();
+        }
+
+        int overrideCount() { return styleOverrides.size() + overrides.size(); }
+        boolean hasAny() {
+            return !global.isDefault() || (Product.BACKDROP && backdrop.isEnabled())
+                    || !overrides.isEmpty() || !styleOverrides.isEmpty();
+        }
 
         @Override public boolean applies(String key) {
             return resolve(key) != null || resolveBackdrop(key) != null;

@@ -197,7 +197,8 @@ internal class ToastAppState(
         private set
     var enabledSeries by mutableStateOf(loadEnabledSeries())
         private set
-    var toneProfile by mutableStateOf(IconTone.Profile.load(packPrefs))
+    val glassIconTuning: GlassIconTuning = IconTone.Profile.loadGlassTuning(appContext)
+    var toneProfile by mutableStateOf(IconTone.Profile.load(packPrefs, glassIconTuning))
         private set
     var redrawItems by mutableStateOf<List<RedrawStore.Item>>(redrawStore.list())
         private set
@@ -918,18 +919,40 @@ internal class ToastAppState(
 
     fun effectiveToneFor(key: String?): IconTone? {
         if (key == null) return null
-        val override = toneProfile.overrides[key]
         val g = effectiveGlobalTone()
-        if (override != null && (Product.SMARTISAN || !key.startsWith("s/"))) {
-            return if (g.appliesColor(key) && g.hasPixelEffect()) override.withForegroundFrom(g) else override
+        val bd = effectiveBackdrop()
+        if (Product.SMARTISAN || !key.startsWith("s/")) {
+            val full = toneProfile.styleOverrides[key]
+            if (full != null) {
+                return if (full.tone.isDefault) null else full.tone
+            }
+            val override = toneProfile.overrides[key]
+            if (override != null) {
+                return if (g.appliesColor(key) && g.hasPixelEffect()) override.withForegroundFrom(g) else override
+            }
         }
-        return g.resolveFor(key)
+        val base = g.resolveFor(key)
+        val tuningActive = !glassIconTuning.isEmpty && ((Product.BACKDROP && bd.isEnabled) || !g.isDefault)
+        if (tuningActive) {
+            val resolvedBd = effectiveBackdropFor(key)
+            return glassIconTuning.applyTone(key, base, resolvedBd)
+        }
+        return base
     }
 
     fun effectiveBackdropFor(key: String?): IconBackdrop? {
-        if (!Product.BACKDROP) return null
+        if (!Product.BACKDROP || key == null) return null
+        if (Product.SMARTISAN || !key.startsWith("s/")) {
+            val full = toneProfile.styleOverrides[key]
+            if (full != null) {
+                return full.backdrop.takeIf { it.isEnabled }
+            }
+        }
         val b = effectiveBackdrop()
-        return b.takeIf { it.applies(key) }
+        if (!b.applies(key)) return null
+        val g = effectiveGlobalTone()
+        val tuningActive = !glassIconTuning.isEmpty && (b.isEnabled || !g.isDefault)
+        return if (tuningActive) glassIconTuning.applyBackdrop(key, b) else b
     }
 
     fun librarySeriesEntry(icon: ToastIconEntry): SeriesIcons.Entry? {
@@ -1062,7 +1085,7 @@ internal class ToastAppState(
     fun saveBackdrop(next: IconBackdrop, message: String = "图标底板已保存") {
         if (!Product.BACKDROP) return
         next.save(packPrefs)
-        toneProfile = IconTone.Profile.load(packPrefs)
+        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
         liveBackdropDraft = null
         markPendingChanges()
         toast(message)
@@ -1250,7 +1273,7 @@ internal class ToastAppState(
     fun saveAppearance(nextBackdrop: IconBackdrop, nextTone: IconTone) {
         if (Product.BACKDROP) nextBackdrop.save(packPrefs)
         nextTone.save(packPrefs)
-        toneProfile = IconTone.Profile.load(packPrefs)
+        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
         liveBackdropDraft = null
         liveToneDraft = null
         markPendingChanges()
@@ -1259,21 +1282,28 @@ internal class ToastAppState(
 
     fun saveSingleTone(key: String, next: IconTone) {
         IconTone.Profile.saveOverride(packPrefs, key, next)
-        toneProfile = IconTone.Profile.load(packPrefs)
+        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
         markPendingChanges()
         toast("已保存此图标的单独微调")
     }
 
+    fun saveSingleStyle(key: String, nextBackdrop: IconBackdrop, nextTone: IconTone) {
+        IconTone.Profile.saveStyleOverride(packPrefs, key, nextBackdrop, nextTone)
+        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
+        markPendingChanges()
+        toast("已保存此图标的单独外观")
+    }
+
     fun clearSingleTone(key: String) {
-        IconTone.Profile.saveOverride(packPrefs, key, null)
-        toneProfile = IconTone.Profile.load(packPrefs)
+        IconTone.Profile.clearOverride(packPrefs, key)
+        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
         markPendingChanges()
         toast("已恢复跟随全局")
     }
 
     fun clearAllSingleTones() {
         IconTone.Profile.clearAllOverrides(packPrefs)
-        toneProfile = IconTone.Profile.load(packPrefs)
+        toneProfile = IconTone.Profile.load(packPrefs, glassIconTuning)
         markPendingChanges()
         toast("已全部恢复跟随全局")
     }
