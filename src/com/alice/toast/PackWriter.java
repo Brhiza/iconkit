@@ -211,6 +211,7 @@ final class PackWriter {
                 RegionSeries.Spec spec=RegionSeries.parseSynthetic(targetId);
                 if(keyName==null || spec==null || resolvePath(spec.baseDrawableId)==null) continue;
                 regionSpecs.put(targetId,spec);
+                String targetVal;
                 if(allocateRegionSlots) {
                     String slot=synthToSlot.get(targetId);
                     if(slot==null) {
@@ -220,9 +221,17 @@ final class PackWriter {
                         regionSlots.put(slot,spec);
                         localOriginKeys.put(slot,"r/"+targetId);
                     }
-                    preferred.put(keyName,slot);
+                    targetVal=slot;
                 } else {
-                    preferred.put(keyName,targetId);
+                    targetVal=targetId;
+                }
+                preferred.put(keyName,targetVal);
+                int slash=keyName.indexOf('/');
+                if(slash>0) {
+                    String pkg=keyName.substring(0,slash), baseId=keyName.substring(slash+1);
+                    for(Map.Entry<String,String> a:aliasToBase.entrySet()) {
+                        if(baseId.equals(a.getValue())) preferred.put(pkg+"/"+a.getKey(),targetVal);
+                    }
                 }
             }
         }
