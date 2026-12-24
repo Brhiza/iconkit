@@ -100,6 +100,7 @@ OPPO / realme	com.coloros.deeptesting
 OPPO / realme	com.coloros.digitalwellbeing
 OPPO / realme	com.coloros.familyguard
 OPPO / realme	com.coloros.filemanager
+OPPO / realme	com.coloros.findmyphone
 OPPO / realme	com.coloros.gallery3d
 OPPO / realme	com.coloros.gamespace
 OPPO / realme	com.coloros.gamespaceui
@@ -161,6 +162,7 @@ OPPO / realme	com.oplus.dialer
 OPPO / realme	com.oplus.games
 OPPO / realme	com.oplus.gamespace
 OPPO / realme	com.oplus.logkit
+OPPO / realme	com.oplus.melody
 OPPO / realme	com.oplus.member
 OPPO / realme	com.oplus.phoneclone
 OPPO / realme	com.oplus.phonemanager
@@ -322,6 +324,7 @@ vivo / iQOO	com.vivo.wpslauncher
 三星	com.samsung.android.dialer
 三星	com.samsung.android.email.provider
 三星	com.samsung.android.email.ui
+三星	com.samsung.android.fmm
 三星	com.samsung.android.forest
 三星	com.samsung.android.galaxy
 三星	com.samsung.android.galaxycontinuity
@@ -473,6 +476,7 @@ vivo / iQOO	com.vivo.wpslauncher
 华为	com.huawei.smartspeaker
 华为	com.huawei.soundrecorder
 华为	com.huawei.systemmanager
+华为	com.huawei.tips
 华为	com.huawei.tipsove
 华为	com.huawei.vassistant
 华为	com.huawei.videoeditor
@@ -506,10 +510,13 @@ vivo / iQOO	com.vivo.wpslauncher
 小米 / Redmi	com.mi.health
 小米 / Redmi	com.mi.zg.client
 小米 / Redmi	com.mipay.wallet
+小米 / Redmi	com.miui.backup
 小米 / Redmi	com.miui.bugreport
 小米 / Redmi	com.miui.calculator
 小米 / Redmi	com.miui.calculator.go
 小米 / Redmi	com.miui.camera
+小米 / Redmi	com.miui.cleanmaster
+小米 / Redmi	com.miui.cloudservice
 小米 / Redmi	com.miui.compass
 小米 / Redmi	com.miui.creation
 小米 / Redmi	com.miui.deskclock
@@ -524,6 +531,7 @@ vivo / iQOO	com.vivo.wpslauncher
 小米 / Redmi	com.miui.miservice
 小米 / Redmi	com.miui.newmidrive
 小米 / Redmi	com.miui.notes
+小米 / Redmi	com.miui.passwords
 小米 / Redmi	com.miui.player
 小米 / Redmi	com.miui.playerlite
 小米 / Redmi	com.miui.screenrecorder
@@ -700,6 +708,7 @@ vivo / iQOO	com.vivo.wpslauncher
 荣耀	com.hihonor.soundrecorder
 荣耀	com.hihonor.systemmanager
 荣耀	com.hihonor.tips
+荣耀	com.hihonor.videoeditor
 荣耀	com.hihonor.vmall
 荣耀	com.hihonor.wallet
 荣耀	com.honor.browser
