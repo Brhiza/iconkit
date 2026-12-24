@@ -184,3 +184,34 @@ class PackDataTest(unittest.TestCase):
         self.assertEqual(mat.smartisan_refs, frozenset({ref_a, ref_v}))
         self.assertEqual(len(mat.official_variants), 1)
         self.assertEqual(mat.official_preferred, {'app_a': ref_a})
+
+    def test_region_series_materialization_and_validation(self):
+        root = self._setup_repo(smartisan=False)
+        assets = root / 'assets'
+        (assets / 'region-series.tsv').write_text(
+            '# 注释行\n'
+            'com.example.a\tapp_a\t京\t北京甲\n'
+            'com.example.b\tapp_b\t沪\t上海乙\n',
+            encoding='utf-8',
+        )
+        mat = materialize(root, Product(root))
+        self.assertEqual(mat.region_series_rows, [['com.example.a', 'app_a', '京', '北京甲']])
+        staged = root / 'staged_reg'
+        staged.mkdir()
+        write_staged_assets(mat, staged)
+        self.assertEqual(
+            (staged / 'region-series.tsv').read_text(encoding='utf-8'),
+            'com.example.a\tapp_a\t京\t北京甲\n',
+        )
+        # Missing base_icon_id must fail loudly
+        (assets / 'region-series.tsv').write_text('com.example.x\tmissing_id\t粤\t未知\n', encoding='utf-8')
+        with self.assertRaises(ValueError):
+            materialize(root, Product(root))
+        # Duplicate package must fail loudly
+        (assets / 'region-series.tsv').write_text(
+            'com.example.a\tapp_a\t京\t甲\n'
+            'com.example.a\tapp_a\t沪\t乙\n',
+            encoding='utf-8',
+        )
+        with self.assertRaises(ValueError):
+            materialize(root, Product(root))
