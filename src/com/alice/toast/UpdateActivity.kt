@@ -42,15 +42,17 @@ import com.orange.ui.OrangeLinearProgressIndicator
 import com.orange.ui.OrangeText
 import java.io.File
 import java.io.IOException
-import java.util.Arrays
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import org.json.JSONArray
 import org.json.JSONObject
 
 /** Orange UI screen for downloading and verifying an explicitly requested update APK. */
 class UpdateActivity : ComponentActivity() {
     companion object {
-        private val LOCK = Any()
+        private val TARGET_LOCKS = ConcurrentHashMap<String, Any>()
+
+        private fun lockFor(key: String): Any = TARGET_LOCKS.computeIfAbsent(key) { Any() }
 
         @JvmStatic
         fun start(a: Activity, data: JSONObject) {
@@ -185,10 +187,11 @@ class UpdateActivity : ComponentActivity() {
         showProgress = true
         progressPercent = 0
         statusText = "正在连接下载源…"
+        val lockKey = intent.getStringExtra("hash").orEmpty().ifEmpty { "default" }
         worker = Thread({
             try {
                 val file: File?
-                synchronized(LOCK) {
+                synchronized(lockFor(lockKey)) {
                     if (Thread.currentThread().isInterrupted) return@Thread
                     file = download()
                 }
@@ -283,7 +286,7 @@ class UpdateActivity : ComponentActivity() {
             versionCodeOf(next) != intent.getIntExtra("code", 0).toLong() ||
             versionCodeOf(next) <= versionCodeOf(current) ||
             signersOf(current).isEmpty() ||
-            !Arrays.equals(signersOf(current), signersOf(next))
+            signersOf(current).toSet() != signersOf(next).toSet()
         ) {
             apk.delete()
             throw SecurityException()

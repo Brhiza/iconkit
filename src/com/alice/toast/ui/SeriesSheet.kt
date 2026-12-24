@@ -275,7 +275,7 @@ internal fun SeriesSheet(state: ToastAppState) {
             }
         } else {
             OrangeScrollableTabRow(
-                tabs = listOf("本机应用 ${devicePreview.size}", "全部图库 ${catalogPreview.size}"),
+                tabs = listOf("本机应用 ${devicePreview.size}", "全部图库 ${catalogPreview.size + regionCatalogCount}"),
                 selectedIndex = previewScope,
                 onTabSelected = { previewScope = it },
                 contentPadding = PaddingValues(horizontal = 0.dp),

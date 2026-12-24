@@ -1,5 +1,6 @@
 """Build both custom-pack resource tables with one offline activity and one dex."""
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import shutil
@@ -99,11 +100,8 @@ def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
         shutil.copyfile(alias_xml, res_common / 'values/alias_icons.xml')
     for i in range(limit):
         link_or_copy(tiny, common_drawables / f'toast_local_{i}.png')
-    if product.smartisan and (assets / 'smartisan').is_dir():
-        for icon in (assets / 'smartisan').glob('*.png'):
-            link_or_copy(tiny, common_drawables / icon.name)
 
-    # Split packed icons and series icons into invariant PNGs (compiled once) and WebP-eligible icons (compiled per table).
+    # Split packed, series, and smartisan icons into invariant PNGs (compiled once) and WebP-eligible icons (compiled per table).
     res_base = work / 'res_base'
     res_webp = work / 'res_webp'
     base_drawables = _prepare_dir(res_base)
@@ -115,6 +113,9 @@ def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
     series_dir = assets / 'series'
     if series_dir.is_dir():
         icon_sources.extend(p for p in series_dir.iterdir() if p.suffix in ('.png', '.webp'))
+    smartisan_dir = assets / 'smartisan'
+    if product.smartisan and smartisan_dir.is_dir():
+        icon_sources.extend(p for p in smartisan_dir.iterdir() if p.suffix in ('.png', '.webp'))
     for icon in icon_sources:
         if icon.suffix == '.webp':
             has_webp_diff = True
@@ -131,10 +132,8 @@ def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
     subprocess.run([tools / 'aapt2', 'compile', '--dir', res_common, '--no-crunch', '-o', common_zip], check=True)
     dex_bytes = (work / 'classes.dex').read_bytes()
 
-    for kind, diff_dir, expected in (
-        ('base', res_base, expected_base),
-        ('webp', res_webp, expected_webp),
-    ):
+    def _build_variant(spec):
+        kind, diff_dir, expected = spec
         link_inputs = [common_zip]
         if has_webp_diff:
             diff_zip = work / (kind + '.zip')
@@ -158,6 +157,12 @@ def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
                 if src.read(f'{PREFIX}toast_local_{i}.png') != placeholder:
                     raise ValueError('自选占位图编译结果不一致')
             write_bundle(assets / f'custom_{kind}.dat', entries, limit, placeholder)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(_build_variant, (
+            ('base', res_base, expected_base),
+            ('webp', res_webp, expected_webp),
+        )))
 
 
 if __name__ == '__main__':
