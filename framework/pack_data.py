@@ -44,7 +44,7 @@ def _inject_self_catalog(master_catalog, product):
     out = []
     for row in master_catalog:
         if row[0] == 'toast_self':
-            out.append([row[0], f'{product.name}图标包', row[2], product.package, row[4] if len(row) > 4 else ''])
+            out.append([row[0], product.name, row[2], product.package, row[4] if len(row) > 4 else ''])
         else:
             pkgs = [p for p in row[3].split() if p and p != product.package]
             new_row = list(row)
