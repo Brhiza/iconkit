@@ -828,28 +828,28 @@ final class IconBackdrop {
                 if (alpha >= 160) {
                     float maxJump = 0f;
                     int r0 = Color.red(pixel), g0 = Color.green(pixel), b0 = Color.blue(pixel);
-                    if (x + seamStep < width) {
-                        int pr = srcPixels[index + seamStep];
-                        if (Color.alpha(pr) >= 160) {
-                            float diff = (Math.abs(r0 - Color.red(pr)) + Math.abs(g0 - Color.green(pr))
-                                    + Math.abs(b0 - Color.blue(pr))) / (3f * 255f);
+                    int[] sdx = {seamStep, -seamStep, 0, 0};
+                    int[] sdy = {0, 0, seamStep, -seamStep};
+                    for (int sd = 0; sd < 4; sd++) {
+                        int nx = x + sdx[sd], ny = y + sdy[sd];
+                        if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+                        int np = srcPixels[ny * width + nx];
+                        if (Color.alpha(np) >= 160) {
+                            int dr = Math.abs(r0 - Color.red(np));
+                            int dg = Math.abs(g0 - Color.green(np));
+                            int db = Math.abs(b0 - Color.blue(np));
+                            float meanDiff = (dr + dg + db) / (3f * 255f);
+                            float maxChDiff = Math.max(dr, Math.max(dg, db)) / 255f;
+                            float diff = Math.max(meanDiff, maxChDiff * 0.72f);
                             if (diff > maxJump) maxJump = diff;
                         }
                     }
-                    if (y + seamStep < height) {
-                        int pb = srcPixels[index + seamStep * width];
-                        if (Color.alpha(pb) >= 160) {
-                            float diff = (Math.abs(r0 - Color.red(pb)) + Math.abs(g0 - Color.green(pb))
-                                    + Math.abs(b0 - Color.blue(pb))) / (3f * 255f);
-                            if (diff > maxJump) maxJump = diff;
-                        }
-                    }
-                    if (maxJump > 0.18f) {
-                        float seam = smoothStep(0.18f, 0.45f, maxJump);
-                        cutout *= 1f - (largeWhiteGraphic ? (0.56f * depth + 0.18f) : (0.48f * depth + 0.14f)) * seam;
+                    if (maxJump > 0.11f) {
+                        float seam = smoothStep(0.11f, 0.28f, maxJump);
+                        cutout *= 1f - (largeWhiteGraphic ? (0.68f * depth + 0.22f) : (0.58f * depth + 0.18f)) * seam;
                     }
                 }
-                cutout = Math.max(.08f, Math.min(1f, cutout));
+                cutout = Math.max(.06f, Math.min(1f, cutout));
                 if (effFgStyle == IconTone.FG_DUOTONE) {
                     float gx = (x - width * 0.5f) * (-lv[0]);
                     float gy = (y - height * 0.5f) * (-lv[1]);
@@ -880,7 +880,7 @@ final class IconBackdrop {
                     float baseOp = .76f + .20f * tintFactor;
                     float bodyOp = hasTonalLayers ? (baseOp + (1f - baseOp) * smoothStep(0f, 1f, tone)) : 1f;
                     float spread = .5f + tintFactor;
-                    int pearl = limit(Math.round(255 - (30 * (1f - tone) + 8 * sheen) * spread), 208, 255);
+                    int pearl = limit(Math.round(255 - (44 * (1f - tone) + 8 * sheen) * spread), 184, 255);
                     outPixels[index] = Color.argb(Math.round(alpha * bodyOp * cutout), pearl,
                             Math.min(255, pearl + 3), Math.min(255, pearl + 7));
                 }
@@ -1390,6 +1390,7 @@ final class IconBackdrop {
         float strength = b.fillOpacity / 100f;
         int top, center, bottom;
         int[] auroraColors = null;
+        boolean warmBrandGlass = false;
         switch (b.glassTint) {
             case GLASS_TINT_ICE:
                 top = scaledAlpha(0xC4EAFF, 215, strength);
@@ -1401,12 +1402,30 @@ final class IconBackdrop {
                 center = scaledAlpha(0x131B2C, 230, strength);
                 bottom = scaledAlpha(0x0A101C, 255, strength);
                 break;
-            case GLASS_TINT_BRAND:
+            case GLASS_TINT_BRAND: {
                 int tint = resolveTintColor(b, source);
-                top = mixRgb(tint, Color.WHITE, .22f, limit(Math.round(242 * strength), 0, 255));
-                center = scaledAlpha(tint, 178, strength);
-                bottom = mixRgb(tint, Color.BLACK, .14f, limit(Math.round(187 * strength), 0, 255));
+                float[] hsv = new float[3];
+                Color.colorToHSV(tint, hsv);
+                if (hsv[0] >= 8f && hsv[0] <= 76f && hsv[1] >= 0.30f) {
+                    warmBrandGlass = true;
+                    // Yellow/orange composited at low alpha over dark navy collapses to olive brown;
+                    // boost effective optical density so warm tinted glass reads luminous amber-gold.
+                    float warmStrength = Math.min(1f, strength * 1.48f);
+                    hsv[1] = Math.min(1f, Math.max(0.80f, hsv[1] * 1.10f));
+                    hsv[2] = Math.max(0.98f, hsv[2]);
+                    int lifted = Color.HSVToColor(hsv);
+                    float[] botHsv = new float[]{Math.max(16f, hsv[0] - 8f), Math.min(1f, hsv[1] * 1.04f), Math.max(0.90f, hsv[2] * 0.94f)};
+                    int warmBot = Color.HSVToColor(botHsv);
+                    top = mixRgb(lifted, 0xFFFFF8E0, .34f, limit(Math.round(252 * warmStrength), 0, 255));
+                    center = scaledAlpha(lifted, 232, warmStrength);
+                    bottom = mixRgb(warmBot, 0xFFFFC233, .22f, limit(Math.round(240 * warmStrength), 0, 255));
+                } else {
+                    top = mixRgb(tint, Color.WHITE, .24f, limit(Math.round(244 * strength), 0, 255));
+                    center = scaledAlpha(tint, 188, strength);
+                    bottom = mixRgb(tint, Color.BLACK, .08f, limit(Math.round(202 * strength), 0, 255));
+                }
                 break;
+            }
             case GLASS_TINT_CUSTOM:
                 int custom = b.customColor;
                 if (b.dualColorPlate) {
@@ -1470,7 +1489,8 @@ final class IconBackdrop {
             bottom = mixArgb(bottom, center, flat);
         } else if (gradDiff > 0f) {
             top = mixArgb(top, withAlpha(Color.WHITE, Color.alpha(top)), gradDiff * .24f);
-            bottom = mixArgb(bottom, withAlpha(0x081527, Color.alpha(bottom)), gradDiff * .28f);
+            int shadowMix = warmBrandGlass ? 0xFF8A4B00 : 0x081527;
+            bottom = mixArgb(bottom, withAlpha(shadowMix, Color.alpha(bottom)), gradDiff * (warmBrandGlass ? .18f : .28f));
         }
         if (b.glassTint == GLASS_TINT_ICE) {
             paint.setShader(null);
@@ -1874,8 +1894,8 @@ final class IconBackdrop {
                         hsv[2] = Math.max(0.88f, hsv[2]);
                         outColor = Color.HSVToColor(hsv);
                         float outLum = luminance(outColor);
-                        if (outLum < 145f) {
-                            float lift = Math.max(0f, Math.min(0.36f, (145f - outLum) / 220f));
+                        if (outLum < 178f) {
+                            float lift = Math.max(0f, Math.min(0.50f, (178f - outLum) / 195f));
                             outColor = mixRgb(outColor, Color.WHITE, lift, 255);
                         }
                     }

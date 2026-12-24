@@ -141,9 +141,9 @@ public class CheckTuning {
         // Tone deltas on glass auto -> resolves to frosted white internally
         IconTone glassTone = tuning.applyTone("t/icone350847b", null, tunedGlass);
         check(glassTone != null, "Amap glass tone should apply deltas");
-        eq(glassTone.scale, 104, "Amap scale delta +4");
-        eq(glassTone.fgTint, 62, "Amap fgTint delta +12");
-        eq(glassTone.fgEmboss, 10, "Amap emboss delta +10");
+        eq(glassTone.scale, 98, "Amap scale delta -2");
+        eq(glassTone.fgTint, 60, "Amap fgTint delta +10");
+        eq(glassTone.fgEmboss, 12, "Amap emboss delta +12");
         eq(glassTone.fgGlow, 0, "wire glow must not fire on non-outline glass");
 
         // Tone deltas on wireframe outline
@@ -152,7 +152,7 @@ public class CheckTuning {
                 IconTone.FG_OUTLINE_BRAND, 0xFF3B6DF6, 100, 48, 0, 64, 0, 315, 0xFF8B5CF6, 0, 0);
         IconTone tunedWire = tuning.applyTone("t/icone350847b", baseWire, wire);
         eq(tunedWire.fgGlow, 88, "Amap wire glow delta +24");
-        eq(tunedWire.fgTint, 60, "Amap wire thickness delta +12");
+        eq(tunedWire.fgTint, 58, "Amap wire thickness delta +10");
 
         // Unstyled bare icon with null tone stays null
         eq(tuning.applyTone("t/unknown_id", null, bare), null, "unknown id untouched");
