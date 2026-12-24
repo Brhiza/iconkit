@@ -133,11 +133,24 @@ def stage(product, work, cache, use_cache, release=False):
     write_staged_assets(mat, assets)
     if mat.is_sparse:
         print(f'稀疏开发模式：打包 {len(mat.available_ids)} / {mat.master_count} 枚图标', flush=True)
+    norm_state = None
     if product.smartisan and mat.smartisan_refs:
         sm_dst = assets / 'smartisan'
-        sm_dst.mkdir()
-        for ref in sorted(mat.smartisan_refs):
-            link_or_copy(ROOT / 'assets/smartisan' / f'{ref}.png', sm_dst / f'{ref}.png')
+        if product.has_custom_originals():
+            sm_dst.mkdir()
+            for ref in sorted(mat.smartisan_refs):
+                link_or_copy(ROOT / 'assets/smartisan' / f'{ref}.png', sm_dst / f'{ref}.png')
+        else:
+            from originals_scale import stage_normalized_originals
+            norm_state = stage_normalized_originals(
+                ROOT / 'assets/smartisan',
+                mat.smartisan_refs,
+                product.style,
+                DIST / 'smartisan-norm',
+                DIST / '.smartisan-norm-cache.json',
+                sm_dst,
+                use_cache=use_cache,
+            )
     res = work / 'res'
     def _ignore_res(directory, names):
         rel = Path(directory).resolve().relative_to((ROOT / 'res').resolve())
@@ -184,7 +197,7 @@ def stage(product, work, cache, use_cache, release=False):
     finally:
         cache.close()
     build_templates(product, work / 'templates', assets, res / 'drawable-nodpi', BT, JAR, res_dir=res)
-    return grade_state, series_grade_state
+    return grade_state, series_grade_state, norm_state
 
 
 def stage_manifest(work):
@@ -276,7 +289,7 @@ def sign(product, work, release):
     return output
 
 
-def publish_local(product, work, mode, apk, cache, grade_state, series_grade_state=None):
+def publish_local(product, work, mode, apk, cache, grade_state, series_grade_state=None, norm_state=None):
     target = DIST / product.filename(mode)
     graded = DIST / 'graded'
     if graded.exists():
@@ -301,6 +314,14 @@ def publish_local(product, work, mode, apk, cache, grade_state, series_grade_sta
         tmp_sg = work / 'series-grade-cache.json'
         tmp_sg.write_text(json.dumps(series_grade_state, sort_keys=True), encoding='utf-8')
         tmp_sg.replace(DIST / '.series-grade-cache.json')
+    if norm_state is not None and (work / 'assets/smartisan').is_dir():
+        sm_norm = DIST / 'smartisan-norm'
+        if sm_norm.exists():
+            sm_norm.rename(work / 'old-smartisan-norm')
+        (work / 'assets/smartisan').rename(sm_norm)
+        tmp_sn = work / 'smartisan-norm-cache.json'
+        tmp_sn.write_text(json.dumps(norm_state, sort_keys=True), encoding='utf-8')
+        tmp_sn.replace(DIST / '.smartisan-norm-cache.json')
     if mode == 'release':
         digest = hashlib.sha256()
         with apk.open('rb') as stream:
@@ -308,6 +329,14 @@ def publish_local(product, work, mode, apk, cache, grade_state, series_grade_sta
                 digest.update(data)
         (work / 'checksum').write_text(digest.hexdigest() + '  ' + target.name + '\n', encoding='utf-8')
     apk.replace(target)
+    if norm_state is not None and (work / 'assets/smartisan').is_dir():
+        sm_norm = DIST / 'smartisan-norm'
+        if sm_norm.exists():
+            sm_norm.rename(work / 'old-smartisan-norm')
+        (work / 'assets/smartisan').rename(sm_norm)
+        tmp_sn = work / 'smartisan-norm-cache.json'
+        tmp_sn.write_text(json.dumps(norm_state, sort_keys=True), encoding='utf-8')
+        tmp_sn.replace(DIST / '.smartisan-norm-cache.json')
     if mode == 'release':
         (work / 'checksum').replace(target.with_suffix('.apk.sha256'))
     cache.publish(target, work / 'index.json')
@@ -333,7 +362,7 @@ def build(args, work):
     DIST.mkdir(exist_ok=True)
     use_cache = not args.no_cache
     cache = ImageCache(DIST / '.images-cache.json', product.package, use_cache)
-    grade_state, series_grade_state = stage(product, work, cache, use_cache, release=release)
+    grade_state, series_grade_state, norm_state = stage(product, work, cache, use_cache, release=release)
     compile_app(product, work)
     output = sign(product, work, release)
     verify_cmd = [sys.executable, 'tests/verify.py', output]
@@ -341,7 +370,7 @@ def build(args, work):
         verify_cmd.extend(['--graded-dir', work / 'graded'])
     run(*verify_cmd)
     run('bash', 'tools/verify_custom.sh', output)
-    publish_local(product, work, args.mode, output, cache, grade_state, series_grade_state)
+    publish_local(product, work, args.mode, output, cache, grade_state, series_grade_state, norm_state)
 
 
 if __name__ == '__main__':
