@@ -18,14 +18,19 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.io.OutputStream;
+import java.math.BigInteger;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
 import java.security.PrivateKey;
+import java.security.SecureRandom;
 import java.security.cert.Certificate;
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import javax.security.auth.x500.X500Principal;
 
 /** Called on a worker thread after the user picks a document destination. */
 final class CustomPack {
@@ -52,10 +57,6 @@ final class CustomPack {
 
     static String packageName(Context context) {
         return context.getPackageName()+".custom";
-    }
-
-    static Intent uninstallIntent(Context context) {
-        return new Intent(Intent.ACTION_DELETE,Uri.parse("package:"+packageName(context)));
     }
 
     static Intent appDetailsIntent(Context context) {
@@ -153,8 +154,18 @@ final class CustomPack {
         KeyStore store=KeyStore.getInstance("AndroidKeyStore");
         store.load(null);
         if(!store.containsAlias(KEY)) {
+            Calendar cal=Calendar.getInstance();
+            cal.add(Calendar.DAY_OF_YEAR,-1);
+            Date notBefore=cal.getTime();
+            cal=Calendar.getInstance();
+            cal.add(Calendar.YEAR,30);
+            Date notAfter=cal.getTime();
             KeyPairGenerator generator=KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA,"AndroidKeyStore");
             generator.initialize(new KeyGenParameterSpec.Builder(KEY,KeyProperties.PURPOSE_SIGN)
+                    .setCertificateSubject(new X500Principal("CN="+Product.PREFIX+"-custom, O=Toast Icon Pack"))
+                    .setCertificateSerialNumber(new BigInteger(64,new SecureRandom()).abs().add(BigInteger.ONE))
+                    .setCertificateNotBefore(notBefore)
+                    .setCertificateNotAfter(notAfter)
                     .setDigests(KeyProperties.DIGEST_SHA256)
                     .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1)
                     .setKeySize(2048).build());

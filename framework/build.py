@@ -156,7 +156,9 @@ def stage(product, work, cache, use_cache, release=False):
         rel = Path(directory).resolve().relative_to((ROOT / 'res').resolve())
         ignored = set()
         if rel == Path('.'):
-            ignored.update({'drawable-nodpi', 'xml'} & set(names))
+            ignored.update({'drawable-nodpi'} & set(names))
+        elif rel == Path('xml'):
+            ignored.update({'appfilter.xml', 'drawable.xml'} & set(names))
         elif rel == Path('values'):
             ignored.update({'alias_icons.xml', 'package_icons.xml'} & set(names))
         return ignored
@@ -211,9 +213,17 @@ def stage_manifest(work):
     for node in list(root.findall('uses-sdk')):
         root.remove(node)
     name_attr = f'{{{ns_uri}}}name'
-    for perm in ('android.permission.REQUEST_DELETE_PACKAGES', 'android.permission.QUERY_ALL_PACKAGES'):
-        if not any(n.get(name_attr) == perm for n in root.findall('uses-permission')):
-            ET.SubElement(root, 'uses-permission', {name_attr: perm})
+    removed_perms = {'android.permission.REQUEST_DELETE_PACKAGES', 'android.permission.QUERY_ALL_PACKAGES'}
+    for node in list(root.findall('uses-permission')):
+        if node.get(name_attr) in removed_perms:
+            root.remove(node)
+    app = root.find('application')
+    cleartext_attr = f'{{{ns_uri}}}usesCleartextTraffic'
+    if app is not None and cleartext_attr not in app.attrib:
+        app.set(cleartext_attr, 'false')
+    nsc_attr = f'{{{ns_uri}}}networkSecurityConfig'
+    if app is not None and nsc_attr not in app.attrib:
+        app.set(nsc_attr, '@xml/network_security_config')
     queries = root.find('queries')
     if queries is None:
         queries = ET.SubElement(root, 'queries')
@@ -229,6 +239,15 @@ def stage_manifest(work):
     ):
         intent_node = ET.SubElement(queries, 'intent')
         ET.SubElement(intent_node, 'action', {name_attr: vivo_action})
+    main_action = 'android.intent.action.MAIN'
+    if not any(
+        [a.get(name_attr) for a in intent_node.findall('action')] == [main_action]
+        and not intent_node.findall('category')
+        and not intent_node.findall('data')
+        for intent_node in queries.findall('intent')
+    ):
+        intent_node = ET.SubElement(queries, 'intent')
+        ET.SubElement(intent_node, 'action', {name_attr: main_action})
     out = work / 'AndroidManifest.xml'
     tree.write(out, encoding='utf-8', xml_declaration=True)
     return out

@@ -412,6 +412,17 @@ class CheckUpdates {
         assert url.equals(pub.get(1).url) && !pub.get(1).allowRedirect;
         assert ghUrl.equals(pub.get(2).url) && pub.get(2).allowRedirect;
 
+        // Without remote mirrors, do not inject hardcoded third-party proxy domains
+        List<UpdatePolicy.Source> noMirrorsNull = UpdatePolicy.candidateSources(url, ghUrl, "a.apk", null);
+        assert noMirrorsNull.size() == 2;
+        assert url.equals(noMirrorsNull.get(0).url) && !noMirrorsNull.get(0).allowRedirect;
+        assert ghUrl.equals(noMirrorsNull.get(1).url) && noMirrorsNull.get(1).allowRedirect;
+
+        List<UpdatePolicy.Source> noMirrorsEmpty = UpdatePolicy.candidateSources(url, ghUrl, "a.apk", Collections.emptyList());
+        assert noMirrorsEmpty.size() == 2;
+        assert url.equals(noMirrorsEmpty.get(0).url) && !noMirrorsEmpty.get(0).allowRedirect;
+        assert ghUrl.equals(noMirrorsEmpty.get(1).url) && noMirrorsEmpty.get(1).allowRedirect;
+
         // Private app without fallbackUrl keeps only primary source
         List<UpdatePolicy.Source> priv = UpdatePolicy.candidateSources(url, "", "a.apk", null);
         assert priv.size() == 1 && url.equals(priv.get(0).url) && !priv.get(0).allowRedirect;
