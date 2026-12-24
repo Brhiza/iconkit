@@ -10,7 +10,7 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'framework'))
-from common import component_package, parse_appfilter, read_tsv, write_if_changed
+from common import component_package, parse_appfilter, read_tsv, read_tsv_data
 from custom_originals import load_custom_originals
 from official import library
 from pack_data import materialize
@@ -30,9 +30,11 @@ def main():
     parser.add_argument('--require-complete', action='store_true', help='要求 res/drawable-nodpi 覆盖全部目录 ID')
     args = parser.parse_args()
 
-    # Keep launcher and in-pack toast_self identical.
-    launcher = (root / 'res/mipmap-xxhdpi/ic_launcher.png').read_bytes()
-    write_if_changed(png / 'toast_self.png', launcher)
+    # Keep launcher and in-pack toast_self identical (read-only check; never mutate repo assets).
+    launcher_path = root / 'res/mipmap-xxhdpi/ic_launcher.png'
+    self_path = png / 'toast_self.png'
+    if launcher_path.is_file() and self_path.is_file():
+        require(self_path.read_bytes() == launcher_path.read_bytes(), 'res/drawable-nodpi/toast_self.png 与启动图 ic_launcher.png 不一致')
 
     product = Product(root)
     use_custom_originals = product.has_custom_originals()
@@ -84,6 +86,17 @@ def main():
             if args.require_complete:
                 missing_series = sorted(series_targets - actual_series)
                 require(not missing_series, f'assets/series 缺少系列图标 PNG: {missing_series[:5]}')
+
+    region_path = assets / 'region-series.tsv'
+    if region_path.is_file():
+        region_seen = set()
+        for row in read_tsv_data(region_path):
+            require(len(row) == 4, f'region-series.tsv 列数无效: {row}')
+            r_pkg, r_base, r_badge, r_label = (c.strip() for c in row)
+            require(bool(r_pkg and r_base and r_badge and r_label), f'region-series.tsv 含空字段: {row}')
+            require(r_base in names, f'region-series.tsv 基准图标不在目录中: {r_base}')
+            require(r_pkg not in region_seen, f'region-series.tsv 包名重复: {r_pkg}')
+            region_seen.add(r_pkg)
 
     bases = {}
     for k, base, _ in aliases:
@@ -165,6 +178,8 @@ def main():
     official_mapped = set()
     mapped = set()
     for is_item, target, key in [(True, c, k) for c, k in items.items()] + [(False, p, k) for p, k in packages.items()]:
+        if is_item:
+            require('/.' not in target, f'appfilter.xml 存在未归一化短类名: {target}')
         pkg = component_package(target) if is_item else target
         require(key in refs and not key.startswith('generic_'), key)
         if use_smartisan:
