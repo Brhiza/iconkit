@@ -42,6 +42,11 @@ final class PackWriter {
     private static final byte[] TEMPLATE_MAGIC={'T','P','L','1'};
     private final Map<String,String> images=new LinkedHashMap<>(), originals=new HashMap<>(),
             aliasToBase=new HashMap<>(), localOriginKeys=new HashMap<>(), activePreferred=new HashMap<>();
+    private final Map<String,RegionSeries.Spec> regionSpecs=new HashMap<>(), regionSlots=new HashMap<>();
+
+    interface RegionRenderer {
+        byte[] render(String baseDrawableId, InputStream baseStream, String badge) throws IOException;
+    }
 
     private final PackMapping.Labels labels;
 
@@ -146,6 +151,12 @@ final class PackWriter {
     PackMapping prepare(ZipFile source,boolean useOriginals,Map<String,String> seriesOverrides,
                         Map<String,String> choices,Set<String> installed,File localDirectory,
                         Map<String,File> local) throws Exception {
+        return prepare(source,useOriginals,seriesOverrides,choices,installed,localDirectory,local,false);
+    }
+
+    private PackMapping prepare(ZipFile source,boolean useOriginals,Map<String,String> seriesOverrides,
+                        Map<String,String> choices,Set<String> installed,File localDirectory,
+                        Map<String,File> local,boolean allocateRegionSlots) throws Exception {
         readCatalog(source,"assets/catalog.tsv");
         readCatalog(source,"assets/aliases.tsv");
         readCatalog(source,"assets/official-variants.tsv");
@@ -170,29 +181,55 @@ final class PackWriter {
                 }
             }
         }
+        Map<String,String> resolvedChoices=resolve(choices,localDirectory,local);
+        regionSpecs.clear();
+        regionSlots.clear();
         Map<String,String> preferred=new HashMap<>();
         if(useOriginals) preferred.putAll(originals);
         if(seriesOverrides!=null && !seriesOverrides.isEmpty()) {
+            // First apply standard (non-synthetic) series overrides so alias resolution uses updated targets.
             for(Map.Entry<String,String> e:seriesOverrides.entrySet()) {
                 String iconId=e.getKey(), targetId=e.getValue();
-                if(iconId==null || targetId==null || resolvePath(targetId)==null) continue;
+                if(iconId==null || targetId==null || RegionSeries.parseSynthetic(targetId)!=null) continue;
+                if(resolvePath(targetId)==null) continue;
                 preferred.keySet().removeIf(k->k.equals(iconId) || k.endsWith("/"+iconId));
                 preferred.put(iconId,targetId);
             }
             for(Map.Entry<String,String> a:aliasToBase.entrySet()) {
                 String targetId=seriesOverrides.get(a.getValue());
-                if(targetId!=null && resolvePath(targetId)!=null) {
+                if(targetId!=null && RegionSeries.parseSynthetic(targetId)==null && resolvePath(targetId)!=null) {
                     String aliasId=a.getKey();
                     preferred.keySet().removeIf(k->k.equals(aliasId) || k.endsWith("/"+aliasId));
                     preferred.put(aliasId,targetId);
+                }
+            }
+            // Then apply per-package synthetic region overrides (e.g. pkg/baseIconId -> region_base_hex).
+            int nextSlot=local.size();
+            Map<String,String> synthToSlot=new HashMap<>();
+            for(Map.Entry<String,String> e:seriesOverrides.entrySet()) {
+                String keyName=e.getKey(), targetId=e.getValue();
+                RegionSeries.Spec spec=RegionSeries.parseSynthetic(targetId);
+                if(keyName==null || spec==null || resolvePath(spec.baseDrawableId)==null) continue;
+                regionSpecs.put(targetId,spec);
+                if(allocateRegionSlots) {
+                    String slot=synthToSlot.get(targetId);
+                    if(slot==null) {
+                        if(nextSlot>=LOCAL_ICON_LIMIT) continue;
+                        slot="toast_local_"+(nextSlot++);
+                        synthToSlot.put(targetId,slot);
+                        regionSlots.put(slot,spec);
+                        localOriginKeys.put(slot,"r/"+targetId);
+                    }
+                    preferred.put(keyName,slot);
+                } else {
+                    preferred.put(keyName,targetId);
                 }
             }
         }
         activePreferred.clear();
         activePreferred.putAll(preferred);
         try(InputStream stream=open(source,"assets/appfilter.xml")) {
-            return new PackMapping(stream,preferred,
-                    resolve(choices,localDirectory,local),installed,labels);
+            return new PackMapping(stream,preferred,resolvedChoices,installed,labels);
         }
     }
 
@@ -212,6 +249,7 @@ final class PackWriter {
     String selectionKey(String key) {
         String localKey=localOriginKeys.get(key);
         if(localKey!=null) return localKey;
+        if(regionSpecs.containsKey(key) || RegionSeries.parseSynthetic(key)!=null) return "r/"+key;
         String path=resolvePath(key);
         if(path==null) return "u/"+key;
         if(path.startsWith(DRAWABLE)) return "t/"+key;
@@ -335,6 +373,14 @@ final class PackWriter {
     int build(String apk,File unsigned,boolean useOriginals,Map<String,String> seriesOverrides,
               Map<String,String> choices,Set<String> installed,Consumer<String> progress,
               Transform transform,File localDirectory,AtomicBoolean cancelled,boolean deviceOnly) throws Exception {
+        return build(apk,unsigned,useOriginals,seriesOverrides,choices,installed,progress,
+                transform,localDirectory,cancelled,deviceOnly,null);
+    }
+
+    int build(String apk,File unsigned,boolean useOriginals,Map<String,String> seriesOverrides,
+              Map<String,String> choices,Set<String> installed,Consumer<String> progress,
+              Transform transform,File localDirectory,AtomicBoolean cancelled,boolean deviceOnly,
+              RegionRenderer regionRenderer) throws Exception {
         Map<String,File> local=new LinkedHashMap<>();
         try(ZipFile source=new ZipFile(apk);
             CountingOutputStream counter=new CountingOutputStream(new BufferedOutputStream(new FileOutputStream(unsigned),65536));
@@ -342,7 +388,7 @@ final class PackWriter {
             checkCancel(cancelled);
             if(deviceOnly && (installed==null || installed.isEmpty()) && (choices==null || choices.isEmpty()))
                 throw new IOException("未读取到本机应用列表，请改选「完整图库」或刷新应用列表后重试");
-            PackMapping mapping=prepare(source,useOriginals,seriesOverrides,choices,installed,localDirectory,local);
+            PackMapping mapping=prepare(source,useOriginals,seriesOverrides,choices,installed,localDirectory,local,regionRenderer!=null);
             if(deviceOnly) {
                 mapping.filterToInstalled(installed,choices!=null?choices.keySet():java.util.Collections.emptySet());
             }
@@ -391,10 +437,39 @@ final class PackWriter {
                 entry(out,counter,"res/mipmap-xxhdpi-v4/ic_launcher.png",bytes(launcher));
             }
             for(int i=0;i<placeholderCount[0];i++) {
-                if(!local.containsKey("toast_local_"+i))
-                    entry(out,counter,DRAWABLE+"toast_local_"+i+".png",placeholderHolder[0]);
+                String slotName="toast_local_"+i;
+                if(!local.containsKey(slotName) && !regionSlots.containsKey(slotName))
+                    entry(out,counter,DRAWABLE+slotName+".png",placeholderHolder[0]);
             }
             byte[] buffer=new byte[65536];
+            if(regionRenderer!=null) {
+                for(Map.Entry<String,RegionSeries.Spec> rSlot:regionSlots.entrySet()) {
+                    checkCancel(cancelled);
+                    String slotName=rSlot.getKey();
+                    RegionSeries.Spec spec=rSlot.getValue();
+                    byte[] rawData;
+                    try(InputStream in=image(source,spec.baseDrawableId)) {
+                        rawData=regionRenderer.render(spec.baseDrawableId,in,spec.badge);
+                    }
+                    String path=DRAWABLE+slotName+".png";
+                    String selKey=selectionKey(slotName);
+                    boolean doFilter=transform!=null && transform.applies(selKey);
+                    boolean doCompress=transform!=null && transform.alwaysCompress();
+                    if(doFilter) {
+                        out.putNextEntry(new ZipEntry(path));
+                        try(InputStream in=new java.io.ByteArrayInputStream(rawData)) { transform.write(selKey,in,out); }
+                        out.closeEntry();
+                    } else {
+                        byte[] outputData=rawData;
+                        if(doCompress) {
+                            ByteArrayOutputStream encoded=new ByteArrayOutputStream(rawData.length);
+                            try(InputStream in=new java.io.ByteArrayInputStream(rawData)) { transform.write(selKey,in,encoded); }
+                            if(encoded.size()>0 && encoded.size()<rawData.length) outputData=encoded.toByteArray();
+                        }
+                        entry(out,counter,path,outputData);
+                    }
+                }
+            }
             for(Map.Entry<String,File> icon:local.entrySet()) {
                 checkCancel(cancelled);
                 String path=DRAWABLE+icon.getKey()+".png";
@@ -479,7 +554,7 @@ final class PackWriter {
                     pool.shutdownNow();
                 }
             }
-            return allIcons.size()+local.size();
+            return allIcons.size()+local.size()+regionSlots.size();
         }
     }
 }
