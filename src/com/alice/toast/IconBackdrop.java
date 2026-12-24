@@ -1846,15 +1846,18 @@ final class IconBackdrop {
                     int nAlpha = Color.alpha(nPixel);
                     int aDiff = Math.abs(alpha - nAlpha);
                     if (aDiff > maxAlphaDiff) maxAlphaDiff = aDiff;
-                    if (d < 4 && nAlpha >= 140 && alpha >= 140) {
-                        float cDiff = (Math.abs(r0 - Color.red(nPixel))
-                                + Math.abs(g0 - Color.green(nPixel))
-                                + Math.abs(b0 - Color.blue(nPixel))) / (3f * 255f);
+                    if (nAlpha >= 140 && alpha >= 140) {
+                        int dr = Math.abs(r0 - Color.red(nPixel));
+                        int dg = Math.abs(g0 - Color.green(nPixel));
+                        int db = Math.abs(b0 - Color.blue(nPixel));
+                        float meanDiff = (dr + dg + db) / (3f * 255f);
+                        float maxChDiff = Math.max(dr, Math.max(dg, db)) / 255f;
+                        float cDiff = Math.max(meanDiff, maxChDiff * 0.78f);
                         if (cDiff > maxColorDiff) maxColorDiff = cDiff;
                     }
                 }
                 float alphaEdge = smoothStep(48f, 180f, maxAlphaDiff);
-                float colorEdge = maxColorDiff > 0.14f ? smoothStep(0.14f, 0.36f, maxColorDiff) * 0.92f : 0f;
+                float colorEdge = maxColorDiff > 0.13f ? smoothStep(0.13f, 0.27f, maxColorDiff) * 0.96f : 0f;
                 float edge = Math.max(alphaEdge, colorEdge);
                 if (edge <= 0.04f) continue;
                 int outColor;
