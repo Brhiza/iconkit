@@ -272,9 +272,12 @@ final class ThemeExport implements ThemeArchive.Renderer {
 
     private void draw(Canvas canvas,String key,Rect area) throws IOException {
         File file=local.get(key);
-        try(InputStream in=file==null?catalog.image(source,key):new FileInputStream(file)) {
-            Bitmap bitmap=BitmapFactory.decodeStream(in);
-            if(bitmap==null) throw new IOException("图标文件损坏，请重新选图");
+        RegionSeries.Spec regionSpec=file==null?RegionSeries.parseSynthetic(key):null;
+        String openKey=regionSpec!=null?regionSpec.baseDrawableId:key;
+        try(InputStream in=file==null?catalog.image(source,openKey):new FileInputStream(file)) {
+            Bitmap raw=BitmapFactory.decodeStream(in);
+            if(raw==null) throw new IOException("图标文件损坏，请重新选图");
+            Bitmap bitmap=regionSpec!=null?RegionBadge.apply(raw,regionSpec.badge):raw;
             try {
                 String selKey=catalog.selectionKey(key);
                 IconTone active=tone==null?null:tone.resolve(selKey);
@@ -292,7 +295,10 @@ final class ThemeExport implements ThemeArchive.Renderer {
                             area.centerX()+x,area.centerY()+y),paint);
                     canvas.restore();
                 }
-            } finally { bitmap.recycle(); }
+            } finally {
+                if(bitmap!=raw) bitmap.recycle();
+                raw.recycle();
+            }
         }
     }
 
