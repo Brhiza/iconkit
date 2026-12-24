@@ -33,7 +33,7 @@ import com.orange.ui.OrangeText
 internal fun OverridesSheet(state: ToastAppState) {
     if (!state.showOverridesSheet) return
     val colors = OrangeTheme.colors
-    val overrides = state.toneProfile.overrides.entries.filter { Product.SMARTISAN || !it.key.startsWith("s/") }
+    val overrides = state.toneProfile.allOverrideKeys().filter { Product.SMARTISAN || !it.startsWith("s/") }
 
     OrangeBottomSheet(
         visible = true,
@@ -74,21 +74,21 @@ internal fun OverridesSheet(state: ToastAppState) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(top = 4.dp, bottom = 8.dp),
             ) {
-                items(overrides, key = { it.key }) { (key, tone) ->
+                items(overrides, key = { it }) { key ->
                     val name = state.labelForKey(key)
                     OrangeCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             ToastIconImage(
                                 state.iconLoader,
                                 key,
-                                tone,
+                                state.toneProfile.resolve(key),
                                 44.dp,
-                                backdrop = state.effectiveBackdropFor(key),
+                                backdrop = state.toneProfile.resolveBackdrop(key),
                             )
                             Spacer(Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 OrangeText(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
-                                OrangeText(tone.summary(), fontSize = 11.sp, color = colors.textSecondary)
+                                OrangeText(state.toneProfile.overrideSummary(key), fontSize = 11.sp, color = colors.textSecondary)
                             }
                             OrangeButton(
                                 onClick = {
