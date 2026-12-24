@@ -214,7 +214,6 @@ icond53611d5	快牙	工具	com.dewmobile.kuaiya	s_29cf4b2a74045ec0b53eacbb157d9c
 icon99c6b05f	拼图工厂	摄影	com.huirw.photofactory	
 icon0bc0728c	起点读书	新闻阅读	com.qidian.QDReader	s_5388d7180becde06b9dabc11c568bfa9
 icon8c781015	全球学术快报	教育	com.cnki.android.cnkimobile	
-icon564f76c7	山东移动	生活服务	com.xwtec.sd.mobileclient	
 icon62312a1f	数字人民币	金融	cn.gov.pbc.dcep	
 icon590fb00d	手机天猫	购物	com.tmall.wireless	s_64fb6bf97fc2e0aeb2496ec9034ec20c
 iconb09404db	腾讯微云	办公	com.qq.qcloud	s_244d5c385d5778f562cc19f9bed9e4f2
@@ -245,7 +244,6 @@ icon06c238d2	See	社交	com.caij.see
 icon0ac936c5	SIM 卡 1 工具包	系统	com.android.stk	
 iconee382298	X（原 Twitter）	社交	com.twitter.android com.twitter.android.piko	
 iconddb0fb08	薄荷健康	运动健康	com.boohee.one	s_7ff14d3de773bebb71b0ae379c1b3306
-icone196f193	福建移动（八闽生活）	生活服务	qzyd.speed.nethelper	
 icon76319347	大黄蜂播放器	娱乐	com.csd.newyunketang	
 icon0f7ec9a9	谷歌相机	摄影	com.google.android.GoogleCameraGood org.codeaurora.qcamera3 org.codeaurora.snapcam org.codeaurora.snapcam9 com.google.android.GoogleCamera com.samsung.android.ruler	
 icon4a49a4da	即录剪辑	摄影	com.coloros.videoeditor com.oplus.videoeditor	
@@ -253,7 +251,7 @@ iconf6f00f21	美团外卖	生活服务	com.sankuai.meituan.takeoutnew	s_b373ce84
 icona28c69ec	什么值得买	购物	com.smzdm.client.android	s_b8fd8da35bd4b7341faa3cd0002d947c
 iconccd2fdf0	铁路12306	出行	com.MobileTicket com.chinarailway.globalticketing	s_bb8edbeff00e983bbad3c552e79b5e99
 iconfbf419c6	学习通	教育	com.chaoxing.mobile	
-icon3e617b7c	中国移动	生活服务	com.greenpoint.android.mc10086.activity com.android.stk com.android.stk2	s_f173dbdfbd0f3d5edcb91867bc68b904
+icon3e617b7c	中国移动	生活服务	com.greenpoint.android.mc10086.activity com.android.stk com.android.stk2 com.xwtec.sd.mobileclient qzyd.speed.nethelper com.kingpoint.gmcchh com.example.businesshall com.jsmcc com.cqmc.client com.sunrise.scmbhc com.sinovatech.gxmobile.ui com.sh.cm.shydhn com.sitech.ac com.bmcc.ms.ui com.xinhang.mobileclient com.haobo.huilife	s_f173dbdfbd0f3d5edcb91867bc68b904
 icond8977e6d	O Relax	运动健康	com.coloros.relax	
 icondb35bc41	QMD	娱乐	com.qmd.junzi.qmd com.qmd.jzen	
 icon264fe589	Spotify	娱乐	com.spotify.music com.spotify.lite com.spotify.tv.android	
@@ -636,7 +634,6 @@ icon686d7b9d	GitHub	办公	com.github.android org.chromium.webapk.aee9cddd200472
 icona7fadcea	Outlook	办公	com.microsoft.office.outlook	
 iconf873cc45	pixiv	社交	jp.pxv.android	
 icon05171274	爱彼迎	出行	com.airbnb.android	s_e51ac62bf4fb39e4380e06a1014dd6ab
-icon2fca114e	广东移动智慧生活	生活服务	com.kingpoint.gmcchh	
 icon217138ee	一个	新闻阅读	one.hh.oneclient com.hihanhan.one.rt45 com.g9983f54b8.b6ac905363.r10ffc6e4020261223.rt45	s_96ea6ca12f83b57fd1ea88de896d9412
 icon64b23567	flomo笔记	办公	com.flomo.app	
 icon97a44d6d	医鹿	生活服务	com.citic21.user	s_96f0b41ef3aec4cdbf5ea65f9339ef33
@@ -762,7 +759,6 @@ icon91cbd5ee	Real Racing 3	游戏	com.ea.games.r3_na
 iconbdebb826	阳光惠生活	生活服务	com.ebank.creditcard	
 icondf16f53f	eBay: The shopping marketplace	购物	com.ebay.mobile	
 icon1519917c	宜搜小说	新闻阅读	com.esbook.reader	
-icon0aa34200	浙江移动	生活服务	com.example.businesshall	
 iconfb998ba4	掌上路路通	出行	com.example.trafficmanager3	
 icon4ac06cb4	Google空间 64位	工具	com.excean.gspace.b64	
 icon0f64e82e	Messenger	社交	com.facebook.mlite com.facebook.orca	
@@ -837,7 +833,6 @@ icon379a791e	晋江小说阅读	新闻阅读	com.jjwxc.reader
 iconbb1a58de	刷宝短视频	娱乐	com.jm.video	
 iconb9ef10c8	聚美优品	生活服务	com.jm.android.jumei	s_62031153d2c5dc7ab9b9b466c59773a6
 icon5e7e5167	Holi天气	生活服务	com.joe.holi	
-icon3a45b501	江苏移动营业厅	生活服务	com.jsmcc	s_6ebd038b58396db584465a331d09eb96
 icon9942b914	聚应用	工具	com.juapp8	
 icon930f09f9	安心记加班	办公	com.julanling.app	
 icon924e9955	桔子浏览器	工具	com.juzi.browser	
@@ -987,7 +982,6 @@ icon4cb29097	抖音火山版	娱乐	com.ss.android.ugc.live
 icona2114025	Quik	摄影	com.stupeflix.replay	
 icon69493d84	中油好客e站	出行	com.sunboxsoft.charge.institute	
 icon7fc827df	苏宁金融	金融	com.suning.mobile.epa	
-icon98385046	四川移动掌上营业厅	生活服务	com.cqmc.client com.sunrise.scmbhc	
 icon1c292474	卡通农场 (Hay Day)	游戏	com.supercell.hayday	s_b1d7cf0a4d67c3ba9eeda36b73f5710b
 icon17bbe404	最美装修	生活服务	com.suryani.jiagallery	
 iconfb9250dd	测速大师	工具	com.syezon.lab.networkspeed	
@@ -1366,14 +1360,9 @@ icon3a988d8c	诗词之美	新闻阅读	com.hustzp.xichuangzhu.lean
 icon043705ba	小鹏汽车	出行	com.xiaopeng.mycarinfo	
 icon62be38c1	QQ音乐HD	娱乐	com.tencent.qqmusicpad	
 icon7b45b5f0	今日头条极速版	新闻阅读	com.ss.android.article.lite	
-icond2edd653	广西移动	生活服务	com.sinovatech.gxmobile.ui	
-icon71e1fc90	上海移动	生活服务	com.sh.cm.shydhn	
-iconf9712e6f	安徽移动	生活服务	com.sitech.ac	
-icon2a160f7c	北京移动	生活服务	com.bmcc.ms.ui	
 iconf3f54099	粤省事	生活服务	com.digitalgd.dgyss	
 icon12b636a4	雪豹速清	工具	com.idaodan.clean.master	
 icon555f9fdc	人人视频	娱乐	com.example.pptv	
-icon43b699f9	河南移动	生活服务	com.xinhang.mobileclient	
 icon9c9f365e	小牛加速器	工具	com.craftvpn.craft	
 iconacac7b77	QQ音乐简洁版	娱乐	com.tencent.qqmusiclite com.tencent.freemusic	
 icond98657ae	网易云音乐极速版	娱乐	com.netease.cloudmusic.lite	
@@ -1566,7 +1555,6 @@ icon2da8cc7e	哪吒汽车	出行	com.hezhong.nezha
 icon52eb5e2a	MOO音乐	娱乐	com.tencent.blackkey	
 icon467be322	Wear OS	智能设备	com.google.android.wearable.app.cn com.google.android.wearable.app	
 icon18aa9d8b	异次元	新闻阅读	com.wsw.cospa	
-icon98400c9a	云南移动	生活服务	com.haobo.huilife	
 icon3a165986	强力清理	工具	com.glgjing.hawkeye	
 icon81061e3d	快速测量	工具	com.samsung.android.ruler	
 icon334411e5	蓝奏浏览器	工具	com.flatter.app.kuafu	
