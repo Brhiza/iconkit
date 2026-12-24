@@ -106,7 +106,6 @@ com.jiepang.android	com.jiepang.android.SplashActivity	iuni
 com.jsdev.instasize	com.jsdev.instasize.activities.MainActivity	delta,lawn
 com.jsdev.instasize	com.jsdev.instasize.activity.EditorActivity	delta
 com.kanbox.wp	com.kanbox.wp.Main	iuni
-com.kekeclient_	com.kekeclient.activity.InitActivity	mist
 com.kingroot.kinguser	com.kingroot.kinguser.activitys.SliderMainActivity-Entry	delta,mist
 com.kingsoft.email	com.kingsoft.email.ui.launch.WelcomeActivity	mist
 com.klicktock.littlethings2	com.unity3d.player.UnityPlayerProxyActivity	iuni
@@ -473,8 +472,6 @@ com.fanfou.app	com.fanfou.app.SplashPage	apk,xml_06ae5a1b4e
 com.fart.sound.simulator	com.fart.sound.simulator.SplashActivity	apk
 com.feelingtouch.gnz	com.feelingtouch.gnz.FirstPage	apk
 com.fenbi.android.gaokao	com.fenbi.android.gaokao.activity.portal.WelcomeActivity	xml_4e6b4556f8
-com.fenbi.android.kyzz	com.fenbi.android.kyzz.activity.portal.WelcomeActivity	apk
-com.fenbi.android.kyzz	com.fenbi.android.uni.activity.portal.WelcomeActivity	xml_9bf1e5f454
 com.fenbi.android.sikao	com.fenbi.android.sikao.activity.portal.WelcomeActivity	apk
 com.fenbi.android.sikao	com.fenbi.android.uni.activity.portal.WelcomeActivity	xml_9bf1e5f454
 com.fingersoft.cartooncamera	com.fingersoft.camera.MainActivity	apk
