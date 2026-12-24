@@ -426,6 +426,18 @@ internal fun IconDetailPanel(
 
         OrangeCard(contentPadding = PaddingValues(vertical = 4.dp)) {
             OrangeListItem(
+                title = "指派给本机应用",
+                subtitle = "将当前款式设为任意已安装应用的图标",
+                leading = { ToastAppsIcon(size = 20.dp, tint = colors.primary) },
+                showChevron = true,
+                onClick = {
+                    onDismiss?.invoke()
+                    state.ensureAppsLoaded()
+                    state.assignIconTarget = AssignIconTarget(previewKey, state.labelForKey(previewKey))
+                },
+            )
+            OrangeDivider(startIndent = 52.dp)
+            OrangeListItem(
                 title = if (savedFav) "取消收藏" else "收藏图标",
                 leading = {
                     ToastHeartIcon(

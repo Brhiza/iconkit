@@ -319,6 +319,17 @@ final class Feedback {
         return Intent.createChooser(send, "选择邮箱发送反馈", Updates.chosen(ctx));
     }
 
+    static Intent buildShareZipIntent(Context ctx, Uri zipUri) {
+        Intent send = new Intent(Intent.ACTION_SEND).setType("application/zip")
+                .putExtra(Intent.EXTRA_EMAIL, new String[]{EMAIL})
+                .putExtra(Intent.EXTRA_SUBJECT, Product.NAME + "图标反馈")
+                .putExtra(Intent.EXTRA_TEXT, "反馈 ZIP 附件，收件邮箱：" + EMAIL)
+                .putExtra(Intent.EXTRA_STREAM, zipUri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        send.setClipData(ClipData.newRawUri("反馈附件", zipUri));
+        return Intent.createChooser(send, "选择邮箱发送反馈");
+    }
+
     static void copyZipToUri(Context ctx, File file, Uri dest) throws IOException {
         try (InputStream in = new FileInputStream(file);
              OutputStream out = ctx.getContentResolver().openOutputStream(dest, "wt")) {
