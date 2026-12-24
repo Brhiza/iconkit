@@ -138,6 +138,7 @@ app_meoproj_adas_a97099	music	音乐	series_app_meoproj_adas_a97099
 app_mikaduki_rnglite_0d1bf2	shop	购物商城	series_app_mikaduki_rnglite_0d1bf2
 app_miru_miaomint_f897bf	video	影视	series_app_miru_miaomint_f897bf
 app_miss_release	reader	阅读漫画	series_app_miss_release
+app_miui_cloudservice	drive	云盘	series_app_miui_cloudservice
 app_miumusic_coexist_6250a0	music	音乐	series_app_miumusic_coexist_6250a0
 app_mobilecqcbank_per_d9ad8c	bank	银行卡	series_app_mobilecqcbank_per_d9ad8c
 app_moc_nauxuoyoaixoaix	shop	购物商城	series_app_moc_nauxuoyoaixoaix
@@ -980,4 +981,3 @@ z_vivaldi	browser	浏览器	series_z_vivaldi
 z_vlcmediaplayer	video	影视	series_z_vlcmediaplayer
 z_wenxin	ai	AI助手	series_z_wenxin
 z_wireguard	proxy	网络代理	series_z_wireguard
-app_miui_cloudservice	drive	云盘	series_app_miui_cloudservice
