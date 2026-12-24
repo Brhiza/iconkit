@@ -26,12 +26,17 @@ final class CustomUiApps {
     static final class Entry {
         final String label, id, keywords, toast, original;
         final String seriesId, seriesName, seriesTarget;
+        final String regionBadge;
         final boolean auto, originalAuto;
         Entry(String label,String id,String toast,String original,boolean auto,boolean originalAuto) {
-            this(label,id,toast,original,auto,originalAuto,null,null,null);
+            this(label,id,toast,original,auto,originalAuto,null,null,null,null);
         }
         Entry(String label,String id,String toast,String original,boolean auto,boolean originalAuto,
               String seriesId,String seriesName,String seriesTarget) {
+            this(label,id,toast,original,auto,originalAuto,seriesId,seriesName,seriesTarget,null);
+        }
+        Entry(String label,String id,String toast,String original,boolean auto,boolean originalAuto,
+              String seriesId,String seriesName,String seriesTarget,String regionBadge) {
             this.label=label;
             this.id=id;
             this.toast=toast;
@@ -41,6 +46,7 @@ final class CustomUiApps {
             this.seriesId=seriesId;
             this.seriesName=seriesName;
             this.seriesTarget=seriesTarget;
+            this.regionBadge=regionBadge;
             keywords=(label+" "+id).toLowerCase(Locale.ROOT);
         }
         boolean byPackage(boolean prefer) {
@@ -49,14 +55,34 @@ final class CustomUiApps {
         boolean needsAdaptation(boolean saved, boolean prefer) {
             return !saved && toast==null && !(prefer && original!=null);
         }
-        boolean isSeriesReplaced(Set<String> enabledSeries) {
+        boolean isSeriesHit(Set<String> enabledSeries) {
             return seriesId!=null && seriesTarget!=null && enabledSeries!=null && enabledSeries.contains(seriesId);
+        }
+        boolean isRegionHit(Set<String> enabledSeries) {
+            return regionBadge!=null && toast!=null && enabledSeries!=null && enabledSeries.contains(RegionSeries.SERIES_ID);
+        }
+        boolean isSeriesReplaced(Set<String> enabledSeries) {
+            return isSeriesHit(enabledSeries) || isRegionHit(enabledSeries);
+        }
+        String effectiveSeriesLabel(Set<String> enabledSeries) {
+            boolean sHit = isSeriesHit(enabledSeries);
+            boolean rHit = isRegionHit(enabledSeries);
+            if (sHit && rHit) return seriesName + " · 地区";
+            if (rHit) return RegionSeries.SERIES_NAME;
+            return seriesName != null ? seriesName : "";
         }
         String key(boolean prefer) {
             return prefer && original!=null ? "s/"+original : toast==null ? null : "t/"+toast;
         }
         String key(boolean prefer,Set<String> enabledSeries) {
-            if(isSeriesReplaced(enabledSeries)) return "r/"+seriesTarget;
+            boolean sHit = isSeriesHit(enabledSeries);
+            boolean rHit = isRegionHit(enabledSeries);
+            if (rHit) {
+                String baseTarget = sHit ? seriesTarget : toast;
+                String synth = RegionSeries.syntheticId(baseTarget, regionBadge);
+                if (synth != null) return "r/" + synth;
+            }
+            if (sHit) return "r/" + seriesTarget;
             return key(prefer);
         }
     }
@@ -347,6 +373,12 @@ final class CustomUiApps {
         } catch(java.io.IOException ignored) {
             // Optional table for older packs without series mappings.
         }
+        RegionSeries regionSeries=RegionSeries.EMPTY;
+        try(InputStream in=app.getAssets().open(RegionSeries.ASSET_NAME)) {
+            regionSeries=RegionSeries.parse(in);
+        } catch(java.io.IOException ignored) {
+            // Optional table for older packs without regional badge mappings.
+        }
         PackMapping rules=match(app,names,Collections.emptyMap());
         // Distinct base drawings (e.g. phone and dialer) can share one original.
         // Use the same resolution as the exporter for otherwise ambiguous entries.
@@ -355,10 +387,13 @@ final class CustomUiApps {
             String id=item.getKey(), key=rules.drawableFor(id);
             String resolved=preferred==null?null:preferred.drawableFor(id);
             String original=resolved!=null && resolved.startsWith("s_") ? resolved : null;
-            SeriesIcons.Entry se=key==null?null:series.entryFor(aliasToBase.getOrDefault(key,key));
+            String baseId=key==null?null:aliasToBase.getOrDefault(key,key);
+            SeriesIcons.Entry se=baseId==null?null:series.entryFor(baseId);
+            RegionSeries.Entry re=regionSeries.entryForComponent(id);
+            String badge=(re!=null && baseId!=null && re.iconId.equals(baseId))?re.badge:null;
             entries.add(new Entry(item.getValue(),id,key,original,rules.autoMatched().contains(id),
                     preferred!=null && preferred.autoMatched().contains(id),
-                    se==null?null:se.seriesId,se==null?null:se.seriesName,se==null?null:se.targetId));
+                    se==null?null:se.seriesId,se==null?null:se.seriesName,se==null?null:se.targetId,badge));
         }
         // Keep stale choices removable even after the target app is uninstalled.
         for(String id:selected) if(!labels.containsKey(id)) {
