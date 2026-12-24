@@ -11045,4 +11045,13 @@
   <item component="ComponentInfo{com.haotek.papago.ui/com.polaroid.carcam.ui.HomeActivity}" drawable="app_anc_aonicardv_papagodv_9b9e77" />
   <item component="ComponentInfo{com.yydwlxqcy02.weilan/com.shiyue.sdk.M9377ChuangYueSplashActivity}" drawable="toast_mail_9e3e73c9be" />
   <item component="ComponentInfo{com.guozhigq.pilipala/com.ryanheise.audioservice.AudioServiceActivity}" drawable="toast_pilipala" />
+  <package name="com.miui.cleanmaster" drawable="app_miui_cleanmaster" />
+  <package name="com.miui.backup" drawable="app_miui_backup" />
+  <package name="com.miui.cloudservice" drawable="app_miui_cloudservice" />
+  <package name="com.miui.passwords" drawable="app_miui_passwords" />
+  <package name="com.huawei.tips" drawable="app_huawei_tips" />
+  <package name="com.hihonor.videoeditor" drawable="app_hihonor_videoeditor" />
+  <package name="com.coloros.findmyphone" drawable="app_coloros_findmyphone" />
+  <package name="com.oplus.melody" drawable="app_oplus_melody" />
+  <package name="com.samsung.android.fmm" drawable="app_samsung_fmm" />
 </resources>
