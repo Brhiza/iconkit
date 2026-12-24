@@ -139,6 +139,15 @@ final class RedrawStore {
         if (items.remove(key) != null) persist();
     }
 
+    void removeAll(java.util.Collection<String> keys) {
+        if (keys == null || keys.isEmpty()) return;
+        boolean changed = false;
+        for (String key : keys) {
+            if (items.remove(key) != null) changed = true;
+        }
+        if (changed) persist();
+    }
+
     static Drawable loadLauncherDrawable(Context context, String component) {
         ComponentName cn = ComponentName.unflattenFromString(component);
         if (cn == null) return null;
