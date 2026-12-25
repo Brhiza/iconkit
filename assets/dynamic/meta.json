@@ -5,7 +5,7 @@
   "weatherTextColor": "#FFFFFFFF",
   "calendarUseBg": false,
   "calendarDateX": 0.485,
-  "calendarDateY": 0.59,
+  "calendarDateY": 0.58,
   "calendarDateSize": 0.33,
   "calendarDateRotate": 0.0,
   "calendarDateStrokeColor": "#00000000",
@@ -14,9 +14,9 @@
   "calendarDateShadowDy": 0.014,
   "calendarAntiAlias": true,
   "weatherTextSize": 0.14,
-  "weatherPillY": 0.815,
+  "weatherPillY": 0.835,
   "weatherPillFill": "#D8162338",
   "weatherPillBorder": "#66FFFFFF",
   "weatherPillBorderWidth": 1.5,
-  "weatherPillRadius": 15.0
+  "weatherPillRadius": 18.0
 }
