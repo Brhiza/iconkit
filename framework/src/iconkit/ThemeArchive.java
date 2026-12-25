@@ -122,11 +122,71 @@ public final class ThemeArchive {
         default void prepareBatch(List<String> keys) throws IOException {}
         default boolean hasDynamicAsset(String relPath) { return false; }
         default byte[] readDynamicMeta() throws IOException { return null; }
+        default boolean hasDynamicFont() { return hasDynamicAsset("dynamic/digits.ttf"); }
+        default byte[] readDynamicFont() throws IOException { return null; }
+        default boolean renderStyledCalendarDay(int day, int targetSize, int targetInset, OutputStream out) throws IOException {
+            return false;
+        }
         default void dynamicAsset(String relPath, int size, int inset, OutputStream out) throws IOException {
             throw new IOException("不支持动态图标资源：" + relPath);
         }
         default void dynamicAsset(String relPath, int size, int inset, int rotateDegrees, OutputStream out) throws IOException {
             dynamicAsset(relPath, size, inset, out);
+        }
+    }
+
+    public static final class DynamicMeta {
+        public final String calendarDateColor;
+        public final String calendarWeekdayColor;
+        public final String calendarShadowColor;
+        public final String weatherTextColor;
+        public final boolean calendarUseBg;
+        public final float calendarDateX;
+        public final float calendarDateY;
+        public final float calendarDateSize;
+        public final float calendarDateRotate;
+        public final String calendarDateStrokeColor;
+        public final float calendarDateStrokeWidth;
+        public final String calendarDateShadowColor;
+        public final float calendarDateShadowDy;
+        public final boolean calendarAntiAlias;
+        public final float weatherTextSize;
+        public final float weatherPillY;
+        public final String weatherPillFill;
+        public final String weatherPillBorder;
+        public final float weatherPillBorderWidth;
+        public final float weatherPillRadius;
+
+        DynamicMeta(String calDate, String calWeek, String calShadow, String weatherText,
+                    boolean calendarUseBg, float calendarDateX, float calendarDateY, float calendarDateSize,
+                    float calendarDateRotate, String calendarDateStrokeColor, float calendarDateStrokeWidth,
+                    String calendarDateShadowColor, float calendarDateShadowDy, boolean calendarAntiAlias,
+                    float weatherTextSize, float weatherPillY, String weatherPillFill,
+                    String weatherPillBorder, float weatherPillBorderWidth, float weatherPillRadius) {
+            this.calendarDateColor = calDate;
+            this.calendarWeekdayColor = calWeek;
+            this.calendarShadowColor = calShadow;
+            this.weatherTextColor = weatherText;
+            this.calendarUseBg = calendarUseBg;
+            this.calendarDateX = calendarDateX;
+            this.calendarDateY = calendarDateY;
+            this.calendarDateSize = calendarDateSize;
+            this.calendarDateRotate = calendarDateRotate;
+            this.calendarDateStrokeColor = calendarDateStrokeColor;
+            this.calendarDateStrokeWidth = calendarDateStrokeWidth;
+            this.calendarDateShadowColor = calendarDateShadowColor;
+            this.calendarDateShadowDy = calendarDateShadowDy;
+            this.calendarAntiAlias = calendarAntiAlias;
+            this.weatherTextSize = weatherTextSize;
+            this.weatherPillY = weatherPillY;
+            this.weatherPillFill = weatherPillFill;
+            this.weatherPillBorder = weatherPillBorder;
+            this.weatherPillBorderWidth = weatherPillBorderWidth;
+            this.weatherPillRadius = weatherPillRadius;
+        }
+
+        public static DynamicMeta parse(byte[] raw) {
+            return ThemeDynamicIcons.parseMeta(raw);
         }
     }
 
