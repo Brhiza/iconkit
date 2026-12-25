@@ -11453,7 +11453,7 @@
   <item component="ComponentInfo{com.sukisu.nova/com.sukisu.nova.ui.pfzetlargkdActivityAliasDefaultStatic}" drawable="toast_root_sukisu_nova" />
   <item component="ComponentInfo{com.szjlc.mobile/io.dcloud.PandoraEntry}" drawable="app_szjlc_7898ef" />
   <item component="ComponentInfo{com.talk.casually/com.talk.casually.SplashActivity}" drawable="app_talk_casually_24b088" />
-  <item component="ComponentInfo{com.taou.maimai.play/com.taou.maimai.MainActivity}" drawable="icon02049216" />
+  <item component="ComponentInfo{com.taou.maimai.play/com.taou.maimai.MainActivity}" drawable="icon02049216_play" />
   <item component="ComponentInfo{com.tencent.mymedinfo/com.tencent.mymedinfo.MainActivity}" drawable="app_tencent_mymedinfo_1c8389" />
   <item component="ComponentInfo{com.tencent.tmgp.NBA/com.tencent.gcloud.msdk.core.policy.MSDKPolicyActivity}" drawable="app_tencent_tmgp_nba_98e8b7" />
   <item component="ComponentInfo{com.uipt85gc5lp.gmvjinn6b/com.xapk.app.template.MainActivity}" drawable="app_uipt85gc5lp_gmvjinn6_6230b6" />
@@ -11476,7 +11476,7 @@
   <item component="ComponentInfo{com.zhongheschool.online/com.zhongheschool.online.RequestUserPremissKotlin}" drawable="app_zhongheschool_online_3e8358" />
   <item component="ComponentInfo{com.zhumaonline.exercise/com.zhongheschool.live.RequestUserPremissKotlin}" drawable="app_zhumaonline_exercise_6d4bd8" />
   <item component="ComponentInfo{dev.nxnative.android.peanuts/dev.nxnative.android.MainActivity}" drawable="app_dev_nxnative_peanuts_2856bf" />
-  <item component="ComponentInfo{dev.weather.oneplus/dev.weather.oneplus.WeatherActivity}" drawable="icone913221f" />
+  <item component="ComponentInfo{dev.weather.oneplus/dev.weather.oneplus.WeatherActivity}" drawable="icone913221f_oneplus" />
   <item component="ComponentInfo{gytr.rnvh.ocjd.wrsp/com.one.cucumber.ui.StartActivity}" drawable="app_atxs_lgdv_lkmv_vcbb_e92848" />
   <item component="ComponentInfo{io.dcloud.H5D4EC138/io.dcloud.PandoraEntry}" drawable="app_io_dcloud_h5d4ec138_ec489c" />
   <item component="ComponentInfo{io.github.mangi.eta/io.github.mangi.eta.ui.MainActivity}" drawable="app_io_github_mangi_a98f73" />
