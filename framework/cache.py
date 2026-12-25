@@ -17,10 +17,10 @@ def digest(data):
 
 
 class ImageCache:
-    def __init__(self, path, package, enabled=True, quality=92):
+    def __init__(self, path, package, enabled=True, quality=92, method=6):
         self.path = Path(path)
         self.version = [package, PIL.__version__, features.version('webp'),
-                        digest(Path(__file__).with_name('icon_resources.py').read_bytes()), int(quality)]
+                        digest(Path(__file__).with_name('icon_resources.py').read_bytes()), int(quality), int(method)]
         self.lock = threading.Lock()
         self.local = threading.local()
         self._archives = []
