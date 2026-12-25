@@ -83,9 +83,33 @@ def pack(source, output, cache=None, apk_prefix=PREFIX, quality=WEBP_QUALITY):
         return 0
 
     images = sorted(source.glob('*.png'))
+    total = len(images)
+    step = max(500, total // 10) if total >= 200 else 0
+    progress_lock = threading.Lock()
+    progress = {'done': 0, 'compressed': 0, 'reused': 0}
+
+    def encode_with_progress(path):
+        code = encode(path)
+        if step:
+            with progress_lock:
+                progress['done'] += 1
+                if code in (1, 2):
+                    progress['compressed'] += 1
+                if code == 2:
+                    progress['reused'] += 1
+                done = progress['done']
+                if done == total or done % step == 0:
+                    pct = done * 100.0 / total
+                    print(
+                        f'[WebP 打包 {apk_prefix}] {done}/{total} ({pct:.0f}%) '
+                        f'· 压缩 {progress["compressed"]} / 复用 {progress["reused"]}',
+                        flush=True,
+                    )
+        return code
+
     workers = min(os.cpu_count() or 4, 12)
     with ThreadPoolExecutor(workers) as pool:
-        stats = list(pool.map(encode, images))
+        stats = list(pool.map(encode_with_progress, images))
     count = len(stats) - stats.count(0)
     print(f'WebP(q={quality}) {count} 枚，保留 PNG {len(images) - count} 枚，复用 {stats.count(2)} 枚', flush=True)
     return stats.count(2)
