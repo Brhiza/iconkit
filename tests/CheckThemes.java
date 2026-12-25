@@ -639,6 +639,17 @@ class CheckThemes {
                 && !hntSpriteInner.containsKey("dynamic_icons/com.android.calendar/calendar_background.png"),
                 "HNT 31 天日历须互斥 omit 背景底图");
 
+        ByteArrayOutputStream itzSpriteOut = new ByteArrayOutputStream();
+        ThemeArchive.Result itzSpriteRes = ThemeArchive.write(itzSpriteOut, ThemeArchive.Format.ITZ, "Sprite", "Sprite",
+                "Brhiza", "1.0", "16000", sampleIcons, spriteRenderer, null, null, true);
+        check(itzSpriteRes.dynamicWritten == 1, "ITZ 31 天日历应写入 1 组动态图标");
+        Map<String, byte[]> itzSpriteOuter = entries(itzSpriteOut.toByteArray(), "ITZ-SPR");
+        check(itzSpriteOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/1.png")
+                && itzSpriteOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/31.png")
+                && new String(itzSpriteOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8)
+                        .contains("<dateimage>true</dateimage>"),
+                "ITZ 31 天日历动态文件或 manifest 异常");
+
         // Verify full dynamic assets (calendar_bg + digits + clock + weather + meta.json).
         Set<String> fullDynSet = new HashSet<>(Arrays.asList(
                 "dynamic/calendar_bg.png", "dynamic/calendar_bg_dark.png",
@@ -694,15 +705,49 @@ class CheckThemes {
                 && hntLauncher.containsKey("night/theme.xml"), "HNT launcher 须含 <resources> 与 night/theme.xml");
 
         ByteArrayOutputStream itzFullOut = new ByteArrayOutputStream();
+        Map<String, Integer> rotatedAngles = new HashMap<>();
+        ThemeArchive.Renderer itzAngleRenderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException { out.write(new byte[]{1, 2, 3, 4}); }
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{5, 6}); }
+            public boolean hasDynamicAsset(String relPath) { return fullDynSet.contains(relPath); }
+            public byte[] readDynamicMeta() { return metaJson; }
+            public void dynamicAsset(String relPath, int size, int inset, OutputStream out) throws IOException { out.write(new byte[]{7, 8, (byte) size, (byte) inset}); }
+            public void dynamicAsset(String relPath, int size, int inset, int rotateDegrees, OutputStream out) throws IOException {
+                rotatedAngles.put(relPath, rotateDegrees);
+                out.write(new byte[]{7, 8, (byte) size, (byte) inset, (byte) (rotateDegrees & 0xFF)});
+            }
+        };
         ThemeArchive.Result itzFullRes = ThemeArchive.write(itzFullOut, ThemeArchive.Format.ITZ, "Full", "Full",
-                "Brhiza", "1.0", "16000", sampleIcons, fullDynRenderer, null, null, true);
-        check(itzFullRes.dynamicWritten == 1, "ITZ 动态日历应写入 1 组");
+                "Brhiza", "1.0", "16000", sampleIcons, itzAngleRenderer, null, null, true);
+        check(itzFullRes.dynamicWritten == 3, "ITZ 全套动态应写入 3 组，实际 " + itzFullRes.dynamicWritten);
+        check(Integer.valueOf(0).equals(rotatedAngles.get("dynamic/clock_dial.png"))
+                && Integer.valueOf(180).equals(rotatedAngles.get("dynamic/clock_hour.png"))
+                && Integer.valueOf(180).equals(rotatedAngles.get("dynamic/clock_minute.png"))
+                && Integer.valueOf(180).equals(rotatedAngles.get("dynamic/clock_second.png")),
+                "ITZ 时钟指针须旋转 180° 且表盘保持 0°: " + rotatedAngles);
         Map<String, byte[]> itzFullOuter = entries(itzFullOut.toByteArray(), "ITZ-FULL");
-        check(itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/calendar_bg_1x1_0.png")
+        String itzCalManifest = new String(itzFullOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8);
+        String itzClkManifest = new String(itzFullOuter.get("icons/dynamic_icon/com.android.BBKClock/manifest.xml"), StandardCharsets.UTF_8);
+        String itzWeatherManifest = new String(itzFullOuter.get("icons/dynamic_icon/com.vivo.weather/manifest.xml"), StandardCharsets.UTF_8);
+        check(itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/calendar_bg.png")
+                && itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/calendar_bg_1x1_0.png")
                 && itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/calendar_bg_1x1_1.png")
                 && itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/dark/calendar_bg_1x1_0.png")
-                && itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/dark/calendar_bg_1x1_1.png"),
-                "ITZ 动态日历路径缺失");
+                && itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/dark/calendar_bg_1x1_1.png")
+                && itzCalManifest.contains("<weektextcolor>" + 0x445566 + "</weektextcolor>")
+                && itzCalManifest.contains("<datetextcolor>" + 0x112233 + "</datetextcolor>"),
+                "ITZ 动态日历路径或十进制 RGB 色值异常: " + itzCalManifest);
+        check(itzFullOuter.containsKey("icons/dynamic_icon/com.android.BBKClock/clock_dial.png")
+                && itzFullOuter.containsKey("icons/dynamic_icon/com.android.BBKClock/clock_hour.png")
+                && itzFullOuter.containsKey("icons/dynamic_icon/com.android.BBKClock/clock_minute.png")
+                && itzFullOuter.containsKey("icons/dynamic_icon/com.android.BBKClock/clock_dial_center.png")
+                && itzClkManifest.contains("<enableClock>true</enableClock>")
+                && itzClkManifest.contains("<enableSecond>true</enableSecond>"),
+                "ITZ 动态时钟文件或 manifest 异常");
+        check(itzFullOuter.containsKey("icons/dynamic_icon/com.vivo.weather/dynamic_weather_sun.png")
+                && itzFullOuter.containsKey("icons/dynamic_icon/com.vivo.weather/dynamic_weather_rain.png")
+                && itzWeatherManifest.contains("<enableWeather>true</enableWeather>"),
+                "ITZ 动态天气文件或 manifest 异常");
 
         ByteArrayOutputStream colorFullOut = new ByteArrayOutputStream();
         ThemeArchive.Result colorFullRes = ThemeArchive.write(colorFullOut, ThemeArchive.Format.COLOR, "Full", "Full",

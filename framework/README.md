@@ -42,12 +42,12 @@ python3 tools/audit_themes.py output.hwt output.itz output.mtz output.theme [--c
 
 在产品导出弹窗或电脑端命令行加 `--dynamic-icons` 开启。底层采用单源素材协议（全部可选，缺哪组自动跳过，绝不写出空目录或损坏引用）：
 
-- **动态日历（双模式）**：若包内已含完整 `calendar_d1..31`（如拟物 / 方糖 / 像素），小米 MTZ/Magisk 写入 `fancy_icons/com.android.calendar/calendar_d_1..31.png`、华为 HWT/荣耀 HNT 写入 `dynamic_icons/com.android.calendar/calendar1..31.png`（互斥省略背景底图与 launcher `theme.xml` 防撞字）、ColorOS 写入 `fancy_icons/ic_launcher_calendar/`；若无完整 31 天成品，放入 `assets/dynamic/calendar_bg.png`（及可选 `calendar_bg_dark.png`、`calendar_digit_0..9.png`、`meta.json`）后支持全厂商底图模式，包括 vivo ITZ 的 `icons/dynamic_icon/com.bbk.calendar/{,dark/}calendar_bg_1x1_{0,1}.png` 与 HWT/HNT 配套桌面模块 `theme.xml`。
-- **动态时钟**：`assets/dynamic/clock_dial.png`、`clock_hour.png`、`clock_minute.png`（及可选 `clock_bg.png`、`clock_second.png`）→ 支持 MTZ/Magisk、HWT/HNT、ColorOS（vivo 时钟路径待实机提取样本后接入）。
-- **动态天气**：`assets/dynamic/weather_bg.png`、`weather_sunny.png`（及可选 10 态天气图：`cloudy`、`overcast`、`fog`、`rain`、`heavy_rain`、`thunder`、`snow`、`night_clear`、`night_cloudy`）→ 支持 MTZ/Magisk（`fancy_icons/com.miui.weather2/` + `content://weather/actualWeatherData/1`）与 HWT/HNT（`dynamic_icons/*.android.totemweather/`）。
+- **动态日历（双模式）**：若包内已含完整 `calendar_d1..31`（如拟物 / 方糖 / 像素），小米 MTZ/Magisk 写入 `fancy_icons/com.android.calendar/calendar_d_1..31.png`、华为 HWT/荣耀 HNT 写入 `dynamic_icons/com.android.calendar/calendar1..31.png`（互斥省略背景底图与 launcher `theme.xml` 防撞字）、vivo ITZ 写入 `icons/dynamic_icon/com.bbk.calendar/1..31.png` + `manifest.xml`（`<dateimage>true</dateimage>`）、ColorOS 写入 `fancy_icons/ic_launcher_calendar/`；若无完整 31 天成品，放入 `assets/dynamic/calendar_bg.png`（及可选 `calendar_bg_dark.png`、`calendar_digit_0..9.png`、`meta.json`）后支持全厂商底图模式，包括 vivo ITZ 的 `calendar_bg.png` + `{,dark/}calendar_bg_1x1_{0,1}.png` + `manifest.xml`（十进制 RGB 色值）与 HWT/HNT 配套桌面模块 `theme.xml`。
+- **动态时钟**：`assets/dynamic/clock_dial.png`、`clock_hour.png`、`clock_minute.png`（及可选 `clock_bg.png`、`clock_second.png`）→ 支持 MTZ/Magisk、HWT/HNT、ColorOS、vivo ITZ（`icons/dynamic_icon/com.android.BBKClock/`，自动将 12 点钟指针素材旋转 180° 对齐 OriginOS 6 点钟方向基准）。
+- **动态天气**：`assets/dynamic/weather_bg.png`、`weather_sunny.png`（及可选 10 态天气图：`cloudy`、`overcast`、`fog`、`rain`、`heavy_rain`、`thunder`、`snow`、`night_clear`、`night_cloudy`）→ 支持 MTZ/Magisk（`fancy_icons/com.miui.weather2/` + `content://weather/actualWeatherData/1`）、HWT/HNT（`dynamic_icons/*.android.totemweather/`）与 vivo ITZ（`icons/dynamic_icon/com.vivo.weather/dynamic_weather_*.png`）。
 - **配色元数据**：`assets/dynamic/meta.json` 可选配置 `calendarDateColor`、`calendarWeekdayColor`、`calendarShadowColor`、`weatherTextColor`（6 位或 8 位 `#` 色值）。
 
-`framework/build.py` 在检测到产品根目录存在 `assets/dynamic/` 时自动将 `.png` 与 `meta.json` 无损打入 APK（不存在时零影响）。`tools/audit_themes.py` 同步校验 `UseDynamicIcon` 一致性、`manifest.xml` 根节点、禁止空动态目录、动态 PNG 尺寸与 HWT/HNT 桌面模块。
+`framework/build.py` 在检测到产品根目录存在 `assets/dynamic/` 时，除无损打入 APK `assets/dynamic/` 外，还会自动生成一加 / ColorOS 桌面原生动态图标所需的 `res/raw/{calendar,clock,weather}.xml` 并将图层写入 `res/drawable-xxhdpi/ic_dynamic_*.png`（不污染 `res/drawable-nodpi/`，不存在时零影响）。`tools/audit_themes.py` 同步校验 `UseDynamicIcon` 一致性、`manifest.xml` 合法性、禁止空动态目录、动态 PNG 尺寸与 HWT/HNT 桌面模块。
 
 ## 清理构建产物
 

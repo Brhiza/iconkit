@@ -406,6 +406,12 @@ def _audit_itz(outer: ZipFile, names: list[str], label: str, errors: list[str], 
             errors.append(f"[{label}] 禁止包含空的动态图标目录：{d}")
     dyn_groups = sorted({n.split("/")[2] for n in dyn_files if len(n.split("/")) >= 4})
     metrics["dynamic_icons"] = len(dyn_groups)
+    for grp in dyn_groups:
+        manifest_path = f"icons/dynamic_icon/{grp}/manifest.xml"
+        if manifest_path not in name_set:
+            errors.append(f"[{label}] vivo 动态图标目录缺少 manifest.xml：icons/dynamic_icon/{grp}/")
+        else:
+            _parse_xml(outer, manifest_path, label, errors)
     if dyn_files and pngs:
         expected_sz = _png_size(outer.read(pngs[0]))
         for f in dyn_files:

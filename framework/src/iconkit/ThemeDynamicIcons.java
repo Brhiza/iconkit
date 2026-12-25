@@ -50,6 +50,17 @@ final class ThemeDynamicIcons {
             "most-cloudy-night.png",
     };
 
+    private static final String[][] VIVO_WEATHER_MAP = new String[][]{
+            {"dynamic/weather_sunny.png", "dynamic_weather_sun.png"},
+            {"dynamic/weather_cloudy.png", "dynamic_weather_cloudy.png"},
+            {"dynamic/weather_overcast.png", "dynamic_weather_overcast.png"},
+            {"dynamic/weather_fog.png", "dynamic_weather_fog.png"},
+            {"dynamic/weather_fog.png", "dynamic_weather_haze.png"},
+            {"dynamic/weather_rain.png", "dynamic_weather_rain.png"},
+            {"dynamic/weather_thunder.png", "dynamic_weather_thunder.png"},
+            {"dynamic/weather_snow.png", "dynamic_weather_snow.png"},
+    };
+
     private static final String MIUI_EXTRA_RES =
             "extraResources=\"sw720-den320::0.7407,sw1080-den440::0.9259,sw1440-den640::1.2346\" "
             + "extraScales=\"sw720-den320:0.7473,sw1080-den440:0.9231,sw1440-den640:1.2307\"";
@@ -177,9 +188,20 @@ final class ThemeDynamicIcons {
     }
 
     private static byte[] render(ThemeArchive.Renderer renderer, String relPath, int size, int inset) throws IOException {
+        return render(renderer, relPath, size, inset, 0);
+    }
+
+    private static byte[] render(ThemeArchive.Renderer renderer, String relPath, int size, int inset, int rotateDegrees) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream(16384);
-        renderer.dynamicAsset(relPath, size, inset, out);
+        renderer.dynamicAsset(relPath, size, inset, rotateDegrees, out);
         return out.toByteArray();
+    }
+
+    private static int hexToRgbInt(String argbHex) {
+        if (argbHex != null && argbHex.length() == 9 && argbHex.charAt(0) == '#') {
+            return Integer.parseInt(argbHex.substring(3), 16);
+        }
+        return 0x222222;
     }
 
     private static String calendarSpriteManifest(int size, boolean includeMiuiExtra) {
@@ -535,19 +557,113 @@ final class ThemeDynamicIcons {
     static int writeVivoDynamic(ThemeZip outer, ThemeArchive.Format format,
                                 ThemeArchive.Renderer renderer,
                                 BooleanSupplier cancelled) throws IOException {
-        if (!format.vivo() || !renderer.hasDynamicAsset(CALENDAR_BG)) return 0;
+        if (!format.vivo()) return 0;
         int size = format.canvas();
         int inset = format.inset();
-        checkCancel(cancelled);
-        byte[] light = render(renderer, CALENDAR_BG, size, inset);
-        byte[] dark = renderer.hasDynamicAsset(CALENDAR_BG_DARK)
-                ? render(renderer, CALENDAR_BG_DARK, size, inset) : light;
-        List<Map.Entry<String, byte[]>> files = Arrays.asList(
-                new AbstractMap.SimpleImmutableEntry<>("icons/dynamic_icon/com.bbk.calendar/calendar_bg_1x1_0.png", light),
-                new AbstractMap.SimpleImmutableEntry<>("icons/dynamic_icon/com.bbk.calendar/calendar_bg_1x1_1.png", light),
-                new AbstractMap.SimpleImmutableEntry<>("icons/dynamic_icon/com.bbk.calendar/dark/calendar_bg_1x1_0.png", dark),
-                new AbstractMap.SimpleImmutableEntry<>("icons/dynamic_icon/com.bbk.calendar/dark/calendar_bg_1x1_1.png", dark)
-        );
-        return putAllOrStop(outer, files, cancelled) ? 1 : 0;
+        DynamicMeta meta = DynamicMeta.parse(renderer.readDynamicMeta());
+        int groups = 0;
+
+        // 1. Live calendar: 31-day sprites mode takes precedence over background mode.
+        String calDir = "icons/dynamic_icon/com.bbk.calendar/";
+        if (hasFullCalendarSprites(renderer)) {
+            List<Map.Entry<String, byte[]>> calFiles = new ArrayList<>();
+            for (int day = 1; day <= 31; day++) {
+                checkCancel(cancelled);
+                calFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                        calDir + day + ".png",
+                        render(renderer, calendarSpriteKey(day), size, inset)));
+            }
+            String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                    + "<calendar>\n"
+                    + "  <calendar>false</calendar>\n"
+                    + "  <vivodefault>false</vivodefault>\n"
+                    + "  <dateimage>true</dateimage>\n"
+                    + "</calendar>\n";
+            calFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                    calDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8)));
+            if (putAllOrStop(outer, calFiles, cancelled)) groups++;
+        } else if (renderer.hasDynamicAsset(CALENDAR_BG)) {
+            checkCancel(cancelled);
+            byte[] light = render(renderer, CALENDAR_BG, size, inset);
+            byte[] dark = renderer.hasDynamicAsset(CALENDAR_BG_DARK)
+                    ? render(renderer, CALENDAR_BG_DARK, size, inset) : light;
+            int weekRgb = hexToRgbInt(meta.calendarWeekdayColor);
+            int dateRgb = hexToRgbInt(meta.calendarDateColor);
+            String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                    + "<calendar>\n"
+                    + "  <calendar>false</calendar>\n"
+                    + "  <vivodefault>false</vivodefault>\n"
+                    + "  <dateimage>false</dateimage>\n"
+                    + "  <calendartweek>true</calendartweek>\n"
+                    + "  <weektextcolor>" + weekRgb + "</weektextcolor>\n"
+                    + "  <calendardate>true</calendardate>\n"
+                    + "  <datetextcolor>" + dateRgb + "</datetextcolor>\n"
+                    + "</calendar>\n";
+            List<Map.Entry<String, byte[]>> calFiles = Arrays.asList(
+                    new AbstractMap.SimpleImmutableEntry<>(calDir + "calendar_bg.png", light),
+                    new AbstractMap.SimpleImmutableEntry<>(calDir + "calendar_bg_1x1_0.png", light),
+                    new AbstractMap.SimpleImmutableEntry<>(calDir + "calendar_bg_1x1_1.png", light),
+                    new AbstractMap.SimpleImmutableEntry<>(calDir + "dark/calendar_bg_1x1_0.png", dark),
+                    new AbstractMap.SimpleImmutableEntry<>(calDir + "dark/calendar_bg_1x1_1.png", dark),
+                    new AbstractMap.SimpleImmutableEntry<>(calDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8))
+            );
+            if (putAllOrStop(outer, calFiles, cancelled)) groups++;
+        }
+
+        // 2. Live clock: OriginOS hands point to 6 o'clock, so rotate 12 o'clock hands by 180°.
+        if (hasClockAssets(renderer)) {
+            String clkDir = "icons/dynamic_icon/com.android.BBKClock/";
+            boolean hasSecond = renderer.hasDynamicAsset(CLOCK_SECOND);
+            List<Map.Entry<String, byte[]>> clkFiles = new ArrayList<>();
+            checkCancel(cancelled);
+            clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                    clkDir + "clock_dial.png", render(renderer, CLOCK_DIAL, size, inset, 0)));
+            checkCancel(cancelled);
+            clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                    clkDir + "clock_hour.png", render(renderer, CLOCK_HOUR, size, inset, 180)));
+            checkCancel(cancelled);
+            clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                    clkDir + "clock_minute.png", render(renderer, CLOCK_MINUTE, size, inset, 180)));
+            if (hasSecond) {
+                checkCancel(cancelled);
+                clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                        clkDir + "clock_dial_center.png", render(renderer, CLOCK_SECOND, size, inset, 180)));
+            }
+            String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                    + "<clock>\n"
+                    + "  <enableClock>true</enableClock>\n"
+                    + "  <enableSecond>" + (hasSecond ? "true" : "false") + "</enableSecond>\n"
+                    + "  <hourleftoffset>0</hourleftoffset>\n"
+                    + "  <hourtopoffset>0</hourtopoffset>\n"
+                    + "  <minleftoffset>0</minleftoffset>\n"
+                    + "  <mintopoffset>0</mintopoffset>\n"
+                    + "  <centerleftoffset>0</centerleftoffset>\n"
+                    + "  <centertopoffset>0</centertopoffset>\n"
+                    + "</clock>\n";
+            clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                    clkDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8)));
+            if (putAllOrStop(outer, clkFiles, cancelled)) groups++;
+        }
+
+        // 3. Live weather: emit verified DynamicWeatherIcon state sprites + manifest.xml.
+        if (renderer.hasDynamicAsset(WEATHER_KEYS[0])) {
+            String wDir = "icons/dynamic_icon/com.vivo.weather/";
+            List<Map.Entry<String, byte[]>> wFiles = new ArrayList<>();
+            for (String[] pair : VIVO_WEATHER_MAP) {
+                if (!renderer.hasDynamicAsset(pair[0])) continue;
+                checkCancel(cancelled);
+                wFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                        wDir + pair[1], render(renderer, pair[0], size, inset, 0)));
+            }
+            String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                    + "<weather>\n"
+                    + "  <enableWeather>true</enableWeather>\n"
+                    + "</weather>\n";
+            wFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                    wDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8)));
+            if (putAllOrStop(outer, wFiles, cancelled)) groups++;
+        }
+
+        return groups;
     }
 }

@@ -4,6 +4,7 @@ from __future__ import annotations
 from io import BytesIO
 from pathlib import Path
 import re
+import shutil
 from zipfile import ZipFile
 
 from PIL import Image
@@ -45,6 +46,28 @@ WEATHER_HW_NAMES = (
     "snow.png",
     "clear-night.png",
     "most-cloudy-night.png",
+)
+
+VIVO_WEATHER_MAP = (
+    ("dynamic/weather_sunny.png", "dynamic_weather_sun.png"),
+    ("dynamic/weather_cloudy.png", "dynamic_weather_cloudy.png"),
+    ("dynamic/weather_overcast.png", "dynamic_weather_overcast.png"),
+    ("dynamic/weather_fog.png", "dynamic_weather_fog.png"),
+    ("dynamic/weather_fog.png", "dynamic_weather_haze.png"),
+    ("dynamic/weather_rain.png", "dynamic_weather_rain.png"),
+    ("dynamic/weather_thunder.png", "dynamic_weather_thunder.png"),
+    ("dynamic/weather_snow.png", "dynamic_weather_snow.png"),
+)
+
+APK_WEATHER_MAP = (
+    ("weather_sunny.png", "ic_dynamic_weather_sunny"),
+    ("weather_cloudy.png", "ic_dynamic_weather_cloudy"),
+    ("weather_overcast.png", "ic_dynamic_weather_overcast"),
+    ("weather_rain.png", "ic_dynamic_weather_rain"),
+    ("weather_heavy_rain.png", "ic_dynamic_weather_downpour"),
+    ("weather_snow.png", "ic_dynamic_weather_snow"),
+    ("weather_thunder.png", "ic_dynamic_weather_thundershower"),
+    ("weather_fog.png", "ic_dynamic_weather_fog"),
 )
 
 MIUI_EXTRA_RES = (
@@ -113,13 +136,17 @@ def _read_asset_bytes(apk: ZipFile, rel_path: str) -> bytes:
         return apk.read(base + ".png")
 
 
-def _render_asset_png(apk: ZipFile, rel_path: str, size: int, inset: int = 0) -> bytes:
+def _render_asset_png(apk: ZipFile, rel_path: str, size: int, inset: int = 0, rotate_deg: int = 0) -> bytes:
     raw = _read_asset_bytes(apk, rel_path)
     with Image.open(BytesIO(raw)) as im:
         if im.format not in ("PNG", "WEBP") or im.width != im.height or im.width > 2048:
             raise ValueError(f"动态图标素材需为方形 PNG/WebP：{rel_path}")
         side = size - 2 * inset
         layer = im.convert("RGBA").resize((side, side), Image.Resampling.LANCZOS)
+        if rotate_deg == 180:
+            layer = layer.transpose(Image.Transpose.ROTATE_180)
+        elif rotate_deg:
+            layer = layer.rotate(-rotate_deg, resample=Image.Resampling.BICUBIC)
         if inset:
             canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
             canvas.alpha_composite(layer, (inset, inset))
@@ -127,6 +154,12 @@ def _render_asset_png(apk: ZipFile, rel_path: str, size: int, inset: int = 0) ->
         buf = BytesIO()
         layer.save(buf, "PNG", compress_level=6)
         return buf.getvalue()
+
+
+def _hex_to_rgb_int(argb_hex: str) -> int:
+    if argb_hex and len(argb_hex) == 9 and argb_hex.startswith("#"):
+        return int(argb_hex[3:], 16)
+    return 0x222222
 
 
 def has_full_calendar_sprites(apk: ZipFile) -> bool:
@@ -425,14 +458,215 @@ def write_launcher_module(apk: ZipFile, outer, fmt: str, work_dir: Path, zip_cls
 
 
 def write_vivo_dynamic(apk: ZipFile, outer, size: int, inset: int) -> int:
-    if not has_asset(apk, CALENDAR_BG):
+    meta = load_meta(apk)
+    groups = 0
+
+    # 1. Live calendar: 31-day sprites mode takes precedence over background mode.
+    cal_dir = "icons/dynamic_icon/com.bbk.calendar/"
+    if has_full_calendar_sprites(apk):
+        cal_files = [
+            (f"{cal_dir}{day}.png", _render_asset_png(apk, f"calendar_d{day}", size, inset))
+            for day in range(1, 32)
+        ]
+        manifest = (
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            "<calendar>\n"
+            "  <calendar>false</calendar>\n"
+            "  <vivodefault>false</vivodefault>\n"
+            "  <dateimage>true</dateimage>\n"
+            "</calendar>\n"
+        ).encode("utf-8")
+        cal_files.append((cal_dir + "manifest.xml", manifest))
+        if _put_all(outer, cal_files):
+            groups += 1
+    elif has_asset(apk, CALENDAR_BG):
+        light = _render_asset_png(apk, CALENDAR_BG, size, inset)
+        dark = _render_asset_png(apk, CALENDAR_BG_DARK, size, inset) if has_asset(apk, CALENDAR_BG_DARK) else light
+        week_rgb = _hex_to_rgb_int(meta["calendarWeekdayColor"])
+        date_rgb = _hex_to_rgb_int(meta["calendarDateColor"])
+        manifest = (
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            "<calendar>\n"
+            "  <calendar>false</calendar>\n"
+            "  <vivodefault>false</vivodefault>\n"
+            "  <dateimage>false</dateimage>\n"
+            "  <calendartweek>true</calendartweek>\n"
+            f"  <weektextcolor>{week_rgb}</weektextcolor>\n"
+            "  <calendardate>true</calendardate>\n"
+            f"  <datetextcolor>{date_rgb}</datetextcolor>\n"
+            "</calendar>\n"
+        ).encode("utf-8")
+        cal_files = [
+            (cal_dir + "calendar_bg.png", light),
+            (cal_dir + "calendar_bg_1x1_0.png", light),
+            (cal_dir + "calendar_bg_1x1_1.png", light),
+            (cal_dir + "dark/calendar_bg_1x1_0.png", dark),
+            (cal_dir + "dark/calendar_bg_1x1_1.png", dark),
+            (cal_dir + "manifest.xml", manifest),
+        ]
+        if _put_all(outer, cal_files):
+            groups += 1
+
+    # 2. Live clock: OriginOS hands point to 6 o'clock, so rotate 12 o'clock hands by 180°.
+    if has_clock_assets(apk):
+        clk_dir = "icons/dynamic_icon/com.android.BBKClock/"
+        has_second = has_asset(apk, CLOCK_SECOND)
+        clk_files = [
+            (clk_dir + "clock_dial.png", _render_asset_png(apk, CLOCK_DIAL, size, inset, 0)),
+            (clk_dir + "clock_hour.png", _render_asset_png(apk, CLOCK_HOUR, size, inset, 180)),
+            (clk_dir + "clock_minute.png", _render_asset_png(apk, CLOCK_MINUTE, size, inset, 180)),
+        ]
+        if has_second:
+            clk_files.append((clk_dir + "clock_dial_center.png", _render_asset_png(apk, CLOCK_SECOND, size, inset, 180)))
+        sec_flag = "true" if has_second else "false"
+        manifest = (
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            "<clock>\n"
+            "  <enableClock>true</enableClock>\n"
+            f"  <enableSecond>{sec_flag}</enableSecond>\n"
+            "  <hourleftoffset>0</hourleftoffset>\n"
+            "  <hourtopoffset>0</hourtopoffset>\n"
+            "  <minleftoffset>0</minleftoffset>\n"
+            "  <mintopoffset>0</mintopoffset>\n"
+            "  <centerleftoffset>0</centerleftoffset>\n"
+            "  <centertopoffset>0</centertopoffset>\n"
+            "</clock>\n"
+        ).encode("utf-8")
+        clk_files.append((clk_dir + "manifest.xml", manifest))
+        if _put_all(outer, clk_files):
+            groups += 1
+
+    # 3. Live weather: verified DynamicWeatherIcon state sprites + manifest.xml.
+    if has_asset(apk, WEATHER_KEYS[0]):
+        w_dir = "icons/dynamic_icon/com.vivo.weather/"
+        w_files: list[tuple[str, bytes]] = []
+        for src_key, dst_name in VIVO_WEATHER_MAP:
+            if has_asset(apk, src_key):
+                w_files.append((w_dir + dst_name, _render_asset_png(apk, src_key, size, inset, 0)))
+        manifest = (
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            "<weather>\n"
+            "  <enableWeather>true</enableWeather>\n"
+            "</weather>\n"
+        ).encode("utf-8")
+        w_files.append((w_dir + "manifest.xml", manifest))
+        if _put_all(outer, w_files):
+            groups += 1
+
+    return groups
+
+
+def _load_meta_from_dir(dynamic_src: Path) -> dict[str, str]:
+    meta_path = dynamic_src / "meta.json"
+    text = meta_path.read_text(encoding="utf-8", errors="ignore") if meta_path.is_file() else ""
+    return {
+        "calendarDateColor": _read_color(text, "calendarDateColor", DEFAULT_CAL_DATE),
+        "calendarWeekdayColor": _read_color(text, "calendarWeekdayColor", DEFAULT_CAL_WEEK),
+        "calendarShadowColor": _read_color(text, "calendarShadowColor", DEFAULT_CAL_SHADOW),
+        "weatherTextColor": _read_color(text, "weatherTextColor", DEFAULT_WEATHER_TEXT),
+    }
+
+
+def stage_apk_dynamic_resources(dynamic_src: Path, res_dir: Path) -> int:
+    """Generate OnePlus/ColorOS native res/raw/{calendar,clock,weather}.xml + drawable-xxhdpi/ic_dynamic_*.png."""
+    if not dynamic_src.is_dir():
         return 0
-    light = _render_asset_png(apk, CALENDAR_BG, size, inset)
-    dark = _render_asset_png(apk, CALENDAR_BG_DARK, size, inset) if has_asset(apk, CALENDAR_BG_DARK) else light
-    files = [
-        ("icons/dynamic_icon/com.bbk.calendar/calendar_bg_1x1_0.png", light),
-        ("icons/dynamic_icon/com.bbk.calendar/calendar_bg_1x1_1.png", light),
-        ("icons/dynamic_icon/com.bbk.calendar/dark/calendar_bg_1x1_0.png", dark),
-        ("icons/dynamic_icon/com.bbk.calendar/dark/calendar_bg_1x1_1.png", dark),
-    ]
-    return 1 if _put_all(outer, files) else 0
+    meta = _load_meta_from_dir(dynamic_src)
+    xxhdpi_dir = res_dir / "drawable-xxhdpi"
+    raw_dir = res_dir / "raw"
+    groups = 0
+
+    def _copy_drawable(src_name: str, res_stem: str):
+        xxhdpi_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(dynamic_src / src_name, xxhdpi_dir / f"{res_stem}.png")
+
+    cal_bg = dynamic_src / "calendar_bg.png"
+    if cal_bg.is_file() and not cal_bg.is_symlink():
+        _copy_drawable("calendar_bg.png", "ic_dynamic_calendar")
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        (raw_dir / "calendar.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            "<resources>\n"
+            '  <item type="drawable" key="background">\n'
+            '    <drawable value="" res="ic_dynamic_calendar"/>\n'
+            "  </item>\n"
+            '  <item type="text" key="day" alignX="center" alignY="center" offsetX="0dp" offsetY="2dp" '
+            f'textSize="21dp" font="sans-serif" font_typeface="BOLD" color="{meta["calendarDateColor"]}"/>\n'
+            "</resources>\n",
+            encoding="utf-8",
+        )
+        groups += 1
+
+    clk_files = ("clock_dial.png", "clock_hour.png", "clock_minute.png")
+    if all((dynamic_src / n).is_file() and not (dynamic_src / n).is_symlink() for n in clk_files):
+        _copy_drawable("clock_dial.png", "ic_dynamic_clock_background")
+        _copy_drawable("clock_hour.png", "ic_dynamic_clock_hour_hand")
+        _copy_drawable("clock_minute.png", "ic_dynamic_clock_minute_hand")
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        (raw_dir / "clock.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            "<resources>\n"
+            '  <item type="drawable" key="background">\n'
+            '    <drawable value="" res="ic_dynamic_clock_background"/>\n'
+            "  </item>\n"
+            '  <item type="drawable" key="hour_hand">\n'
+            '    <drawable value="" res="ic_dynamic_clock_hour_hand"/>\n'
+            "  </item>\n"
+            '  <item type="drawable" key="minute_hand">\n'
+            '    <drawable value="" res="ic_dynamic_clock_minute_hand"/>\n'
+            "  </item>\n"
+            "</resources>\n",
+            encoding="utf-8",
+        )
+        groups += 1
+
+    sunny = dynamic_src / "weather_sunny.png"
+    if sunny.is_file() and not sunny.is_symlink():
+        present_res: dict[str, str] = {}
+        for src_name, res_stem in APK_WEATHER_MAP:
+            p = dynamic_src / src_name
+            if p.is_file() and not p.is_symlink():
+                _copy_drawable(src_name, res_stem)
+                present_res[src_name] = res_stem
+
+        def _pick(src_name: str) -> str:
+            return present_res.get(src_name, "ic_dynamic_weather_sunny")
+
+        code_entries = (
+            ("", _pick("weather_sunny.png")),
+            ("1001", _pick("weather_sunny.png")),
+            ("1002", _pick("weather_sunny.png")),
+            ("1003", _pick("weather_cloudy.png")),
+            ("1004", _pick("weather_overcast.png")),
+            ("1005", _pick("weather_rain.png")),
+            ("1006", _pick("weather_rain.png")),
+            ("1007", _pick("weather_rain.png")),
+            ("1008", _pick("weather_heavy_rain.png")),
+            ("1009", _pick("weather_heavy_rain.png")),
+            ("1010", _pick("weather_snow.png")),
+            ("1011", _pick("weather_snow.png")),
+            ("1012", _pick("weather_snow.png")),
+            ("1013", _pick("weather_snow.png")),
+            ("1014", _pick("weather_snow.png")),
+            ("1015", _pick("weather_thunder.png")),
+            ("1016", _pick("weather_fog.png")),
+            ("1017", _pick("weather_fog.png")),
+            ("1018", _pick("weather_fog.png")),
+            ("1019", _pick("weather_fog.png")),
+            ("9999", _pick("weather_sunny.png")),
+        )
+        lines = [
+            '<?xml version="1.0" encoding="utf-8"?>',
+            "<resources>",
+            '  <item type="drawable" key="background">',
+            *(f'    <drawable value="{code}" res="{stem}"/>' for code, stem in code_entries),
+            "  </item>",
+            '  <item type="text" key="temp" alignX="left" alignY="center" offsetX="14dp" offsetY="10dp" '
+            f'textSize="12dp" font="sans-serif" font_typeface="BOLD" color="{meta["weatherTextColor"]}"/>',
+            "</resources>",
+        ]
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        (raw_dir / "weather.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        groups += 1
+
+    return groups

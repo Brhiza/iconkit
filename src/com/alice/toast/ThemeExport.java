@@ -585,10 +585,17 @@ final class ThemeExport implements ThemeArchive.Renderer {
     }
 
     @Override public void dynamicAsset(String relPath,int targetSize,int targetInset,OutputStream out) throws IOException {
+        dynamicAsset(relPath,targetSize,targetInset,0,out);
+    }
+
+    @Override public void dynamicAsset(String relPath,int targetSize,int targetInset,int rotateDegrees,OutputStream out) throws IOException {
         checkCancel(cancelled);
         Bitmap canvasBmp=Bitmap.createBitmap(targetSize,targetSize,Bitmap.Config.ARGB_8888);
         try {
             Canvas c=new Canvas(canvasBmp);
+            if(rotateDegrees!=0) {
+                c.rotate(rotateDegrees,targetSize/2f,targetSize/2f);
+            }
             Paint p=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
             Rect dst=new Rect(targetInset,targetInset,targetSize-targetInset,targetSize-targetInset);
             if(relPath.startsWith("dynamic/")) {

@@ -338,11 +338,17 @@ public class JavaDynParity {
                     try (InputStream is = z.getInputStream(e)) { return is.readAllBytes(); }
                 }
                 @Override public void dynamicAsset(String relPath, int size, int inset, OutputStream os) throws IOException {
+                    dynamicAsset(relPath, size, inset, 0, os);
+                }
+                @Override public void dynamicAsset(String relPath, int size, int inset, int rotateDegrees, OutputStream os) throws IOException {
                     String path = relPath.startsWith("dynamic/") ? "assets/" + relPath : "res/drawable-nodpi-v4/" + relPath + ".png";
                     BufferedImage src;
                     try (InputStream is = z.getInputStream(z.getEntry(path))) { src = ImageIO.read(is); }
                     BufferedImage dst = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
                     java.awt.Graphics2D g = dst.createGraphics();
+                    if (rotateDegrees != 0) {
+                        g.rotate(Math.toRadians(rotateDegrees), size / 2.0, size / 2.0);
+                    }
                     g.drawImage(src, inset, inset, size - 2 * inset, size - 2 * inset, null);
                     g.dispose();
                     ImageIO.write(dst, "png", os);

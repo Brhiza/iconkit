@@ -125,6 +125,9 @@ public final class ThemeArchive {
         default void dynamicAsset(String relPath, int size, int inset, OutputStream out) throws IOException {
             throw new IOException("不支持动态图标资源：" + relPath);
         }
+        default void dynamicAsset(String relPath, int size, int inset, int rotateDegrees, OutputStream out) throws IOException {
+            dynamicAsset(relPath, size, inset, out);
+        }
     }
 
     public static final class Result {
