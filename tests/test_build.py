@@ -362,3 +362,60 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(build_with_method('m4_first', 4), 0)
         self.assertEqual(build_with_method('m4_second', 4), 2)
         self.assertEqual(build_with_method('m6_miss', 6), 0)
+
+    def test_resolve_webp_method_and_env_signing(self):
+        import os
+        from unittest import mock
+        import common
+        with mock.patch.object(common, 'sdk_tools', return_value=(None, Path('/sdk/bt'), None)):
+            import importlib
+            import build
+            importlib.reload(build)
+
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('TOAST_WEBP_METHOD', None)
+            self.assertEqual(build._resolve_webp_method(True), 6)
+            self.assertEqual(build._resolve_webp_method(False), 4)
+        with mock.patch.dict(os.environ, {'TOAST_WEBP_METHOD': '4'}):
+            self.assertEqual(build._resolve_webp_method(True), 4)
+        for bad in ('9', '-1', 'abc'):
+            with mock.patch.dict(os.environ, {'TOAST_WEBP_METHOD': bad}):
+                with self.assertRaises(ValueError):
+                    build._resolve_webp_method(True)
+
+        ks = self.root / 'demo.p12'
+        ks.write_bytes(b'fake-p12')
+        pf = self.root / 'demo.pass'
+        pf.write_text('secret-from-file\n', encoding='utf-8')
+        work = self.root / 'sign_work'
+        work.mkdir()
+        prod = mock.Mock(prefix='toast-demo', package='com.alice.toast.demo')
+        calls = []
+
+        def fake_run(*args, **kwargs):
+            calls.append((args, kwargs))
+
+        with mock.patch.object(build, 'BT', Path('/sdk/bt')), \
+                mock.patch.object(build, 'run', side_effect=fake_run), \
+                mock.patch.object(build.subprocess, 'run', side_effect=AssertionError('must not invoke security')):
+            with mock.patch.dict(os.environ, {
+                'TOAST_SIGN_KEYSTORE': str(ks),
+                'TOAST_SIGN_PASS_FILE': str(pf),
+                'TOAST_SIGN_PASSWORD': '',
+            }):
+                build.sign(prod, work, release=True)
+            self.assertEqual(calls[0][0][1], 'sign')
+            self.assertIn(ks, calls[0][0])
+            self.assertIn('toast-demo-release', calls[0][0])
+            self.assertEqual(calls[0][1]['input'], b'secret-from-file\n')
+
+            calls.clear()
+            with mock.patch.dict(os.environ, {
+                'TOAST_SIGN_KEYSTORE': str(ks),
+                'TOAST_SIGN_PASS_FILE': '',
+                'TOAST_SIGN_PASSWORD': 'secret-from-env',
+            }):
+                build.sign(prod, work, release=True)
+            self.assertEqual(calls[0][0][1], 'sign')
+            self.assertIn(ks, calls[0][0])
+            self.assertEqual(calls[0][1]['input'], b'secret-from-env\n')
