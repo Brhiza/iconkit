@@ -7,7 +7,7 @@ import re
 import shutil
 from zipfile import ZipFile
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 MIUI_SIZE = 182
 HW_SIZE = 192
@@ -15,6 +15,7 @@ COLOR_SIZE = 192
 
 CALENDAR_BG = "dynamic/calendar_bg.png"
 CALENDAR_BG_DARK = "dynamic/calendar_bg_dark.png"
+DIGITS_FONT = "dynamic/digits.ttf"
 CLOCK_BG = "dynamic/clock_bg.png"
 CLOCK_DIAL = "dynamic/clock_dial.png"
 CLOCK_HOUR = "dynamic/clock_hour.png"
@@ -105,17 +106,69 @@ def _read_color(text: str, key: str, fallback: str) -> str:
     return fallback
 
 
-def load_meta(apk: ZipFile) -> dict[str, str]:
+def _read_bool(text: str, key: str, fallback: bool) -> bool:
+    m = re.search(rf'"{re.escape(key)}"\s*:\s*(true|false)', text)
+    if not m:
+        return fallback
+    return m.group(1) == "true"
+
+
+def _read_float(text: str, key: str, fallback: float) -> float:
+    m = re.search(rf'"{re.escape(key)}"\s*:\s*(-?[0-9]+(?:\.[0-9]+)?)', text)
+    if not m:
+        return fallback
     try:
-        text = apk.read("assets/dynamic/meta.json").decode("utf-8", errors="ignore")
-    except KeyError:
-        text = ""
+        return float(m.group(1))
+    except ValueError:
+        return fallback
+
+
+def _fmt_float(v: float) -> str:
+    if abs(v - round(v)) < 0.001:
+        return str(int(round(v)))
+    return f"{v:.1f}"
+
+
+def _parse_argb_rgba(hex_str: str) -> tuple[int, int, int, int]:
+    h = hex_str.lstrip("#")
+    if len(h) == 8:
+        return (int(h[2:4], 16), int(h[4:6], 16), int(h[6:8], 16), int(h[0:2], 16))
+    if len(h) == 6:
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
+    return (34, 34, 34, 255)
+
+
+def _parse_meta_text(text: str) -> dict:
     return {
         "calendarDateColor": _read_color(text, "calendarDateColor", DEFAULT_CAL_DATE),
         "calendarWeekdayColor": _read_color(text, "calendarWeekdayColor", DEFAULT_CAL_WEEK),
         "calendarShadowColor": _read_color(text, "calendarShadowColor", DEFAULT_CAL_SHADOW),
         "weatherTextColor": _read_color(text, "weatherTextColor", DEFAULT_WEATHER_TEXT),
+        "calendarUseBg": _read_bool(text, "calendarUseBg", False),
+        "calendarDateX": _read_float(text, "calendarDateX", 0.50),
+        "calendarDateY": _read_float(text, "calendarDateY", 0.585),
+        "calendarDateSize": _read_float(text, "calendarDateSize", 0.33),
+        "calendarDateRotate": _read_float(text, "calendarDateRotate", 0.0),
+        "calendarDateStrokeColor": _read_color(text, "calendarDateStrokeColor", "#00000000"),
+        "calendarDateStrokeWidth": _read_float(text, "calendarDateStrokeWidth", 0.0),
+        "calendarDateShadowColor": _read_color(text, "calendarDateShadowColor", "#00000000"),
+        "calendarDateShadowDy": _read_float(text, "calendarDateShadowDy", 0.0),
+        "calendarAntiAlias": _read_bool(text, "calendarAntiAlias", True),
+        "weatherTextSize": _read_float(text, "weatherTextSize", 0.14),
+        "weatherPillY": _read_float(text, "weatherPillY", 0.815),
+        "weatherPillFill": _read_color(text, "weatherPillFill", ""),
+        "weatherPillBorder": _read_color(text, "weatherPillBorder", "#00000000"),
+        "weatherPillBorderWidth": _read_float(text, "weatherPillBorderWidth", 1.5),
+        "weatherPillRadius": _read_float(text, "weatherPillRadius", 16.0),
     }
+
+
+def load_meta(apk: ZipFile) -> dict:
+    try:
+        text = apk.read("assets/dynamic/meta.json").decode("utf-8", errors="ignore")
+    except KeyError:
+        text = ""
+    return _parse_meta_text(text)
 
 
 def has_asset(apk: ZipFile, rel_path: str) -> bool:
@@ -178,10 +231,76 @@ def has_clock_assets(apk: ZipFile) -> bool:
     )
 
 
+def has_dynamic_font(apk: ZipFile) -> bool:
+    return has_asset(apk, DIGITS_FONT)
+
+
+def use_styled_calendar(apk: ZipFile, meta: dict) -> bool:
+    if not has_asset(apk, CALENDAR_BG) or not has_dynamic_font(apk):
+        return False
+    return bool(meta.get("calendarUseBg")) or not has_full_calendar_sprites(apk)
+
+
+def render_styled_calendar_png(apk: ZipFile, day: int, size: int, inset: int, meta: dict,
+                               bg_key: str = CALENDAR_BG, text_color_override: str | None = None) -> bytes:
+    """Render a single styled calendar day PNG using calendar_bg + digits.ttf + meta typography."""
+    raw_bg = _read_asset_bytes(apk, bg_key)
+    font_bytes = _read_asset_bytes(apk, DIGITS_FONT)
+    aa = bool(meta.get("calendarAntiAlias", True))
+    resample = Image.Resampling.LANCZOS if aa else Image.Resampling.NEAREST
+    side = size - 2 * inset
+    with Image.open(BytesIO(raw_bg)) as im:
+        layer = im.convert("RGBA").resize((side, side), resample)
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    canvas.alpha_composite(layer, (inset, inset))
+
+    text = str(day)
+    font_px = max(8, int(round(side * float(meta["calendarDateSize"]))))
+    font = ImageFont.truetype(BytesIO(font_bytes), font_px)
+    fill_rgba = _parse_argb_rgba(text_color_override or meta["calendarDateColor"])
+    stroke_rgba = _parse_argb_rgba(meta["calendarDateStrokeColor"])
+    stroke_w = int(round(side * float(meta["calendarDateStrokeWidth"]))) if stroke_rgba[3] > 0 else 0
+    shadow_rgba = _parse_argb_rgba(meta["calendarDateShadowColor"])
+    shadow_dy = side * float(meta["calendarDateShadowDy"])
+    rot = float(meta["calendarDateRotate"])
+
+    cx = inset + side * float(meta["calendarDateX"])
+    cy = inset + side * float(meta["calendarDateY"])
+
+    # Center on actual glyph ink bounding box (fixes fonts like Silkscreen with tall top metrics).
+    tmp_draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    if not aa:
+        tmp_draw.fontmode = "1"
+    bb = tmp_draw.textbbox((0, 0), text, font=font, stroke_width=stroke_w)
+    tx_off = -(bb[0] + bb[2]) / 2.0
+    ty_off = -(bb[1] + bb[3]) / 2.0
+
+    # Draw text onto a centered scratch layer so rotation pivots accurately around (cx, cy).
+    txt_layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    td = ImageDraw.Draw(txt_layer)
+    if not aa:
+        td.fontmode = "1"
+    if shadow_rgba[3] > 0 and abs(shadow_dy) > 0.1:
+        td.text((cx + tx_off, cy + ty_off + shadow_dy), text, font=font, fill=shadow_rgba)
+    if stroke_w > 0 and stroke_rgba[3] > 0:
+        td.text((cx + tx_off, cy + ty_off), text, font=font, fill=fill_rgba,
+                stroke_width=stroke_w, stroke_fill=stroke_rgba)
+    else:
+        td.text((cx + tx_off, cy + ty_off), text, font=font, fill=fill_rgba)
+    if abs(rot) > 0.05:
+        txt_layer = txt_layer.rotate(rot, resample=(Image.Resampling.BICUBIC if aa else Image.Resampling.NEAREST),
+                                     center=(cx, cy))
+    canvas.alpha_composite(txt_layer)
+    buf = BytesIO()
+    canvas.save(buf, "PNG", compress_level=6)
+    return buf.getvalue()
+
+
 def needs_huawei_honor_launcher(apk: ZipFile, fmt: str) -> bool:
     if fmt not in ("hwt", "hnt"):
         return False
-    if has_full_calendar_sprites(apk):
+    meta = load_meta(apk)
+    if has_full_calendar_sprites(apk) or use_styled_calendar(apk, meta):
         return False
     return has_asset(apk, CALENDAR_BG)
 
@@ -281,7 +400,24 @@ def _clock_manifest(size: int, include_miui_extra: bool, has_bg: bool, has_secon
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
-def _weather_manifest(meta: dict[str, str]) -> bytes:
+def _weather_manifest(meta: dict, has_font: bool = False) -> bytes:
+    text_size = max(16, int(round(MIUI_SIZE * float(meta["weatherTextSize"]))))
+    text_y = int(round(MIUI_SIZE * float(meta["weatherPillY"])))
+    font_attr = ' fontPath="digits.ttf"' if has_font else ""
+    pill_xml = ""
+    pill_fill = meta.get("weatherPillFill", "")
+    if pill_fill:
+        pill_h = max(30, text_size + 12)
+        pill_w = max(58, int(round(text_size * 2.55)))
+        rad = _fmt_float(max(0.0, float(meta["weatherPillRadius"])))
+        border = meta.get("weatherPillBorder") or "#00000000"
+        bw = _fmt_float(max(0.0, float(meta["weatherPillBorderWidth"])))
+        pill_xml = (
+            f'  <Rectangle x="91" y="{text_y}" w="{pill_w}" h="{pill_h}" '
+            f'align="center" alignV="center" cornerRadius="{rad},{rad}" '
+            f'fillColor="{pill_fill}" strokeColor="{border}" weight="{bw}" '
+            'strokeAlign="inner" visibility="#has_weather"/>\n'
+        )
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         f'<Icon version="1" frameRate="0" width="{MIUI_SIZE}" height="{MIUI_SIZE}" '
@@ -300,7 +436,9 @@ def _weather_manifest(meta: dict[str, str]) -> bytes:
         "  </VariableBinders>\n"
         f'  <Var name="weather_pic" expression="{MAML_WEATHER_EXPR}"/>\n'
         '  <Image x="91" y="91" align="center" alignV="center" src="weather.png" srcid="#weather_pic"/>\n'
-        f'  <Text x="91" y="148" align="center" alignV="center" size="30" color="{meta["weatherTextColor"]}" '
+        f"{pill_xml}"
+        f'  <Text x="91" y="{text_y}" align="center" alignV="center" size="{text_size}" '
+        f'color="{meta["weatherTextColor"]}"{font_attr} '
         "textExp=\"#weather_temp+'°'\" visibility=\"#has_weather\"/>\n"
         "</Icon>\n"
     ).encode("utf-8")
@@ -314,8 +452,13 @@ def _put_all(archive, files: list[tuple[str, bytes]]) -> bool:
 
 
 def _write_fancy_calendar(apk: ZipFile, inner, directory: str, size: int,
-                          include_miui_extra: bool, meta: dict[str, str]) -> bool:
+                          include_miui_extra: bool, meta: dict) -> bool:
     files: list[tuple[str, bytes]] = []
+    if use_styled_calendar(apk, meta):
+        for day in range(1, 32):
+            files.append((f"{directory}/calendar_d_{day}.png", render_styled_calendar_png(apk, day, size, 0, meta)))
+        files.append((f"{directory}/manifest.xml", _calendar_sprite_manifest(size, include_miui_extra)))
+        return _put_all(inner, files)
     if has_full_calendar_sprites(apk):
         for day in range(1, 32):
             files.append((f"{directory}/calendar_d_{day}.png", _render_asset_png(apk, f"calendar_d{day}", size)))
@@ -350,14 +493,21 @@ def _write_fancy_clock(apk: ZipFile, inner, directory: str, size: int, include_m
     return _put_all(inner, files)
 
 
-def _write_miui_weather(apk: ZipFile, inner, meta: dict[str, str]) -> bool:
+def _write_miui_weather(apk: ZipFile, inner, meta: dict) -> bool:
     if not has_asset(apk, WEATHER_KEYS[0]):
         return False
     files: list[tuple[str, bytes]] = []
     for idx, key in enumerate(WEATHER_KEYS):
         chosen = key if has_asset(apk, key) else WEATHER_KEYS[0]
         files.append((f"fancy_icons/com.miui.weather2/weather_{idx}.png", _render_asset_png(apk, chosen, MIUI_SIZE)))
-    files.append(("fancy_icons/com.miui.weather2/manifest.xml", _weather_manifest(meta)))
+    has_font = has_dynamic_font(apk)
+    if has_font:
+        font_bytes = _read_asset_bytes(apk, DIGITS_FONT)
+        if font_bytes:
+            files.append(("fancy_icons/com.miui.weather2/digits.ttf", font_bytes))
+        else:
+            has_font = False
+    files.append(("fancy_icons/com.miui.weather2/manifest.xml", _weather_manifest(meta, has_font)))
     return _put_all(inner, files)
 
 
@@ -387,7 +537,14 @@ def write_inner_dynamic(apk: ZipFile, inner, fmt: str, vivo_style=None) -> int:
         clock_pkg = "com.hihonor.deskclock" if fmt == "hnt" else "com.huawei.deskclock"
         weather_pkg = "com.hihonor.android.totemweather" if fmt == "hnt" else "com.huawei.android.totemweather"
 
-        if has_full_calendar_sprites(apk):
+        if use_styled_calendar(apk, meta):
+            cal_files = [
+                (f"dynamic_icons/com.android.calendar/calendar{day}.png", render_styled_calendar_png(apk, day, HW_SIZE, 0, meta))
+                for day in range(1, 32)
+            ]
+            if _put_all(inner, cal_files):
+                groups += 1
+        elif has_full_calendar_sprites(apk):
             cal_files = [
                 (f"dynamic_icons/com.android.calendar/calendar{day}.png", _render_asset_png(apk, f"calendar_d{day}", HW_SIZE))
                 for day in range(1, 32)
@@ -461,9 +618,25 @@ def write_vivo_dynamic(apk: ZipFile, outer, size: int, inset: int) -> int:
     meta = load_meta(apk)
     groups = 0
 
-    # 1. Live calendar: 31-day sprites mode takes precedence over background mode.
+    # 1. Live calendar: styled dynamic sprites or 31-day sprites mode takes precedence over background mode.
     cal_dir = "icons/dynamic_icon/com.bbk.calendar/"
-    if has_full_calendar_sprites(apk):
+    if use_styled_calendar(apk, meta):
+        cal_files = [
+            (f"{cal_dir}{day}.png", render_styled_calendar_png(apk, day, size, inset, meta))
+            for day in range(1, 32)
+        ]
+        manifest = (
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            "<calendar>\n"
+            "  <calendar>false</calendar>\n"
+            "  <vivodefault>false</vivodefault>\n"
+            "  <dateimage>true</dateimage>\n"
+            "</calendar>\n"
+        ).encode("utf-8")
+        cal_files.append((cal_dir + "manifest.xml", manifest))
+        if _put_all(outer, cal_files):
+            groups += 1
+    elif has_full_calendar_sprites(apk):
         cal_files = [
             (f"{cal_dir}{day}.png", _render_asset_png(apk, f"calendar_d{day}", size, inset))
             for day in range(1, 32)
@@ -556,15 +729,10 @@ def write_vivo_dynamic(apk: ZipFile, outer, size: int, inset: int) -> int:
     return groups
 
 
-def _load_meta_from_dir(dynamic_src: Path) -> dict[str, str]:
+def _load_meta_from_dir(dynamic_src: Path) -> dict:
     meta_path = dynamic_src / "meta.json"
     text = meta_path.read_text(encoding="utf-8", errors="ignore") if meta_path.is_file() else ""
-    return {
-        "calendarDateColor": _read_color(text, "calendarDateColor", DEFAULT_CAL_DATE),
-        "calendarWeekdayColor": _read_color(text, "calendarWeekdayColor", DEFAULT_CAL_WEEK),
-        "calendarShadowColor": _read_color(text, "calendarShadowColor", DEFAULT_CAL_SHADOW),
-        "weatherTextColor": _read_color(text, "weatherTextColor", DEFAULT_WEATHER_TEXT),
-    }
+    return _parse_meta_text(text)
 
 
 def stage_apk_dynamic_resources(dynamic_src: Path, res_dir: Path) -> int:
