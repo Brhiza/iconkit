@@ -389,6 +389,10 @@ final class IconBackdrop {
 
     static boolean needsDarkPreview(IconBackdrop b, IconTone t) {
         if (b != null && (b.isGlass() || b.isOutline())) return true;
+        if ("line".equals(Product.STYLE) && (b == null || !b.hasPlate())
+                && (t == null || t.fgStyle == IconTone.FG_AUTO || t.fgStyle == IconTone.FG_ORIGINAL)) {
+            return true;
+        }
         return (b == null || !b.hasPlate()) && t != null && t.needsDarkPreviewWithoutPlate();
     }
 
@@ -438,7 +442,11 @@ final class IconBackdrop {
 
     static IconBackdrop load(SharedPreferences p) {
         if (!Product.BACKDROP) return NONE;
-        if (!p.contains("backdrop_style")) return "glass".equals(Product.STYLE) ? HYPER_GLASS : NONE;
+        if (!p.contains("backdrop_style")) {
+            if ("glass".equals(Product.STYLE)) return HYPER_GLASS;
+            if ("line".equals(Product.STYLE)) return OBSIDIAN_SQUIRCLE;
+            return NONE;
+        }
         int rawStyle = p.getInt("backdrop_style", STYLE_NONE);
         int style = normalizeStyle(rawStyle);
         IconBackdrop defaults = defaultPresetFor(style);
