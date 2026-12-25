@@ -17,6 +17,7 @@ final class ThemeDynamicIcons {
 
     static final String CALENDAR_BG = "dynamic/calendar_bg.png";
     static final String CALENDAR_BG_DARK = "dynamic/calendar_bg_dark.png";
+    static final String DIGITS_FONT = "dynamic/digits.ttf";
     static final String CLOCK_BG = "dynamic/clock_bg.png";
     static final String CLOCK_DIAL = "dynamic/clock_dial.png";
     static final String CLOCK_HOUR = "dynamic/clock_hour.png";
@@ -81,41 +82,63 @@ final class ThemeDynamicIcons {
     private static final String DEFAULT_CAL_SHADOW = "#00000000";
     private static final String DEFAULT_WEATHER_TEXT = "#FFFFFFFF";
 
-    static final class DynamicMeta {
-        final String calendarDateColor;
-        final String calendarWeekdayColor;
-        final String calendarShadowColor;
-        final String weatherTextColor;
+    static ThemeArchive.DynamicMeta parseMeta(byte[] raw) {
+        String text = (raw == null || raw.length == 0) ? "" : new String(raw, StandardCharsets.UTF_8);
+        return new ThemeArchive.DynamicMeta(
+                readColor(text, "calendarDateColor", DEFAULT_CAL_DATE),
+                readColor(text, "calendarWeekdayColor", DEFAULT_CAL_WEEK),
+                readColor(text, "calendarShadowColor", DEFAULT_CAL_SHADOW),
+                readColor(text, "weatherTextColor", DEFAULT_WEATHER_TEXT),
+                readBool(text, "calendarUseBg", false),
+                readFloat(text, "calendarDateX", 0.50f),
+                readFloat(text, "calendarDateY", 0.585f),
+                readFloat(text, "calendarDateSize", 0.33f),
+                readFloat(text, "calendarDateRotate", 0.0f),
+                readColor(text, "calendarDateStrokeColor", "#00000000"),
+                readFloat(text, "calendarDateStrokeWidth", 0.0f),
+                readColor(text, "calendarDateShadowColor", "#00000000"),
+                readFloat(text, "calendarDateShadowDy", 0.0f),
+                readBool(text, "calendarAntiAlias", true),
+                readFloat(text, "weatherTextSize", 0.14f),
+                readFloat(text, "weatherPillY", 0.815f),
+                readColor(text, "weatherPillFill", ""),
+                readColor(text, "weatherPillBorder", "#00000000"),
+                readFloat(text, "weatherPillBorderWidth", 1.5f),
+                readFloat(text, "weatherPillRadius", 16.0f)
+        );
+    }
 
-        DynamicMeta(String calDate, String calWeek, String calShadow, String weatherText) {
-            this.calendarDateColor = calDate;
-            this.calendarWeekdayColor = calWeek;
-            this.calendarShadowColor = calShadow;
-            this.weatherTextColor = weatherText;
-        }
+    private static String readColor(String json, String key, String fallback) {
+        Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"(#[0-9A-Fa-f]{6,8})\"");
+        Matcher m = p.matcher(json);
+        if (!m.find()) return fallback;
+        String raw = m.group(1).toUpperCase(Locale.ROOT);
+        if (raw.length() == 7) return "#FF" + raw.substring(1);
+        if (raw.length() == 9) return raw;
+        return fallback;
+    }
 
-        static DynamicMeta parse(byte[] raw) {
-            if (raw == null || raw.length == 0) {
-                return new DynamicMeta(DEFAULT_CAL_DATE, DEFAULT_CAL_WEEK, DEFAULT_CAL_SHADOW, DEFAULT_WEATHER_TEXT);
-            }
-            String text = new String(raw, StandardCharsets.UTF_8);
-            return new DynamicMeta(
-                    readColor(text, "calendarDateColor", DEFAULT_CAL_DATE),
-                    readColor(text, "calendarWeekdayColor", DEFAULT_CAL_WEEK),
-                    readColor(text, "calendarShadowColor", DEFAULT_CAL_SHADOW),
-                    readColor(text, "weatherTextColor", DEFAULT_WEATHER_TEXT)
-            );
-        }
+    private static boolean readBool(String json, String key, boolean fallback) {
+        Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*(true|false)");
+        Matcher m = p.matcher(json);
+        if (!m.find()) return fallback;
+        return "true".equals(m.group(1));
+    }
 
-        private static String readColor(String json, String key, String fallback) {
-            Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"(#[0-9A-Fa-f]{6,8})\"");
-            Matcher m = p.matcher(json);
-            if (!m.find()) return fallback;
-            String raw = m.group(1).toUpperCase(Locale.ROOT);
-            if (raw.length() == 7) return "#FF" + raw.substring(1);
-            if (raw.length() == 9) return raw;
+    private static float readFloat(String json, String key, float fallback) {
+        Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)");
+        Matcher m = p.matcher(json);
+        if (!m.find()) return fallback;
+        try {
+            return Float.parseFloat(m.group(1));
+        } catch (NumberFormatException ignored) {
             return fallback;
         }
+    }
+
+    private static String fmtFloat(float v) {
+        if (Math.abs(v - Math.round(v)) < 0.001f) return Integer.toString(Math.round(v));
+        return String.format(Locale.ROOT, "%.1f", v);
     }
 
     static final class Outcome {
@@ -158,9 +181,20 @@ final class ThemeDynamicIcons {
                 && renderer.hasDynamicAsset(CLOCK_MINUTE);
     }
 
+    static boolean useStyledCalendar(ThemeArchive.Renderer renderer, ThemeArchive.DynamicMeta meta) {
+        if (!renderer.hasDynamicAsset(CALENDAR_BG) || !renderer.hasDynamicFont()) return false;
+        return meta.calendarUseBg || !hasFullCalendarSprites(renderer);
+    }
+
     static boolean needsHuaweiHonorLauncher(ThemeArchive.Format format, ThemeArchive.Renderer renderer) {
         if (format != ThemeArchive.Format.HWT && format != ThemeArchive.Format.HNT) return false;
-        if (hasFullCalendarSprites(renderer)) return false;
+        ThemeArchive.DynamicMeta meta;
+        try {
+            meta = parseMeta(renderer.readDynamicMeta());
+        } catch (IOException ignored) {
+            meta = parseMeta(null);
+        }
+        if (hasFullCalendarSprites(renderer) || useStyledCalendar(renderer, meta)) return false;
         return renderer.hasDynamicAsset(CALENDAR_BG);
     }
 
@@ -219,7 +253,7 @@ final class ThemeDynamicIcons {
                 + "</Icon>\n";
     }
 
-    private static String calendarBgManifest(int size, boolean includeMiuiExtra, boolean hasDigits, DynamicMeta meta) {
+    private static String calendarBgManifest(int size, boolean includeMiuiExtra, boolean hasDigits, ThemeArchive.DynamicMeta meta) {
         int half = size / 2;
         String extra = includeMiuiExtra ? " " + MIUI_EXTRA_RES : "";
         String numNode = hasDigits
@@ -275,7 +309,25 @@ final class ThemeDynamicIcons {
         return sb.toString();
     }
 
-    private static String weatherManifest(DynamicMeta meta) {
+    private static String weatherManifest(ThemeArchive.DynamicMeta meta, boolean hasFont) {
+        int textSize = Math.max(16, Math.round(MIUI_SIZE * meta.weatherTextSize));
+        int textY = Math.round(MIUI_SIZE * meta.weatherPillY);
+        String fontAttr = hasFont ? " fontPath=\"digits.ttf\"" : "";
+        StringBuilder pill = new StringBuilder();
+        if (meta.weatherPillFill != null && !meta.weatherPillFill.isEmpty()) {
+            int pillH = Math.max(30, textSize + 12);
+            int pillW = Math.max(58, Math.round(textSize * 2.55f));
+            String rad = fmtFloat(Math.max(0f, meta.weatherPillRadius));
+            String border = (meta.weatherPillBorder == null || meta.weatherPillBorder.isEmpty())
+                    ? "#00000000" : meta.weatherPillBorder;
+            pill.append("  <Rectangle x=\"91\" y=\"").append(textY)
+                    .append("\" w=\"").append(pillW).append("\" h=\"").append(pillH)
+                    .append("\" align=\"center\" alignV=\"center\" cornerRadius=\"").append(rad).append(',').append(rad)
+                    .append("\" fillColor=\"").append(meta.weatherPillFill)
+                    .append("\" strokeColor=\"").append(border)
+                    .append("\" weight=\"").append(fmtFloat(Math.max(0f, meta.weatherPillBorderWidth)))
+                    .append("\" strokeAlign=\"inner\" visibility=\"#has_weather\"/>\n");
+        }
         return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 + "<Icon version=\"1\" frameRate=\"0\" width=\"" + MIUI_SIZE + "\" height=\"" + MIUI_SIZE
                 + "\" resDensity=\"480\" " + MIUI_EXTRA_RES + " useVariableUpdater=\"DateTime.Hour\">\n"
@@ -293,8 +345,10 @@ final class ThemeDynamicIcons {
                 + "  </VariableBinders>\n"
                 + "  <Var name=\"weather_pic\" expression=\"" + MAML_WEATHER_EXPR + "\"/>\n"
                 + "  <Image x=\"91\" y=\"91\" align=\"center\" alignV=\"center\" src=\"weather.png\" srcid=\"#weather_pic\"/>\n"
-                + "  <Text x=\"91\" y=\"148\" align=\"center\" alignV=\"center\" size=\"30\" color=\""
-                + meta.weatherTextColor + "\" textExp=\"#weather_temp+'°'\" visibility=\"#has_weather\"/>\n"
+                + pill
+                + "  <Text x=\"91\" y=\"" + textY + "\" align=\"center\" alignV=\"center\" size=\"" + textSize
+                + "\" color=\"" + meta.weatherTextColor + "\"" + fontAttr
+                + " textExp=\"#weather_temp+'°'\" visibility=\"#has_weather\"/>\n"
                 + "</Icon>\n";
     }
 
@@ -311,9 +365,34 @@ final class ThemeDynamicIcons {
         return true;
     }
 
+    private static List<Map.Entry<String, byte[]>> renderStyledCalendarFiles(
+            String prefix, String suffix, int size, int inset,
+            ThemeArchive.Renderer renderer, BooleanSupplier cancelled) throws IOException {
+        List<Map.Entry<String, byte[]>> files = new ArrayList<>(32);
+        for (int day = 1; day <= 31; day++) {
+            checkCancel(cancelled);
+            ByteArrayOutputStream buf = new ByteArrayOutputStream(16384);
+            if (!renderer.renderStyledCalendarDay(day, size, inset, buf) || buf.size() == 0) {
+                return null;
+            }
+            files.add(new AbstractMap.SimpleImmutableEntry<>(prefix + day + suffix, buf.toByteArray()));
+        }
+        return files;
+    }
+
     private static boolean writeFancyCalendar(ThemeZip inner, String dir, int size, boolean includeMiuiExtra,
-                                                ThemeArchive.Renderer renderer, DynamicMeta meta,
+                                                ThemeArchive.Renderer renderer, ThemeArchive.DynamicMeta meta,
                                                 BooleanSupplier cancelled) throws IOException {
+        if (useStyledCalendar(renderer, meta)) {
+            List<Map.Entry<String, byte[]>> styled = renderStyledCalendarFiles(
+                    dir + "/calendar_d_", ".png", size, 0, renderer, cancelled);
+            if (styled != null) {
+                styled.add(new AbstractMap.SimpleImmutableEntry<>(
+                        dir + "/manifest.xml",
+                        calendarSpriteManifest(size, includeMiuiExtra).getBytes(StandardCharsets.UTF_8)));
+                return putAllOrStop(inner, styled, cancelled);
+            }
+        }
         List<Map.Entry<String, byte[]>> files = new ArrayList<>();
         if (hasFullCalendarSprites(renderer)) {
             for (int day = 1; day <= 31; day++) {
@@ -386,7 +465,7 @@ final class ThemeDynamicIcons {
     }
 
     private static boolean writeMiuiWeather(ThemeZip inner, ThemeArchive.Renderer renderer,
-                                            DynamicMeta meta, BooleanSupplier cancelled) throws IOException {
+                                            ThemeArchive.DynamicMeta meta, BooleanSupplier cancelled) throws IOException {
         if (!renderer.hasDynamicAsset(WEATHER_KEYS[0])) return false;
         List<Map.Entry<String, byte[]>> files = new ArrayList<>();
         for (int i = 0; i < WEATHER_KEYS.length; i++) {
@@ -396,16 +475,22 @@ final class ThemeDynamicIcons {
                     "fancy_icons/com.miui.weather2/weather_" + i + ".png",
                     render(renderer, key, MIUI_SIZE, 0)));
         }
+        byte[] fontBytes = renderer.hasDynamicFont() ? renderer.readDynamicFont() : null;
+        boolean hasFont = fontBytes != null && fontBytes.length > 0;
+        if (hasFont) {
+            files.add(new AbstractMap.SimpleImmutableEntry<>(
+                    "fancy_icons/com.miui.weather2/digits.ttf", fontBytes));
+        }
         files.add(new AbstractMap.SimpleImmutableEntry<>(
                 "fancy_icons/com.miui.weather2/manifest.xml",
-                weatherManifest(meta).getBytes(StandardCharsets.UTF_8)));
+                weatherManifest(meta, hasFont).getBytes(StandardCharsets.UTF_8)));
         return putAllOrStop(inner, files, cancelled);
     }
 
     static Outcome writeInnerDynamic(ThemeZip inner, ThemeArchive.Format format,
                                      ThemeArchive.Renderer renderer,
                                      BooleanSupplier cancelled) throws IOException {
-        DynamicMeta meta = DynamicMeta.parse(renderer.readDynamicMeta());
+        ThemeArchive.DynamicMeta meta = parseMeta(renderer.readDynamicMeta());
         int groups = 0;
         boolean needsLauncher = false;
 
@@ -437,7 +522,16 @@ final class ThemeDynamicIcons {
             String weatherPkg = format == ThemeArchive.Format.HNT
                     ? "com.hihonor.android.totemweather" : "com.huawei.android.totemweather";
 
-            if (hasFullCalendarSprites(renderer)) {
+            boolean styledDone = false;
+            if (useStyledCalendar(renderer, meta)) {
+                List<Map.Entry<String, byte[]>> calFiles = renderStyledCalendarFiles(
+                        "dynamic_icons/com.android.calendar/calendar", ".png", HW_SIZE, 0, renderer, cancelled);
+                if (calFiles != null && putAllOrStop(inner, calFiles, cancelled)) {
+                    groups++;
+                    styledDone = true;
+                }
+            }
+            if (!styledDone && hasFullCalendarSprites(renderer)) {
                 List<Map.Entry<String, byte[]>> calFiles = new ArrayList<>();
                 for (int day = 1; day <= 31; day++) {
                     checkCancel(cancelled);
@@ -446,7 +540,7 @@ final class ThemeDynamicIcons {
                             render(renderer, calendarSpriteKey(day), HW_SIZE, 0)));
                 }
                 if (putAllOrStop(inner, calFiles, cancelled)) groups++;
-            } else if (renderer.hasDynamicAsset(CALENDAR_BG)) {
+            } else if (!styledDone && renderer.hasDynamicAsset(CALENDAR_BG)) {
                 checkCancel(cancelled);
                 byte[] bg = render(renderer, CALENDAR_BG, HW_SIZE, 0);
                 List<Map.Entry<String, byte[]>> calFiles = new ArrayList<>();
@@ -513,7 +607,7 @@ final class ThemeDynamicIcons {
                                             ThemeArchive.Renderer renderer, File tempDir,
                                             BooleanSupplier cancelled) throws IOException {
         if (!needsHuaweiHonorLauncher(format, renderer)) return false;
-        DynamicMeta meta = DynamicMeta.parse(renderer.readDynamicMeta());
+        ThemeArchive.DynamicMeta meta = parseMeta(renderer.readDynamicMeta());
         boolean isHonor = format == ThemeArchive.Format.HNT;
         String moduleName = isHonor ? "com.hihonor.android.launcher" : "com.huawei.android.launcher";
         String rootTag = isHonor ? "resources" : "hwthemes";
@@ -560,12 +654,31 @@ final class ThemeDynamicIcons {
         if (!format.vivo()) return 0;
         int size = format.canvas();
         int inset = format.inset();
-        DynamicMeta meta = DynamicMeta.parse(renderer.readDynamicMeta());
+        ThemeArchive.DynamicMeta meta = parseMeta(renderer.readDynamicMeta());
         int groups = 0;
 
-        // 1. Live calendar: 31-day sprites mode takes precedence over background mode.
+        // 1. Live calendar: styled dynamic sprites or 31-day sprites take precedence over background mode.
         String calDir = "icons/dynamic_icon/com.bbk.calendar/";
-        if (hasFullCalendarSprites(renderer)) {
+        boolean vivoCalDone = false;
+        if (useStyledCalendar(renderer, meta)) {
+            List<Map.Entry<String, byte[]>> calFiles = renderStyledCalendarFiles(
+                    calDir, ".png", size, inset, renderer, cancelled);
+            if (calFiles != null) {
+                String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                        + "<calendar>\n"
+                        + "  <calendar>false</calendar>\n"
+                        + "  <vivodefault>false</vivodefault>\n"
+                        + "  <dateimage>true</dateimage>\n"
+                        + "</calendar>\n";
+                calFiles.add(new AbstractMap.SimpleImmutableEntry<>(
+                        calDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8)));
+                if (putAllOrStop(outer, calFiles, cancelled)) {
+                    groups++;
+                    vivoCalDone = true;
+                }
+            }
+        }
+        if (!vivoCalDone && hasFullCalendarSprites(renderer)) {
             List<Map.Entry<String, byte[]>> calFiles = new ArrayList<>();
             for (int day = 1; day <= 31; day++) {
                 checkCancel(cancelled);
@@ -582,7 +695,7 @@ final class ThemeDynamicIcons {
             calFiles.add(new AbstractMap.SimpleImmutableEntry<>(
                     calDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8)));
             if (putAllOrStop(outer, calFiles, cancelled)) groups++;
-        } else if (renderer.hasDynamicAsset(CALENDAR_BG)) {
+        } else if (!vivoCalDone && renderer.hasDynamicAsset(CALENDAR_BG)) {
             checkCancel(cancelled);
             byte[] light = render(renderer, CALENDAR_BG, size, inset);
             byte[] dark = renderer.hasDynamicAsset(CALENDAR_BG_DARK)
