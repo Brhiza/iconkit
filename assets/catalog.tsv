@@ -6445,7 +6445,7 @@ app_shiquanyi_ykzy_99a7f3	视权益	生活服务	com.shiquanyi.ykzy
 app_shiwen_browser_a2b307	拾文	工具	com.shiwen.browser	
 app_shiyi_toolbox_33f1b7	侠客工具箱	工具	com.shiyi.toolbox	
 app_simplelive_019888	SimpleLive	影音	com.simplelive.app	
-app_skt_skaf_a000z00040_6c7142	원스토어	工具	com.skt.skaf.A000Z00040	
+app_skt_skaf_a000z00040_6c7142	원스토어	工具	com.skt.skaf.A000Z00040 com.onestorecorp.gaa.storeapp	
 app_sollinplayer_leguan_a0c162	SollinPlayer	影音	com.sollinplayer.leguan	
 app_somagnet_38b52d	搜磁器	工具	com.somagnet	
 app_soupanqi_www_b75700	搜盘器	工具	com.soupanqi.www	
@@ -6529,3 +6529,79 @@ app_xzr_konabess_adaae0	KonaBess	玩机工具	xzr.konabess
 app_yx_myacg_plus_e7f7fb	MyACG	新闻阅读	yx.myacg.plus	
 app_zorro_xlocation_44f4bd	X定位保护	玩机工具	zorro.xlocation	
 app_zptnqwvjrx_mgfyklhcd_q_c7d4c1	人人体育	影音	zptnqwvjrx.mgfyklhcd.qvbnxtrwsa	
+app_komikku_4222d2	Komikku	新闻阅读	app.komikku	
+app_mtool_mtoolmobile_b54408	MTool	玩机工具	app.mtool.mtoolmobile	
+app_mtool_mtoolmobile_easy_ea3382	MTool EasyRPG	玩机工具	app.mtool.mtoolmobile.easyrpg	
+app_mtool_mtoolmobile_mkxp_280746	MTool MKXP Z	玩机工具	app.mtool.mtoolmobile.mkxpz	
+app_mtool_mtoolmobile_renp_181d72	MTool RenPy	玩机工具	app.mtool.mtoolmobile.renpy	
+app_mtool_mtoolmobile_winl_1de232	MTool Winlator	玩机工具	app.mtool.mtoolmobile.winlator	
+app_lunkr_8bce02	Coremail论客	办公	cn.lunkr.android	
+app_ommiao_iconpacker_142644	Icon Packer	个性化	cn.ommiao.iconpacker	
+app_alhhh_alhpro_acecf5	ALH Pro	工具	com.alhhh.alhpro	
+app_alibaba_rimet_fhome_00322a	信科视界	办公	com.alibaba.android.rimet.fhome	
+app_aurora_tec_downloader_747252	极光下载器	工具	com.aurora_tec.downloader	
+app_chinalawclause_19b38c	法律法规速查	办公	com.chinalawclause	
+app_cipher_coui_656c32	Cipher	玩机工具	com.cipher.coui	
+app_csii_hainanbank_1cdfeb	海南银行	金融	com.csii.hainanbank	
+app_czbank_mbank_8fe2b4	浙商银行	金融	com.czbank.mbank	
+app_ddrjk_ruanku_0d2f10	叮当软件库	工具	com.ddrjk.ruanku	
+app_dolphin_download_426009	海豚下载	工具	com.dolphin.download	
+app_douding_daohe_image_ca9c32	DH图片压缩工具	摄影	com.douding.daohe.image	
+app_epidgames_trickcalrevi_9c3c72	Trickcal Revive	游戏	com.epidgames.trickcalrevive	
+app_example_lyricbox_141c8b	LunaBeat	影音	com.example.LyricBox	
+app_fankes_coloros_notify_d48dfe	Glyph	个性化	com.fankes.coloros.notify	
+app_fcl_plugin_mobileglues_939115	MobileGlues	玩机工具	com.fcl.plugin.mobileglues	
+app_fungus_iconpack_mirror_847bec	镜界图标包	个性化	com.fungus.iconpack.mirrorscope	
+app_game_kee_59254b	GameKee	游戏	com.game.kee	
+app_gameash_sea_cdea2f	碧海苍云录	游戏	com.gameash.sea	
+app_github_pacalini_pica_168503	Pica Comic	新闻阅读	com.github.pacalini.pica_comic com.github.wgh136.pica_comic	
+app_hanweb_hnzwfw_activity_85e9b1	海易办	政务生活	com.hanweb.hnzwfw.android.activity	
+app_hse_mantrea_f4b965	磁宝库	工具	com.hse.mantrea	
+app_huawei_lives_625e92	生活服务	生活服务	com.huawei.lives	
+app_keo_ais_main_959e15	艾思科蓝	教育	com.keo.ais.main	
+app_km_kmroot_d44bf9	KMRoot	玩机工具	com.km.kmroot	
+app_kuaifaka_3da4f5	快发卡	生活服务	com.kuaifaka.app	
+app_liar_han1meplus_1a7c7e	Han1me+	影音	com.liar.han1meplus	
+app_littlecodesauce_oplusr_ead8af	Oplus Root	玩机工具	com.littlecodesauce.oplusroot	
+app_motorola_motobuds_99fa89	Moto Buds	智能设备	com.motorola.motobuds	
+app_neowizgames_game_brown_938852	BrownDust II	游戏	com.neowizgames.game.browndust2	
+app_panl_puidemo_3a9df6	PUI Demo	个性化	com.panl.puidemo	
+app_pashapuma_oneyou_theme_564c7f	OneYou Themed Icons	个性化	com.pashapuma.oneyou.themed	
+app_piaoling1_a1f5c2	飘灵图标包	个性化	com.piaoling1	
+app_pingan_hrxapp_33e8d4	平安人	办公	com.pingan.hrxapp	
+app_pulse_netflow_f5fa8c	脉动VPN	工具	com.pulse.netflow	
+app_shct_yi_36ee67	电信云宽带	生活服务	com.shct.yi	
+app_shixin_musicyysp_256896	音乐适配	影音	com.shixin.musicyysp	
+app_shixinda_moodnote_mh_582bd6	咕嘎社区	社交	com.shixinda.moodnote.mh	
+app_sleep_monet_869cda	Monet Icons	个性化	com.sleep.monet	
+app_smilegate_outerplane_s_2e4850	异域战记	游戏	com.smilegate.outerplane.stove.google	
+app_sport_record_2be774	第一赛道	健康	com.sport.record	
+app_studiobside_starmain_4b4233	StarSavior	游戏	com.studiobside.starMain	
+app_supermedia_mediaplayer_0d1903	深造播放器	影音	com.supermedia.mediaplayer	
+app_tencent_timeroot_d0663b	TimerRoot	玩机工具	com.tencent.timeroot	
+app_treatangus_elbowhitcol_43727c	ElbowHitColor	个性化	com.treatangus.elbowhitcolor	
+app_tungsten_fcl_4b1929	Fold Craft Launcher	游戏	com.tungsten.fcl	
+app_wemadeconnect_aos_make_b2597f	MAke Drama : MAD	游戏	com.wemadeconnect.aos.makedrama.onestore	
+app_wepie_ivy_fcc735	青藤之恋	社交	com.wepie.ivy	
+app_wisedu_cpdaily_hueb_efaf3f	河北经贸大学	教育	com.wisedu.cpdaily.hueb	
+app_world_compet_499cf1	赛氪	教育	com.world.compet	
+app_yqlxx_xjydz_d16c4f	小苹果影视	影音	com.yqlxx.xjydz	
+app_zephyr_breeze_40879f	Breeze	工具	com.zephyr.breeze	
+app_zuyqa_launchermodule_987871	云漾	个性化	com.zuyqa.launchermodule	
+app_dev_dimension_flare_9c83f9	Flare	玩机工具	dev.dimension.flare	
+app_dev_narikdesign_nam_bb3b76	Nothing Material You	个性化	dev.narikdesign.nam	
+app_dev_piko_5c1133	Piko	玩机工具	dev.piko	
+app_io_github_wy_13cb66	灵境	个性化	io.github.wy.themecarousel	
+app_me_acardia_amalor_7e30d1	Amalor	游戏	me.acardia.amalor	
+app_me_heemax_alterx_8a4ffb	alterX	玩机工具	me.heemax.alterX me.heemax.alterX.Free	
+app_moe_shiomi_hometint_0d7eb1	HomeTint	个性化	moe.shiomi.hometint.noroot	
+app_uu_video_964f22	UU影视	影音	net.uu.video	
+app_one_dot_couiexpressive_fcc2a9	COE	个性化	one.dot.couiexpressive	
+app_chsi_min_14bf11	OS々	个性化	org.chsi.min	
+app_coloralive_7f96ab	ColorAlive	个性化	org.coloralive	
+app_koitharu_kotatsu_8a3c3d	Kotatsu	新闻阅读	org.koitharu.kotatsu	
+app_skepsun_kototoro_77b399	Kototoro	新闻阅读	org.skepsun.kototoro	
+app_top_ktwo_twoagent_46ad2b	2Agent	AI助手	top.ktwo.twoagent.tricore	
+app_wuxianyun_download_ead266	无限云盘	工具	wuxianyun.download.com	
+app_xyz_akimlc_fontkit_1f40a9	FontKit	个性化	xyz.akimlc.fontkit	
+app_xyz_jmir_tachiyomi_ce9a84	Aniyomi	影音	xyz.jmir.tachiyomi.mi	
