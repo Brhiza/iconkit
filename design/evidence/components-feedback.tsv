@@ -3799,26 +3799,26 @@ icon06c238d2	com.caij.see	com.caii.see.ic_launcher_round	反馈 4.0.0.2（mailde
 toast_feedback_duanju	com.duanju.duanju_app	com.duanju.duanju_app.LauncherFull	反馈 0.2.583（maildec25b 可补入口）
 toast13_5_05	com.join.android.app.mgsim.wufun	default.alias	反馈 6.0.1.7（maildec25b 可补入口）
 app_sumsg_musichub_b0bfef	com.sumsg.musichub	com.sumsg.musichub.MainActivity	反馈 1.2.15（maildec25b 可补入口）
-icon3e617b7c	com.sunrise.scmbhc	com.mc10086.cmcc.base.StartPageActivity	反馈 11.2.0（maildec25b 可补入口）
+icon98385046	com.sunrise.scmbhc	com.mc10086.cmcc.base.StartPageActivity	反馈 11.2.0（maildec25b 可补入口）
 z_termux	com.termux	com.termux.zerocore.guide.TermuxGuideActivity	反馈 0.118.3.64（maildec25b 可补入口）
 app_tlsu_opluscamerapro_7b3734	com.tlsu.opluscamerapro	com.tlsu.opluscamerapro.ui.MainActivityLauncher	反馈 4.0.04（maildec25b 可补入口）
 app_xfs_rootwords_af75e1	com.xfs.rootwords	com.xfs.rootwords.module.welcome.activity.SplashActivity	反馈 3.0.8（maildec25b 可补入口）
 cn_wenxiaobai	com.yuanshi.wenxiaobai	com.yuanshi.wanyu.ui.splash.SplashActivity	反馈 5.0.0（maildec25b 可补入口）
 app_neko_lotus_7ab85a	me.neko.lotus	me.neko.lotus.MainActivityAlias	反馈 2.0.0.r1097.e7aa45e（maildec25b 可补入口）
 app_fast_file_transfer	app.eleven.com.fastfiletransfer.pro	app.eleven.com.fastfiletransfer.ContainerActivity	反馈 5.0.8（maildec25b 复用既有 app_fast_file_transfer）
-icon7e783db3	app.smartisanclock.revived	com.smartisan.clock.ClockActivity	反馈 0.1.0（maildec25b 复用既有 icon7e783db3）
+icon7e783db3_revived	app.smartisanclock.revived	com.smartisan.clock.ClockActivity	反馈 0.1.0（maildec25b 复用既有 icon7e783db3）
 icona6cf8449	balti.xposed.pixelifygooglephotos	balti.xposed.pixelifygooglephotos.ActivityMain	反馈 4.1（maildec25b 复用既有 icona6cf8449）
 app_longniu_pages_272cc2	cn.longtu.pages	cn.ms.pages.ActivityLaunch	反馈 2.2555（maildec25b 复用既有 app_longniu_pages_272cc2）
 icon0f7ec9a9	com.agc.gcam92QiQi15	com.android.camera.CameraLauncher	反馈 9.2.113.585804376.14（maildec25b 复用既有 icon0f7ec9a9）
 toast_openlist	com.github.jing332.openlistflutter	com.github.jing332.openlistflutter.MainActivity	反馈 1.25.072518（maildec25b 复用既有 toast_openlist）
 icona9faa1cb	com.gty.google	com.template.iconpack.MainActivity	反馈 1.0.15（maildec25b 复用既有 icona9faa1cb）
-cn_jianying	com.lemon.chengfu	com.vega.main.MainActivity	反馈 12.3.0（maildec25b 复用既有 cn_jianying）
+cn_jianying_chengfu	com.lemon.chengfu	com.vega.main.MainActivity	反馈 12.3.0（maildec25b 复用既有 cn_jianying）
 app_proify_lyricon_e95ab5	com.liuxiansheng.lyricon	io.github.proify.lyricon.app.activity.LauncherAlias	反馈 2.8.127-zh（maildec25b 复用既有 app_proify_lyricon_e95ab5）
 app_xcjm_funplus_61e40f	com.mifunto.lanmao	com.toolboxvtwo.appleboxvtwo.activity.SplashActivity	反馈 5.1.7（maildec25b 复用既有 app_xcjm_funplus_61e40f）
 app_funny_syzs_4d1847	com.msddl.taiyuewc	com.funny.audio.view.WelcomeActivity	反馈 1.0.9（maildec25b 复用既有 app_funny_syzs_4d1847）
 app_hjj_notepad_72a5e3	com.tovazingo.ts	fluttermobile.moontv.com.moontv_flutter_moblile.MainActivity	反馈 1.3.35（maildec25b 复用既有 app_hjj_notepad_72a5e3）
 toast_mail_f45afce40b	com.truthvision.homecare.nb.bn.mod	com.github.tvbox.osc.ui.activity.SplashActivity	反馈 2.2.2（maildec25b 复用既有 toast_mail_f45afce40b）
-iconf68411cf	com.tsf.shell.widget.calendar	com.tsf.shell.widget.calendar.CalendarActivity	反馈 2.0（maildec25b 复用既有 iconf68411cf）
+iconf68411cf_tsf	com.tsf.shell.widget.calendar	com.tsf.shell.widget.calendar.CalendarActivity	反馈 2.0（maildec25b 复用既有 iconf68411cf）
 app_databackup_foss	com.xayah.databackup.premium	com.xayah.databackup.SplashActivity	反馈 2.0.12（maildec25b 复用既有 app_databackup_foss）
 app_thanos_pro_66e9a6	github.tornaco.android.thanos	now.fortuitous.thanos.main.NavActivity	反馈 9.7-prc（maildec25b 复用既有 app_thanos_pro_66e9a6）
 app_trantor_coneplayer_b65304	ink.trantor.coneplayer.gp	ink.trantor.coneplayer.StyleMonetAlias	反馈 v1.5.0-dev(525aca341)（maildec25b 复用既有 app_trantor_coneplayer_b65304）
