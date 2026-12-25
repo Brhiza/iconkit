@@ -259,6 +259,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(root.find('application').get(f'{ns}networkSecurityConfig'), '@xml/network_security_config')
             pkgs = [n.get(f'{ns}name') for n in root.findall('queries/package')]
             self.assertEqual(pkgs.count('com.alice.toast.demo.custom'), 1)
+            self.assertEqual(pkgs.count('com.alice.toast.assistant'), 1)
             actions = [
                 a.get(f'{ns}name')
                 for i in root.findall('queries/intent')
@@ -279,6 +280,7 @@ class BuildTests(unittest.TestCase):
                     '<uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>'
                     '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>'
                     '<queries><package android:name="com.alice.toast.demo.custom"/>'
+                    '<package android:name="com.alice.toast.assistant"/>'
                     '<intent><action android:name="android.intent.action.MAIN"/>'
                     '<category android:name="android.intent.category.LAUNCHER"/></intent>'
                     '<intent><action android:name="vivo.intent.component.LAUNCHER"/></intent>'
@@ -296,6 +298,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(root2.find('queries/intent/category').get(f'{ns}name'), 'android.intent.category.LAUNCHER')
             pkgs2 = [n.get(f'{ns}name') for n in root2.findall('queries/package')]
             self.assertEqual(pkgs2.count('com.alice.toast.demo.custom'), 1)
+            self.assertEqual(pkgs2.count('com.alice.toast.assistant'), 1)
             actions2 = [
                 a.get(f'{ns}name')
                 for i in root2.findall('queries/intent')
@@ -340,3 +343,22 @@ class BuildTests(unittest.TestCase):
         self_png.unlink()
         cat_src = (Path(__file__).resolve().parents[1] / 'tools/catalog.py').read_text(encoding='utf-8')
         self.assertIn("key == 'toast_self' and launcher_path.is_file()", cat_src)
+
+    def test_webp_method_isolation_and_debug_method(self):
+        def build_with_method(name, method):
+            cache = ImageCache(self.index, 'test.method', method=method)
+            target = self.root / name
+            try:
+                hits = pack(self.source, target, cache, method=method)
+            finally:
+                cache.close()
+            with ZipFile(self.apk, 'w') as archive:
+                for icon in target.iterdir():
+                    archive.write(icon, PREFIX + icon.name)
+            verify(self.apk, self.source)
+            cache.publish(self.apk, self.root / 'temp_method.json')
+            return hits
+
+        self.assertEqual(build_with_method('m4_first', 4), 0)
+        self.assertEqual(build_with_method('m4_second', 4), 2)
+        self.assertEqual(build_with_method('m6_miss', 6), 0)
