@@ -13,7 +13,7 @@
   "calendarDateShadowColor": "#00000000",
   "calendarDateShadowDy": 0.0,
   "calendarAntiAlias": false,
-  "weatherTextSize": 0.14,
+  "weatherTextSize": 0.145,
   "weatherPillY": 0.835,
   "weatherPillFill": "#F21B366B",
   "weatherPillBorder": "#FF60A5FA",
