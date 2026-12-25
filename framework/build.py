@@ -135,6 +135,19 @@ def stage(product, work, cache, use_cache, release=False):
     tuning_path = ROOT / 'assets/glass-icon-tuning.tsv'
     if product.style == 'glass' and tuning_path.is_file():
         shutil.copyfile(tuning_path, assets / 'glass-icon-tuning.tsv')
+    dynamic_dir = ROOT / 'assets/dynamic'
+    if dynamic_dir.is_dir():
+        dynamic_out = assets / 'dynamic'
+        copied_dynamic = 0
+        for item in sorted(dynamic_dir.iterdir()):
+            if not item.is_file() or item.is_symlink():
+                continue
+            if item.suffix.lower() == '.png' or item.name == 'meta.json':
+                dynamic_out.mkdir(exist_ok=True)
+                shutil.copyfile(item, dynamic_out / item.name)
+                copied_dynamic += 1
+        if copied_dynamic:
+            print(f'打包动态图标素材 {copied_dynamic} 项', flush=True)
     mat = materialize(ROOT, product, require_complete=(release and not product.on_demand))
     write_staged_assets(mat, assets)
     if mat.is_sparse:
@@ -175,6 +188,11 @@ def stage(product, work, cache, use_cache, release=False):
     (res / 'values').mkdir(parents=True, exist_ok=True)
     (res / 'values/alias_icons.xml').write_bytes(mat.alias_icons_xml_bytes)
     (res / 'values/package_icons.xml').write_bytes(mat.package_icons_xml_bytes)
+    if dynamic_dir.is_dir():
+        from theme_dynamic import stage_apk_dynamic_resources
+        apk_dyn_count = stage_apk_dynamic_resources(dynamic_dir, res)
+        if apk_dyn_count:
+            print(f'生成 APK 原生动态资源 {apk_dyn_count} 组', flush=True)
     grade_state = stage_graded(product, work, use_cache)
     graded = work / 'graded'
     launcher = res / 'mipmap-xxhdpi/ic_launcher.png'
