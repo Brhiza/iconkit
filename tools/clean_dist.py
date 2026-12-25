@@ -41,6 +41,7 @@ def main():
         'toast-gallery.html',
         'toast-color.png',
         '.images-cache.json',
+        '.images-cache-debug.json',
         '.grade-cache.json',
         'series-graded',
         '.series-grade-cache.json',
@@ -48,13 +49,15 @@ def main():
         '.smartisan-norm-cache.json',
     }
     images_cache = dist / '.images-cache.json'
-    if images_cache.is_file() and not images_cache.is_symlink():
-        try:
-            cached_apk = json.loads(images_cache.read_text(encoding='utf-8')).get('apk', '')
-            if isinstance(cached_apk, str) and re.fullmatch(r'[\w.-]+\.apk', cached_apk):
-                keep.add(cached_apk)
-        except (OSError, ValueError, TypeError):
-            pass
+    for cache_name in ('.images-cache.json', '.images-cache-debug.json'):
+        cache_path = dist / cache_name
+        if cache_path.is_file() and not cache_path.is_symlink():
+            try:
+                cached_apk = json.loads(cache_path.read_text(encoding='utf-8')).get('apk', '')
+                if isinstance(cached_apk, str) and re.fullmatch(r'[\w.-]+\.apk', cached_apk):
+                    keep.add(cached_apk)
+            except (OSError, ValueError, TypeError):
+                pass
     if not images_cache.exists():
         legacy_caches = sorted(dist.glob('.images-*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
         if legacy_caches:
