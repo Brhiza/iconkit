@@ -3,10 +3,13 @@ import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+from io import BytesIO
 import os
 from pathlib import Path
 import re
 import sys
+
+from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'framework'))
@@ -18,11 +21,21 @@ from product import Product
 
 assets = root / 'assets'
 png = root / 'res/drawable-nodpi'
+MIN_SMARTISAN_MAX_ALPHA = 245
 
 
 def require(cond, message=''):
     if not cond:
         raise ValueError(message or '目录校验失败')
+
+
+def check_smartisan_opacity(data: bytes, ref: str):
+    with Image.open(BytesIO(data)) as im:
+        max_alpha = im.convert('RGBA').getchannel('A').getextrema()[1]
+    require(
+        max_alpha >= MIN_SMARTISAN_MAX_ALPHA,
+        f'原版图整体半透明发灰（最高不透明度 {max_alpha} < {MIN_SMARTISAN_MAX_ALPHA}）: {ref}',
+    )
 
 
 def main():
@@ -152,11 +165,17 @@ def main():
         require(used_firmware == firmware.keys(), '存在未使用的固件来源')
 
         all_originals = set(official.values()) | set(alternatives.values())
-        for key in all_originals:
-            data = (assets / 'smartisan' / (key + '.png')).read_bytes()
-            require(key == 's_' + hashlib.md5(data).hexdigest(), f'原图 MD5 不匹配: {key}')
         smartisan_files = {f.stem for f in (assets / 'smartisan').glob('*.png')}
         require(all_originals | {row[4] for row in supplement} == smartisan_files, 'assets/smartisan 含多余或缺失原图')
+
+        def verify_smartisan_file(key):
+            data = (assets / 'smartisan' / (key + '.png')).read_bytes()
+            if key in all_originals:
+                require(key == 's_' + hashlib.md5(data).hexdigest(), f'原图 MD5 不匹配: {key}')
+            check_smartisan_opacity(data, key)
+
+        with ThreadPoolExecutor(min(os.cpu_count() or 4, 12)) as pool:
+            list(pool.map(verify_smartisan_file, sorted(smartisan_files)))
 
     # Clean up legacy duplicated alias PNGs.
     for k in bases:
