@@ -86,6 +86,11 @@ final class ThemeExport implements ThemeArchive.Renderer {
     private final Canvas reusableCanvas;
     private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Rect iconArea;
+    private final File tmpDir;
+    private File dynamicFontFile;
+    private Typeface dynamicTypeface;
+    private boolean dynamicTypefaceLoaded;
+    private ThemeArchive.DynamicMeta dynamicMeta;
     private final ExecutorService renderPool;
     private final ThreadLocal<WorkerScratch> workerScratch;
     private final List<Bitmap> workerBitmaps=Collections.synchronizedList(new ArrayList<>());
@@ -103,12 +108,13 @@ final class ThemeExport implements ThemeArchive.Renderer {
     }
 
     private ThemeExport(PackMapping.Labels labels,ZipFile source,IconTone.Profile tone,
-                        Consumer<String> progress,ThemeArchive.Format format,AtomicBoolean cancelled) {
+                        Consumer<String> progress,ThemeArchive.Format format,AtomicBoolean cancelled,File tmpDir) {
         catalog=new PackWriter(labels);
         this.source=source;
         this.tone=tone;
         this.progress=progress;
         this.cancelled=cancelled;
+        this.tmpDir=tmpDir;
         size=format.canvas();
         inset=format.inset();
         reusable=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
@@ -144,6 +150,11 @@ final class ThemeExport implements ThemeArchive.Renderer {
             workerBitmaps.clear();
         }
         reusable.recycle();
+        if(dynamicFontFile!=null) {
+            dynamicFontFile.delete();
+            dynamicFontFile=null;
+        }
+        dynamicTypeface=null;
         encodedCache.clear();
         batchCache.clear();
     }
@@ -304,7 +315,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
         boolean saved=false;
         ThemeExport export=null;
         try(ZipFile source=new ZipFile(app.getApplicationInfo().sourceDir)) {
-            export=new ThemeExport(labels,source,tone,progress,format,cancelled);
+            export=new ThemeExport(labels,source,tone,progress,format,cancelled,tmpDir);
             PackMapping rules=export.catalog.prepare(source,useOriginals,seriesOverrides,choices,visible,LocalIcons.directory(app),export.local);
             Map<String,String> resolved=rules.themeEntries(deviceOnly?visible:null,format.supportsActivityNames(),conflicts);
             Set<String> installedPackages=null;
@@ -581,6 +592,114 @@ final class ThemeExport implements ThemeArchive.Renderer {
                 while((n=in.read(buf))!=-1) raw.write(buf,0,n);
                 return raw.toByteArray();
             }
+        }
+    }
+
+    @Override public byte[] readDynamicFont() throws IOException {
+        synchronized(source) {
+            java.util.zip.ZipEntry entry=source.getEntry("assets/dynamic/digits.ttf");
+            if(entry==null) return null;
+            try(InputStream in=source.getInputStream(entry)) {
+                ByteArrayOutputStream raw=new ByteArrayOutputStream(8192);
+                byte[] buf=new byte[4096];
+                int n;
+                while((n=in.read(buf))!=-1) raw.write(buf,0,n);
+                return raw.toByteArray();
+            }
+        }
+    }
+
+    private static int parseColorInt(String argbHex, int fallback) {
+        if(argbHex==null || argbHex.isEmpty()) return fallback;
+        try { return Color.parseColor(argbHex); } catch(IllegalArgumentException ignored) { return fallback; }
+    }
+
+    private Typeface loadDynamicTypeface() throws IOException {
+        if(dynamicTypefaceLoaded) return dynamicTypeface;
+        dynamicTypefaceLoaded=true;
+        byte[] fontBytes=readDynamicFont();
+        if(fontBytes==null || fontBytes.length==0) return null;
+        dynamicFontFile=tmpDir==null
+                ? File.createTempFile("toast-digits-",".ttf")
+                : File.createTempFile("toast-digits-",".ttf",tmpDir);
+        try(FileOutputStream fos=new FileOutputStream(dynamicFontFile)) {
+            fos.write(fontBytes);
+        }
+        dynamicTypeface=Typeface.createFromFile(dynamicFontFile);
+        return dynamicTypeface;
+    }
+
+    @Override public boolean renderStyledCalendarDay(int day,int targetSize,int targetInset,OutputStream out) throws IOException {
+        checkCancel(cancelled);
+        Typeface tf=loadDynamicTypeface();
+        if(tf==null) return false;
+        if(dynamicMeta==null) dynamicMeta=ThemeArchive.DynamicMeta.parse(readDynamicMeta());
+        ThemeArchive.DynamicMeta m=dynamicMeta;
+        byte[] bgBytes;
+        synchronized(source) {
+            java.util.zip.ZipEntry entry=source.getEntry("assets/dynamic/calendar_bg.png");
+            if(entry==null) return false;
+            try(InputStream in=source.getInputStream(entry)) {
+                ByteArrayOutputStream bufOut=new ByteArrayOutputStream(16384);
+                byte[] buf=new byte[16384];
+                int n;
+                while((n=in.read(buf))!=-1) bufOut.write(buf,0,n);
+                bgBytes=bufOut.toByteArray();
+            }
+        }
+        Bitmap bg=BitmapFactory.decodeByteArray(bgBytes,0,bgBytes.length);
+        if(bg==null) return false;
+        Bitmap canvasBmp=Bitmap.createBitmap(targetSize,targetSize,Bitmap.Config.ARGB_8888);
+        try {
+            Canvas c=new Canvas(canvasBmp);
+            int flags=m.calendarAntiAlias?(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG):0;
+            Paint imgPaint=new Paint(flags);
+            Rect dst=new Rect(targetInset,targetInset,targetSize-targetInset,targetSize-targetInset);
+            c.drawBitmap(bg,null,new RectF(dst),imgPaint);
+
+            String text=Integer.toString(day);
+            float side=dst.width();
+            float cx=dst.left+side*m.calendarDateX;
+            float cy=dst.top+side*m.calendarDateY;
+            float textPx=Math.max(8f,side*m.calendarDateSize);
+
+            Paint tp=new Paint(m.calendarAntiAlias?(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG):0);
+            tp.setTypeface(tf);
+            tp.setTextSize(textPx);
+            tp.setTextAlign(Paint.Align.LEFT);
+            Rect bounds=new Rect();
+            tp.getTextBounds(text,0,text.length(),bounds);
+            float tx=cx-bounds.exactCenterX();
+            float ty=cy-bounds.exactCenterY();
+
+            c.save();
+            if(Math.abs(m.calendarDateRotate)>0.05f) {
+                c.rotate(-m.calendarDateRotate,cx,cy);
+            }
+            int shadowCol=parseColorInt(m.calendarDateShadowColor,0);
+            if(Color.alpha(shadowCol)>0 && Math.abs(m.calendarDateShadowDy)>0.001f) {
+                tp.setStyle(Paint.Style.FILL);
+                tp.setColor(shadowCol);
+                c.drawText(text,tx,ty+side*m.calendarDateShadowDy,tp);
+            }
+            int strokeCol=parseColorInt(m.calendarDateStrokeColor,0);
+            float strokeW=side*m.calendarDateStrokeWidth;
+            if(Color.alpha(strokeCol)>0 && strokeW>0.2f) {
+                tp.setStyle(Paint.Style.STROKE);
+                tp.setStrokeWidth(strokeW*2f);
+                tp.setStrokeJoin(Paint.Join.ROUND);
+                tp.setColor(strokeCol);
+                c.drawText(text,tx,ty,tp);
+            }
+            tp.setStyle(Paint.Style.FILL);
+            tp.setColor(parseColorInt(m.calendarDateColor,0xff222222));
+            c.drawText(text,tx,ty,tp);
+            c.restore();
+
+            return canvasBmp.compress(Bitmap.CompressFormat.PNG,100,out);
+        } finally {
+            bg.recycle();
+            canvasBmp.recycle();
         }
     }
 
