@@ -407,8 +407,8 @@ def _weather_manifest(meta: dict, has_font: bool = False) -> bytes:
     pill_xml = ""
     pill_fill = meta.get("weatherPillFill", "")
     if pill_fill:
-        pill_h = max(30, text_size + 12)
-        pill_w = max(58, int(round(text_size * 2.55)))
+        pill_h = max(36, text_size + 14)
+        pill_w = max(74, int(round(text_size * 3.0)))
         rad = _fmt_float(max(0.0, float(meta["weatherPillRadius"])))
         border = meta.get("weatherPillBorder") or "#00000000"
         bw = _fmt_float(max(0.0, float(meta["weatherPillBorderWidth"])))
