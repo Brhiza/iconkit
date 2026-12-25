@@ -18,6 +18,9 @@ except ImportError:
 
 PREFIX = 'res/drawable-nodpi-v4/'
 WEBP_QUALITY = 92
+WEBP_METHOD_RELEASE = 6
+WEBP_METHOD_DEBUG = 4
+WEBP_METHOD = WEBP_METHOD_RELEASE
 MAX_RGB_RMS = 10.0
 MAX_ALPHA_RMS = 1.0
 
@@ -44,7 +47,7 @@ def quality_ok(original, result):
     return max(ImageStat.Stat(ImageChops.difference(c1, c2)).rms) <= MAX_RGB_RMS
 
 
-def pack(source, output, cache=None, apk_prefix=PREFIX, quality=WEBP_QUALITY):
+def pack(source, output, cache=None, apk_prefix=PREFIX, quality=WEBP_QUALITY, method=WEBP_METHOD):
     if not features.check('webp'):
         raise RuntimeError('请安装支持 WebP 的 Pillow')
     output.mkdir(parents=True, exist_ok=True)
@@ -66,7 +69,7 @@ def pack(source, output, cache=None, apk_prefix=PREFIX, quality=WEBP_QUALITY):
                 with Image.open(BytesIO(raw)) as im:
                     rgba = im.convert('RGBA')
                     encoded = BytesIO()
-                    rgba.save(encoded, 'WEBP', lossless=False, quality=quality, method=6)
+                    rgba.save(encoded, 'WEBP', lossless=False, quality=quality, method=method)
                     if encoded.tell() < len(raw):
                         encoded.seek(0)
                         with Image.open(encoded) as result:
@@ -111,7 +114,7 @@ def pack(source, output, cache=None, apk_prefix=PREFIX, quality=WEBP_QUALITY):
     with ThreadPoolExecutor(workers) as pool:
         stats = list(pool.map(encode_with_progress, images))
     count = len(stats) - stats.count(0)
-    print(f'WebP(q={quality}) {count} 枚，保留 PNG {len(images) - count} 枚，复用 {stats.count(2)} 枚', flush=True)
+    print(f'WebP(q={quality}, m={method}) {count} 枚，保留 PNG {len(images) - count} 枚，复用 {stats.count(2)} 枚', flush=True)
     return stats.count(2)
 
 
