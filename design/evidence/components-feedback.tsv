@@ -4127,3 +4127,113 @@ app_top_ktwo_twoagent_46ad2b	top.ktwo.twoagent.tricore	com.openminis.app.MainAct
 app_wuxianyun_download_ead266	wuxianyun.download.com	io.dcloud.PandoraEntry	反馈 3.3.0（maildec25c 新增适配）
 app_xyz_akimlc_fontkit_1f40a9	xyz.akimlc.fontkit	xyz.akimlc.fontkit.MainActivity	反馈 2.1.0（maildec25c 新增适配）
 app_xyz_jmir_tachiyomi_ce9a84	xyz.jmir.tachiyomi.mi	eu.kanade.tachiyomi.ui.main.MainActivity	反馈 0.18.1.2（maildec25c 新增适配）
+app_kuwo_kwmusiccar	cn.kuwo.kwmusiccar	cn.kuwo.kwmusiccar.ui.WelcomeActivity	反馈 7.7.4.21（maildec25d 可补入口复用）
+app_aurora_cleanup	com.aurora.cleanup	com.aurora.cleanup.launcher.CLASSIC	反馈 Aurora（maildec25d 可补入口复用）
+icondd7cdd81	com.byd.aeri.caranywhere	com.byd.aeri.splash.module_splash.activity.DynastyLaunchActivity	反馈 9.18.1（maildec25d 可补入口复用）
+toast_feedback_dongman	com.shizi.tool.p3	com.yy.myuko.app.MainActivityTinker	反馈 1.0.0（maildec25d 可补入口复用）
+toast_root_sukisu_nova	com.sukisu.nova	com.sukisu.nova.ui.pfzetlargkdActivityAliasDefaultStatic	反馈 v3.0.1（maildec25d 可补入口复用）
+os_secretshoot	com.weixikeji.secretshoot.googleV2	com.tencent.a.SetupInfoActivity	反馈 4.4.2（maildec25d 可补入口复用）
+os_secretshoot	com.weixikeji.secretshoot.googleV2	com.weixikeji.secretshoot.ReplaceCompass	反馈 4.4.2（maildec25d 可补入口复用）
+app_songe_gkdx	li.songe.gkdx	li.gkd.app.MainActivity	反馈 1.6.1（maildec25d 可补入口复用）
+iconaa77b09f	org.gushiwen.gushiwen	local.z.androidshared.flutter_stuff.FlutterMainActivity	反馈 4.2.5（maildec25d 可补入口复用）
+icona26ae181	org.yuanlue.poetry	org.yuanlue.poetry.activity.GuideActivity	反馈 5.2.8（maildec25d 可补入口复用）
+toast_vivo18_ucampus	cn.unipus.ucampus.student	cn.unipus.ucampus.student.activity.SplashActivity	反馈 3.0.1.5（maildec25d 复用 toast_vivo18_ucampus）
+iconeec1d0f5	com.immomo.young	com.immomo.momo.android.activity.WelcomeActivity	反馈 9.2.6.22_fast（maildec25d 复用 iconeec1d0f5）
+app_tencent_timeroot_d0663b	com.kpgc.timerroot	com.kpgc.timerroot.MainActivity	反馈 1.89（maildec25d 复用 app_tencent_timeroot_d0663b）
+app_maxmpz_audioplayer_dc9b12	com.maxmpz.audioplayer.unlock	com.maxmpz.audioplayer.unlock.LauncherRedirectorActivity	反馈 build-310（maildec25d 复用 app_maxmpz_audioplayer_dc9b12）
+z_emby	com.mb.android.tg	com.mb.android.MainActivity	反馈 3.2.32-17.41（maildec25d 复用 z_emby）
+app_socfreqcap_prism_e597eb	com.mess1on.socfreqcap	com.mess1on.socfreqcap.MainActivity	反馈 V2.6 Beta4（maildec25d 复用 app_socfreqcap_prism_e597eb）
+toast_feedback_ncat	com.ncatC200000V260705.T155858	com.salmon.film.main.ui.SplashActivity	反馈 3.5.0（maildec25d 复用 toast_feedback_ncat）
+app_noctuasoftware_stellar_c000ac	com.noctuasoftware.stellarium_free	com.stellariumlabs.stellarium.mobile.StellariumFree	反馈 1.17.0（maildec25d 复用 app_noctuasoftware_stellar_c000ac）
+app_yingwen_photographer_9fe8a1	com.planitphoto.planitlive	com.planitphoto.planitlive.MainActivity	反馈 1.1.7（maildec25d 复用 app_yingwen_photographer_9fe8a1）
+icon02049216	com.taou.maimai.play	com.taou.maimai.MainActivity	反馈 6.7.22（maildec25d 复用 icon02049216）
+app_yenaly_han1meviewer_2e32e1	com.yenaly.han1meviewer.ech	com.yenaly.han1meviewer.LauncherAliasDefault	反馈 1.5.7-release+26120616（maildec25d 复用 app_yenaly_han1meviewer_2e32e1）
+app_yingwen_photographer_9fe8a1	com.yingwen.photographertools	com.yingwen.photographertools.MainActivity	反馈 12.0.2（maildec25d 复用 app_yingwen_photographer_9fe8a1）
+app_yingwen_photographer_9fe8a1	com.yingwen.photographertoolsall	com.yingwen.photographertoolsall.MainActivity	反馈 10.6.3（maildec25d 复用 app_yingwen_photographer_9fe8a1）
+app_yuanwofei_cardemulator_a4f5fd	com.yuanwofei.cardemulator	com.yuanwofei.cardemulator.MainActivity	反馈 9.1.8（maildec25d 复用 app_yuanwofei_cardemulator_a4f5fd）
+icone913221f	dev.weather.oneplus	dev.weather.oneplus.WeatherActivity	反馈 18.0.0.27-normal（maildec25d 复用 icone913221f）
+app_atxs_lgdv_lkmv_vcbb_e92848	gytr.rnvh.ocjd.wrsp	com.one.cucumber.ui.StartActivity	反馈 5.0.0（maildec25d 复用 app_atxs_lgdv_lkmv_vcbb_e92848）
+app_huaan_fund_acts_336592	cn.com.huaan.fund.acts	cn.com.huaan.fund.acts.loading.SplashActivity	反馈 5.1.6（maildec25d 新增适配）
+app_garymb_ygomobile_2e9847	cn.garymb.ygomobile.CN	cn.garymb.ygomobile.ui.activities.LogoActivity	反馈 3.12.8（maildec25d 新增适配）
+app_mageneutility_d7491c	cn.mageneutility	com.magene.utility.MainActivity	反馈 2.17.9（maildec25d 新增适配）
+app_apkvision_apps_d2ba50	com.apkvision.apps	com.apkvision.apps.MainActivity	反馈 1.0.29（maildec25d 新增适配）
+app_auvfun_3a2cc6	com.auvfun	com.qingsong.anime.SplashActivity	反馈 2.2.2（maildec25d 新增适配）
+app_bicycle_sigeyi_49d313	com.bicycle.sigeyi	com.harth.sgy_flutter.MainActivity	反馈 7.0.1（maildec25d 新增适配）
+app_binniu_c70c94	com.binniu	com.binniu.ui.activity.SplashActivity	反馈 2.4.34（maildec25d 新增适配）
+app_bochk_aos_17e908	com.bochk.app.aos	com.bochk.main.Default	反馈 7.6.0（maildec25d 新增适配）
+app_boshijj_b37505	com.boshijj	com.boserafund.android.activity.FlashActivity	反馈 8.9.14（maildec25d 新增适配）
+app_chinaamc_mainactivit_3ceb7c	com.chinaamc.MainActivityAMC	com.chinaamc.MainActivityAMC.SplashActivity	反馈 7.0.3（maildec25d 新增适配）
+app_content_magnetsearch_32ee67	com.content.magnetsearch	com.content.magnetsearch.ui.SplashActivity	反馈 1.2.104（maildec25d 新增适配）
+app_csii_tianjin_mobileb_c624ef	com.csii.tianjin.mobilebank	com.csii.tianjin.mobilebank.SplashActivity2	反馈 8.3.3（maildec25d 新增适配）
+app_devexperts_tdmobile_de21cd	com.devexperts.tdmobile.platform.android.thinkorswim	com.devexperts.tdmobile.android.ui.StartupActivity	反馈 124.0（maildec25d 新增适配）
+app_dl_dacheng_583c3e	com.dl.dacheng	com.dl.dacheng.phone.splash.SplashActivity	反馈 5.3.04（maildec25d 新增适配）
+app_ekkorr_endlessfronti_b2b2cb	com.ekkorr.endlessfrontier.global	com.ekkorr.endlessfrontier.global.AIRAppEntry	反馈 4.1.7（maildec25d 新增适配）
+app_envdetector_398f0c	com.envdetector	com.envdetector.MainActivity	反馈 1.2.3（maildec25d 新增适配）
+app_example_friendeck_41fcaf	com.example.friendeck	com.example.friendeck.MainActivity	反馈 1.0.0（maildec25d 新增适配）
+app_extreamsd_usbaudiopl_f7722c	com.extreamsd.usbaudioplayerpro	com.extreamsd.usbaudioplayershared.ScreenSlidePagerActivity	反馈 7.1.3.7（maildec25d 新增适配）
+app_google_apps_location_08cc88	com.google.android.apps.location.gps.gnsslogger	com.google.android.apps.location.gps.gnsslogger.MainActivity	反馈 v3.1.1.3（maildec25d 新增适配）
+app_hctforgf_gff_a79d6c	com.hctforgf.gff	com.hctforgf.gff.main.splash.LoadingActivity	反馈 9.3.0（maildec25d 新增适配）
+app_igpsport_igpsportand_4978a1	com.igpsport.igpsportandroid	com.igpsport.globalapp.activity.v3.SplashActivity	反馈 8.10.00（maildec25d 新增适配）
+app_jin10_6fa8db	com.jin10	com.jin10.lgd.splash.SplashActivity	反馈 6.55.1（maildec25d 新增适配）
+app_jls_lcmall_ui_4366f1	com.jls.lcmall.ui	io.dcloud.PandoraEntry	反馈 68.0.0（maildec25d 新增适配）
+app_kafei_kafeiapp_b52e73	com.kafei.kafeiapp	com.kafei.kafeiapp.MainActivity	反馈 1.0.1（maildec25d 新增适配）
+app_kevinzhow_kanaorigin_87275a	com.kevinzhow.kanaoriginlite	com.kevinzhow.kanaoriginlite.HomeTab	反馈 1.6.14（maildec25d 新增适配）
+app_kqkd_sgjm_az_b399bc	com.kqkd.sgjm.az	com.dream.sunshine.MainActivity	反馈 6.0.7（maildec25d 新增适配）
+app_lcstore_04248b	com.lcstore.app	com.lcstore.app.MainActivity	反馈 2.1.1（maildec25d 新增适配）
+app_leicamoments_4b653e	com.leicamoments.app	com.leicamoments.app.MainActivity	反馈 1.4.0（maildec25d 新增适配）
+app_linkease_easyexplore_f74332	com.linkease.easyexplorer	com.jiajia.cloud.ui.activity.SplashActivity	反馈 3.5.3（maildec25d 新增适配）
+app_logansoft_zcbao_a7e95d	com.logansoft.zcbao	com.logansoft.zcbao.activity.LauncherActivity	反馈 8.8.1（maildec25d 新增适配）
+app_lumiunited_aqarahome_02371c	com.lumiunited.aqarahome	com.lumiunited.aqara.main.SplashActivity	反馈 6.4.2（maildec25d 新增适配）
+app_lunage_gnss_ebccbd	com.lunage.gnss	com.lunage.gnss.MainActivity	反馈 0.4.61-dev（maildec25d 新增适配）
+app_meiya_ge_5a02c1	com.meiya.app.ge	io.dcloud.PandoraEntry	反馈 4.7.01（maildec25d 新增适配）
+app_miaoyww_nons_3bd898	com.miaoyww.nons	com.miaoyww.nons.MainActivity	反馈 1.12.10（maildec25d 新增适配）
+app_muse_mroot_0406cf	com.muse.Mroot	com.dsh.pd2454root.MainActivity	反馈 2.0（maildec25d 新增适配）
+app_neave_zoomearth_0ddbc4	com.neave.zoomearth	com.neave.zoomearth.MainActivity	反馈 6.3.3（maildec25d 新增适配）
+app_nextdoordeveloper_mi_a7a48a	com.nextdoordeveloper.miperf.miperf	com.nextdoordeveloper.miperf.miperf.MainActivity	反馈 1.0（maildec25d 新增适配）
+app_oakever_arrows_018ee6	com.oakever.arrows	com.beatles.unity.delegate.unity.DelegateActivity	反馈 1.44.0（maildec25d 新增适配）
+app_onelap_bls_dear_ffa306	com.onelap.bls.dear	com.onelap.bls.dear.activity.riding_splash.SplashActivity	反馈 3.9.1（maildec25d 新增适配）
+app_pro_yiqiso_74a664	com.pro.yiqiso	com.tencent.a.SetupInfoActivity	反馈 1.0.2（maildec25d 新增适配）
+app_qnap_qumagie_cc47e0	com.qnap.mobile.qumagie	com.qnap.mobile.qumagie.QuMagieEntry	反馈 2.11.1.1130（maildec25d 新增适配）
+app_qnap_qnapauthenticat_c1eb03	com.qnap.qnapauthenticator	com.qnap.qnapauthenticator.InitialSplash	反馈 1.3.7.1109（maildec25d 新增适配）
+app_qt_604c98	com.qt.app	io.dcloud.uniappxv.UniAppActivity	反馈 3.1.2（maildec25d 新增适配）
+app_riduck_9b325c	com.riduck.app	com.ble.MainActivity	反馈 2.0.4（maildec25d 新增适配）
+app_runrpa_cungu_8aa3f3	com.runrpa.cungu	com.runrpa.cungu.MainActivity	反馈 1.15.1（maildec25d 新增适配）
+app_sankuai_meituan_ente_3fd9e1	com.sankuai.meituan.enterprise	com.sankuai.meituan.enterprise.page.MtEnterpriseWelcomeActivity	反馈 1.14.1（maildec25d 新增适配）
+app_sbmatch_notifiymer_994c20	com.sbmatch.notifiymer	com.sbmatch.notifiymer.ui.SplashActivity	反馈 6.3.12（maildec25d 新增适配）
+app_schwab_e37f48	com.schwab.mobile	com.schwab.mobile.activity.SplashScreenActivity	反馈 16.11.0.61（maildec25d 新增适配）
+app_sgrggfs_gfffbayhe_061c4e	com.sgrggfs.gfffbayhe	com.hgacg.hgacg.MainActivity	反馈 Ver.3.1（maildec25d 新增适配）
+app_shimano_etubeproject_7b5136	com.shimano.etubeprojectmobile.droid.phone	com.shimano.etubeproject.presentation.main.MainActivity	反馈 5.4.8（maildec25d 新增适配）
+app_szjlc_7898ef	com.szjlc.mobile	io.dcloud.PandoraEntry	反馈 1.61.0（maildec25d 新增适配）
+app_talk_casually_24b088	com.talk.casually	com.talk.casually.SplashActivity	反馈 2.3.6（maildec25d 新增适配）
+app_tencent_mymedinfo_1c8389	com.tencent.mymedinfo	com.tencent.mymedinfo.MainActivity	反馈 2.15.5.77（maildec25d 新增适配）
+app_tencent_tmgp_nba_98e8b7	com.tencent.tmgp.NBA	com.tencent.gcloud.msdk.core.policy.MSDKPolicyActivity	反馈 1.63.741（maildec25d 新增适配）
+app_uipt85gc5lp_gmvjinn6_6230b6	com.uipt85gc5lp.gmvjinn6b	com.xapk.app.template.MainActivity	反馈 9.8.23（maildec25d 新增适配）
+app_valvesoftware_steam_15aed2	com.valvesoftware.android.steam.friendsui	com.valvesoftware.android.steam.friendsui.MainActivity	反馈 1.1（maildec25d 新增适配）
+app_verisign_mvip_main_656249	com.verisign.mvip.main	com.verisign.mvip.main.MainActivity	反馈 5.2.2（maildec25d 新增适配）
+app_video_wx_t1_52666c	com.video.wx.t1	com.banquanxiac	反馈 11.8（maildec25d 新增适配）
+app_wakdev_wdnfc_3904be	com.wakdev.wdnfc	com.wakdev.nfctools.free.views.MainActivityFree	反馈 9.9（maildec25d 新增适配）
+app_wisedu_cpdaily_njnu_4cc05b	com.wisedu.cpdaily.njnu	com.wisorg.wisedu.login.WelcomeActivity	反馈 10.1.2（maildec25d 新增适配）
+app_wo_voice2_6cd481	com.wo.voice2	com.wo.voice2.MainActivity	反馈 4.7.0（maildec25d 新增适配）
+app_workledger_e4a10b	com.workledger.app	com.workledger.app.MainActivity	反馈 1.1.3（maildec25d 新增适配）
+app_zcbl_bjjj_driving_d38568	com.zcbl.bjjj_driving	io.dcloud.PandoraEntry	反馈 3.6.12（maildec25d 新增适配）
+app_zencore_companion_7d39b2	com.zencore.companion	com.zencore.companion.MainActivity	反馈 1.2.9（maildec25d 新增适配）
+app_zhongan_insurance_864262	com.zhongan.insurance	com.zhongan.insurance.ui.activity.AppStartActivity	反馈 5.0.3（maildec25d 新增适配）
+app_zhongheschool_online_3e8358	com.zhongheschool.online	com.zhongheschool.online.RequestUserPremissKotlin	反馈 5.2.5（maildec25d 新增适配）
+app_zhumaonline_exercise_6d4bd8	com.zhumaonline.exercise	com.zhongheschool.live.RequestUserPremissKotlin	反馈 8.3.8（maildec25d 新增适配）
+app_dev_nxnative_peanuts_2856bf	dev.nxnative.android.peanuts	dev.nxnative.android.MainActivity	反馈 0.2.2.1（maildec25d 新增适配）
+app_io_dcloud_h5d4ec138_ec489c	io.dcloud.H5D4EC138	io.dcloud.PandoraEntry	反馈 8.2.2（maildec25d 新增适配）
+app_io_github_mangi_a98f73	io.github.mangi.eta	io.github.mangi.eta.ui.MainActivity	反馈 4.0.2（maildec25d 新增适配）
+app_io_github_sds100_b9974c	io.github.sds100.keymapper	io.github.sds100.keymapper.MainActivity	反馈 4.7.3-foss（maildec25d 新增适配）
+app_io_github_tomorisuki_79277d	io.github.tomorisuki2333.fakelocation	io.github.aeroloc.xposed.MainActivity	反馈 1.0.5.2（maildec25d 新增适配）
+app_me_asuka_bdsdemon_335908	me.asuka.bdsdemon	me.asuka.bdsdemon.GpsTestActivity	反馈 1.0.6（maildec25d 新增适配）
+app_me_fengmlo_qbremotef_8615e4	me.fengmlo.qbRemoteFree	me.fengmlo.qb_remote.MainActivity	反馈 1.8.0（maildec25d 新增适配）
+app_me_kavishdevar_libre_23b90f	me.kavishdevar.librepods	me.kavishdevar.librepods.MainActivity	反馈 1.0.4（maildec25d 新增适配）
+app_chromium_webapk_ae63_8c59c1	org.chromium.webapk.ae636fa64692df7f3_v2	org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity	反馈 2（maildec25d 新增适配）
+app_intoorbit_spectrum_454b7c	org.intoorbit.spectrum	org.intoorbit.spectrum.SpectrumActivity	反馈 1.1.2（maildec25d 新增适配）
+app_nx2a_t010062e01fe0c0_e63171	org.nx2a.t010062e01fe0c000	android.app.NativeActivity	反馈 1.2.1（maildec25d 新增适配）
+app_nx2a_zeldatearsofthe_f8ec06	org.nx2a.zeldatearsofthekingdom	android.app.NativeActivity	反馈 1.4.3（maildec25d 新增适配）
+app_pro_cubox_androidapp_1b68d1	pro.cubox.androidapp	pro.cubox.androidapp.ui.splash.SplashActivity	反馈 8.1.6（maildec25d 新增适配）
+app_ua_streamsoft_pingto_36e780	ua.com.streamsoft.pingtools	org.pingtools.app.MainActivity	反馈 5.0.501 Free（maildec25d 新增适配）
+app_right_5f6d0a	www.right.com.cn	com.venter.shellapp.MainActivity	反馈 1.0.1（maildec25d 新增适配）
+app_xkqvmtzjpn_wrfgdlhcs_e08827	xkqvmtzjpn.wrfgdlhcs.pnbxqvtyzm	live.renren.top.app.main.StartActivity	反馈 3.0.0（maildec25d 新增适配）
+app_xyz_re_player_e5c769	xyz.re.player.ex	xyz.re.player.ex.MainActivity	反馈 1.8.9（maildec25d 新增适配）
