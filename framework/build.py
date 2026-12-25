@@ -142,7 +142,7 @@ def stage(product, work, cache, use_cache, release=False):
         for item in sorted(dynamic_dir.iterdir()):
             if not item.is_file() or item.is_symlink():
                 continue
-            if item.suffix.lower() == '.png' or item.name == 'meta.json':
+            if item.suffix.lower() in ('.png', '.ttf') or item.name == 'meta.json':
                 dynamic_out.mkdir(exist_ok=True)
                 shutil.copyfile(item, dynamic_out / item.name)
                 copied_dynamic += 1

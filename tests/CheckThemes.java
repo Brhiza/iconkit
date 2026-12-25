@@ -758,6 +758,66 @@ class CheckThemes {
                 && colorFullInner.containsKey("fancy_icons/ic_launcher_clock/manifest.xml"),
                 "COLOR fancy_icons 缺失");
 
+        // Verify styled digits.ttf font + calendarUseBg override + weather pill XML.
+        byte[] fakeFont = new byte[]{0, 1, 0, 0, 9, 9, 9, 9};
+        byte[] styledMeta = ("{\"calendarUseBg\":true,\"calendarDateColor\":\"#262320\","
+                + "\"weatherTextColor\":\"#262320\",\"weatherPillFill\":\"#F0FBF8F2\","
+                + "\"weatherPillBorder\":\"#C8BEB0\",\"weatherPillBorderWidth\":1.5,\"weatherPillRadius\":16}")
+                .getBytes(StandardCharsets.UTF_8);
+        Set<String> styledSet = new HashSet<>(fullDynSet);
+        styledSet.add("dynamic/digits.ttf");
+        List<Integer> styledDays = new ArrayList<>();
+        ThemeArchive.Renderer styledRenderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException { out.write(new byte[]{1, 2, 3, 4}); }
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{5, 6}); }
+            public boolean hasDynamicAsset(String relPath) {
+                return styledSet.contains(relPath) || relPath.matches("calendar_d([1-9]|[12][0-9]|3[01])");
+            }
+            public byte[] readDynamicMeta() { return styledMeta; }
+            public byte[] readDynamicFont() { return fakeFont; }
+            public boolean renderStyledCalendarDay(int day, int size, int inset, OutputStream out) throws IOException {
+                styledDays.add(day);
+                out.write(new byte[]{9, (byte) day, (byte) size});
+                return true;
+            }
+            public void dynamicAsset(String relPath, int size, int inset, OutputStream out) throws IOException { out.write(new byte[]{7, 8, (byte) size}); }
+        };
+
+        ByteArrayOutputStream mtzStyledOut = new ByteArrayOutputStream();
+        ThemeArchive.Result mtzStyledRes = ThemeArchive.write(mtzStyledOut, ThemeArchive.Format.MTZ, "Styled", "Styled",
+                "Brhiza", "1.0", "16000", sampleIcons, styledRenderer, null, null, true);
+        check(mtzStyledRes.dynamicWritten == 3 && styledDays.size() == 31, "MTZ 定制字体日历应实时合成 31 张");
+        Map<String, byte[]> mtzStyledInner = entries(entries(mtzStyledOut.toByteArray(), "MTZ-STYLED").get("icons"), "MTZ-STYLED:icons");
+        String weatherXml = new String(mtzStyledInner.get("fancy_icons/com.miui.weather2/manifest.xml"), StandardCharsets.UTF_8);
+        check(mtzStyledInner.containsKey("fancy_icons/com.miui.weather2/digits.ttf")
+                && Arrays.equals(mtzStyledInner.get("fancy_icons/com.miui.weather2/digits.ttf"), fakeFont)
+                && weatherXml.contains("fontPath=\"digits.ttf\"")
+                && weatherXml.contains("<Rectangle ")
+                && weatherXml.contains("fillColor=\"#F0FBF8F2\"")
+                && weatherXml.contains("cornerRadius=\"16,16\""),
+                "MTZ 天气定制字体或胶囊 XML 异常: " + weatherXml);
+        check(Arrays.equals(mtzStyledInner.get("fancy_icons/com.android.calendar/calendar_d_25.png"), new byte[]{9, 25, (byte) 182}),
+                "calendarUseBg=true 应覆盖旧版 calendar_d25");
+
+        styledDays.clear();
+        ByteArrayOutputStream hwtStyledOut = new ByteArrayOutputStream();
+        ThemeArchive.write(hwtStyledOut, ThemeArchive.Format.HWT, "Styled", "Styled",
+                "Brhiza", "1.0", "16000", sampleIcons, styledRenderer, null, null, true);
+        Map<String, byte[]> hwtStyledOuter = entries(hwtStyledOut.toByteArray(), "HWT-STYLED");
+        check(!hwtStyledOuter.containsKey("com.huawei.android.launcher") && styledDays.size() == 31,
+                "HWT 定制字体日历应免除 launcher 模块并合成 31 张");
+
+        styledDays.clear();
+        ByteArrayOutputStream itzStyledOut = new ByteArrayOutputStream();
+        ThemeArchive.write(itzStyledOut, ThemeArchive.Format.ITZ, "Styled", "Styled",
+                "Brhiza", "1.0", "16000", sampleIcons, styledRenderer, null, null, true);
+        Map<String, byte[]> itzStyledOuter = entries(itzStyledOut.toByteArray(), "ITZ-STYLED");
+        check(styledDays.size() == 31
+                && itzStyledOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/25.png")
+                && new String(itzStyledOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8)
+                        .contains("<dateimage>true</dateimage>"),
+                "ITZ 定制字体日历应输出 31 张并置 dateimage=true");
+
         System.out.println("主题映射、合规 ZIP 头、完整主题壳、Activity 救回、大小写去重、动态图标与上限校验通过");
     }
 }
