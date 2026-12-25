@@ -423,6 +423,136 @@ public class JavaDynParity {
                     f"Dynamic asset path mismatch for {py_fmt}",
                 )
 
+    def test_python_java_styled_dynamic_parity(self):
+        font_path = Path("/Users/alice/Documents/github/tusi-studio/studio/dynamic_fonts/silkscreen-bold-digits.ttf")
+        if not font_path.is_file():
+            self.skipTest("缺少私有工作室测试字体 silkscreen-bold-digits.ttf")
+        font_bytes = font_path.read_bytes()
+        sample_png_buf = BytesIO()
+        Image.new("RGBA", (64, 64), (220, 232, 244, 255)).save(sample_png_buf, "PNG")
+        sample_png = sample_png_buf.getvalue()
+        fallback_ids = sorted({
+            fb["drawable"]
+            for vdata in theme_vendors.VENDORS.values()
+            for fb in vdata["fallbacks"]
+        })
+        meta_bytes = (
+            b'{"calendarUseBg":true,"calendarAntiAlias":false,"calendarDateColor":"#252328",'
+            b'"weatherTextColor":"#252328","weatherPillFill":"#FFFFFEF9",'
+            b'"weatherPillBorder":"#252328","weatherPillBorderWidth":2,"weatherPillRadius":0}'
+        )
+        appfilter_xml = (
+            '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+            '  <item component="ComponentInfo{com.miui.weather2/com.miui.weather2.ActivityWeatherMain}" drawable="toast_self"/>\n'
+            '</resources>\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            apk_path = tmp_path / "styled_sample.apk"
+            with ZipFile(apk_path, "w") as z:
+                z.writestr("assets/appfilter.xml", appfilter_xml.encode("utf-8"))
+                z.writestr("assets/aliases.tsv", b"")
+                for key in set(fallback_ids) | {"toast_self"}:
+                    z.writestr(f"res/drawable-nodpi-v4/{key}.png", sample_png)
+                for name in ("calendar_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png", "weather_sunny.png"):
+                    z.writestr(f"assets/dynamic/{name}", sample_png)
+                z.writestr("assets/dynamic/digits.ttf", font_bytes)
+                z.writestr("assets/dynamic/meta.json", meta_bytes)
+
+            classes_dir = tmp_path / "classes"
+            classes_dir.mkdir()
+            driver = tmp_path / "JavaStyledParity.java"
+            driver.write_text(
+                '''import iconkit.ThemeArchive;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.util.*;
+import java.util.zip.*;
+import javax.imageio.ImageIO;
+public class JavaStyledParity {
+    public static void main(String[] args) throws Exception {
+        File apkFile = new File(args[0]);
+        File outDir = new File(args[1]);
+        ThemeArchive.Format fmt = ThemeArchive.Format.valueOf(args[2]);
+        Map<String, String> base = new LinkedHashMap<>();
+        base.put("com.miui.weather2", "toast_self");
+        try (ZipFile z = new ZipFile(apkFile)) {
+            LinkedHashMap<String, String> exp = ThemeArchive.expandAliases(fmt, base);
+            File out = new File(outDir, "java_" + args[2].toLowerCase(Locale.ROOT) + "." + fmt.suffix);
+            ThemeArchive.Renderer renderer = new ThemeArchive.Renderer() {
+                @Override public void icon(String key, OutputStream os) throws IOException {
+                    int sz = fmt.canvas();
+                    ImageIO.write(new BufferedImage(sz, sz, BufferedImage.TYPE_INT_ARGB), "png", os);
+                }
+                @Override public void preview(int off, int cols, int rows, int w, int h, boolean png, OutputStream os) throws IOException {
+                    ImageIO.write(new BufferedImage(w, h, png ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB), png ? "png" : "jpg", os);
+                }
+                @Override public boolean hasDynamicAsset(String relPath) {
+                    return z.getEntry("assets/" + relPath) != null;
+                }
+                @Override public byte[] readDynamicMeta() throws IOException {
+                    try (InputStream is = z.getInputStream(z.getEntry("assets/dynamic/meta.json"))) { return is.readAllBytes(); }
+                }
+                @Override public byte[] readDynamicFont() throws IOException {
+                    try (InputStream is = z.getInputStream(z.getEntry("assets/dynamic/digits.ttf"))) { return is.readAllBytes(); }
+                }
+                @Override public boolean renderStyledCalendarDay(int day, int size, int inset, OutputStream os) throws IOException {
+                    ImageIO.write(new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB), "png", os);
+                    return true;
+                }
+                @Override public void dynamicAsset(String relPath, int size, int inset, OutputStream os) throws IOException {
+                    ImageIO.write(new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB), "png", os);
+                }
+            };
+            try (OutputStream os = new FileOutputStream(out)) {
+                ThemeArchive.write(os, fmt, "StyledDyn", "StyledDyn", "Brhiza", "1.0.0", "16000", exp, renderer, outDir, null, true);
+            }
+        }
+    }
+}
+''',
+                encoding="utf-8",
+            )
+            subprocess.run(
+                ["javac", "--release", "11", "-encoding", "UTF-8", "-d", classes_dir,
+                 *(ROOT / "framework/src/iconkit").glob("*.java"), driver],
+                check=True,
+            )
+            for py_fmt, java_fmt in (("mtz", "MTZ"), ("hwt", "HWT"), ("hnt", "HNT"), ("itz", "ITZ")):
+                py_out = tmp_path / f"py_styled.{py_fmt}"
+                subprocess.run(
+                    [sys.executable, str(ROOT / "framework/export_themes.py"),
+                     str(apk_path), str(py_out),
+                     "--title", "StyledDyn", "--version", "1.0.0", "--author", "Brhiza", "--dynamic-icons"],
+                    check=True, capture_output=True,
+                )
+                subprocess.run(
+                    ["java", "-ea", "-cp", str(classes_dir), "JavaStyledParity",
+                     str(apk_path), str(tmp_path), java_fmt],
+                    check=True,
+                )
+                java_out = tmp_path / f"java_{java_fmt.lower()}.{py_fmt}"
+                py_rep = audit_themes.audit_theme(py_out, fmt=py_fmt)
+                java_rep = audit_themes.audit_theme(java_out, fmt=py_fmt)
+                self.assertTrue(py_rep["ok"], f"py {py_fmt}: {py_rep['errors']}")
+                self.assertTrue(java_rep["ok"], f"java {java_fmt}: {java_rep['errors']}")
+                if py_fmt == "mtz":
+                    with ZipFile(py_out) as pz, ZipFile(java_out) as jz:
+                        with ZipFile(BytesIO(pz.read("icons"))) as pi, ZipFile(BytesIO(jz.read("icons"))) as ji:
+                            self.assertEqual(
+                                pi.read("fancy_icons/com.miui.weather2/manifest.xml"),
+                                ji.read("fancy_icons/com.miui.weather2/manifest.xml"),
+                            )
+                            self.assertEqual(
+                                pi.read("fancy_icons/com.miui.weather2/digits.ttf"),
+                                ji.read("fancy_icons/com.miui.weather2/digits.ttf"),
+                            )
+                elif py_fmt in ("hwt", "hnt"):
+                    launcher = "com.hihonor.android.launcher" if py_fmt == "hnt" else "com.huawei.android.launcher"
+                    with ZipFile(py_out) as pz, ZipFile(java_out) as jz:
+                        self.assertNotIn(launcher, pz.namelist())
+                        self.assertNotIn(launcher, jz.namelist())
+
 
 if __name__ == "__main__":
     unittest.main()
