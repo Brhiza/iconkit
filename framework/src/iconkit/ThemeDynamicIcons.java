@@ -315,8 +315,8 @@ final class ThemeDynamicIcons {
         String fontAttr = hasFont ? " fontPath=\"digits.ttf\"" : "";
         StringBuilder pill = new StringBuilder();
         if (meta.weatherPillFill != null && !meta.weatherPillFill.isEmpty()) {
-            int pillH = Math.max(30, textSize + 12);
-            int pillW = Math.max(58, Math.round(textSize * 2.55f));
+            int pillH = Math.max(36, textSize + 14);
+            int pillW = Math.max(74, Math.round(textSize * 3.0f));
             String rad = fmtFloat(Math.max(0f, meta.weatherPillRadius));
             String border = (meta.weatherPillBorder == null || meta.weatherPillBorder.isEmpty())
                     ? "#00000000" : meta.weatherPillBorder;
