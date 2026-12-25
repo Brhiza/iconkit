@@ -19,6 +19,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 from PIL import Image, ImageDraw
 
 try:
+    import theme_dynamic as _theme_dynamic
     from theme_vendors import (
         DEFAULT_COLOR_EDITOR_VERSION,
         ENGINE_VERSION,
@@ -30,6 +31,7 @@ try:
         vendor_fallbacks as _vendor_fallbacks,
     )
 except ImportError:
+    from . import theme_dynamic as _theme_dynamic
     from .theme_vendors import (
         DEFAULT_COLOR_EDITOR_VERSION,
         ENGINE_VERSION,
@@ -43,22 +45,7 @@ except ImportError:
 
 EDITOR_VERSION_RE = re.compile(r"[0-9]{4,6}")
 VALID_NAME = re.compile(r"[A-Za-z0-9_$]+(?:\.[A-Za-z0-9_$]+)*")
-MIUI_TRANSFORM_CONFIG = (
-    '<?xml version="1.0" encoding="UTF-8"?>\n'
-    "<IconTransform>\n"
-    '  <Config name="SupportLayerIcon" value="false"/>\n'
-    '  <Config name="UseDynamicIcon" value="false"/>\n'
-    '  <Config name="ConfigIconMask" value="M100 63.2218C100 73.8128 100 79.1083 98.1974 84.809C95.9321 91.0327 91.0295 95.9353 84.8058 98.2006C79.7827 99.7891 75.0686 99.9776 66.7731 100H50H33.2269C24.9314 99.9776 20.2173 99.7891 15.1942 98.2006C8.97051 95.9353 4.06795 91.0327 1.80256 84.809C0 79.1083 0 73.8128 0 63.2218V50V36.7782C0 26.1872 0 20.8917 1.80256 15.191C4.06795 8.96731 8.97051 4.06474 15.1942 1.79936C20.2173 0.210897 24.9314 0.0224359 33.2269 0H50H66.7731C75.0686 0.0224359 79.7827 0.210897 84.8058 1.79936C91.0295 4.06474 95.9321 8.96731 98.1974 15.191C100 20.8917 100 26.1872 100 36.7782V50V63.2218Z"/>\n'
-    "  <PointsMapping>\n"
-    '    <Point fromX="0.0" fromY="0.0" toX="9.0" toY="9.0"/>\n'
-    '    <Point fromX="0.0" fromY="90.0" toX="9.0" toY="81.0"/>\n'
-    '    <Point fromX="90.0" fromY="90.0" toX="81.0" toY="81.0"/>\n'
-    '    <Point fromX="90.0" fromY="0.0" toX="81.0" toY="9.0"/>\n'
-    "  </PointsMapping>\n"
-    '  <OverridedIrregularContentWidth value="54dp"/>\n'
-    '  <OverridedIrregularContentHeight value="54dp"/>\n'
-    "</IconTransform>\n"
-).encode("utf-8")
+MIUI_TRANSFORM_CONFIG = _theme_dynamic.miui_transform_config(False)
 EMPTY_ZIP = b"PK\x05\x06" + b"\x00" * 18
 FORMATS = {
     key: {
@@ -760,7 +747,7 @@ def collect_samples(apk: ZipFile, entries: dict[str, str], size: int, inset: int
 
 
 def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fmt: str,
-                style, max_icons: int, reserve_bytes: int = 0):
+                style, max_icons: int, reserve_bytes: int = 0, use_dynamic: bool = False):
     prefix, size, inset = dimensions(fmt, style)
     rows = []
     seen_lower: set[str] = set()
@@ -845,7 +832,7 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
         if not archive.put_bytes("allApps.xml", xml_bytes, deflate=True):
             raise ValueError("ColorOS allApps.xml 写入失败，超出容量上限")
     elif fmt in ("mtz", "magisk"):
-        if not archive.put_bytes("transform_config.xml", MIUI_TRANSFORM_CONFIG, deflate=True):
+        if not archive.put_bytes("transform_config.xml", _theme_dynamic.miui_transform_config(use_dynamic), deflate=True):
             raise ValueError("transform_config.xml 写入失败，超出容量上限")
     return rows, written
 
@@ -978,6 +965,10 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
             if fmt in ("mtz", "magisk"):
                 tc = ET.fromstring(icons.read("transform_config.xml"))
                 assert tc.tag == "IconTransform", f"transform_config.xml 根节点异常: {tc.tag}"
+                has_fancy = any(n.startswith("fancy_icons/") and not n.endswith("/") for n in icons.namelist())
+                use_dyn = next((c.attrib.get("value") for c in tc.findall("Config") if c.attrib.get("name") == "UseDynamicIcon"), None)
+                if use_dyn is not None:
+                    assert use_dyn == ("true" if has_fancy else "false"), f"UseDynamicIcon={use_dyn} 与 fancy_icons 不一致"
         for sample_name in (png_names[0], png_names[-1]):
             with Image.open(BytesIO(icons.read(sample_name))) as im:
                 assert im.format == "PNG" and im.size == (size, size) and im.mode == "RGBA"
@@ -999,6 +990,7 @@ def main():
     parser.add_argument("--ui", default="15", help="指定 MTZ 的 uiVersion，默认 15")
     parser.add_argument("--color-editor", default=DEFAULT_COLOR_EDITOR_VERSION, help="指定 ColorOS EditorVersion（对应 ro.oplus.theme.version），默认 16000")
     parser.add_argument("--max-icons", type=int, help="覆盖厂商默认图标上限")
+    parser.add_argument("--dynamic-icons", action="store_true", help="按 APK 内置动态素材（日历 / 时钟 / 天气）写出动态图标")
     parser.add_argument("--magisk", action="store_true", help="输出 Magisk / KernelSU / APatch 模块（.zip）")
     vivo = parser.add_mutually_exclusive_group()
     vivo.add_argument("--vivo-style", action="store_true", default=None, help="ITZ 或 Magisk 320 px，每边预留 34 px")
@@ -1107,17 +1099,24 @@ def main():
                     outer.put_bytes("thumb/thumb_0.png", full_png)
                     outer.put_bytes("thumbnail.png", render_grid(samples, 0, 3, 4, 540, 720, "PNG"))
 
+            dynamic_groups = 0
             if cfg["nested"]:
+                if args.dynamic_icons and fmt in ("hwt", "hnt"):
+                    _theme_dynamic.write_launcher_module(apk, outer, fmt, Path(folder), CompliantZip)
                 remaining = None if cfg["max_bytes"] is None else max(0, cfg["max_bytes"] - outer.estimated_size - 4096)
                 reserve = min(2 * MIB, 65536 + len(entries) * 128) if fmt == "theme" else 4096 if fmt == "mtz" else 0
                 module = Path(folder) / "icons"
                 with CompliantZip(module, max_bytes=remaining) as inner:
-                    rows, written = write_icons(apk, entries, inner, fmt, args.vivo_style, max_icons, reserve)
+                    if args.dynamic_icons:
+                        dynamic_groups = _theme_dynamic.write_inner_dynamic(apk, inner, fmt, args.vivo_style)
+                    rows, written = write_icons(apk, entries, inner, fmt, args.vivo_style, max_icons, reserve, dynamic_groups > 0)
                 if not written:
                     raise ValueError("没有可导出的图标")
                 if not outer.put_file("icons", module):
                     raise ValueError("导出主题包超出厂商容量上限")
             else:
+                if args.dynamic_icons and fmt == "itz":
+                    dynamic_groups = _theme_dynamic.write_vivo_dynamic(apk, outer, size, inset)
                 rows, written = write_icons(apk, entries, outer, fmt, args.vivo_style, max_icons)
                 if not written:
                     raise ValueError("没有可导出的图标")
@@ -1132,7 +1131,8 @@ def main():
         size_mib = target.stat().st_size / MIB
         omitted = sum(1 for _, st, _ in all_rows if st == "超限省略")
         case_skip = sum(1 for _, st, _ in all_rows if st == "大小写重名跳过")
-        print(f"{target} ({size_mib:.1f} MiB) 已写入 {count} 枚图标，多图跳过 {len(skipped_rows)}，大小写去重 {case_skip}，超限省略 {omitted}")
+        dyn_text = f"，动态组 {dynamic_groups}" if dynamic_groups else ""
+        print(f"{target} ({size_mib:.1f} MiB) 已写入 {count} 枚图标{dyn_text}，多图跳过 {len(skipped_rows)}，大小写去重 {case_skip}，超限省略 {omitted}")
 
 
 if __name__ == "__main__":

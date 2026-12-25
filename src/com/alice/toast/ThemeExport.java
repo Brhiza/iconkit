@@ -16,6 +16,59 @@ import java.util.zip.ZipFile;
 
 /** One export snapshot. Resolve the same catalog and choices as the APK writer. */
 final class ThemeExport implements ThemeArchive.Renderer {
+    static final class DynamicSupport {
+        static final DynamicSupport NONE = new DynamicSupport(false, false, false);
+        final boolean hasCalendar;
+        final boolean hasClock;
+        final boolean hasWeather;
+
+        DynamicSupport(boolean hasCalendar, boolean hasClock, boolean hasWeather) {
+            this.hasCalendar = hasCalendar;
+            this.hasClock = hasClock;
+            this.hasWeather = hasWeather;
+        }
+
+        boolean hasAny() {
+            return hasCalendar || hasClock || hasWeather;
+        }
+
+        String summary() {
+            if (!hasAny()) return "当前包暂未内置动态素材，开启后待素材上线自动生效";
+            List<String> items = new ArrayList<>(3);
+            if (hasCalendar) items.add("动态日历");
+            if (hasClock) items.add("动态时钟");
+            if (hasWeather) items.add("动态天气");
+            String suffix = items.size() < 3 ? "（其余素材补齐后自动生效）" : "";
+            return "当前包已就绪：" + String.join(" / ", items) + suffix;
+        }
+    }
+
+    private static boolean hasApkDrawable(ZipFile z, String id) {
+        return z.getEntry("res/drawable-nodpi-v4/" + id + ".webp") != null
+                || z.getEntry("res/drawable-nodpi-v4/" + id + ".png") != null;
+    }
+
+    static DynamicSupport detectDynamicSupport(Context app) {
+        try (ZipFile z = new ZipFile(app.getApplicationInfo().sourceDir)) {
+            boolean allSprites = true;
+            for (int day = 1; day <= 31; day++) {
+                if (!hasApkDrawable(z, "calendar_d" + day)) {
+                    allSprites = false;
+                    break;
+                }
+            }
+            boolean hasCalendar = allSprites || z.getEntry("assets/dynamic/calendar_bg.png") != null;
+            boolean hasClock = z.getEntry("assets/dynamic/clock_dial.png") != null
+                    && z.getEntry("assets/dynamic/clock_hour.png") != null
+                    && z.getEntry("assets/dynamic/clock_minute.png") != null;
+            boolean hasWeather = z.getEntry("assets/dynamic/weather_bg.png") != null
+                    || z.getEntry("assets/dynamic/weather_sunny.png") != null;
+            return new DynamicSupport(hasCalendar, hasClock, hasWeather);
+        } catch (IOException ignored) {
+            return DynamicSupport.NONE;
+        }
+    }
+
     private static final int PNG_CACHE_LIMIT=16*1024*1024;
     private final PackWriter catalog;
     private final Map<String,File> local=new HashMap<>();
@@ -224,6 +277,13 @@ final class ThemeExport implements ThemeArchive.Renderer {
     static String save(Context app,Uri uri,ThemeArchive.Format format,boolean deviceOnly,
                        boolean originals,Map<String,String> seriesOverrides,Map<String,String> choices,
                        IconTone.Profile tone,Consumer<String> progress,AtomicBoolean cancelled) throws Exception {
+        return save(app,uri,format,deviceOnly,originals,seriesOverrides,choices,tone,false,progress,cancelled);
+    }
+
+    static String save(Context app,Uri uri,ThemeArchive.Format format,boolean deviceOnly,
+                       boolean originals,Map<String,String> seriesOverrides,Map<String,String> choices,
+                       IconTone.Profile tone,boolean includeDynamicIcons,
+                       Consumer<String> progress,AtomicBoolean cancelled) throws Exception {
         if(format==ThemeArchive.Format.MAGISK && isVivoDevice()) format=ThemeArchive.Format.MAGISK_VIVO;
         boolean useOriginals=Product.SMARTISAN && originals;
         Map<String,String> safeChoices=new LinkedHashMap<>();
@@ -289,13 +349,16 @@ final class ThemeExport implements ThemeArchive.Renderer {
                 try(OutputStream buffered=new BufferedOutputStream(rawOut,131072)) {
                     stats=ThemeArchive.write(buffered,format,title,asciiTitle,"Brhiza",version,
                             editorVersion,icons,export,tmpDir,
-                            ()->cancelled!=null && cancelled.get());
+                            ()->cancelled!=null && cancelled.get(),includeDynamicIcons);
                 }
             }
             checkCancel(cancelled);
             saved=true;
             String sizeText=String.format(Locale.ROOT,"%.1f MiB",stats.bytes/(1024.0*1024.0));
             StringBuilder result=new StringBuilder("已写入 "+stats.written+" 个图标（"+sizeText+"）· ."+format.suffix);
+            if(stats.dynamicWritten>0) {
+                result.append("（含 ").append(stats.dynamicWritten).append(" 组动态图标）");
+            }
             if(stats.limitSkipped>0) {
                 result.append("\n已按厂商单包上限优先打包本机应用，省略了 ").append(stats.limitSkipped).append(" 枚未安装图标。");
             }
@@ -495,6 +558,111 @@ final class ThemeExport implements ThemeArchive.Renderer {
             if(!page.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,png?100:90,out))
                 throw new IOException("预览图写入失败");
         } finally { page.recycle(); }
+    }
+
+    @Override public boolean hasDynamicAsset(String relPath) {
+        if(relPath==null || relPath.isEmpty()) return false;
+        synchronized(source) {
+            if(relPath.startsWith("dynamic/")) {
+                return source.getEntry("assets/"+relPath)!=null;
+            }
+            return hasApkDrawable(source,relPath);
+        }
+    }
+
+    @Override public byte[] readDynamicMeta() throws IOException {
+        synchronized(source) {
+            java.util.zip.ZipEntry entry=source.getEntry("assets/dynamic/meta.json");
+            if(entry==null) return null;
+            try(InputStream in=source.getInputStream(entry)) {
+                ByteArrayOutputStream raw=new ByteArrayOutputStream(1024);
+                byte[] buf=new byte[1024];
+                int n;
+                while((n=in.read(buf))!=-1) raw.write(buf,0,n);
+                return raw.toByteArray();
+            }
+        }
+    }
+
+    @Override public void dynamicAsset(String relPath,int targetSize,int targetInset,OutputStream out) throws IOException {
+        dynamicAsset(relPath,targetSize,targetInset,0,out);
+    }
+
+    @Override public void dynamicAsset(String relPath,int targetSize,int targetInset,int rotateDegrees,OutputStream out) throws IOException {
+        checkCancel(cancelled);
+        Bitmap canvasBmp=Bitmap.createBitmap(targetSize,targetSize,Bitmap.Config.ARGB_8888);
+        try {
+            Canvas c=new Canvas(canvasBmp);
+            if(rotateDegrees!=0) {
+                c.rotate(rotateDegrees,targetSize/2f,targetSize/2f);
+            }
+            Paint p=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+            Rect dst=new Rect(targetInset,targetInset,targetSize-targetInset,targetSize-targetInset);
+            if(relPath.startsWith("dynamic/")) {
+                byte[] rawBytes;
+                synchronized(source) {
+                    java.util.zip.ZipEntry entry=source.getEntry("assets/"+relPath);
+                    if(entry==null) throw new IOException("缺少动态图标素材："+relPath);
+                    try(InputStream in=source.getInputStream(entry)) {
+                        ByteArrayOutputStream bufOut=new ByteArrayOutputStream(16384);
+                        byte[] buf=new byte[16384];
+                        int n;
+                        while((n=in.read(buf))!=-1) bufOut.write(buf,0,n);
+                        rawBytes=bufOut.toByteArray();
+                    }
+                }
+                Bitmap raw=BitmapFactory.decodeByteArray(rawBytes,0,rawBytes.length);
+                if(raw==null) throw new IOException("动态图标素材损坏："+relPath);
+                try {
+                    // Keep dynamic PNG layers (especially rotating clock hands and digit sprites) on a clean transparent canvas.
+                    c.drawBitmap(raw,null,new RectF(dst),p);
+                } finally {
+                    raw.recycle();
+                }
+            } else {
+                byte[] rawBytes;
+                synchronized(source) {
+                    String webp="res/drawable-nodpi-v4/"+relPath+".webp";
+                    String png="res/drawable-nodpi-v4/"+relPath+".png";
+                    java.util.zip.ZipEntry entry=source.getEntry(webp);
+                    if(entry==null) entry=source.getEntry(png);
+                    if(entry==null) throw new IOException("缺少动态日历图标："+relPath);
+                    try(InputStream in=source.getInputStream(entry)) {
+                        ByteArrayOutputStream bufOut=new ByteArrayOutputStream(16384);
+                        byte[] buf=new byte[16384];
+                        int n;
+                        while((n=in.read(buf))!=-1) bufOut.write(buf,0,n);
+                        rawBytes=bufOut.toByteArray();
+                    }
+                }
+                Bitmap raw=BitmapFactory.decodeByteArray(rawBytes,0,rawBytes.length);
+                if(raw==null) throw new IOException("动态日历图标损坏："+relPath);
+                try {
+                    IconTone active=tone==null?null:tone.resolve("t/"+relPath);
+                    IconBackdrop bg=tone==null?null:tone.resolveBackdrop("t/"+relPath);
+                    if(bg!=null || (active!=null && active.hasPixelEffect())) {
+                        IconBackdrop.drawForegroundOnBackdrop(c,new RectF(dst),raw,active,bg,p);
+                    } else {
+                        p.setColorFilter(active==null?null:active.filter);
+                        float scale=Math.min((float)dst.width()/raw.getWidth(),(float)dst.height()/raw.getHeight());
+                        if(active!=null) scale*=active.scaleFactor();
+                        float hw=raw.getWidth()*scale/2f, hh=raw.getHeight()*scale/2f;
+                        c.save();
+                        c.clipRect(dst);
+                        c.drawBitmap(raw,null,new RectF(dst.centerX()-hw,dst.centerY()-hh,
+                                dst.centerX()+hw,dst.centerY()+hh),p);
+                        c.restore();
+                    }
+                } finally {
+                    raw.recycle();
+                }
+            }
+            if(!canvasBmp.compress(Bitmap.CompressFormat.PNG,100,out)) {
+                throw new IOException("动态图标写入失败");
+            }
+        } finally {
+            canvasBmp.recycle();
+        }
     }
 
     @Override public void wallpaper(int w,int h,boolean lock,boolean png,OutputStream out) throws IOException {
