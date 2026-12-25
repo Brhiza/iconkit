@@ -113,9 +113,11 @@ class ThemeParityTest(unittest.TestCase):
             driver = tmp_path / "JavaExportParity.java"
             driver.write_text(
                 '''import iconkit.ThemeArchive;
+import java.awt.image.BufferedImage;
 import java.io.*;
 import java.util.*;
 import java.util.zip.*;
+import javax.imageio.ImageIO;
 public class JavaExportParity {
     public static void main(String[] args) throws Exception {
         File apkFile = new File(args[0]);
@@ -143,9 +145,15 @@ public class JavaExportParity {
             File out = new File(outDir, "java_" + fmtName.toLowerCase(Locale.ROOT) + "." + fmt.suffix);
             ThemeArchive.Renderer renderer = new ThemeArchive.Renderer() {
                 @Override public void icon(String key, OutputStream os) throws IOException {
-                    try (InputStream is = z.getInputStream(z.getEntry("res/drawable-nodpi-v4/" + key + ".png"))) {
-                        is.transferTo(os);
-                    }
+                    BufferedImage src;
+                    try (InputStream is = z.getInputStream(z.getEntry("res/drawable-nodpi-v4/" + key + ".png"))) { src = ImageIO.read(is); }
+                    int sz = fmt.canvas();
+                    int ins = fmt.inset();
+                    BufferedImage dst = new BufferedImage(sz, sz, BufferedImage.TYPE_INT_ARGB);
+                    java.awt.Graphics2D g = dst.createGraphics();
+                    g.drawImage(src, ins, ins, sz - 2 * ins, sz - 2 * ins, null);
+                    g.dispose();
+                    ImageIO.write(dst, "png", os);
                 }
                 @Override public void preview(int off, int cols, int rows, int w, int h, boolean png, OutputStream os) throws IOException {
                     java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(
@@ -232,6 +240,182 @@ public class JavaExportParity {
                 if py_fmt == "theme":
                     self.assertEqual(py_report["metrics"]["unique_pngs"], java_report["metrics"]["unique_pngs"])
                     self.assertLess(py_report["metrics"]["unique_pngs"], py_report["metrics"]["icons"])
+
+    def test_python_java_dynamic_export_parity_and_audit(self):
+        sample_png_buf = BytesIO()
+        Image.new("RGBA", (64, 64), (80, 160, 220, 255)).save(sample_png_buf, "PNG")
+        sample_png = sample_png_buf.getvalue()
+        fallback_ids = sorted({
+            fb["drawable"]
+            for vdata in theme_vendors.VENDORS.values()
+            for fb in vdata["fallbacks"]
+        })
+        dyn_assets = [
+            "calendar_bg.png", "calendar_bg_dark.png",
+            "clock_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png", "clock_second.png",
+            "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_rain.png",
+            *(f"calendar_digit_{d}.png" for d in range(10)),
+        ]
+        meta_bytes = b'{"calendarDateColor":"#112233","calendarWeekdayColor":"#D93829","weatherTextColor":"#FAFAFA"}'
+        appfilter_xml = (
+            '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+            '  <item component="ComponentInfo{com.miui.weather2/com.miui.weather2.ActivityWeatherMain}" drawable="icon8ac90cfc"/>\n'
+            '  <item component="ComponentInfo{com.huawei.music/com.huawei.music.Main}" drawable="iconeb4af34d"/>\n'
+            '  <item component="ComponentInfo{com.android.bbkcalculator/com.android.bbkcalculator.Calculator}" drawable="icon3c302a2d"/>\n'
+            '  <item component="ComponentInfo{com.heytap.market/com.heytap.market.Main}" drawable="toast_app_market"/>\n'
+            '  <item component="ComponentInfo{com.demo.app/com.demo.app.Main}" drawable="toast_self"/>\n'
+            '</resources>\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            apk_path = tmp_path / "dyn_sample.apk"
+            with ZipFile(apk_path, "w") as z:
+                z.writestr("assets/appfilter.xml", appfilter_xml.encode("utf-8"))
+                z.writestr("assets/aliases.tsv", b"")
+                for key in set(fallback_ids) | {"toast_self"}:
+                    z.writestr(f"res/drawable-nodpi-v4/{key}.png", sample_png)
+                for name in dyn_assets:
+                    z.writestr(f"assets/dynamic/{name}", sample_png)
+                z.writestr("assets/dynamic/meta.json", meta_bytes)
+
+            classes_dir = tmp_path / "classes"
+            classes_dir.mkdir()
+            driver = tmp_path / "JavaDynParity.java"
+            driver.write_text(
+                '''import iconkit.ThemeArchive;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.util.*;
+import java.util.zip.*;
+import javax.imageio.ImageIO;
+public class JavaDynParity {
+    public static void main(String[] args) throws Exception {
+        File apkFile = new File(args[0]);
+        File outDir = new File(args[1]);
+        ThemeArchive.Format fmt = ThemeArchive.Format.valueOf(args[2]);
+        Map<String, String> base = new LinkedHashMap<>();
+        base.put("com.miui.weather2", "icon8ac90cfc");
+        base.put("com.huawei.music", "iconeb4af34d");
+        base.put("com.android.bbkcalculator", "icon3c302a2d");
+        base.put("com.heytap.market", "toast_app_market");
+        base.put("com.demo.app", "toast_self");
+        try (ZipFile z = new ZipFile(apkFile)) {
+            Set<String> avail = new HashSet<>();
+            Enumeration<? extends ZipEntry> en = z.entries();
+            while (en.hasMoreElements()) {
+                String n = en.nextElement().getName();
+                if (n.startsWith("res/drawable-nodpi-v4/") && n.endsWith(".png")) {
+                    avail.add(n.substring("res/drawable-nodpi-v4/".length(), n.length() - 4));
+                }
+            }
+            LinkedHashMap<String, String> supp = ThemeArchive.supplementSystemSlots(
+                fmt, base, id -> avail.contains(id) ? id : null, null);
+            LinkedHashMap<String, String> exp = ThemeArchive.expandAliases(fmt, supp);
+            File out = new File(outDir, "java_" + args[2].toLowerCase(Locale.ROOT) + "." + fmt.suffix);
+            ThemeArchive.Renderer renderer = new ThemeArchive.Renderer() {
+                @Override public void icon(String key, OutputStream os) throws IOException {
+                    BufferedImage src;
+                    try (InputStream is = z.getInputStream(z.getEntry("res/drawable-nodpi-v4/" + key + ".png"))) { src = ImageIO.read(is); }
+                    int sz = fmt.canvas();
+                    int ins = fmt.inset();
+                    BufferedImage dst = new BufferedImage(sz, sz, BufferedImage.TYPE_INT_ARGB);
+                    java.awt.Graphics2D g = dst.createGraphics();
+                    g.drawImage(src, ins, ins, sz - 2 * ins, sz - 2 * ins, null);
+                    g.dispose();
+                    ImageIO.write(dst, "png", os);
+                }
+                @Override public void preview(int off, int cols, int rows, int w, int h, boolean png, OutputStream os) throws IOException {
+                    BufferedImage img = new BufferedImage(w, h, png ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB);
+                    ImageIO.write(img, png ? "png" : "jpg", os);
+                }
+                @Override public boolean hasDynamicAsset(String relPath) {
+                    if (relPath.startsWith("dynamic/")) return z.getEntry("assets/" + relPath) != null;
+                    return z.getEntry("res/drawable-nodpi-v4/" + relPath + ".png") != null;
+                }
+                @Override public byte[] readDynamicMeta() throws IOException {
+                    ZipEntry e = z.getEntry("assets/dynamic/meta.json");
+                    if (e == null) return null;
+                    try (InputStream is = z.getInputStream(e)) { return is.readAllBytes(); }
+                }
+                @Override public void dynamicAsset(String relPath, int size, int inset, OutputStream os) throws IOException {
+                    String path = relPath.startsWith("dynamic/") ? "assets/" + relPath : "res/drawable-nodpi-v4/" + relPath + ".png";
+                    BufferedImage src;
+                    try (InputStream is = z.getInputStream(z.getEntry(path))) { src = ImageIO.read(is); }
+                    BufferedImage dst = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+                    java.awt.Graphics2D g = dst.createGraphics();
+                    g.drawImage(src, inset, inset, size - 2 * inset, size - 2 * inset, null);
+                    g.dispose();
+                    ImageIO.write(dst, "png", os);
+                }
+            };
+            try (OutputStream os = new FileOutputStream(out)) {
+                ThemeArchive.write(os, fmt, "ToastDyn", "ToastDyn", "Brhiza", "1.0.0", "16000", exp, renderer, outDir, null, true);
+            }
+        }
+    }
+}
+''',
+                encoding="utf-8",
+            )
+            subprocess.run(
+                ["javac", "--release", "11", "-encoding", "UTF-8", "-d", classes_dir,
+                 *(ROOT / "framework/src/iconkit").glob("*.java"), driver],
+                check=True,
+            )
+
+            cases = [
+                ("itz", "ITZ", "py_dyn.itz"),
+                ("mtz", "MTZ", "py_dyn.mtz"),
+                ("hwt", "HWT", "py_dyn.hwt"),
+                ("hnt", "HNT", "py_dyn.hnt"),
+                ("theme", "COLOR", "py_dyn.theme"),
+                ("magisk", "MAGISK", "py_dyn_magisk.zip"),
+            ]
+            for py_fmt, java_fmt, py_name in cases:
+                py_out = tmp_path / py_name
+                subprocess.run(
+                    [sys.executable, str(ROOT / "framework/export_themes.py"),
+                     str(apk_path), str(py_out),
+                     "--title", "ToastDyn", "--version", "1.0.0", "--author", "Brhiza", "--dynamic-icons"],
+                    check=True, capture_output=True,
+                )
+                subprocess.run(
+                    ["java", "-ea", "-cp", str(classes_dir), "JavaDynParity",
+                     str(apk_path), str(tmp_path), java_fmt],
+                    check=True,
+                )
+                java_ext = "zip" if java_fmt == "MAGISK" else py_fmt
+                java_out = tmp_path / f"java_{java_fmt.lower()}.{java_ext}"
+
+                py_report = audit_themes.audit_theme(py_out, fmt=py_fmt)
+                java_report = audit_themes.audit_theme(java_out, fmt=py_fmt)
+                self.assertTrue(py_report["ok"], f"Python {py_fmt} dyn errors: {py_report['errors']}")
+                self.assertEqual(py_report["warnings"], [], f"Python {py_fmt} dyn warnings: {py_report['warnings']}")
+                self.assertTrue(java_report["ok"], f"Java {java_fmt} dyn errors: {java_report['errors']}")
+                self.assertEqual(java_report["warnings"], [], f"Java {java_fmt} dyn warnings: {java_report['warnings']}")
+                self.assertEqual(py_report["metrics"]["dynamic_icons"], java_report["metrics"]["dynamic_icons"])
+
+                def _dyn_paths(archive_path: Path, fmt: str) -> set[str]:
+                    cfg = export_themes.FORMATS[fmt]
+                    with ZipFile(archive_path) as outer:
+                        if cfg["nested"]:
+                            extra = {n for n in outer.namelist() if n.endswith(".android.launcher")}
+                            with ZipFile(BytesIO(outer.read("icons"))) as inner:
+                                dyn = {
+                                    n for n in inner.namelist()
+                                    if not n.endswith("/") and (n.startswith("fancy_icons/") or n.startswith("dynamic_icons/"))
+                                }
+                            return dyn | extra
+                        return {
+                            n for n in outer.namelist()
+                            if not n.endswith("/") and n.startswith("icons/dynamic_icon/")
+                        }
+
+                self.assertEqual(
+                    _dyn_paths(py_out, py_fmt),
+                    _dyn_paths(java_out, py_fmt),
+                    f"Dynamic asset path mismatch for {py_fmt}",
+                )
 
 
 if __name__ == "__main__":

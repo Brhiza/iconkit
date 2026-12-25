@@ -583,6 +583,136 @@ class CheckThemes {
                 && hntBytes.size() <= ThemeArchive.Format.HNT.maxBytes(),
                 "HNT 容量上限截断异常: written=" + byteRes.written + " skipped=" + byteRes.limitSkipped + " bytes=" + hntBytes.size());
 
-        System.out.println("主题映射、合规 ZIP 头、完整主题壳、Activity 救回、大小写去重与上限校验通过");
+        // Verify dynamic icons: disabled emits nothing; enabled without assets safely skips.
+        for (ThemeArchive.Format f : new ThemeArchive.Format[]{
+                ThemeArchive.Format.MTZ, ThemeArchive.Format.HWT, ThemeArchive.Format.HNT,
+                ThemeArchive.Format.ITZ, ThemeArchive.Format.COLOR, ThemeArchive.Format.MAGISK}) {
+            ByteArrayOutputStream offOut = new ByteArrayOutputStream();
+            ThemeArchive.Result offRes = ThemeArchive.write(offOut, f, "DynOff", "DynOff", "Brhiza", "1.0",
+                    "16000", sampleIcons, renderer, null, null, false);
+            check(offRes.dynamicWritten == 0, f + " 禁用动态时不应写入动态组");
+            ByteArrayOutputStream emptyOut = new ByteArrayOutputStream();
+            ThemeArchive.Result emptyRes = ThemeArchive.write(emptyOut, f, "DynEmpty", "DynEmpty", "Brhiza", "1.0",
+                    "16000", sampleIcons, renderer, null, null, true);
+            check(emptyRes.dynamicWritten == 0, f + " 无动态素材时不应写入空动态组");
+            Map<String, byte[]> emptyOuter = entries(emptyOut.toByteArray(), f.name() + ":dyn-empty");
+            Map<String, byte[]> emptyInner = emptyOuter.containsKey("icons")
+                    ? entries(emptyOuter.get("icons"), f.name() + ":dyn-empty-icons") : emptyOuter;
+            check(emptyInner.keySet().stream().noneMatch(k -> k.startsWith("fancy_icons/")
+                    || k.startsWith("dynamic_icons/") || k.startsWith("icons/dynamic_icon/")),
+                    f + " 无动态素材时不应写入空动态目录");
+            if (f == ThemeArchive.Format.MTZ || f == ThemeArchive.Format.MAGISK) {
+                check(new String(emptyInner.get("transform_config.xml"), StandardCharsets.UTF_8)
+                        .contains("UseDynamicIcon\" value=\"false\""), f + " 无动态素材时 UseDynamicIcon 须为 false");
+            }
+        }
+
+        // Verify 31-day calendar sprite mode (already available in toast/sugar/voxel).
+        ThemeArchive.Renderer spriteRenderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException { out.write(new byte[]{1, 2, 3, 4}); }
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{5, 6}); }
+            public boolean hasDynamicAsset(String relPath) { return relPath.matches("calendar_d([1-9]|[12][0-9]|3[01])"); }
+            public void dynamicAsset(String relPath, int size, int inset, OutputStream out) throws IOException { out.write(new byte[]{7, 8, (byte) size}); }
+        };
+        ByteArrayOutputStream mtzSpriteOut = new ByteArrayOutputStream();
+        ThemeArchive.Result mtzSpriteRes = ThemeArchive.write(mtzSpriteOut, ThemeArchive.Format.MTZ, "Sprite", "Sprite",
+                "Brhiza", "1.0", "16000", sampleIcons, spriteRenderer, null, null, true);
+        check(mtzSpriteRes.dynamicWritten == 1, "MTZ 31 天日历应写入 1 组动态图标");
+        Map<String, byte[]> mtzSpriteInner = entries(entries(mtzSpriteOut.toByteArray(), "MTZ-SPR").get("icons"), "MTZ-SPR:icons");
+        check(mtzSpriteInner.containsKey("fancy_icons/com.android.calendar/calendar_d_1.png")
+                && mtzSpriteInner.containsKey("fancy_icons/com.android.calendar/calendar_d_31.png")
+                && mtzSpriteInner.containsKey("fancy_icons/com.android.calendar/manifest.xml")
+                && new String(mtzSpriteInner.get("transform_config.xml"), StandardCharsets.UTF_8)
+                        .contains("UseDynamicIcon\" value=\"true\""),
+                "MTZ 31 天日历动态文件或 UseDynamicIcon 异常");
+
+        ByteArrayOutputStream hntSpriteOut = new ByteArrayOutputStream();
+        ThemeArchive.Result hntSpriteRes = ThemeArchive.write(hntSpriteOut, ThemeArchive.Format.HNT, "Sprite", "Sprite",
+                "Brhiza", "1.0", "16000", sampleIcons, spriteRenderer, null, null, true);
+        check(hntSpriteRes.dynamicWritten == 1, "HNT 31 天日历应写入 1 组动态图标");
+        Map<String, byte[]> hntSpriteOuter = entries(hntSpriteOut.toByteArray(), "HNT-SPR");
+        check(!hntSpriteOuter.containsKey("com.hihonor.android.launcher"), "HNT 31 天日历不应写入 launcher theme.xml");
+        Map<String, byte[]> hntSpriteInner = entries(hntSpriteOuter.get("icons"), "HNT-SPR:icons");
+        check(hntSpriteInner.containsKey("dynamic_icons/com.android.calendar/calendar1.png")
+                && hntSpriteInner.containsKey("dynamic_icons/com.android.calendar/calendar31.png")
+                && !hntSpriteInner.containsKey("dynamic_icons/com.android.calendar/ic_calendar_background.png")
+                && !hntSpriteInner.containsKey("dynamic_icons/com.android.calendar/calendar_background.png"),
+                "HNT 31 天日历须互斥 omit 背景底图");
+
+        // Verify full dynamic assets (calendar_bg + digits + clock + weather + meta.json).
+        Set<String> fullDynSet = new HashSet<>(Arrays.asList(
+                "dynamic/calendar_bg.png", "dynamic/calendar_bg_dark.png",
+                "dynamic/clock_bg.png", "dynamic/clock_dial.png", "dynamic/clock_hour.png",
+                "dynamic/clock_minute.png", "dynamic/clock_second.png",
+                "dynamic/weather_bg.png", "dynamic/weather_sunny.png", "dynamic/weather_rain.png",
+                "dynamic/weather_night_clear.png"
+        ));
+        for (int d = 0; d <= 9; d++) fullDynSet.add("dynamic/calendar_digit_" + d + ".png");
+        byte[] metaJson = "{\"calendarDateColor\":\"#112233\",\"calendarWeekdayColor\":\"#AA445566\",\"weatherTextColor\":\"#F0F0F0\"}"
+                .getBytes(StandardCharsets.UTF_8);
+        ThemeArchive.Renderer fullDynRenderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException { out.write(new byte[]{1, 2, 3, 4}); }
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{5, 6}); }
+            public boolean hasDynamicAsset(String relPath) { return fullDynSet.contains(relPath); }
+            public byte[] readDynamicMeta() { return metaJson; }
+            public void dynamicAsset(String relPath, int size, int inset, OutputStream out) throws IOException { out.write(new byte[]{7, 8, (byte) size, (byte) inset}); }
+        };
+
+        ByteArrayOutputStream mtzFullOut = new ByteArrayOutputStream();
+        ThemeArchive.Result mtzFullRes = ThemeArchive.write(mtzFullOut, ThemeArchive.Format.MTZ, "Full", "Full",
+                "Brhiza", "1.0", "16000", sampleIcons, fullDynRenderer, null, null, true);
+        check(mtzFullRes.dynamicWritten == 3, "MTZ 全套动态应写入 3 组，实际 " + mtzFullRes.dynamicWritten);
+        Map<String, byte[]> mtzFullInner = entries(entries(mtzFullOut.toByteArray(), "MTZ-FULL").get("icons"), "MTZ-FULL:icons");
+        check(mtzFullInner.containsKey("fancy_icons/com.android.calendar/date_0.png")
+                && mtzFullInner.containsKey("fancy_icons/com.android.deskclock/clock_second.png")
+                && mtzFullInner.containsKey("fancy_icons/com.miui.weather2/weather_9.png")
+                && new String(mtzFullInner.get("fancy_icons/com.miui.weather2/manifest.xml"), StandardCharsets.UTF_8)
+                        .contains("#FFF0F0F0"),
+                "MTZ 全套动态条目或 meta 颜色异常");
+
+        ByteArrayOutputStream hwtFullOut = new ByteArrayOutputStream();
+        ThemeArchive.Result hwtFullRes = ThemeArchive.write(hwtFullOut, ThemeArchive.Format.HWT, "Full", "Full",
+                "Brhiza", "1.0", "16000", sampleIcons, fullDynRenderer, null, null, true);
+        check(hwtFullRes.dynamicWritten == 3, "HWT 全套动态应写入 3 组");
+        Map<String, byte[]> hwtFullOuter = entries(hwtFullOut.toByteArray(), "HWT-FULL");
+        Map<String, byte[]> hwtLauncher = entries(hwtFullOuter.get("com.huawei.android.launcher"), "HWT-LAUNCHER");
+        String hwtThemeXml = new String(hwtLauncher.get("theme.xml"), StandardCharsets.UTF_8);
+        check(hwtThemeXml.contains("<hwthemes>") && hwtThemeXml.contains("#FF112233") && hwtThemeXml.contains("#AA445566"),
+                "HWT launcher theme.xml 内容异常: " + hwtThemeXml);
+        Map<String, byte[]> hwtFullInner = entries(hwtFullOuter.get("icons"), "HWT-FULL:icons");
+        check(hwtFullInner.containsKey("dynamic_icons/com.huawei.deskclock/ic_deskclock_dial.png")
+                && hwtFullInner.containsKey("dynamic_icons/com.huawei.android.totemweather/sunny.png")
+                && hwtFullInner.containsKey("dynamic_icons/com.huawei.android.totemweather/rain.png")
+                && hwtFullInner.containsKey("dynamic_icons/com.huawei.android.totemweather/clear-night.png"),
+                "HWT 全套动态文件缺失");
+
+        ByteArrayOutputStream hntFullOut = new ByteArrayOutputStream();
+        ThemeArchive.write(hntFullOut, ThemeArchive.Format.HNT, "Full", "Full",
+                "Brhiza", "1.0", "16000", sampleIcons, fullDynRenderer, null, null, true);
+        Map<String, byte[]> hntLauncher = entries(entries(hntFullOut.toByteArray(), "HNT-FULL").get("com.hihonor.android.launcher"), "HNT-LAUNCHER");
+        check(new String(hntLauncher.get("theme.xml"), StandardCharsets.UTF_8).contains("<resources>")
+                && hntLauncher.containsKey("night/theme.xml"), "HNT launcher 须含 <resources> 与 night/theme.xml");
+
+        ByteArrayOutputStream itzFullOut = new ByteArrayOutputStream();
+        ThemeArchive.Result itzFullRes = ThemeArchive.write(itzFullOut, ThemeArchive.Format.ITZ, "Full", "Full",
+                "Brhiza", "1.0", "16000", sampleIcons, fullDynRenderer, null, null, true);
+        check(itzFullRes.dynamicWritten == 1, "ITZ 动态日历应写入 1 组");
+        Map<String, byte[]> itzFullOuter = entries(itzFullOut.toByteArray(), "ITZ-FULL");
+        check(itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/calendar_bg_1x1_0.png")
+                && itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/calendar_bg_1x1_1.png")
+                && itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/dark/calendar_bg_1x1_0.png")
+                && itzFullOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/dark/calendar_bg_1x1_1.png"),
+                "ITZ 动态日历路径缺失");
+
+        ByteArrayOutputStream colorFullOut = new ByteArrayOutputStream();
+        ThemeArchive.Result colorFullRes = ThemeArchive.write(colorFullOut, ThemeArchive.Format.COLOR, "Full", "Full",
+                "Brhiza", "1.0", "16000", sampleIcons, fullDynRenderer, null, null, true);
+        check(colorFullRes.dynamicWritten == 2, "COLOR 动态日历与时钟应写入 2 组");
+        Map<String, byte[]> colorFullInner = entries(entries(colorFullOut.toByteArray(), "COLOR-FULL").get("icons"), "COLOR-FULL:icons");
+        check(colorFullInner.containsKey("fancy_icons/ic_launcher_calendar/manifest.xml")
+                && colorFullInner.containsKey("fancy_icons/ic_launcher_clock/manifest.xml"),
+                "COLOR fancy_icons 缺失");
+
+        System.out.println("主题映射、合规 ZIP 头、完整主题壳、Activity 救回、大小写去重、动态图标与上限校验通过");
     }
 }

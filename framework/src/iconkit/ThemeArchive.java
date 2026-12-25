@@ -24,21 +24,6 @@ public final class ThemeArchive {
             0x00, 0x00, 0x00, 0x00,
             0x00, 0x00
     };
-    private static final String MIUI_TRANSFORM_CONFIG =
-            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-            + "<IconTransform>\n"
-            + "  <Config name=\"SupportLayerIcon\" value=\"false\"/>\n"
-            + "  <Config name=\"UseDynamicIcon\" value=\"false\"/>\n"
-            + "  <Config name=\"ConfigIconMask\" value=\"M100 63.2218C100 73.8128 100 79.1083 98.1974 84.809C95.9321 91.0327 91.0295 95.9353 84.8058 98.2006C79.7827 99.7891 75.0686 99.9776 66.7731 100H50H33.2269C24.9314 99.9776 20.2173 99.7891 15.1942 98.2006C8.97051 95.9353 4.06795 91.0327 1.80256 84.809C0 79.1083 0 73.8128 0 63.2218V50V36.7782C0 26.1872 0 20.8917 1.80256 15.191C4.06795 8.96731 8.97051 4.06474 15.1942 1.79936C20.2173 0.210897 24.9314 0.0224359 33.2269 0H50H66.7731C75.0686 0.0224359 79.7827 0.210897 84.8058 1.79936C91.0295 4.06474 95.9321 8.96731 98.1974 15.191C100 20.8917 100 26.1872 100 36.7782V50V63.2218Z\"/>\n"
-            + "  <PointsMapping>\n"
-            + "    <Point fromX=\"0.0\" fromY=\"0.0\" toX=\"9.0\" toY=\"9.0\"/>\n"
-            + "    <Point fromX=\"0.0\" fromY=\"90.0\" toX=\"9.0\" toY=\"81.0\"/>\n"
-            + "    <Point fromX=\"90.0\" fromY=\"90.0\" toX=\"81.0\" toY=\"81.0\"/>\n"
-            + "    <Point fromX=\"90.0\" fromY=\"0.0\" toX=\"81.0\" toY=\"9.0\"/>\n"
-            + "  </PointsMapping>\n"
-            + "  <OverridedIrregularContentWidth value=\"54dp\"/>\n"
-            + "  <OverridedIrregularContentHeight value=\"54dp\"/>\n"
-            + "</IconTransform>\n";
     private static final String HUAWEI_UNLOCK =
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
             + "<HWTheme>\n"
@@ -135,6 +120,11 @@ public final class ThemeArchive {
             preview(lock ? 1 : 0, 3, 6, w, h, png, out);
         }
         default void prepareBatch(List<String> keys) throws IOException {}
+        default boolean hasDynamicAsset(String relPath) { return false; }
+        default byte[] readDynamicMeta() throws IOException { return null; }
+        default void dynamicAsset(String relPath, int size, int inset, OutputStream out) throws IOException {
+            throw new IOException("不支持动态图标资源：" + relPath);
+        }
     }
 
     public static final class Result {
@@ -142,12 +132,18 @@ public final class ThemeArchive {
         public final int caseSkipped;
         public final int limitSkipped;
         public final long bytes;
+        public final int dynamicWritten;
 
         Result(int written, int caseSkipped, int limitSkipped, long bytes) {
+            this(written, caseSkipped, limitSkipped, bytes, 0);
+        }
+
+        Result(int written, int caseSkipped, int limitSkipped, long bytes, int dynamicWritten) {
             this.written = written;
             this.caseSkipped = caseSkipped;
             this.limitSkipped = limitSkipped;
             this.bytes = bytes;
+            this.dynamicWritten = dynamicWritten;
         }
     }
 
@@ -677,7 +673,7 @@ public final class ThemeArchive {
 
     private static int[] writeIcons(ThemeZip z, Format format, Map<String, String> icons,
                                     Renderer renderer, long maxArchiveBytes,
-                                    BooleanSupplier cancelled) throws IOException {
+                                    BooleanSupplier cancelled, boolean useDynamicIcon) throws IOException {
         int maxIcons = format.maxIcons();
         long xmlReserve = format == Format.COLOR
                 ? Math.min(2L * MIB, 65536L + icons.size() * 128L)
@@ -733,7 +729,8 @@ public final class ThemeArchive {
         if (format == Format.COLOR) {
             requirePutBytes(z, "allApps.xml", index.append("</iconinfo>\n").toString().getBytes(StandardCharsets.UTF_8), true);
         } else if (format == Format.MTZ || format.magisk()) {
-            requirePutBytes(z, "transform_config.xml", MIUI_TRANSFORM_CONFIG.getBytes(StandardCharsets.UTF_8), true);
+            requirePutBytes(z, "transform_config.xml",
+                    ThemeDynamicIcons.transformConfig(useDynamicIcon).getBytes(StandardCharsets.UTF_8), true);
         }
         return counters;
     }
@@ -767,6 +764,14 @@ public final class ThemeArchive {
     public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
                                String author, String version, String colorEditorVersion, Map<String, String> icons,
                                Renderer renderer, File tempDir, BooleanSupplier cancelled) throws IOException {
+        return write(destination, format, name, asciiTitle, author, version,
+                colorEditorVersion, icons, renderer, tempDir, cancelled, false);
+    }
+
+    public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
+                               String author, String version, String colorEditorVersion, Map<String, String> icons,
+                               Renderer renderer, File tempDir, BooleanSupplier cancelled,
+                               boolean includeDynamicIcons) throws IOException {
         if (icons.isEmpty()) {
             throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
         }
@@ -878,7 +883,11 @@ public final class ThemeArchive {
 
             Map<String, String> effectiveIcons = expandAliases(format, icons);
             int[] stats;
+            int dynamicWritten = 0;
             if (format.nested()) {
+                if (includeDynamicIcons && (format == Format.HWT || format == Format.HNT)) {
+                    ThemeDynamicIcons.writeOuterLauncherModule(outer, format, renderer, tempDir, cancelled);
+                }
                 long remaining = format.maxBytes() == Long.MAX_VALUE
                         ? Long.MAX_VALUE
                         : Math.max(0L, format.maxBytes() - outer.size() - 4096L);
@@ -890,7 +899,12 @@ public final class ThemeArchive {
                 inner.setCancelled(cancelled);
                 try {
                     inner.setLimits(Integer.MAX_VALUE, remaining);
-                    stats = writeIcons(inner, format, effectiveIcons, renderer, remaining, cancelled);
+                    if (includeDynamicIcons) {
+                        ThemeDynamicIcons.Outcome outcome =
+                                ThemeDynamicIcons.writeInnerDynamic(inner, format, renderer, cancelled);
+                        dynamicWritten = outcome.groupsWritten;
+                    }
+                    stats = writeIcons(inner, format, effectiveIcons, renderer, remaining, cancelled, dynamicWritten > 0);
                     if (stats[0] == 0) {
                         throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
                     }
@@ -905,13 +919,16 @@ public final class ThemeArchive {
                     throw new IOException("导出主题包超过厂商单包容量上限，请选择「仅本机应用」重试");
                 }
             } else {
-                stats = writeIcons(outer, format, effectiveIcons, renderer, format.maxBytes(), cancelled);
+                if (includeDynamicIcons && format.vivo()) {
+                    dynamicWritten = ThemeDynamicIcons.writeVivoDynamic(outer, format, renderer, cancelled);
+                }
+                stats = writeIcons(outer, format, effectiveIcons, renderer, format.maxBytes(), cancelled, false);
                 if (stats[0] == 0) {
                     throw new IOException("没有可导出的图标，请手选图标或切换到仅本机应用");
                 }
             }
             outer.finish();
-            return new Result(stats[0], stats[1], stats[2], outer.size());
+            return new Result(stats[0], stats[1], stats[2], outer.size(), dynamicWritten);
         } catch (Throwable t) {
             outer.abort();
             throw t;

@@ -388,6 +388,136 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             for cut in ("icons/com.demo.multi.ContactsActivity.png", "icons/com.miui.gallery.png", "icons/com.coloros.soundrecorder.png"):
                 self.assertNotIn(cut, names)
 
+    def test_dynamic_icons_modes_and_audit_defects(self):
+        # 1. 31-day calendar sprite APK (mirrors existing toast/sugar/voxel)
+        sprite_apk = self.root / "sprite.apk"
+        with ZipFile(self.apk, "r") as src, ZipFile(sprite_apk, "w", compression=ZIP_DEFLATED) as dst:
+            for item in src.infolist():
+                dst.writestr(item, src.read(item.filename))
+            for day in range(1, 32):
+                dst.writestr(f"res/drawable-nodpi-v4/calendar_d{day}.png", _make_png((day * 7 % 255, 100, 180, 255)))
+
+        for fmt_name in ("mtz", "hnt", "theme"):
+            out = self.root / f"sprite_dyn.{fmt_name}"
+            subprocess.run(
+                [sys.executable, str(EXPORT_SCRIPT), str(sprite_apk), str(out),
+                 "--title", "SpriteDyn", "--author", "Brhiza", "--version", "1.0.0", "--dynamic-icons"],
+                check=True, capture_output=True, text=True,
+            )
+            rep = audit_theme(out)
+            self.assertTrue(rep["ok"], f"{fmt_name} sprite errors: {rep['errors']}")
+            self.assertEqual(rep["warnings"], [], f"{fmt_name} sprite warnings: {rep['warnings']}")
+            self.assertEqual(rep["metrics"]["dynamic_icons"], 1)
+            if fmt_name == "hnt":
+                with ZipFile(out) as zf:
+                    self.assertNotIn("com.hihonor.android.launcher", zf.namelist())
+                    with ZipFile(BytesIO(zf.read("icons"))) as inner:
+                        self.assertIn("dynamic_icons/com.android.calendar/calendar31.png", inner.namelist())
+                        self.assertNotIn("dynamic_icons/com.android.calendar/ic_calendar_background.png", inner.namelist())
+
+        # 2. Full dynamic assets APK (calendar_bg + digits + clock + weather + meta.json)
+        full_apk = self.root / "full_dyn.apk"
+        with ZipFile(self.apk, "r") as src, ZipFile(full_apk, "w", compression=ZIP_DEFLATED) as dst:
+            for item in src.infolist():
+                dst.writestr(item, src.read(item.filename))
+            for name in (
+                "calendar_bg.png", "calendar_bg_dark.png",
+                "clock_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png", "clock_second.png",
+                "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_rain.png",
+                *(f"calendar_digit_{d}.png" for d in range(10)),
+            ):
+                dst.writestr(f"assets/dynamic/{name}", _make_png((120, 160, 220, 255)))
+            dst.writestr("assets/dynamic/meta.json", b'{"calendarDateColor":"#112233","weatherTextColor":"#FAFAFA"}')
+
+        expected_groups = {"mtz": 3, "hwt": 3, "hnt": 3, "itz": 1, "theme": 2, "magisk": 3}
+        for fmt_name, exp in expected_groups.items():
+            out_name = "full_dyn_magisk.zip" if fmt_name == "magisk" else f"full_dyn.{fmt_name}"
+            out = self.root / out_name
+            extra = ["--magisk"] if fmt_name == "magisk" else []
+            subprocess.run(
+                [sys.executable, str(EXPORT_SCRIPT), str(full_apk), str(out),
+                 "--title", "FullDyn", "--author", "Brhiza", "--version", "1.0.0", "--dynamic-icons", *extra],
+                check=True, capture_output=True, text=True,
+            )
+            rep = audit_theme(out)
+            self.assertTrue(rep["ok"], f"{fmt_name} full dyn errors: {rep['errors']}")
+            self.assertEqual(rep["warnings"], [], f"{fmt_name} full dyn warnings: {rep['warnings']}")
+            self.assertEqual(rep["metrics"]["dynamic_icons"], exp, f"{fmt_name} dynamic_icons count mismatch")
+
+        # 3. Audit negative cases for dynamic icons
+        # 3a. Empty dynamic_icons/ directory in HNT
+        bad_empty = self.root / "bad_empty_dyn.hnt"
+        def add_empty_dyn(entries):
+            out = []
+            for i, d in entries:
+                if i.filename == "icons":
+                    buf = BytesIO()
+                    with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
+                        for ii in zin.infolist():
+                            zi = ZipInfo(ii.filename, date_time=ii.date_time)
+                            zi.create_system = ii.create_system
+                            zi.compress_type = ii.compress_type
+                            zi.external_attr = ii.external_attr
+                            zi.flag_bits = ii.flag_bits
+                            zout.writestr(zi, zin.read(ii.filename))
+                        di = ZipInfo("dynamic_icons/")
+                        di.create_system = 0
+                        di.external_attr = 0x10
+                        zout.writestr(di, b"")
+                    d = buf.getvalue()
+                out.append((i, d))
+            return out
+        _rewrite_zip(self.outputs["hnt"], bad_empty, add_empty_dyn)
+        self.assertTrue(any("空的动态图标目录" in e for e in audit_theme(bad_empty)["errors"]))
+
+        # 3b. MTZ UseDynamicIcon=false while fancy_icons/ exists
+        bad_flag = self.root / "bad_flag.mtz"
+        def break_flag(entries):
+            out = []
+            for i, d in entries:
+                if i.filename == "icons":
+                    buf = BytesIO()
+                    with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
+                        for ii in zin.infolist():
+                            data = zin.read(ii.filename)
+                            if ii.filename == "transform_config.xml":
+                                data = data.replace(b'UseDynamicIcon" value="true"', b'UseDynamicIcon" value="false"')
+                            zi = ZipInfo(ii.filename, date_time=ii.date_time)
+                            zi.create_system = ii.create_system
+                            zi.compress_type = ii.compress_type
+                            zi.external_attr = ii.external_attr
+                            zi.flag_bits = ii.flag_bits
+                            zout.writestr(zi, data)
+                    d = buf.getvalue()
+                out.append((i, d))
+            return out
+        _rewrite_zip(self.root / "full_dyn.mtz", bad_flag, break_flag)
+        self.assertTrue(any("UseDynamicIcon" in e for e in audit_theme(bad_flag)["errors"]))
+
+        # 3c. Broken manifest.xml inside fancy_icons/
+        bad_manifest = self.root / "bad_manifest.mtz"
+        def break_manifest(entries):
+            out = []
+            for i, d in entries:
+                if i.filename == "icons":
+                    buf = BytesIO()
+                    with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
+                        for ii in zin.infolist():
+                            data = zin.read(ii.filename)
+                            if ii.filename == "fancy_icons/com.android.calendar/manifest.xml":
+                                data = b"<WrongRoot/>"
+                            zi = ZipInfo(ii.filename, date_time=ii.date_time)
+                            zi.create_system = ii.create_system
+                            zi.compress_type = ii.compress_type
+                            zi.external_attr = ii.external_attr
+                            zi.flag_bits = ii.flag_bits
+                            zout.writestr(zi, data)
+                    d = buf.getvalue()
+                out.append((i, d))
+            return out
+        _rewrite_zip(self.root / "full_dyn.mtz", bad_manifest, break_manifest)
+        self.assertTrue(any("manifest.xml" in e for e in audit_theme(bad_manifest)["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()
