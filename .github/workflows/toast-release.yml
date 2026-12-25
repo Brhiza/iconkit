@@ -273,7 +273,7 @@ jobs:
               [str(bt / 'apksigner'), 'verify', '--print-certs', str(apk_path)],
               text=True,
           )
-          m = re.search(r'Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F]+)', cert_out)
+          m = re.search(r'certificate SHA-256 digest:\s*([0-9a-fA-F]+)', cert_out)
           if not m:
               sys.exit('错误：无法从 apksigner 输出提取证书 SHA-256 指纹')
           cert_sha = m.group(1).lower()
