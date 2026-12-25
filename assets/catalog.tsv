@@ -29,11 +29,11 @@ iconf7872952	相机	系统	com.agc.cam com.android.camera com.android.camera2 co
 icon1755db2a	相册	系统	cn.nubia.gallery3d com.android.gallery com.android.gallery3d com.coloros.gallery3d com.evenwell.gallery com.gionee.gallery com.google.android.apps.photos.offline com.htc.albumgp com.lenovo.gallery com.lewa.gallerynew com.meizu.media.gallery com.miui.gallery com.motorola.MotGallery2 com.motorola.cn.gallery com.oneplus.gallery com.sec.android.gallery3d com.simplemobiletools.gallery com.vivo.gallery com.zui.cameragallery com.zui.gallery jp.co.sharp.android.picturemanager org.codeaurora.gallery org.fossify.gallery org.mokee.venus com.hihonor.photos com.huawei.photos com.oppo.gallery3d com.nothing.gallery com.asus.gallery com.miui.mediaviewer org.lineageos.glimpse com.sony.nfx.app.gallery3d	s_26f0efa006cc2a2ef84eecf417e3abe7
 icon1b207903	时钟	系统	cn.nubia.deskclock.preset com.android.BBKClock com.android.alarmclock com.android.deskclock com.coloros.alarmclock com.google.android.deskclock com.sec.android.app.clockpackage com.sec.android.app.clockpackagechina com.smartisanos.clock com.sonyericsson.organizer com.yulong.android.xtime com.zui.deskclock net.oneplus.deskclock org.fossify.clock zte.com.cn.alarmclock com.hihonor.deskclock com.huawei.deskclock com.miui.deskclock com.oneplus.deskclock com.lenovo.deskclock com.motorola.cn.deskclock com.blackshark.deskclock com.asus.deskclock com.android.deskclock.go com.android.deskclock.bb com.android.deskclock2	s_f9035c7c41d78fd6991e375e95c89a21
 icon34b2a969	设置	系统	com.android.settings	s_7f5caee61c626c98198142bcb1e898be
-icon55084832	电话	系统	cn.nubia.contacts com.android.contacts com.android.dialer com.huawei.contacts com.lenovo.ideafriend com.lewa.PIM com.samsung.android.contacts com.sonyericsson.android.socialphonebook com.zui.contacts org.fossify.phone com.hihonor.contacts com.android.incallui com.android.mms com.asus.contacts com.asus.dialer com.huawei.android.dialer com.motorola.dialer com.asus.asusincallui	s_1ef21c449c483ef9ad1cc6a9b89554a5
+icon55084832	电话	系统	cn.nubia.contacts com.android.contacts com.android.dialer com.huawei.contacts com.lenovo.ideafriend com.lewa.PIM com.samsung.android.contacts com.sonyericsson.android.socialphonebook com.zui.contacts org.fossify.phone com.hihonor.contacts com.android.incallui com.android.mms com.asus.contacts com.asus.dialer com.huawei.android.dialer com.motorola.dialer com.asus.asusincallui	s_80802ea4a7b3ade145160e83b6a17d4c
 icon051c2cc1	联系人	系统	cn.nubia.contacts com.android.contacts com.android.mms com.blackberry.contacts com.lenovo.ideafriend com.oneplus.contacts com.samsung.android.contacts com.sonyericsson.android.socialphonebook com.zui.contacts org.fossify.contacts com.samsung.android.app.contacts com.sonymobile.android.contacts com.google.android.contacts com.hihonor.contacts com.huawei.contacts com.android.dialer com.android.htccontacts com.asus.contacts com.motorola.dialer com.sonyericsson.contacts	
-icon7eaca9fc	信息	系统	cn.nubia.mms com.android.messaging com.android.mms com.google.android.apps.messaging com.htc.sense.mms com.lenovo.ideafriend com.oneplus.mms com.samsung.android.messaging com.zui.mms org.fossify.messages com.hihonor.mms com.motorola.messaging com.android.contacts com.android.dialer	s_cd487e9e3f3b54717261bccab0b5bb98
+icon7eaca9fc	信息	系统	cn.nubia.mms com.android.messaging com.android.mms com.google.android.apps.messaging com.htc.sense.mms com.lenovo.ideafriend com.oneplus.mms com.samsung.android.messaging com.zui.mms org.fossify.messages com.hihonor.mms com.motorola.messaging com.android.contacts com.android.dialer	s_c9a13d2d19d5542fdc26a88f89707651
 iconb3978f8a	浏览器	工具	cn.nubia.browser com.android.browser com.browser_llqhz com.heytap.browser com.huawei.browser com.lenovo.browser com.mokee.yubrowser com.sec.android.app.sbrowser com.sec.android.app.sbrowser.beta com.sec.android.app.sbrowser.lite com.vivo.browser com.zui.browser org.cyanogenmod.gello.browser org.lineageos.jelly com.hicloud.browser com.honor.browser com.coloros.browser com.ume.browser.hs com.go.browser com.asus.browser com.nubia.nubrowser	s_24bc2cc56727400df00d465af5956325
-icon10af872e	便签	系统	cn.nubia.notepad.preset com.android.notes com.blackberry.notes com.blackberry.tasks com.coloros.note com.example.android.notepad com.fihtdc.note com.htc.task com.huawei.notepad com.letv.android.note com.mediatek.todos com.meizu.notepaper com.miui.notes com.oneplus.note com.qiku.android.memo com.samsung.android.app.memo com.samsung.android.app.notes com.samsung.android.snote com.simplemobiletools.notes com.simplemobiletools.notes.pro com.sonyericsson.notes com.sonymobile.notes com.vivo.notes com.wingtech.note com.yulong.android.memo com.zui.notes org.fossify.notes com.hihonor.notepad com.meizu.notes com.motorola.cn.notes com.blackshark.note com.asus.supernote com.android.notepads com.motorola.journal com.smartisanos.notes	s_8998a0355aade2c462e8b14971f333b6
+icon10af872e	便签	系统	cn.nubia.notepad.preset com.android.notes com.blackberry.notes com.blackberry.tasks com.coloros.note com.example.android.notepad com.fihtdc.note com.htc.task com.huawei.notepad com.letv.android.note com.mediatek.todos com.meizu.notepaper com.miui.notes com.oneplus.note com.qiku.android.memo com.samsung.android.app.memo com.samsung.android.app.notes com.samsung.android.snote com.simplemobiletools.notes com.simplemobiletools.notes.pro com.sonyericsson.notes com.sonymobile.notes com.vivo.notes com.wingtech.note com.yulong.android.memo com.zui.notes org.fossify.notes com.hihonor.notepad com.meizu.notes com.motorola.cn.notes com.blackshark.note com.asus.supernote com.android.notepads com.motorola.journal com.smartisanos.notes	s_00be622fd69ca8927c8f2a9ef347a3eb
 iconf68411cf	日历	系统	com.google.android.calendar am.sunrise.android.calendar cn.nubia.calendar.preset com.android.calendar com.bbk.calendar com.blackberry.calendar com.coloros.calendar com.htc.calendar com.lenovo.android.calendar com.lenovo.calendar com.oneplus.calendar com.samsung.android.calendar com.simplemobiletools.calendar com.simplemobiletools.calendar.pro com.smartisan.calendar com.sonymobile.calendar com.yulong.android.calendar com.zui.calendar org.fossify.calendar com.hihonor.calendar com.huawei.calendar com.oplus.calendar com.xiaomi.calendar com.oppo.calendar com.motorola.cn.calendar com.motorola.calendar com.blackshark.calendar com.asus.calendar com.android.calendar.go org.lineageos.etar com.lenovo.app.Calendar com.sec.android.app.latin.launcher.calendar com.sony.nfx.app.calendar com.sonyericsson.calendar	s_0e61f4c7bc8868628be51c333f557147
 icone913221f	天气	系统	cn.nubia.weather com.coloros.weather com.coloros.weather2 com.evenwell.weather com.htc.Weather com.huawei.android.totemweather com.huawei.android.totemweatherapp com.hy.weather.mz com.lge.sizechangable.weather com.meizu.flyme.weather com.miui.weather2 com.sec.android.daemonapp com.smartisanos.weather com.sonymobile.xperiaweather com.vivo.weather net.oneplus.weather sina.mobile.tianqitongletv com.hihonor.android.totemweather com.google.android.apps.weather com.zui.weather com.zte.mifavor.weather com.zte.weather com.nothing.weather com.samsung.android.weather app.smartisanweather.revived	s_5d1df4764f8805cefe41ac9c58bb1f8e
 icon8af3ce61	钱包	系统	com.finshell.wallet com.huawei.wallet com.meizu.mznfcpay com.mipay.wallet com.samsung.android.spay com.vivo.wallet com.heytap.wallet com.coloros.wallet com.meizu.flyme.wallet com.motorola.cn.wallet com.zte.wallet com.miui.tsmclient com.smartisanos.wallet	s_10c8ab3f8ff9465ec86c6fc93f7f6720
@@ -79,13 +79,13 @@ os_nn4	闪耀暖暖	游戏	com.papegames.nn4.cn com.papegames.nn4.tw com.papegam
 os_yslzm	以闪亮之名	游戏	com.zulong.yslzm com.tencent.tmgp.yslzm	
 icon56a529ba	手机管家	系统	cn.nubia.security2 com.aliyun.SecurityCenter com.android.spare_parts com.color.safecenter com.coloros.phonemanager com.coloros.safecenter com.huawei.systemmanager com.lenovo.security com.letv.android.supermanager com.meizu.safe com.miui.securitycenter com.oneplus.security com.smartisanos.security com.smartisanos.securitycenter com.zte.heartyservice com.zui.safecenter com.hihonor.systemmanager com.miui.securitymanager com.oplus.phonemanager com.blackshark.phonemanager com.oplus.phonemanagerlite	s_a831b5ffc832dc114ca371cbd4285efe
 icon35b8380b	手机搬家	系统	com.coloros.backuprestore com.sec.android.easyMover com.hihonor.android.clone com.oplus.phoneclone com.oneplus.backuprestore com.hicloud.android.clone com.realme.backuprestore com.motorola.cn.devicemigration com.motorola.motomigrate cuuca.sendfiles.Activity	
-icon61bf6401	游戏中心	游戏	com.smartisanos.gamestore com.asus.gamecenter cn.nubia.neogamecenter	s_fe6d5fa102f42e5d3b50c6ce0fed1c86
-icon12cf3b04	拨号	系统	com.android.contacts com.android.dialer com.google.android.dialer com.oneplus.dialer com.samsung.android.dialer com.sonymobile.android.dialer com.oplus.dialer	s_1ef21c449c483ef9ad1cc6a9b89554a5
+icon61bf6401	游戏中心	游戏	com.smartisanos.gamestore com.asus.gamecenter cn.nubia.neogamecenter	s_32d6362d60413cb12879e8ee5d9dbd64
+icon12cf3b04	拨号	系统	com.android.contacts com.android.dialer com.google.android.dialer com.oneplus.dialer com.samsung.android.dialer com.sonymobile.android.dialer com.oplus.dialer	s_80802ea4a7b3ade145160e83b6a17d4c
 icon0e585423	菜鸟	生活服务	com.cainiao.wireless	s_86ee8e8df443e6dbf85dcfba448e4a52
 icondcbacc97	驾考宝典	出行	com.handsgo.jiakao.android	s_2b0ab1c47403d06cb6f842f06c420acc
 icon9722ce79	健康	运动健康	com.heytap.health com.hihonor.health com.qiku.healthguard com.vivo.exhealth com.zui.zhealthy com.heytap.health.international com.oneplus.health.international	
 icon0b5b5de5	京东金融	金融	com.jd.jrapp	s_010898c197694cb6b5d9cc2d56f3f4ed
-iconc06f9742	魅族软件商店	应用商店	com.meizu.mstore	s_5d954c2dd692371db933272b3da463c7
+iconc06f9742	魅族软件商店	应用商店	com.meizu.mstore	s_1765405f8303d3676bf43569c253a5f6
 icon2e75b84c	语音助手	AI助手	com.heytap.speechassist com.huawei.hiassistantoversea com.huawei.vassistant com.meizu.voiceassistant com.samsung.android.bixby.agent com.vivo.agent com.coloros.speechassist com.lenovo.menu_assistant com.smartisanos.sara	s_1dd982d6872320639ffa06628aaddc93
 icond6dc66e3	携程旅行	出行	ctrip.android.view	s_d96364056def81f73b435aba2acf6da0
 iconeb4af34d	音乐	系统	cn.nubia.music.preset com.android.bbkmusic com.android.mediacenter com.android.music com.banqu.samsung.music com.crdroid.music com.cyanogenmod.eleven com.evenwell.music com.heytap.music com.hihonor.hnmusicplayer com.huawei.music com.lenovo.music com.lewa.player com.lge.music com.meizu.media.music com.miui.player com.miui.playerlite com.oppo.music com.qiku.music com.samsung.android.app.music.chn com.sec.android.app.music com.smartisanos.music com.sonyericsson.music org.fossify.musicplayer com.huawei.music.local com.realme.as.music cn.zte.music org.lineageos.twelve com.asus.music org.lineageos.eleven org.lineageos.gramophone app.smartisanmusic.revived	s_34b1c0d6dce20b685b8563b8e3d26b4d
@@ -501,7 +501,7 @@ icon0792408b	LibChecker	玩机工具	com.absinthe.libchecker
 iconf42174db	桌面搜索	系统	com.samsung.android.app.searchwidget com.vivo.puresearch	s_b3df5fe499bf6cfde8f9bcdcbe1035f0
 icon9f79cdd9	主题商店	个性化	com.bbk.theme com.heytap.themestore com.hihonor.android.thememanager com.huawei.android.thememanager com.meizu.customizecenter com.samsung.android.themestore com.oplus.themestore com.nearme.themestore cn.nubia.thememanager com.zte.beautify com.asus.themeapp	
 icon9dc86c99	主题公园	个性化	com.samsung.android.themedesigner	
-icon83aa8da1	三星应用商店	应用商店	com.sec.android.app.samsungapps	s_5d954c2dd692371db933272b3da463c7
+icon83aa8da1	三星应用商店	应用商店	com.sec.android.app.samsungapps	s_1765405f8303d3676bf43569c253a5f6
 icon382e0767	三星生活助手	生活服务	com.samsung.android.app.sreminder	
 icon4871498d	三星网上商城	购物	com.jv.samsungeshop	
 icon905d533d	三星健康	运动健康	com.sec.android.app.shealth	
@@ -966,7 +966,7 @@ icon17383278	WiFi Master Key Lite	工具	com.snda.lantern.wifilocating
 icon60fdce53	Bingo - 学习与生活神器	教育	com.sogou.activity.src	s_b12a3dcb94dfa1e2a3e556d5ec5a8c63
 icon7080ece0	搜狗地图	出行	com.sogou.map.android.maps	s_b192d5ce67dd730f677b8dc1a5afa422
 icon8ad5fb8d	搜狗阅读	新闻阅读	com.sogou.novel	s_7f5a1519976332334f6c30c772e9ba89
-icon2f66d713	信息 / Messages	系统	com.sonyericsson.conversations	s_cd487e9e3f3b54717261bccab0b5bb98
+icon2f66d713	信息 / Messages	系统	com.sonyericsson.conversations	s_c9a13d2d19d5542fdc26a88f89707651
 icon71c5c1a6	搜狐新闻	新闻阅读	com.sohu.newsclient	s_34e222c394b013fdf78f2d99ef35a4b9
 iconaaf9ed94	电影大师	娱乐	com.sonymobile.cinemapro	
 icon256afeb9	应用权限管理/App access management #Sony	工具	com.sonymobile.cta	
@@ -1154,7 +1154,7 @@ iconc41e8b12	北京银行	金融	com.bankofbeijing.mobilebanking
 iconf5943119	One Hand Operation +	系统	com.samsung.android.sidegesturepad	
 icondd7cdd81	比亚迪汽车	出行	com.byd.aeri.caranywhere	
 icon526b12ab	发现精彩	金融	com.cs_credit_bank	
-icond42e70ef	华为应用市场	应用商店	com.huawei.appmarket	s_5d954c2dd692371db933272b3da463c7
+icond42e70ef	华为应用市场	应用商店	com.huawei.appmarket	s_1765405f8303d3676bf43569c253a5f6
 iconc6b71e45	兴业生活	生活服务	com.cib.xyk	
 icon9c29add8	ToDesk	工具	youqu.android.todesk	
 icon07c2887f	学信网	教育	cn.com.chsi.chsiapp	
@@ -1309,7 +1309,7 @@ icon87c17fa8	三星智能穿戴	运动健康	com.samsung.android.app.watchmanage
 icon23752843	Samsung Max	工具	com.opera.max.global com.opera.max.oem	
 icon065d2961	Sound Assistant	工具	com.samsung.android.soundassistant	
 iconba2a9031	Nice Catch	系统	com.samsung.android.app.goodcatch	
-icon62039870	应用商店 · 通用	应用商店	com.htcmarket com.letv.app.appstore	s_5d954c2dd692371db933272b3da463c7
+icon62039870	应用商店 · 通用	应用商店	com.htcmarket com.letv.app.appstore	s_1765405f8303d3676bf43569c253a5f6
 icon42633455	AdGuard Content	工具	com.adguard.android.contentblocker	
 iconf0959da2	Sam Helper	工具	com.litebyte.samhelper	
 iconeac4d889	mono	个性化	fonts.mono.oneui_2_0	
@@ -2376,14 +2376,14 @@ toast_new47	Lyft	出行	me.lyft.android
 toast_new48	Walmart	购物	com.walmart.android	
 toast_new49	Cash App	金融	com.squareup.cash	
 toast_new50	DoorDash	生活服务	com.dd.doordash	
-toast13_1_01	vivo 应用商店	应用商店	com.bbk.appstore com.vivo.appstore	s_5d954c2dd692371db933272b3da463c7
-toast13_1_02	小米应用商店	应用商店	com.xiaomi.market	s_5d954c2dd692371db933272b3da463c7
-toast13_1_03	荣耀应用市场	应用商店	com.hihonor.appmarket	s_5d954c2dd692371db933272b3da463c7
-toast13_1_04	OPPO 软件商店	应用商店	com.heytap.market com.oppo.market	s_5d954c2dd692371db933272b3da463c7
-toast13_1_05	一加应用商店	应用商店	com.oneplus.market	s_5d954c2dd692371db933272b3da463c7
-toast13_1_06	联想应用商店	应用商店	com.lenovo.leos.appstore	s_5d954c2dd692371db933272b3da463c7
-toast13_1_07	努比亚应用中心	应用商店	cn.nubia.neostore	s_5d954c2dd692371db933272b3da463c7
-toast13_1_08	锤子应用商店	应用商店	com.smartisanos.appstore com.smartisan.appstore	s_5d954c2dd692371db933272b3da463c7
+toast13_1_01	vivo 应用商店	应用商店	com.bbk.appstore com.vivo.appstore	s_1765405f8303d3676bf43569c253a5f6
+toast13_1_02	小米应用商店	应用商店	com.xiaomi.market	s_1765405f8303d3676bf43569c253a5f6
+toast13_1_03	荣耀应用市场	应用商店	com.hihonor.appmarket	s_1765405f8303d3676bf43569c253a5f6
+toast13_1_04	OPPO 软件商店	应用商店	com.heytap.market com.oppo.market	s_1765405f8303d3676bf43569c253a5f6
+toast13_1_05	一加应用商店	应用商店	com.oneplus.market	s_1765405f8303d3676bf43569c253a5f6
+toast13_1_06	联想应用商店	应用商店	com.lenovo.leos.appstore	s_1765405f8303d3676bf43569c253a5f6
+toast13_1_07	努比亚应用中心	应用商店	cn.nubia.neostore	s_1765405f8303d3676bf43569c253a5f6
+toast13_1_08	锤子应用商店	应用商店	com.smartisanos.appstore com.smartisan.appstore	s_1765405f8303d3676bf43569c253a5f6
 toast13_1_09	小米 GetApps	应用商店	com.xiaomi.mipicks	
 toast13_1_10	F-Droid	应用商店	org.fdroid.fdroid org.fdroid.basic eu.bubu1.fdroidclassic	
 toast13_1_11	Aurora Store	应用商店	com.aurora.store com.aurora.store.nightly com.aurora.store4	
@@ -2393,13 +2393,13 @@ toast13_1_14	APKMirror Installer	应用商店	com.apkmirror.helper.prod
 toast13_1_15	Uptodown	应用商店	com.uptodown	
 toast13_1_16	Aptoide	应用商店	cm.aptoide.pt cm.aptoide.lite cm.aptoidetv.pt	
 toast13_1_17	Neo Store	应用商店	com.machiav3lli.fdroid com.machiav3lli.fdroid.neo	
-toast13_1_18	vivo 游戏中心	游戏	com.vivo.game	s_fe6d5fa102f42e5d3b50c6ce0fed1c86
-toast13_1_19	小米游戏中心	游戏	com.xiaomi.gamecenter com.xiaomi.glgm	s_fe6d5fa102f42e5d3b50c6ce0fed1c86
-toast13_1_20	华为游戏中心	游戏	com.huawei.gamebox	s_fe6d5fa102f42e5d3b50c6ce0fed1c86
-toast13_1_21	荣耀游戏中心	游戏	com.hihonor.gamecenter	s_fe6d5fa102f42e5d3b50c6ce0fed1c86
-toast13_1_22	OPPO 游戏中心	游戏	com.nearme.gamecenter	s_fe6d5fa102f42e5d3b50c6ce0fed1c86
-toast13_1_23	三星游戏中心	游戏	com.samsung.android.game.gamehome	s_fe6d5fa102f42e5d3b50c6ce0fed1c86
-toast13_1_24	魅族游戏中心	游戏	com.meizu.flyme.gamecenter	s_fe6d5fa102f42e5d3b50c6ce0fed1c86
+toast13_1_18	vivo 游戏中心	游戏	com.vivo.game	s_32d6362d60413cb12879e8ee5d9dbd64
+toast13_1_19	小米游戏中心	游戏	com.xiaomi.gamecenter com.xiaomi.glgm	s_32d6362d60413cb12879e8ee5d9dbd64
+toast13_1_20	华为游戏中心	游戏	com.huawei.gamebox	s_32d6362d60413cb12879e8ee5d9dbd64
+toast13_1_21	荣耀游戏中心	游戏	com.hihonor.gamecenter	s_32d6362d60413cb12879e8ee5d9dbd64
+toast13_1_22	OPPO 游戏中心	游戏	com.nearme.gamecenter	s_32d6362d60413cb12879e8ee5d9dbd64
+toast13_1_23	三星游戏中心	游戏	com.samsung.android.game.gamehome	s_32d6362d60413cb12879e8ee5d9dbd64
+toast13_1_24	魅族游戏中心	游戏	com.meizu.flyme.gamecenter	s_32d6362d60413cb12879e8ee5d9dbd64
 toast13_1_25	7723 游戏盒	游戏	com.upgadata.up7723	
 toast13_2_01	地下城与勇士：起源	游戏	com.tencent.tmgp.dnf	
 toast13_2_02	暗区突围	游戏	com.tencent.mf.uam	
@@ -2504,7 +2504,7 @@ toast13_5_25	Raindrop.io	新闻阅读	io.raindrop.raindropio
 toast13_6_01	Amazon Appstore	应用商店	com.amazon.venezia	
 toast13_6_02	QooApp	应用商店	com.qooapp.qoohelper	
 toast13_6_03	Epic Games Store	应用商店	com.epicgames.portal	
-toast13_6_04	索尼应用商店	应用商店	com.sony.appstore	s_5d954c2dd692371db933272b3da463c7
+toast13_6_04	索尼应用商店	应用商店	com.sony.appstore	s_1765405f8303d3676bf43569c253a5f6
 toast13_6_05	APKPure Installer	应用商店	com.apkpure.installer	
 toast13_6_06	Bandcamp	娱乐	com.bandcamp.android	
 toast13_6_07	Last.fm	娱乐	fm.last.android	
@@ -2661,7 +2661,7 @@ toast_mi_find	小米查找设备	系统	com.miui.findmy
 toast_my_huawei	我的华为	生活服务	com.huawei.phoneservice	
 toast_petal_maps	花瓣地图	出行	com.huawei.maps.app	
 toast_petal_speed	花瓣测速	工具	com.huawei.genexcloud.speedtest	
-toast_huawei_notes	华为笔记	办公	com.huawei.hinote	s_8998a0355aade2c462e8b14971f333b6
+toast_huawei_notes	华为笔记	办公	com.huawei.hinote	s_00be622fd69ca8927c8f2a9ef347a3eb
 toast_huawei_books	华为阅读	新闻阅读	com.huawei.hwireader com.huawei.hwread.dz	
 toast_welink	华为云 WeLink	办公	com.huawei.welink	
 toast_huawei_speaker	华为 AI 音箱	智能设备	com.huawei.smartspeaker	
@@ -2808,7 +2808,7 @@ toast_lenovo_health	联想运动健康	运动健康	com.lenovo.siot.health
 toast_lenovo_eye	联想慧眼	智能设备	com.jooan.smarteye.lenovo	
 toast_shark_tools	黑鲨装备箱	智能设备	com.blackshark.flutter_toolbox	
 toast_redmagic_gear	头玩	智能设备	cn.nubia.externdevice	
-toast_smart_news	珍新闻	新闻阅读	com.smartisan.reader	s_f0d5671c629c5fa29131aa4ec6c08c3a
+toast_smart_news	珍新闻	新闻阅读	com.smartisan.reader	s_d9b1806866196a2b7b13bcbf75abb164
 toast_glyph_music	Nothing作曲器	娱乐	com.nothing.glyph.composer	
 toast_cmf_watch	CMF Watch	智能设备	com.nothing.cmf.watch	
 toast_feijipan	小飞机网盘	工具	com.xiaofeiji.app.disk	
@@ -2837,7 +2837,7 @@ toast_gopeed	Gopeed	工具	com.gopeed.gopeed
 toast_javdb	JavDB	娱乐	xxx.pornhub.fuck	
 toast_moonlight_v	Moonlight V+	游戏	com.limelight.qiin	
 toast_5sing	5sing音乐	娱乐	com.sing.client	
-toast_oplus_notes	一加笔记	办公	com.oplus.aipaper	s_8998a0355aade2c462e8b14971f333b6
+toast_oplus_notes	一加笔记	办公	com.oplus.aipaper	s_00be622fd69ca8927c8f2a9ef347a3eb
 toast_oplus_stock	股市	金融	com.tick.service	
 toast_guitar_tuner	吉他调音器	娱乐	com.sonkins.tguitar	
 toast_beetle_adb	甲壳虫ADB助手	玩机工具	com.didjdk.adbhelper	
