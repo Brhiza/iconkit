@@ -11059,26 +11059,26 @@
   <item component="ComponentInfo{com.duanju.duanju_app/com.duanju.duanju_app.LauncherFull}" drawable="toast_feedback_duanju" />
   <item component="ComponentInfo{com.join.android.app.mgsim.wufun/default.alias}" drawable="toast13_5_05" />
   <item component="ComponentInfo{com.sumsg.musichub/com.sumsg.musichub.MainActivity}" drawable="app_sumsg_musichub_b0bfef" />
-  <item component="ComponentInfo{com.sunrise.scmbhc/com.mc10086.cmcc.base.StartPageActivity}" drawable="icon3e617b7c" />
+  <item component="ComponentInfo{com.sunrise.scmbhc/com.mc10086.cmcc.base.StartPageActivity}" drawable="icon98385046" />
   <item component="ComponentInfo{com.termux/com.termux.zerocore.guide.TermuxGuideActivity}" drawable="z_termux" />
   <item component="ComponentInfo{com.tlsu.opluscamerapro/com.tlsu.opluscamerapro.ui.MainActivityLauncher}" drawable="app_tlsu_opluscamerapro_7b3734" />
   <item component="ComponentInfo{com.xfs.rootwords/com.xfs.rootwords.module.welcome.activity.SplashActivity}" drawable="app_xfs_rootwords_af75e1" />
   <item component="ComponentInfo{com.yuanshi.wenxiaobai/com.yuanshi.wanyu.ui.splash.SplashActivity}" drawable="cn_wenxiaobai" />
   <item component="ComponentInfo{me.neko.lotus/me.neko.lotus.MainActivityAlias}" drawable="app_neko_lotus_7ab85a" />
   <item component="ComponentInfo{app.eleven.com.fastfiletransfer.pro/app.eleven.com.fastfiletransfer.ContainerActivity}" drawable="app_fast_file_transfer" />
-  <item component="ComponentInfo{app.smartisanclock.revived/com.smartisan.clock.ClockActivity}" drawable="icon7e783db3" />
+  <item component="ComponentInfo{app.smartisanclock.revived/com.smartisan.clock.ClockActivity}" drawable="icon7e783db3_revived" />
   <item component="ComponentInfo{balti.xposed.pixelifygooglephotos/balti.xposed.pixelifygooglephotos.ActivityMain}" drawable="icona6cf8449" />
   <item component="ComponentInfo{cn.longtu.pages/cn.ms.pages.ActivityLaunch}" drawable="app_longniu_pages_272cc2" />
   <item component="ComponentInfo{com.agc.gcam92QiQi15/com.android.camera.CameraLauncher}" drawable="icon0f7ec9a9" />
   <item component="ComponentInfo{com.github.jing332.openlistflutter/com.github.jing332.openlistflutter.MainActivity}" drawable="toast_openlist" />
   <item component="ComponentInfo{com.gty.google/com.template.iconpack.MainActivity}" drawable="icona9faa1cb" />
-  <item component="ComponentInfo{com.lemon.chengfu/com.vega.main.MainActivity}" drawable="cn_jianying" />
+  <item component="ComponentInfo{com.lemon.chengfu/com.vega.main.MainActivity}" drawable="cn_jianying_chengfu" />
   <item component="ComponentInfo{com.liuxiansheng.lyricon/io.github.proify.lyricon.app.activity.LauncherAlias}" drawable="app_proify_lyricon_e95ab5" />
   <item component="ComponentInfo{com.mifunto.lanmao/com.toolboxvtwo.appleboxvtwo.activity.SplashActivity}" drawable="app_xcjm_funplus_61e40f" />
   <item component="ComponentInfo{com.msddl.taiyuewc/com.funny.audio.view.WelcomeActivity}" drawable="app_funny_syzs_4d1847" />
   <item component="ComponentInfo{com.tovazingo.ts/fluttermobile.moontv.com.moontv_flutter_moblile.MainActivity}" drawable="app_hjj_notepad_72a5e3" />
   <item component="ComponentInfo{com.truthvision.homecare.nb.bn.mod/com.github.tvbox.osc.ui.activity.SplashActivity}" drawable="toast_mail_f45afce40b" />
-  <item component="ComponentInfo{com.tsf.shell.widget.calendar/com.tsf.shell.widget.calendar.CalendarActivity}" drawable="iconf68411cf" />
+  <item component="ComponentInfo{com.tsf.shell.widget.calendar/com.tsf.shell.widget.calendar.CalendarActivity}" drawable="iconf68411cf_tsf" />
   <item component="ComponentInfo{com.xayah.databackup.premium/com.xayah.databackup.SplashActivity}" drawable="app_databackup_foss" />
   <item component="ComponentInfo{github.tornaco.android.thanos/now.fortuitous.thanos.main.NavActivity}" drawable="app_thanos_pro_66e9a6" />
   <item component="ComponentInfo{ink.trantor.coneplayer.gp/ink.trantor.coneplayer.StyleMonetAlias}" drawable="app_trantor_coneplayer_b65304" />
