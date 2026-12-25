@@ -135,9 +135,10 @@ def _ensure_generated_toast_self():
         print('已从启动图生成 res/drawable-nodpi/toast_self.png', flush=True)
 
 
-def stage(product, work, cache, use_cache, release=False):
+def stage(product, work, cache, use_cache, release=False, webp_method=None):
     _ensure_generated_toast_self()
-    from icon_resources import pack
+    from icon_resources import pack, WEBP_METHOD_RELEASE, WEBP_METHOD_DEBUG
+    method = webp_method if webp_method is not None else (WEBP_METHOD_RELEASE if release else WEBP_METHOD_DEBUG)
     from pack_data import materialize, write_staged_assets
     from templates import build_templates
     assets = work / 'assets'
@@ -212,10 +213,11 @@ def stage(product, work, cache, use_cache, release=False):
     shutil.copyfile(graded / 'toast_self.png', launcher)
     series_grade_state = None
     try:
-        pack(graded, res / 'drawable-nodpi', cache, apk_prefix='res/drawable-nodpi-v4/', quality=product.webp_quality)
+        pack(graded, res / 'drawable-nodpi', cache, apk_prefix='res/drawable-nodpi-v4/',
+             quality=product.webp_quality, method=method)
         if product.smartisan and mat.smartisan_refs:
             pack(work / 'smartisan_src', assets / 'smartisan', cache,
-                 apk_prefix='assets/smartisan/', quality=product.webp_quality)
+                 apk_prefix='assets/smartisan/', quality=product.webp_quality, method=method)
         series_src = ROOT / 'assets/series'
         active_series_files = sorted(
             series_src / f'{row[3]}.png' for row in mat.series_rows
@@ -233,7 +235,8 @@ def stage(product, work, cache, use_cache, release=False):
                 series_graded.mkdir()
                 for p in active_series_files:
                     link_or_copy(p, series_graded / p.name)
-            pack(series_graded, assets / 'series', cache, apk_prefix='assets/series/', quality=product.webp_quality)
+            pack(series_graded, assets / 'series', cache, apk_prefix='assets/series/',
+                 quality=product.webp_quality, method=method)
     finally:
         cache.close()
     build_templates(product, work / 'templates', assets, res / 'drawable-nodpi', BT, JAR, res_dir=res)
@@ -281,6 +284,9 @@ def stage_manifest(work):
         custom_pkg = f'{pkg}.custom'
         if not any(n.get(name_attr) == custom_pkg for n in queries.findall('package')):
             ET.SubElement(queries, 'package', {name_attr: custom_pkg})
+    assistant_pkg = 'com.alice.toast.assistant'
+    if not any(n.get(name_attr) == assistant_pkg for n in queries.findall('package')):
+        ET.SubElement(queries, 'package', {name_attr: assistant_pkg})
     vivo_action = 'vivo.intent.component.LAUNCHER'
     if not any(
         a.get(name_attr) == vivo_action
@@ -485,6 +491,7 @@ def build(args, work):
     if not (ROOT / 'pack.json').is_file():
         raise ValueError('请在产品分支打包，公共分支使用 ./build.sh check')
     from cache import ImageCache
+    from icon_resources import WEBP_METHOD_RELEASE, WEBP_METHOD_DEBUG
     product = Product(ROOT)
     release = args.mode == 'release'
     if not JAR.is_file() or not (BT / 'aapt2').is_file():
@@ -494,9 +501,13 @@ def build(args, work):
     validate(product, release)
     DIST.mkdir(exist_ok=True)
     use_cache = not args.no_cache
-    cache = ImageCache(DIST / '.images-cache.json', product.package, use_cache, quality=product.webp_quality)
+    webp_method = WEBP_METHOD_RELEASE if release else WEBP_METHOD_DEBUG
+    cache_file = DIST / ('.images-cache.json' if release else '.images-cache-debug.json')
+    cache = ImageCache(cache_file, product.package, use_cache, quality=product.webp_quality, method=webp_method)
     print(f'[2/7] 准备资源与增量校色（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
-    grade_state, series_grade_state, norm_state = stage(product, work, cache, use_cache, release=release)
+    grade_state, series_grade_state, norm_state = stage(
+        product, work, cache, use_cache, release=release, webp_method=webp_method
+    )
     print(f'[3/7] Gradle 编译打包（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
     compile_app(product, work)
     print(f'[4/7] APK 签名与对齐（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
