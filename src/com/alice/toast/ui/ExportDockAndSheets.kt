@@ -329,6 +329,33 @@ internal fun ExportSheet(
                 title = "厂商主题",
                 footer = "第三方主题包可能触发各厂商系统校验、试用限制或拦截，并非图标包本身问题，请自行搜索对应机型的第三方主题导入教程解决。",
             ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { state.setExportDynamicIconsValue(!state.exportDynamicIcons) }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OrangeCheckbox(
+                        checked = state.exportDynamicIcons,
+                        onCheckedChange = { state.setExportDynamicIconsValue(it) },
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        OrangeText(
+                            text = "包含动态图标（日历 / 时钟 / 天气）",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.textPrimary,
+                        )
+                        OrangeText(
+                            text = state.dynamicSupport.summary(),
+                            fontSize = 11.sp,
+                            color = colors.textSecondary,
+                        )
+                    }
+                }
+                OrangePreferenceDivider()
                 OrangeNavigationPreference(
                     title = ExportDialog.VIVO.label,
                     summary = if (compat192) "兼容 192 px（无额外留边）· ≤2000 图" else "默认 320 px · 自动控容 ≤2000 图",
