@@ -75,6 +75,8 @@ def verify_pack(root, product=None):
             skip_names.update(SKIP_NAMES)
             self_png = 'app_toast_skeuomorphic.png' if style == 'toast' else f'app_toast_{style}.png'
             toast_self_path = folder / 'toast_self.png'
+            if not toast_self_path.is_file():
+                toast_self_path = root / 'res/mipmap-xxhdpi/ic_launcher.png'
             self_path = folder / self_png
             if (toast_self_path.is_file() and self_path.is_file()
                     and toast_self_path.read_bytes() == self_path.read_bytes()):
