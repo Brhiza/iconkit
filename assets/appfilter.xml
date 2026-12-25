@@ -11412,7 +11412,7 @@
   <item component="ComponentInfo{com.google.android.apps.location.gps.gnsslogger/com.google.android.apps.location.gps.gnsslogger.MainActivity}" drawable="app_google_apps_location_08cc88" />
   <item component="ComponentInfo{com.hctforgf.gff/com.hctforgf.gff.main.splash.LoadingActivity}" drawable="app_hctforgf_gff_a79d6c" />
   <item component="ComponentInfo{com.igpsport.igpsportandroid/com.igpsport.globalapp.activity.v3.SplashActivity}" drawable="app_igpsport_igpsportand_4978a1" />
-  <item component="ComponentInfo{com.immomo.young/com.immomo.momo.android.activity.WelcomeActivity}" drawable="iconeec1d0f5" />
+  <item component="ComponentInfo{com.immomo.young/com.immomo.momo.android.activity.WelcomeActivity}" drawable="iconeec1d0f5_young" />
   <item component="ComponentInfo{com.jin10/com.jin10.lgd.splash.SplashActivity}" drawable="app_jin10_6fa8db" />
   <item component="ComponentInfo{com.jls.lcmall.ui/io.dcloud.PandoraEntry}" drawable="app_jls_lcmall_ui_4366f1" />
   <item component="ComponentInfo{com.kafei.kafeiapp/com.kafei.kafeiapp.MainActivity}" drawable="app_kafei_kafeiapp_b52e73" />
