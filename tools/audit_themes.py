@@ -211,6 +211,81 @@ def _color_base_name(name: str) -> str:
     return m.group(1) if m else name
 
 
+def _audit_fancy_icons(zf: ZipFile, label: str, errors: list[str]) -> int:
+    inames = zf.namelist()
+    dirs = [n for n in inames if n.startswith("fancy_icons/") and n.endswith("/")]
+    files = [n for n in inames if n.startswith("fancy_icons/") and not n.endswith("/")]
+    if not dirs and not files:
+        return 0
+    for d in dirs:
+        if not any(f.startswith(d) for f in files):
+            errors.append(f"[{label}] 禁止包含空的动态图标目录：{d}")
+    groups = sorted({n.split("/")[1] for n in files if len(n.split("/")) >= 3})
+    if "fancy_icons/" in dirs and not groups:
+        errors.append(f"[{label}] 禁止包含空的 fancy_icons/ 目录")
+    for grp in groups:
+        prefix = f"fancy_icons/{grp}/"
+        grp_files = [f for f in files if f.startswith(prefix)]
+        pngs = [f for f in grp_files if f.endswith(".png")]
+        if not pngs:
+            errors.append(f"[{label}] 动态图标目录缺少 PNG 资源：{prefix}")
+        manifest = prefix + "manifest.xml"
+        if manifest not in grp_files:
+            errors.append(f"[{label}] 动态图标目录缺少 manifest.xml：{prefix}")
+        else:
+            root = _parse_xml(zf, manifest, label, errors)
+            if root is not None and root.tag != "Icon":
+                errors.append(f"[{label}] 动态图标 manifest.xml 根节点须为 <Icon>：{manifest} -> <{root.tag}>")
+    return len(groups)
+
+
+def _audit_miui_dynamic_flag(icons: ZipFile, tc: ET.Element | None, label: str,
+                             errors: list[str], metrics: dict):
+    groups = _audit_fancy_icons(icons, label, errors)
+    metrics["dynamic_icons"] = groups
+    if tc is None:
+        return
+    use_dyn = None
+    for cfg in tc.findall("Config"):
+        if cfg.get("name") == "UseDynamicIcon":
+            use_dyn = (cfg.get("value") or "").strip().lower()
+            break
+    if use_dyn is not None:
+        expected = "true" if groups > 0 else "false"
+        if use_dyn != expected:
+            errors.append(f"[{label}] transform_config.xml UseDynamicIcon={use_dyn} 与 fancy_icons 组数 {groups} 不一致")
+
+
+def _audit_hw_dynamic_icons(outer: ZipFile, icons: ZipFile, fmt: str, label: str,
+                            errors: list[str], metrics: dict):
+    inames = icons.namelist()
+    dirs = [n for n in inames if n.startswith("dynamic_icons/") and n.endswith("/")]
+    files = [n for n in inames if n.startswith("dynamic_icons/") and not n.endswith("/")]
+    for d in dirs:
+        if not any(f.startswith(d) for f in files):
+            errors.append(f"[{label}:icons] 禁止包含空的动态图标目录：{d}")
+    groups = sorted({n.split("/")[1] for n in files if len(n.split("/")) >= 3})
+    metrics["dynamic_icons"] = len(groups)
+    for f in files:
+        if f.endswith(".png"):
+            sz = _png_size(icons.read(f))
+            if sz != (192, 192):
+                errors.append(f"[{label}:icons] 动态图标 PNG 尺寸须为 192×192：{f} -> {sz}")
+    launcher_name = "com.hihonor.android.launcher" if fmt == "hnt" else "com.huawei.android.launcher"
+    if launcher_name in outer.namelist():
+        lz = _open_nested(outer, launcher_name, label, errors)
+        if lz is not None:
+            with lz:
+                expected_root = "resources" if fmt == "hnt" else "hwthemes"
+                root = _parse_xml(lz, "theme.xml", f"{label}:{launcher_name}", errors)
+                if root is not None and root.tag != expected_root:
+                    errors.append(f"[{label}:{launcher_name}] theme.xml 根节点须为 <{expected_root}>，实际为 <{root.tag}>")
+                if fmt == "hnt":
+                    night = _parse_xml(lz, "night/theme.xml", f"{label}:{launcher_name}", errors)
+                    if night is not None and night.tag != "resources":
+                        errors.append(f"[{label}:{launcher_name}] night/theme.xml 根节点须为 <resources>，实际为 <{night.tag}>")
+
+
 def _audit_color(outer: ZipFile, names: list[str], label: str, device_color_editor: str | None,
                  errors: list[str], warnings: list[str], metrics: dict):
     root = _parse_xml(outer, "themeInfo.xml", label, errors)
@@ -287,6 +362,7 @@ def _audit_color(outer: ZipFile, names: list[str], label: str, device_color_edit
                     warnings.append(f"[{label}:icons] 存在 {len(orphans)} 个未被 allApps.xml 引用的孤立 PNG（前 5 项）：{', '.join(orphans[:5])}")
                 pkgs_lower = {el.attrib["package"].lower() for el in idx if el.attrib.get("package")}
                 _check_vendor_aliases(pkgs_lower, COLOROS_ALIASES, "ColorOS", f"{label}:icons", warnings)
+            metrics["dynamic_icons"] = _audit_fancy_icons(icons, f"{label}:icons", errors)
 
 
 def _audit_itz(outer: ZipFile, names: list[str], label: str, errors: list[str], warnings: list[str], metrics: dict):
@@ -323,6 +399,26 @@ def _audit_itz(outer: ZipFile, names: list[str], label: str, errors: list[str], 
         errors.append(f"[{label}] 静态图标数量超过 vivo 2000 上限：{len(pngs)}")
     elif len(pngs) < 2000:
         _check_vendor_aliases(_png_stems_lower(pngs), VIVO_ALIASES, "vivo", label, warnings)
+    dyn_dirs = [n for n in names if n.startswith("icons/dynamic_icon/") and n.endswith("/")]
+    dyn_files = [n for n in names if n.startswith("icons/dynamic_icon/") and not n.endswith("/")]
+    for d in dyn_dirs:
+        if not any(f.startswith(d) for f in dyn_files):
+            errors.append(f"[{label}] 禁止包含空的动态图标目录：{d}")
+    dyn_groups = sorted({n.split("/")[2] for n in dyn_files if len(n.split("/")) >= 4})
+    metrics["dynamic_icons"] = len(dyn_groups)
+    for grp in dyn_groups:
+        manifest_path = f"icons/dynamic_icon/{grp}/manifest.xml"
+        if manifest_path not in name_set:
+            errors.append(f"[{label}] vivo 动态图标目录缺少 manifest.xml：icons/dynamic_icon/{grp}/")
+        else:
+            _parse_xml(outer, manifest_path, label, errors)
+    if dyn_files and pngs:
+        expected_sz = _png_size(outer.read(pngs[0]))
+        for f in dyn_files:
+            if f.endswith(".png") and expected_sz is not None:
+                sz = _png_size(outer.read(f))
+                if sz != expected_sz:
+                    errors.append(f"[{label}] vivo 动态图标尺寸 {sz} 与静态图标 {expected_sz} 不一致：{f}")
 
 
 def _png_stems_lower(png_names: list[str]) -> set[str]:
@@ -380,6 +476,7 @@ def _audit_mtz(outer: ZipFile, names: list[str], label: str, errors: list[str], 
                 errors.append(f"[{label}:icons] 未找到 {prefix}*.png 图标")
             else:
                 _check_hyperos_aliases(pngs, f"{label}:icons", warnings)
+            _audit_miui_dynamic_flag(icons, tc, f"{label}:icons", errors, metrics)
 
 
 def _audit_hwt_hnt(outer: ZipFile, names: list[str], fmt: str, path: Path, label: str,
@@ -422,6 +519,7 @@ def _audit_hwt_hnt(outer: ZipFile, names: list[str], fmt: str, path: Path, label
                 errors.append(f"[{label}:icons] icons 模块未找到顶层 .png 图标")
             else:
                 _check_vendor_aliases(_png_stems_lower(pngs), HUAWEI_HONOR_ALIASES, "华为/荣耀", f"{label}:icons", warnings)
+            _audit_hw_dynamic_icons(outer, icons, fmt, label, errors, metrics)
 
 
 def _audit_magisk(outer: ZipFile, names: list[str], label: str, errors: list[str], warnings: list[str], metrics: dict):
@@ -471,6 +569,7 @@ def _audit_magisk(outer: ZipFile, names: list[str], label: str, errors: list[str
                     _check_vendor_aliases(_png_stems_lower(pngs), VIVO_ALIASES, "vivo", f"{label}:icons", warnings)
                 else:
                     _check_hyperos_aliases(pngs, f"{label}:icons", warnings)
+            _audit_miui_dynamic_flag(icons, tc, f"{label}:icons", errors, metrics)
 
 
 def audit_theme(path: Path, fmt: str | None = None, device_color_editor: str | None = None) -> dict:
@@ -478,7 +577,7 @@ def audit_theme(path: Path, fmt: str | None = None, device_color_editor: str | N
     target = Path(path)
     errors: list[str] = []
     warnings: list[str] = []
-    metrics: dict = {"bytes": 0, "entries": 0, "icons": 0}
+    metrics: dict = {"bytes": 0, "entries": 0, "icons": 0, "dynamic_icons": 0}
     if not target.is_file():
         return {"file": str(target), "format": fmt or "unknown", "ok": False, "metrics": metrics,
                 "errors": [f"找不到文件：{target}"], "warnings": warnings}
