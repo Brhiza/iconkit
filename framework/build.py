@@ -125,7 +125,18 @@ def stage_graded(product, work, use_cache):
     )
 
 
+def _ensure_generated_toast_self():
+    """Fresh checkouts omit gitignored res/drawable-nodpi/toast_self.png; materialize from ic_launcher.png."""
+    self_png = ROOT / 'res/drawable-nodpi/toast_self.png'
+    launcher_png = ROOT / 'res/mipmap-xxhdpi/ic_launcher.png'
+    if not self_png.is_file() and launcher_png.is_file():
+        self_png.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(launcher_png, self_png)
+        print('已从启动图生成 res/drawable-nodpi/toast_self.png', flush=True)
+
+
 def stage(product, work, cache, use_cache, release=False):
+    _ensure_generated_toast_self()
     from icon_resources import pack
     from pack_data import materialize, write_staged_assets
     from templates import build_templates
@@ -478,20 +489,28 @@ def build(args, work):
     release = args.mode == 'release'
     if not JAR.is_file() or not (BT / 'aapt2').is_file():
         raise ValueError('缺少 Android SDK 36 或 Build Tools 37.0.0，请核对 ANDROID_HOME / ANDROID_SDK_ROOT')
+    start_t = time.monotonic()
+    print(f'[1/7] 校验目录与来源（{product.name} {product.version}）', flush=True)
     validate(product, release)
     DIST.mkdir(exist_ok=True)
     use_cache = not args.no_cache
     cache = ImageCache(DIST / '.images-cache.json', product.package, use_cache, quality=product.webp_quality)
+    print(f'[2/7] 准备资源与增量校色（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
     grade_state, series_grade_state, norm_state = stage(product, work, cache, use_cache, release=release)
+    print(f'[3/7] Gradle 编译打包（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
     compile_app(product, work)
+    print(f'[4/7] APK 签名与对齐（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
     output = sign(product, work, release)
+    print(f'[5/7] 逐图与安装校验（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
     verify_cmd = [sys.executable, 'tests/verify.py', output]
     if product.grade:
         verify_cmd.extend(['--graded-dir', work / 'graded'])
     if norm_state is not None and (work / 'smartisan_src').is_dir():
         verify_cmd.extend(['--smartisan-norm-dir', work / 'smartisan_src'])
     run(*verify_cmd)
+    print(f'[6/7] 自选包校验（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
     run('bash', 'tools/verify_custom.sh', output)
+    print(f'[7/7] 归档产物与文档同步（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
     publish_local(product, work, args.mode, output, cache, grade_state, series_grade_state, norm_state)
 
 
