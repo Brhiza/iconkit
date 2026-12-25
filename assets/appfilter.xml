@@ -11513,7 +11513,7 @@
   <item component="ComponentInfo{com.network.xf891288682/com.network.xf891288682.ui.SplashActivity}" drawable="app_network_xf764322726_f52c6c" />
   <item component="ComponentInfo{com.plantsvszombies3.mengxing.mi/com.unity3d.player.base.StartUpActivity}" drawable="toast_mail_e1426b6092" />
   <item component="ComponentInfo{com.se7ece4bbb.ob41f91636.a03100c5f620261129/com.mbe9fa461b.v897130842.activity.splash.SplashActivity}" drawable="toast_feedback_guazi" />
-  <item component="ComponentInfo{com.yiche.autofast/com.yiche.autofast.LogoSplashActivity}" drawable="icon50e7edb6" />
+  <item component="ComponentInfo{com.yiche.autofast/com.yiche.autofast.LogoSplashActivity}" drawable="icon50e7edb6_autofast" />
   <item component="ComponentInfo{gov.uaiwh.skbijo/com.antvpn.app.ui.splash.SplashActivity}" drawable="toast_mail_5e44134778" />
   <item component="ComponentInfo{io.legado.app.ng.release/io.legado.app.ui.welcome.Launcher6}" drawable="icon51cde75c" />
   <item component="ComponentInfo{org.nixgame.ruler/org.nixgame.ruler.ActivityRuler}" drawable="iconf40bcc96" />
