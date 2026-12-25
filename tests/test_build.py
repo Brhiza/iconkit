@@ -309,3 +309,34 @@ class BuildTests(unittest.TestCase):
                 and not i.findall('data')
             ]
             self.assertEqual(len(bare_main2), 1)
+
+    def test_ensure_generated_toast_self_and_catalog_fallback(self):
+        from unittest import mock
+        import common
+        with mock.patch.object(common, 'sdk_tools', return_value=(None, None, None)):
+            import importlib
+            import build
+            importlib.reload(build)
+        # Missing toast_self.png should be materialized from ic_launcher.png
+        launcher = self.root / 'res/mipmap-xxhdpi/ic_launcher.png'
+        nodpi = self.root / 'res/drawable-nodpi'
+        launcher.parent.mkdir(parents=True, exist_ok=True)
+        nodpi.mkdir(parents=True, exist_ok=True)
+        sample_bytes = (self.source / 'toast_self.png').read_bytes()
+        launcher.write_bytes(sample_bytes)
+        self_png = nodpi / 'toast_self.png'
+        self.assertFalse(self_png.exists())
+        with mock.patch.object(build, 'ROOT', self.root):
+            build._ensure_generated_toast_self()
+        self.assertTrue(self_png.is_file())
+        self.assertEqual(self_png.read_bytes(), sample_bytes)
+        # Existing toast_self.png must not be overwritten
+        custom_bytes = b'existing'
+        self_png.write_bytes(custom_bytes)
+        with mock.patch.object(build, 'ROOT', self.root):
+            build._ensure_generated_toast_self()
+        self.assertEqual(self_png.read_bytes(), custom_bytes)
+        # catalog.py scan fallback when toast_self.png is absent on fresh checkout
+        self_png.unlink()
+        cat_src = (Path(__file__).resolve().parents[1] / 'tools/catalog.py').read_text(encoding='utf-8')
+        self.assertIn("key == 'toast_self' and launcher_path.is_file()", cat_src)

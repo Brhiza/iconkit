@@ -258,7 +258,10 @@ def main():
     present_ids = sorted(mat.available_ids)
 
     def scan(key):
-        data = (png / (key + '.png')).read_bytes()
+        fp = png / (key + '.png')
+        if not fp.is_file() and key == 'toast_self' and launcher_path.is_file():
+            fp = launcher_path
+        data = fp.read_bytes()
         if not data.startswith(b'\x89PNG'):
             raise ValueError(f'非 PNG 文件: {key}')
         if (use_smartisan or use_custom_originals) and 's_' + hashlib.md5(data).hexdigest() in official_values:
