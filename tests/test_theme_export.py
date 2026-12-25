@@ -586,6 +586,63 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             self.assertTrue((res_dir / "drawable-xxhdpi" / f"{stem}.png").is_file())
         self.assertFalse((res_dir / "drawable-nodpi").exists())
 
+    def test_styled_font_and_weather_pill_export(self):
+        font_path = Path("/Users/alice/Documents/github/tusi-studio/studio/dynamic_fonts/silkscreen-bold-digits.ttf")
+        if not font_path.is_file():
+            self.skipTest("缺少私有工作室测试字体 silkscreen-bold-digits.ttf")
+        font_bytes = font_path.read_bytes()
+        styled_apk = self.root / "styled_dyn.apk"
+        with ZipFile(self.apk, "r") as src, ZipFile(styled_apk, "w", compression=ZIP_DEFLATED) as dst:
+            for item in src.infolist():
+                dst.writestr(item, src.read(item.filename))
+            # Include old 31-day sprites to verify calendarUseBg=true overrides them.
+            for day in range(1, 32):
+                dst.writestr(f"res/drawable-nodpi-v4/calendar_d{day}.png", _make_png((200, 0, 0, 255)))
+            for name in (
+                "calendar_bg.png", "calendar_bg_dark.png",
+                "clock_dial.png", "clock_hour.png", "clock_minute.png", "clock_second.png",
+                "weather_bg.png", "weather_sunny.png", "weather_rain.png",
+            ):
+                dst.writestr(f"assets/dynamic/{name}", _make_png((235, 240, 248, 255)))
+            dst.writestr("assets/dynamic/digits.ttf", font_bytes)
+            dst.writestr(
+                "assets/dynamic/meta.json",
+                (
+                    '{"calendarUseBg":true,"calendarAntiAlias":false,"calendarDateColor":"#252328",'
+                    '"calendarDateY":0.59,"calendarDateSize":0.30,'
+                    '"weatherTextColor":"#252328","weatherPillFill":"#FFFFFEF9",'
+                    '"weatherPillBorder":"#252328","weatherPillBorderWidth":2,"weatherPillRadius":0}'
+                ).encode("utf-8"),
+            )
+
+        for fmt_name, exp in (("mtz", 3), ("hwt", 3), ("hnt", 3), ("itz", 3), ("theme", 2)):
+            out = self.root / f"styled_dyn.{fmt_name}"
+            subprocess.run(
+                [sys.executable, str(EXPORT_SCRIPT), str(styled_apk), str(out),
+                 "--title", "Styled", "--author", "Brhiza", "--version", "1.0.0", "--dynamic-icons"],
+                check=True, capture_output=True, text=True,
+            )
+            rep = audit_theme(out)
+            self.assertTrue(rep["ok"], f"{fmt_name} styled errors: {rep['errors']}")
+            self.assertEqual(rep["metrics"]["dynamic_icons"], exp)
+            with ZipFile(out) as zf:
+                if fmt_name == "mtz":
+                    with ZipFile(BytesIO(zf.read("icons"))) as inner:
+                        self.assertEqual(inner.read("fancy_icons/com.miui.weather2/digits.ttf"), font_bytes)
+                        xml = inner.read("fancy_icons/com.miui.weather2/manifest.xml").decode("utf-8")
+                        self.assertIn('fontPath="digits.ttf"', xml)
+                        self.assertIn("<Rectangle ", xml)
+                        self.assertIn('cornerRadius="0,0"', xml)
+                        self.assertIn('fillColor="#FFFFFEF9"', xml)
+                        cal25 = Image.open(BytesIO(inner.read("fancy_icons/com.android.calendar/calendar_d_25.png")))
+                        self.assertNotEqual(cal25.getpixel((91, 91))[:3], (200, 0, 0))
+                elif fmt_name == "hwt":
+                    self.assertNotIn("com.huawei.android.launcher", zf.namelist())
+                elif fmt_name == "hnt":
+                    self.assertNotIn("com.hihonor.android.launcher", zf.namelist())
+                elif fmt_name == "itz":
+                    self.assertIn(b"<dateimage>true</dateimage>", zf.read("icons/dynamic_icon/com.bbk.calendar/manifest.xml"))
+
 
 if __name__ == "__main__":
     unittest.main()
