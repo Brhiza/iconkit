@@ -224,7 +224,6 @@ com.xiaomi.o2o	com.xiaomi.o2o.activity.O2OTabActivity	mist
 com.xiaozhu.xzdz	com.xiaozhu.xzdz.XZLauncher_XZAlias0	mist
 com.xinmei365.font	com.xinmei365.font.LauncherActivity	iuni
 com.xinmei365.font	com.xinmei365.font.ui.activity.SplashActivity	mist
-com.xtuone.android.syllabus	com.xtuone.android.friday.InitActivity	mist
 com.yahoo.mobile.client.android.weather	com.yahoo.mobile.client.android.weather.MainActivity	arc
 com.yahoo.mobile.client.android.weather	com.yahoo.mobile.client.android.weather.ui.WeatherMainActivity	arc,delta,lawn,mist
 com.yidian.xiaomi	com.yidian.xiaomi.ui.guide.UserGuideActivity	mist
@@ -788,7 +787,6 @@ com.ttpodfm.android	com.ttpodfm.android.activity.SplashActivity	apk
 com.ttyongche	com.ttyongche.activity.WelcomeActivity	apk
 com.ttzgame.bigbang	com.ttzgame.bigbang.MainActivity	apk
 com.ttzgame.pond	com.ttzgame.pond.MainActivity	xml_20966b3a9c
-com.tujia.hotel	com.tujia.hotel.main.StartActivity	apk,xml_06ae5a1b4e
 com.tulip.android.qcgjl.ui	com.tulip.android.qcgjl.ui.LoadingActivity	apk
 com.tulipsport.run	com.tulipsport.run.AppStart	apk
 com.twoba.taoke	com.twoba.taoke.activity.LaunchActivity	apk
