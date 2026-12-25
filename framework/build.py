@@ -392,21 +392,45 @@ def compile_app(product, work):
     run(BT / 'zipalign', '-f', '4', apks[0], work / 'aligned.apk')
 
 
+def _resolve_webp_method(release):
+    from icon_resources import WEBP_METHOD_RELEASE, WEBP_METHOD_DEBUG
+    raw = os.environ.get('TOAST_WEBP_METHOD', '').strip()
+    if not raw:
+        return WEBP_METHOD_RELEASE if release else WEBP_METHOD_DEBUG
+    try:
+        val = int(raw)
+    except ValueError:
+        raise ValueError(f'无效的 TOAST_WEBP_METHOD：{raw}（需为 0-6 整数）')
+    if not (0 <= val <= 6):
+        raise ValueError(f'无效的 TOAST_WEBP_METHOD：{raw}（需为 0-6 整数）')
+    return val
+
+
 def sign(product, work, release):
     output = work / 'signed.apk'
     alias = product.prefix + '-release'
     if release:
-        store = Path.home() / '.android' / alias / (product.prefix + '.p12')
+        store_env = os.environ.get('TOAST_SIGN_KEYSTORE', '').strip()
+        store = Path(store_env) if store_env else (Path.home() / '.android' / alias / (product.prefix + '.p12'))
         if not store.is_file():
-            raise ValueError('未找到本机正式密钥，请从备份恢复')
-        secret = subprocess.run(
-            ['security', 'find-generic-password', '-a', alias, '-s', product.package + '.release', '-w'],
-            capture_output=True
-        )
-        if secret.returncode or not secret.stdout.strip():
-            raise ValueError('钥匙串未能提供正式签名密码')
+            raise ValueError('未找到正式签名密钥，请从备份恢复或配置 TOAST_SIGN_KEYSTORE')
+        pass_file = os.environ.get('TOAST_SIGN_PASS_FILE', '').strip()
+        if pass_file:
+            secret_bytes = (Path(pass_file).read_text(encoding='utf-8').strip('\r\n') + '\n').encode('utf-8')
+        elif os.environ.get('TOAST_SIGN_PASSWORD', ''):
+            secret_bytes = (os.environ['TOAST_SIGN_PASSWORD'].strip('\r\n') + '\n').encode('utf-8')
+        else:
+            secret = subprocess.run(
+                ['security', 'find-generic-password', '-a', alias, '-s', product.package + '.release', '-w'],
+                capture_output=True
+            )
+            if secret.returncode or not secret.stdout.strip():
+                raise ValueError('钥匙串未能提供正式签名密码')
+            secret_bytes = secret.stdout
+        if not secret_bytes.strip():
+            raise ValueError('未能获取正式签名密码（请检查钥匙串或 TOAST_SIGN_PASS_FILE / TOAST_SIGN_PASSWORD）')
         run(BT / 'apksigner', 'sign', '--ks', store, '--ks-key-alias', alias, '--ks-pass', 'stdin',
-            '--v4-signing-enabled', 'false', '--out', output, work / 'aligned.apk', input=secret.stdout)
+            '--v4-signing-enabled', 'false', '--out', output, work / 'aligned.apk', input=secret_bytes)
     else:
         run(BT / 'apksigner', 'sign', '--ks', Path.home() / '.android/debug.keystore', '--ks-pass', 'pass:android',
             '--v4-signing-enabled', 'false', '--out', output, work / 'aligned.apk')
@@ -491,7 +515,6 @@ def build(args, work):
     if not (ROOT / 'pack.json').is_file():
         raise ValueError('请在产品分支打包，公共分支使用 ./build.sh check')
     from cache import ImageCache
-    from icon_resources import WEBP_METHOD_RELEASE, WEBP_METHOD_DEBUG
     product = Product(ROOT)
     release = args.mode == 'release'
     if not JAR.is_file() or not (BT / 'aapt2').is_file():
@@ -501,7 +524,7 @@ def build(args, work):
     validate(product, release)
     DIST.mkdir(exist_ok=True)
     use_cache = not args.no_cache
-    webp_method = WEBP_METHOD_RELEASE if release else WEBP_METHOD_DEBUG
+    webp_method = _resolve_webp_method(release)
     cache_file = DIST / ('.images-cache.json' if release else '.images-cache-debug.json')
     cache = ImageCache(cache_file, product.package, use_cache, quality=product.webp_quality, method=webp_method)
     print(f'[2/7] 准备资源与增量校色（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
