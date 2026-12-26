@@ -1,11 +1,15 @@
 package com.alice.toast;
 
+import android.graphics.Bitmap;
+import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -909,14 +913,21 @@ final class StylizedPlateRenderer {
         int cp = canvas.save();
         try {
             canvas.clipPath(outerClip);
-            Path p = new Path();
             paint.setStyle(Paint.Style.FILL);
+            // Solid opaque base fill eliminates corner holes behind the rounded inner dish/table
+            // and prevents anti-aliasing seam cracks between adjacent miter wedges.
+            paint.setShader(new LinearGradient(outer.centerX(), outer.top, outer.centerX(), outer.bottom,
+                    topB, botA, Shader.TileMode.CLAMP));
+            canvas.drawPath(outerClip, paint);
+
+            float cx = inner.centerX();
+            float cy = inner.centerY();
+            Path p = new Path();
 
             // Top facet
             p.moveTo(outer.left, outer.top);
             p.lineTo(outer.right, outer.top);
-            p.lineTo(inner.right, inner.top);
-            p.lineTo(inner.left, inner.top);
+            p.lineTo(cx, cy);
             p.close();
             paint.setShader(new LinearGradient(outer.centerX(), outer.top, outer.centerX(), inner.top,
                     topA, topB, Shader.TileMode.CLAMP));
@@ -924,10 +935,9 @@ final class StylizedPlateRenderer {
 
             // Bottom facet
             p.reset();
-            p.moveTo(inner.left, inner.bottom);
-            p.lineTo(inner.right, inner.bottom);
-            p.lineTo(outer.right, outer.bottom);
+            p.moveTo(outer.right, outer.bottom);
             p.lineTo(outer.left, outer.bottom);
+            p.lineTo(cx, cy);
             p.close();
             paint.setShader(new LinearGradient(outer.centerX(), inner.bottom, outer.centerX(), outer.bottom,
                     botA, botB, Shader.TileMode.CLAMP));
@@ -935,10 +945,9 @@ final class StylizedPlateRenderer {
 
             // Left facet
             p.reset();
-            p.moveTo(outer.left, outer.top);
-            p.lineTo(inner.left, inner.top);
-            p.lineTo(inner.left, inner.bottom);
-            p.lineTo(outer.left, outer.bottom);
+            p.moveTo(outer.left, outer.bottom);
+            p.lineTo(outer.left, outer.top);
+            p.lineTo(cx, cy);
             p.close();
             paint.setShader(new LinearGradient(outer.left, outer.centerY(), inner.left, outer.centerY(),
                     IconForegroundPipeline.mixRgb(leftCol, Color.BLACK, 0.22f, 255), leftCol, Shader.TileMode.CLAMP));
@@ -946,25 +955,24 @@ final class StylizedPlateRenderer {
 
             // Right facet
             p.reset();
-            p.moveTo(inner.right, inner.top);
-            p.lineTo(outer.right, outer.top);
+            p.moveTo(outer.right, outer.top);
             p.lineTo(outer.right, outer.bottom);
-            p.lineTo(inner.right, inner.bottom);
+            p.lineTo(cx, cy);
             p.close();
             paint.setShader(new LinearGradient(inner.right, outer.centerY(), outer.right, outer.centerY(),
                     rightCol, IconForegroundPipeline.mixRgb(rightCol, Color.BLACK, 0.26f, 255), Shader.TileMode.CLAMP));
             canvas.drawPath(p, paint);
 
-            // Crisp subtle diagonal corner miter crease highlights
+            // Crisp subtle diagonal corner miter crease highlights meeting seamlessly at (cx, cy).
             paint.setShader(null);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(0.9f, outer.width() * 0.008f));
             paint.setColor(0x45FFFFFF);
-            canvas.drawLine(outer.left, outer.top, inner.left, inner.top, paint);
-            canvas.drawLine(outer.right, outer.top, inner.right, inner.top, paint);
+            canvas.drawLine(outer.left, outer.top, cx, cy, paint);
+            canvas.drawLine(outer.right, outer.top, cx, cy, paint);
             paint.setColor(0x28FFFFFF);
-            canvas.drawLine(outer.left, outer.bottom, inner.left, inner.bottom, paint);
-            canvas.drawLine(outer.right, outer.bottom, inner.right, inner.bottom, paint);
+            canvas.drawLine(outer.left, outer.bottom, cx, cy, paint);
+            canvas.drawLine(outer.right, outer.bottom, cx, cy, paint);
             paint.setStyle(Paint.Style.FILL);
         } finally {
             paint.setShader(null);
@@ -1065,5 +1073,606 @@ final class StylizedPlateRenderer {
         if (deg < 252f) return p50Lum < 148f ? POP_SWATCHES[1] : POP_SWATCHES[5];
         if (deg < 305f) return POP_SWATCHES[1];
         return POP_SWATCHES[2];
+    }
+
+    static RectF imagePlateForegroundRect(RectF card, IconBackdrop b) {
+        if (b != null && b.isImagePlate() && b.plateImageKey.isEmpty()) {
+            float shiftFrac = 0f;
+            if (b.plateVariant == 31) shiftFrac = 0.05f;       // cat-ear jelly: sit centered below ears
+            else if (b.plateVariant == 40) shiftFrac = 0.18f;  // 3.5" floppy: centered in lower cream label
+            else if (b.plateVariant == 43) shiftFrac = 0.07f;  // classic window: centered below pinstripe title bar
+            if (shiftFrac != 0f) {
+                float shift = card.height() * shiftFrac;
+                return new RectF(card.left, card.top + shift, card.right, card.bottom + shift);
+            }
+        }
+        return card;
+    }
+
+    static boolean shouldClipImagePlate(IconBackdrop b) {
+        if (b == null || !b.isImagePlate()) return false;
+        return b.squircle || !BackdropImageStore.hasNativeAlpha(b);
+    }
+
+    static void drawImagePlateBackground(Canvas canvas, RectF bounds, RectF card, Path plate,
+                                         Paint paint, IconBackdrop b,
+                                         IconForegroundPipeline.SourceAnalysis analysis) {
+        BackdropImageStore.PlateEntry entry = BackdropImageStore.resolve(b);
+        boolean dark = entry != null ? entry.isDark : BackdropImageStore.isDark(b);
+        boolean clipToShape = b.squircle || (entry != null && !entry.hasNativeAlpha);
+        float shStrength = b.shadow / 100f;
+
+        if (entry == null || entry.bitmap == null || entry.bitmap.isRecycled()) {
+            // Graceful fallback when running headless or if a custom file was removed.
+            if (shStrength > 0f) {
+                BackdropRenderer.drawPlateShadow(canvas, bounds, card, plate, paint, shStrength);
+            }
+            paint.setShader(null);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(dark ? 0xFF232833 : 0xFFEBE7DF);
+            canvas.drawPath(plate, paint);
+            return;
+        }
+
+        Bitmap plateBmp = entry.bitmap;
+        Bitmap tinted = null;
+        boolean shouldTint = (b.glassTint == IconBackdrop.GLASS_TINT_BRAND || b.glassTint == IconBackdrop.GLASS_TINT_CUSTOM)
+                && b.fillOpacity > 0;
+        if (shouldTint) {
+            int rawDye = b.glassTint == IconBackdrop.GLASS_TINT_CUSTOM
+                    ? b.customColor
+                    : BackdropRenderer.resolveTintColor(b, analysis);
+            tinted = tintPlateBitmap(plateBmp, rawDye, b.fillOpacity / 100f);
+            if (tinted != null) plateBmp = tinted;
+        } else if (b.plateImageKey.isEmpty() && b.plateVariant == 28 && b.plateLightness < 80) {
+            // Caramel-toasted butter biscuit darkening (16%) so ivory icing stays crisp at 48px.
+            tinted = darkenPlateBitmap(plateBmp, 0.84f);
+            if (tinted != null) plateBmp = tinted;
+        }
+
+        try {
+            Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            if (clipToShape) {
+                if (shStrength > 0f) {
+                    BackdropRenderer.drawPlateShadow(canvas, bounds, card, plate, paint, shStrength);
+                }
+                int cp = canvas.save();
+                canvas.clipPath(plate);
+                canvas.drawBitmap(plateBmp, null, card, imgPaint);
+                canvas.restoreToCount(cp);
+                if (b.rim > 0) {
+                    float rimStrength = b.rim / 100f;
+                    paint.setShader(null);
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeWidth(Math.max(1f, card.width() * 0.008f));
+                    paint.setColor(IconForegroundPipeline.withAlpha(dark ? 0xFFFFFF : 0x1E293B,
+                            Math.round((dark ? 48 : 30) * rimStrength)));
+                    canvas.drawPath(plate, paint);
+                    paint.setStyle(Paint.Style.FILL);
+                }
+            } else {
+                // Built-in 288x288 plates already have ~6% transparent margin matching DEFAULT_INSET=6.
+                float insetDelta = (b.outerInset - IconBackdrop.DEFAULT_INSET) / 100f * Math.min(bounds.width(), bounds.height());
+                RectF drawRect = new RectF(
+                        bounds.left + insetDelta,
+                        bounds.top + insetDelta,
+                        bounds.right - insetDelta,
+                        bounds.bottom - insetDelta);
+                if (shStrength > 0f) {
+                    drawAlphaPlateShadow(canvas, plateBmp, drawRect, shStrength, dark);
+                }
+                canvas.drawBitmap(plateBmp, null, drawRect, imgPaint);
+            }
+
+            // Signature center record-label ring for built-in vinyl record plate (variant == 6).
+            if (b.plateImageKey.isEmpty() && b.plateVariant == 6 && b.plateDepth > 0) {
+                float ringStrength = IconForegroundPipeline.limit(b.plateDepth, 0, 100) / 100f;
+                int rawTint = BackdropRenderer.resolveTintColor(b, analysis);
+                float[] hsv = new float[3];
+                Color.colorToHSV(rawTint | 0xFF000000, hsv);
+                hsv[1] = Math.min(0.78f, Math.max(0.45f, hsv[1]));
+                hsv[2] = Math.min(0.86f, Math.max(0.55f, hsv[2]));
+                int labelColor = Color.HSVToColor(hsv);
+                float cx = bounds.centerX();
+                float cy = bounds.centerY();
+                float r = Math.min(card.width(), card.height()) * 0.282f;
+                paint.setShader(null);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(IconForegroundPipeline.withAlpha(labelColor, Math.round(58 * ringStrength)));
+                canvas.drawCircle(cx, cy, r, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1.4f, r * 0.065f));
+                paint.setColor(IconForegroundPipeline.withAlpha(labelColor, Math.round(172 * ringStrength)));
+                canvas.drawCircle(cx, cy, r, paint);
+                paint.setStrokeWidth(Math.max(0.8f, r * 0.024f));
+                paint.setColor(IconForegroundPipeline.withAlpha(0xFFFFFF, Math.round(44 * ringStrength)));
+                canvas.drawCircle(cx, cy, r * 0.90f, paint);
+                paint.setStyle(Paint.Style.FILL);
+            }
+        } finally {
+            if (tinted != null && tinted != entry.bitmap && !tinted.isRecycled()) {
+                tinted.recycle();
+            }
+        }
+    }
+
+    static void drawImagePlateForegroundOverlay(Canvas canvas, RectF bounds, RectF card, Path plate,
+                                                Paint paint, IconBackdrop b) {
+        if (b.specularSweep <= 0) return;
+        float s = IconForegroundPipeline.limit(b.specularSweep, 0, 100) / 100f;
+        BackdropImageStore.PlateEntry entry = BackdropImageStore.resolve(b);
+        boolean clipToShape = b.squircle || (entry != null && !entry.hasNativeAlpha);
+        boolean isResin = b.plateImageKey.isEmpty() && b.plateVariant == 2;
+        boolean isJade = b.plateImageKey.isEmpty() && b.plateVariant == 1;
+        boolean isCeramic = b.plateImageKey.isEmpty() && (b.plateVariant == 3 || b.plateVariant == 13);
+        boolean isLacquer = b.plateImageKey.isEmpty() && (b.plateVariant == 8 || b.plateVariant == 12);
+        boolean isAgate = b.plateImageKey.isEmpty() && b.plateVariant == 10;
+        boolean isEmerald = b.plateImageKey.isEmpty() && b.plateVariant == 14;
+        boolean isIce = b.plateImageKey.isEmpty() && b.plateVariant == 17;
+        boolean isRoseQuartz = b.plateImageKey.isEmpty() && b.plateVariant == 19;
+        boolean isLens = b.plateImageKey.isEmpty() && b.plateVariant == 25;
+        boolean isJelly = b.plateImageKey.isEmpty() && b.plateVariant == 31;
+
+        int layerWidth = Math.max(1, Math.round(bounds.width()));
+        int layerHeight = Math.max(1, Math.round(bounds.height()));
+        if (!clipToShape && entry != null && entry.bitmap != null && !entry.bitmap.isRecycled()) {
+            // Mask the glaze overlay strictly by the plate's alpha silhouette.
+            int cp = canvas.saveLayer(bounds, null);
+            try {
+                drawGlazeShading(canvas, card, paint, s, isResin, isJade, isCeramic, isLacquer, isAgate, isEmerald, isIce, isRoseQuartz, isLens, isJelly);
+                Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                maskPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+                float insetDelta = (b.outerInset - IconBackdrop.DEFAULT_INSET) / 100f * Math.min(layerWidth, layerHeight);
+                RectF drawRect = new RectF(
+                        bounds.left + insetDelta,
+                        bounds.top + insetDelta,
+                        bounds.right - insetDelta,
+                        bounds.bottom - insetDelta);
+                canvas.drawBitmap(entry.bitmap, null, drawRect, maskPaint);
+            } finally {
+                paint.setShader(null);
+                canvas.restoreToCount(cp);
+            }
+        } else {
+            int cp = canvas.save();
+            canvas.clipPath(plate);
+            try {
+                drawGlazeShading(canvas, card, paint, s, isResin, isJade, isCeramic, isLacquer, isAgate, isEmerald, isIce, isRoseQuartz, isLens, isJelly);
+            } finally {
+                paint.setShader(null);
+                canvas.restoreToCount(cp);
+            }
+        }
+    }
+
+    private static void drawGlazeShading(Canvas canvas, RectF card, Paint paint, float s,
+                                         boolean isResin, boolean isJade, boolean isCeramic,
+                                         boolean isLacquer, boolean isAgate,
+                                         boolean isEmerald, boolean isIce, boolean isRoseQuartz,
+                                         boolean isLens, boolean isJelly) {
+        float cx = card.centerX();
+        float cy = card.centerY();
+        float r = Math.min(card.width(), card.height()) * 0.5f;
+        paint.setStyle(Paint.Style.FILL);
+        if (isResin) {
+            // Glossy curved epoxy dome: diagonal veil + crisp top-left crescent + bottom bounce.
+            paint.setShader(new LinearGradient(
+                    card.left, card.top, card.right, card.bottom,
+                    new int[]{
+                        IconForegroundPipeline.withAlpha(0xFFFDF8, Math.round(92 * s)),
+                        IconForegroundPipeline.withAlpha(0xFFFDF8, Math.round(28 * s)),
+                        IconForegroundPipeline.withAlpha(0xFFFFFF, 0),
+                        IconForegroundPipeline.withAlpha(0xFFFBF5, Math.round(42 * s)),
+                    },
+                    new float[]{0f, 0.36f, 0.68f, 1f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(card, paint);
+            paint.setShader(null);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(Math.max(1.5f, r * 0.085f));
+            paint.setColor(IconForegroundPipeline.withAlpha(0xFFFFFF, Math.round(135 * s)));
+            RectF arcRect = new RectF(cx - r * 0.78f, cy - r * 0.78f, cx + r * 0.78f, cy + r * 0.78f);
+            canvas.drawArc(arcRect, 195f, 68f, false, paint);
+            paint.setStrokeWidth(Math.max(1f, r * 0.055f));
+            paint.setColor(IconForegroundPipeline.withAlpha(0xFFFFFF, Math.round(62 * s)));
+            canvas.drawArc(arcRect, 22f, 52f, false, paint);
+            paint.setStyle(Paint.Style.FILL);
+        } else if (isJade) {
+            // Milky-translucent jade glaze so the icon sits organically beneath the stone.
+            paint.setShader(new RadialGradient(
+                    cx - r * 0.25f, cy - r * 0.35f, r * 1.15f,
+                    new int[]{
+                        IconForegroundPipeline.withAlpha(0xF2FAF6, Math.round(94 * s)),
+                        IconForegroundPipeline.withAlpha(0xE6F4EE, Math.round(38 * s)),
+                        IconForegroundPipeline.withAlpha(0xE6F4EE, 0),
+                    },
+                    new float[]{0f, 0.55f, 1f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(card, paint);
+        } else if (isAgate) {
+            // Warm luminous Southern Red Agate dome glow so gold gleams from within the stone.
+            paint.setShader(new RadialGradient(
+                    cx - r * 0.24f, cy - r * 0.34f, r * 1.15f,
+                    new int[]{
+                        IconForegroundPipeline.withAlpha(0xFFF4E8, Math.round(86 * s)),
+                        IconForegroundPipeline.withAlpha(0xFFDAD0, Math.round(34 * s)),
+                        IconForegroundPipeline.withAlpha(0xFFDAD0, 0),
+                    },
+                    new float[]{0f, 0.56f, 1f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(card, paint);
+            paint.setShader(null);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(Math.max(1.2f, r * 0.068f));
+            paint.setColor(IconForegroundPipeline.withAlpha(0xFFF0E4, Math.round(78 * s)));
+            RectF arcRect = new RectF(cx - r * 0.80f, cy - r * 0.80f, cx + r * 0.80f, cy + r * 0.80f);
+            canvas.drawArc(arcRect, 198f, 62f, false, paint);
+            paint.setStyle(Paint.Style.FILL);
+        } else if (isEmerald) {
+            // Cool translucent emerald-jade dome glow.
+            paint.setShader(new RadialGradient(
+                    cx - r * 0.24f, cy - r * 0.34f, r * 1.15f,
+                    new int[]{
+                        IconForegroundPipeline.withAlpha(0xE8FBF2, Math.round(84 * s)),
+                        IconForegroundPipeline.withAlpha(0xB8EBD6, Math.round(32 * s)),
+                        IconForegroundPipeline.withAlpha(0xB8EBD6, 0),
+                    },
+                    new float[]{0f, 0.56f, 1f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(card, paint);
+            paint.setShader(null);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(Math.max(1.2f, r * 0.068f));
+            paint.setColor(IconForegroundPipeline.withAlpha(0xE6FBF3, Math.round(74 * s)));
+            RectF arcRect = new RectF(cx - r * 0.80f, cy - r * 0.80f, cx + r * 0.80f, cy + r * 0.80f);
+            canvas.drawArc(arcRect, 198f, 62f, false, paint);
+            paint.setStyle(Paint.Style.FILL);
+        } else if (isIce) {
+            // Perimeter-only crisp icy crystal crescent highlights (zero center white fog).
+            paint.setShader(null);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(Math.max(1.5f, r * 0.080f));
+            paint.setColor(IconForegroundPipeline.withAlpha(0xF4FCFF, Math.round(126 * s)));
+            RectF arcRect = new RectF(cx - r * 0.80f, cy - r * 0.80f, cx + r * 0.80f, cy + r * 0.80f);
+            canvas.drawArc(arcRect, 195f, 68f, false, paint);
+            paint.setStrokeWidth(Math.max(1f, r * 0.052f));
+            paint.setColor(IconForegroundPipeline.withAlpha(0xCBEBFF, Math.round(68 * s)));
+            canvas.drawArc(arcRect, 20f, 54f, false, paint);
+            paint.setStyle(Paint.Style.FILL);
+        } else if (isRoseQuartz) {
+            // Delicate blush-rose dome glow (kept light so foregrounds remain crisp).
+            paint.setShader(new RadialGradient(
+                    cx - r * 0.25f, cy - r * 0.35f, r * 1.15f,
+                    new int[]{
+                        IconForegroundPipeline.withAlpha(0xFFF4F8, Math.round(68 * s)),
+                        IconForegroundPipeline.withAlpha(0xFBD6E2, Math.round(24 * s)),
+                        IconForegroundPipeline.withAlpha(0xFBD6E2, 0),
+                    },
+                    new float[]{0f, 0.55f, 1f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(card, paint);
+        } else if (isLacquer) {
+            // Sleek diagonal crimson piano-lacquer specular band.
+            paint.setShader(new LinearGradient(
+                    card.left, card.top, card.right, card.bottom,
+                    new int[]{
+                        IconForegroundPipeline.withAlpha(0xFFF6EC, Math.round(72 * s)),
+                        IconForegroundPipeline.withAlpha(0xFFF6EC, Math.round(14 * s)),
+                        IconForegroundPipeline.withAlpha(0xFFF6EC, 0),
+                        IconForegroundPipeline.withAlpha(0xFFEEDC, Math.round(28 * s)),
+                    },
+                    new float[]{0f, 0.34f, 0.72f, 1f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(card, paint);
+        } else if (isLens) {
+            // Subtle circular Leica/Zeiss emerald + magenta anti-reflective glass coating glint.
+            paint.setShader(null);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(Math.max(1.6f, r * 0.11f));
+            RectF emRect = new RectF(cx - r * 0.62f, cy - r * 0.62f, cx + r * 0.62f, cy + r * 0.62f);
+            paint.setColor(IconForegroundPipeline.withAlpha(0x5CE8B2, Math.round(68 * s)));
+            canvas.drawArc(emRect, 198f, 64f, false, paint);
+            RectF mgRect = new RectF(cx - r * 0.58f, cy - r * 0.58f, cx + r * 0.58f, cy + r * 0.58f);
+            paint.setColor(IconForegroundPipeline.withAlpha(0xD870EC, Math.round(56 * s)));
+            canvas.drawArc(mgRect, 20f, 60f, false, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setShader(new RadialGradient(
+                    cx - r * 0.24f, cy - r * 0.28f, r * 0.42f,
+                    IconForegroundPipeline.withAlpha(0xF0F8FF, Math.round(38 * s)),
+                    IconForegroundPipeline.withAlpha(0xF0F8FF, 0),
+                    Shader.TileMode.CLAMP));
+            canvas.drawCircle(cx - r * 0.24f, cy - r * 0.28f, r * 0.42f, paint);
+        } else if (isJelly) {
+            // Soft translucent blush-white jelly dome crescent sheen (rim-focused so center stays vivid).
+            paint.setShader(new RadialGradient(
+                    cx, cy - r * 0.36f, r * 0.96f,
+                    new int[]{
+                        IconForegroundPipeline.withAlpha(0xFFF6FC, Math.round(46 * s)),
+                        IconForegroundPipeline.withAlpha(0xFFF6FC, 0),
+                    },
+                    new float[]{0f, 0.72f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(card, paint);
+            paint.setShader(null);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(Math.max(1.4f, r * 0.085f));
+            paint.setColor(IconForegroundPipeline.withAlpha(0xFFF6FC, Math.round(92 * s)));
+            RectF arcRect = new RectF(cx - r * 0.76f, cy - r * 0.76f, cx + r * 0.76f, cy + r * 0.76f);
+            canvas.drawArc(arcRect, 198f, 62f, false, paint);
+            paint.setStyle(Paint.Style.FILL);
+        } else if (isCeramic) {
+            paint.setShader(new LinearGradient(
+                    card.left, card.top, card.right, card.bottom,
+                    new int[]{
+                        IconForegroundPipeline.withAlpha(0xFFFBF0, Math.round(62 * s)),
+                        IconForegroundPipeline.withAlpha(0xFFFBF0, 0),
+                    },
+                    new float[]{0f, 0.52f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(card, paint);
+        } else {
+            // Subtle satin oil / clearcoat lacquer sheen for dark leather / carbon / vinyl / walnut.
+            paint.setShader(new LinearGradient(
+                    card.left, card.top, card.right, card.bottom,
+                    new int[]{
+                        IconForegroundPipeline.withAlpha(0xF4F6FA, Math.round(58 * s)),
+                        IconForegroundPipeline.withAlpha(0xF4F6FA, 0),
+                    },
+                    new float[]{0f, 0.46f},
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(card, paint);
+        }
+        paint.setShader(null);
+    }
+
+    private static void drawAlphaPlateShadow(Canvas canvas, Bitmap plateBmp, RectF drawRect,
+                                             float strength, boolean isDark) {
+        int sw = Math.max(1, Math.min(72, plateBmp.getWidth() / 4));
+        int sh = Math.max(1, Math.min(72, plateBmp.getHeight() / 4));
+        Bitmap small = Bitmap.createScaledBitmap(plateBmp, sw, sh, true);
+        try {
+            float blur = Math.max(1.6f, sw * 0.048f);
+            Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            blurPaint.setMaskFilter(new BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL));
+            int[] offset = new int[2];
+            Bitmap mask = small.extractAlpha(blurPaint, offset);
+            if (mask == null) return;
+            try {
+                float sx = drawRect.width() / Math.max(1f, sw);
+                float sy = drawRect.height() / Math.max(1f, sh);
+                float dy = drawRect.height() * 0.022f;
+                RectF dst = new RectF(
+                        drawRect.left + offset[0] * sx,
+                        drawRect.top + offset[1] * sy + dy,
+                        drawRect.left + (offset[0] + mask.getWidth()) * sx,
+                        drawRect.top + (offset[1] + mask.getHeight()) * sy + dy);
+                Paint shPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                int shColor = isDark ? 0x05070C : 0x262018;
+                int peak = Math.round((isDark ? 156 : 92) * strength);
+                shPaint.setColor(IconForegroundPipeline.withAlpha(shColor, IconForegroundPipeline.limit(peak, 0, 255)));
+                canvas.drawBitmap(mask, null, dst, shPaint);
+            } finally {
+                mask.recycle();
+            }
+        } finally {
+            if (small != plateBmp) small.recycle();
+        }
+    }
+
+    private static Bitmap darkenPlateBitmap(Bitmap src, float factor) {
+        int w = src.getWidth();
+        int h = src.getHeight();
+        if (w <= 0 || h <= 0) return null;
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        for (int i = 0; i < px.length; i++) {
+            int c = px[i];
+            int a = (c >>> 24) & 0xFF;
+            if (a == 0) continue;
+            int r = IconForegroundPipeline.limit(Math.round(((c >>> 16) & 0xFF) * factor), 0, 255);
+            int g = IconForegroundPipeline.limit(Math.round(((c >>> 8) & 0xFF) * factor), 0, 255);
+            int b = IconForegroundPipeline.limit(Math.round((c & 0xFF) * factor), 0, 255);
+            px[i] = (a << 24) | (r << 16) | (g << 8) | b;
+        }
+        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
+    }
+
+    private static Bitmap tintPlateBitmap(Bitmap src, int rawDyeColor, float strength) {
+        int w = src.getWidth();
+        int h = src.getHeight();
+        if (w <= 0 || h <= 0) return null;
+        float[] hsv = new float[3];
+        Color.colorToHSV(rawDyeColor | 0xFF000000, hsv);
+        if (hsv[0] >= 30f && hsv[0] <= 82f) {
+            // Warm amber-gold cap on bright yellow/lime hues so white foregrounds remain crisp.
+            hsv[1] = Math.min(0.86f, Math.max(0.62f, hsv[1] * 1.15f));
+            hsv[2] = Math.min(0.74f, hsv[2] * 0.78f);
+        } else {
+            hsv[1] = Math.min(0.74f, Math.max(0.40f, hsv[1] * 0.82f));
+            hsv[2] = Math.min(0.92f, Math.max(0.70f, hsv[2] * 0.92f));
+        }
+        int dye = Color.HSVToColor(hsv);
+        float dr = Color.red(dye) / 255f;
+        float dg = Color.green(dye) / 255f;
+        float db = Color.blue(dye) / 255f;
+        float s = Math.min(1f, Math.max(0f, strength));
+
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        for (int i = 0; i < px.length; i++) {
+            int c = px[i];
+            int a = (c >>> 24) & 0xFF;
+            if (a == 0) continue;
+            float r = ((c >>> 16) & 0xFF) / 255f;
+            float g = ((c >>> 8) & 0xFF) / 255f;
+            float b = (c & 0xFF) / 255f;
+            float lum = (0.2126f * r + 0.7152f * g + 0.0722f * b) * 1.02f;
+            float tr = lum * (0.26f + 0.78f * dr);
+            float tg = lum * (0.26f + 0.78f * dg);
+            float tb = lum * (0.26f + 0.78f * db);
+            float nr = (tr * 0.88f + r * 0.12f * dr) * s + r * (1f - s);
+            float ng = (tg * 0.88f + g * 0.12f * dg) * s + g * (1f - s);
+            float nb = (tb * 0.88f + b * 0.12f * db) * s + b * (1f - s);
+            int ir = IconForegroundPipeline.limit(Math.round(nr * 255f), 0, 255);
+            int ig = IconForegroundPipeline.limit(Math.round(ng * 255f), 0, 255);
+            int ib = IconForegroundPipeline.limit(Math.round(nb * 255f), 0, 255);
+            px[i] = (a << 24) | (ir << 16) | (ig << 8) | ib;
+        }
+        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
+    }
+
+    /**
+     * Independent three-layer sandwich top overlay (Layer 3):
+     * - 1..4: native-RGBA photorealistic WebP overlays (raindrops / gold_flakes / frost_rim / vintage_film)
+     * - 5..8: 0 KB resolution-independent procedural Canvas overlays (resin_dome / gold_frame / postmark / holo_foil)
+     * Strictly masked to native alpha silhouette for shaped plates so zero edge bleed ever escapes.
+     */
+    static void drawTopOverlayEffect(Canvas canvas, RectF bounds, RectF card, Path plate,
+                                     Paint paint, IconBackdrop b) {
+        if (b == null || b.plateOverlay == IconBackdrop.OVERLAY_NONE || b.plateOverlayStrength <= 0) return;
+        float s = IconForegroundPipeline.limit(b.plateOverlayStrength, 0, 100) / 100f;
+        boolean imagePlate = b.isImagePlate();
+        BackdropImageStore.PlateEntry entry = imagePlate ? BackdropImageStore.resolve(b) : null;
+        boolean useAlphaMask = imagePlate && !shouldClipImagePlate(b)
+                && entry != null && entry.bitmap != null && !entry.bitmap.isRecycled();
+
+        float insetDelta = (b.outerInset - IconBackdrop.DEFAULT_INSET) / 100f
+                * Math.min(Math.max(1f, bounds.width()), Math.max(1f, bounds.height()));
+        RectF maskRect = new RectF(
+                bounds.left + insetDelta,
+                bounds.top + insetDelta,
+                bounds.right - insetDelta,
+                bounds.bottom - insetDelta);
+
+        if (useAlphaMask) {
+            int cp = canvas.saveLayer(bounds, null);
+            try {
+                drawOverlayContent(canvas, maskRect, card, paint, b.plateOverlay, s);
+                Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                maskPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+                canvas.drawBitmap(entry.bitmap, null, maskRect, maskPaint);
+            } finally {
+                paint.setShader(null);
+                canvas.restoreToCount(cp);
+            }
+        } else {
+            Path clipPath;
+            if (b.style == IconBackdrop.STYLE_STAMP) {
+                clipPath = buildStampPath(card);
+            } else if (b.style == IconBackdrop.STYLE_COIN) {
+                clipPath = new Path();
+                clipPath.addCircle(card.centerX(), card.centerY(), Math.min(card.width(), card.height()) * 0.5f, Path.Direction.CW);
+            } else {
+                clipPath = plate;
+            }
+            int cp = canvas.save();
+            canvas.clipPath(clipPath);
+            try {
+                drawOverlayContent(canvas, card, card, paint, b.plateOverlay, s);
+            } finally {
+                paint.setShader(null);
+                canvas.restoreToCount(cp);
+            }
+        }
+    }
+
+    private static void drawOverlayContent(Canvas canvas, RectF imgDest, RectF card, Paint paint,
+                                           int overlayId, float s) {
+        if (overlayId >= IconBackdrop.OVERLAY_RAINDROPS && overlayId <= IconBackdrop.OVERLAY_VINTAGE_FILM) {
+            Bitmap ovBmp = BackdropImageStore.loadOverlay(overlayId);
+            if (ovBmp == null || ovBmp.isRecycled()) return;
+            Paint ovPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            ovPaint.setAlpha(IconForegroundPipeline.limit(Math.round(255 * s), 0, 255));
+            canvas.drawBitmap(ovBmp, null, imgDest, ovPaint);
+            return;
+        }
+        float cx = card.centerX();
+        float cy = card.centerY();
+        float half = Math.min(card.width(), card.height()) * 0.5f;
+        switch (overlayId) {
+            case IconBackdrop.OVERLAY_RESIN_DOME:
+                drawGlazeShading(canvas, card, paint, s, true, false, false, false, false, false, false, false, false, false);
+                break;
+            case IconBackdrop.OVERLAY_GOLD_FRAME: {
+                float pad1 = half * 0.11f;
+                float pad2 = half * 0.16f;
+                float rad1 = half * 0.42f;
+                float rad2 = half * 0.37f;
+                paint.setShader(null);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1.6f, half * 0.022f));
+                paint.setColor(IconForegroundPipeline.withAlpha(0xF3D58D, Math.round(230 * s)));
+                canvas.drawRoundRect(new RectF(card.left + pad1, card.top + pad1, card.right - pad1, card.bottom - pad1),
+                        rad1, rad1, paint);
+                paint.setStrokeWidth(Math.max(1.0f, half * 0.011f));
+                paint.setColor(IconForegroundPipeline.withAlpha(0xB8893A, Math.round(190 * s)));
+                canvas.drawRoundRect(new RectF(card.left + pad2, card.top + pad2, card.right - pad2, card.bottom - pad2),
+                        rad2, rad2, paint);
+                paint.setStyle(Paint.Style.FILL);
+                break;
+            }
+            case IconBackdrop.OVERLAY_POSTMARK: {
+                float px = cx + half * 0.46f;
+                float py = cy - half * 0.40f;
+                float rOut = half * 0.28f;
+                float rIn = half * 0.22f;
+                paint.setShader(null);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1.4f, half * 0.018f));
+                paint.setColor(IconForegroundPipeline.withAlpha(0x803026, Math.round(148 * s)));
+                canvas.drawCircle(px, py, rOut, paint);
+                paint.setStrokeWidth(Math.max(0.9f, half * 0.010f));
+                canvas.drawCircle(px, py, rIn, paint);
+                paint.setColor(IconForegroundPipeline.withAlpha(0x803026, Math.round(112 * s)));
+                for (int row = -1; row <= 1; row++) {
+                    float dy = row * half * 0.07f;
+                    Path wave = new Path();
+                    for (int k = 0; k < 16; k++) {
+                        float tx = px - rOut * 1.45f + k * (rOut * 0.095f);
+                        float ty = py + dy + (float) Math.sin(k * 0.9) * (half * 0.020f);
+                        if (k == 0) wave.moveTo(tx, ty);
+                        else wave.lineTo(tx, ty);
+                    }
+                    canvas.drawPath(wave, paint);
+                }
+                paint.setStyle(Paint.Style.FILL);
+                break;
+            }
+            case IconBackdrop.OVERLAY_HOLO_FOIL: {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setShader(new LinearGradient(
+                        card.left, card.top, card.right, card.bottom,
+                        new int[]{
+                            IconForegroundPipeline.withAlpha(0x38BDF8, Math.round(92 * s)),
+                            IconForegroundPipeline.withAlpha(0xA78BFA, Math.round(78 * s)),
+                            IconForegroundPipeline.withAlpha(0xF472B6, Math.round(82 * s)),
+                            IconForegroundPipeline.withAlpha(0xFDE047, Math.round(68 * s)),
+                            IconForegroundPipeline.withAlpha(0x5EEAD4, Math.round(88 * s)),
+                        },
+                        new float[]{0f, 0.30f, 0.58f, 0.82f, 1f},
+                        Shader.TileMode.CLAMP));
+                canvas.drawRect(card, paint);
+                paint.setShader(new LinearGradient(
+                        card.left, card.top, card.right, card.bottom,
+                        new int[]{
+                            IconForegroundPipeline.withAlpha(0xFFFFFF, 0),
+                            IconForegroundPipeline.withAlpha(0xFFFFFF, Math.round(64 * s)),
+                            IconForegroundPipeline.withAlpha(0xFFFFFF, 0),
+                        },
+                        new float[]{0.18f, 0.32f, 0.46f},
+                        Shader.TileMode.CLAMP));
+                canvas.drawRect(card, paint);
+                paint.setShader(null);
+                break;
+            }
+            default:
+                break;
+        }
     }
 }

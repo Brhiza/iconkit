@@ -433,26 +433,21 @@ private fun StyleQuickBar(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-    if (state.isGlassPack) {
+    if (state.hasBackdropStudio) {
         item(key = "glass_style") {
             val styleLabel = shortGlassStyleLabel(backdrop, global)
-            val active = backdrop.isEnabled || global.hasColorOrFx() ||
-                (state.inlineAppearanceTab != null && state.inlineAppearanceTab != AppearanceTab.SIZE)
+            val active = backdrop.isEnabled || global.hasColorOrFx()
             OrangeChip(
                 label = "风格 · $styleLabel",
                 selected = active,
                 enabled = !state.exportBusy,
                 minHeight = 32.dp,
-                onClick = {
-                    state.selectedApp = null
-                    state.selectedIcon = null
-                    state.openInlineAppearance(AppearanceTab.BACKDROP)
-                },
+                onClick = { state.openGlassStyles() },
             )
         }
         item(key = "size") {
             val scaleChanged = global.scale != IconTone.DEFAULT_SCALE
-            val active = scaleChanged || state.inlineAppearanceTab == AppearanceTab.SIZE
+            val active = scaleChanged || state.showSizeDock
             OrangeChip(
                 label = if (scaleChanged) "大小 · ${global.scale}%" else "大小",
                 selected = active,
@@ -461,7 +456,7 @@ private fun StyleQuickBar(
                 onClick = {
                     state.selectedApp = null
                     state.selectedIcon = null
-                    state.openInlineAppearance(AppearanceTab.SIZE)
+                    state.openSizeDock()
                 },
             )
         }
@@ -493,25 +488,19 @@ private fun StyleQuickBar(
             )
         }
     } else {
-        if (Product.BACKDROP) {
-            item(key = "backdrop") {
-                val active = backdrop.isEnabled || state.inlineAppearanceTab == AppearanceTab.BACKDROP
-                OrangeChip(
-                    label = if (backdrop.isEnabled) "底板 · ${backdrop.styleName()}" else "底板",
-                    selected = active,
-                    enabled = !state.exportBusy,
-                    minHeight = 32.dp,
-                    onClick = {
-                        state.selectedApp = null
-                        state.selectedIcon = null
-                        state.openInlineAppearance(AppearanceTab.BACKDROP)
-                    },
-                )
-            }
+        item(key = "tone") {
+            val toneChanged = global.hasColorOrFx()
+            OrangeChip(
+                label = if (!toneChanged) "调色" else "调色 · ${shortToneLabel(global)}",
+                selected = toneChanged,
+                enabled = !state.exportBusy,
+                minHeight = 32.dp,
+                onClick = { state.openToneStudio() },
+            )
         }
         item(key = "size") {
             val scaleChanged = global.scale != IconTone.DEFAULT_SCALE
-            val active = scaleChanged || state.inlineAppearanceTab == AppearanceTab.SIZE
+            val active = scaleChanged || state.showSizeDock
             OrangeChip(
                 label = if (scaleChanged) "大小 · ${global.scale}%" else "大小",
                 selected = active,
@@ -520,22 +509,7 @@ private fun StyleQuickBar(
                 onClick = {
                     state.selectedApp = null
                     state.selectedIcon = null
-                    state.openInlineAppearance(AppearanceTab.SIZE)
-                },
-            )
-        }
-        item(key = "tone") {
-            val toneChanged = global.hasColorOrFx()
-            val active = toneChanged || state.inlineAppearanceTab == AppearanceTab.TONE
-            OrangeChip(
-                label = if (!toneChanged) "调色" else "调色 · ${shortToneLabel(global)}",
-                selected = active,
-                enabled = !state.exportBusy,
-                minHeight = 32.dp,
-                onClick = {
-                    state.selectedApp = null
-                    state.selectedIcon = null
-                    state.openInlineAppearance(AppearanceTab.TONE)
+                    state.openSizeDock()
                 },
             )
         }
@@ -831,10 +805,7 @@ private fun MyAppsContent(
                             val isSelected = state.selectedApp?.id == app.id && isExpanded
                             val isChecked = app.id in selectedIds
                             val rowBackdrop = state.effectiveBackdropFor(key)
-                            val rowGlass = useGlassWall && key != null && (
-                                useDarkShowcase(rowBackdrop, tone) ||
-                                    (state.isGlassPack && state.inlineAppearanceTab != null && state.inlineAppearanceTab != AppearanceTab.SIZE)
-                                )
+                            val rowGlass = useGlassWall && key != null && useDarkShowcase(rowBackdrop, tone)
                             val clickMod = Modifier.combinedClickable(
                                 onClick = {
                                     if (multiSelect) {
