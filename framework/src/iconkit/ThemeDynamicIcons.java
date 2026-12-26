@@ -654,6 +654,12 @@ final class ThemeDynamicIcons {
         if (!format.vivo()) return 0;
         int size = format.canvas();
         int inset = format.inset();
+        // OriginOS DynamicCalendarIcon / DynamicWeatherIcon draw assets directly onto the cell without
+        // static icon_mask scaling; use zero extra inset so dynamic icons match static icon dimensions.
+        int dynInset = 0;
+        // DynamicClockIcon scales manifest offsets by 4/3 (320/240) and draws full 320x320 hand bitmaps
+        // starting from the dial center, so shift left/top by -(size * 3 / 8) = -120 (-> -160 px).
+        int clockOffset = size >= 300 ? -(size * 3 / 8) : -(size / 2);
         ThemeArchive.DynamicMeta meta = parseMeta(renderer.readDynamicMeta());
         int groups = 0;
 
@@ -662,14 +668,18 @@ final class ThemeDynamicIcons {
         boolean vivoCalDone = false;
         if (useStyledCalendar(renderer, meta)) {
             List<Map.Entry<String, byte[]>> calFiles = renderStyledCalendarFiles(
-                    calDir, ".png", size, inset, renderer, cancelled);
+                    calDir, ".png", size, dynInset, renderer, cancelled);
             if (calFiles != null) {
                 String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-                        + "<calendar>\n"
+                        + "<ICON Version=\"3\">\n"
                         + "  <calendar>false</calendar>\n"
                         + "  <vivodefault>false</vivodefault>\n"
                         + "  <dateimage>true</dateimage>\n"
-                        + "</calendar>\n";
+                        + "  <calendartweek>false</calendartweek>\n"
+                        + "  <weektextsize>0</weektextsize>\n"
+                        + "  <weektopoffset>-300</weektopoffset>\n"
+                        + "  <calendardate>false</calendardate>\n"
+                        + "</ICON>\n";
                 calFiles.add(new AbstractMap.SimpleImmutableEntry<>(
                         calDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8)));
                 if (putAllOrStop(outer, calFiles, cancelled)) {
@@ -684,26 +694,30 @@ final class ThemeDynamicIcons {
                 checkCancel(cancelled);
                 calFiles.add(new AbstractMap.SimpleImmutableEntry<>(
                         calDir + day + ".png",
-                        render(renderer, calendarSpriteKey(day), size, inset)));
+                        render(renderer, calendarSpriteKey(day), size, dynInset)));
             }
             String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-                    + "<calendar>\n"
+                    + "<ICON Version=\"3\">\n"
                     + "  <calendar>false</calendar>\n"
                     + "  <vivodefault>false</vivodefault>\n"
                     + "  <dateimage>true</dateimage>\n"
-                    + "</calendar>\n";
+                    + "  <calendartweek>false</calendartweek>\n"
+                    + "  <weektextsize>0</weektextsize>\n"
+                    + "  <weektopoffset>-300</weektopoffset>\n"
+                    + "  <calendardate>false</calendardate>\n"
+                    + "</ICON>\n";
             calFiles.add(new AbstractMap.SimpleImmutableEntry<>(
                     calDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8)));
             if (putAllOrStop(outer, calFiles, cancelled)) groups++;
         } else if (!vivoCalDone && renderer.hasDynamicAsset(CALENDAR_BG)) {
             checkCancel(cancelled);
-            byte[] light = render(renderer, CALENDAR_BG, size, inset);
+            byte[] light = render(renderer, CALENDAR_BG, size, dynInset);
             byte[] dark = renderer.hasDynamicAsset(CALENDAR_BG_DARK)
-                    ? render(renderer, CALENDAR_BG_DARK, size, inset) : light;
+                    ? render(renderer, CALENDAR_BG_DARK, size, dynInset) : light;
             int weekRgb = hexToRgbInt(meta.calendarWeekdayColor);
             int dateRgb = hexToRgbInt(meta.calendarDateColor);
             String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-                    + "<calendar>\n"
+                    + "<ICON Version=\"3\">\n"
                     + "  <calendar>false</calendar>\n"
                     + "  <vivodefault>false</vivodefault>\n"
                     + "  <dateimage>false</dateimage>\n"
@@ -711,7 +725,7 @@ final class ThemeDynamicIcons {
                     + "  <weektextcolor>" + weekRgb + "</weektextcolor>\n"
                     + "  <calendardate>true</calendardate>\n"
                     + "  <datetextcolor>" + dateRgb + "</datetextcolor>\n"
-                    + "</calendar>\n";
+                    + "</ICON>\n";
             List<Map.Entry<String, byte[]>> calFiles = Arrays.asList(
                     new AbstractMap.SimpleImmutableEntry<>(calDir + "calendar_bg.png", light),
                     new AbstractMap.SimpleImmutableEntry<>(calDir + "calendar_bg_1x1_0.png", light),
@@ -730,29 +744,29 @@ final class ThemeDynamicIcons {
             List<Map.Entry<String, byte[]>> clkFiles = new ArrayList<>();
             checkCancel(cancelled);
             clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
-                    clkDir + "clock_dial.png", render(renderer, CLOCK_DIAL, size, inset, 0)));
+                    clkDir + "clock_dial.png", render(renderer, CLOCK_DIAL, size, dynInset, 0)));
             checkCancel(cancelled);
             clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
-                    clkDir + "clock_hour.png", render(renderer, CLOCK_HOUR, size, inset, 180)));
+                    clkDir + "clock_hour.png", render(renderer, CLOCK_HOUR, size, dynInset, 180)));
             checkCancel(cancelled);
             clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
-                    clkDir + "clock_minute.png", render(renderer, CLOCK_MINUTE, size, inset, 180)));
+                    clkDir + "clock_minute.png", render(renderer, CLOCK_MINUTE, size, dynInset, 180)));
             if (hasSecond) {
                 checkCancel(cancelled);
                 clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
-                        clkDir + "clock_dial_center.png", render(renderer, CLOCK_SECOND, size, inset, 180)));
+                        clkDir + "clock_dial_center.png", render(renderer, CLOCK_SECOND, size, dynInset, 180)));
             }
             String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-                    + "<clock>\n"
-                    + "  <enableClock>true</enableClock>\n"
+                    + "<ICON Version=\"3\">\n"
+                    + "  <enableClock>false</enableClock>\n"
                     + "  <enableSecond>" + (hasSecond ? "true" : "false") + "</enableSecond>\n"
-                    + "  <hourleftoffset>0</hourleftoffset>\n"
-                    + "  <hourtopoffset>0</hourtopoffset>\n"
-                    + "  <minleftoffset>0</minleftoffset>\n"
-                    + "  <mintopoffset>0</mintopoffset>\n"
-                    + "  <centerleftoffset>0</centerleftoffset>\n"
-                    + "  <centertopoffset>0</centertopoffset>\n"
-                    + "</clock>\n";
+                    + "  <hourleftoffset>" + clockOffset + "</hourleftoffset>\n"
+                    + "  <hourtopoffset>" + clockOffset + "</hourtopoffset>\n"
+                    + "  <minleftoffset>" + clockOffset + "</minleftoffset>\n"
+                    + "  <mintopoffset>" + clockOffset + "</mintopoffset>\n"
+                    + "  <centerleftoffset>" + clockOffset + "</centerleftoffset>\n"
+                    + "  <centertopoffset>" + clockOffset + "</centertopoffset>\n"
+                    + "</ICON>\n";
             clkFiles.add(new AbstractMap.SimpleImmutableEntry<>(
                     clkDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8)));
             if (putAllOrStop(outer, clkFiles, cancelled)) groups++;
@@ -766,12 +780,12 @@ final class ThemeDynamicIcons {
                 if (!renderer.hasDynamicAsset(pair[0])) continue;
                 checkCancel(cancelled);
                 wFiles.add(new AbstractMap.SimpleImmutableEntry<>(
-                        wDir + pair[1], render(renderer, pair[0], size, inset, 0)));
+                        wDir + pair[1], render(renderer, pair[0], size, dynInset, 0)));
             }
             String manifest = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-                    + "<weather>\n"
+                    + "<ICON Version=\"3\">\n"
                     + "  <enableWeather>true</enableWeather>\n"
-                    + "</weather>\n";
+                    + "</ICON>\n";
             wFiles.add(new AbstractMap.SimpleImmutableEntry<>(
                     wDir + "manifest.xml", manifest.getBytes(StandardCharsets.UTF_8)));
             if (putAllOrStop(outer, wFiles, cancelled)) groups++;

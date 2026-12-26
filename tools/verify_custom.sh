@@ -151,28 +151,35 @@ public class Check {
                 break;
             }
         }
-        if(realComp==null) throw new AssertionError("未找到可用于 RegionSeries 测试的真实映射");
-        File deviceOnlyOut=new File(dir,"device-only.unsigned");
-        Map<String,String> regionOverrides=new LinkedHashMap<>();
-        String regionKey=RegionSeries.syntheticId(realDrawable,"京");
-        regionOverrides.put(realPkg+"/"+realDrawable,regionKey);
-        Set<String> deviceLaunchers=new LinkedHashSet<>();
-        deviceLaunchers.add(realComp);
-        deviceLaunchers.add("net.test.local/.Main");
-        final String expectedBase=realDrawable;
-        final boolean[] regionHit=new boolean[1];
-        int deviceCount=new PackWriter().build(args[0],deviceOnlyOut,false,regionOverrides,
-                Map.of("net.test.local/.Main","u/"+localId),deviceLaunchers,msg->{},null,dir,null,true,
-                (baseId,baseStream,badge,selKey,transform,out)->{
-                    if(expectedBase.equals(baseId) && "京".equals(badge)) regionHit[0]=true;
-                    baseStream.transferTo(out);
-                });
-        if(deviceCount<2) throw new AssertionError("deviceOnly + region 输出图标数异常: "+deviceCount);
-        if(!regionHit[0]) throw new AssertionError("deviceOnly + region 未命中真实 RegionSeries 渲染回调: "+realComp);
-        try(java.util.zip.ZipFile dz=new java.util.zip.ZipFile(deviceOnlyOut)) {
-            if(dz.getEntry("res/drawable-nodpi-v4/toast_local_0.png")==null
-                    || dz.getEntry("res/drawable-nodpi-v4/toast_local_1.png")==null) {
-                throw new AssertionError("deviceOnly + region 缺少槽位图像");
+        if(realComp==null) {
+            if(sparse) {
+                System.out.println("稀疏开发包暂无非占位真实映射，跳过 RegionSeries 实图回调校验");
+            } else {
+                throw new AssertionError("未找到可用于 RegionSeries 测试的真实映射");
+            }
+        } else {
+            File deviceOnlyOut=new File(dir,"device-only.unsigned");
+            Map<String,String> regionOverrides=new LinkedHashMap<>();
+            String regionKey=RegionSeries.syntheticId(realDrawable,"京");
+            regionOverrides.put(realPkg+"/"+realDrawable,regionKey);
+            Set<String> deviceLaunchers=new LinkedHashSet<>();
+            deviceLaunchers.add(realComp);
+            deviceLaunchers.add("net.test.local/.Main");
+            final String expectedBase=realDrawable;
+            final boolean[] regionHit=new boolean[1];
+            int deviceCount=new PackWriter().build(args[0],deviceOnlyOut,false,regionOverrides,
+                    Map.of("net.test.local/.Main","u/"+localId),deviceLaunchers,msg->{},null,dir,null,true,
+                    (baseId,baseStream,badge,selKey,transform,out)->{
+                        if(expectedBase.equals(baseId) && "京".equals(badge)) regionHit[0]=true;
+                        baseStream.transferTo(out);
+                    });
+            if(deviceCount<2) throw new AssertionError("deviceOnly + region 输出图标数异常: "+deviceCount);
+            if(!regionHit[0]) throw new AssertionError("deviceOnly + region 未命中真实 RegionSeries 渲染回调: "+realComp);
+            try(java.util.zip.ZipFile dz=new java.util.zip.ZipFile(deviceOnlyOut)) {
+                if(dz.getEntry("res/drawable-nodpi-v4/toast_local_0.png")==null
+                        || dz.getEntry("res/drawable-nodpi-v4/toast_local_1.png")==null) {
+                    throw new AssertionError("deviceOnly + region 缺少槽位图像");
+                }
             }
         }
         KeyStore store=KeyStore.getInstance("PKCS12");

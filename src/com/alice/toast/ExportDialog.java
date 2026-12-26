@@ -42,7 +42,7 @@ enum ExportDialog {
             case VIVO:
             case COMPAT:
             default:
-                return "完整主题壳（兼容 VFont / zTheme，自动控容 ≤2000 图）。新版 i主题需配合 VFont（Shizuku）等工具导入。";
+                return "完整主题壳（自动控容 ≤2000 图）。导出后可直接用「吐司主题助手」一键替换导入（也兼容 VFont / zTheme）。";
         }
     }
 
