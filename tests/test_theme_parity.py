@@ -240,6 +240,13 @@ public class JavaExportParity {
                 if py_fmt == "theme":
                     self.assertEqual(py_report["metrics"]["unique_pngs"], java_report["metrics"]["unique_pngs"])
                     self.assertLess(py_report["metrics"]["unique_pngs"], py_report["metrics"]["icons"])
+                if py_fmt == "magisk":
+                    with ZipFile(py_out) as pz, ZipFile(java_out) as jz:
+                        for script in ("META-INF/com/google/android/update-binary", "customize.sh", "post-fs-data.sh", "service.sh", "uninstall.sh"):
+                            self.assertEqual(pz.read(script), jz.read(script), f"Magisk script mismatch: {script}")
+                if py_fmt in ("hwt", "hnt"):
+                    with ZipFile(py_out) as pz, ZipFile(java_out) as jz:
+                        self.assertEqual(pz.read("unlock/theme.xml"), jz.read("unlock/theme.xml"), f"{py_fmt} unlock/theme.xml mismatch")
 
     def test_python_java_dynamic_export_parity_and_audit(self):
         sample_png_buf = BytesIO()
@@ -253,7 +260,8 @@ public class JavaExportParity {
         dyn_assets = [
             "calendar_bg.png", "calendar_bg_dark.png",
             "clock_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png", "clock_second.png",
-            "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_rain.png",
+            "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_overcast.png",
+            "weather_fog.png", "weather_rain.png", "weather_thunder.png", "weather_snow.png",
             *(f"calendar_digit_{d}.png" for d in range(10)),
         ]
         meta_bytes = b'{"calendarDateColor":"#112233","calendarWeekdayColor":"#D93829","weatherTextColor":"#FAFAFA"}'
@@ -336,6 +344,10 @@ public class JavaDynParity {
                     ZipEntry e = z.getEntry("assets/dynamic/meta.json");
                     if (e == null) return null;
                     try (InputStream is = z.getInputStream(e)) { return is.readAllBytes(); }
+                }
+                @Override public boolean renderVivoWeatherSprite(String relPath, int targetSize, int targetInset, OutputStream os) throws IOException {
+                    dynamicAsset(relPath, targetSize, targetInset, 0, os);
+                    return true;
                 }
                 @Override public void dynamicAsset(String relPath, int size, int inset, OutputStream os) throws IOException {
                     dynamicAsset(relPath, size, inset, 0, os);
@@ -422,6 +434,14 @@ public class JavaDynParity {
                     _dyn_paths(java_out, py_fmt),
                     f"Dynamic asset path mismatch for {py_fmt}",
                 )
+                if py_fmt == "itz":
+                    with ZipFile(py_out) as pz, ZipFile(java_out) as jz:
+                        for rel in (
+                            "icons/dynamic_icon/com.vivo.weather/manifest.xml",
+                            "icons/dynamic_icon/com.vivo.weather/dynamic_weather_degree.png",
+                            "icons/dynamic_icon/com.vivo.weather/dynamic_weather_minus.png",
+                        ):
+                            self.assertEqual(pz.read(rel), jz.read(rel), f"ITZ weather parity mismatch: {rel}")
 
     def test_python_java_styled_dynamic_parity(self):
         font_path = Path("/Users/alice/Documents/github/tusi-studio/studio/dynamic_fonts/silkscreen-bold-digits.ttf")
@@ -454,7 +474,11 @@ public class JavaDynParity {
                 z.writestr("assets/aliases.tsv", b"")
                 for key in set(fallback_ids) | {"toast_self"}:
                     z.writestr(f"res/drawable-nodpi-v4/{key}.png", sample_png)
-                for name in ("calendar_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png", "weather_sunny.png"):
+                for name in (
+                    "calendar_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png",
+                    "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_overcast.png",
+                    "weather_fog.png", "weather_rain.png", "weather_thunder.png", "weather_snow.png",
+                ):
                     z.writestr(f"assets/dynamic/{name}", sample_png)
                 z.writestr("assets/dynamic/digits.ttf", font_bytes)
                 z.writestr("assets/dynamic/meta.json", meta_bytes)
@@ -498,6 +522,10 @@ public class JavaStyledParity {
                 }
                 @Override public boolean renderStyledCalendarDay(int day, int size, int inset, OutputStream os) throws IOException {
                     ImageIO.write(new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB), "png", os);
+                    return true;
+                }
+                @Override public boolean renderVivoWeatherSprite(String relPath, int targetSize, int targetInset, OutputStream os) throws IOException {
+                    dynamicAsset(relPath, targetSize, targetInset, 0, os);
                     return true;
                 }
                 @Override public void dynamicAsset(String relPath, int size, int inset, OutputStream os) throws IOException {
@@ -588,7 +616,9 @@ public class JavaStyledParity {
             **{f"theme/{n}": ui_png for n in (
                 "folder_bg.png", "folder_bg_dark.png", "indicator_active.png", "indicator_inactive.png",
                 "qs_tile_on.png", "qs_tile_off.png", "qs_tile_off_dark.png", "status_battery_frame.png",
-                "lock_clock_frame.png", "lock_badge.png", "dial_btn.png", "dial_btn_dark.png", "dial_call.png",
+                "lock_clock_frame.png", "lock_badge.png", "lock_charge_icon.png",
+                "clock_dial_day.png", "clock_hand_hour.png", "clock_hand_minute.png", "clock_hand_second.png",
+                "dial_btn.png", "dial_btn_dark.png", "dial_call.png",
                 "mms_bubble_out.png", "mms_bubble_in.png",
                 *(f"status_wifi_{i}.png" for i in range(5)),
                 *(f"status_signal_{i}.png" for i in range(5)),
@@ -702,9 +732,19 @@ public class JavaFullParity {
 
                 with ZipFile(py_out) as pz, ZipFile(java_out) as jz:
                     self.assertEqual(set(pz.namelist()), set(jz.namelist()), f"Full theme outer entries mismatch for {py_fmt}")
+                    for outer_xml in ("unlock/theme.xml", "unlock/lockscreen/manifest.xml"):
+                        if outer_xml in pz.namelist():
+                            self.assertEqual(pz.read(outer_xml), jz.read(outer_xml), f"XML mismatch {py_fmt}:{outer_xml}")
                     for mod in (
+                        "assets", "miui.systemui.plugin", "com.miui.home", "com.miui.securitycenter",
+                        "framework-miui-res", "framework-res-hwext", "framework-res-hnext",
+                        "com.huawei.android.launcher", "com.hihonor.android.launcher",
+                        "com.hihonor.filemanager", "com.hihonor.deskclock", "com.hihonor.calendar",
+                        "com.hihonor.notepad", "com.android.systemui.notification",
+                        "com.coloros.alarmclock", "clock_2x4",
                         "com.android.systemui", "com.vivo.systemuiplugin", "com.android.settings", "com.android.contacts",
-                        "com.android.mms", "com.android.dialer", "com.android.incallui",
+                        "com.huawei.contacts", "com.hihonor.contacts", "com.android.mms", "com.hihonor.mms",
+                        "com.android.dialer", "com.android.incallui", "com.android.launcher",
                         "com.android.filemanager", "com.bbk.launcher2", "com.vivo.puresearch",
                         "com.vivo.timerwidget", "com.vivo.widget.gallery", "com.vivo.card",
                         "com.vivo.originui.aar", "com.vivo.originui", "originui",
@@ -717,6 +757,12 @@ public class JavaFullParity {
                                 for xml_name in pm.namelist():
                                     if xml_name.endswith(".xml"):
                                         self.assertEqual(pm.read(xml_name), jm.read(xml_name), f"XML mismatch {py_fmt}:{mod}/{xml_name}")
+                    if py_fmt == "itz":
+                        with ZipFile(BytesIO(pz.read("lockscreen"))) as pl, ZipFile(BytesIO(jz.read("lockscreen"))) as jl:
+                            with ZipFile(BytesIO(pl.read("lockscreen.itz"))) as pi, ZipFile(BytesIO(jl.read("lockscreen.itz"))) as ji:
+                                self.assertEqual(pi.read("description.xml"), ji.read("description.xml"), "XML mismatch itz:lockscreen.itz/description.xml")
+                                with ZipFile(BytesIO(pi.read("lockscreen/1720772889149.zip"))) as pin, ZipFile(BytesIO(ji.read("lockscreen/1720772889149.zip"))) as jin:
+                                    self.assertEqual(pin.read("manifest.xml"), jin.read("manifest.xml"), "XML mismatch itz:lockscreen/manifest.xml")
 
     def test_v9_control_center_python_java_parity(self):
         theme_meta = (
