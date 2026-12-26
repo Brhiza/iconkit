@@ -329,6 +329,23 @@ internal fun ExportSheet(
                 title = "厂商主题",
                 footer = "第三方主题包可能触发各厂商系统校验、试用限制或拦截，并非图标包本身问题，请自行搜索对应机型的第三方主题导入教程解决。",
             ) {
+                if (state.fullThemeSupport.available) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                    ) {
+                        OrangeSegmentedTabRow(
+                            tabs = listOf("完整风格主题", "仅图标（混搭）"),
+                            selectedIndex = if (state.exportFullTheme) 0 else 1,
+                            onTabSelected = { state.setExportFullThemeValue(it == 0) },
+                            accentSelected = true,
+                            height = 36.dp,
+                        )
+                    }
+                    OrangePreferenceDivider()
+                }
+                val isFull = state.fullThemeSupport.available && state.exportFullTheme
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -358,7 +375,11 @@ internal fun ExportSheet(
                 OrangePreferenceDivider()
                 OrangeNavigationPreference(
                     title = ExportDialog.VIVO.label,
-                    summary = if (compat192) "兼容 192 px（无额外留边）· ≤2000 图" else "默认 320 px · 自动控容 ≤2000 图",
+                    summary = when {
+                        isFull -> "含壁纸 / 锁屏 / 桌面 / 系统配色 · 用主题助手热替换"
+                        compat192 -> "兼容 192 px（无额外留边）· ≤2000 图"
+                        else -> "默认 320 px · 自动控容 ≤2000 图"
+                    },
                     value = if (state.preferredExportFormat == ExportDialog.VIVO) "当前" else null,
                     leading = { ToastExportIcon(size = 20.dp, tint = colors.primary) },
                     enabled = !state.exportBusy,
@@ -376,10 +397,10 @@ internal fun ExportSheet(
                     OrangeText("vivo 192 px 兼容模式", fontSize = 12.sp, color = colors.textSecondary)
                 }
                 val restThemes = listOf(
-                    ExportDialog.HUAWEI to "完整主题壳，混搭只选「图标」",
-                    ExportDialog.HONOR to "完整主题壳，自动控容 ≤96 MB",
-                    ExportDialog.XIAOMI to "完整主题壳，需设计师或工具导入",
-                    ExportDialog.OPPO to "ColorOS 12+ 优先建议用 APK",
+                    ExportDialog.HUAWEI to if (isFull) "完整全局主题，放入 Huawei/Themes 直接应用" else "完整主题壳，混搭只选「图标」",
+                    ExportDialog.HONOR to if (isFull) "完整全局主题，自动控容 ≤96 MB" else "完整主题壳，自动控容 ≤96 MB",
+                    ExportDialog.XIAOMI to if (isFull) "含 MAML 锁屏 / 时钟 / 控制中心配色" else "完整主题壳，需设计师或工具导入",
+                    ExportDialog.OPPO to if (isFull) "含壁纸 / 锁屏 / 系统配色（仍推荐 APK）" else "ColorOS 12+ 优先建议用 APK",
                 )
                 restThemes.forEach { (fmt, sub) ->
                     OrangePreferenceDivider()
