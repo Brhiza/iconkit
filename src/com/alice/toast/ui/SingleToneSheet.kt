@@ -50,10 +50,10 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SingleToneSheet(state: ToastAppState) {
     val target = state.singleToneTarget ?: return
-    if (state.isGlassPack) {
+    if (Product.BACKDROP) {
         GlassSingleStyleSheet(state, target)
     } else {
-        ClassicSingleToneSheet(state, target)
+        UniversalSingleToneSheet(state, target)
     }
 }
 
@@ -97,6 +97,7 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
     var draftTone by remember(target.key) { mutableStateOf(initialTone) }
     var customized by remember(target.key) { mutableStateOf(existingFull != null || existingTone != null) }
     var tabIndex by remember(target.key) { mutableIntStateOf(0) }
+    var selectedCategory by remember(target.key) { mutableStateOf(GlassLookCategory.ALL) }
     var darkBg by remember { mutableStateOf(true) }
 
     val refCandidates = remember(state.library, state.apps, target.key) {
@@ -117,6 +118,16 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
         else -> "跟随全局"
     }
 
+    val allPresets = remember { activeBackdropPresets() }
+    val activeCategories = remember(allPresets) {
+        listOf(GlassLookCategory.ALL) + GlassLookCategory.entries.filter { cat ->
+            cat != GlassLookCategory.ALL && allPresets.any { it.category == cat }
+        }
+    }
+    val filteredPresets = remember(selectedCategory, allPresets) {
+        if (selectedCategory == GlassLookCategory.ALL) allPresets
+        else allPresets.filter { it.category == selectedCategory }
+    }
     val fadeColor = colors.pageBackground.copy(alpha = 0.94f)
 
     OrangeBottomSheet(
@@ -158,7 +169,7 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(360.dp)
+                .height(380.dp)
                 .verticalScroll(rememberScrollState())
                 .orangeOverScroll()
                 .padding(bottom = 12.dp),
@@ -169,15 +180,43 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.textSecondary,
-                    modifier = Modifier.padding(bottom = 6.dp),
+                    modifier = Modifier.padding(bottom = 4.dp),
                 )
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    items(activeCategories, key = { it.name }) { cat ->
+                        OrangeChip(
+                            label = cat.label,
+                            selected = selectedCategory == cat,
+                            minHeight = 28.dp,
+                            onClick = { selectedCategory = cat },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(GLASS_LOOK_PRESETS, key = { it.id }) { preset ->
+                    items(filteredPresets, key = { it.id }) { preset ->
+                        val brandHint = remember(target.key, state.brandColors) {
+                            if (!state.brandColors.isEmpty()) state.brandColors.colorForKey(target.key) else 0
+                        }
                         val (tunedPresetBd, tunedPresetTn) = remember(target.key, preset.id, state.glassIconTuning) {
                             preset.tunedFor(target.key, state.glassIconTuning)
+                        }
+                        val previewBd = remember(tunedPresetBd, brandHint) {
+                            tunedPresetBd.takeIf { it.isEnabled }?.let { bd ->
+                                if (bd.tintOverride == 0 && brandHint != 0) bd.withTintOverride(brandHint) else bd
+                            }
+                        }
+                        val previewTn = remember(tunedPresetTn, brandHint) {
+                            tunedPresetTn.copy(scale = IconTone.DEFAULT_SCALE).let { tn ->
+                                if (tn.brandHint == 0 && brandHint != 0) tn.withBrandHint(brandHint) else tn
+                            }
                         }
                         val tunedPreset = remember(preset, tunedPresetBd, tunedPresetTn) {
                             preset.copy(backdrop = tunedPresetBd, tone = tunedPresetTn)
@@ -213,9 +252,9 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                                 ToastIconImage(
                                     loader = state.iconLoader,
                                     key = target.key,
-                                    tone = tunedPresetTn.copy(scale = IconTone.DEFAULT_SCALE),
+                                    tone = previewTn,
                                     size = 38.dp,
-                                    backdrop = tunedPresetBd.takeIf { it.isEnabled },
+                                    backdrop = previewBd,
                                 )
                             }
                             Spacer(Modifier.height(4.dp))
@@ -266,7 +305,82 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                 }
 
                 val variantOptions = remember(draftBackdrop.style) { stylizedVariantOptions(draftBackdrop.style) }
-                if (draftBackdrop.isStylized() && variantOptions.isNotEmpty()) {
+                if (draftBackdrop.isImagePlate()) {
+                    OrangeText(
+                        "实拍底板",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textSecondary,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        val plateOptions = remember { activeImagePlateOptions() }
+                        plateOptions.forEach { (label, variant) ->
+                            OrangeChip(
+                                label = label,
+                                selected = draftBackdrop.plateImageKey.isEmpty() && draftBackdrop.plateVariant == variant,
+                                minHeight = 30.dp,
+                                onClick = {
+                                    val (nb, nt) = applyImagePlateVariantDefaults(draftBackdrop, variant, draftTone)
+                                    draftBackdrop = nb
+                                    draftTone = nt
+                                    customized = true
+                                },
+                            )
+                        }
+                        state.customBackdropPlates.forEach { item ->
+                            OrangeChip(
+                                label = item.label,
+                                selected = draftBackdrop.plateImageKey == item.key,
+                                minHeight = 30.dp,
+                                onClick = {
+                                    draftBackdrop = draftBackdrop.copy(
+                                        plateImageKey = item.key,
+                                        squircle = !item.hasNativeAlpha,
+                                        glassTint = IconBackdrop.GLASS_TINT_CLEAR,
+                                        fillOpacity = 0,
+                                    )
+                                    draftTone = draftTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = if (item.isDark) 54 else 28)
+                                    customized = true
+                                },
+                            )
+                        }
+                    }
+                    OrangeText(
+                        "底板染色",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textSecondary,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                    )
+                    BackdropChoiceRow(
+                        IMAGE_PLATE_TINT_MODES,
+                        draftBackdrop.glassTint.let {
+                            if (it == IconBackdrop.GLASS_TINT_BRAND || it == IconBackdrop.GLASS_TINT_CUSTOM) it else IconBackdrop.GLASS_TINT_CLEAR
+                        },
+                    ) { tint ->
+                        draftBackdrop = draftBackdrop.copy(
+                            glassTint = tint,
+                            fillOpacity = if (tint == IconBackdrop.GLASS_TINT_CLEAR) 0
+                            else if (draftBackdrop.fillOpacity < 20) 78 else draftBackdrop.fillOpacity,
+                        )
+                        customized = true
+                    }
+                    if (draftBackdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM) {
+                        BackdropColorPicker(
+                            selected = draftBackdrop.customColor,
+                            wallpaperColors = state.wallpaperPaletteColors,
+                            compact = true,
+                        ) { color ->
+                            draftBackdrop = draftBackdrop.copy(customColor = color)
+                            customized = true
+                        }
+                    }
+                } else if (draftBackdrop.isStylized() && variantOptions.isNotEmpty()) {
                     OrangeText(
                         "材质变体",
                         fontSize = 12.sp,
@@ -283,89 +397,89 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                 }
 
                 val fgUsesCustomColor = draftTone.fgStyle == IconTone.FG_MONO_CUSTOM || draftTone.fgStyle == IconTone.FG_OUTLINE_CUSTOM
-                val showPlateTintStrip = !fgUsesCustomColor && draftBackdrop.hasPlate() && !draftBackdrop.dualColorPlate && draftBackdrop.style != IconBackdrop.STYLE_DARK
-                if (fgUsesCustomColor || showPlateTintStrip) {
+                val showPlateTintStrip = !fgUsesCustomColor && draftBackdrop.hasPlate() && !draftBackdrop.dualColorPlate && draftBackdrop.style != IconBackdrop.STYLE_DARK && !draftBackdrop.isImagePlate()
+                if (showPlateTintStrip) {
                     OrangeText(
-                        if (fgUsesCustomColor) "前景颜色" else "底板主色",
+                        "底板主色",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
                     )
-                    val selectedColor = if (fgUsesCustomColor) draftTone.fgCustomColor else draftBackdrop.customColor
                     MonetQuickColorStrip(
-                        selected = selectedColor,
+                        selected = draftBackdrop.customColor,
                         wallpaperColors = state.wallpaperPaletteColors,
                         fadeColor = fadeColor,
                         onSelect = { color ->
-                            if (fgUsesCustomColor) {
-                                draftTone = draftTone.copy(fgCustomColor = color)
-                            } else {
-                                draftBackdrop = when {
-                                    draftBackdrop.isGlass() || draftBackdrop.isOutline() ->
-                                        draftBackdrop.copy(glassTint = IconBackdrop.GLASS_TINT_CUSTOM, customColor = color)
-                                    else ->
-                                        draftBackdrop.copy(brandMode = IconBackdrop.BRAND_MODE_CUSTOM, customColor = color)
-                                }
-                                if (draftBackdrop.style == IconBackdrop.STYLE_BRAND &&
-                                    (draftTone.fgStyle == IconTone.FG_AUTO || draftTone.fgStyle == IconTone.FG_MONO_WHITE || draftTone.fgStyle == IconTone.FG_MONO_CHARCOAL)
-                                ) {
-                                    val bright = ColorContrastPolicy.isBright(color)
-                                    draftTone = draftTone.copy(fgStyle = if (bright) IconTone.FG_MONO_CHARCOAL else IconTone.FG_MONO_WHITE)
-                                }
+                            draftBackdrop = when {
+                                draftBackdrop.isGlass() || draftBackdrop.isOutline() ->
+                                    draftBackdrop.copy(glassTint = IconBackdrop.GLASS_TINT_CUSTOM, customColor = color)
+                                else ->
+                                    draftBackdrop.copy(brandMode = IconBackdrop.BRAND_MODE_CUSTOM, customColor = color)
+                            }
+                            if (draftBackdrop.style == IconBackdrop.STYLE_BRAND &&
+                                (draftTone.fgStyle == IconTone.FG_AUTO || draftTone.fgStyle == IconTone.FG_MONO_WHITE || draftTone.fgStyle == IconTone.FG_MONO_CHARCOAL)
+                            ) {
+                                val bright = ColorContrastPolicy.isBright(color)
+                                draftTone = draftTone.copy(fgStyle = if (bright) IconTone.FG_MONO_CHARCOAL else IconTone.FG_MONO_WHITE)
                             }
                             customized = true
                         },
                     )
                 }
 
-                OrangeText(
-                    "前景材质",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.textSecondary,
-                    modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
-                )
-                val displayedFg = if (!draftBackdrop.hasPlate() && draftTone.fgStyle == IconTone.FG_AUTO) IconTone.FG_ORIGINAL else draftTone.fgStyle
-                BackdropChoiceRow(
-                    if (draftBackdrop.hasPlate()) FOREGROUND_MATERIALS else NO_PLATE_FOREGROUND_MATERIALS,
-                    displayedFg,
-                ) { fg ->
-                    draftTone = draftTone.copy(fgStyle = fg)
-                    customized = true
+                if (draftBackdrop.hasPlate()) {
+                    OrangeText(
+                        "顶层封层",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textSecondary,
+                        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
+                    )
+                    BackdropChoiceRow(PLATE_OVERLAY_OPTIONS, draftBackdrop.plateOverlay) { ov ->
+                        draftBackdrop = draftBackdrop.copy(
+                            plateOverlay = ov,
+                            plateOverlayStrength = if (ov == IconBackdrop.OVERLAY_NONE) 0
+                            else if (draftBackdrop.plateOverlayStrength < 15) IconBackdrop.DEFAULT_OVERLAY_STRENGTH
+                            else draftBackdrop.plateOverlayStrength,
+                        )
+                        customized = true
+                    }
+                    if (draftBackdrop.plateOverlay != IconBackdrop.OVERLAY_NONE) {
+                        BackdropSlider("封层强度", draftBackdrop.plateOverlayStrength, IconBackdrop.DEFAULT_OVERLAY_STRENGTH) {
+                            draftBackdrop = draftBackdrop.copy(plateOverlayStrength = it)
+                            customized = true
+                        }
+                    }
                 }
 
-                if (draftTone.fgStyle == IconTone.FG_METAL_RELIEF) {
-                    Spacer(Modifier.height(6.dp))
-                    DuotonePaletteStrip(
-                        selectedStart = draftTone.fgCustomColor,
-                        selectedEnd = draftTone.fgSecondaryColor,
-                        fadeColor = fadeColor,
-                        palettes = METAL_RELIEF_PALETTES,
-                        onSelect = { pal ->
-                            draftTone = draftTone.copy(fgCustomColor = pal.startColor, fgSecondaryColor = pal.endColor)
-                            customized = true
-                        },
-                    )
-                } else if (draftTone.fgStyle == IconTone.FG_DUOTONE) {
-                    Spacer(Modifier.height(6.dp))
-                    DuotonePaletteStrip(
-                        selectedStart = draftTone.fgCustomColor,
-                        selectedEnd = draftTone.fgSecondaryColor,
-                        fadeColor = fadeColor,
-                        onSelect = { pal ->
-                            draftTone = draftTone.copy(fgCustomColor = pal.startColor, fgSecondaryColor = pal.endColor)
-                            customized = true
-                        },
-                    )
-                }
+                ForegroundMaterialSection(
+                    state = state,
+                    tone = draftTone,
+                    hasPlate = draftBackdrop.hasPlate(),
+                    fadeColor = fadeColor,
+                    onUpdateTone = { next ->
+                        draftTone = next
+                        customized = true
+                    },
+                )
+
+                ColorHarmonySection(
+                    state = state,
+                    tone = draftTone,
+                    fadeColor = fadeColor,
+                    onUpdateTone = { next ->
+                        draftTone = next
+                        customized = true
+                    },
+                )
 
                 Spacer(Modifier.height(6.dp))
                 ForegroundFxSliders(
                     tone = draftTone,
                     backdrop = draftBackdrop,
                     hasPlate = draftBackdrop.hasPlate(),
-                    showOpacity = false,
+                    showOpacity = true,
                     tintLabel = if (draftTone.isOutlineStyle()) "线条粗细" else "材质浓度",
                     embossLabel = "前景立体",
                     glowLabel = "霓虹辉光",
@@ -438,35 +552,34 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
 }
 
 @Composable
-private fun ClassicSingleToneSheet(state: ToastAppState, target: SingleToneTarget) {
+private fun UniversalSingleToneSheet(state: ToastAppState, target: SingleToneTarget) {
     val colors = OrangeTheme.colors
-    val existing = state.toneProfile.overrides[target.key]
+    val existingFull = state.toneProfile.styleOverrides[target.key]
+    val existingTone = state.toneProfile.overrides[target.key]
     val fallback = state.toneProfile.global.resolveFor(target.key) ?: IconTone.DEFAULT
-    val initial = existing ?: fallback
+    val initial = existingFull?.tone ?: existingTone ?: fallback
 
-    var scale by remember(target.key) { mutableIntStateOf(initial.scale) }
-    var brightness by remember(target.key) { mutableIntStateOf(initial.brightness) }
-    var warmth by remember(target.key) { mutableIntStateOf(initial.warmth) }
-    var saturation by remember(target.key) { mutableIntStateOf(initial.saturation) }
-    var contrast by remember(target.key) { mutableIntStateOf(initial.contrast) }
-    var darkBg by remember { mutableStateOf(true) }
+    var draftTone by remember(target.key) { mutableStateOf(initial) }
+    var customized by remember(target.key) { mutableStateOf(existingFull != null || existingTone != null) }
+    var tabIndex by remember(target.key) { mutableIntStateOf(0) }
+    var selectedCategory by remember(target.key) { mutableStateOf(ToneLookCategory.ALL) }
+    var darkBg by remember { mutableStateOf(IconBackdrop.needsDarkPreview(IconBackdrop.NONE, initial)) }
 
-    val previewTone = remember(scale, brightness, warmth, saturation, contrast) {
-        IconTone(brightness, warmth, saturation, contrast, scale, false, false)
-    }
-    val previewRenderedTone = remember(previewTone, state.toneProfile.global, target.key) {
-        if (state.toneProfile.global.appliesColor(target.key) && state.toneProfile.global.hasPixelEffect()) {
-            previewTone.withForegroundFrom(state.toneProfile.global)
-        } else {
-            previewTone
-        }
-    }
     val refCandidates = remember(state.library, state.apps, target.key) {
         state.singleToneReferenceKeys(target.key)
     }
     var refIndex by remember(target.key) { mutableIntStateOf(0) }
     val refKey = refCandidates[refIndex % refCandidates.size]
     val canCycleRef = refCandidates.size > 1
+
+    val previewTone = if (customized) draftTone else state.effectiveToneFor(target.key)
+    val allPresets = remember { activeUniversalTonePresets() }
+    val activeCategories = remember { activeToneCategories() }
+    val filteredPresets = remember(selectedCategory, allPresets) {
+        if (selectedCategory == ToneLookCategory.ALL) allPresets
+        else allPresets.filter { it.category == selectedCategory }
+    }
+    val fadeColor = colors.pageBackground.copy(alpha = 0.94f)
 
     OrangeBottomSheet(
         visible = true,
@@ -487,53 +600,159 @@ private fun ClassicSingleToneSheet(state: ToastAppState, target: SingleToneTarge
             canCycleRef = canCycleRef,
             onCycleRef = { refIndex = (refIndex + 1) % refCandidates.size },
             targetKey = target.key,
-            targetLabel = "当前（实时）",
-            previewTone = previewRenderedTone,
-            previewBackdrop = state.effectiveBackdropFor(target.key),
+            targetLabel = if (customized) "已单独定制" else "跟随全局",
+            previewTone = previewTone,
+            previewBackdrop = null,
             refTone = state.effectiveToneFor(refKey),
-            refBackdrop = state.effectiveBackdropFor(refKey),
+            refBackdrop = null,
             darkBg = darkBg,
         )
 
         Spacer(Modifier.height(10.dp))
-        OrangeDivider()
+        OrangeSegmentedTabRow(
+            tabs = listOf("色彩", "质感"),
+            selectedIndex = tabIndex,
+            onTabSelected = { tabIndex = it },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f, fill = false)
+                .height(380.dp)
                 .verticalScroll(rememberScrollState())
                 .orangeOverScroll()
-                .padding(top = 10.dp, bottom = 12.dp),
+                .padding(bottom = 12.dp),
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TONE_PRESETS.forEachIndexed { idx, preset ->
-                    val chosen = if (idx == 0) previewTone.isDefault
-                    else brightness == preset.tone.brightness && warmth == preset.tone.warmth &&
-                        saturation == preset.tone.saturation && contrast == preset.tone.contrast
-                    OrangeChip(
-                        label = preset.name,
-                        selected = chosen,
-                        onClick = {
-                            if (idx == 0) scale = IconTone.DEFAULT_SCALE
-                            brightness = preset.tone.brightness
-                            warmth = preset.tone.warmth
-                            saturation = preset.tone.saturation
-                            contrast = preset.tone.contrast
-                        },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-                    )
+            if (tabIndex == 0) {
+                OrangeText(
+                    "快速套用预设",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textSecondary,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    items(activeCategories, key = { it.name }) { cat ->
+                        OrangeChip(
+                            label = cat.label,
+                            selected = selectedCategory == cat,
+                            minHeight = 28.dp,
+                            onClick = { selectedCategory = cat },
+                        )
+                    }
                 }
-            }
+                Spacer(Modifier.height(6.dp))
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(filteredPresets, key = { it.id }) { preset ->
+                        val selected = preset.matches(draftTone)
+                        val stageShape = G2RoundedCornerShape(14.dp)
+                        Column(
+                            modifier = Modifier
+                                .width(64.dp)
+                                .clip(G2RoundedCornerShape(15.dp))
+                                .clickable {
+                                    draftTone = preset.applyTo(draftTone)
+                                    customized = true
+                                }
+                                .padding(vertical = 2.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(50.dp)
+                                    .clip(stageShape)
+                                    .background(if (preset.darkCardStage) GlassShowcaseBrush else GlassLightShowcaseBrush)
+                                    .border(
+                                        width = if (selected) 2.dp else 1.dp,
+                                        color = if (selected) colors.primary else colors.divider,
+                                        shape = stageShape,
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                ToastIconImage(
+                                    loader = state.iconLoader,
+                                    key = target.key,
+                                    tone = preset.tone.copy(scale = IconTone.DEFAULT_SCALE),
+                                    size = 38.dp,
+                                    backdrop = null,
+                                )
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            OrangeText(
+                                preset.name,
+                                fontSize = 10.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) colors.primary else colors.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
 
-            Spacer(Modifier.height(10.dp))
-            ToneColorSliders(tone = previewTone, includeScale = true) { next ->
-                scale = next.scale
-                brightness = next.brightness
-                warmth = next.warmth
-                saturation = next.saturation
-                contrast = next.contrast
+                ColorHarmonySection(
+                    state = state,
+                    tone = draftTone,
+                    fadeColor = fadeColor,
+                    onUpdateTone = { next ->
+                        draftTone = next
+                        customized = true
+                    },
+                )
+
+                BackdropSectionTitle("色彩与大小")
+                ToneColorSliders(tone = draftTone, includeScale = true) { next ->
+                    draftTone = next
+                    customized = true
+                }
+            } else {
+                ForegroundMaterialSection(
+                    state = state,
+                    tone = draftTone,
+                    hasPlate = false,
+                    fadeColor = fadeColor,
+                    onUpdateTone = { next ->
+                        draftTone = next
+                        customized = true
+                    },
+                )
+
+                BackdropSectionTitle("质感参数")
+                ForegroundFxSliders(
+                    tone = draftTone,
+                    backdrop = IconBackdrop.NONE,
+                    hasPlate = false,
+                    showOpacity = true,
+                    tintLabel = if (draftTone.isOutlineStyle()) "线条粗细" else "材质浓度",
+                ) { next ->
+                    draftTone = next
+                    customized = true
+                }
+
+                val resolvedShadow = draftTone.resolvedFgShadow(IconBackdrop.NONE)
+                if (resolvedShadow > 0 || draftTone.fgEmboss > 0) {
+                    ToneSliderRow(
+                        "光向角度",
+                        formatAngleLabel(draftTone.fgLightAngle),
+                        draftTone.fgLightAngle.toFloat(),
+                        0f..360f,
+                        IconTone.DEFAULT_FG_LIGHT_ANGLE.toFloat(),
+                    ) { angle ->
+                        draftTone = draftTone.copy(fgLightAngle = (angle.roundToInt() % 360 + 360) % 360)
+                        customized = true
+                    }
+                }
             }
         }
 
@@ -553,7 +772,11 @@ private fun ClassicSingleToneSheet(state: ToastAppState, target: SingleToneTarge
             OrangeButton(
                 onClick = {
                     state.singleToneTarget = null
-                    state.saveSingleTone(target.key, previewTone)
+                    if (draftTone.hasPixelEffect()) {
+                        state.saveSingleStyle(target.key, IconBackdrop.NONE, draftTone)
+                    } else {
+                        state.saveSingleTone(target.key, draftTone)
+                    }
                 },
                 style = OrangeButtonStyle.Primary,
                 modifier = Modifier.weight(1.3f),
