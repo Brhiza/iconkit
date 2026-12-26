@@ -166,6 +166,13 @@ internal fun AboutPage(
                 )
                 OrangePreferenceDivider()
                 OrangeTextPreference(
+                    title = "酷安主页",
+                    summary = "@$AUTHOR_COOLAPK_NICKNAME · coolapk.com/u/813779",
+                    value = "打开",
+                    onClick = { openExternalUrl(ctx, state, "酷安主页", AUTHOR_COOLAPK_URL) },
+                )
+                OrangePreferenceDivider()
+                OrangeTextPreference(
                     title = "检查新版本",
                     summary = "当前版本 v${state.versionName}",
                     value = if (state.checkingUpdate) "检查中…" else "检查",
