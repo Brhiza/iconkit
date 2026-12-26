@@ -259,6 +259,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(root.find('application').get(f'{ns}networkSecurityConfig'), '@xml/network_security_config')
             pkgs = [n.get(f'{ns}name') for n in root.findall('queries/package')]
             self.assertEqual(pkgs.count('com.alice.toast.demo.custom'), 1)
+            self.assertEqual(pkgs.count('com.alice.toast.assistant'), 1)
             actions = [
                 a.get(f'{ns}name')
                 for i in root.findall('queries/intent')
@@ -279,6 +280,7 @@ class BuildTests(unittest.TestCase):
                     '<uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>'
                     '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>'
                     '<queries><package android:name="com.alice.toast.demo.custom"/>'
+                    '<package android:name="com.alice.toast.assistant"/>'
                     '<intent><action android:name="android.intent.action.MAIN"/>'
                     '<category android:name="android.intent.category.LAUNCHER"/></intent>'
                     '<intent><action android:name="vivo.intent.component.LAUNCHER"/></intent>'
@@ -296,6 +298,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(root2.find('queries/intent/category').get(f'{ns}name'), 'android.intent.category.LAUNCHER')
             pkgs2 = [n.get(f'{ns}name') for n in root2.findall('queries/package')]
             self.assertEqual(pkgs2.count('com.alice.toast.demo.custom'), 1)
+            self.assertEqual(pkgs2.count('com.alice.toast.assistant'), 1)
             actions2 = [
                 a.get(f'{ns}name')
                 for i in root2.findall('queries/intent')
@@ -340,3 +343,79 @@ class BuildTests(unittest.TestCase):
         self_png.unlink()
         cat_src = (Path(__file__).resolve().parents[1] / 'tools/catalog.py').read_text(encoding='utf-8')
         self.assertIn("key == 'toast_self' and launcher_path.is_file()", cat_src)
+
+    def test_webp_method_isolation_and_debug_method(self):
+        def build_with_method(name, method):
+            cache = ImageCache(self.index, 'test.method', method=method)
+            target = self.root / name
+            try:
+                hits = pack(self.source, target, cache, method=method)
+            finally:
+                cache.close()
+            with ZipFile(self.apk, 'w') as archive:
+                for icon in target.iterdir():
+                    archive.write(icon, PREFIX + icon.name)
+            verify(self.apk, self.source)
+            cache.publish(self.apk, self.root / 'temp_method.json')
+            return hits
+
+        self.assertEqual(build_with_method('m4_first', 4), 0)
+        self.assertEqual(build_with_method('m4_second', 4), 2)
+        self.assertEqual(build_with_method('m6_miss', 6), 0)
+
+    def test_resolve_webp_method_and_env_signing(self):
+        import os
+        from unittest import mock
+        import common
+        with mock.patch.object(common, 'sdk_tools', return_value=(None, Path('/sdk/bt'), None)):
+            import importlib
+            import build
+            importlib.reload(build)
+
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('TOAST_WEBP_METHOD', None)
+            self.assertEqual(build._resolve_webp_method(True), 6)
+            self.assertEqual(build._resolve_webp_method(False), 4)
+        with mock.patch.dict(os.environ, {'TOAST_WEBP_METHOD': '4'}):
+            self.assertEqual(build._resolve_webp_method(True), 4)
+        for bad in ('9', '-1', 'abc'):
+            with mock.patch.dict(os.environ, {'TOAST_WEBP_METHOD': bad}):
+                with self.assertRaises(ValueError):
+                    build._resolve_webp_method(True)
+
+        ks = self.root / 'demo.p12'
+        ks.write_bytes(b'fake-p12')
+        pf = self.root / 'demo.pass'
+        pf.write_text('secret-from-file\n', encoding='utf-8')
+        work = self.root / 'sign_work'
+        work.mkdir()
+        prod = mock.Mock(prefix='toast-demo', package='com.alice.toast.demo')
+        calls = []
+
+        def fake_run(*args, **kwargs):
+            calls.append((args, kwargs))
+
+        with mock.patch.object(build, 'BT', Path('/sdk/bt')), \
+                mock.patch.object(build, 'run', side_effect=fake_run), \
+                mock.patch.object(build.subprocess, 'run', side_effect=AssertionError('must not invoke security')):
+            with mock.patch.dict(os.environ, {
+                'TOAST_SIGN_KEYSTORE': str(ks),
+                'TOAST_SIGN_PASS_FILE': str(pf),
+                'TOAST_SIGN_PASSWORD': '',
+            }):
+                build.sign(prod, work, release=True)
+            self.assertEqual(calls[0][0][1], 'sign')
+            self.assertIn(ks, calls[0][0])
+            self.assertIn('toast-demo-release', calls[0][0])
+            self.assertEqual(calls[0][1]['input'], b'secret-from-file\n')
+
+            calls.clear()
+            with mock.patch.dict(os.environ, {
+                'TOAST_SIGN_KEYSTORE': str(ks),
+                'TOAST_SIGN_PASS_FILE': '',
+                'TOAST_SIGN_PASSWORD': 'secret-from-env',
+            }):
+                build.sign(prod, work, release=True)
+            self.assertEqual(calls[0][0][1], 'sign')
+            self.assertIn(ks, calls[0][0])
+            self.assertEqual(calls[0][1]['input'], b'secret-from-env\n')

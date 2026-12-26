@@ -1,0 +1,439 @@
+name: 吐司并行正式发版
+
+on:
+  workflow_dispatch:
+    inputs:
+      styles:
+        description: 逗号分隔风格键，留空自动发现全部正式 pack/* 分支
+        required: false
+        type: string
+        default: ''
+      tag:
+        description: 统一 Release 标签，留空自动取 toast-v<拟物版本>
+        required: false
+        type: string
+        default: ''
+      notes:
+        description: 可选附加更新说明
+        required: false
+        type: string
+        default: ''
+      clobber:
+        description: 标签已存在时覆盖同名资产
+        required: false
+        type: boolean
+        default: false
+      dry_run:
+        description: 仅云端编译签名校验，不创建或修改 Release
+        required: false
+        type: boolean
+        default: false
+      webp_method:
+        description: WebP 压缩档位（默认 4，约 4-5 分钟完成）
+        required: false
+        type: choice
+        options:
+          - '4'
+          - '6'
+        default: '4'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toast-release-${{ inputs.tag || 'auto' }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: 规划并行正式发版矩阵
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_STYLES: ${{ inputs.styles }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_CLOBBER: ${{ inputs.clobber }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          import xml.etree.ElementTree as ET
+
+          def run_out(*cmd):
+              return subprocess.check_output(cmd, text=True).strip()
+
+          def read_version(branch):
+              subprocess.run(['git', 'fetch', '--depth=1', 'origin', branch], check=True)
+              xml_text = run_out('git', 'show', 'FETCH_HEAD:AndroidManifest.xml')
+              root = ET.fromstring(xml_text)
+              ns = '{http://schemas.android.com/apk/res/android}'
+              return (root.get(f'{ns}versionName') or '').strip()
+
+          raw_styles = os.environ.get('INPUT_STYLES', '').strip()
+          refs_out = run_out('git', 'ls-remote', '--heads', 'origin', 'refs/heads/pack/*')
+          remote_styles = sorted(
+              line.split('\t', 1)[1].removeprefix('refs/heads/pack/')
+              for line in refs_out.splitlines() if '\t' in line
+          )
+          remote_set = set(remote_styles)
+
+          if raw_styles:
+              chosen = []
+              seen = set()
+              for tok in re.split(r'[,\s]+', raw_styles):
+                  if not tok:
+                      continue
+                  if tok not in remote_set:
+                      sys.exit(f'错误：远端不存在分支 pack/{tok}')
+                  if tok not in seen:
+                      seen.add(tok)
+                      chosen.append(tok)
+              if not chosen:
+                  sys.exit('错误：styles 参数解析后为空')
+          else:
+              chosen = []
+              for st in remote_styles:
+                  ver = read_version(f'pack/{st}')
+                  if ver and '-' not in ver:
+                      chosen.append(st)
+                  else:
+                      print(f'跳过开发/预发布分支：pack/{st} (versionName={ver!r})')
+              if 'toast' in chosen:
+                  chosen = ['toast'] + [s for s in chosen if s != 'toast']
+              if not chosen:
+                  sys.exit('错误：未发现任何正式 pack/* 分支（versionName 不含 -）')
+
+          tag = os.environ.get('INPUT_TAG', '').strip()
+          if not tag:
+              if 'toast' not in remote_set:
+                  sys.exit('错误：未指定 tag 且远端不存在 pack/toast')
+              toast_ver = read_version('pack/toast')
+              if not toast_ver:
+                  sys.exit('错误：无法读取 pack/toast 的 versionName')
+              tag = f'toast-v{toast_ver}'
+
+          dry_run = os.environ.get('INPUT_DRY_RUN', '').lower() == 'true'
+          clobber = os.environ.get('INPUT_CLOBBER', '').lower() == 'true'
+          if not dry_run and not clobber:
+              repo = os.environ['GITHUB_REPO']
+              chk = subprocess.run(
+                  ['gh', 'release', 'view', tag, '-R', repo],
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+              )
+              if chk.returncode == 0:
+                  sys.exit(f'错误：Release {tag} 已存在（拒绝误覆盖；如需覆盖同名资产请勾选 clobber）')
+
+          matrix = {
+              'include': [
+                  {
+                      'style': s,
+                      'branch': f'pack/{s}',
+                      'secret_key': s.upper(),
+                  }
+                  for s in chosen
+              ]
+          }
+          print(f'目标 Release 标签：{tag}')
+          print(f'并行构建风格（{len(chosen)} 套）：{", ".join(chosen)}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write(f'tag={tag}\n')
+              out.write(f'matrix={json.dumps(matrix, ensure_ascii=False)}\n')
+          PY
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: 缓存 Python 依赖
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-pillow11
+      - name: 安装图标无损压缩依赖
+        run: python3 -m pip install "Pillow>=11"
+      - name: 缓存 Android SDK 组件
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/platforms/android-36
+            /usr/local/lib/android/sdk/build-tools/37.0.0
+          key: android-sdk-pkgs-${{ runner.os }}-36-37.0.0
+      - name: 缓存 Gradle 依赖
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build.gradle.kts', 'settings.gradle.kts') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;37.0.0'
+      - name: 准备签名密钥
+        env:
+          SECRET_KEY: ${{ matrix.secret_key }}
+          P12_B64: ${{ secrets[format('TOAST_SIGN_{0}_P12', matrix.secret_key)] }}
+          SIGN_PASS: ${{ secrets[format('TOAST_SIGN_{0}_PASS', matrix.secret_key)] }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import os
+          from pathlib import Path
+          import sys
+
+          key = os.environ['SECRET_KEY']
+          b64 = os.environ.get('P12_B64', '').strip()
+          pw = os.environ.get('SIGN_PASS', '')
+          if not b64 or not pw.strip():
+              sys.exit(f'错误：缺少密钥 TOAST_SIGN_{key}_P12 或 TOAST_SIGN_{key}_PASS')
+
+          runner_temp = Path(os.environ['RUNNER_TEMP'])
+          p12_path = runner_temp / 'release.p12'
+          pass_path = runner_temp / 'release.pass'
+          p12_path.write_bytes(base64.b64decode(b64))
+          os.chmod(p12_path, 0o600)
+          pass_path.write_text(pw.strip('\r\n') + '\n', encoding='utf-8')
+          os.chmod(pass_path, 0o600)
+          print(f'已写入临时签名凭证（{p12_path.stat().st_size} 字节）')
+          PY
+      - name: 正式编译、签名与校验
+        env:
+          TOAST_SIGN_KEYSTORE: ${{ runner.temp }}/release.p12
+          TOAST_SIGN_PASS_FILE: ${{ runner.temp }}/release.pass
+          TOAST_WEBP_METHOD: ${{ inputs.webp_method || '4' }}
+        run: ./build.sh release
+      - name: 清理临时密钥
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12" "$RUNNER_TEMP/release.pass"
+      - name: 生成校验元数据
+        env:
+          STYLE: ${{ matrix.style }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+
+          sys.path.insert(0, 'framework')
+          from common import sdk_tools
+          from product import Product
+
+          root = Path('.')
+          product = Product(root)
+          apk_name = product.filename('release')
+          apk_path = root / 'dist' / apk_name
+          sha_path = apk_path.with_name(apk_name + '.sha256')
+          if not apk_path.is_file():
+              sys.exit(f'错误：缺少正式包 {apk_path}')
+          if not sha_path.is_file():
+              sys.exit(f'错误：缺少校验文件 {sha_path}')
+
+          h = hashlib.sha256()
+          with apk_path.open('rb') as f:
+              for chunk in iter(lambda: f.read(1024 * 1024), b''):
+                  h.update(chunk)
+          actual_sha = h.hexdigest()
+          recorded_sha = sha_path.read_text(encoding='utf-8').strip().split()[0].lower()
+          if actual_sha != recorded_sha:
+              sys.exit(f'错误：SHA-256 不一致：{actual_sha} != {recorded_sha}')
+
+          _, bt, _ = sdk_tools()
+          cert_out = subprocess.check_output(
+              [str(bt / 'apksigner'), 'verify', '--print-certs', str(apk_path)],
+              text=True,
+          )
+          m = re.search(r'certificate SHA-256 digest:\s*([0-9a-fA-F]+)', cert_out)
+          if not m:
+              sys.exit('错误：无法从 apksigner 输出提取证书 SHA-256 指纹')
+          cert_sha = m.group(1).lower()
+
+          style = os.environ['STYLE']
+          meta = {
+              'style': style,
+              'name': product.name,
+              'package': product.package,
+              'version': product.version,
+              'version_code': str(product.code),
+              'apk_name': apk_name,
+              'sha256': actual_sha,
+              'bytes': apk_path.stat().st_size,
+              'cert_sha256': cert_sha,
+          }
+          meta_path = root / 'dist' / f'meta-{style}.json'
+          meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(f"[{style}] {apk_name} {meta['bytes'] / (1024 * 1024):.1f} MiB sha256={actual_sha[:16]}... cert={cert_sha[:16]}...")
+          PY
+      - name: 上传正式包产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk-${{ matrix.style }}
+          path: |
+            dist/*.apk
+            dist/*.apk.sha256
+            dist/meta-*.json
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: 下载全部正式包产物
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-apk-*
+          merge-multiple: true
+          path: release-dist
+      - name: 复核全部校验并生成发布清单
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+          MATRIX_JSON: ${{ needs.prepare.outputs.matrix }}
+          EXTRA_NOTES: ${{ inputs.notes }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          dist = Path('release-dist')
+          tag = os.environ['TAG']
+          extra_notes = os.environ.get('EXTRA_NOTES', '').strip()
+          expected = [row['style'] for row in json.loads(os.environ['MATRIX_JSON'])['include']]
+
+          items = []
+          for st in expected:
+              meta_path = dist / f'meta-{st}.json'
+              if not meta_path.is_file():
+                  sys.exit(f'错误：缺少元数据 {meta_path}')
+              meta = json.loads(meta_path.read_text(encoding='utf-8'))
+              apk_path = dist / meta['apk_name']
+              sha_path = dist / (meta['apk_name'] + '.sha256')
+              if not apk_path.is_file() or not sha_path.is_file():
+                  sys.exit(f'错误：[{st}] 缺少 APK 或 SHA-256 文件')
+              h = hashlib.sha256()
+              with apk_path.open('rb') as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b''):
+                      h.update(chunk)
+              actual_sha = h.hexdigest()
+              recorded_sha = sha_path.read_text(encoding='utf-8').strip().split()[0].lower()
+              if actual_sha != recorded_sha or actual_sha != meta['sha256']:
+                  sys.exit(f'错误：[{st}] 复核 SHA-256 不一致：{actual_sha}')
+              if apk_path.stat().st_size != meta['bytes']:
+                  sys.exit(f'错误：[{st}] 文件大小不一致')
+              items.append(meta)
+
+          lines = [
+              f'## 吐司图标包合集发布（`{tag}`）',
+              '',
+              '本版本将全部已上线吐司图标包统一打包至单一 Release，各包独立包名可同时安装。',
+              '',
+              '| 图标包 | 版本 | 大小 | SHA-256 |',
+              '| --- | --- | --- | --- |',
+          ]
+          for it in items:
+              size_mb = it['bytes'] / (1024 * 1024)
+              lines.append(
+                  f"| {it['name']} | v{it['version']} ({it['version_code']}) | {size_mb:.1f} MiB | `{it['sha256']}` |"
+              )
+          if extra_notes:
+              lines.extend(['', '### 更新说明', '', extra_notes])
+          lines.extend(['', '完整预览与加速下载：https://tusi.cc'])
+          notes_text = '\n'.join(lines) + '\n'
+          (dist / 'release-notes.md').write_text(notes_text, encoding='utf-8')
+          manifest = {
+              'tag': tag,
+              'total_bytes': sum(it['bytes'] for it in items),
+              'items': items,
+          }
+          (dist / 'release-manifest.json').write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + '\n',
+              encoding='utf-8',
+          )
+
+          summary_lines = [
+              f'### 云端正式构建校验汇总（`{tag}`）',
+              '',
+              '| 风格 | 版本 | 大小 | SHA-256 | 证书指纹 |',
+              '| --- | --- | --- | --- | --- |',
+          ]
+          for it in items:
+              summary_lines.append(
+                  f"| `{it['style']}` | v{it['version']} ({it['version_code']}) | "
+                  f"{it['bytes'] / (1024 * 1024):.1f} MiB | `{it['sha256'][:16]}...` | `{it['cert_sha256'][:16]}...` |"
+              )
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as sf:
+              sf.write('\n'.join(summary_lines) + '\n')
+          print(f'全部 {len(items)} 套正式包复核通过，合计 {manifest["total_bytes"] / (1024 * 1024):.1f} MiB')
+          PY
+      - name: 上传发布清单元数据
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: release-dist/release-manifest.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: 发布统一 GitHub Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          CLOBBER: ${{ inputs.clobber }}
+          REPO: ${{ github.repository }}
+        run: |
+          shopt -s nullglob
+          assets=(release-dist/*.apk release-dist/*.apk.sha256)
+          if [ ${#assets[@]} -eq 0 ]; then
+            echo "错误：未找到待发布的 APK 资产" >&2
+            exit 1
+          fi
+          if gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
+            if [ "$CLOBBER" != "true" ]; then
+              echo "错误：Release $TAG 已存在且未开启 clobber" >&2
+              exit 1
+            fi
+            gh release upload "$TAG" "${assets[@]}" -R "$REPO" --clobber
+            gh release edit "$TAG" -R "$REPO" --notes-file release-dist/release-notes.md
+          else
+            gh release create "$TAG" "${assets[@]}" -R "$REPO" \
+              --title "吐司图标包合集 $TAG" \
+              --notes-file release-dist/release-notes.md \
+              --target pack/toast \
+              --latest
+          fi
+          echo "发布完成：https://github.com/$REPO/releases/tag/$TAG"

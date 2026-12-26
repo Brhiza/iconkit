@@ -135,9 +135,10 @@ def _ensure_generated_toast_self():
         print('已从启动图生成 res/drawable-nodpi/toast_self.png', flush=True)
 
 
-def stage(product, work, cache, use_cache, release=False):
+def stage(product, work, cache, use_cache, release=False, webp_method=None):
     _ensure_generated_toast_self()
-    from icon_resources import pack
+    from icon_resources import pack, WEBP_METHOD_RELEASE, WEBP_METHOD_DEBUG
+    method = webp_method if webp_method is not None else (WEBP_METHOD_RELEASE if release else WEBP_METHOD_DEBUG)
     from pack_data import materialize, write_staged_assets
     from templates import build_templates
     assets = work / 'assets'
@@ -159,6 +160,21 @@ def stage(product, work, cache, use_cache, release=False):
                 copied_dynamic += 1
         if copied_dynamic:
             print(f'打包动态图标素材 {copied_dynamic} 项', flush=True)
+    theme_dir = ROOT / 'assets/theme'
+    if theme_dir.is_dir():
+        theme_out = assets / 'theme'
+        copied_theme = 0
+        for item in sorted(theme_dir.rglob('*')):
+            if not item.is_file() or item.is_symlink():
+                continue
+            if item.suffix.lower() in ('.json', '.webp', '.png'):
+                rel = item.relative_to(theme_dir)
+                dst = theme_out / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(item, dst)
+                copied_theme += 1
+        if copied_theme:
+            print(f'打包完整主题素材 {copied_theme} 项', flush=True)
     mat = materialize(ROOT, product, require_complete=(release and not product.on_demand))
     write_staged_assets(mat, assets)
     if mat.is_sparse:
@@ -212,10 +228,11 @@ def stage(product, work, cache, use_cache, release=False):
     shutil.copyfile(graded / 'toast_self.png', launcher)
     series_grade_state = None
     try:
-        pack(graded, res / 'drawable-nodpi', cache, apk_prefix='res/drawable-nodpi-v4/', quality=product.webp_quality)
+        pack(graded, res / 'drawable-nodpi', cache, apk_prefix='res/drawable-nodpi-v4/',
+             quality=product.webp_quality, method=method)
         if product.smartisan and mat.smartisan_refs:
             pack(work / 'smartisan_src', assets / 'smartisan', cache,
-                 apk_prefix='assets/smartisan/', quality=product.webp_quality)
+                 apk_prefix='assets/smartisan/', quality=product.webp_quality, method=method)
         series_src = ROOT / 'assets/series'
         active_series_files = sorted(
             series_src / f'{row[3]}.png' for row in mat.series_rows
@@ -233,7 +250,8 @@ def stage(product, work, cache, use_cache, release=False):
                 series_graded.mkdir()
                 for p in active_series_files:
                     link_or_copy(p, series_graded / p.name)
-            pack(series_graded, assets / 'series', cache, apk_prefix='assets/series/', quality=product.webp_quality)
+            pack(series_graded, assets / 'series', cache, apk_prefix='assets/series/',
+                 quality=product.webp_quality, method=method)
     finally:
         cache.close()
     build_templates(product, work / 'templates', assets, res / 'drawable-nodpi', BT, JAR, res_dir=res)
@@ -281,6 +299,9 @@ def stage_manifest(work):
         custom_pkg = f'{pkg}.custom'
         if not any(n.get(name_attr) == custom_pkg for n in queries.findall('package')):
             ET.SubElement(queries, 'package', {name_attr: custom_pkg})
+    assistant_pkg = 'com.alice.toast.assistant'
+    if not any(n.get(name_attr) == assistant_pkg for n in queries.findall('package')):
+        ET.SubElement(queries, 'package', {name_attr: assistant_pkg})
     vivo_action = 'vivo.intent.component.LAUNCHER'
     if not any(
         a.get(name_attr) == vivo_action
@@ -386,21 +407,45 @@ def compile_app(product, work):
     run(BT / 'zipalign', '-f', '4', apks[0], work / 'aligned.apk')
 
 
+def _resolve_webp_method(release):
+    from icon_resources import WEBP_METHOD_RELEASE, WEBP_METHOD_DEBUG
+    raw = os.environ.get('TOAST_WEBP_METHOD', '').strip()
+    if not raw:
+        return WEBP_METHOD_RELEASE if release else WEBP_METHOD_DEBUG
+    try:
+        val = int(raw)
+    except ValueError:
+        raise ValueError(f'无效的 TOAST_WEBP_METHOD：{raw}（需为 0-6 整数）')
+    if not (0 <= val <= 6):
+        raise ValueError(f'无效的 TOAST_WEBP_METHOD：{raw}（需为 0-6 整数）')
+    return val
+
+
 def sign(product, work, release):
     output = work / 'signed.apk'
     alias = product.prefix + '-release'
     if release:
-        store = Path.home() / '.android' / alias / (product.prefix + '.p12')
+        store_env = os.environ.get('TOAST_SIGN_KEYSTORE', '').strip()
+        store = Path(store_env) if store_env else (Path.home() / '.android' / alias / (product.prefix + '.p12'))
         if not store.is_file():
-            raise ValueError('未找到本机正式密钥，请从备份恢复')
-        secret = subprocess.run(
-            ['security', 'find-generic-password', '-a', alias, '-s', product.package + '.release', '-w'],
-            capture_output=True
-        )
-        if secret.returncode or not secret.stdout.strip():
-            raise ValueError('钥匙串未能提供正式签名密码')
+            raise ValueError('未找到正式签名密钥，请从备份恢复或配置 TOAST_SIGN_KEYSTORE')
+        pass_file = os.environ.get('TOAST_SIGN_PASS_FILE', '').strip()
+        if pass_file:
+            secret_bytes = (Path(pass_file).read_text(encoding='utf-8').strip('\r\n') + '\n').encode('utf-8')
+        elif os.environ.get('TOAST_SIGN_PASSWORD', ''):
+            secret_bytes = (os.environ['TOAST_SIGN_PASSWORD'].strip('\r\n') + '\n').encode('utf-8')
+        else:
+            secret = subprocess.run(
+                ['security', 'find-generic-password', '-a', alias, '-s', product.package + '.release', '-w'],
+                capture_output=True
+            )
+            if secret.returncode or not secret.stdout.strip():
+                raise ValueError('钥匙串未能提供正式签名密码')
+            secret_bytes = secret.stdout
+        if not secret_bytes.strip():
+            raise ValueError('未能获取正式签名密码（请检查钥匙串或 TOAST_SIGN_PASS_FILE / TOAST_SIGN_PASSWORD）')
         run(BT / 'apksigner', 'sign', '--ks', store, '--ks-key-alias', alias, '--ks-pass', 'stdin',
-            '--v4-signing-enabled', 'false', '--out', output, work / 'aligned.apk', input=secret.stdout)
+            '--v4-signing-enabled', 'false', '--out', output, work / 'aligned.apk', input=secret_bytes)
     else:
         run(BT / 'apksigner', 'sign', '--ks', Path.home() / '.android/debug.keystore', '--ks-pass', 'pass:android',
             '--v4-signing-enabled', 'false', '--out', output, work / 'aligned.apk')
@@ -494,9 +539,13 @@ def build(args, work):
     validate(product, release)
     DIST.mkdir(exist_ok=True)
     use_cache = not args.no_cache
-    cache = ImageCache(DIST / '.images-cache.json', product.package, use_cache, quality=product.webp_quality)
+    webp_method = _resolve_webp_method(release)
+    cache_file = DIST / ('.images-cache.json' if release else '.images-cache-debug.json')
+    cache = ImageCache(cache_file, product.package, use_cache, quality=product.webp_quality, method=webp_method)
     print(f'[2/7] 准备资源与增量校色（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
-    grade_state, series_grade_state, norm_state = stage(product, work, cache, use_cache, release=release)
+    grade_state, series_grade_state, norm_state = stage(
+        product, work, cache, use_cache, release=release, webp_method=webp_method
+    )
     print(f'[3/7] Gradle 编译打包（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
     compile_app(product, work)
     print(f'[4/7] APK 签名与对齐（用时 {time.monotonic() - start_t:.1f}s）', flush=True)
