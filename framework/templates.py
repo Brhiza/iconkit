@@ -94,10 +94,26 @@ def build_templates(product, work, assets, packed, tools, jar, res_dir=None):
     (res_common / 'xml').mkdir(parents=True)
     for name in ('drawable.xml', 'appfilter.xml'):
         shutil.copyfile(assets / name, res_common / 'xml' / name)
-    alias_xml = (Path(res_dir) if res_dir is not None else product.root / 'res') / 'values/alias_icons.xml'
+    src_res = Path(res_dir) if res_dir is not None else product.root / 'res'
+    alias_xml = src_res / 'values/alias_icons.xml'
     if alias_xml.is_file():
         (res_common / 'values').mkdir(parents=True)
         shutil.copyfile(alias_xml, res_common / 'values/alias_icons.xml')
+    # Register native ColorOS / OnePlus dynamic icon resource IDs in resources.arsc without bundling PNG bytes inside custom_*.dat.
+    src_raw = src_res / 'raw'
+    if src_raw.is_dir():
+        for xml_name in ('calendar.xml', 'clock.xml', 'weather.xml'):
+            xml_file = src_raw / xml_name
+            if xml_file.is_file():
+                (res_common / 'raw').mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(xml_file, res_common / 'raw' / xml_name)
+    src_xxhdpi = src_res / 'drawable-xxhdpi'
+    if src_xxhdpi.is_dir():
+        dyn_pngs = sorted(p for p in src_xxhdpi.iterdir() if p.is_file() and p.name.startswith('ic_dynamic_') and p.suffix == '.png')
+        if dyn_pngs:
+            (res_common / 'drawable-xxhdpi').mkdir(parents=True, exist_ok=True)
+            for p in dyn_pngs:
+                link_or_copy(p, res_common / 'drawable-xxhdpi' / p.name)
     for i in range(limit):
         link_or_copy(tiny, common_drawables / f'toast_local_{i}.png')
 
