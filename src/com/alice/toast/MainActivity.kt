@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        BackdropImageStore.init(this)
         val action = intent.action
         val picking = Intent.ACTION_PICK == action ||
             Intent.ACTION_GET_CONTENT == action ||
@@ -112,6 +113,13 @@ class MainActivity : ComponentActivity() {
                 val uri = res.data?.data
                 if (res.resultCode == RESULT_OK && uri != null && uri.scheme == "content") {
                     appState.importPreviewWallpaper(uri)
+                }
+            }
+
+            val backdropImagePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+                val uri = res.data?.data
+                if (res.resultCode == RESULT_OK && uri != null && uri.scheme == "content") {
+                    appState.importCustomBackdrop(uri)
                 }
             }
 
@@ -215,19 +223,21 @@ class MainActivity : ComponentActivity() {
                     }
 
                     BackHandler(
-                        enabled = appState.inlineAppearanceTab != null ||
+                        enabled = appState.showSizeDock ||
                             hasSideDetail ||
                             appState.activeSubPage != null ||
                             appState.workbenchView != WorkbenchView.MY_APPS,
                     ) {
                         when {
-                            appState.inlineAppearanceTab != null -> appState.cancelInlineAppearance()
+                            appState.showSizeDock -> appState.cancelInlineAppearance()
                             hasSideDetail -> {
                                 appState.selectedApp = null
                                 appState.selectedIcon = null
                             }
                             appState.activeSubPage is AppSubPage.InstalledPackPicker && appState.browsingPackIcons != null ->
                                 appState.browsingPackIcons = null
+                            appState.activeSubPage is AppSubPage.GlassStyles || appState.activeSubPage is AppSubPage.ToneStudio ->
+                                appState.closeAppearanceStudio(commit = false)
                             appState.activeSubPage != null -> appState.closeSubPage()
                             else -> appState.workbenchView = WorkbenchView.MY_APPS
                         }
@@ -265,6 +275,16 @@ class MainActivity : ComponentActivity() {
                             .addCategory(Intent.CATEGORY_OPENABLE)
                             .setType("image/*")
                         try { wallpaperPicker.launch(intent) }
+                        catch (_: Exception) {
+                            appState.toast("未找到系统文件选择器")
+                        }
+                    }
+
+                    val launchBackdropImagePicker: () -> Unit = {
+                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("image/*")
+                        try { backdropImagePicker.launch(intent) }
                         catch (_: Exception) {
                             appState.toast("未找到系统文件选择器")
                         }
@@ -314,13 +334,12 @@ class MainActivity : ComponentActivity() {
                                 val startSafe = systemSafe.calculateStartPadding(layoutDir)
                                 val endSafe = systemSafe.calculateEndPadding(layoutDir)
                                 val bottomSafe = systemSafe.calculateBottomPadding()
-                                if (appState.inlineAppearanceTab != null) {
+                                if (appState.showSizeDock) {
                                     AppearanceLiveDock(
                                         state = appState,
                                         startSafePadding = startSafe,
                                         endSafePadding = endSafe,
                                         bottomSafePadding = bottomSafe,
-                                        onPickWallpaper = launchWallpaperPicker,
                                     )
                                 } else {
                                     ExportActionBar(
@@ -372,6 +391,21 @@ class MainActivity : ComponentActivity() {
                                 state = appState,
                                 contentPadding = contentPadding,
                                 onBack = { appState.closeSubPage() },
+                            )
+                            AppSubPage.GlassStyles -> GlassStylesPage(
+                                state = appState,
+                                contentPadding = contentPadding,
+                                onPickWallpaper = launchWallpaperPicker,
+                                onPickBackdropImage = launchBackdropImagePicker,
+                                onCancel = { appState.closeAppearanceStudio(commit = false) },
+                                onApply = { appState.closeAppearanceStudio(commit = true) },
+                            )
+                            AppSubPage.ToneStudio -> ToneStudioPage(
+                                state = appState,
+                                contentPadding = contentPadding,
+                                onPickWallpaper = launchWallpaperPicker,
+                                onCancel = { appState.closeAppearanceStudio(commit = false) },
+                                onApply = { appState.closeAppearanceStudio(commit = true) },
                             )
                             null -> WorkbenchScreen(
                                 state = appState,
