@@ -20,13 +20,10 @@ final class ThemeFullPack {
     static final String UI_BG_LIGHT = "theme/ui_window_bg_light.webp";
     static final String UI_BG_DARK = "theme/ui_window_bg_dark.webp";
 
-    static final String[] SETTINGS_KINDS = new String[]{
-            "wifi", "bt", "display", "sound", "battery", "storage", "security", "about"
-    };
-
     static final String[] COLOR_PACKAGES = new String[]{
-            "icons", "wallpaper", "lockscreen", "com.android.systemui", "com.oppo.launcher",
-            "com.android.settings", "com.android.contacts", "com.android.mms", "framework-res"
+            "assets", "icons", "wallpaper", "lockscreen", "com.android.systemui",
+            "com.android.launcher", "com.android.settings", "com.android.contacts",
+            "com.android.incallui", "com.android.mms", "com.coloros.alarmclock"
     };
 
     private static final String[] VIVO_BACKDROP_SLOTS = new String[]{
@@ -282,7 +279,7 @@ final class ThemeFullPack {
         }
     }
 
-    private static String xmlEsc(String s) {
+    static String xmlEsc(String s) {
         StringBuilder out = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -298,7 +295,11 @@ final class ThemeFullPack {
         return out.toString();
     }
 
-    private static String colorXmlDoc(String rootTag, LinkedHashMap<String, String> colors) {
+    static boolean hasAsset(ThemeArchive.Renderer r, String relPath) {
+        return r.hasFullThemeAsset(relPath);
+    }
+
+    static String colorXml(String rootTag, Map<String, String> colors) {
         StringBuilder sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<").append(rootTag).append(">\n");
         for (Map.Entry<String, String> e : colors.entrySet()) {
@@ -308,20 +309,20 @@ final class ThemeFullPack {
         return sb.toString();
     }
 
-    private static byte[] renderAsset(ThemeArchive.Renderer r, String relPath, int w, int h, boolean png) throws IOException {
+    static byte[] renderAsset(ThemeArchive.Renderer r, String relPath, int w, int h, boolean png) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream(png ? 32768 : 65536);
         r.themeImage(relPath, w, h, png, out);
         return out.toByteArray();
     }
 
-    private static String withAlphaHex(String argbHex, String alphaHex) {
+    static String withAlphaHex(String argbHex, String alphaHex) {
         String h = argbHex.startsWith("#") ? argbHex.substring(1) : argbHex;
         h = h.toUpperCase(Locale.ROOT);
         String rgb = h.length() == 8 ? h.substring(2) : h;
         return "#" + alphaHex.toUpperCase(Locale.ROOT) + rgb;
     }
 
-    private static String blendHex(String baseHex, String tintHex, double ratio) {
+    static String blendHex(String baseHex, String tintHex, double ratio) {
         int[] base = parseArgb(baseHex);
         int[] tint = parseArgb(tintHex);
         int r = Math.max(0, Math.min(255, (int) Math.floor(base[0] + (tint[0] - base[0]) * ratio + 0.5)));
@@ -436,7 +437,7 @@ final class ThemeFullPack {
         return injectNpTcAfterIhdr(pngBytes, buildNpTcChunk(new int[]{0, w}, new int[]{0, h}, new int[]{1}, 0, 0, 0, 0));
     }
 
-    private static byte[] encodeCompiledNinePatchPng(int w, int h, byte[] rgba,
+    static byte[] encodeCompiledNinePatchPng(int w, int h, byte[] rgba,
                                                      int sx0, int sx1, int sy0, int sy1,
                                                      int px0, int px1, int py0, int py1) {
         byte[] raw = new byte[h * (1 + w * 4)];
@@ -520,7 +521,7 @@ final class ThemeFullPack {
         return renderSolidNinePatch(Math.min(w, 64), Math.min(h, 96), fallbackHex, null, null);
     }
 
-    private static byte[] renderImageCompiledNinePatch(ThemeArchive.Renderer r, String relPath, int w, int h, String fallbackHex) throws IOException {
+    static byte[] renderImageCompiledNinePatch(ThemeArchive.Renderer r, String relPath, int w, int h, String fallbackHex) throws IOException {
         if (r.hasFullThemeAsset(relPath)) {
             byte[] rendered = r.themeImageCompiledNinePatch(relPath, w, h);
             if (rendered != null && rendered.length > 0) return rendered;
@@ -562,7 +563,7 @@ final class ThemeFullPack {
         return encodeRgbaPng(w, h, raw);
     }
 
-    private static byte[][] renderCleanBarPair(int w, int h, String fillHex, String dividerHex, boolean bottomBar) {
+    static byte[][] renderCleanBarPair(int w, int h, String fillHex, String dividerHex, boolean bottomBar) {
         int[] fill = parseArgb(fillHex);
         int[] div = dividerHex != null ? parseArgb(dividerHex) : fill;
         byte[] rgba = new byte[w * h * 4];
@@ -584,7 +585,7 @@ final class ThemeFullPack {
         return new byte[][]{src9, cmp9};
     }
 
-    private static byte[][] renderSoftPillPair(int w, int h, String fillHex, String hairlineHex, int radius) {
+    static byte[][] renderSoftPillPair(int w, int h, String fillHex, String hairlineHex, int radius) {
         int[] fill = parseArgb(fillHex);
         int[] hair = parseArgb(hairlineHex);
         double r = Math.min(radius, Math.min(w, h) / 2.0);
@@ -696,7 +697,7 @@ final class ThemeFullPack {
         return renderCraftedCardNinePatch(w, h, fillHex, borderHex, hi, sh, radius, variant, borderW, padX, padY);
     }
 
-    private static byte[][] renderCardNinePatchPair(int w, int h, String fillHex, String borderHex,
+    static byte[][] renderCardNinePatchPair(int w, int h, String fillHex, String borderHex,
                                                     int radius, String variant, int borderW, int padX, int padY) {
         int[] fill = parseArgb(fillHex);
         int[] hi = lightenArgb(fill, 0.45);
@@ -787,7 +788,7 @@ final class ThemeFullPack {
         return new byte[][]{src9, cmp9};
     }
 
-    private static byte[][] renderSolidNinePatchPair(int w, int h, String fillHex, String topLineHex, String botLineHex) {
+    static byte[][] renderSolidNinePatchPair(int w, int h, String fillHex, String topLineHex, String botLineHex) {
         int[] fill = parseArgb(fillHex);
         int[] topC = topLineHex != null ? parseArgb(topLineHex) : fill;
         int[] botC = botLineHex != null ? parseArgb(botLineHex) : fill;
@@ -992,6 +993,11 @@ final class ThemeFullPack {
 
     private static byte[] buildNestedZipBytes(File tempDir, LinkedHashMap<String, byte[]> files,
                                               BooleanSupplier cancelled) throws IOException {
+        return buildNestedZipBytes(tempDir, files, cancelled, false);
+    }
+
+    private static byte[] buildNestedZipBytes(File tempDir, LinkedHashMap<String, byte[]> files,
+                                              BooleanSupplier cancelled, boolean deflateAll) throws IOException {
         checkCancel(cancelled);
         File tmp = tempDir == null
                 ? File.createTempFile("toast-sub-", ".zip")
@@ -1004,7 +1010,7 @@ final class ThemeFullPack {
                     for (Map.Entry<String, byte[]> e : files.entrySet()) {
                         checkCancel(cancelled);
                         String path = e.getKey();
-                        if (!mz.putBytes(path, e.getValue(), path.endsWith(".xml"))) {
+                        if (!mz.putBytes(path, e.getValue(), deflateAll || path.endsWith(".xml"))) {
                             throw new IOException("无法写入嵌套主题文件：" + path);
                         }
                     }
@@ -1022,9 +1028,15 @@ final class ThemeFullPack {
         }
     }
 
-    private static void putNestedZip(ThemeZip outer, String moduleName, File tempDir,
+    static void putNestedZip(ThemeZip outer, String moduleName, File tempDir,
                                      LinkedHashMap<String, byte[]> files,
                                      BooleanSupplier cancelled) throws IOException {
+        putNestedZip(outer, moduleName, tempDir, files, cancelled, false);
+    }
+
+    static void putNestedZip(ThemeZip outer, String moduleName, File tempDir,
+                                     LinkedHashMap<String, byte[]> files,
+                                     BooleanSupplier cancelled, boolean deflateAll) throws IOException {
         checkCancel(cancelled);
         File tmp = tempDir == null
                 ? File.createTempFile("toast-mod-", ".zip")
@@ -1040,7 +1052,7 @@ final class ThemeFullPack {
                 for (Map.Entry<String, byte[]> e : files.entrySet()) {
                     checkCancel(cancelled);
                     String path = e.getKey();
-                    boolean compress = path.endsWith(".xml");
+                    boolean compress = deflateAll || path.endsWith(".xml");
                     if (!mz.putBytes(path, e.getValue(), compress)) {
                         throw new IOException("无法写入主题模块文件：" + moduleName + "/" + path);
                     }
@@ -1065,127 +1077,6 @@ final class ThemeFullPack {
         if (r.hasFullThemeAsset(srcRel)) {
             dst.put(dstPath, renderAsset(r, srcRel, w, h, png));
         }
-    }
-
-    private static void addSystemUiAssets(LinkedHashMap<String, byte[]> dst, ThemeArchive.Renderer r) throws IOException {
-        String p = "res/drawable-xxhdpi/";
-        putIfPresent(dst, r, "theme/qs_tile_on.png", p + "qs_tile_on.png", 168, 168, true);
-        putIfPresent(dst, r, "theme/qs_tile_off.png", p + "qs_tile_off.png", 168, 168, true);
-        putIfPresent(dst, r, "theme/qs_tile_off_dark.png", p + "qs_tile_off_dark.png", 168, 168, true);
-        for (int i = 0; i <= 4; i++) {
-            putIfPresent(dst, r, "theme/status_wifi_" + i + ".png", p + "stat_sys_wifi_signal_" + i + ".png", 64, 64, true);
-            putIfPresent(dst, r, "theme/status_signal_" + i + ".png", p + "stat_sys_signal_" + i + ".png", 64, 64, true);
-        }
-        putIfPresent(dst, r, "theme/status_battery_frame.png", p + "stat_sys_battery.png", 64, 64, true);
-    }
-
-    private static void addLauncherAssets(LinkedHashMap<String, byte[]> dst, ThemeArchive.Renderer r) throws IOException {
-        String p = "res/drawable-xxhdpi/";
-        putIfPresent(dst, r, "theme/folder_bg.png", p + "folder_bg.png", 256, 256, true);
-        putIfPresent(dst, r, "theme/folder_bg_dark.png", p + "folder_bg_dark.png", 256, 256, true);
-        putIfPresent(dst, r, "theme/indicator_active.png", p + "page_indicator_focused.png", 48, 48, true);
-        putIfPresent(dst, r, "theme/indicator_inactive.png", p + "page_indicator_normal.png", 48, 48, true);
-    }
-
-    private static void addSettingsAssets(LinkedHashMap<String, byte[]> dst, ThemeArchive.Renderer r) throws IOException {
-        String p = "res/drawable-xxhdpi/";
-        for (String kind : SETTINGS_KINDS) {
-            putIfPresent(dst, r, "theme/settings/" + kind + ".png", p + "ic_settings_" + kind + ".png", 96, 96, true);
-        }
-    }
-
-    private static void addDialerAssets(LinkedHashMap<String, byte[]> dst, ThemeArchive.Renderer r) throws IOException {
-        String p = "res/drawable-xxhdpi/";
-        putIfPresent(dst, r, "theme/dial_btn.png", p + "dial_btn.png", 168, 168, true);
-        putIfPresent(dst, r, "theme/dial_btn_dark.png", p + "dial_btn_dark.png", 168, 168, true);
-        putIfPresent(dst, r, "theme/dial_call.png", p + "dial_call.png", 168, 168, true);
-    }
-
-    private static void addMmsAssets(LinkedHashMap<String, byte[]> dst, ThemeArchive.Renderer r) throws IOException {
-        String p = "res/drawable-xxhdpi/";
-        putIfPresent(dst, r, "theme/mms_bubble_out.png", p + "mms_bubble_out.png", 192, 96, true);
-        putIfPresent(dst, r, "theme/mms_bubble_in.png", p + "mms_bubble_in.png", 192, 96, true);
-    }
-
-    private static LinkedHashMap<String, String> systemUiColors(ThemeArchive.FullThemeMeta m, boolean dark) {
-        LinkedHashMap<String, String> c = new LinkedHashMap<>();
-        c.put("qs_tile_active_background_color", m.qsActiveBg);
-        c.put("qs_tile_inactive_background_color", dark ? m.qsInactiveBgDark : m.qsInactiveBgLight);
-        c.put("qs_tile_icon_active_color", m.qsIconActive);
-        c.put("qs_tile_icon_inactive_color", dark ? m.qsIconInactiveDark : m.qsIconInactiveLight);
-        c.put("qs_tile_label_text_color", dark ? m.textPrimaryDark : m.textPrimaryLight);
-        c.put("status_bar_tint_color", dark ? m.statusBarTintDark : m.statusBarTintLight);
-        c.put("control_center_accent_color", m.accent);
-        c.put("notification_card_background_color", dark ? m.surfaceCardDark : m.surfaceCardLight);
-        c.put("notification_primary_text_color", dark ? m.textPrimaryDark : m.textPrimaryLight);
-        c.put("notification_secondary_text_color", dark ? m.textSecondaryDark : m.textSecondaryLight);
-        return c;
-    }
-
-    private static LinkedHashMap<String, String> frameworkColors(ThemeArchive.FullThemeMeta m, boolean dark, boolean hw) {
-        LinkedHashMap<String, String> c = new LinkedHashMap<>();
-        if (hw) {
-            c.put("emui_accent", m.accent);
-            c.put("emui_accent_pressed", m.accentPressed);
-            c.put("emui_color_primary", m.accent);
-            c.put("emui_color_bg", dark ? m.surfaceDark : m.surfaceLight);
-            c.put("emui_color_card_bg", dark ? m.surfaceCardDark : m.surfaceCardLight);
-            c.put("emui_text_primary", dark ? m.textPrimaryDark : m.textPrimaryLight);
-            c.put("emui_text_secondary", dark ? m.textSecondaryDark : m.textSecondaryLight);
-        } else {
-            c.put("accent_color", m.accent);
-            c.put("accent_color_pressed", m.accentPressed);
-            c.put("color_accent_secondary", m.accentSecondary);
-            c.put("window_background_color", dark ? m.surfaceDark : m.surfaceLight);
-            c.put("card_background_color", dark ? m.surfaceCardDark : m.surfaceCardLight);
-            c.put("text_primary_color", dark ? m.textPrimaryDark : m.textPrimaryLight);
-            c.put("text_secondary_color", dark ? m.textSecondaryDark : m.textSecondaryLight);
-        }
-        return c;
-    }
-
-    private static LinkedHashMap<String, String> launcherColors(ThemeArchive.FullThemeMeta m, boolean dark, ThemeArchive.DynamicMeta dyn) {
-        LinkedHashMap<String, String> c = new LinkedHashMap<>();
-        c.put("folder_background_color", dark ? m.folderBgDark : m.folderBgLight);
-        c.put("folder_title_text_color", dark ? m.folderTextDark : m.folderTextLight);
-        c.put("workspace_indicator_active_color", m.indicatorActive);
-        c.put("workspace_indicator_inactive_color", m.indicatorInactive);
-        if (dyn != null) {
-            c.put("calendar_dynamic_date", dyn.calendarDateColor);
-            c.put("calendar_dynamic", dyn.calendarWeekdayColor);
-            c.put("calendar_dynamic_shadow", dyn.calendarShadowColor);
-        }
-        return c;
-    }
-
-    private static LinkedHashMap<String, String> settingsColors(ThemeArchive.FullThemeMeta m, boolean dark) {
-        LinkedHashMap<String, String> c = new LinkedHashMap<>();
-        c.put("settings_background_color", dark ? m.settingsBgDark : m.settingsBgLight);
-        c.put("settings_card_background_color", dark ? m.settingsCardDark : m.settingsCardLight);
-        c.put("settings_accent_color", m.accent);
-        c.put("settings_title_color", dark ? m.textPrimaryDark : m.textPrimaryLight);
-        c.put("settings_summary_color", dark ? m.textSecondaryDark : m.textSecondaryLight);
-        return c;
-    }
-
-    private static LinkedHashMap<String, String> contactsColors(ThemeArchive.FullThemeMeta m, boolean dark) {
-        LinkedHashMap<String, String> c = new LinkedHashMap<>();
-        c.put("dialer_background_color", dark ? m.dialerBgDark : m.dialerBgLight);
-        c.put("dialer_key_background_color", dark ? m.dialerKeyBgDark : m.dialerKeyBgLight);
-        c.put("dialer_call_button_color", m.dialerCallBtn);
-        c.put("contacts_accent_color", m.accent);
-        c.put("contacts_primary_text_color", dark ? m.textPrimaryDark : m.textPrimaryLight);
-        return c;
-    }
-
-    private static LinkedHashMap<String, String> mmsColors(ThemeArchive.FullThemeMeta m, boolean dark) {
-        LinkedHashMap<String, String> c = new LinkedHashMap<>();
-        c.put("mms_bubble_out_color", m.mmsBubbleOut);
-        c.put("mms_bubble_out_text_color", m.mmsBubbleOutText);
-        c.put("mms_bubble_in_color", dark ? m.mmsBubbleInDark : m.mmsBubbleInLight);
-        c.put("mms_bubble_in_text_color", dark ? m.textPrimaryDark : m.textPrimaryLight);
-        c.put("mms_accent_color", m.accent);
-        return c;
     }
 
     static String vivoIconSizeXml(ThemeArchive.FullThemeMeta m, boolean xxxhdpi) {
@@ -1242,86 +1133,53 @@ final class ThemeFullPack {
                 + "</ICONSIZE>\n";
     }
 
-    private static String mamlColonNodes(int cx, int midY, int cSize, String color, String variant) {
+    static String mamlColonNodes(int cx, int midY, int cSize, String color, String variant) {
         int dotR = Math.max(6, cSize / 16);
         int dotGap = Math.max(16, cSize / 5);
         if ("voxel".equals(variant)) {
             int side = dotR * 2;
             return "  <Rectangle x=\"" + cx + "\" y=\"" + (midY - dotGap) + "\" w=\"" + side + "\" h=\"" + side
-                    + "\" align=\"center\" alignV=\"center\" fillColor=\"" + color + "\"/>\n"
+                    + "\" cornerRadius=\"2,2\" align=\"center\" alignV=\"center\" fillColor=\"" + color + "\"/>\n"
                     + "  <Rectangle x=\"" + cx + "\" y=\"" + (midY + dotGap) + "\" w=\"" + side + "\" h=\"" + side
-                    + "\" align=\"center\" alignV=\"center\" fillColor=\"" + color + "\"/>\n";
+                    + "\" cornerRadius=\"2,2\" align=\"center\" alignV=\"center\" fillColor=\"" + color + "\"/>\n";
         }
         return "  <Circle x=\"" + cx + "\" y=\"" + (midY - dotGap) + "\" r=\"" + dotR + "\" fillColor=\"" + color + "\"/>\n"
                 + "  <Circle x=\"" + cx + "\" y=\"" + (midY + dotGap) + "\" r=\"" + dotR + "\" fillColor=\"" + color + "\"/>\n";
     }
 
-    private static String mamlLockscreenXml(ThemeArchive.FullThemeMeta m, boolean hasFont) {
-        int clockY = Math.round(2340 * m.clockYRatio);
-        int midY = clockY - 18;
-        int dateY = clockY + 96;
-        int cSize = m.clockSize;
-        int numGap = Math.max(24, cSize / 4);
-        String fontAttr = hasFont ? " fontPath=\"digits.ttf\"" : "";
-        String colon = mamlColonNodes(540, midY, cSize, m.clockColor, m.styleVariant);
-        return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-                + "<Lockscreen version=\"3\" frameRate=\"30\" screenWidth=\"1080\">\n"
-                + "  <Var name=\"unlock_y\" expression=\"0\" const=\"true\"/>\n"
-                + "  <Image x=\"0\" y=\"0\" w=\"1080\" h=\"2340\" src=\"lock_bg.jpg\"/>\n"
-                + "  <Image x=\"540\" y=\"" + clockY + "\" w=\"640\" h=\"260\" align=\"center\" alignV=\"center\" src=\"lock_clock_frame.png\"/>\n"
-                + "  <Image x=\"540\" y=\"" + (clockY - 178) + "\" w=\"92\" h=\"92\" align=\"center\" alignV=\"center\" src=\"lock_badge.png\"/>\n"
-                + "  <DateTime x=\"" + (540 - numGap) + "\" y=\"" + midY + "\" align=\"right\" alignV=\"center\" size=\"" + cSize + "\" color=\"" + m.clockColor + "\"" + fontAttr + " format=\"HH\"/>\n"
-                + colon
-                + "  <DateTime x=\"" + (540 + numGap) + "\" y=\"" + midY + "\" align=\"left\" alignV=\"center\" size=\"" + cSize + "\" color=\"" + m.clockColor + "\"" + fontAttr + " format=\"mm\"/>\n"
-                + "  <DateTime x=\"540\" y=\"" + dateY + "\" align=\"center\" alignV=\"center\" size=\"" + m.dateSize + "\" color=\"" + m.dateColor + "\" format=\"M月d日 EEEE\"/>\n"
-                + "  <Text x=\"540\" y=\"2120\" align=\"center\" alignV=\"center\" size=\"28\" color=\"" + m.hintColor + "\" text=\"" + xmlEsc(m.unlockHint) + "\"/>\n"
-                + "  <Unlocker name=\"unlocker\" bounceInitSpeed=\"2000\">\n"
-                + "    <StartPoint x=\"140\" y=\"1960\" w=\"800\" h=\"340\"/>\n"
-                + "    <EndPoint x=\"140\" y=\"1520\" w=\"800\" h=\"240\"/>\n"
-                + "  </Unlocker>\n"
-                + "</Lockscreen>\n";
-    }
-
-    private static String mamlClock2x4Xml(ThemeArchive.FullThemeMeta m, boolean hasFont) {
-        int cSize = Math.max(88, m.clockSize - 20);
-        int midY = 160;
-        int numGap = Math.max(24, cSize / 4);
-        String fontAttr = hasFont ? " fontPath=\"digits.ttf\"" : "";
-        String colon = mamlColonNodes(540, midY, cSize, m.clockColor, m.styleVariant);
-        return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-                + "<Clock version=\"1\" frameRate=\"1\" screenWidth=\"1080\">\n"
-                + "  <Image x=\"540\" y=\"180\" w=\"640\" h=\"260\" align=\"center\" alignV=\"center\" src=\"lock_clock_frame.png\"/>\n"
-                + "  <DateTime x=\"" + (540 - numGap) + "\" y=\"" + midY + "\" align=\"right\" alignV=\"center\" size=\"" + cSize + "\" color=\"" + m.clockColor + "\"" + fontAttr + " format=\"HH\"/>\n"
-                + colon
-                + "  <DateTime x=\"" + (540 + numGap) + "\" y=\"" + midY + "\" align=\"left\" alignV=\"center\" size=\"" + cSize + "\" color=\"" + m.clockColor + "\"" + fontAttr + " format=\"mm\"/>\n"
-                + "  <DateTime x=\"540\" y=\"245\" align=\"center\" alignV=\"center\" size=\"" + Math.max(24, m.dateSize - 4) + "\" color=\"" + m.dateColor + "\" format=\"M月d日 EEEE\"/>\n"
-                + "</Clock>\n";
-    }
-
-    private static String huaweiUnlockXml(ThemeArchive.FullThemeMeta m) {
-        return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-                + "<HWTheme>\n"
-                + "  <item style=\"magazine\"/>\n"
-                + "  <item wallpaper=\"unlock_wallpaper_0.jpg\"/>\n"
-                + "  <item clockColor=\"" + m.clockColor + "\"/>\n"
-                + "  <item dateColor=\"" + m.dateColor + "\"/>\n"
-                + "  <item accentColor=\"" + m.accent + "\"/>\n"
-                + "</HWTheme>\n";
+    static String mamlModeDots(int dotY, String accent, String hintColor) {
+        String offCol = withAlphaHex(hintColor, "66");
+        int[] xs = new int[]{516, 540, 564};
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < xs.length; i++) {
+            int cx = xs[i];
+            sb.append("  <Rectangle x=\"").append(cx).append("\" y=\"").append(dotY)
+                    .append("\" w=\"12\" h=\"12\" cornerRadius=\"6,6\" align=\"center\" alignV=\"center\" fillColor=\"")
+                    .append(offCol).append("\" visibility=\"1-eq(#clock_mode,").append(i).append(")\"/>\n")
+                    .append("  <Rectangle x=\"").append(cx).append("\" y=\"").append(dotY)
+                    .append("\" w=\"12\" h=\"12\" cornerRadius=\"6,6\" align=\"center\" alignV=\"center\" fillColor=\"")
+                    .append(accent).append("\" visibility=\"eq(#clock_mode,").append(i).append(")\"/>\n");
+        }
+        return sb.toString();
     }
 
     private static String vivoLockscreenXml(ThemeArchive.FullThemeMeta m) {
         int clockY = Math.round(2340 * m.clockYRatio);
-        int midY = clockY - 18;
-        int dateY = clockY + 96;
+        int midY = clockY - 24;
+        int dateY = clockY + 84;
         int cSize = m.clockSize;
         int numGap = Math.max(24, cSize / 4);
         String colon = mamlColonNodes(540, midY, cSize, m.clockColor, m.styleVariant);
         int dialY = 310;
+        int dotY = clockY + 392;
+        String modeDots = mamlModeDots(dotY, m.accent, m.hintColor);
+        int pillRad = Math.max(0, Math.min(44, m.pillRadius));
+        String trackCol = withAlphaHex(m.hintColor, "40");
         return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 + "<Lockscreen version=\"1\" frameRate=\"60\" screenWidth=\"1080\" vibrate=\"false\">\n"
                 + "  <Var name=\"clock_mode\" expression=\"0\"/>\n"
                 + "  <Var name=\"drawer_open\" expression=\"0\"/>\n"
-                + "  <Image x=\"0\" y=\"0\" w=\"1080\" h=\"2340\" src=\"lock_bg.jpg\"/>\n"
+                + "  <Image x=\"0\" y=\"0\" w=\"1080\" h=\"max(#screen_height,2400)\" src=\"lock_bg.jpg\"/>\n"
                 + "  <Group visibility=\"eq(#clock_mode,0)\">\n"
                 + "    <Image x=\"540\" y=\"" + clockY + "\" w=\"640\" h=\"260\" align=\"center\" alignV=\"center\" src=\"lock_clock_frame.png\"/>\n"
                 + "    <DateTime x=\"" + (540 - numGap) + "\" y=\"" + midY + "\" align=\"right\" alignV=\"center\" size=\"" + cSize + "\" color=\"" + m.clockColor + "\" format=\"HH\"/>\n"
@@ -1332,7 +1190,7 @@ final class ThemeFullPack {
                 + "  </Group>\n"
                 + "  <Group visibility=\"eq(#clock_mode,1)\">\n"
                 + "    <DateTime x=\"540\" y=\"" + (clockY - 68) + "\" align=\"center\" alignV=\"center\" size=\"184\" color=\"" + m.clockColor + "\" format=\"HH\"/>\n"
-                + "    <Rectangle x=\"540\" y=\"" + (clockY + 38) + "\" w=\"180\" h=\"4\" align=\"center\" alignV=\"center\" fillColor=\"#FFD4A259\"/>\n"
+                + "    <Rectangle x=\"540\" y=\"" + (clockY + 38) + "\" w=\"180\" h=\"6\" cornerRadius=\"3,3\" align=\"center\" alignV=\"center\" fillColor=\"" + m.accentSecondary + "\"/>\n"
                 + "    <DateTime x=\"540\" y=\"" + (clockY + 148) + "\" align=\"center\" alignV=\"center\" size=\"184\" color=\"" + m.accent + "\" format=\"mm\"/>\n"
                 + "    <DateTime x=\"540\" y=\"" + (clockY + 282) + "\" align=\"center\" alignV=\"center\" size=\"" + m.dateSize + "\" color=\"" + m.dateColor + "\" format=\"M月d日 EEEE\"/>\n"
                 + "  </Group>\n"
@@ -1343,6 +1201,7 @@ final class ThemeFullPack {
                 + "    <Image x=\"330\" y=\"" + dialY + "\" w=\"420\" h=\"420\" pivotX=\"210\" pivotY=\"210\" rotation=\"#second*6\" src=\"clock_hand_second.png\"/>\n"
                 + "    <DateTime x=\"540\" y=\"" + (dialY + 474) + "\" align=\"center\" alignV=\"center\" size=\"" + m.dateSize + "\" color=\"" + m.dateColor + "\" format=\"M月d日 EEEE\"/>\n"
                 + "  </Group>\n"
+                + modeDots
                 + "  <Button x=\"220\" y=\"" + (clockY - 120) + "\" w=\"640\" h=\"460\">\n"
                 + "    <Triggers><Trigger action=\"up\"><VariableCommand name=\"clock_mode\" expression=\"(#clock_mode+1)%3\"/></Trigger></Triggers>\n"
                 + "  </Button>\n"
@@ -1351,13 +1210,16 @@ final class ThemeFullPack {
                 + "    <Triggers><Trigger action=\"up\"><VariableCommand name=\"drawer_open\" expression=\"1-#drawer_open\"/></Trigger></Triggers>\n"
                 + "  </Button>\n"
                 + "  <Group visibility=\"eq(#drawer_open,1)\">\n"
-                + "    <Rectangle x=\"540\" y=\"" + (clockY + 390) + "\" w=\"620\" h=\"88\" cornerRadius=\"44,44\" align=\"center\" alignV=\"center\" fillColor=\"" + m.pillFill + "\" strokeColor=\"" + m.pillBorder + "\" weight=\"2\"/>\n"
-                + "    <Text x=\"540\" y=\"" + (clockY + 390) + "\" align=\"center\" alignV=\"center\" size=\"28\" color=\"" + m.clockColor + "\" format=\"电量 %d%%  ·  %s\" paras=\"#battery_level,@displayName\"/>\n"
+                + "    <Rectangle x=\"540\" y=\"" + (clockY + 464) + "\" w=\"620\" h=\"88\" cornerRadius=\"44,44\" align=\"center\" alignV=\"center\" fillColor=\"" + m.pillFill + "\" strokeColor=\"" + m.pillBorder + "\" weight=\"2\"/>\n"
+                + "    <Text x=\"540\" y=\"" + (clockY + 464) + "\" align=\"center\" alignV=\"center\" size=\"28\" color=\"" + m.clockColor + "\" format=\"电量 %d%%  ·  %s\" paras=\"#battery_level,@displayName\"/>\n"
                 + "  </Group>\n"
                 + "  <Var name=\"displayName\" expression=\"'" + xmlEsc(m.displayName) + "'\" type=\"string\"/>\n"
                 + "  <Group visibility=\"eq(#battery_state,1)+eq(#battery_state,3)\">\n"
-                + "    <Image x=\"468\" y=\"1852\" w=\"48\" h=\"48\" align=\"center\" alignV=\"center\" src=\"lock_charge_icon.png\"/>\n"
-                + "    <Text x=\"510\" y=\"1852\" align=\"left\" alignV=\"center\" size=\"30\" color=\"#FFE8C280\" format=\"正在充电 %d%%\" paras=\"#battery_level\"/>\n"
+                + "    <Rectangle x=\"540\" y=\"1848\" w=\"560\" h=\"108\" cornerRadius=\"" + pillRad + "," + pillRad + "\" align=\"center\" alignV=\"center\" fillColor=\"" + m.pillFill + "\" strokeColor=\"" + m.pillBorder + "\" weight=\"2\"/>\n"
+                + "    <Image x=\"312\" y=\"1834\" w=\"44\" h=\"44\" align=\"center\" alignV=\"center\" src=\"lock_charge_icon.png\"/>\n"
+                + "    <Text x=\"352\" y=\"1834\" align=\"left\" alignV=\"center\" size=\"28\" color=\"" + m.clockColor + "\" format=\"正在充电  %d%%\" paras=\"#battery_level\"/>\n"
+                + "    <Rectangle x=\"300\" y=\"1876\" w=\"480\" h=\"10\" cornerRadius=\"5,5\" fillColor=\"" + trackCol + "\"/>\n"
+                + "    <Rectangle x=\"300\" y=\"1876\" w=\"min(max(#battery_level,0),100)*4.8\" h=\"10\" cornerRadius=\"5,5\" fillColor=\"" + m.accent + "\"/>\n"
                 + "  </Group>\n"
                 + "  <Text x=\"540\" y=\"2120\" align=\"center\" alignV=\"center\" size=\"28\" color=\"" + m.hintColor + "\" text=\"" + xmlEsc(m.unlockHint) + "\"/>\n"
                 + "  <Unlocker name=\"unlocker\" bounceInitSpeed=\"2000\">\n"
@@ -1371,10 +1233,10 @@ final class ThemeFullPack {
         return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<theme>\n"
                 + "  <id>1720772889149</id>\n"
                 + "  <version><![CDATA[3.0.0]]></version>\n"
-                + "  <titles><title locale=\"zh_CN\"><![CDATA[" + xmlEsc(m.displayName) + "]]></title></titles>\n"
+                + "  <titles><title locale=\"zh_CN\"><![CDATA[1720772889149]]></title></titles>\n"
                 + "  <authors><author locale=\"zh_CN\"><![CDATA[Brhiza]]></author></authors>\n"
-                + "  <designers><designer locale=\"zh_CN\"><![CDATA[Brhiza]]></designer></designers>\n"
-                + "  <descriptions><description locale=\"zh_CN\"/></descriptions>\n"
+                + "  <designers><designer locale=\"zh_CN\"><![CDATA[-12]]></designer></designers>\n"
+                + "  <descriptions><description local=\"zh_CN\" locale=\"zh_CN\"/></descriptions>\n"
                 + "</theme>\n";
     }
 
@@ -1389,176 +1251,24 @@ final class ThemeFullPack {
                               ThemeArchive.FullThemeMeta m, ThemeArchive.Renderer r,
                               boolean includeDynamicIcons, File tempDir,
                               BooleanSupplier cancelled, boolean legacySw360NpTc) throws IOException {
-        int modules = 0;
-        byte[] homePreview = renderFullPreviewBytes(r, "home", 1080, format.vivo() ? 2376 : 2160, false);
-        byte[] lockPreview = renderFullPreviewBytes(r, "lock", 1080, format.vivo() ? 2376 : 2160, false);
-
         if (format == ThemeArchive.Format.HWT || format == ThemeArchive.Format.HNT) {
-            boolean isHonor = format == ThemeArchive.Format.HNT;
-            String rootTag = isHonor ? "resources" : "hwthemes";
-            String fwMod = isHonor ? "framework-res-hnext" : "framework-res-hwext";
-            String launcherMod = isHonor ? "com.hihonor.android.launcher" : "com.huawei.android.launcher";
             ThemeArchive.DynamicMeta dynMeta = includeDynamicIcons && ThemeDynamicIcons.needsHuaweiHonorLauncher(format, r)
                     ? ThemeDynamicIcons.parseMeta(r.readDynamicMeta()) : null;
-
-            requirePut(outer, "wallpaper/home_wallpaper_0.jpg", renderAsset(r, WALL_HOME_LIGHT, 2160, 2160, false), false);
-            requirePut(outer, "wallpaper/unlock_wallpaper_0.jpg", renderAsset(r, WALL_LOCK, 1080, 2160, false), false);
-            requirePut(outer, "unlock/theme.xml", huaweiUnlockXml(m).getBytes(StandardCharsets.UTF_8), true);
-            if (r.hasFullThemeAsset("theme/lock_clock_frame.png")) {
-                requirePut(outer, "unlock/lock_clock_frame.png", renderAsset(r, "theme/lock_clock_frame.png", 640, 260, true), false);
-            }
-            if (r.hasFullThemeAsset("theme/lock_badge.png")) {
-                requirePut(outer, "unlock/lock_badge.png", renderAsset(r, "theme/lock_badge.png", 160, 160, true), false);
-            }
-            requirePut(outer, "preview/cover.jpg", renderFullPreviewBytes(r, "home", 1080, 1920, false), false);
-            requirePut(outer, "preview/icon_small.jpg", renderFullPreviewBytes(r, "icons", 510, isHonor ? 345 : 340, false), false);
-            requirePut(outer, "preview/icon_small_1.jpg", renderFullPreviewBytes(r, "icons", 640, 640, false), false);
-            requirePut(outer, "preview/preview_icons_0.jpg", homePreview, false);
-            requirePut(outer, "preview/preview_icons_1.jpg", renderFullPreviewBytes(r, "icons2", 1080, 2160, false), false);
-            requirePut(outer, "preview/preview_unlock_0.jpg", lockPreview, false);
-            requirePut(outer, "preview/preview_widget_0.jpg", homePreview, false);
-            requirePut(outer, "preview/preview_widget_1.jpg", renderFullPreviewBytes(r, "icons2", 1080, 2160, false), false);
-            byte[] landPreview = renderFullPreviewBytes(r, "land", 2560, 1600, false);
-            requirePut(outer, "preview/preview_land_icons_0.jpg", landPreview, false);
-            requirePut(outer, "preview/preview_land_unlock_0.jpg", renderAsset(r, WALL_LAND, 2560, 1600, false), false);
-            requirePut(outer, "preview/preview_land_widget_0.jpg", landPreview, false);
-
-            // Framework module
-            LinkedHashMap<String, byte[]> fw = new LinkedHashMap<>();
-            fw.put("theme.xml", colorXmlDoc(rootTag, frameworkColors(m, false, true)).getBytes(StandardCharsets.UTF_8));
-            fw.put("night/theme.xml", colorXmlDoc(rootTag, frameworkColors(m, true, true)).getBytes(StandardCharsets.UTF_8));
-            putNestedZip(outer, fwMod, tempDir, fw, cancelled);
-            modules++;
-
-            // Launcher module (merged with dynamic calendar colors when needed)
-            LinkedHashMap<String, byte[]> launcher = new LinkedHashMap<>();
-            launcher.put("theme.xml", colorXmlDoc(rootTag, launcherColors(m, false, dynMeta)).getBytes(StandardCharsets.UTF_8));
-            launcher.put("night/theme.xml", colorXmlDoc(rootTag, launcherColors(m, true, dynMeta)).getBytes(StandardCharsets.UTF_8));
-            addLauncherAssets(launcher, r);
-            putNestedZip(outer, launcherMod, tempDir, launcher, cancelled);
-            modules++;
-
-            // SystemUI
-            LinkedHashMap<String, byte[]> sysui = new LinkedHashMap<>();
-            sysui.put("theme.xml", colorXmlDoc(rootTag, systemUiColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            sysui.put("night/theme.xml", colorXmlDoc(rootTag, systemUiColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addSystemUiAssets(sysui, r);
-            putNestedZip(outer, "com.android.systemui", tempDir, sysui, cancelled);
-            modules++;
-
-            // Settings
-            LinkedHashMap<String, byte[]> settings = new LinkedHashMap<>();
-            settings.put("theme.xml", colorXmlDoc(rootTag, settingsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            settings.put("night/theme.xml", colorXmlDoc(rootTag, settingsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addSettingsAssets(settings, r);
-            putNestedZip(outer, "com.android.settings", tempDir, settings, cancelled);
-            modules++;
-
-            // Contacts
-            LinkedHashMap<String, byte[]> contacts = new LinkedHashMap<>();
-            contacts.put("theme.xml", colorXmlDoc(rootTag, contactsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            contacts.put("night/theme.xml", colorXmlDoc(rootTag, contactsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            putNestedZip(outer, "com.android.contacts", tempDir, contacts, cancelled);
-            modules++;
-
-            // MMS
-            LinkedHashMap<String, byte[]> mms = new LinkedHashMap<>();
-            mms.put("theme.xml", colorXmlDoc(rootTag, mmsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            mms.put("night/theme.xml", colorXmlDoc(rootTag, mmsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addMmsAssets(mms, r);
-            putNestedZip(outer, "com.android.mms", tempDir, mms, cancelled);
-            modules++;
-
-            // Phone / Dialer
-            LinkedHashMap<String, byte[]> phone = new LinkedHashMap<>();
-            phone.put("theme.xml", colorXmlDoc(rootTag, contactsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            phone.put("night/theme.xml", colorXmlDoc(rootTag, contactsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addDialerAssets(phone, r);
-            putNestedZip(outer, "com.android.phone", tempDir, phone, cancelled);
-            modules++;
-            return modules;
+            return format == ThemeArchive.Format.HWT
+                    ? ThemeFullHuaweiHonor.writeHuawei(r, outer, m, dynMeta, tempDir, cancelled)
+                    : ThemeFullHuaweiHonor.writeHonor(r, outer, m, dynMeta, tempDir, cancelled);
         }
-
         if (format == ThemeArchive.Format.MTZ) {
-            byte[] lockBg = renderAsset(r, WALL_LOCK, 1080, 2160, false);
-            requirePut(outer, "wallpaper/default_wallpaper.jpg", renderAsset(r, WALL_HOME_LIGHT, 1080, 2160, false), false);
-            requirePut(outer, "wallpaper/default_lock_wallpaper.jpg", lockBg, false);
-            requirePut(outer, "preview/preview_icons_0.jpg", homePreview, false);
-            requirePut(outer, "preview/preview_launcher_0.jpg", homePreview, false);
-            requirePut(outer, "preview/en_US_icons_0.jpg", homePreview, false);
-            requirePut(outer, "preview/en_US_launcher_0.jpg", homePreview, false);
-            requirePut(outer, "preview/preview_lockscreen_0.jpg", lockPreview, false);
-
-            byte[] fontBytes = r.hasDynamicFont() ? r.readDynamicFont() : null;
-            boolean hasFont = fontBytes != null && fontBytes.length > 0;
-
-            // Lockscreen MAML
-            LinkedHashMap<String, byte[]> lock = new LinkedHashMap<>();
-            lock.put("advance/manifest.xml", mamlLockscreenXml(m, hasFont).getBytes(StandardCharsets.UTF_8));
-            lock.put("advance/lock_bg.jpg", lockBg);
-            putIfPresent(lock, r, "theme/lock_clock_frame.png", "advance/lock_clock_frame.png", 640, 260, true);
-            putIfPresent(lock, r, "theme/lock_badge.png", "advance/lock_badge.png", 160, 160, true);
-            if (hasFont) lock.put("advance/digits.ttf", fontBytes);
-            putNestedZip(outer, "lockscreen", tempDir, lock, cancelled);
-            modules++;
-
-            // 2x4 clock widget
-            LinkedHashMap<String, byte[]> clock = new LinkedHashMap<>();
-            clock.put("advance/manifest.xml", mamlClock2x4Xml(m, hasFont).getBytes(StandardCharsets.UTF_8));
-            putIfPresent(clock, r, "theme/lock_clock_frame.png", "advance/lock_clock_frame.png", 640, 260, true);
-            if (hasFont) clock.put("advance/digits.ttf", fontBytes);
-            putNestedZip(outer, "clock_2x4", tempDir, clock, cancelled);
-            modules++;
-
-            // Home launcher
-            LinkedHashMap<String, byte[]> home = new LinkedHashMap<>();
-            home.put("theme_values.xml", colorXmlDoc("MIUI_Theme_Values", launcherColors(m, false, null)).getBytes(StandardCharsets.UTF_8));
-            home.put("nightmode/theme_values.xml", colorXmlDoc("MIUI_Theme_Values", launcherColors(m, true, null)).getBytes(StandardCharsets.UTF_8));
-            addLauncherAssets(home, r);
-            putNestedZip(outer, "com.miui.home", tempDir, home, cancelled);
-            modules++;
-
-            // SystemUI
-            LinkedHashMap<String, byte[]> sysui = new LinkedHashMap<>();
-            sysui.put("theme_values.xml", colorXmlDoc("MIUI_Theme_Values", systemUiColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            sysui.put("nightmode/theme_values.xml", colorXmlDoc("MIUI_Theme_Values", systemUiColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addSystemUiAssets(sysui, r);
-            putNestedZip(outer, "com.android.systemui", tempDir, sysui, cancelled);
-            modules++;
-
-            // Framework
-            LinkedHashMap<String, byte[]> fw = new LinkedHashMap<>();
-            fw.put("theme_values.xml", colorXmlDoc("MIUI_Theme_Values", frameworkColors(m, false, false)).getBytes(StandardCharsets.UTF_8));
-            fw.put("nightmode/theme_values.xml", colorXmlDoc("MIUI_Theme_Values", frameworkColors(m, true, false)).getBytes(StandardCharsets.UTF_8));
-            putNestedZip(outer, "framework-miui-res", tempDir, fw, cancelled);
-            modules++;
-
-            // Settings
-            LinkedHashMap<String, byte[]> settings = new LinkedHashMap<>();
-            settings.put("theme_values.xml", colorXmlDoc("MIUI_Theme_Values", settingsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            settings.put("nightmode/theme_values.xml", colorXmlDoc("MIUI_Theme_Values", settingsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addSettingsAssets(settings, r);
-            putNestedZip(outer, "com.android.settings", tempDir, settings, cancelled);
-            modules++;
-
-            // Contacts
-            LinkedHashMap<String, byte[]> contacts = new LinkedHashMap<>();
-            contacts.put("theme_values.xml", colorXmlDoc("MIUI_Theme_Values", contactsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            contacts.put("nightmode/theme_values.xml", colorXmlDoc("MIUI_Theme_Values", contactsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            putNestedZip(outer, "com.android.contacts", tempDir, contacts, cancelled);
-            modules++;
-
-            // MMS
-            LinkedHashMap<String, byte[]> mms = new LinkedHashMap<>();
-            mms.put("theme_values.xml", colorXmlDoc("MIUI_Theme_Values", mmsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            mms.put("nightmode/theme_values.xml", colorXmlDoc("MIUI_Theme_Values", mmsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addMmsAssets(mms, r);
-            putNestedZip(outer, "com.android.mms", tempDir, mms, cancelled);
-            modules++;
-            return modules;
+            return ThemeFullXiaomi.write(r, outer, m, tempDir, cancelled);
+        }
+        if (format == ThemeArchive.Format.COLOR) {
+            return ThemeFullColorOs.write(r, outer, m, tempDir, cancelled);
         }
 
+        int modules = 0;
         if (format.vivo()) {
+            byte[] homePreview = renderFullPreviewBytes(r, "home", 1080, 2376, false);
+            byte[] lockPreview = renderFullPreviewBytes(r, "lock", 1080, 2376, false);
             byte[] lockBg = renderAsset(r, WALL_LOCK, 1440, 3200, false);
             String variant = m.styleVariant;
             int rad = m.folderCornerRadius;
@@ -1659,12 +1369,12 @@ final class ThemeFullPack {
             lsItz.put("description.xml", vivoLockscreenDescXml(m).getBytes(StandardCharsets.UTF_8));
             lsItz.put("lockscreen/1720772889149.zip", lsInnerZip);
             lsItz.put("preview/preview_lockscreen_0.jpg", lockPreview);
-            byte[] lsItzBytes = buildNestedZipBytes(tempDir, lsItz, cancelled);
+            lsItz.put("preview/preview_lockscreen_1.jpg", lockPreview);
+            byte[] lsItzBytes = buildNestedZipBytes(tempDir, lsItz, cancelled, true);
 
             LinkedHashMap<String, byte[]> lsOuter = new LinkedHashMap<>();
             lsOuter.put("lockscreen.itz", lsItzBytes);
-            lsOuter.put("bg.jpg", lockBg);
-            putNestedZip(outer, "lockscreen", tempDir, lsOuter, cancelled);
+            putNestedZip(outer, "lockscreen", tempDir, lsOuter, cancelled, true);
             modules++;
 
             // SystemUI
@@ -1699,6 +1409,11 @@ final class ThemeFullPack {
             sysuiColors.put("vivo_panel_floor_cover_color_panel", withAlphaHex(m.surfaceLight, "66"));
             sysuiColors.put("vivo_panel_floor_cover_night_color", withAlphaHex(m.surfaceDark, "99"));
             sysuiColors.put("vivo_panel_floor_cover_normal_color", withAlphaHex(m.surfaceLight, "9E"));
+            sysuiColors.put("btn_statusbar_clean_normal_text_color", m.textPrimaryLight);
+            sysuiColors.put("btn_statusbar_clean_press_text_color", m.accent);
+            sysuiColors.put("btn_statusbar_shield_normal_text_color", m.textSecondaryLight);
+            sysuiColors.put("btn_statusbar_shield_press_text_color", m.accent);
+            sysuiColors.put("vivo_upslide_divider_background", withAlphaHex(m.textSecondaryLight, "33"));
             LinkedHashMap<String, byte[]> sysui = new LinkedHashMap<>();
             sysui.put("theme_values.xml", vivoThemeValuesXml(sysuiColors, null, null, null).getBytes(StandardCharsets.UTF_8));
             for (int lvl = 0; lvl < 20; lvl++) {
@@ -2825,76 +2540,6 @@ final class ThemeFullPack {
             return modules;
         }
 
-        if (format == ThemeArchive.Format.COLOR) {
-            byte[] lockBg = renderAsset(r, WALL_LOCK, 1080, 2400, false);
-            LinkedHashMap<String, byte[]> wall = new LinkedHashMap<>();
-            wall.put("res/drawable-xxhdpi/oppo_default_wallpaper.jpg", renderAsset(r, WALL_HOME_LIGHT, 1080, 2400, false));
-            wall.put("res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg", lockBg);
-            putNestedZip(outer, "wallpaper", tempDir, wall, cancelled);
-            modules++;
-
-            requirePut(outer, "picture/res/drawable-xxhdpi/preview_lock.png", renderFullPreviewBytes(r, "lock", 1080, 2160, true), false);
-            requirePut(outer, "picture/res/drawable-xxhdpi/preview_menu.png", renderFullPreviewBytes(r, "home", 1080, 2160, true), false);
-            requirePut(outer, "picture/res/drawable-xxhdpi/preview_third.png", renderFullPreviewBytes(r, "icons2", 1080, 2160, true), false);
-            requirePut(outer, "picture/res/drawable-xxhdpi/thumbnail.png", renderFullPreviewBytes(r, "home", 540, 720, true), false);
-
-            // Lockscreen
-            LinkedHashMap<String, byte[]> lock = new LinkedHashMap<>();
-            lock.put("advance/manifest.xml", mamlLockscreenXml(m, false).getBytes(StandardCharsets.UTF_8));
-            lock.put("advance/lock_bg.jpg", lockBg);
-            putIfPresent(lock, r, "theme/lock_clock_frame.png", "advance/lock_clock_frame.png", 640, 260, true);
-            putIfPresent(lock, r, "theme/lock_badge.png", "advance/lock_badge.png", 160, 160, true);
-            putNestedZip(outer, "lockscreen", tempDir, lock, cancelled);
-            modules++;
-
-            // SystemUI
-            LinkedHashMap<String, byte[]> sysui = new LinkedHashMap<>();
-            sysui.put("theme_values.xml", colorXmlDoc("resources", systemUiColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            sysui.put("night/theme_values.xml", colorXmlDoc("resources", systemUiColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addSystemUiAssets(sysui, r);
-            putNestedZip(outer, "com.android.systemui", tempDir, sysui, cancelled);
-            modules++;
-
-            // Oppo Launcher
-            LinkedHashMap<String, byte[]> launcher = new LinkedHashMap<>();
-            launcher.put("theme_values.xml", colorXmlDoc("resources", launcherColors(m, false, null)).getBytes(StandardCharsets.UTF_8));
-            launcher.put("night/theme_values.xml", colorXmlDoc("resources", launcherColors(m, true, null)).getBytes(StandardCharsets.UTF_8));
-            addLauncherAssets(launcher, r);
-            putNestedZip(outer, "com.oppo.launcher", tempDir, launcher, cancelled);
-            modules++;
-
-            // Settings
-            LinkedHashMap<String, byte[]> settings = new LinkedHashMap<>();
-            settings.put("theme_values.xml", colorXmlDoc("resources", settingsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            settings.put("night/theme_values.xml", colorXmlDoc("resources", settingsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addSettingsAssets(settings, r);
-            putNestedZip(outer, "com.android.settings", tempDir, settings, cancelled);
-            modules++;
-
-            // Contacts
-            LinkedHashMap<String, byte[]> contacts = new LinkedHashMap<>();
-            contacts.put("theme_values.xml", colorXmlDoc("resources", contactsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            contacts.put("night/theme_values.xml", colorXmlDoc("resources", contactsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            putNestedZip(outer, "com.android.contacts", tempDir, contacts, cancelled);
-            modules++;
-
-            // MMS
-            LinkedHashMap<String, byte[]> mms = new LinkedHashMap<>();
-            mms.put("theme_values.xml", colorXmlDoc("resources", mmsColors(m, false)).getBytes(StandardCharsets.UTF_8));
-            mms.put("night/theme_values.xml", colorXmlDoc("resources", mmsColors(m, true)).getBytes(StandardCharsets.UTF_8));
-            addMmsAssets(mms, r);
-            putNestedZip(outer, "com.android.mms", tempDir, mms, cancelled);
-            modules++;
-
-            // Framework
-            LinkedHashMap<String, byte[]> fw = new LinkedHashMap<>();
-            fw.put("theme_values.xml", colorXmlDoc("resources", frameworkColors(m, false, false)).getBytes(StandardCharsets.UTF_8));
-            fw.put("night/theme_values.xml", colorXmlDoc("resources", frameworkColors(m, true, false)).getBytes(StandardCharsets.UTF_8));
-            putNestedZip(outer, "framework-res", tempDir, fw, cancelled);
-            modules++;
-            return modules;
-        }
-
         return 0;
     }
 
@@ -2939,7 +2584,7 @@ final class ThemeFullPack {
         }
     }
 
-    private static byte[] renderFullPreviewBytes(ThemeArchive.Renderer r, String kind, int w, int h, boolean png) throws IOException {
+    static byte[] renderFullPreviewBytes(ThemeArchive.Renderer r, String kind, int w, int h, boolean png) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream(png ? 262144 : 98304);
         r.renderFullPreview(kind, w, h, png, out);
         return out.toByteArray();
@@ -2987,7 +2632,7 @@ final class ThemeFullPack {
         return dx * dx + dy * dy <= r * r ? 255 : 0;
     }
 
-    private static byte[] encodeRgbaPng(int w, int h, byte[] raw) {
+    static byte[] encodeRgbaPng(int w, int h, byte[] raw) {
         java.util.zip.Deflater def = new java.util.zip.Deflater(java.util.zip.Deflater.BEST_SPEED);
         def.setInput(raw);
         def.finish();

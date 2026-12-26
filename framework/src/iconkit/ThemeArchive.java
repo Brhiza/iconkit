@@ -30,6 +30,12 @@ public final class ThemeArchive {
             + "  <item style=\"magazine\"/>\n"
             + "  <item wallpaper=\"unlock_wallpaper_0.jpg\"/>\n"
             + "</HWTheme>\n";
+    private static final String HONOR_UNLOCK =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+            + "<HnTheme>\n"
+            + "  <item style=\"magazine\"/>\n"
+            + "  <item wallpaper=\"unlock_wallpaper_0.jpg\"/>\n"
+            + "</HnTheme>\n";
     private static final String VIVO_ICONSIZE =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             + "<ICONSIZE>\n"
@@ -125,6 +131,9 @@ public final class ThemeArchive {
         default boolean hasDynamicFont() { return hasDynamicAsset("dynamic/digits.ttf"); }
         default byte[] readDynamicFont() throws IOException { return null; }
         default boolean renderStyledCalendarDay(int day, int targetSize, int targetInset, OutputStream out) throws IOException {
+            return false;
+        }
+        default boolean renderVivoWeatherSprite(String relPath, int targetSize, int targetInset, OutputStream out) throws IOException {
             return false;
         }
         default void dynamicAsset(String relPath, int size, int inset, OutputStream out) throws IOException {
@@ -396,7 +405,7 @@ public final class ThemeArchive {
             + "\n"
             + "ui_print \"- 正在安装吐司图标模块...\"\n"
             + "\n"
-            + "unzip -oj \"$ZIPFILE\" module.prop post-fs-data.sh uninstall.sh -d \"$MODPATH\" >/dev/null 2>&1 || abort \"! 模块解压失败\"\n"
+            + "unzip -oj \"$ZIPFILE\" module.prop post-fs-data.sh service.sh uninstall.sh -d \"$MODPATH\" >/dev/null 2>&1 || abort \"! 模块解压失败\"\n"
             + "\n"
             + "clear_caches() {\n"
             + "  rm -rf /data/system/package_cache/* \\\n"
@@ -421,8 +430,16 @@ public final class ThemeArchive {
             + "MIUI_VER=\"$(getprop ro.miui.ui.version.code 2>/dev/null)\"\n"
             + "VIVO_VER=\"$(getprop ro.vivo.os.build.display.id 2>/dev/null)\"\n"
             + "\n"
-            + "if [ -n \"$MIUI_VER\" ] || [ -d /system/media/theme/default ] || [ -d /product/media/theme/default ]; then\n"
-            + "  if [ -e /system/media ]; then\n"
+            + "if [ -n \"$MIUI_VER\" ] || [ -d /mi_ext/product/media/theme/default ] || [ -d /product/media/theme/default ] || [ -d /system/media/theme/default ] || [ -d /vendor/media/theme/default ]; then\n"
+            + "  if [ -d /mi_ext/product/media/theme/default ]; then\n"
+            + "    REAL_MEDIA=\"$(readlink -f /mi_ext/product/media 2>/dev/null || echo /mi_ext/product/media)\"\n"
+            + "  elif [ -d /product/media/theme/default ]; then\n"
+            + "    REAL_MEDIA=\"$(readlink -f /product/media 2>/dev/null || echo /product/media)\"\n"
+            + "  elif [ -d /system/media/theme/default ]; then\n"
+            + "    REAL_MEDIA=\"$(readlink -f /system/media 2>/dev/null || echo /system/media)\"\n"
+            + "  elif [ -d /vendor/media/theme/default ]; then\n"
+            + "    REAL_MEDIA=\"$(readlink -f /vendor/media 2>/dev/null || echo /vendor/media)\"\n"
+            + "  elif [ -e /system/media ]; then\n"
             + "    REAL_MEDIA=\"$(readlink -f /system/media 2>/dev/null || echo /system/media)\"\n"
             + "  elif [ -d /product/media ]; then\n"
             + "    REAL_MEDIA=\"$(readlink -f /product/media 2>/dev/null || echo /product/media)\"\n"
@@ -436,7 +453,6 @@ public final class ThemeArchive {
             + "  esac\n"
             + "  if [ -n \"$MOUNT_MEDIA\" ]; then\n"
             + "    THEME_BASE=\"$MODPATH/$MOUNT_MEDIA/theme\"\n"
-            + "    REPLACE=\"/$MOUNT_MEDIA/theme/miui_mod_icons/dynamic\"\n"
             + "    ui_print \"- 检测到 MIUI / HyperOS（$REAL_MEDIA）\"\n"
             + "  else\n"
             + "    THEME_BASE=\"$MODPATH/payload/miui/theme\"\n"
@@ -446,7 +462,10 @@ public final class ThemeArchive {
             + "  mkdir -p \"$THEME_BASE/default\" \"$THEME_BASE/miui_mod_icons\"\n"
             + "  unzip -oj \"$ZIPFILE\" icons -d \"$THEME_BASE/default\" >/dev/null 2>&1 || abort \"! 写入 icons 失败\"\n"
             + "  unzip -oj \"$THEME_BASE/default/icons\" \"res/drawable-xxhdpi/*.png\" -d \"$THEME_BASE/miui_mod_icons\" >/dev/null 2>&1 || true\n"
-            + "  write_empty_zip \"$THEME_BASE/default/dynamicicons\"\n"
+            + "  if ! unzip -l \"$THEME_BASE/default/icons\" 2>/dev/null | grep -q 'fancy_icons/'; then\n"
+            + "    [ -n \"$MOUNT_MEDIA\" ] && REPLACE=\"/$MOUNT_MEDIA/theme/miui_mod_icons/dynamic\"\n"
+            + "    write_empty_zip \"$THEME_BASE/default/dynamicicons\"\n"
+            + "  fi\n"
             + "  clear_caches\n"
             + "elif [ -n \"$VIVO_VER\" ] || [ -d /system/etc/theme/style/1/icons ] || [ -d /system/etc/theme/icons ]; then\n"
             + "  if [ -d /system/etc/theme/style/1/icons ]; then\n"
@@ -478,11 +497,23 @@ public final class ThemeArchive {
             + "\n"
             + "set_perm_recursive \"$MODPATH\" 0 0 0755 0644\n"
             + "set_perm \"$MODPATH/post-fs-data.sh\" 0 0 0755\n"
+            + "set_perm \"$MODPATH/service.sh\" 0 0 0755\n"
             + "set_perm \"$MODPATH/uninstall.sh\" 0 0 0755\n"
             + "ui_print \"- 完成，重启设备生效\"\n";
     private static final String MAGISK_POST_FS_DATA =
             "#!/system/bin/sh\n"
             + "MODDIR=\"${0%/*}\"\n"
+            + "\n"
+            + "seed_missing() {\n"
+            + "  src_dir=\"$1\"\n"
+            + "  dst_dir=\"$2\"\n"
+            + "  [ -d \"$src_dir\" ] && [ -d \"$dst_dir\" ] || return 0\n"
+            + "  for f in \"$src_dir\"/*; do\n"
+            + "    [ -e \"$f\" ] || continue\n"
+            + "    b=\"${f##*/}\"\n"
+            + "    [ -e \"$dst_dir/$b\" ] || cp -a \"$f\" \"$dst_dir/$b\" 2>/dev/null || true\n"
+            + "  done\n"
+            + "}\n"
             + "\n"
             + "if [ -f \"$MODDIR/.bind_target\" ]; then\n"
             + "  TARGET=\"$(cat \"$MODDIR/.bind_target\" 2>/dev/null)\"\n"
@@ -490,7 +521,10 @@ public final class ThemeArchive {
             + "  if [ -n \"$TARGET\" ] && [ -d \"$SRC\" ]; then\n"
             + "    [ -f \"$SRC/default/icons\" ] && [ -f \"$TARGET/default/icons\" ] && mount --bind \"$SRC/default/icons\" \"$TARGET/default/icons\" 2>/dev/null || true\n"
             + "    [ -f \"$SRC/default/dynamicicons\" ] && [ -f \"$TARGET/default/dynamicicons\" ] && mount --bind \"$SRC/default/dynamicicons\" \"$TARGET/default/dynamicicons\" 2>/dev/null || true\n"
-            + "    [ -d \"$SRC/miui_mod_icons\" ] && [ -d \"$TARGET/miui_mod_icons\" ] && mount --bind \"$SRC/miui_mod_icons\" \"$TARGET/miui_mod_icons\" 2>/dev/null || true\n"
+            + "    if [ -d \"$SRC/miui_mod_icons\" ] && [ -d \"$TARGET/miui_mod_icons\" ]; then\n"
+            + "      seed_missing \"$TARGET/miui_mod_icons\" \"$SRC/miui_mod_icons\"\n"
+            + "      mount --bind \"$SRC/miui_mod_icons\" \"$TARGET/miui_mod_icons\" 2>/dev/null || true\n"
+            + "    fi\n"
             + "  fi\n"
             + "fi\n"
             + "\n"
@@ -498,10 +532,15 @@ public final class ThemeArchive {
             + "  TARGET=\"$(cat \"$MODDIR/.bind_dir\" 2>/dev/null)\"\n"
             + "  SRC=\"$MODDIR/payload/vivo_icons\"\n"
             + "  if [ -n \"$TARGET\" ] && [ -d \"$TARGET\" ] && [ -d \"$SRC\" ]; then\n"
+            + "    seed_missing \"$TARGET\" \"$SRC\"\n"
             + "    mount --bind \"$SRC\" \"$TARGET\" 2>/dev/null || true\n"
             + "  fi\n"
-            + "fi\n"
-            + "\n"
+            + "fi\n";
+    private static final String MAGISK_SERVICE =
+            "#!/system/bin/sh\n"
+            + "while [ \"$(getprop sys.boot_completed 2>/dev/null)\" != \"1\" ]; do\n"
+            + "  sleep 2\n"
+            + "done\n"
             + "for d in /data/user/0/com.xiaomi.market/files/download_icon /data/user/0/com.xiaomi.market/cache/icons; do\n"
             + "  [ -d \"$d\" ] && rm -rf \"$d\"/* 2>/dev/null || true\n"
             + "done\n";
@@ -731,7 +770,7 @@ public final class ThemeArchive {
                 return header + "<theme>\n"
                         + "  <version>" + v + "</version>\n"
                         + "  <uiVersion>15</uiVersion>\n"
-                        + "  <miuiAdapterVersion>3.2</miuiAdapterVersion>\n"
+                        + "  <miuiAdapterVersion>3.0</miuiAdapterVersion>\n"
                         + "  <author>" + by + "</author>\n"
                         + "  <designer>" + by + "</designer>\n"
                         + "  <title>" + title + "</title>\n"
@@ -952,7 +991,7 @@ public final class ThemeArchive {
         }
         if (format == Format.COLOR) {
             requirePutBytes(z, "allApps.xml", index.append("</iconinfo>\n").toString().getBytes(StandardCharsets.UTF_8), true);
-        } else if (format == Format.MTZ || format.magisk()) {
+        } else if (format == Format.MTZ || format == Format.MAGISK) {
             requirePutBytes(z, "transform_config.xml",
                     ThemeDynamicIcons.transformConfig(useDynamicIcon).getBytes(StandardCharsets.UTF_8), true);
         }
@@ -1042,7 +1081,8 @@ public final class ThemeArchive {
                 byte[] lockWall = renderWallpaper(renderer, 1080, 2160, true, false);
                 requirePutBytes(outer, "wallpaper/home_wallpaper_0.jpg", renderWallpaper(renderer, 2160, 2160, false, false), false);
                 requirePutBytes(outer, "wallpaper/unlock_wallpaper_0.jpg", lockWall, false);
-                requirePutBytes(outer, "unlock/theme.xml", HUAWEI_UNLOCK.getBytes(StandardCharsets.UTF_8), true);
+                requirePutBytes(outer, "unlock/theme.xml",
+                        (format == Format.HNT ? HONOR_UNLOCK : HUAWEI_UNLOCK).getBytes(StandardCharsets.UTF_8), true);
                 requirePutBytes(outer, "preview/cover.jpg", renderPreview(renderer, 0, 3, 5, 1080, 1920, false), false);
                 requirePutBytes(outer, "preview/icon_small.jpg",
                         renderPreview(renderer, 0, 3, 2, 510, format == Format.HWT ? 340 : 345, false), false);
@@ -1082,20 +1122,20 @@ public final class ThemeArchive {
                     throw new IOException("主题包容量已达厂商上限，无法写入核心文件：wallpaper");
                 }
                 requirePutBytes(outer, "picture/res/drawable-xxhdpi/preview_lock.png",
-                        renderWallpaper(renderer, 1080, 2160, true, true), false);
+                        renderWallpaper(renderer, 1080, 2400, true, true), false);
                 requirePutBytes(outer, "picture/res/drawable-xxhdpi/preview_menu.png",
-                        renderPreview(renderer, 0, 4, 8, 1080, 2160, true), false);
+                        renderPreview(renderer, 0, 4, 8, 1080, 2400, true), false);
                 requirePutBytes(outer, "picture/res/drawable-xxhdpi/preview_third.png",
-                        renderPreview(renderer, 32, 4, 8, 1080, 2160, true), false);
+                        renderPreview(renderer, 32, 4, 8, 1080, 2400, true), false);
                 requirePutBytes(outer, "picture/res/drawable-xxhdpi/thumbnail.png",
                         renderPreview(renderer, 0, 3, 4, 540, 720, true), false);
             } else if (format == Format.MTZ) {
-                byte[] lockWall = renderWallpaper(renderer, 1080, 2160, true, false);
-                byte[] preview0 = renderPreview(renderer, 0, 4, 8, 1080, 2160, false);
+                byte[] lockWall = renderWallpaper(renderer, 1080, 2400, true, false);
+                byte[] preview0 = renderPreview(renderer, 0, 4, 8, 1080, 2400, false);
                 requirePutBytes(outer, "description.xml",
                         metadata(format, name, safeAscii, author, version, colorEditorVersion).getBytes(StandardCharsets.UTF_8), true);
                 requirePutBytes(outer, "wallpaper/default_wallpaper.jpg",
-                        renderWallpaper(renderer, 1080, 2160, false, false), false);
+                        renderWallpaper(renderer, 1080, 2400, false, false), false);
                 requirePutBytes(outer, "wallpaper/default_lock_wallpaper.jpg", lockWall, false);
                 requirePutBytes(outer, "preview/preview_icons_0.jpg", preview0, false);
                 requirePutBytes(outer, "preview/preview_launcher_0.jpg", preview0, false);
@@ -1132,6 +1172,8 @@ public final class ThemeArchive {
                         MAGISK_CUSTOMIZE.getBytes(StandardCharsets.UTF_8), true);
                 requirePutBytes(outer, "post-fs-data.sh",
                         MAGISK_POST_FS_DATA.getBytes(StandardCharsets.UTF_8), true);
+                requirePutBytes(outer, "service.sh",
+                        MAGISK_SERVICE.getBytes(StandardCharsets.UTF_8), true);
                 requirePutBytes(outer, "uninstall.sh",
                         MAGISK_UNINSTALL.getBytes(StandardCharsets.UTF_8), true);
             }
@@ -1140,8 +1182,9 @@ public final class ThemeArchive {
             int[] stats;
             int dynamicWritten = 0;
             if (format.nested()) {
+                boolean launcherWritten = false;
                 if (!useFullTheme && includeDynamicIcons && (format == Format.HWT || format == Format.HNT)) {
-                    ThemeDynamicIcons.writeOuterLauncherModule(outer, format, renderer, tempDir, cancelled);
+                    launcherWritten = ThemeDynamicIcons.writeOuterLauncherModule(outer, format, renderer, tempDir, cancelled);
                 }
                 long remaining = format.maxBytes() == Long.MAX_VALUE
                         ? Long.MAX_VALUE
@@ -1152,12 +1195,14 @@ public final class ThemeArchive {
                         new BufferedOutputStream(new FileOutputStream(iconsTmp), 65536), iconsCrc);
                 ThemeZip inner = new ThemeZip(iconsChecked);
                 inner.setCancelled(cancelled);
+                boolean needDeferredLauncher = false;
                 try {
                     inner.setLimits(Integer.MAX_VALUE, remaining);
                     if (includeDynamicIcons) {
                         ThemeDynamicIcons.Outcome outcome =
                                 ThemeDynamicIcons.writeInnerDynamic(inner, format, renderer, cancelled);
                         dynamicWritten = outcome.groupsWritten;
+                        needDeferredLauncher = outcome.needsHuaweiHonorLauncher;
                     }
                     stats = writeIcons(inner, format, effectiveIcons, renderer, remaining, cancelled, dynamicWritten > 0);
                     if (stats[0] == 0) {
@@ -1169,6 +1214,10 @@ public final class ThemeArchive {
                     throw t;
                 } finally {
                     inner.close();
+                }
+                if (!useFullTheme && includeDynamicIcons && needDeferredLauncher && !launcherWritten
+                        && (format == Format.HWT || format == Format.HNT)) {
+                    ThemeDynamicIcons.writeOuterLauncherModule(outer, format, renderer, tempDir, cancelled);
                 }
                 if (!outer.putFileWithCrc("icons", iconsTmp, iconsCrc.getValue(), iconsTmp.length(), false)) {
                     throw new IOException("导出主题包超过厂商单包容量上限，请选择「仅本机应用」重试");
