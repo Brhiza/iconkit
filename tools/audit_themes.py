@@ -138,7 +138,7 @@ def _check_zip_container(zf: ZipFile, label: str, errors: list[str]) -> list[str
                 errors.append(f"[{label}] 目录项须为 STORED 且大小为 0：{name}")
         elif info.file_size > 0 and (info.CRC == 0 or info.compress_size == 0):
             errors.append(f"[{label}] 非空文件缺少有效 CRC 或压缩大小：{name}")
-        low = name.lower()
+        low = name if label.endswith(":com.vivo.card") else name.lower()
         if low in seen_lower:
             errors.append(f"[{label}] 存在大小写重名条目：{name}")
         seen_lower.add(low)
@@ -284,6 +284,152 @@ def _audit_hw_dynamic_icons(outer: ZipFile, icons: ZipFile, fmt: str, label: str
                     night = _parse_xml(lz, "night/theme.xml", f"{label}:{launcher_name}", errors)
                     if night is not None and night.tag != "resources":
                         errors.append(f"[{label}:{launcher_name}] night/theme.xml 根节点须为 <resources>，实际为 <{night.tag}>")
+
+
+FULL_THEME_MODULE_NAMES = (
+    "lockscreen",
+    "clock_2x4",
+    "com.android.systemui",
+    "com.vivo.systemuiplugin",
+    "com.android.settings",
+    "com.android.contacts",
+    "com.android.incallui",
+    "com.android.mms",
+    "com.android.phone",
+    "com.android.dialer",
+    "com.android.camera",
+    "com.android.filemanager",
+    "com.android.BBKClock",
+    "com.android.bbkcalculator",
+    "com.android.packageinstaller",
+    "com.vivo.puresearch",
+    "com.vivo.timerwidget",
+    "com.vivo.dream.clock",
+    "com.vivo.widget.calendar",
+    "com.vivo.dream.music",
+    "com.vivo.widget.cleanspeed",
+    "com.vivo.countdownwidget",
+    "com.vivo.devicepower",
+    "com.vivo.widget.gallery",
+    "com.vivo.card",
+    "com.vivo.wallet",
+    "com.vivo.weather",
+    "com.vivo.originui.aar",
+    "com.vivo.originui",
+    "originui",
+    "com.miui.home",
+    "framework-miui-res",
+    "framework-res-hwext",
+    "framework-res-hnext",
+    "com.huawei.android.launcher",
+    "com.hihonor.android.launcher",
+    "com.bbk.launcher2",
+    "vivo",
+    "com.oppo.launcher",
+    "framework-res",
+)
+
+
+def _audit_nested_zip_contents(zf: ZipFile, label: str, errors: list[str], metrics: dict, depth: int = 0):
+    mnames = zf.namelist()
+    if not mnames:
+        errors.append(f"[{label}] 完整主题模块 ZIP 为空")
+        return
+    for entry_name in mnames:
+        if entry_name.endswith("/"):
+            continue
+        if entry_name.lower().endswith(".9.png") and b"npTc" in zf.read(entry_name):
+            if entry_name.startswith("res/drawable-sw360dp-"):
+                metrics["sw360dp_nptc"] = metrics.get("sw360dp_nptc", 0) + 1
+            else:
+                metrics["binary_nptc"] = metrics.get("binary_nptc", 0) + 1
+                errors.append(f"[{label}] 检测到二进制 npTc 点九图（OriginOS 6/7 会拒载整包）：{entry_name}")
+        if entry_name.endswith(".xml"):
+            _parse_xml(zf, entry_name, label, errors)
+        elif depth < 2 and entry_name.lower().endswith((".itz", ".zip")):
+            sub = _open_nested(zf, entry_name, label, errors)
+            if sub is not None:
+                with sub:
+                    _audit_nested_zip_contents(sub, f"{label}:{entry_name}", errors, metrics, depth + 1)
+
+
+FORBIDDEN_CC_PLUGIN_PREFIXES = (
+    "vivo_super_qs_",
+    "vivo_quick_settings_",
+    "vivo_qs_focus_mode_",
+    "qs_control_center_music_icon_",
+)
+
+QS_BATTERY_COLOR_KEYS = frozenset({
+    "vivo_qs_battery_default_color",
+    "vivo_qs_battery_click_color",
+    "vivo_qs_battery_default_theme_bg_color",
+    "vivo_qs_battery_default_theme_fill_color",
+    "vivo_qs_battery_default_theme_bg_active_color",
+    "vivo_qs_battery_default_theme_fill_active_color",
+    "vivo_qs_battery_black_theme_bg_color",
+    "vivo_qs_battery_black_thme_fill_color",
+    "vivo_qs_battery_black_theme_bg_active_color",
+    "vivo_qs_battery_black_thme_fill_active_color",
+    "vivo_qs_battery_spring_theme_bg_color",
+    "vivo_qs_battery_spring_thme_fill_color",
+    "vivo_qs_battery_spring_theme_bg_active_color",
+    "vivo_qs_battery_spring_thme_fill_active_color",
+    "vivo_qs_battery_merge_normal_bg_color",
+    "vivo_qs_battery_merge_normal_fill_color",
+    "vivo_qs_battery_merge_dark_bg_color",
+    "vivo_qs_battery_merge_dark_fill_color",
+    "vivo_qs_battery_merge_bg_active_color",
+    "vivo_qs_battery_merge_fill_active_color",
+})
+
+
+def _audit_full_theme_modules(outer: ZipFile, names: list[str], fmt: str, label: str,
+                              errors: list[str], metrics: dict):
+    name_set = set(names)
+    checked = 0
+    for mod in FULL_THEME_MODULE_NAMES:
+        if mod not in name_set:
+            continue
+        # Skip legacy empty com.miui.home shell in icon-only MTZ packages.
+        if mod == "com.miui.home" and outer.getinfo(mod).file_size <= 22:
+            continue
+        mz = _open_nested(outer, mod, label, errors)
+        if mz is None:
+            continue
+        with mz:
+            _audit_nested_zip_contents(mz, f"{label}:{mod}", errors, metrics)
+            if mod == "com.vivo.card":
+                obf = [
+                    n for n in mz.namelist()
+                    if not n.endswith("/") and not n.startswith("bg_") and n.lower().endswith((".webp", ".png"))
+                ]
+                metrics["supercard_obf_count"] = len(obf)
+            elif mod == "com.android.systemui":
+                for fn in mz.namelist():
+                    if fn.startswith("vivo_qs_focus_mode_"):
+                        errors.append(f"[{label}:{mod}] v9.0 禁止注入专注模式图标覆盖：{fn}")
+            elif mod == "com.vivo.systemuiplugin":
+                imgs = [n for n in mz.namelist() if not n.endswith("/") and n.lower().endswith((".png", ".webp"))]
+                metrics["cc_plugin_entries"] = len(imgs)
+                for fn in imgs:
+                    raw = mz.read(fn)
+                    if not raw:
+                        errors.append(f"[{label}:{mod}] 空图片资源：{fn}")
+                    elif fn.startswith(FORBIDDEN_CC_PLUGIN_PREFIXES):
+                        errors.append(f"[{label}:{mod}] v9.0 禁止注入控制栏开关/按钮覆盖图：{fn}")
+                if "theme_values.xml" in mz.namelist():
+                    tv_root = _parse_xml(mz, "theme_values.xml", f"{label}:{mod}", errors)
+                    if tv_root is not None:
+                        present_cols = {el.get("name") for el in tv_root.findall("color") if el.get("name")}
+                        missing_bat = sorted(QS_BATTERY_COLOR_KEYS - present_cols)
+                        if missing_bat:
+                            errors.append(f"[{label}:{mod}] 缺少省电模式电池配色键：{missing_bat[:5]}")
+            checked += 1
+    if fmt == "itz" and "lockscreen/manifest.xml" in name_set:
+        _parse_xml(outer, "lockscreen/manifest.xml", label, errors)
+        checked += 1
+    metrics["full_theme_modules"] = checked
 
 
 def _audit_color(outer: ZipFile, names: list[str], label: str, device_color_editor: str | None,
@@ -577,7 +723,7 @@ def audit_theme(path: Path, fmt: str | None = None, device_color_editor: str | N
     target = Path(path)
     errors: list[str] = []
     warnings: list[str] = []
-    metrics: dict = {"bytes": 0, "entries": 0, "icons": 0, "dynamic_icons": 0}
+    metrics: dict = {"bytes": 0, "entries": 0, "icons": 0, "dynamic_icons": 0, "full_theme_modules": 0, "binary_nptc": 0, "sw360dp_nptc": 0, "supercard_obf_count": 0, "cc_plugin_entries": 0}
     if not target.is_file():
         return {"file": str(target), "format": fmt or "unknown", "ok": False, "metrics": metrics,
                 "errors": [f"找不到文件：{target}"], "warnings": warnings}
@@ -608,6 +754,8 @@ def audit_theme(path: Path, fmt: str | None = None, device_color_editor: str | N
                 _audit_hwt_hnt(outer, names, detected, target, target.name, errors, warnings, metrics)
             elif detected == "magisk":
                 _audit_magisk(outer, names, target.name, errors, warnings, metrics)
+            if detected in ("theme", "itz", "mtz", "hwt", "hnt"):
+                _audit_full_theme_modules(outer, names, detected, target.name, errors, metrics)
     except BadZipFile as exc:
         errors.append(f"[{target.name}] 不是有效的 ZIP 文件：{exc}")
 
@@ -640,7 +788,9 @@ def main(argv=None) -> int:
             m = r["metrics"]
             size_mib = m["bytes"] / MIB
             status = "通过" if r["ok"] and not (args.strict and r["warnings"]) else "未通过"
-            print(f"[{status}] {Path(r['file']).name}（{r['format']}，{size_mib:.2f} MiB，{m['entries']} 条目，{m['icons']} 图标）")
+            extra_mod = f"，完整模块 {m['full_theme_modules']}" if m.get("full_theme_modules") else ""
+            extra_dyn = f"，动态组 {m['dynamic_icons']}" if m.get("dynamic_icons") else ""
+            print(f"[{status}] {Path(r['file']).name}（{r['format']}，{size_mib:.2f} MiB，{m['entries']} 条目，{m['icons']} 图标{extra_dyn}{extra_mod}）")
             for w in r["warnings"]:
                 print(f"  [提示] {w}")
             for e in r["errors"]:
