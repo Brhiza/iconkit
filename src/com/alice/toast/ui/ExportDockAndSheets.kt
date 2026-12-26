@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -329,6 +330,7 @@ internal fun ExportSheet(
                 title = "厂商主题",
                 footer = "第三方主题包可能触发各厂商系统校验、试用限制或拦截，并非图标包本身问题，请自行搜索对应机型的第三方主题导入教程解决。",
             ) {
+                val isFull = state.fullThemeSupport.available && state.exportFullTheme
                 if (state.fullThemeSupport.available) {
                     Column(
                         modifier = Modifier
@@ -342,10 +344,36 @@ internal fun ExportSheet(
                             accentSelected = true,
                             height = 36.dp,
                         )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                                .height(26.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            if (isFull) {
+                                Row(
+                                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    listOf("交互锁屏", "充电动效", "桌面组件", "深浅配色").forEach { label ->
+                                        OrangeTag(text = label, tone = OrangeTagTone.Primary)
+                                    }
+                                }
+                            } else {
+                                OrangeText(
+                                    text = "仅打包图标资源",
+                                    fontSize = 11.sp,
+                                    color = colors.textTertiary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
                     }
                     OrangePreferenceDivider()
                 }
-                val isFull = state.fullThemeSupport.available && state.exportFullTheme
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -376,7 +404,7 @@ internal fun ExportSheet(
                 OrangeNavigationPreference(
                     title = ExportDialog.VIVO.label,
                     summary = when {
-                        isFull -> "含壁纸 / 锁屏 / 桌面 / 系统配色 · 用主题助手热替换"
+                        isFull -> "含壁纸 / 3 模交互锁屏 / 充电动效 / 系统配色 · 热替换生效"
                         compat192 -> "兼容 192 px（无额外留边）· ≤2000 图"
                         else -> "默认 320 px · 自动控容 ≤2000 图"
                     },
@@ -397,10 +425,10 @@ internal fun ExportSheet(
                     OrangeText("vivo 192 px 兼容模式", fontSize = 12.sp, color = colors.textSecondary)
                 }
                 val restThemes = listOf(
-                    ExportDialog.HUAWEI to if (isFull) "完整全局主题，放入 Huawei/Themes 直接应用" else "完整主题壳，混搭只选「图标」",
-                    ExportDialog.HONOR to if (isFull) "完整全局主题，自动控容 ≤96 MB" else "完整主题壳，自动控容 ≤96 MB",
-                    ExportDialog.XIAOMI to if (isFull) "含 MAML 锁屏 / 时钟 / 控制中心配色" else "完整主题壳，需设计师或工具导入",
-                    ExportDialog.OPPO to if (isFull) "含壁纸 / 锁屏 / 系统配色（仍推荐 APK）" else "ColorOS 12+ 优先建议用 APK",
+                    ExportDialog.HUAWEI to if (isFull) "含壁纸 / 动态锁屏 / 全局配色 · 放入 Huawei/Themes" else "完整主题壳，混搭只选「图标」",
+                    ExportDialog.HONOR to if (isFull) "含壁纸 / 动态锁屏 / 时钟与记事本 · 自动控容 ≤96 MB" else "完整主题壳，自动控容 ≤96 MB",
+                    ExportDialog.XIAOMI to if (isFull) "含 3 模锁屏 / 2×4 双模时钟 / 系统配色" else "完整主题壳，需设计师或工具导入",
+                    ExportDialog.OPPO to if (isFull) "含多比例交互锁屏 / 系统配色（仍推荐 APK）" else "ColorOS 12+ 优先建议用 APK",
                 )
                 restThemes.forEach { (fmt, sub) ->
                     OrangePreferenceDivider()
