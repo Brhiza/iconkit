@@ -98,7 +98,13 @@ final class BackdropRenderer {
     }
 
     static int resolveTintColor(IconBackdrop b, IconForegroundPipeline.SourceAnalysis analysis) {
-        return (b != null && b.tintOverride != 0) ? b.tintOverride : analysis.tintColor;
+        return resolveTintColor(b, null, analysis);
+    }
+
+    static int resolveTintColor(IconBackdrop b, IconTone t, IconForegroundPipeline.SourceAnalysis analysis) {
+        if (b != null && b.tintOverride != 0) return b.tintOverride;
+        if (t != null && t.brandHint != 0) return t.brandHint;
+        return analysis.tintColor;
     }
 
     static double relativeLuminance(int color) {
@@ -144,6 +150,8 @@ final class BackdropRenderer {
         boolean glass = plateCfg.isGlass();
         boolean outline = plateCfg.isOutline();
         boolean stylized = plateCfg.isStylized();
+        boolean imagePlate = plateCfg.isImagePlate();
+        boolean imageClipToShape = imagePlate && StylizedPlateRenderer.shouldClipImagePlate(plateCfg);
         boolean brandColor = false;
         int fgStyle = toneCfg.resolvedFgStyle(plateCfg);
         int lightAngle = hasPlate ? plateCfg.lightAngle : toneCfg.fgLightAngle;
@@ -153,11 +161,14 @@ final class BackdropRenderer {
         IconForegroundPipeline.SourceAnalysis analysis = IconForegroundPipeline.analyzeForPipeline(source, srcPixelsReady);
         if (cancelled != null && cancelled.getAsBoolean()) return;
 
-        RectF fgRect = stylized ? StylizedPlateRenderer.foregroundRect(card, plateCfg) : card;
+        RectF fgRect = stylized ? StylizedPlateRenderer.foregroundRect(card, plateCfg)
+                : imagePlate ? StylizedPlateRenderer.imagePlateForegroundRect(card, plateCfg) : card;
         Path fgClip = stylized ? StylizedPlateRenderer.foregroundClipPath(card, plateCfg) : plate;
 
         Paint platePaint = hasPlate ? new Paint(Paint.ANTI_ALIAS_FLAG) : null;
-        if (stylized) {
+        if (imagePlate) {
+            StylizedPlateRenderer.drawImagePlateBackground(canvas, bounds, card, plate, platePaint, plateCfg, analysis);
+        } else if (stylized) {
             StylizedPlateRenderer.drawPlateBackground(canvas, bounds, card, plate, platePaint, plateCfg, toneCfg, analysis);
             if (plateCfg.plateTexture != IconBackdrop.TEXTURE_NONE && plateCfg.plateTextureStrength > 0) {
                 Path texClip = plateCfg.style == IconBackdrop.STYLE_POP ? fgClip : plate;
@@ -190,7 +201,7 @@ final class BackdropRenderer {
             int backingAlpha = IconForegroundPipeline.limit(Math.round(190 * (plateCfg.fillOpacity / 100f)), 0, 255);
             int backingColor;
             if (plateCfg.glassTint == IconBackdrop.GLASS_TINT_BRAND) {
-                backingColor = IconForegroundPipeline.mixRgb(resolveTintColor(plateCfg, analysis), 0xFF0A101D, 0.72f, backingAlpha);
+                backingColor = IconForegroundPipeline.mixRgb(resolveTintColor(plateCfg, toneCfg, analysis), 0xFF0A101D, 0.72f, backingAlpha);
             } else if (plateCfg.glassTint == IconBackdrop.GLASS_TINT_CUSTOM) {
                 backingColor = IconForegroundPipeline.mixRgb(plateCfg.customColor, 0xFF0A101D, 0.72f, backingAlpha);
             } else {
@@ -204,23 +215,38 @@ final class BackdropRenderer {
 
         boolean lightTone = false, lightShadow = false;
         boolean frostLightPlate = plateCfg.isGlass() && plateCfg.glassTint == IconBackdrop.GLASS_TINT_FROST && plateCfg.fillOpacity >= 45;
-        if (((plateCfg.style == IconBackdrop.STYLE_BRAND && !brandColor) || frostLightPlate || plateCfg.isLightStylizedPlate())
+        boolean customBrightPlate = plateCfg.style == IconBackdrop.STYLE_BRAND
+                && plateCfg.brandMode == IconBackdrop.BRAND_MODE_CUSTOM
+                && (plateCfg.dualColorPlate
+                    ? 0.5 * (relativeLuminance(plateCfg.customColor) + relativeLuminance(plateCfg.secondaryColor))
+                    : relativeLuminance(plateCfg.customColor)) > 0.56;
+        boolean isLightPlate = (plateCfg.style == IconBackdrop.STYLE_BRAND && !brandColor)
+                || customBrightPlate
+                || frostLightPlate
+                || plateCfg.isLightStylizedPlate()
+                || (plateCfg.isLightImagePlate() && plateCfg.glassTint != IconBackdrop.GLASS_TINT_BRAND);
+        if (((plateCfg.style == IconBackdrop.STYLE_BRAND && !brandColor) || frostLightPlate
+                || plateCfg.isLightStylizedPlate() || plateCfg.isLightImagePlate())
                 && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO)) {
             lightTone = analysis.lightTone;
             lightShadow = analysis.lightShadow;
         }
-        boolean isDarkPlate = plateCfg.style == IconBackdrop.STYLE_DARK || plateCfg.isDarkStylizedPlate();
+        boolean isDarkPlate = plateCfg.style == IconBackdrop.STYLE_DARK
+                || plateCfg.isDarkStylizedPlate()
+                || plateCfg.isDarkImagePlate();
         int darkClass = (isDarkPlate && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO))
                 ? analysis.darkClass : IconForegroundPipeline.DARK_FG_NONE;
 
+        int resolvedBrandTint = resolveTintColor(plateCfg, toneCfg, analysis);
         Bitmap foreground = IconForegroundPipeline.processForeground(
-                source, analysis, fgStyle, isDarkPlate, lightTone, toneCfg, lightAngle, cancelled, srcPixelsReady[0]);
+                source, analysis, fgStyle, isDarkPlate, lightTone, toneCfg, lightAngle,
+                resolvedBrandTint, isLightPlate, cancelled, srcPixelsReady[0]);
         if (foreground == null) return;
 
         Bitmap drawn = foreground;
         int checkpoint = canvas.save();
         try {
-            if (hasPlate) canvas.clipPath(fgClip);
+            if (hasPlate && (!imagePlate || imageClipToShape)) canvas.clipPath(fgClip);
             else canvas.clipRect(bounds);
             float fit = Math.min(fgRect.width() / source.getWidth(), fgRect.height() / source.getHeight());
             float scale = fit * (hasPlate ? plateCfg.iconScaleFactor() : 1f) * toneCfg.scaleFactor();
@@ -253,8 +279,30 @@ final class BackdropRenderer {
             if (toneCfg.fgGlow > 0 && dest.width() >= 16f) {
                 float glowStrength = toneCfg.fgGlow / 100f;
                 int glowColor;
-                if (fgStyle == IconTone.FG_MONO_CUSTOM || fgStyle == IconTone.FG_OUTLINE_CUSTOM) {
+                if (fgStyle == IconTone.FG_MONO_CUSTOM || fgStyle == IconTone.FG_OUTLINE_CUSTOM
+                        || fgStyle == IconTone.FG_DUOTONE_REMAP || fgStyle == IconTone.FG_METAL_REMAP
+                        || fgStyle == IconTone.FG_ACCENT_REMAP) {
                     glowColor = IconForegroundPipeline.boostGlowColor(toneCfg.fgCustomColor);
+                } else if (fgStyle == IconTone.FG_LINE_NEON) {
+                    if (toneCfg.colorHarmony == IconTone.HARMONY_WALLPAPER) {
+                        int rawGlow = toneCfg.fgSecondaryColor != toneCfg.fgCustomColor
+                                ? IconForegroundPipeline.mixArgb(toneCfg.fgCustomColor, toneCfg.fgSecondaryColor, 0.5f)
+                                : toneCfg.fgCustomColor;
+                        glowColor = IconForegroundPipeline.boostGlowColor(rawGlow);
+                    } else {
+                        int hint = toneCfg.brandHint != 0 ? toneCfg.brandHint : resolvedBrandTint;
+                        glowColor = IconForegroundPipeline.boostGlowColor(
+                                IconForegroundPipeline.resolveLineNeonBaseColor(hint, toneCfg, false));
+                    }
+                } else if (fgStyle == IconTone.FG_STICKER_BORDER) {
+                    glowColor = toneCfg.colorHarmony == IconTone.HARMONY_CYBER_COOL
+                            ? 0xFF7DD3FC
+                            : IconForegroundPipeline.boostGlowColor(toneCfg.fgCustomColor);
+                } else if (fgStyle == IconTone.FG_DOT_MATRIX) {
+                    glowColor = IconForegroundPipeline.boostGlowColor(
+                            toneCfg.colorHarmony == IconTone.HARMONY_WALLPAPER
+                                    ? toneCfg.fgCustomColor
+                                    : resolvedBrandTint);
                 } else if (fgStyle == IconTone.FG_DUOTONE || fgStyle == IconTone.FG_METAL_RELIEF) {
                     glowColor = IconForegroundPipeline.boostGlowColor(
                             IconForegroundPipeline.mixArgb(toneCfg.fgCustomColor, toneCfg.fgSecondaryColor, 0.5f));
@@ -264,7 +312,7 @@ final class BackdropRenderer {
                 } else if (fgStyle == IconTone.FG_MONO_CHARCOAL) {
                     glowColor = 0xFF64748B;
                 } else {
-                    glowColor = IconForegroundPipeline.boostGlowColor(resolveTintColor(plateCfg, analysis));
+                    glowColor = IconForegroundPipeline.boostGlowColor(resolvedBrandTint);
                 }
                 float ratio = 64f / Math.max(1, Math.max(drawn.getWidth(), drawn.getHeight()));
                 int sw = Math.max(1, Math.round(drawn.getWidth() * ratio));
@@ -276,10 +324,10 @@ final class BackdropRenderer {
                 } finally {
                     if (small != drawn) small.recycle();
                 }
-            } else if ((plateCfg.style == IconBackdrop.STYLE_DARK || stylizedGlow) && plateCfg.ambientGlow > 0 && dest.width() >= 16f) {
+            } else if ((plateCfg.style == IconBackdrop.STYLE_DARK || stylizedGlow || (imagePlate && plateCfg.ambientGlow > 0))
+                    && plateCfg.ambientGlow > 0 && dest.width() >= 16f) {
                 float glowStrength = plateCfg.ambientGlow / 100f;
-                int rawTint = resolveTintColor(plateCfg, analysis);
-                int glowColor = IconForegroundPipeline.boostGlowColor(rawTint);
+                int glowColor = IconForegroundPipeline.boostGlowColor(resolvedBrandTint);
                 float ratio = 64f / Math.max(1, Math.max(drawn.getWidth(), drawn.getHeight()));
                 int sw = Math.max(1, Math.round(drawn.getWidth() * ratio));
                 int sh = Math.max(1, Math.round(drawn.getHeight() * ratio));
@@ -330,11 +378,16 @@ final class BackdropRenderer {
             if (foreground != source) foreground.recycle();
         }
         if (hasPlate) {
-            if (stylized) {
+            if (imagePlate) {
+                StylizedPlateRenderer.drawImagePlateForegroundOverlay(canvas, bounds, card, plate, platePaint, plateCfg);
+            } else if (stylized) {
                 StylizedPlateRenderer.drawPlateForegroundOverlay(canvas, card, platePaint, plateCfg, analysis);
             } else {
                 drawPlateRim(canvas, card, platePaint, plateCfg, brandColor, analysis);
                 if (glass && plateCfg.chromatic > 0) drawDispersion(canvas, card, platePaint, plateCfg);
+            }
+            if (plateCfg.plateOverlay != IconBackdrop.OVERLAY_NONE && plateCfg.plateOverlayStrength > 0) {
+                StylizedPlateRenderer.drawTopOverlayEffect(canvas, bounds, card, plate, platePaint, plateCfg);
             }
         }
     }

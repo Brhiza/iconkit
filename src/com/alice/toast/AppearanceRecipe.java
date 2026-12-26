@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 /** Compact CRC-8 verified combined appearance recipe codec (TR1-...) and local saved-preset store. */
 final class AppearanceRecipe {
     static final String PREFIX = "TR1-";
-    static final int MAX_SAVED = 6;
+    static final int MAX_SAVED = 12;
     static final int MAX_NAME_LEN = 12;
     static final String PREF_SAVED_KEY = "appearance_saved_presets";
     private static final int PAYLOAD_LEN_V1 = 40;
@@ -21,9 +21,12 @@ final class AppearanceRecipe {
     private static final int PACKET_LEN_V2 = PAYLOAD_LEN_V2 + 1;
     private static final int PAYLOAD_LEN_V3 = 53;
     private static final int PACKET_LEN_V3 = PAYLOAD_LEN_V3 + 1;
+    private static final int PAYLOAD_LEN_V4 = 55;
+    private static final int PACKET_LEN_V4 = PAYLOAD_LEN_V4 + 1;
     private static final int FORMAT_VERSION_V1 = 1;
     private static final int FORMAT_VERSION_V2 = 2;
     private static final int FORMAT_VERSION_V3 = 3;
+    private static final int FORMAT_VERSION_V4 = 4;
     private static final Pattern CODE_PATTERN = Pattern.compile("TR1-[A-Za-z0-9_-]{46,96}");
 
     private AppearanceRecipe() {}
@@ -59,9 +62,10 @@ final class AppearanceRecipe {
         }
 
         String summary() {
-            boolean hasBd = Product.BACKDROP && backdrop.isEnabled();
-            String bd = hasBd ? backdrop.styleName() + "底板" : "无底板";
             String tn = tone.summary();
+            if (!Product.BACKDROP) return tn;
+            boolean hasBd = backdrop.isEnabled();
+            String bd = hasBd ? backdrop.styleName() + "底板" : "无底板";
             if (!hasBd) return "无底板 · " + tn;
             return "默认".equals(tn) ? bd : bd + " · " + tn;
         }
@@ -70,7 +74,9 @@ final class AppearanceRecipe {
     static String encode(IconBackdrop b, IconTone t) {
         IconBackdrop bd = (Product.BACKDROP && b != null) ? b : IconBackdrop.NONE;
         IconTone tn = t == null ? IconTone.DEFAULT : t;
-        boolean needsV3 = bd.style >= IconBackdrop.STYLE_KEYCAP
+        boolean needsV4 = bd.plateOverlay != IconBackdrop.OVERLAY_NONE || bd.plateOverlayStrength != 0;
+        boolean needsV3 = needsV4
+                || bd.style >= IconBackdrop.STYLE_KEYCAP
                 || bd.plateVariant != IconBackdrop.DEFAULT_PLATE_VARIANT
                 || bd.plateDepth != IconBackdrop.DEFAULT_PLATE_DEPTH
                 || bd.plateTexture > IconBackdrop.TEXTURE_MICRO_GRID
@@ -82,9 +88,9 @@ final class AppearanceRecipe {
                 || tn.fgStyle >= IconTone.FG_OUTLINE_BRAND
                 || tn.colorHarmony != IconTone.HARMONY_NONE
                 || tn.colorHarmonyStrength != 0;
-        int payloadLen = needsV3 ? PAYLOAD_LEN_V3 : (needsV2 ? PAYLOAD_LEN_V2 : PAYLOAD_LEN_V1);
+        int payloadLen = needsV4 ? PAYLOAD_LEN_V4 : (needsV3 ? PAYLOAD_LEN_V3 : (needsV2 ? PAYLOAD_LEN_V2 : PAYLOAD_LEN_V1));
         byte[] buf = new byte[payloadLen + 1];
-        buf[0] = (byte) (needsV3 ? FORMAT_VERSION_V3 : (needsV2 ? FORMAT_VERSION_V2 : FORMAT_VERSION_V1));
+        buf[0] = (byte) (needsV4 ? FORMAT_VERSION_V4 : (needsV3 ? FORMAT_VERSION_V3 : (needsV2 ? FORMAT_VERSION_V2 : FORMAT_VERSION_V1)));
         // Backdrop (23 bytes: [1..23])
         buf[1] = (byte) (bd.style & 0xFF);
         buf[2] = (byte) (bd.corner & 0xFF);
@@ -145,6 +151,11 @@ final class AppearanceRecipe {
             buf[51] = (byte) (bd.plateVariant & 0xFF);
             buf[52] = (byte) (bd.plateDepth & 0xFF);
         }
+        if (needsV4) {
+            // V4 extension (2 bytes: [53..54])
+            buf[53] = (byte) (bd.plateOverlay & 0xFF);
+            buf[54] = (byte) (bd.plateOverlayStrength & 0xFF);
+        }
         buf[payloadLen] = crc8(buf, payloadLen);
         return PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(buf);
     }
@@ -168,6 +179,8 @@ final class AppearanceRecipe {
                 payloadLen = PAYLOAD_LEN_V2;
             } else if (ver == FORMAT_VERSION_V3 && buf.length == PACKET_LEN_V3) {
                 payloadLen = PAYLOAD_LEN_V3;
+            } else if (ver == FORMAT_VERSION_V4 && buf.length == PACKET_LEN_V4) {
+                payloadLen = PAYLOAD_LEN_V4;
             } else {
                 continue;
             }
@@ -182,6 +195,8 @@ final class AppearanceRecipe {
             int colorHarmonyStrength = 0;
             int plateVariant = IconBackdrop.DEFAULT_PLATE_VARIANT;
             int plateDepth = IconBackdrop.DEFAULT_PLATE_DEPTH;
+            int plateOverlay = IconBackdrop.OVERLAY_NONE;
+            int plateOverlayStrength = 0;
             if (ver >= FORMAT_VERSION_V2) {
                 plateTexture = u8(buf[40]);
                 plateTextureStrength = u8(buf[41]);
@@ -191,9 +206,13 @@ final class AppearanceRecipe {
                 colorHarmony = u8(buf[49]);
                 colorHarmonyStrength = u8(buf[50]);
             }
-            if (ver == FORMAT_VERSION_V3) {
+            if (ver >= FORMAT_VERSION_V3) {
                 plateVariant = u8(buf[51]);
                 plateDepth = u8(buf[52]);
+            }
+            if (ver == FORMAT_VERSION_V4) {
+                plateOverlay = u8(buf[53]);
+                plateOverlayStrength = u8(buf[54]);
             }
 
             IconBackdrop backdrop = IconBackdrop.NONE;
@@ -207,7 +226,7 @@ final class AppearanceRecipe {
                     u8(buf[14]), u8(buf[15]), u8(buf[16]), u8(buf[17]),
                     lightAngle, u8(buf[20]), u8(buf[21]), u8(buf[22]), u8(buf[23]),
                     plateTexture, plateTextureStrength, secondaryColor, dualColorPlate,
-                    0, plateVariant, plateDepth
+                    0, plateVariant, plateDepth, "", plateOverlay, plateOverlayStrength
                 );
             }
             int fgCustomColor = 0xFF000000 | (u8(buf[30]) << 16) | (u8(buf[31]) << 8) | u8(buf[32]);
