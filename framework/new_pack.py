@@ -24,6 +24,7 @@ def _manifest_xml(package, name):
         '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n'
         '    <queries>\n'
         f'        <package android:name="{package}.custom"/>\n'
+        '        <package android:name="com.alice.toast.assistant"/>\n'
         '        <intent>\n'
         '            <action android:name="android.intent.action.MAIN"/>\n'
         '            <category android:name="android.intent.category.LAUNCHER"/>\n'

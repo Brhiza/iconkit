@@ -160,6 +160,21 @@ def stage(product, work, cache, use_cache, release=False, webp_method=None):
                 copied_dynamic += 1
         if copied_dynamic:
             print(f'打包动态图标素材 {copied_dynamic} 项', flush=True)
+    theme_dir = ROOT / 'assets/theme'
+    if theme_dir.is_dir():
+        theme_out = assets / 'theme'
+        copied_theme = 0
+        for item in sorted(theme_dir.rglob('*')):
+            if not item.is_file() or item.is_symlink():
+                continue
+            if item.suffix.lower() in ('.json', '.webp', '.png'):
+                rel = item.relative_to(theme_dir)
+                dst = theme_out / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(item, dst)
+                copied_theme += 1
+        if copied_theme:
+            print(f'打包完整主题素材 {copied_theme} 项', flush=True)
     mat = materialize(ROOT, product, require_complete=(release and not product.on_demand))
     write_staged_assets(mat, assets)
     if mat.is_sparse:

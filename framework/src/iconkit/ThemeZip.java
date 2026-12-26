@@ -35,6 +35,7 @@ final class ThemeZip implements Closeable {
     private final OutputStream out;
     private final ByteArrayOutputStream central = new ByteArrayOutputStream(8192);
     private final Set<String> lowerNames = new HashSet<>();
+    private boolean caseSensitive;
     private final int dosTime;
     private final int dosDate;
     private long offset;
@@ -74,6 +75,14 @@ final class ThemeZip implements Closeable {
         this.cancelled = cancelled;
     }
 
+    void setCaseSensitive(boolean caseSensitive) {
+        this.caseSensitive = caseSensitive;
+    }
+
+    private String key(String name) {
+        return caseSensitive ? name : name.toLowerCase(Locale.ROOT);
+    }
+
     private void checkCancel() throws InterruptedIOException {
         if (cancelled != null && cancelled.getAsBoolean()) {
             throw new InterruptedIOException("已取消导出");
@@ -89,7 +98,7 @@ final class ThemeZip implements Closeable {
     }
 
     boolean hasLower(String name) {
-        return lowerNames.contains(name.toLowerCase(Locale.ROOT));
+        return lowerNames.contains(key(name));
     }
 
     void abort() {
@@ -127,7 +136,7 @@ final class ThemeZip implements Closeable {
         int idx = path.indexOf('/');
         while (idx > 0) {
             String dir = path.substring(0, idx + 1);
-            if (!lowerNames.contains(dir.toLowerCase(Locale.ROOT))) {
+            if (!lowerNames.contains(key(dir))) {
                 parents.add(dir);
             }
             idx = path.indexOf('/', idx + 1);
@@ -176,7 +185,7 @@ final class ThemeZip implements Closeable {
     }
 
     private void writeDirEntry(String dir) throws IOException {
-        String lower = dir.toLowerCase(Locale.ROOT);
+        String lower = key(dir);
         if (lowerNames.contains(lower)) return;
         byte[] nameBytes = dir.getBytes(StandardCharsets.UTF_8);
         long localOff = offset;
@@ -209,7 +218,7 @@ final class ThemeZip implements Closeable {
         out.write(payload);
         offset += payload.length;
         appendCentralHeader(nameBytes, method, crc, payload.length, data.length, ATTR_FILE, localOff);
-        lowerNames.add(name.toLowerCase(Locale.ROOT));
+        lowerNames.add(key(name));
         entries++;
         return true;
     }
@@ -262,7 +271,7 @@ final class ThemeZip implements Closeable {
         if (copied != compressedSize) throw new IOException("主题临时文件大小变化，请重试导出");
         offset += copied;
         appendCentralHeader(nameBytes, method, crc, compressedSize, rawSize, ATTR_FILE, localOff);
-        lowerNames.add(name.toLowerCase(Locale.ROOT));
+        lowerNames.add(key(name));
         entries++;
         return true;
     }

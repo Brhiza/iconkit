@@ -43,6 +43,36 @@ final class ThemeExport implements ThemeArchive.Renderer {
         }
     }
 
+    static final class FullThemeSupport {
+        static final FullThemeSupport NONE = new FullThemeSupport(false, "");
+        final boolean available;
+        final String displayName;
+
+        FullThemeSupport(boolean available, String displayName) {
+            this.available = available;
+            this.displayName = displayName;
+        }
+    }
+
+    static FullThemeSupport detectFullThemeSupport(Context app) {
+        try (ZipFile z = new ZipFile(app.getApplicationInfo().sourceDir)) {
+            java.util.zip.ZipEntry entry = z.getEntry("assets/theme/theme.json");
+            if (entry == null) return FullThemeSupport.NONE;
+            try (InputStream in = z.getInputStream(entry)) {
+                ByteArrayOutputStream raw = new ByteArrayOutputStream(2048);
+                byte[] buf = new byte[1024];
+                int n;
+                while ((n = in.read(buf)) != -1) raw.write(buf, 0, n);
+                ThemeArchive.FullThemeMeta meta = ThemeArchive.FullThemeMeta.parse(raw.toByteArray());
+                return new FullThemeSupport(true, meta.displayName);
+            }
+        } catch (IOException ignored) {
+            return FullThemeSupport.NONE;
+        }
+    }
+
+    private ThemeArchive.FullThemeMeta fullThemeMeta;
+
     private static boolean hasApkDrawable(ZipFile z, String id) {
         return z.getEntry("res/drawable-nodpi-v4/" + id + ".webp") != null
                 || z.getEntry("res/drawable-nodpi-v4/" + id + ".png") != null;
@@ -232,22 +262,36 @@ final class ThemeExport implements ThemeArchive.Renderer {
             "\n提示：第三方主题包可能触发厂商系统校验、试用限制或无法直接导入，这属于系统限制而非图标包本身问题，请自行搜索对应机型的第三方主题导入教程解决。";
 
     private static String importGuide(ThemeArchive.Format format) {
+        return importGuide(format, false);
+    }
+
+    private static String importGuide(ThemeArchive.Format format, boolean fullTheme) {
         switch(format) {
             case HWT:
-                return "将文件放入内部存储 Huawei/Themes/，打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。"
+                return (fullTheme
+                        ? "已打包为完整全局主题。将文件放入内部存储 Huawei/Themes/，打开「主题 → 我的」直接整包应用（或在混搭中按需勾选）。若未刷新请重启手机。"
+                        : "将文件放入内部存储 Huawei/Themes/，打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。")
                         + THIRD_PARTY_THEME_NOTICE;
             case HNT:
-                return "将文件放入内部存储 Honor/Themes/（新版 MagicOS 若未识别可放入 Android/data/com.hihonor.android.thememanager/files/Download/Honor/Themes/），打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。"
+                return (fullTheme
+                        ? "已打包为完整全局主题。将文件放入内部存储 Honor/Themes/（新版 MagicOS 可放入 Android/data/com.hihonor.android.thememanager/files/Download/Honor/Themes/），打开「主题 → 我的」整包应用（或按需混搭）。"
+                        : "将文件放入内部存储 Honor/Themes/（新版 MagicOS 若未识别可放入 Android/data/com.hihonor.android.thememanager/files/Download/Honor/Themes/），打开「主题 → 我的」应用，或在混搭中只选「图标」。若未刷新请重启手机。")
                         + THIRD_PARTY_THEME_NOTICE;
             case COLOR:
-                return "ColorOS 12+ 桌面建议直接安装吐司 APK（无试用限制）。使用 .theme 文件时，请用兼容的本地主题工具导入并仅选「图标」。"
+                return (fullTheme
+                        ? "已打包为完整全局主题（含壁纸/锁屏/桌面/系统界面配色）。ColorOS 12+ 桌面仍建议优先安装吐司 APK（无试用限制）。"
+                        : "ColorOS 12+ 桌面建议直接安装吐司 APK（无试用限制）。使用 .theme 文件时，请用兼容的本地主题工具导入并仅选「图标」。")
                         + THIRD_PARTY_THEME_NOTICE;
             case MTZ:
-                return "已打包为完整主题壳。MIUI / HyperOS 大陆稳定版需通过设计师账号或第三方工具导入，导入后在「混搭 → 图标」中应用。"
+                return (fullTheme
+                        ? "已打包为完整全局主题（含 MAML 锁屏/桌面时钟/系统与控制中心配色）。大陆稳定版需通过设计师账号或第三方工具导入后整包或混搭应用。"
+                        : "已打包为完整主题壳。MIUI / HyperOS 大陆稳定版需通过设计师账号或第三方工具导入，导入后在「混搭 → 图标」中应用。")
                         + THIRD_PARTY_THEME_NOTICE;
             case ITZ:
             case ITZ_COMPAT:
-                return "已打包为完整主题壳（兼容 VFont / zTheme）。新版 i主题不支持直接导入本地 ITZ，请使用 VFont（配合 Shizuku）或兼容工具应用。"
+                return (fullTheme
+                        ? "已打包为完整全局主题。推荐直接用「吐司主题助手」按模块一键热替换应用（支持勾选图标/壁纸/锁屏/桌面/系统与界面）。"
+                        : "已打包为完整主题壳（兼容 VFont / zTheme）。新版 i主题不支持直接导入本地 ITZ，请使用 VFont（配合 Shizuku）或兼容工具应用。")
                         + THIRD_PARTY_THEME_NOTICE;
             case MAGISK:
             case MAGISK_VIVO:
@@ -295,6 +339,13 @@ final class ThemeExport implements ThemeArchive.Renderer {
                        boolean originals,Map<String,String> seriesOverrides,Map<String,String> choices,
                        IconTone.Profile tone,boolean includeDynamicIcons,
                        Consumer<String> progress,AtomicBoolean cancelled) throws Exception {
+        return save(app,uri,format,deviceOnly,originals,seriesOverrides,choices,tone,includeDynamicIcons,false,progress,cancelled);
+    }
+
+    static String save(Context app,Uri uri,ThemeArchive.Format format,boolean deviceOnly,
+                       boolean originals,Map<String,String> seriesOverrides,Map<String,String> choices,
+                       IconTone.Profile tone,boolean includeDynamicIcons,boolean fullTheme,
+                       Consumer<String> progress,AtomicBoolean cancelled) throws Exception {
         if(format==ThemeArchive.Format.MAGISK && isVivoDevice()) format=ThemeArchive.Format.MAGISK_VIVO;
         boolean useOriginals=Product.SMARTISAN && originals;
         Map<String,String> safeChoices=new LinkedHashMap<>();
@@ -322,6 +373,43 @@ final class ThemeExport implements ThemeArchive.Renderer {
             if(deviceOnly) {
                 installedPackages=new HashSet<>();
                 for(String flat:visible) installedPackages.add(entryPackage(flat));
+                try {
+                    for(android.content.pm.PackageInfo pi:app.getPackageManager().getInstalledPackages(0)) {
+                        if(pi.packageName!=null && !pi.packageName.isEmpty()) installedPackages.add(pi.packageName);
+                    }
+                } catch(Throwable ignored) {
+                    // Keep visible launcher packages if querying all installed packages is restricted.
+                }
+                Set<String> expanded=new HashSet<>(installedPackages);
+                for(String pkg:installedPackages) {
+                    String low=pkg.toLowerCase(Locale.ROOT);
+                    switch(low) {
+                        case "com.android.contacts": expanded.add("com.android.dialer"); break;
+                        case "com.android.dialer": expanded.add("com.android.contacts"); break;
+                        case "com.android.phone": expanded.add("com.android.dialer"); break;
+                        case "com.vivo.browser": expanded.add("com.android.browser"); break;
+                        case "com.android.browser": expanded.add("com.vivo.browser"); break;
+                        case "com.vivo.gallery": expanded.add("com.android.gallery3d"); break;
+                        case "com.android.gallery3d": expanded.add("com.vivo.gallery"); break;
+                        case "com.android.bbkclock": expanded.add("com.android.deskclock"); break;
+                        case "com.android.deskclock": expanded.add("com.android.bbkclock"); break;
+                        case "com.bbk.calendar": expanded.add("com.android.calendar"); break;
+                        case "com.android.calendar": expanded.add("com.bbk.calendar"); break;
+                        case "com.android.bbkcalculator": expanded.add("com.bbk.calculator"); expanded.add("com.vivo.calculator"); break;
+                        case "com.bbk.calculator": expanded.add("com.android.bbkcalculator"); expanded.add("com.vivo.calculator"); break;
+                        case "com.vivo.calculator": expanded.add("com.bbk.calculator"); expanded.add("com.android.bbkcalculator"); break;
+                        case "com.android.notes": expanded.add("com.vivo.notes"); break;
+                        case "com.vivo.notes": expanded.add("com.android.notes"); break;
+                        case "com.android.videoplayer": expanded.add("com.vivo.video"); break;
+                        case "com.vivo.video": expanded.add("com.android.videoplayer"); break;
+                        case "com.bbk.cloud": expanded.add("com.vivo.cloud"); break;
+                        case "com.vivo.cloud": expanded.add("com.bbk.cloud"); break;
+                        case "com.vivo.space": expanded.add("com.vivo.tips"); break;
+                        case "com.vivo.tips": expanded.add("com.vivo.space"); break;
+                        default: break;
+                    }
+                }
+                installedPackages=expanded;
             }
             LinkedHashMap<String,String> supplemented=ThemeArchive.supplementSystemSlots(
                     format,resolved,export.catalog::availableDrawable,installedPackages);
@@ -360,13 +448,16 @@ final class ThemeExport implements ThemeArchive.Renderer {
                 try(OutputStream buffered=new BufferedOutputStream(rawOut,131072)) {
                     stats=ThemeArchive.write(buffered,format,title,asciiTitle,"Brhiza",version,
                             editorVersion,icons,export,tmpDir,
-                            ()->cancelled!=null && cancelled.get(),includeDynamicIcons);
+                            ()->cancelled!=null && cancelled.get(),includeDynamicIcons,fullTheme);
                 }
             }
             checkCancel(cancelled);
             saved=true;
             String sizeText=String.format(Locale.ROOT,"%.1f MiB",stats.bytes/(1024.0*1024.0));
             StringBuilder result=new StringBuilder("已写入 "+stats.written+" 个图标（"+sizeText+"）· ."+format.suffix);
+            if(stats.fullThemeModules>0) {
+                result.append("（含 ").append(stats.fullThemeModules).append(" 组完整主题模块）");
+            }
             if(stats.dynamicWritten>0) {
                 result.append("（含 ").append(stats.dynamicWritten).append(" 组动态图标）");
             }
@@ -384,7 +475,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
                     result.append(pkg).append('\n');
                 }
             }
-            return result.append('\n').append(importGuide(format)).toString();
+            return result.append('\n').append(importGuide(format,stats.fullThemeModules>0)).toString();
         } finally {
             if(export!=null) export.close();
             if(!saved) CustomPack.deleteQuietly(app,uri);
@@ -799,5 +890,257 @@ final class ThemeExport implements ThemeArchive.Renderer {
             if(!page.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,png?100:86,out))
                 throw new IOException("壁纸写入失败");
         } finally { page.recycle(); }
+    }
+
+    private byte[] readAssetBytes(String fullAssetPath) throws IOException {
+        synchronized(source) {
+            java.util.zip.ZipEntry entry=source.getEntry(fullAssetPath);
+            if(entry==null) return null;
+            try(InputStream in=source.getInputStream(entry)) {
+                ByteArrayOutputStream raw=new ByteArrayOutputStream(8192);
+                byte[] buf=new byte[8192];
+                int n;
+                while((n=in.read(buf))!=-1) raw.write(buf,0,n);
+                return raw.toByteArray();
+            }
+        }
+    }
+
+    @Override public boolean hasFullThemeAsset(String relPath) {
+        if(relPath==null || relPath.isEmpty()) return false;
+        synchronized(source) {
+            return source.getEntry("assets/"+relPath)!=null;
+        }
+    }
+
+    @Override public byte[] readFullThemeMeta() throws IOException {
+        return readAssetBytes("assets/theme/theme.json");
+    }
+
+    @Override public byte[] readFullThemeAssetBytes(String relPath) throws IOException {
+        if(relPath==null || relPath.isEmpty()) return null;
+        return readAssetBytes("assets/"+relPath);
+    }
+
+    private Bitmap decodeAssetBitmap(String relPath) throws IOException {
+        byte[] raw=readAssetBytes("assets/"+relPath);
+        if(raw==null) return null;
+        return BitmapFactory.decodeByteArray(raw,0,raw.length);
+    }
+
+    private static Rect centerCropRect(int sw,int sh,int tw,int th) {
+        float sr=(float)sw/Math.max(1,sh);
+        float tr=(float)tw/Math.max(1,th);
+        if(sr>tr) {
+            int nw=Math.max(1,Math.round(sh*tr));
+            int left=(sw-nw)/2;
+            return new Rect(left,0,left+nw,sh);
+        }
+        int nh=Math.max(1,Math.round(sw/tr));
+        int top=(sh-nh)/2;
+        return new Rect(0,top,sw,top+nh);
+    }
+
+    @Override public void themeImage(String relPath,int targetW,int targetH,boolean png,OutputStream out) throws IOException {
+        checkCancel(cancelled);
+        Bitmap src=decodeAssetBitmap(relPath);
+        if(src==null) throw new IOException("缺少完整主题素材："+relPath);
+        Bitmap dst=Bitmap.createBitmap(targetW,targetH,Bitmap.Config.ARGB_8888);
+        try {
+            Canvas c=new Canvas(dst);
+            Paint p=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+            if(png) {
+                c.drawBitmap(src,null,new Rect(0,0,targetW,targetH),p);
+            } else {
+                Rect crop=centerCropRect(src.getWidth(),src.getHeight(),targetW,targetH);
+                c.drawBitmap(src,crop,new Rect(0,0,targetW,targetH),p);
+            }
+            if(!dst.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,png?100:86,out)) {
+                throw new IOException("主题图片写入失败："+relPath);
+            }
+        } finally {
+            src.recycle();
+            dst.recycle();
+        }
+    }
+
+    @Override public byte[] themeImageNinePatch(String relPath,int targetW,int targetH) throws IOException {
+        checkCancel(cancelled);
+        Bitmap src=decodeAssetBitmap(relPath);
+        if(src==null) return null;
+        int nw=targetW+2, nh=targetH+2;
+        Bitmap dst=Bitmap.createBitmap(nw,nh,Bitmap.Config.ARGB_8888);
+        try {
+            Canvas c=new Canvas(dst);
+            Paint p=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+            Rect crop=centerCropRect(src.getWidth(),src.getHeight(),targetW,targetH);
+            c.drawBitmap(src,crop,new Rect(1,1,targetW+1,targetH+1),p);
+            for(int x=1;x<=targetW;x++) {
+                dst.setPixel(x,0,0xFF000000);
+                dst.setPixel(x,nh-1,0xFF000000);
+            }
+            for(int y=1;y<=targetH;y++) {
+                dst.setPixel(0,y,0xFF000000);
+                dst.setPixel(nw-1,y,0xFF000000);
+            }
+            ByteArrayOutputStream out=new ByteArrayOutputStream(131072);
+            if(!dst.compress(Bitmap.CompressFormat.PNG,100,out)) {
+                throw new IOException("九宫格主题图片写入失败："+relPath);
+            }
+            return out.toByteArray();
+        } finally {
+            src.recycle();
+            dst.recycle();
+        }
+    }
+
+    @Override public byte[] themeImageCompiledNinePatch(String relPath,int targetW,int targetH) throws IOException {
+        checkCancel(cancelled);
+        Bitmap src=decodeAssetBitmap(relPath);
+        if(src==null) return null;
+        Bitmap dst=Bitmap.createBitmap(targetW,targetH,Bitmap.Config.ARGB_8888);
+        try {
+            Canvas c=new Canvas(dst);
+            Paint p=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+            Rect crop=centerCropRect(src.getWidth(),src.getHeight(),targetW,targetH);
+            c.drawBitmap(src,crop,new Rect(0,0,targetW,targetH),p);
+            ByteArrayOutputStream out=new ByteArrayOutputStream(131072);
+            if(!dst.compress(Bitmap.CompressFormat.PNG,100,out)) {
+                throw new IOException("编译态九宫格图片写入失败："+relPath);
+            }
+            return iconkit.ThemeArchive.injectFullStretchNpTc(out.toByteArray(),targetW,targetH);
+        } finally {
+            src.recycle();
+            dst.recycle();
+        }
+    }
+
+    @Override public void renderFullPreview(String kind,int w,int h,boolean png,OutputStream out) throws IOException {
+        checkCancel(cancelled);
+        if(fullThemeMeta==null) fullThemeMeta=ThemeArchive.FullThemeMeta.parse(readFullThemeMeta());
+        ThemeArchive.FullThemeMeta m=fullThemeMeta;
+        String wallKey="land".equals(kind)?"theme/wallpaper_land.webp"
+                :("lock".equals(kind)?"theme/wallpaper_lock.webp":"theme/wallpaper_home_light.webp");
+        Bitmap page=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        try {
+            Canvas c=new Canvas(page);
+            Paint p=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+            Bitmap wall=decodeAssetBitmap(wallKey);
+            if(wall!=null) {
+                try {
+                    c.drawBitmap(wall,centerCropRect(wall.getWidth(),wall.getHeight(),w,h),new Rect(0,0,w,h),p);
+                } finally {
+                    wall.recycle();
+                }
+            } else {
+                c.drawColor(parseColorInt(m.surfaceLight,0xfffaf5ee));
+            }
+            if("lock".equals(kind)) {
+                float scale=w/1080f;
+                int clockY=Math.round(h*m.clockYRatio);
+                Bitmap frame=decodeAssetBitmap("theme/lock_clock_frame.png");
+                if(frame!=null) {
+                    try {
+                        int fw=Math.max(1,Math.round(640*scale)), fh=Math.max(1,Math.round(260*scale));
+                        c.drawBitmap(frame,null,new Rect(w/2-fw/2,clockY-fh/2,w/2+fw/2,clockY+fh/2),p);
+                    } finally { frame.recycle(); }
+                }
+                Bitmap badge=decodeAssetBitmap("theme/lock_badge.png");
+                if(badge!=null) {
+                    try {
+                        int bs=Math.max(1,Math.round(92*scale));
+                        int by=clockY-Math.round(178*scale);
+                        c.drawBitmap(badge,null,new Rect(w/2-bs/2,by-bs/2,w/2+bs/2,by+bs/2),p);
+                    } finally { badge.recycle(); }
+                }
+                Paint tp=new Paint(m.antiAlias?(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG):0);
+                Typeface tf=loadDynamicTypeface();
+                if(tf!=null) tp.setTypeface(tf);
+                float cSize=Math.max(18f,m.clockSize*scale*0.85f);
+                tp.setTextSize(cSize);
+                int clockColor=parseColorInt(m.clockColor,0xffffffff);
+                tp.setColor(clockColor);
+                float cx=w/2f;
+                float midY=clockY-Math.round(22*scale);
+                float dotR=Math.max(4f,cSize*0.08f);
+                float dotGap=Math.max(10f,cSize*0.22f);
+                float numGap=Math.max(14f,cSize*0.24f);
+                Paint.FontMetrics fm=tp.getFontMetrics();
+                float baselineY=midY-(fm.ascent+fm.descent)/2f;
+                tp.setTextAlign(Paint.Align.RIGHT);
+                c.drawText("08",cx-numGap,baselineY,tp);
+                tp.setTextAlign(Paint.Align.LEFT);
+                c.drawText("08",cx+numGap,baselineY,tp);
+                Paint dotPaint=new Paint(m.antiAlias?Paint.ANTI_ALIAS_FLAG:0);
+                dotPaint.setColor(clockColor);
+                if("voxel".equals(m.styleVariant)) {
+                    c.drawRect(cx-dotR,midY-dotGap-dotR,cx+dotR,midY-dotGap+dotR,dotPaint);
+                    c.drawRect(cx-dotR,midY+dotGap-dotR,cx+dotR,midY+dotGap+dotR,dotPaint);
+                } else {
+                    c.drawCircle(cx,midY-dotGap,dotR,dotPaint);
+                    c.drawCircle(cx,midY+dotGap,dotR,dotPaint);
+                }
+                tp.setTextAlign(Paint.Align.CENTER);
+                tp.setTypeface(Typeface.DEFAULT);
+                tp.setTextSize(Math.max(18f,m.dateSize*scale*1.15f));
+                tp.setColor(parseColorInt(m.dateColor,0xffe8d9c5));
+                c.drawText("12月26日 星期六",cx,clockY+Math.round(78*scale),tp);
+                tp.setTextSize(Math.max(16f,32f*scale));
+                tp.setColor(parseColorInt(m.hintColor,0xccf5ede2));
+                c.drawText(m.unlockHint,cx,h*0.90f,tp);
+            } else {
+                int offset="icons2".equals(kind)?32:0;
+                int cols="land".equals(kind)?6:(h<420?3:((w==h && w<=700)?2:4));
+                int rows="land".equals(kind)?4:(h<420?2:((w==h && w<=700)?2:6));
+                int topPad=Math.round(h*("home".equals(kind)?0.14f:0.08f));
+                int botPad=Math.round(h*("home".equals(kind)?0.16f:0.08f));
+                int usableH=Math.max(1,h-topPad-botPad);
+                int cell=Math.min(w/cols,usableH/rows);
+                int side=Math.max(1,cell*72/100);
+                Bitmap folderBg=("home".equals(kind) && rows>=4)?decodeAssetBitmap("theme/folder_bg.png"):null;
+                try {
+                    for(int i=0;i<cols*rows;i++) {
+                        int cx=(2*(i%cols)+1)*w/(2*cols);
+                        int cy=topPad+(2*(i/cols)+1)*usableH/(2*rows);
+                        if(i==0 && folderBg!=null) {
+                            c.drawBitmap(folderBg,null,new Rect(cx-side/2,cy-side/2,cx+side/2,cy+side/2),p);
+                            int mini=Math.max(1,side/3);
+                            for(int j=0;j<4;j++) {
+                                Bitmap mb=renderPreviewBitmap(sample.get(j%sample.size()));
+                                int mx=cx+(j%2==0?-1:1)*(mini/2+2);
+                                int my=cy+(j<2?-1:1)*(mini/2+2);
+                                c.drawBitmap(mb,null,new Rect(mx-mini/2,my-mini/2,mx+mini/2,my+mini/2),p);
+                            }
+                        } else {
+                            Bitmap bmp=renderPreviewBitmap(sample.get((offset+i)%sample.size()));
+                            c.drawBitmap(bmp,null,new Rect(cx-side/2,cy-side/2,cx+side/2,cy+side/2),p);
+                        }
+                    }
+                } finally {
+                    if(folderBg!=null) folderBg.recycle();
+                }
+                if("home".equals(kind) && h>=900) {
+                    int dockW=Math.round(w*0.88f);
+                    int dockH=Math.round(side*1.38f);
+                    int dockX=(w-dockW)/2;
+                    int dockY=h-botPad+Math.round(botPad*0.14f);
+                    float rad=Math.max(12f,m.folderCornerRadius*(w/1080f)*1.8f);
+                    Paint dp=new Paint(Paint.ANTI_ALIAS_FLAG);
+                    dp.setColor(parseColorInt(m.folderBgLight,0xccfaf3e8));
+                    c.drawRoundRect(new RectF(dockX,dockY,dockX+dockW,Math.min(h-10,dockY+dockH)),rad,rad,dp);
+                    for(int k=0;k<4;k++) {
+                        int dcx=dockX+(2*k+1)*dockW/8;
+                        int dcy=dockY+dockH/2;
+                        Bitmap bmp=renderPreviewBitmap(sample.get((16+k)%sample.size()));
+                        c.drawBitmap(bmp,null,new Rect(dcx-side/2,dcy-side/2,dcx+side/2,dcy+side/2),p);
+                    }
+                }
+            }
+            if(!page.compress(png?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,png?100:88,out)) {
+                throw new IOException("完整主题预览图写入失败");
+            }
+        } finally {
+            page.recycle();
+        }
     }
 }
