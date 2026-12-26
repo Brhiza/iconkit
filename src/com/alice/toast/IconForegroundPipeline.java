@@ -43,6 +43,7 @@ final class IconForegroundPipeline {
     private static final class BufferPool {
         int[] src;
         int[] dst;
+        float[] lumScratch;
         float[] lums = new float[24 * 24];
         float[] sats = new float[24 * 24];
         float[] hsv = new float[3];
@@ -60,6 +61,11 @@ final class IconForegroundPipeline {
         int[] ensureDst(int len) {
             if (dst == null || dst.length < len) dst = new int[len];
             return dst;
+        }
+
+        float[] ensureLum(int len) {
+            if (lumScratch == null || lumScratch.length < len) lumScratch = new float[len];
+            return lumScratch;
         }
 
         void resetBins() {
@@ -434,10 +440,13 @@ final class IconForegroundPipeline {
         boolean isOutlineStyle = fgStyle == IconTone.FG_OUTLINE_BRAND
                 || fgStyle == IconTone.FG_OUTLINE_WHITE
                 || fgStyle == IconTone.FG_OUTLINE_CUSTOM;
+        boolean isCraftStyle = fgStyle >= IconTone.FG_INK_OUTLINE && fgStyle <= IconTone.FG_PHOSPHOR;
         boolean doFgStyle = !darkBranch && !lightTone && fgStyle > IconTone.FG_ORIGINAL
-                && (!isOutlineStyle || (width >= 4 && height >= 4));
+                && (!isOutlineStyle || (width >= 4 && height >= 4))
+                && (!isCraftStyle || (width >= 3 && height >= 3));
         boolean doHarmony = toneCfg.colorHarmony > IconTone.HARMONY_NONE && toneCfg.colorHarmonyStrength > 0
-                && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO || fgStyle == IconTone.FG_TINTED_GLASS);
+                && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO
+                || fgStyle == IconTone.FG_TINTED_GLASS || fgStyle == IconTone.FG_DEBOSSED);
         boolean doEmboss = toneCfg.fgEmboss > 0 && width >= 3 && height >= 3;
         if (!doDarkLift && !doLightTone && !doFgStyle && !doHarmony && !doEmboss) {
             return source;
@@ -468,6 +477,23 @@ final class IconForegroundPipeline {
             if (isOutlineStyle) {
                 if (!extractWireframePixels(cur, alt, width, height, fgStyle,
                         toneCfg.fgTint, toneCfg.fgCustomColor, pool.hsv, cancelled)) return null;
+                int[] swap = cur; cur = alt; alt = swap;
+                modified = true;
+            } else if (fgStyle == IconTone.FG_INK_OUTLINE) {
+                if (!applyInkOutlinePixels(cur, alt, width, height, toneCfg.fgTint, cancelled)) return null;
+                int[] swap = cur; cur = alt; alt = swap;
+                modified = true;
+            } else if (fgStyle == IconTone.FG_METAL_RELIEF) {
+                if (!applyMetalReliefPixels(cur, alt, width, height, toneCfg.fgCustomColor,
+                        toneCfg.fgSecondaryColor, lightAngle, toneCfg.fgTint, pool, cancelled)) return null;
+                int[] swap = cur; cur = alt; alt = swap;
+                modified = true;
+            } else if (fgStyle == IconTone.FG_DEBOSSED) {
+                if (!applyDebossedPixels(cur, alt, width, height, lightAngle, toneCfg.fgTint, cancelled)) return null;
+                int[] swap = cur; cur = alt; alt = swap;
+                modified = true;
+            } else if (fgStyle == IconTone.FG_PHOSPHOR) {
+                if (!applyPhosphorPixels(cur, alt, width, height, analysis, toneCfg.fgTint, cancelled)) return null;
                 int[] swap = cur; cur = alt; alt = swap;
                 modified = true;
             } else {
@@ -894,6 +920,264 @@ final class IconForegroundPipeline {
                     break;
             }
             dst[i] = out;
+        }
+        return true;
+    }
+
+    private static boolean applyInkOutlinePixels(int[] src, int[] dst, int width, int height,
+                                                 int fgTint, BooleanSupplier cancelled) {
+        float t = limit(fgTint, 0, 100) / 100f;
+        int radius = Math.max(1, Math.min(6, Math.round(Math.min(width, height) * (0.014f + 0.022f * t))));
+        int rSq = radius * radius;
+        float aaBand = Math.max(0.9f, radius * 0.30f);
+        float maxDist = radius + aaBand;
+        int inkRgb = 0x111318;
+        for (int y = 0, idx = 0; y < height; y++) {
+            if (isCancelled(cancelled, y)) return false;
+            int y0 = Math.max(0, y - radius - 1);
+            int y1 = Math.min(height - 1, y + radius + 1);
+            for (int x = 0; x < width; x++, idx++) {
+                int pixel = src[idx];
+                int alpha = Color.alpha(pixel);
+                int r = Color.red(pixel), g = Color.green(pixel), b = Color.blue(pixel);
+                int fgOut = 0;
+                if (alpha > 0) {
+                    float mean = (r + g + b) / 3f;
+                    float rf = mean + (r - mean) * 1.16f;
+                    float gf = mean + (g - mean) * 1.16f;
+                    float bf = mean + (b - mean) * 1.16f;
+                    float lum = 0.2126f * rf + 0.7152f * gf + 0.0722f * bf;
+                    float chr = Math.max(rf, Math.max(gf, bf)) - Math.min(rf, Math.min(gf, bf));
+                    float lift = (1f - smoothStep(45f, 120f, lum)) * (1f - smoothStep(35f, 95f, chr)) * 0.32f;
+                    rf = rf * (1f - lift) + 236f * lift;
+                    gf = gf * (1f - lift) + 240f * lift;
+                    bf = bf * (1f - lift) + 250f * lift;
+                    fgOut = Color.argb(alpha, limit(Math.round(rf), 0, 255),
+                            limit(Math.round(gf), 0, 255), limit(Math.round(bf), 0, 255));
+                }
+                if (alpha >= 245) {
+                    dst[idx] = fgOut;
+                    continue;
+                }
+                int x0 = Math.max(0, x - radius - 1);
+                int x1 = Math.min(width - 1, x + radius + 1);
+                int minD2 = (radius + 2) * (radius + 2);
+                boolean hitInside = false;
+                for (int ny = y0; ny <= y1 && !hitInside; ny++) {
+                    int dy = ny - y;
+                    int dy2 = dy * dy;
+                    int row = ny * width;
+                    for (int nx = x0; nx <= x1; nx++) {
+                        int nA = Color.alpha(src[row + nx]);
+                        if (nA < 48) continue;
+                        int dx = nx - x;
+                        int d2 = dx * dx + dy2;
+                        if (d2 < minD2) {
+                            minD2 = d2;
+                            if (d2 <= rSq - radius) {
+                                hitInside = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                float dist = (float) Math.sqrt(minD2);
+                float outlineCoverage = dist <= radius ? 1f : (dist >= maxDist ? 0f : (1f - smoothStep(radius, maxDist, dist)));
+                int outA = limit(Math.round(outlineCoverage * 255f), 0, 255);
+                if (alpha == 0) {
+                    dst[idx] = withAlpha(inkRgb, outA);
+                } else if (outA == 0) {
+                    dst[idx] = fgOut;
+                } else {
+                    float sa = alpha / 255f;
+                    float da = outA / 255f;
+                    float finalA = sa + da * (1f - sa);
+                    int mr = Math.round((Color.red(fgOut) * sa + 0x11 * da * (1f - sa)) / finalA);
+                    int mg = Math.round((Color.green(fgOut) * sa + 0x13 * da * (1f - sa)) / finalA);
+                    int mb = Math.round((Color.blue(fgOut) * sa + 0x18 * da * (1f - sa)) / finalA);
+                    dst[idx] = Color.argb(limit(Math.round(finalA * 255f), 0, 255),
+                            limit(mr, 0, 255), limit(mg, 0, 255), limit(mb, 0, 255));
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean applyMetalReliefPixels(int[] src, int[] dst, int width, int height,
+                                                    int fgCustomColor, int fgSecondaryColor, int lightAngle,
+                                                    int fgTint, BufferPool pool, BooleanSupplier cancelled) {
+        int len = width * height;
+        float[] lumBuf = pool.ensureLum(len);
+        for (int i = 0; i < len; i++) {
+            int p = src[i];
+            lumBuf[i] = Color.alpha(p) == 0 ? 0f : luminance(p) / 255f;
+        }
+        float[] lv = lightVector(lightAngle);
+        float lx = -lv[0] * 0.75f, ly = -lv[1] * 0.75f, lz = 0.66f;
+        float nlenL = (float) Math.sqrt(lx * lx + ly * ly + lz * lz);
+        lx /= nlenL; ly /= nlenL; lz /= nlenL;
+        float hx = lx, hy = ly, hz = lz + 1f;
+        float hlen = (float) Math.sqrt(hx * hx + hy * hy + hz * hz);
+        hx /= hlen; hy /= hlen; hz /= hlen;
+
+        int cHi = withAlpha(fgCustomColor, 255);
+        int cLo = withAlpha(fgSecondaryColor, 255);
+        int stop0 = mixRgb(cLo, 0xFF140C04, 0.42f, 255);
+        int stop1 = cLo;
+        int stop2 = mixRgb(cLo, cHi, 0.56f, 255);
+        int stop3 = cHi;
+        int stop4 = mixRgb(cHi, 0xFFFFFBEA, 0.74f, 255);
+
+        int blurStep = Math.max(2, Math.round(Math.min(width, height) * 0.022f));
+        float reliefGain = 1.6f + 1.4f * (limit(fgTint, 0, 100) / 100f);
+
+        for (int y = 0, idx = 0; y < height; y++) {
+            if (isCancelled(cancelled, y)) return false;
+            int ym = Math.max(0, y - 1) * width;
+            int yp = Math.min(height - 1, y + 1) * width;
+            int ybM = Math.max(0, y - blurStep) * width;
+            int ybP = Math.min(height - 1, y + blurStep) * width;
+            float nyNorm = y / (float) Math.max(1, height - 1);
+            for (int x = 0; x < width; x++, idx++) {
+                int pixel = src[idx];
+                int alpha = Color.alpha(pixel);
+                if (alpha == 0) {
+                    dst[idx] = 0;
+                    continue;
+                }
+                int xm = Math.max(0, x - 1);
+                int xp = Math.min(width - 1, x + 1);
+                int xbM = Math.max(0, x - blurStep);
+                int xbP = Math.min(width - 1, x + blurStep);
+
+                float aX0 = Color.alpha(src[y * width + xm]) / 255f;
+                float aX1 = Color.alpha(src[y * width + xp]) / 255f;
+                float aY0 = Color.alpha(src[ym + x]) / 255f;
+                float aY1 = Color.alpha(src[yp + x]) / 255f;
+
+                float lum = lumBuf[idx];
+                float hX0 = aX0 * 0.58f + lumBuf[y * width + xm] * aX0 * 0.42f;
+                float hX1 = aX1 * 0.58f + lumBuf[y * width + xp] * aX1 * 0.42f;
+                float hY0 = aY0 * 0.58f + lumBuf[ym + x] * aY0 * 0.42f;
+                float hY1 = aY1 * 0.58f + lumBuf[yp + x] * aY1 * 0.42f;
+
+                float nx = -(hX1 - hX0) * reliefGain;
+                float ny = -(hY1 - hY0) * reliefGain;
+                float nz = 1f;
+                float nLen = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+                nx /= nLen; ny /= nLen; nz /= nLen;
+
+                float diff = Math.max(0f, Math.min(1f, nx * lx + ny * ly + nz * lz));
+                float specBase = Math.max(0f, Math.min(1f, nx * hx + ny * hy + nz * hz));
+                float spec = specBase * specBase;
+                spec = spec * spec;
+                spec = spec * spec * spec;
+
+                float nxNorm = x / (float) Math.max(1, width - 1);
+                float diag = Math.max(0f, Math.min(1f, (nxNorm * 0.62f + nyNorm * 0.38f - 0.12f) / 0.76f));
+                float aniso = 0.50f + 0.34f * (float) Math.cos((diag - 0.28f) * Math.PI * 2.1);
+
+                float localAvg = (lumBuf[ybM + x] + lumBuf[ybP + x] + lumBuf[y * width + xbM] + lumBuf[y * width + xbP]) * 0.25f;
+                float chr = chroma(pixel) / 255f;
+                float darkAccent = (1f - smoothStep(0.28f, 0.72f, lum)) * (0.55f + 0.45f * chr);
+                float detail = Math.max(0f, Math.min(1f, lum + (lum - localAvg) * 0.92f - darkAccent * 0.30f));
+
+                float tone = Math.max(0f, Math.min(1f, 0.12f + 0.38f * detail + 0.25f * diff + 0.24f * aniso + 0.38f * spec));
+                int metal;
+                if (tone < 0.22f) {
+                    metal = mixRgb(stop0, stop1, tone / 0.22f, alpha);
+                } else if (tone < 0.50f) {
+                    metal = mixRgb(stop1, stop2, (tone - 0.22f) / 0.28f, alpha);
+                } else if (tone < 0.80f) {
+                    metal = mixRgb(stop2, stop3, (tone - 0.50f) / 0.30f, alpha);
+                } else {
+                    metal = mixRgb(stop3, stop4, (tone - 0.80f) / 0.20f, alpha);
+                }
+                dst[idx] = metal;
+            }
+        }
+        return true;
+    }
+
+    private static boolean applyDebossedPixels(int[] src, int[] dst, int width, int height,
+                                               int lightAngle, int fgTint, BooleanSupplier cancelled) {
+        float[] lv = lightVector(lightAngle);
+        int dx = Math.round(lv[0]);
+        int dy = Math.round(lv[1]);
+        if (dx == 0 && dy == 0) {
+            dx = -1;
+            dy = -1;
+        }
+        float strength = 0.45f + 0.55f * (limit(fgTint, 0, 100) / 100f);
+        for (int y = 0, idx = 0; y < height; y++) {
+            if (isCancelled(cancelled, y)) return false;
+            int yUp = limit(y + dy, 0, height - 1) * width;
+            int yDn = limit(y - dy, 0, height - 1) * width;
+            for (int x = 0; x < width; x++, idx++) {
+                int pixel = src[idx];
+                int alpha = Color.alpha(pixel);
+                if (alpha == 0) {
+                    dst[idx] = 0;
+                    continue;
+                }
+                int r = Color.red(pixel), g = Color.green(pixel), b = Color.blue(pixel);
+                float lum = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+                float chr = Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
+                float anchor = smoothStep(160f, 225f, lum) * smoothStep(55f, 130f, chr);
+                float mean = (r + g + b) / 3f;
+                float rf = (mean + (r - mean) * (1f + 0.14f * anchor)) * (1f - 0.10f * anchor);
+                float gf = (mean + (g - mean) * (1f + 0.14f * anchor)) * (1f - 0.10f * anchor);
+                float bf = (mean + (b - mean) * (1f + 0.14f * anchor)) * (1f - 0.10f * anchor);
+
+                int xUp = limit(x + dx, 0, width - 1);
+                int xDn = limit(x - dx, 0, width - 1);
+                int aUp = Color.alpha(src[yUp + xUp]);
+                int aDn = Color.alpha(src[yDn + xDn]);
+                if (aUp < 40 && aDn >= 40) {
+                    // Inner top edge shadowed slightly (debossed into porcelain/cream plate)
+                    float s = 0.16f * strength;
+                    rf = rf * (1f - s) + 38f * s;
+                    gf = gf * (1f - s) + 34f * s;
+                    bf = bf * (1f - s) + 28f * s;
+                } else if (aDn < 40 && aUp >= 40) {
+                    // Inner bottom edge softly lifted
+                    float s = 0.12f * strength;
+                    rf = rf + (255f - rf) * s;
+                    gf = gf + (255f - gf) * s;
+                    bf = bf + (255f - bf) * s;
+                }
+                dst[idx] = Color.argb(alpha, limit(Math.round(rf), 0, 255),
+                        limit(Math.round(gf), 0, 255), limit(Math.round(bf), 0, 255));
+            }
+        }
+        return true;
+    }
+
+    private static boolean applyPhosphorPixels(int[] src, int[] dst, int width, int height,
+                                               SourceAnalysis analysis, int fgTint, BooleanSupplier cancelled) {
+        if (analysis.darkClass != DARK_FG_NONE) {
+            if (!liftDarkPixels(src, dst, width * height, analysis, cancelled)) return false;
+        } else {
+            System.arraycopy(src, 0, dst, 0, width * height);
+        }
+        int pitch = Math.max(2, Math.round(height / 36f));
+        float depth = 0.06f + 0.12f * (limit(fgTint, 0, 100) / 100f);
+        for (int y = 0, idx = 0; y < height; y++) {
+            if (isCancelled(cancelled, y)) return false;
+            float wave = 0.5f + 0.5f * (float) Math.cos((y % pitch) * (2.0 * Math.PI / pitch));
+            float scanMul = (1f - depth) + depth * wave;
+            for (int x = 0; x < width; x++, idx++) {
+                int pixel = dst[idx];
+                int alpha = Color.alpha(pixel);
+                if (alpha == 0) continue;
+                int r = Color.red(pixel), g = Color.green(pixel), b = Color.blue(pixel);
+                float mean = (r + g + b) / 3f;
+                float rf = (mean + (r - mean) * 1.16f + 10f) * scanMul;
+                float gf = (mean + (g - mean) * 1.16f + 10f) * scanMul;
+                float bf = (mean + (b - mean) * 1.16f + 10f) * scanMul;
+                dst[idx] = Color.argb(alpha, limit(Math.round(rf), 0, 255),
+                        limit(Math.round(gf), 0, 255), limit(Math.round(bf), 0, 255));
+            }
         }
         return true;
     }
