@@ -3,7 +3,7 @@
 Android 8.0 及以上，图标与导出可离线使用，无需 Root。桌面需支持第三方图标包。吐司方物将每枚图标打造成统一超椭圆（圆角约 24%）的精致微缩实物与包装，严格正视、柔和左上棚拍光、真实克制材质、零外部投影与零文字。可与吐司拟物、吐司方糖、吐司像素、吐司轻拟物、吐司玻璃同时安装。
 
 <!-- toast:begin -->
-1.0.6 · 已适配 5,996 枚图标（常用 T1 160/160） · 覆盖 7,367 个包名 · 邮件按需适配
+1.0.7 · 已适配 6,184 枚图标（常用 T1 160/160） · 覆盖 7,555 个包名 · 邮件按需适配
 <!-- toast:end -->
 
 [吐司拟物](https://github.com/Brhiza/tusi-icons/tree/pack/toast) · [吐司方糖](https://github.com/Brhiza/tusi-icons/tree/pack/sugar) · [吐司像素](https://github.com/Brhiza/tusi-icons/tree/pack/voxel) · [吐司轻拟物](https://github.com/Brhiza/tusi-icons/tree/pack/light) · [吐司玻璃](https://github.com/Brhiza/tusi-icons/tree/pack/glass) · [吐司方物](https://github.com/Brhiza/tusi-icons/tree/pack/fangwu) · [图标包下载](https://tusi.cc/download)
