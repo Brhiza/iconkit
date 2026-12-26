@@ -50,6 +50,8 @@ final class ThemeVendorRules {
         {"com.miui.password", "com.miui.passwords"},
         {"com.miui.securitycenter", "com.miui.securitycenter.Main"},
         {"com.miui.miservice", "com.mi.misupport"},
+        {"com.android.calendar", "com.xiaomi.calendar"},
+        {"com.xiaomi.calendar", "com.android.calendar"},
     };
     static final SystemFallback[] HYPEROS_FALLBACKS = new SystemFallback[]{
         new SystemFallback("status_bar_toggle_lock", "icon8ac90cfc", true),
@@ -71,12 +73,43 @@ final class ThemeVendorRules {
         new SystemFallback("com.xiaomi.mirror", "toast_moto_connect", false),
     };
 
-    static final String[] HUAWEI_HONOR_PREFIXES = new String[]{
-        "com.huawei.", "com.hihonor.", "com.honor.", "com.android."
+    static final String[] HUAWEI_PREFIXES = new String[]{
+        "com.huawei.", "com.android."
     };
-    static final String[] HUAWEI_HONOR_EXACT = new String[]{"com.example.android.notepad"};
-    static final String[][] HUAWEI_HONOR_ALIASES = new String[][]{
+    static final String[] HUAWEI_EXACT = new String[]{
+        "com.example.android.notepad"
+    };
+    static final String[][] HUAWEI_ALIASES = new String[][]{
         {"com.android.contacts", "com.huawei.contacts"},
+        {"com.huawei.himovie", "com.huawei.himovie.overseas"},
+        {"com.huawei.gamebox", "com.huawei.gamecenter"},
+        {"com.huawei.hwireader", "com.huawei.hwread.dz"},
+        {"com.huawei.hwireader", "com.huawei.hwread.al"},
+        {"com.huawei.hwireader", "com.huawei.hwread.dznew"},
+        {"com.huawei.hwsearch", "com.huawei.search"},
+        {"com.huawei.mirror", "com.android.hwmirror"},
+        {"com.huawei.gamebox", "com.huawei.gamebox.global"},
+    };
+    static final SystemFallback[] HUAWEI_FALLBACKS = new SystemFallback[]{
+        new SystemFallback("com.huawei.hinote", "icon10af872e", false),
+        new SystemFallback("com.huawei.hwsearch", "iconf42174db", false),
+        new SystemFallback("com.huawei.health", "icon9722ce79", false),
+        new SystemFallback("com.huawei.gameassistant", "iconfe909574", false),
+        new SystemFallback("com.huawei.hwireader", "icon51cde75c", false),
+        new SystemFallback("com.huawei.gamebox", "iconfe909574", false),
+        new SystemFallback("com.huawei.ar.measure", "icon9c1e1240", false),
+        new SystemFallback("com.huawei.hicloud", "icon891a20f7", false),
+        new SystemFallback("com.huawei.KoBackup", "app_databackup_foss", false),
+        new SystemFallback("com.huawei.gamebox.global", "iconfe909574", false),
+    };
+
+    static final String[] HONOR_PREFIXES = new String[]{
+        "com.hihonor.", "com.honor.", "com.android."
+    };
+    static final String[] HONOR_EXACT = new String[]{
+        "com.example.android.notepad"
+    };
+    static final String[][] HONOR_ALIASES = new String[][]{
         {"com.android.contacts", "com.hihonor.contacts"},
         {"com.huawei.contacts", "com.hihonor.contacts"},
         {"com.huawei.browser", "com.honor.browser"},
@@ -87,14 +120,8 @@ final class ThemeVendorRules {
         {"com.hihonor.android.totemweather", "com.hihonor.android.totemweatherapp"},
         {"com.huawei.android.totemweather", "com.hihonor.android.totemweatherapp"},
         {"com.huawei.himovie", "com.hihonor.video"},
-        {"com.huawei.himovie", "com.huawei.himovie.overseas"},
         {"com.huawei.music", "com.hihonor.music"},
-        {"com.huawei.gamebox", "com.huawei.gamecenter"},
-        {"com.huawei.hwireader", "com.huawei.hwread.dz"},
-        {"com.huawei.hwireader", "com.huawei.hwread.al"},
-        {"com.huawei.hwireader", "com.huawei.hwread.dznew"},
         {"com.huawei.hwireader", "com.hihonor.dz.reader"},
-        {"com.huawei.hwsearch", "com.huawei.search"},
         {"com.huawei.hwsearch", "com.hihonor.search"},
         {"com.huawei.mirror", "com.android.hwmirror"},
         {"com.hihonor.mirror", "com.android.hwmirror"},
@@ -103,30 +130,30 @@ final class ThemeVendorRules {
         {"com.huawei.fans", "com.honor.club"},
         {"com.huawei.ar.measure", "com.hihonor.ar.measure"},
         {"com.huawei.hicloud", "com.hihonor.hncloud"},
-        {"com.huawei.gamebox", "com.huawei.gamebox.global"},
         {"com.huawei.KoBackup", "com.hihonor.KoBackup"},
         {"com.huawei.tips", "com.hihonor.tips"},
+        {"com.huawei.himovie", "com.hihonor.hnvideoplayer"},
+        {"com.huawei.music", "com.hihonor.hnmusicplayer"},
+        {"com.android.mms", "com.hihonor.mms"},
+        {"com.huawei.camera", "com.hihonor.camera"},
+        {"com.hihonor.camera", "com.honor.camera"},
+        {"com.huawei.calendar", "com.hihonor.calendar"},
+        {"com.android.calendar", "com.hihonor.calendar"},
+        {"com.huawei.deskclock", "com.hihonor.deskclock"},
+        {"com.android.deskclock", "com.hihonor.deskclock"},
+        {"com.huawei.calculator", "com.hihonor.calculator"},
+        {"com.huawei.photos", "com.hihonor.photos"},
     };
-    static final SystemFallback[] HUAWEI_HONOR_FALLBACKS = new SystemFallback[]{
+    static final SystemFallback[] HONOR_FALLBACKS = new SystemFallback[]{
         new SystemFallback("com.hihonor.email", "iconbd864817", false),
-        new SystemFallback("com.huawei.hinote", "icon10af872e", false),
-        new SystemFallback("com.huawei.hwsearch", "iconf42174db", false),
         new SystemFallback("com.hihonor.search", "iconf42174db", false),
         new SystemFallback("com.hihonor.wallet", "icon8af3ce61", false),
-        new SystemFallback("com.huawei.health", "icon9722ce79", false),
-        new SystemFallback("com.huawei.gameassistant", "iconfe909574", false),
-        new SystemFallback("com.huawei.hwireader", "icon51cde75c", false),
         new SystemFallback("com.hihonor.video", "iconb516c70f", false),
         new SystemFallback("com.hihonor.music", "iconeb4af34d", false),
-        new SystemFallback("com.huawei.gamebox", "iconfe909574", false),
         new SystemFallback("com.hihonor.gamecenter", "iconfe909574", false),
-        new SystemFallback("com.huawei.ar.measure", "icon9c1e1240", false),
         new SystemFallback("com.hihonor.ar.measure", "icon9c1e1240", false),
         new SystemFallback("com.hihonor.hncloud", "icon891a20f7", false),
-        new SystemFallback("com.huawei.hicloud", "icon891a20f7", false),
-        new SystemFallback("com.huawei.KoBackup", "app_databackup_foss", false),
         new SystemFallback("com.hihonor.KoBackup", "app_databackup_foss", false),
-        new SystemFallback("com.huawei.gamebox.global", "iconfe909574", false),
     };
 
     static final String[] VIVO_PREFIXES = new String[]{
@@ -147,6 +174,7 @@ final class ThemeVendorRules {
         {"com.android.camera", "com.android.camera.packet.CameraPacketActivity"},
         {"com.android.camera", "com.android.camera.packet.CameraPacketShortcutActivity"},
         {"com.android.camera", "com.vivo.alphacamera"},
+        {"com.vivo.weather", "com.vivo.weather.WeatherMain"},
     };
     static final SystemFallback[] VIVO_FALLBACKS = new SystemFallback[]{
         new SystemFallback("com.android.camera.packet.CameraPacketActivity", "toast_vivo_camera_unlock", false),
@@ -181,6 +209,10 @@ final class ThemeVendorRules {
         {"com.android.dialer", "com.android.phone"},
         {"com.android.contacts", "com.android.providers.contacts"},
         {"com.coloros.calendar", "com.android.providers.calendar"},
+        {"com.coloros.calendar", "com.oplus.calendar"},
+        {"com.coloros.calendar", "com.oneplus.calendar"},
+        {"com.coloros.weather2", "net.oneplus.weather"},
+        {"com.coloros.alarmclock", "com.oneplus.deskclock"},
     };
     static final SystemFallback[] COLOROS_FALLBACKS = new SystemFallback[]{
         new SystemFallback("com.android.contacts", "icon051c2cc1", false),
@@ -207,8 +239,8 @@ final class ThemeVendorRules {
         switch (format) {
             case MTZ:
             case MAGISK: return "hyperos";
-            case HWT:
-            case HNT: return "huawei_honor";
+            case HWT: return "huawei";
+            case HNT: return "honor";
             case ITZ:
             case ITZ_COMPAT:
             case MAGISK_VIVO: return "vivo";
@@ -220,7 +252,8 @@ final class ThemeVendorRules {
     static String[][] aliases(ThemeArchive.Format format) {
         String k = vendorKey(format);
         if ("hyperos".equals(k)) return HYPEROS_ALIASES;
-        if ("huawei_honor".equals(k)) return HUAWEI_HONOR_ALIASES;
+        if ("huawei".equals(k)) return HUAWEI_ALIASES;
+        if ("honor".equals(k)) return HONOR_ALIASES;
         if ("vivo".equals(k)) return VIVO_ALIASES;
         if ("coloros".equals(k)) return COLOROS_ALIASES;
         return null;
@@ -229,7 +262,8 @@ final class ThemeVendorRules {
     static SystemFallback[] fallbacks(ThemeArchive.Format format) {
         String k = vendorKey(format);
         if ("hyperos".equals(k)) return HYPEROS_FALLBACKS;
-        if ("huawei_honor".equals(k)) return HUAWEI_HONOR_FALLBACKS;
+        if ("huawei".equals(k)) return HUAWEI_FALLBACKS;
+        if ("honor".equals(k)) return HONOR_FALLBACKS;
         if ("vivo".equals(k)) return VIVO_FALLBACKS;
         if ("coloros".equals(k)) return COLOROS_FALLBACKS;
         return null;
@@ -241,7 +275,8 @@ final class ThemeVendorRules {
         String[] prefixes;
         String[] exact;
         if ("hyperos".equals(k)) { prefixes = HYPEROS_PREFIXES; exact = HYPEROS_EXACT; }
-        else if ("huawei_honor".equals(k)) { prefixes = HUAWEI_HONOR_PREFIXES; exact = HUAWEI_HONOR_EXACT; }
+        else if ("huawei".equals(k)) { prefixes = HUAWEI_PREFIXES; exact = HUAWEI_EXACT; }
+        else if ("honor".equals(k)) { prefixes = HONOR_PREFIXES; exact = HONOR_EXACT; }
         else if ("vivo".equals(k)) { prefixes = VIVO_PREFIXES; exact = VIVO_EXACT; }
         else if ("coloros".equals(k)) { prefixes = COLOROS_PREFIXES; exact = COLOROS_EXACT; }
         else return false;

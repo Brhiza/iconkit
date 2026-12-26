@@ -21,8 +21,10 @@ REQUIRED_FILES: dict[str, tuple[str, ...]] = {
 def vendor_key(fmt: str, vivo_style=None) -> str | None:
     if fmt == "mtz" or (fmt == "magisk" and vivo_style is not True):
         return "hyperos"
-    if fmt in ("hwt", "hnt"):
-        return "huawei_honor"
+    if fmt == "hwt":
+        return "huawei"
+    if fmt == "hnt":
+        return "honor"
     if fmt in ("itz", "itz_compat") or (fmt == "magisk" and vivo_style is True) or fmt == "magisk_vivo":
         return "vivo"
     if fmt == "theme":
