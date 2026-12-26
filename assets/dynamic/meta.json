@@ -3,7 +3,7 @@
   "calendarWeekdayColor": "#FFD93829",
   "calendarShadowColor": "#00000000",
   "weatherTextColor": "#FF2C2623",
-  "calendarUseBg": false,
+  "calendarUseBg": true,
   "calendarDateX": 0.5,
   "calendarDateY": 0.57,
   "calendarDateSize": 0.35,
