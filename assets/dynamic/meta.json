@@ -1,0 +1,22 @@
+{
+  "calendarDateColor": "#FFFFFFFF",
+  "calendarWeekdayColor": "#FFFF3B30",
+  "calendarShadowColor": "#00000000",
+  "weatherTextColor": "#FFFFFFFF",
+  "calendarUseBg": true,
+  "calendarDateX": 0.5,
+  "calendarDateY": 0.575,
+  "calendarDateSize": 0.384,
+  "calendarDateRotate": 0.0,
+  "calendarDateStrokeColor": "#00000000",
+  "calendarDateStrokeWidth": 0.0,
+  "calendarDateShadowColor": "#00000000",
+  "calendarDateShadowDy": 0.0,
+  "calendarAntiAlias": true,
+  "weatherTextSize": 0.14,
+  "weatherPillY": 0.835,
+  "weatherPillFill": "#DC1C2636",
+  "weatherPillBorder": "#66FFFFFF",
+  "weatherPillBorderWidth": 1.0,
+  "weatherPillRadius": 18.0
+}
