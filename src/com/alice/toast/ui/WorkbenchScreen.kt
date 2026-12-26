@@ -220,7 +220,7 @@ private fun WorkbenchMasterPane(
                         .fillMaxWidth()
                         .height(48.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     ToastIconImage(
                         loader = state.iconLoader,
@@ -228,30 +228,30 @@ private fun WorkbenchMasterPane(
                         tone = null,
                         size = 28.dp,
                     )
-                    Row(
+                    Column(
                         modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.Center,
                     ) {
                         OrangeText(
                             text = Product.NAME,
-                            fontSize = 18.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
+                            lineHeight = 19.sp,
                             color = colors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
                         )
-                        Spacer(Modifier.width(4.dp))
                         Row(
                             modifier = Modifier
-                                .clip(G2RoundedCornerShape(8.dp))
+                                .clip(G2RoundedCornerShape(6.dp))
                                 .clickable { state.openAbout() }
-                                .padding(horizontal = 5.dp, vertical = 3.dp),
+                                .padding(end = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             OrangeText(
                                 text = "v${state.versionName}",
-                                fontSize = 11.sp,
+                                fontSize = 10.5.sp,
+                                lineHeight = 12.sp,
                                 color = colors.textTertiary,
                                 maxLines = 1,
                             )
@@ -268,13 +268,32 @@ private fun WorkbenchMasterPane(
                     }
 
                     OrangeButton(
+                        onClick = { state.showSponsorSheet = true },
+                        style = OrangeButtonStyle.Secondary,
+                        minHeight = 32.dp,
+                        cornerRadius = 10.dp,
+                        containerColor = colors.primary.copy(alpha = 0.12f),
+                        contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp),
+                    ) {
+                        ToastHeartIcon(filled = true, size = 13.dp, tint = colors.primary)
+                        Spacer(Modifier.width(3.dp))
+                        OrangeText(
+                            text = "赞赏",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.primary,
+                            maxLines = 1,
+                        )
+                    }
+
+                    OrangeButton(
                         onClick = { state.openFeedback(redrawOnly = false) },
                         enabled = !state.exportBusy,
                         style = OrangeButtonStyle.Secondary,
                         minHeight = 32.dp,
                         cornerRadius = 10.dp,
                         containerColor = if (feedbackBadge > 0) colors.primary.copy(alpha = 0.12f) else colors.buttonGrayFill,
-                        contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                     ) {
                         ToastFeedbackIcon(
                             size = 15.dp,
@@ -301,7 +320,7 @@ private fun WorkbenchMasterPane(
                                 searchOpen = true
                             }
                         },
-                        size = 34.dp,
+                        size = 32.dp,
                         selected = searchOpen,
                         useGlass = false,
                     ) {
@@ -314,7 +333,7 @@ private fun WorkbenchMasterPane(
 
                     OrangeIconButton(
                         onClick = { state.openAbout() },
-                        size = 34.dp,
+                        size = 32.dp,
                         useGlass = false,
                     ) {
                         ToastInfoIcon(size = 16.dp, tint = colors.textPrimary)

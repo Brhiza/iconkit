@@ -140,10 +140,17 @@ final class ThemeVendorRules {
         {"com.android.VideoPlayer", "com.vivo.video"},
         {"com.vivo.space", "com.vivo.tips"},
         {"com.android.dialer", "com.android.dialer.BBKTwelveKeyDialer"},
+        {"com.android.dialer", "com.android.dialer.TwelveKeyDialer"},
+        {"com.android.dialer", "com.android.contacts.TwelveKeyDialer"},
         {"com.android.dialer.DialtactsActivity", "com.android.dialer.BBKTwelveKeyDialer"},
         {"com.bbk.cloud", "com.vivo.cloud"},
+        {"com.android.camera", "com.android.camera.packet.CameraPacketActivity"},
+        {"com.android.camera", "com.android.camera.packet.CameraPacketShortcutActivity"},
+        {"com.android.camera", "com.vivo.alphacamera"},
     };
     static final SystemFallback[] VIVO_FALLBACKS = new SystemFallback[]{
+        new SystemFallback("com.android.camera.packet.CameraPacketActivity", "toast_vivo_camera_unlock", false),
+        new SystemFallback("com.android.camera.packet.CameraPacketShortcutActivity", "toast_vivo_camera_unlock", false),
         new SystemFallback("com.vivo.globalsearch", "iconf42174db", false),
         new SystemFallback("com.vivo.gamespace", "iconfe909574", false),
         new SystemFallback("com.bbk.calculator", "icon3c302a2d", false),
