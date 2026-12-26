@@ -35,6 +35,7 @@ final class IconBackdrop {
     static final int STYLE_CRT = 17;
     static final int STYLE_STAMP = 18;
     static final int STYLE_PRISM = 19;
+    static final int STYLE_IMAGE_PLATE = 20;
 
     static final int GLASS_TINT_CLEAR = 0;
     static final int GLASS_TINT_ICE = 1;
@@ -67,11 +68,23 @@ final class IconBackdrop {
     static final int TEXTURE_SCANLINES = 7;
     static final int TEXTURE_SUNBURST = 8;
 
-    static final int MAX_PLATE_VARIANT = 7, DEFAULT_PLATE_VARIANT = 0;
+    static final int MAX_PLATE_VARIANT = 63, DEFAULT_PLATE_VARIANT = 0;
     static final int DEFAULT_PLATE_DEPTH = 50;
 
+    static final int OVERLAY_NONE = 0;
+    static final int OVERLAY_RAINDROPS = 1;
+    static final int OVERLAY_GOLD_FLAKES = 2;
+    static final int OVERLAY_FROST_RIM = 3;
+    static final int OVERLAY_VINTAGE_FILM = 4;
+    static final int OVERLAY_RESIN_DOME = 5;
+    static final int OVERLAY_GOLD_FRAME = 6;
+    static final int OVERLAY_POSTMARK = 7;
+    static final int OVERLAY_HOLO_FOIL = 8;
+    static final int MAX_PLATE_OVERLAY = OVERLAY_HOLO_FOIL;
+    static final int DEFAULT_OVERLAY_STRENGTH = 72;
+
     static final int MIN_CORNER = 0, MAX_CORNER = 50, DEFAULT_CORNER = 26;
-    static final int MIN_ICON_SCALE = 52, MAX_ICON_SCALE = 86, DEFAULT_ICON_SCALE = 68;
+    static final int MIN_ICON_SCALE = 42, MAX_ICON_SCALE = 86, DEFAULT_ICON_SCALE = 68;
     static final int MIN_INSET = 0, MAX_INSET = 14, DEFAULT_INSET = 6;
 
     static final IconBackdrop NONE = new IconBackdrop(STYLE_NONE, DEFAULT_CORNER, DEFAULT_ICON_SCALE, DEFAULT_INSET, false, false);
@@ -243,13 +256,282 @@ final class IconBackdrop {
             30, 62, 46, 50, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 48, 68, 56,
             TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 0, 58);
 
+    // 12 specially-tuned AI material plate presets (STYLE_IMAGE_PLATE = 20)
+    static final IconBackdrop PLATE_WOOL_FELT = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 66, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            92, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 0, 50, "");
+    static final IconBackdrop PLATE_WOOL_TINTED = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 66, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_BRAND, 82, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            82, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 0, 50, "");
+    static final IconBackdrop PLATE_JADE_WHITE = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 66, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            92, 0, 0, 40, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 52,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 1, 50, "");
+    static final IconBackdrop PLATE_JADE_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 64, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            92, 0, 0, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 24,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 1, 50, "");
+    static final IconBackdrop PLATE_RESIN_FLOWER = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 58, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            94, 0, 0, 38, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 76,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 2, 50, "");
+    static final IconBackdrop PLATE_STONEWARE = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 66, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            88, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 22,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 3, 50, "");
+    static final IconBackdrop PLATE_LEATHER_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 60, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 0, 0, 62, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 16,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 4, 50, "");
+    static final IconBackdrop PLATE_LEATHER_EMBOSS = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 60, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 0, 0, 62, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 10,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 4, 50, "");
+    static final IconBackdrop PLATE_CARBON_TITANIUM = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 66, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 0, 0, 64, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 24, 0, 26,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 5, 50, "");
+    static final IconBackdrop PLATE_CARBON_NEON = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 66, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 0, 0, 64, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 68, 0, 18,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 5, 50, "");
+    static final IconBackdrop PLATE_VINYL_RECORD = new IconBackdrop(STYLE_IMAGE_PLATE, 50, 52, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 0, 0, 60, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 30, 0, 32,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 6, 58, "");
+    static final IconBackdrop PLATE_WALNUT_BRASS = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 64, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            24, 0, 0, 58, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 18,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 7, 50, "");
+
+    // 6 festive red material presets (STYLE_IMAGE_PLATE = 20, variants 8..11)
+    static final IconBackdrop PLATE_CINNABAR_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 58, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            14, 0, 0, 62, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 32,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 8, 50, "");
+    static final IconBackdrop PLATE_CINNABAR_IVORY = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 58, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            14, 0, 0, 60, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 28,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 8, 50, "");
+    static final IconBackdrop PLATE_BROCADE_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 54, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 0, 0, 58, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 12,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 9, 50, "");
+    static final IconBackdrop PLATE_AGATE_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 64, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            24, 0, 0, 56, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 42,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 10, 50, "");
+    static final IconBackdrop PLATE_XUAN_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 64, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            22, 0, 0, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 8,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 11, 50, "");
+    static final IconBackdrop PLATE_XUAN_PAPERCUT = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 64, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            22, 0, 0, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 11, 50, "");
+
+    // 12 jewel, porcelain & tactile expansion presets (STYLE_IMAGE_PLATE = 20, variants 12..19)
+    static final IconBackdrop PLATE_MOTHER_OF_PEARL_SILVER = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 56, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            8, 0, 0, 62, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 30,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 12, 50, "");
+    static final IconBackdrop PLATE_MOTHER_OF_PEARL_NEON = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 56, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            8, 0, 0, 62, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 72, 0, 26,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 12, 50, "");
+    static final IconBackdrop PLATE_PORCELAIN_BLUE = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 52, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            92, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 34,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 13, 50, "");
+    static final IconBackdrop PLATE_PORCELAIN_COLOR = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 52, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            92, 0, 0, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 28,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 13, 50, "");
+    static final IconBackdrop PLATE_EMERALD_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 64, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            26, 0, 0, 56, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 44,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 14, 50, "");
+    static final IconBackdrop PLATE_LAPIS_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 62, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            16, 0, 0, 60, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 22,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 15, 50, "");
+    static final IconBackdrop PLATE_DENIM_WHITE = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 56, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            20, 0, 0, 54, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 16, 50, "");
+    static final IconBackdrop PLATE_DENIM_COLOR = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 56, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            20, 0, 0, 52, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 16, 50, "");
+    static final IconBackdrop PLATE_FROSTED_ICE = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 62, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            82, 0, 0, 50, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 42,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 17, 50, "");
+    static final IconBackdrop PLATE_HAMMERED_COPPER = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 62, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            28, 0, 0, 64, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 24,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 18, 50, "");
+    static final IconBackdrop PLATE_ROSE_QUARTZ_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 60, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            74, 0, 0, 60, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 16,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 19, 50, "");
+    static final IconBackdrop PLATE_ROSE_QUARTZ_COLOR = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 62, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            74, 0, 0, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 14,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 19, 50, "");
+
+    // 6 shaped plate presets (variants 20..23) + 4 three-layer sandwich showcase presets
+    static final IconBackdrop PLATE_WAX_SEAL_GOLD = new IconBackdrop(STYLE_IMAGE_PLATE, 50, 52, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            16, 0, 0, 62, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 18,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 20, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_WAX_SEAL_IVORY = new IconBackdrop(STYLE_IMAGE_PLATE, 50, 52, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            16, 0, 0, 60, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 12,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 20, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_OCTAGON_JADE = new IconBackdrop(STYLE_IMAGE_PLATE, 18, 56, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            84, 0, 0, 52, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 22,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 21, 50, "", OVERLAY_RESIN_DOME, 38);
+    static final IconBackdrop PLATE_CLOUD_SILICONE = new IconBackdrop(STYLE_IMAGE_PLATE, 32, 56, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            88, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 22, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_CLOUD_TINTED = new IconBackdrop(STYLE_IMAGE_PLATE, 32, 56, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_BRAND, 82, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            80, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 22, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_VINTAGE_TICKET = new IconBackdrop(STYLE_IMAGE_PLATE, 14, 45, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            88, 0, 0, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 23, 50, "", OVERLAY_POSTMARK, 78);
+    static final IconBackdrop PLATE_CARBON_RAINDROPS = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 64, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 0, 0, 64, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 48, 0, 12,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 5, 50, "", OVERLAY_RAINDROPS, 92);
+    static final IconBackdrop PLATE_MOP_GOLD_FLAKES = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 56, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            8, 0, 0, 62, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 20,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 12, 50, "", OVERLAY_GOLD_FLAKES, 92);
+    static final IconBackdrop PLATE_LAPIS_FROST = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 60, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            16, 0, 0, 60, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 14,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 15, 50, "", OVERLAY_FROST_RIM, 92);
+    static final IconBackdrop PLATE_CARBON_HOLO = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 64, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            18, 0, 0, 64, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 16, 0, 18,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 5, 50, "", OVERLAY_HOLO_FOIL, 48);
+
+    // Wave 3: 12 geek hardware & cozy/shaped presets (variants 24..31)
+    static final IconBackdrop PLATE_PCB_CYBER = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 58, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            16, 0, 0, 58, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 58, 0, 22,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 24, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_PCB_TITANIUM = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 58, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            16, 0, 0, 64, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 18, 0, 26,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 24, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_CAMERA_LENS = new IconBackdrop(STYLE_IMAGE_PLATE, 50, 50, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            10, 0, 0, 60, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 28, 0, 52,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 25, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_CAMERA_SILVER = new IconBackdrop(STYLE_IMAGE_PLATE, 50, 50, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            10, 0, 0, 62, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 50,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 25, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_ANODIZED_ALU = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 58, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            86, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 20,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 26, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_BRICK_TINTED = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 46, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_BRAND, 86, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            82, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 16,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 27, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_BISCUIT_COCOA = new IconBackdrop(STYLE_IMAGE_PLATE, 22, 52, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            88, 0, 0, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 28, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_BISCUIT_ICING = new IconBackdrop(STYLE_IMAGE_PLATE, 22, 52, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            72, 0, 0, 68, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 28, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_TERRAZZO = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 54, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            92, 0, 0, 42, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 29, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_BAMBOO_WEAVE = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 54, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            90, 0, 0, 36, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 30, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_CAT_EAR_PINK = new IconBackdrop(STYLE_IMAGE_PLATE, 28, 54, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            88, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 28,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 31, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_CAT_EAR_TINTED = new IconBackdrop(STYLE_IMAGE_PLATE, 28, 54, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_BRAND, 86, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            82, 0, 0, 58, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 28,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 31, 50, "", OVERLAY_NONE, 0);
+
+    // Wave 4: 12 pack-themed backplates (variants 32..43: line / sticker / mac84)
+    static final IconBackdrop PLATE_BLUEPRINT_GRID = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 58, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            16, 0, 0, 54, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 28, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 32, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_NEON_BRICK = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 58, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            14, 0, 0, 60, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 56, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 33, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_CHALK_SLATE = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 56, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            20, 0, 0, 50, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 14, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 34, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_OSCILLOSCOPE_CRT = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 54, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            10, 0, 0, 58, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 48, 0, 28,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 35, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_GRID_NOTEBOOK = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 64, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            92, 0, 0, 38, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 36, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_CORK_BOARD = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 62, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            76, 0, 0, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 37, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_KRAFT_JOURNAL = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 62, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            78, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 38, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_SUITCASE_RIBBED = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 62, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            82, 0, 0, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 18,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 39, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_FLOPPY_DISK = new IconBackdrop(STYLE_IMAGE_PLATE, 10, 46, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            86, 0, 0, 48, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 40, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_MAC_BEZEL = new IconBackdrop(STYLE_IMAGE_PLATE, 24, 54, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            88, 0, 0, 46, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 14,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 41, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_TRACTOR_PAPER = new IconBackdrop(STYLE_IMAGE_PLATE, 12, 58, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            92, 0, 0, 38, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 42, 50, "", OVERLAY_NONE, 0);
+    static final IconBackdrop PLATE_CLASSIC_WINDOW = new IconBackdrop(STYLE_IMAGE_PLATE, 8, 52, DEFAULT_INSET,
+            false, false, 0, false, GLASS_TINT_CLEAR, 0, 0, BRAND_MODE_MIX, DEFAULT_CUSTOM_COLOR,
+            92, 0, 0, 44, DEFAULT_LIGHT_ANGLE, DEFAULT_RIM_WIDTH, 0, 0, 0,
+            TEXTURE_NONE, 0, DEFAULT_SECONDARY_COLOR, false, 0, 43, 50, "", OVERLAY_NONE, 0);
+
     final int style, corner, iconScale, outerInset, rim;
     final int glassTint, fillOpacity, chromatic, brandMode, customColor;
     final int plateLightness, plateGradient, innerGlow, shadow;
     final int lightAngle, rimWidth, ambientGlow, caustics, specularSweep;
     final int plateTexture, plateTextureStrength, secondaryColor, tintOverride;
-    final int plateVariant, plateDepth;
+    final int plateVariant, plateDepth, plateOverlay, plateOverlayStrength;
     final boolean official, local, squircle, dualColorPlate;
+    final String plateImageKey;
 
     IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local) {
         this(style, corner, iconScale, outerInset, official, local, defaultRim(style), isGlass(style));
@@ -306,6 +588,33 @@ final class IconBackdrop {
                  int lightAngle, int rimWidth, int ambientGlow, int caustics, int specularSweep,
                  int plateTexture, int plateTextureStrength, int secondaryColor, boolean dualColorPlate,
                  int tintOverride, int plateVariant, int plateDepth) {
+        this(style, corner, iconScale, outerInset, official, local, rim, squircle, glassTint, fillOpacity,
+                chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
+                lightAngle, rimWidth, ambientGlow, caustics, specularSweep,
+                plateTexture, plateTextureStrength, secondaryColor, dualColorPlate, tintOverride,
+                plateVariant, plateDepth, "");
+    }
+
+    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
+                 int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
+                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
+                 int lightAngle, int rimWidth, int ambientGlow, int caustics, int specularSweep,
+                 int plateTexture, int plateTextureStrength, int secondaryColor, boolean dualColorPlate,
+                 int tintOverride, int plateVariant, int plateDepth, String plateImageKey) {
+        this(style, corner, iconScale, outerInset, official, local, rim, squircle, glassTint, fillOpacity,
+                chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
+                lightAngle, rimWidth, ambientGlow, caustics, specularSweep,
+                plateTexture, plateTextureStrength, secondaryColor, dualColorPlate, tintOverride,
+                plateVariant, plateDepth, plateImageKey, OVERLAY_NONE, 0);
+    }
+
+    IconBackdrop(int style, int corner, int iconScale, int outerInset, boolean official, boolean local,
+                 int rim, boolean squircle, int glassTint, int fillOpacity, int chromatic,
+                 int brandMode, int customColor, int plateLightness, int plateGradient, int innerGlow, int shadow,
+                 int lightAngle, int rimWidth, int ambientGlow, int caustics, int specularSweep,
+                 int plateTexture, int plateTextureStrength, int secondaryColor, boolean dualColorPlate,
+                 int tintOverride, int plateVariant, int plateDepth, String plateImageKey,
+                 int plateOverlay, int plateOverlayStrength) {
         this.style = normalizeStyle(style);
         this.corner = IconForegroundPipeline.limit(corner, MIN_CORNER, MAX_CORNER);
         this.iconScale = IconForegroundPipeline.limit(iconScale, MIN_ICON_SCALE, MAX_ICON_SCALE);
@@ -335,6 +644,10 @@ final class IconBackdrop {
         this.tintOverride = tintOverride == 0 ? 0 : IconForegroundPipeline.withAlpha(tintOverride, 255);
         this.plateVariant = IconForegroundPipeline.limit(plateVariant, 0, MAX_PLATE_VARIANT);
         this.plateDepth = IconForegroundPipeline.limit(plateDepth, 0, 100);
+        this.plateImageKey = plateImageKey == null ? "" : plateImageKey;
+        this.plateOverlay = IconForegroundPipeline.limit(plateOverlay, OVERLAY_NONE, MAX_PLATE_OVERLAY);
+        this.plateOverlayStrength = this.plateOverlay == OVERLAY_NONE
+                ? 0 : IconForegroundPipeline.limit(plateOverlayStrength, 0, 100);
     }
 
     @Override
@@ -354,8 +667,10 @@ final class IconBackdrop {
                 && plateTexture == that.plateTexture && plateTextureStrength == that.plateTextureStrength
                 && secondaryColor == that.secondaryColor && tintOverride == that.tintOverride
                 && plateVariant == that.plateVariant && plateDepth == that.plateDepth
+                && plateOverlay == that.plateOverlay && plateOverlayStrength == that.plateOverlayStrength
                 && official == that.official && local == that.local
-                && squircle == that.squircle && dualColorPlate == that.dualColorPlate;
+                && squircle == that.squircle && dualColorPlate == that.dualColorPlate
+                && plateImageKey.equals(that.plateImageKey);
     }
 
     @Override
@@ -364,7 +679,8 @@ final class IconBackdrop {
                 chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow,
                 shadow, lightAngle, rimWidth, ambientGlow, caustics, specularSweep,
                 plateTexture, plateTextureStrength, secondaryColor, tintOverride,
-                plateVariant, plateDepth, official, local, squircle, dualColorPlate);
+                plateVariant, plateDepth, plateOverlay, plateOverlayStrength,
+                official, local, squircle, dualColorPlate, plateImageKey);
     }
 
     IconBackdrop withTintOverride(int color) {
@@ -374,7 +690,19 @@ final class IconBackdrop {
                 rim, squircle, glassTint, fillOpacity, chromatic, brandMode, customColor,
                 plateLightness, plateGradient, innerGlow, shadow, lightAngle, rimWidth,
                 ambientGlow, caustics, specularSweep, plateTexture, plateTextureStrength,
-                secondaryColor, dualColorPlate, norm, plateVariant, plateDepth);
+                secondaryColor, dualColorPlate, norm, plateVariant, plateDepth, plateImageKey,
+                plateOverlay, plateOverlayStrength);
+    }
+
+    IconBackdrop withPlateImageKey(String key) {
+        String norm = key == null ? "" : key;
+        if (this.plateImageKey.equals(norm)) return this;
+        return new IconBackdrop(style, corner, iconScale, outerInset, official, local,
+                rim, squircle, glassTint, fillOpacity, chromatic, brandMode, customColor,
+                plateLightness, plateGradient, innerGlow, shadow, lightAngle, rimWidth,
+                ambientGlow, caustics, specularSweep, plateTexture, plateTextureStrength,
+                secondaryColor, dualColorPlate, tintOverride, plateVariant, plateDepth, norm,
+                plateOverlay, plateOverlayStrength);
     }
 
     private static int normalizeStyle(int rawStyle) {
@@ -394,6 +722,7 @@ final class IconBackdrop {
             case STYLE_CRT:
             case STYLE_STAMP:
             case STYLE_PRISM:
+            case STYLE_IMAGE_PLATE:
                 return rawStyle;
             case LEGACY_STYLE_WHITE:
             case LEGACY_STYLE_SOFT:
@@ -413,6 +742,9 @@ final class IconBackdrop {
     boolean isGlass() { return isGlass(style); }
     boolean isOutline() { return style == STYLE_OUTLINE; }
     boolean isStylized() { return style >= STYLE_KEYCAP && style <= STYLE_PRISM; }
+    boolean isImagePlate() { return style == STYLE_IMAGE_PLATE; }
+    boolean isDarkImagePlate() { return isImagePlate() && BackdropImageStore.isDark(this); }
+    boolean isLightImagePlate() { return isImagePlate() && !BackdropImageStore.isDark(this); }
 
     boolean isDarkStylizedPlate() {
         switch (style) {
@@ -462,6 +794,8 @@ final class IconBackdrop {
                 return 76;
             case STYLE_CARTRIDGE:
                 return 84;
+            case STYLE_IMAGE_PLATE:
+                return 0;
             default: return 30;
         }
     }
@@ -483,6 +817,7 @@ final class IconBackdrop {
             case STYLE_FRAME:
             case STYLE_STAMP:
             case STYLE_SCULPT:
+            case STYLE_IMAGE_PLATE:
                 return 92;
             case STYLE_CARTRIDGE:
                 return 82;
@@ -526,6 +861,8 @@ final class IconBackdrop {
             case STYLE_COIN:
             case STYLE_PRISM:
                 return 52;
+            case STYLE_IMAGE_PLATE:
+                return 54;
             case STYLE_BRAND: return 42;
             case STYLE_FRAME:
             case STYLE_STAMP:
@@ -539,7 +876,7 @@ final class IconBackdrop {
     }
 
     static int defaultLightAngle(int style) {
-        return style == STYLE_LIQUID_GLASS || style == STYLE_OUTLINE || (style >= STYLE_KEYCAP && style <= STYLE_PRISM)
+        return style == STYLE_LIQUID_GLASS || style == STYLE_OUTLINE || (style >= STYLE_KEYCAP && style <= STYLE_IMAGE_PLATE)
                 ? DEFAULT_LIGHT_ANGLE : 0;
     }
 
@@ -556,6 +893,8 @@ final class IconBackdrop {
             case STYLE_CARTRIDGE:
             case STYLE_PRISM:
                 return 52;
+            case STYLE_IMAGE_PLATE:
+                return 42;
             case STYLE_FRAME:
             case STYLE_STAMP:
             case STYLE_SCULPT:
@@ -581,6 +920,7 @@ final class IconBackdrop {
             case STYLE_CRT: return CRT_DISPLAY;
             case STYLE_STAMP: return POSTAGE_STAMP;
             case STYLE_PRISM: return ICE_PRISM;
+            case STYLE_IMAGE_PLATE: return PLATE_WOOL_FELT;
             default: return NONE;
         }
     }
@@ -594,6 +934,8 @@ final class IconBackdrop {
                 + ":" + caustics + ":" + specularSweep
                 + ":" + plateTexture + ":" + plateTextureStrength + ":" + secondaryColor + ":" + dualColorPlate
                 + ":" + plateVariant + ":" + plateDepth
+                + (plateImageKey.isEmpty() ? "" : ":" + plateImageKey)
+                + (plateOverlay == OVERLAY_NONE ? "" : ":o" + plateOverlay + ":" + plateOverlayStrength)
                 + (tintOverride != 0 ? ":" + tintOverride : "");
     }
 
@@ -613,7 +955,10 @@ final class IconBackdrop {
                 && plateTextureStrength == other.plateTextureStrength
                 && plateVariant == other.plateVariant
                 && plateDepth == other.plateDepth
+                && plateOverlay == other.plateOverlay
+                && (plateOverlay == OVERLAY_NONE || plateOverlayStrength == other.plateOverlayStrength)
                 && dualColorPlate == other.dualColorPlate
+                && plateImageKey.equals(other.plateImageKey)
                 && (!dualColorPlate || secondaryColor == other.secondaryColor);
     }
 
@@ -624,7 +969,8 @@ final class IconBackdrop {
         if (b != null && (b.isGlass() || b.isOutline()
                 || b.style == STYLE_ACRYLIC || b.style == STYLE_PRISM
                 || b.style == STYLE_CRT || b.style == STYLE_BEZEL
-                || b.style == STYLE_COIN || b.isDarkStylizedPlate())) {
+                || b.style == STYLE_COIN || b.isDarkStylizedPlate()
+                || b.isDarkImagePlate())) {
             return true;
         }
         if ("line".equals(Product.STYLE) && (b == null || !b.hasPlate())
@@ -692,6 +1038,10 @@ final class IconBackdrop {
                 return plateVariant == 1 ? "素白邮票" : plateVariant == 2 ? "暗夜邮票" : "齿孔邮票";
             case STYLE_PRISM:
                 return plateVariant == 1 ? "玫瑰冰砖" : plateVariant == 2 ? "翡翠冰砖" : "棱镜冰砖";
+            case STYLE_IMAGE_PLATE:
+                return !plateImageKey.isEmpty()
+                        ? BackdropImageStore.customLabel(plateImageKey)
+                        : BackdropImageStore.builtinLabel(plateVariant);
             case STYLE_NONE:
             default: return "无底板";
         }
@@ -769,7 +1119,10 @@ final class IconBackdrop {
             p.getBoolean("backdrop_dual_color", defaults.dualColorPlate),
             0,
             p.getInt("backdrop_plate_variant", defaults.plateVariant),
-            p.getInt("backdrop_plate_depth", defaults.plateDepth)
+            p.getInt("backdrop_plate_depth", defaults.plateDepth),
+            style == STYLE_IMAGE_PLATE ? p.getString("backdrop_plate_image_key", "") : "",
+            p.getInt("backdrop_plate_overlay", defaults.plateOverlay),
+            p.getInt("backdrop_plate_overlay_strength", defaults.plateOverlayStrength)
         );
     }
 
@@ -804,6 +1157,9 @@ final class IconBackdrop {
             .putBoolean("backdrop_dual_color", dualColorPlate)
             .putInt("backdrop_plate_variant", plateVariant)
             .putInt("backdrop_plate_depth", plateDepth)
+            .putString("backdrop_plate_image_key", style == STYLE_IMAGE_PLATE ? plateImageKey : "")
+            .putInt("backdrop_plate_overlay", plateOverlay)
+            .putInt("backdrop_plate_overlay_strength", plateOverlayStrength)
             .apply();
     }
 
