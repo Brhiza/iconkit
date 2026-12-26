@@ -551,15 +551,45 @@
           "com.android.dialer.BBKTwelveKeyDialer"
         ],
         [
+          "com.android.dialer",
+          "com.android.dialer.TwelveKeyDialer"
+        ],
+        [
+          "com.android.dialer",
+          "com.android.contacts.TwelveKeyDialer"
+        ],
+        [
           "com.android.dialer.DialtactsActivity",
           "com.android.dialer.BBKTwelveKeyDialer"
         ],
         [
           "com.bbk.cloud",
           "com.vivo.cloud"
+        ],
+        [
+          "com.android.camera",
+          "com.android.camera.packet.CameraPacketActivity"
+        ],
+        [
+          "com.android.camera",
+          "com.android.camera.packet.CameraPacketShortcutActivity"
+        ],
+        [
+          "com.android.camera",
+          "com.vivo.alphacamera"
         ]
       ],
       "fallbacks": [
+        {
+          "target": "com.android.camera.packet.CameraPacketActivity",
+          "drawable": "toast_vivo_camera_unlock",
+          "always": false
+        },
+        {
+          "target": "com.android.camera.packet.CameraPacketShortcutActivity",
+          "drawable": "toast_vivo_camera_unlock",
+          "always": false
+        },
         {
           "target": "com.vivo.globalsearch",
           "drawable": "iconf42174db",

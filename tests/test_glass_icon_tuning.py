@@ -22,6 +22,7 @@ final class IconTone {
     static final int FG_AUTO = 0, FG_ORIGINAL = 1, FG_FROSTED_WHITE = 2, FG_TINTED_GLASS = 3;
     static final int FG_MONO_WHITE = 4, FG_MONO_CHARCOAL = 5, FG_MONO_CUSTOM = 6;
     static final int FG_OUTLINE_BRAND = 7, FG_OUTLINE_WHITE = 8, FG_OUTLINE_CUSTOM = 9, FG_DUOTONE = 10;
+    static final int FG_INK_OUTLINE = 11, FG_METAL_RELIEF = 12, FG_DEBOSSED = 13, FG_PHOSPHOR = 14;
     static final int HARMONY_NONE = 0;
     static final int DEFAULT_FG_OPACITY = 100, DEFAULT_FG_TINT = 50, FG_SHADOW_AUTO = -1, DEFAULT_FG_LIGHT_ANGLE = 315;
     static final int DEFAULT_FG_CUSTOM_COLOR = 0xFF3B6DF6, DEFAULT_FG_SECONDARY_COLOR = 0xFF8B5CF6;
@@ -251,6 +252,7 @@ class GlassIconTuningTests(unittest.TestCase):
                 str(ROOT / 'src/com/alice/toast/GlassIconTuning.java'),
                 str(ROOT / 'src/com/alice/toast/IconForegroundPipeline.java'),
                 str(ROOT / 'src/com/alice/toast/BackdropRenderer.java'),
+                str(ROOT / 'src/com/alice/toast/StylizedPlateRenderer.java'),
                 str(ROOT / 'src/com/alice/toast/IconBackdrop.java'),
                 str(ROOT / 'src/com/alice/toast/IconTone.java'),
                 str(ROOT / 'src/com/alice/toast/AppearanceRecipe.java'),

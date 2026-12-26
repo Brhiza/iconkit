@@ -422,6 +422,7 @@ class MainActivity : ComponentActivity() {
                             onUninstallCustomPack = { launchUninstallCustomPack() },
                         )
                         SeriesSheet(appState)
+                        SponsorSheet(appState)
                         AppearanceRecipeSheet(appState)
                         OverridesSheet(appState)
                         SingleToneSheet(appState)
