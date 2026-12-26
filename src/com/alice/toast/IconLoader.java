@@ -39,6 +39,7 @@ final class IconLoader {
 
     IconLoader(Context context) {
         app = context.getApplicationContext();
+        BackdropImageStore.init(app);
         int maxMem = (int) Math.min(48L * 1024 * 1024, Math.max(20L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 8));
         cache = new LruCache<String, Bitmap>(maxMem) {
             @Override protected int sizeOf(String key, Bitmap value) { return value.getAllocationByteCount(); }
@@ -409,6 +410,10 @@ final class IconLoader {
         } catch (IOException | android.content.res.Resources.NotFoundException | OutOfMemoryError ex) {
             return null;
         }
+    }
+
+    void clearBackdropCache() {
+        backdropCache.evictAll();
     }
 
     void shutdown() {
