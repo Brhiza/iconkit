@@ -6,6 +6,7 @@ import csv
 import json
 import os
 import re
+import subprocess
 import time
 import uuid
 import xml.etree.ElementTree as ET
@@ -20,6 +21,7 @@ from PIL import Image, ImageDraw
 
 try:
     import theme_dynamic as _theme_dynamic
+    import theme_full as _theme_full
     from theme_vendors import (
         DEFAULT_COLOR_EDITOR_VERSION,
         ENGINE_VERSION,
@@ -32,6 +34,7 @@ try:
     )
 except ImportError:
     from . import theme_dynamic as _theme_dynamic
+    from . import theme_full as _theme_full
     from .theme_vendors import (
         DEFAULT_COLOR_EDITOR_VERSION,
         ENGINE_VERSION,
@@ -47,6 +50,100 @@ EDITOR_VERSION_RE = re.compile(r"[0-9]{4,6}")
 VALID_NAME = re.compile(r"[A-Za-z0-9_$]+(?:\.[A-Za-z0-9_$]+)*")
 MIUI_TRANSFORM_CONFIG = _theme_dynamic.miui_transform_config(False)
 EMPTY_ZIP = b"PK\x05\x06" + b"\x00" * 18
+SYSTEM_PACKAGE_ALIASES: dict[str, tuple[str, ...]] = {
+    "com.android.contacts": ("com.android.dialer",),
+    "com.android.dialer": ("com.android.contacts",),
+    "com.android.phone": ("com.android.dialer",),
+    "com.vivo.browser": ("com.android.browser",),
+    "com.android.browser": ("com.vivo.browser",),
+    "com.vivo.gallery": ("com.android.gallery3d",),
+    "com.android.gallery3d": ("com.vivo.gallery",),
+    "com.android.bbkclock": ("com.android.deskclock",),
+    "com.android.deskclock": ("com.android.bbkclock",),
+    "com.bbk.calendar": ("com.android.calendar",),
+    "com.android.calendar": ("com.bbk.calendar",),
+    "com.android.bbkcalculator": ("com.bbk.calculator", "com.vivo.calculator"),
+    "com.bbk.calculator": ("com.android.bbkcalculator", "com.vivo.calculator"),
+    "com.vivo.calculator": ("com.bbk.calculator", "com.android.bbkcalculator"),
+    "com.android.notes": ("com.vivo.notes",),
+    "com.vivo.notes": ("com.android.notes",),
+    "com.android.videoplayer": ("com.vivo.video",),
+    "com.vivo.video": ("com.android.videoplayer",),
+    "com.bbk.cloud": ("com.vivo.cloud",),
+    "com.vivo.cloud": ("com.bbk.cloud",),
+    "com.vivo.space": ("com.vivo.tips",),
+    "com.vivo.tips": ("com.vivo.space",),
+}
+
+
+def expand_installed_packages(pkgs_lower: set[str]) -> set[str]:
+    expanded = set(pkgs_lower)
+    for actual, aliases in SYSTEM_PACKAGE_ALIASES.items():
+        if actual in pkgs_lower:
+            expanded.update(aliases)
+    return expanded
+
+
+def _matches_installed_package(key: str, expanded_lower: set[str]) -> bool:
+    stem = key.strip().lower()
+    if not stem:
+        return False
+    if "." not in stem:
+        return True
+    if stem in expanded_lower:
+        return True
+    base = stem.split("_", 1)[0]
+    if base in expanded_lower:
+        return True
+    cand = base
+    while "." in cand:
+        cand = cand.rsplit(".", 1)[0]
+        if cand in expanded_lower:
+            return True
+    return False
+
+
+def filter_installed_entries(entries: dict[str, str], installed_lower: set[str]) -> dict[str, str]:
+    expanded = expand_installed_packages(installed_lower)
+    return {k: v for k, v in entries.items() if _matches_installed_package(k, expanded)}
+
+
+def _parse_package_lines(text: str) -> set[str]:
+    out: set[str] = set()
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("package:"):
+            s = s[len("package:"):].strip()
+        if s and " " not in s:
+            out.add(s.lower())
+    return out
+
+
+def load_installed_packages(path: Path | None, adb_serial: str | None) -> set[str] | None:
+    if path is not None:
+        return _parse_package_lines(path.read_text(encoding="utf-8"))
+    if adb_serial:
+        res = subprocess.run(
+            ["adb", "-s", adb_serial, "shell", "pm", "list", "packages"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return _parse_package_lines(res.stdout)
+    return None
+
+
+def load_core_drawable_ids() -> set[str]:
+    tsv = Path(__file__).resolve().parents[1] / "design" / "core-apps.tsv"
+    if not tsv.is_file():
+        return set()
+    ids: set[str] = set()
+    for line in tsv.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        ids.add(s.split("\t", 1)[0].strip())
+    return ids
 FORMATS = {
     key: {
         "prefix": cfg["prefix"],
@@ -264,9 +361,10 @@ VIVO_ICONSIZE_XXXHDPI = (
 class CompliantZip:
     """ZIP writer emitting DOS attributes, explicit STORED folders, and no data descriptors."""
 
-    def __init__(self, path: Path, max_bytes: int | None = None):
+    def __init__(self, path: Path, max_bytes: int | None = None, case_sensitive: bool = False):
         self.path = path
         self.max_bytes = max_bytes
+        self._case_sensitive = case_sensitive
         self._zf = ZipFile(path, "w", allowZip64=False)
         self._lower: set[str] = set()
         now = time.localtime()
@@ -287,13 +385,16 @@ class CompliantZip:
     def _entry_overhead(self, name: str) -> int:
         return 30 + 46 + 2 * len(name.encode("utf-8"))
 
+    def _key(self, name: str) -> str:
+        return name if self._case_sensitive else name.lower()
+
     def _missing_parents(self, path: str) -> list[str]:
         parts = path.split("/")[:-1]
         out = []
         acc = ""
         for part in parts:
             acc += part + "/"
-            if acc.lower() not in self._lower:
+            if self._key(acc) not in self._lower:
                 out.append(acc)
         return out
 
@@ -307,7 +408,7 @@ class CompliantZip:
 
     def add_dir(self, raw_name: str) -> bool:
         name = raw_name if raw_name.endswith("/") else raw_name + "/"
-        if name.lower() in self._lower:
+        if self._key(name) in self._lower:
             return False
         parents = self._missing_parents(name[:-1])
         add = self._entry_overhead(name) + sum(self._entry_overhead(p) for p in parents)
@@ -315,15 +416,15 @@ class CompliantZip:
             return False
         for parent in parents:
             self._zf.writestr(self._make_info(parent, ZIP_STORED, True), b"")
-            self._lower.add(parent.lower())
+            self._lower.add(self._key(parent))
             self._bytes += self._entry_overhead(parent)
         self._zf.writestr(self._make_info(name, ZIP_STORED, True), b"")
-        self._lower.add(name.lower())
+        self._lower.add(self._key(name))
         self._bytes += self._entry_overhead(name)
         return True
 
     def put_bytes(self, name: str, data: bytes, deflate: bool = False) -> bool:
-        if name.lower() in self._lower:
+        if self._key(name) in self._lower:
             return False
         parents = self._missing_parents(name)
         # Estimate using uncompressed payload as a conservative upper bound when deflating.
@@ -332,17 +433,17 @@ class CompliantZip:
             return False
         for parent in parents:
             self._zf.writestr(self._make_info(parent, ZIP_STORED, True), b"")
-            self._lower.add(parent.lower())
+            self._lower.add(self._key(parent))
             self._bytes += self._entry_overhead(parent)
         method = ZIP_DEFLATED if deflate and data else ZIP_STORED
         self._zf.writestr(self._make_info(name, method, False), data, compresslevel=6 if method == ZIP_DEFLATED else None)
         info = self._zf.getinfo(name)
-        self._lower.add(name.lower())
+        self._lower.add(self._key(name))
         self._bytes += self._entry_overhead(name) + info.compress_size
         return True
 
     def put_file(self, name: str, src: Path) -> bool:
-        if name.lower() in self._lower:
+        if self._key(name) in self._lower:
             return False
         size = src.stat().st_size
         parents = self._missing_parents(name)
@@ -351,12 +452,12 @@ class CompliantZip:
             return False
         for parent in parents:
             self._zf.writestr(self._make_info(parent, ZIP_STORED, True), b"")
-            self._lower.add(parent.lower())
+            self._lower.add(self._key(parent))
             self._bytes += self._entry_overhead(parent)
         # Write via writestr + ZipInfo so both LFH and CD get uniform DOS attrs and no data descriptor.
         self._zf.writestr(self._make_info(name, ZIP_STORED, False), src.read_bytes())
         info = self._zf.getinfo(name)
-        self._lower.add(name.lower())
+        self._lower.add(self._key(name))
         self._bytes += self._entry_overhead(name) + info.compress_size
         return True
 
@@ -504,7 +605,7 @@ def ascii_title(title: str, version: str) -> str:
     return clean if clean else f"Toast Icons {version}"
 
 
-def description(fmt: str, args) -> bytes:
+def description(fmt: str, args, full_theme: bool = False) -> bytes:
     title = args.title
     en_title = args.ascii_title or ascii_title(title, args.version)
     author = args.author
@@ -597,7 +698,7 @@ def description(fmt: str, args) -> bytes:
         ("Description", title),
         ("EditorVersion", args.color_editor),
         ("LastModifyTime", time.strftime("%Y-%m-%d %H:%M:%S")),
-        ("IsGlobalTheme", "0"),
+        ("IsGlobalTheme", "1" if full_theme else "0"),
         ("UUID", uid),
         ("PackageName", uid),
         ("StandardVersion", "1"),
@@ -608,7 +709,8 @@ def description(fmt: str, args) -> bytes:
     ):
         ET.SubElement(root, tag).text = val
     pkg_info = ET.SubElement(root, "packageInfo")
-    for mod in ("icons", "wallpaper"):
+    mods = _theme_full.COLOR_PACKAGES if full_theme else ("icons", "wallpaper")
+    for mod in mods:
         ET.SubElement(pkg_info, "package", name=mod, version="001")
     res_info = ET.SubElement(root, "resolutionInfo")
     ET.SubElement(res_info, "resolution").text = "2400*1080"
@@ -747,7 +849,8 @@ def collect_samples(apk: ZipFile, entries: dict[str, str], size: int, inset: int
 
 
 def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fmt: str,
-                style, max_icons: int, reserve_bytes: int = 0, use_dynamic: bool = False):
+                style, max_icons: int, reserve_bytes: int = 0, use_dynamic: bool = False,
+                core_keys: set[str] | None = None):
     prefix, size, inset = dimensions(fmt, style)
     rows = []
     seen_lower: set[str] = set()
@@ -757,7 +860,13 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
     written = 0
     hit_limit = False
     byte_cap = None if archive.max_bytes is None else max(0, archive.max_bytes - reserve_bytes)
-    ordered = sorted(entries, key=lambda n: (0 if is_vendor_system_key(fmt, n, style) else 1, n))
+    ordered = sorted(
+        entries,
+        key=lambda n: (
+            0 if is_vendor_system_key(fmt, n, style) else (1 if core_keys and n in core_keys else 2),
+            n,
+        ),
+    )
     workers = min(8, os.cpu_count() or 4)
     batch_size = 256
 
@@ -837,7 +946,7 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
     return rows, written
 
 
-def verify(path: Path, fmt: str, rows, style, max_icons: int):
+def verify(path: Path, fmt: str, rows, style, max_icons: int, full_theme: bool = False):
     cfg = FORMATS[fmt]
     prefix, size, inset = dimensions(fmt, style)
     expected_entries = [name for name, status, _ in rows if status == "已导出"]
@@ -902,7 +1011,8 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int):
             if fmt == "theme":
                 assert EDITOR_VERSION_RE.fullmatch(root.findtext("EditorVersion") or ""), f"ColorOS EditorVersion 异常: {root.findtext('EditorVersion')}"
                 declared = {el.attrib.get("name") for el in root.findall("./packageInfo/package")}
-                assert declared == {"icons", "wallpaper"}, f"ColorOS packageInfo 异常: {declared}"
+                expected_mods = set(_theme_full.COLOR_PACKAGES) if full_theme else {"icons", "wallpaper"}
+                assert declared == expected_mods, f"ColorOS packageInfo 异常: {declared} != {expected_mods}"
             if fmt == "hnt":
                 assert root.find("screen") is None, "HNT 不应包含 <screen> 标签"
                 assert json.loads(root.findtext("extra")).get("extraContentFlag") == "0"
@@ -987,10 +1097,17 @@ def main():
         parser.add_argument("--" + field, required=True)
     parser.add_argument("--ascii-title", help="英文/ASCII 标题，默认由 title 自动提取")
     parser.add_argument("--rom", help="指定 ITZ 的 sysromver，默认省略")
+    parser.add_argument("--vivo-os", choices=("os6-7", "os4-5"), default="os6-7",
+                        help="OriginOS 兼容模式：os6-7（默认严格 0-npTc）或 os4-5（附带 sw360dp 编译态 npTc）")
     parser.add_argument("--ui", default="15", help="指定 MTZ 的 uiVersion，默认 15")
     parser.add_argument("--color-editor", default=DEFAULT_COLOR_EDITOR_VERSION, help="指定 ColorOS EditorVersion（对应 ro.oplus.theme.version），默认 16000")
     parser.add_argument("--max-icons", type=int, help="覆盖厂商默认图标上限")
-    parser.add_argument("--dynamic-icons", action="store_true", help="按 APK 内置动态素材（日历 / 时钟 / 天气）写出动态图标")
+    parser.add_argument("--dynamic-icons", action="store_true", default=True, help="按 APK 内置动态素材（日历 / 时钟 / 天气）写出动态图标（默认开启）")
+    parser.add_argument("--no-dynamic-icons", dest="dynamic_icons", action="store_false", help="关闭动态图标，仅导出静态图标")
+    parser.add_argument("--full-theme", action="store_true", help="按 APK 内置主题素材（assets/theme/）导出完整全局主题包")
+    pkg_filter = parser.add_mutually_exclusive_group()
+    pkg_filter.add_argument("--installed-packages", type=Path, help="仅导出此文件内已安装应用的图标（兼容 pm list packages 格式）")
+    pkg_filter.add_argument("--adb-serial", help="通过 adb -s <serial> 读取设备已装应用并仅导出其图标")
     parser.add_argument("--magisk", action="store_true", help="输出 Magisk / KernelSU / APatch 模块（.zip）")
     vivo = parser.add_mutually_exclusive_group()
     vivo.add_argument("--vivo-style", action="store_true", default=None, help="ITZ 或 Magisk 320 px，每边预留 34 px")
@@ -1029,12 +1146,22 @@ def main():
         avail = available_drawables(apk, aliases)
         entries = supplement_system_slots(fmt, entries, avail, aliases, args.vivo_style)
         entries = expand_vendor_aliases(fmt, entries, args.vivo_style)
-        skipped_rows = [row for row in skipped_rows if row[0] not in entries]
+        installed = load_installed_packages(args.installed_packages, args.adb_serial)
+        if installed is not None:
+            entries = filter_installed_entries(entries, installed)
+            expanded = expand_installed_packages(installed)
+            skipped_rows = [row for row in skipped_rows if row[0] not in entries and _matches_installed_package(row[0], expanded)]
+        else:
+            skipped_rows = [row for row in skipped_rows if row[0] not in entries]
+        core_ids = load_core_drawable_ids()
+        core_keys = {k for k, v in entries.items() if v in core_ids} if core_ids else None
         _, size, inset = dimensions(fmt, args.vivo_style)
         samples = collect_samples(apk, entries, size, inset)
         if not samples:
             raise ValueError("没有可导出的图标")
         result = Path(folder) / target.name
+        use_full = bool(args.full_theme and fmt in ("itz", "mtz", "hwt", "hnt", "theme") and _theme_full.has_full_theme(apk))
+        full_modules = 0
         with CompliantZip(result, max_bytes=cfg["max_bytes"]) as outer:
             if fmt == "magisk":
                 outer.put_bytes("META-INF/com/google/android/updater-script", MAGISK_UPDATER_SCRIPT, deflate=True)
@@ -1043,8 +1170,16 @@ def main():
                 outer.put_bytes("customize.sh", MAGISK_CUSTOMIZE, deflate=True)
                 outer.put_bytes("post-fs-data.sh", MAGISK_POST_FS_DATA, deflate=True)
                 outer.put_bytes("uninstall.sh", MAGISK_UNINSTALL, deflate=True)
+            elif use_full:
+                meta = description(fmt, args, full_theme=True)
+                outer.put_bytes("themeInfo.xml" if fmt == "theme" else "description.xml", meta, deflate=True)
+                dyn_meta = _theme_dynamic.load_meta(apk) if (args.dynamic_icons and _theme_dynamic.needs_huawei_honor_launcher(apk, fmt)) else None
+                full_modules = _theme_full.write_full_shell(
+                    apk, outer, fmt, samples, Path(folder), CompliantZip,
+                    dyn_meta=dyn_meta, legacy_sw360_nptc=(args.vivo_os == "os4-5"),
+                )
             else:
-                meta = description(fmt, args)
+                meta = description(fmt, args, full_theme=False)
                 if fmt in ("hwt", "hnt"):
                     lock_wall = render_wallpaper(1080, 2160, True)
                     outer.put_bytes("wallpaper/home_wallpaper_0.jpg", render_wallpaper(2160, 2160, False))
@@ -1101,7 +1236,7 @@ def main():
 
             dynamic_groups = 0
             if cfg["nested"]:
-                if args.dynamic_icons and fmt in ("hwt", "hnt"):
+                if not use_full and args.dynamic_icons and fmt in ("hwt", "hnt"):
                     _theme_dynamic.write_launcher_module(apk, outer, fmt, Path(folder), CompliantZip)
                 remaining = None if cfg["max_bytes"] is None else max(0, cfg["max_bytes"] - outer.estimated_size - 4096)
                 reserve = min(2 * MIB, 65536 + len(entries) * 128) if fmt == "theme" else 4096 if fmt == "mtz" else 0
@@ -1109,7 +1244,7 @@ def main():
                 with CompliantZip(module, max_bytes=remaining) as inner:
                     if args.dynamic_icons:
                         dynamic_groups = _theme_dynamic.write_inner_dynamic(apk, inner, fmt, args.vivo_style)
-                    rows, written = write_icons(apk, entries, inner, fmt, args.vivo_style, max_icons, reserve, dynamic_groups > 0)
+                    rows, written = write_icons(apk, entries, inner, fmt, args.vivo_style, max_icons, reserve, dynamic_groups > 0, core_keys=core_keys)
                 if not written:
                     raise ValueError("没有可导出的图标")
                 if not outer.put_file("icons", module):
@@ -1117,12 +1252,12 @@ def main():
             else:
                 if args.dynamic_icons and fmt == "itz":
                     dynamic_groups = _theme_dynamic.write_vivo_dynamic(apk, outer, size, inset)
-                rows, written = write_icons(apk, entries, outer, fmt, args.vivo_style, max_icons)
+                rows, written = write_icons(apk, entries, outer, fmt, args.vivo_style, max_icons, core_keys=core_keys)
                 if not written:
                     raise ValueError("没有可导出的图标")
 
         all_rows = rows + skipped_rows
-        count = verify(result, fmt, all_rows, args.vivo_style, max_icons)
+        count = verify(result, fmt, all_rows, args.vivo_style, max_icons, full_theme=use_full)
         with report.open("x", encoding="utf-8-sig", newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(["名称", "处理结果", "图标 ID"])
@@ -1132,7 +1267,8 @@ def main():
         omitted = sum(1 for _, st, _ in all_rows if st == "超限省略")
         case_skip = sum(1 for _, st, _ in all_rows if st == "大小写重名跳过")
         dyn_text = f"，动态组 {dynamic_groups}" if dynamic_groups else ""
-        print(f"{target} ({size_mib:.1f} MiB) 已写入 {count} 枚图标{dyn_text}，多图跳过 {len(skipped_rows)}，大小写去重 {case_skip}，超限省略 {omitted}")
+        full_text = f"，完整模块 {full_modules}" if full_modules else ""
+        print(f"{target} ({size_mib:.1f} MiB) 已写入 {count} 枚图标{dyn_text}{full_text}，多图跳过 {len(skipped_rows)}，大小写去重 {case_skip}，超限省略 {omitted}")
 
 
 if __name__ == "__main__":
