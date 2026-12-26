@@ -492,6 +492,24 @@ final class PackWriter {
             try(InputStream launcher=open(source,"res/mipmap-xxhdpi-v4/ic_launcher.png")) {
                 entry(out,counter,"res/mipmap-xxhdpi-v4/ic_launcher.png",bytes(launcher));
             }
+            // Mirror native ColorOS / OnePlus dynamic icon descriptors & sprites from the host APK when present.
+            out.setLevel(Deflater.DEFAULT_COMPRESSION);
+            for(String rawName:new String[]{"res/raw/calendar.xml","res/raw/clock.xml","res/raw/weather.xml"}) {
+                ZipEntry rawEntry=source.getEntry(rawName);
+                if(rawEntry!=null) {
+                    try(InputStream in=source.getInputStream(rawEntry)) { entry(out,counter,rawName,bytes(in)); }
+                }
+            }
+            out.setLevel(0);
+            java.util.Enumeration<? extends ZipEntry> srcEntries=source.entries();
+            while(srcEntries.hasMoreElements()) {
+                ZipEntry se=srcEntries.nextElement();
+                String sn=se.getName();
+                if(sn.startsWith("res/drawable-xxhdpi-v4/ic_dynamic_") && sn.endsWith(".png")
+                        && sn.indexOf('/',"res/drawable-xxhdpi-v4/".length())<0) {
+                    try(InputStream in=source.getInputStream(se)) { entry(out,counter,sn,bytes(in)); }
+                }
+            }
             for(int i=0;i<placeholderCount[0];i++) {
                 String slotName="toast_local_"+i;
                 if(!local.containsKey(slotName) && !regionSlots.containsKey(slotName))

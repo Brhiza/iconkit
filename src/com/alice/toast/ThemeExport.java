@@ -309,7 +309,7 @@ final class ThemeExport implements ThemeArchive.Renderer {
                     .invoke(null, "ro.oplus.theme.version", "");
             if (val instanceof String) {
                 String digits = ((String) val).trim();
-                if (digits.matches("\\d{3,8}")) return digits;
+                if (digits.matches("\\d{4,6}")) return digits;
             }
         } catch (Throwable ignored) {
             // Fall back to default ColorOS EditorVersion on non-Oplus / restricted builds.
@@ -384,7 +384,12 @@ final class ThemeExport implements ThemeArchive.Renderer {
                 for(String pkg:installedPackages) {
                     String low=pkg.toLowerCase(Locale.ROOT);
                     switch(low) {
-                        case "com.android.contacts": expanded.add("com.android.dialer"); break;
+                        // AOSP / vivo
+                        case "com.android.contacts":
+                            expanded.add("com.android.dialer");
+                            expanded.add("com.huawei.contacts");
+                            expanded.add("com.hihonor.contacts");
+                            break;
                         case "com.android.dialer": expanded.add("com.android.contacts"); break;
                         case "com.android.phone": expanded.add("com.android.dialer"); break;
                         case "com.vivo.browser": expanded.add("com.android.browser"); break;
@@ -392,9 +397,18 @@ final class ThemeExport implements ThemeArchive.Renderer {
                         case "com.vivo.gallery": expanded.add("com.android.gallery3d"); break;
                         case "com.android.gallery3d": expanded.add("com.vivo.gallery"); break;
                         case "com.android.bbkclock": expanded.add("com.android.deskclock"); break;
-                        case "com.android.deskclock": expanded.add("com.android.bbkclock"); break;
+                        case "com.android.deskclock":
+                            expanded.add("com.android.bbkclock");
+                            expanded.add("com.huawei.deskclock");
+                            expanded.add("com.hihonor.deskclock");
+                            break;
                         case "com.bbk.calendar": expanded.add("com.android.calendar"); break;
-                        case "com.android.calendar": expanded.add("com.bbk.calendar"); break;
+                        case "com.android.calendar":
+                            expanded.add("com.bbk.calendar");
+                            expanded.add("com.xiaomi.calendar");
+                            expanded.add("com.huawei.calendar");
+                            expanded.add("com.hihonor.calendar");
+                            break;
                         case "com.android.bbkcalculator": expanded.add("com.bbk.calculator"); expanded.add("com.vivo.calculator"); break;
                         case "com.bbk.calculator": expanded.add("com.android.bbkcalculator"); expanded.add("com.vivo.calculator"); break;
                         case "com.vivo.calculator": expanded.add("com.bbk.calculator"); expanded.add("com.android.bbkcalculator"); break;
@@ -406,6 +420,202 @@ final class ThemeExport implements ThemeArchive.Renderer {
                         case "com.vivo.cloud": expanded.add("com.bbk.cloud"); break;
                         case "com.vivo.space": expanded.add("com.vivo.tips"); break;
                         case "com.vivo.tips": expanded.add("com.vivo.space"); break;
+                        // Xiaomi / HyperOS
+                        case "com.xiaomi.calendar": expanded.add("com.android.calendar"); break;
+                        case "com.miui.weather2": expanded.add("com.miui.weather"); break;
+                        case "com.miui.weather": expanded.add("com.miui.weather2"); break;
+                        case "com.xiaomi.market": expanded.add("com.miui.supermarket"); break;
+                        case "com.miui.supermarket": expanded.add("com.xiaomi.market"); break;
+                        case "com.miui.securitymanager": expanded.add("com.miui.securitycenter"); break;
+                        case "com.miui.securitycenter": expanded.add("com.miui.securitymanager"); break;
+                        case "com.miui.fm": expanded.add("com.miui.fmradio"); break;
+                        case "com.miui.fmradio": expanded.add("com.miui.fm"); break;
+                        case "com.miui.findmy": expanded.add("com.xiaomi.finddevice"); break;
+                        case "com.xiaomi.finddevice": expanded.add("com.miui.findmy"); break;
+                        case "com.miui.password": expanded.add("com.miui.passwords"); break;
+                        case "com.miui.passwords": expanded.add("com.miui.password"); break;
+                        case "com.miui.themestore": expanded.add("com.android.thememanager"); break;
+                        case "com.android.thememanager": expanded.add("com.miui.themestore"); break;
+                        case "com.miui.miservice": expanded.add("com.mi.misupport"); break;
+                        case "com.mi.misupport": expanded.add("com.miui.miservice"); break;
+                        // Huawei / Honor
+                        case "com.huawei.contacts":
+                            expanded.add("com.android.contacts");
+                            expanded.add("com.hihonor.contacts");
+                            break;
+                        case "com.hihonor.contacts":
+                            expanded.add("com.android.contacts");
+                            expanded.add("com.huawei.contacts");
+                            break;
+                        case "com.huawei.himovie":
+                            expanded.add("com.huawei.himovie.overseas");
+                            expanded.add("com.hihonor.hnvideoplayer");
+                            expanded.add("com.hihonor.video");
+                            break;
+                        case "com.huawei.himovie.overseas": expanded.add("com.huawei.himovie"); break;
+                        case "com.hihonor.hnvideoplayer":
+                            expanded.add("com.huawei.himovie");
+                            expanded.add("com.hihonor.video");
+                            break;
+                        case "com.hihonor.video":
+                            expanded.add("com.huawei.himovie");
+                            expanded.add("com.hihonor.hnvideoplayer");
+                            break;
+                        case "com.huawei.gamebox":
+                            expanded.add("com.huawei.gamecenter");
+                            expanded.add("com.huawei.gamebox.global");
+                            break;
+                        case "com.huawei.gamecenter":
+                            expanded.add("com.huawei.gamebox");
+                            expanded.add("com.huawei.gamebox.global");
+                            break;
+                        case "com.huawei.gamebox.global":
+                            expanded.add("com.huawei.gamebox");
+                            expanded.add("com.huawei.gamecenter");
+                            break;
+                        case "com.huawei.hwireader": expanded.add("com.huawei.hwread.dz"); break;
+                        case "com.huawei.hwread.dz": expanded.add("com.huawei.hwireader"); break;
+                        case "com.huawei.hwsearch": expanded.add("com.huawei.search"); break;
+                        case "com.huawei.search": expanded.add("com.huawei.hwsearch"); break;
+                        case "com.huawei.mirror": expanded.add("com.android.hwmirror"); break;
+                        case "com.android.hwmirror": expanded.add("com.huawei.mirror"); break;
+                        case "com.huawei.browser":
+                            expanded.add("com.honor.browser");
+                            expanded.add("com.hihonor.android.browser");
+                            break;
+                        case "com.honor.browser":
+                            expanded.add("com.huawei.browser");
+                            expanded.add("com.hihonor.android.browser");
+                            break;
+                        case "com.hihonor.android.browser":
+                            expanded.add("com.huawei.browser");
+                            expanded.add("com.honor.browser");
+                            break;
+                        case "com.huawei.music":
+                            expanded.add("com.hihonor.hnmusicplayer");
+                            expanded.add("com.hihonor.music");
+                            break;
+                        case "com.hihonor.hnmusicplayer":
+                            expanded.add("com.huawei.music");
+                            expanded.add("com.hihonor.music");
+                            break;
+                        case "com.hihonor.music":
+                            expanded.add("com.huawei.music");
+                            expanded.add("com.hihonor.hnmusicplayer");
+                            break;
+                        case "com.android.mms": expanded.add("com.hihonor.mms"); break;
+                        case "com.hihonor.mms": expanded.add("com.android.mms"); break;
+                        case "com.huawei.camera":
+                            expanded.add("com.hihonor.camera");
+                            expanded.add("com.honor.camera");
+                            break;
+                        case "com.hihonor.camera":
+                            expanded.add("com.huawei.camera");
+                            expanded.add("com.honor.camera");
+                            break;
+                        case "com.honor.camera":
+                            expanded.add("com.huawei.camera");
+                            expanded.add("com.hihonor.camera");
+                            break;
+                        case "com.huawei.calendar":
+                            expanded.add("com.android.calendar");
+                            expanded.add("com.hihonor.calendar");
+                            break;
+                        case "com.hihonor.calendar":
+                            expanded.add("com.android.calendar");
+                            expanded.add("com.huawei.calendar");
+                            break;
+                        case "com.huawei.deskclock":
+                            expanded.add("com.android.deskclock");
+                            expanded.add("com.hihonor.deskclock");
+                            break;
+                        case "com.hihonor.deskclock":
+                            expanded.add("com.android.deskclock");
+                            expanded.add("com.huawei.deskclock");
+                            break;
+                        case "com.huawei.calculator": expanded.add("com.hihonor.calculator"); break;
+                        case "com.hihonor.calculator": expanded.add("com.huawei.calculator"); break;
+                        case "com.huawei.photos": expanded.add("com.hihonor.photos"); break;
+                        case "com.hihonor.photos": expanded.add("com.huawei.photos"); break;
+                        case "com.huawei.hicloud": expanded.add("com.hihonor.hncloud"); break;
+                        case "com.hihonor.hncloud": expanded.add("com.huawei.hicloud"); break;
+                        case "com.huawei.kobackup": expanded.add("com.hihonor.KoBackup"); break;
+                        case "com.hihonor.kobackup": expanded.add("com.huawei.KoBackup"); break;
+                        case "com.huawei.tips": expanded.add("com.hihonor.tips"); break;
+                        case "com.hihonor.tips": expanded.add("com.huawei.tips"); break;
+                        // ColorOS / OnePlus
+                        case "com.heytap.themestore": expanded.add("com.nearme.themespace"); break;
+                        case "com.nearme.themespace": expanded.add("com.heytap.themestore"); break;
+                        case "com.heytap.market": expanded.add("com.oppo.market"); break;
+                        case "com.oppo.market": expanded.add("com.heytap.market"); break;
+                        case "com.coloros.weather2":
+                            expanded.add("com.coloros.weather");
+                            expanded.add("com.oneplus.weather");
+                            expanded.add("net.oneplus.weather");
+                            break;
+                        case "com.coloros.weather":
+                            expanded.add("com.coloros.weather2");
+                            expanded.add("com.oneplus.weather");
+                            expanded.add("net.oneplus.weather");
+                            break;
+                        case "com.oneplus.weather":
+                            expanded.add("com.coloros.weather2");
+                            expanded.add("com.coloros.weather");
+                            expanded.add("net.oneplus.weather");
+                            break;
+                        case "net.oneplus.weather":
+                            expanded.add("com.coloros.weather2");
+                            expanded.add("com.coloros.weather");
+                            expanded.add("com.oneplus.weather");
+                            break;
+                        case "com.heytap.yoli": expanded.add("com.coloros.video"); break;
+                        case "com.coloros.video": expanded.add("com.heytap.yoli"); break;
+                        case "com.coloros.soundrecorder": expanded.add("com.oneplus.soundrecorder"); break;
+                        case "com.oneplus.soundrecorder": expanded.add("com.coloros.soundrecorder"); break;
+                        case "com.oplus.games":
+                            expanded.add("com.coloros.gamespace");
+                            expanded.add("com.oplus.gamespace");
+                            expanded.add("com.oneplus.gamespace");
+                            expanded.add("com.coloros.gamespaceui");
+                            break;
+                        case "com.coloros.gamespace":
+                            expanded.add("com.oplus.games");
+                            expanded.add("com.oplus.gamespace");
+                            expanded.add("com.oneplus.gamespace");
+                            expanded.add("com.coloros.gamespaceui");
+                            break;
+                        case "com.oplus.gamespace":
+                            expanded.add("com.oplus.games");
+                            expanded.add("com.coloros.gamespace");
+                            expanded.add("com.oneplus.gamespace");
+                            expanded.add("com.coloros.gamespaceui");
+                            break;
+                        case "com.oneplus.gamespace":
+                            expanded.add("com.oplus.games");
+                            expanded.add("com.coloros.gamespace");
+                            expanded.add("com.oplus.gamespace");
+                            expanded.add("com.coloros.gamespaceui");
+                            break;
+                        case "com.coloros.gamespaceui":
+                            expanded.add("com.oplus.games");
+                            expanded.add("com.coloros.gamespace");
+                            expanded.add("com.oplus.gamespace");
+                            expanded.add("com.oneplus.gamespace");
+                            break;
+                        case "com.coloros.calendar":
+                            expanded.add("com.oplus.calendar");
+                            expanded.add("com.oneplus.calendar");
+                            break;
+                        case "com.oplus.calendar":
+                            expanded.add("com.coloros.calendar");
+                            expanded.add("com.oneplus.calendar");
+                            break;
+                        case "com.oneplus.calendar":
+                            expanded.add("com.coloros.calendar");
+                            expanded.add("com.oplus.calendar");
+                            break;
+                        case "com.coloros.alarmclock": expanded.add("com.oneplus.deskclock"); break;
+                        case "com.oneplus.deskclock": expanded.add("com.coloros.alarmclock"); break;
                         default: break;
                     }
                 }
@@ -790,6 +1000,66 @@ final class ThemeExport implements ThemeArchive.Renderer {
             return canvasBmp.compress(Bitmap.CompressFormat.PNG,100,out);
         } finally {
             bg.recycle();
+            canvasBmp.recycle();
+        }
+    }
+
+    @Override public boolean renderVivoWeatherSprite(String relPath,int targetSize,int targetInset,OutputStream out) throws IOException {
+        checkCancel(cancelled);
+        byte[] rawBytes=readAssetBytes("assets/"+relPath);
+        if(rawBytes==null) return false;
+        Bitmap raw=BitmapFactory.decodeByteArray(rawBytes,0,rawBytes.length);
+        if(raw==null) return false;
+        if(dynamicMeta==null) dynamicMeta=ThemeArchive.DynamicMeta.parse(readDynamicMeta());
+        ThemeArchive.DynamicMeta m=dynamicMeta;
+        Bitmap canvasBmp=Bitmap.createBitmap(targetSize,targetSize,Bitmap.Config.ARGB_8888);
+        try {
+            Canvas c=new Canvas(canvasBmp);
+            Paint imgPaint=new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+            Rect dst=new Rect(targetInset,targetInset,targetSize-targetInset,targetSize-targetInset);
+            c.drawBitmap(raw,null,new RectF(dst),imgPaint);
+
+            float side=dst.width();
+            float cx=dst.left+side*0.50f;
+            float cy=dst.top+side*0.475f;
+            float pillW=side*0.56f;
+            float pillH=side*0.23f;
+            float x0=cx-pillW/2f, y0=cy-pillH/2f, x1=cx+pillW/2f, y1=cy+pillH/2f;
+            float radius=Math.min(pillH/2f,Math.max(0f,m.weatherPillRadius*(side/182f)));
+
+            int fillRaw=parseColorInt(m.weatherPillFill,0xDC1E293B);
+            double lum=0.2126*Color.red(fillRaw)+0.7152*Color.green(fillRaw)+0.0722*Color.blue(fillRaw);
+            int pillFill, pillBorder;
+            if(lum>115.0) {
+                int txtCol=parseColorInt(m.weatherTextColor,0xFF2C2623);
+                pillFill=Color.argb(232,Color.red(txtCol),Color.green(txtCol),Color.blue(txtCol));
+                pillBorder=Color.argb(204,Color.red(fillRaw),Color.green(fillRaw),Color.blue(fillRaw));
+            } else {
+                pillFill=Color.argb(Math.max(220,Color.alpha(fillRaw)),Color.red(fillRaw),Color.green(fillRaw),Color.blue(fillRaw));
+                pillBorder=parseColorInt(m.weatherPillBorder,0);
+            }
+
+            float dy=Math.max(2f,Math.round(side*0.01f));
+            Paint pp=new Paint(Paint.ANTI_ALIAS_FLAG);
+            pp.setStyle(Paint.Style.FILL);
+            pp.setColor(Color.argb(72,0,0,0));
+            c.drawRoundRect(new RectF(x0,y0+dy,x1,y1+dy),radius,radius,pp);
+
+            pp.setColor(pillFill);
+            c.drawRoundRect(new RectF(x0,y0,x1,y1),radius,radius,pp);
+
+            if(Color.alpha(pillBorder)>0) {
+                float strokeW=Math.max(1.5f,m.weatherPillBorderWidth*(side/182f));
+                float halfStroke=strokeW/2f;
+                float strokeRad=Math.max(0f,radius-halfStroke);
+                pp.setStyle(Paint.Style.STROKE);
+                pp.setStrokeWidth(strokeW);
+                pp.setColor(pillBorder);
+                c.drawRoundRect(new RectF(x0+halfStroke,y0+halfStroke,x1-halfStroke,y1-halfStroke),strokeRad,strokeRad,pp);
+            }
+            return canvasBmp.compress(Bitmap.CompressFormat.PNG,100,out);
+        } finally {
+            raw.recycle();
             canvasBmp.recycle();
         }
     }
