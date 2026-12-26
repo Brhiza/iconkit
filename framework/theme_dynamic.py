@@ -617,49 +617,63 @@ def write_launcher_module(apk: ZipFile, outer, fmt: str, work_dir: Path, zip_cls
 def write_vivo_dynamic(apk: ZipFile, outer, size: int, inset: int) -> int:
     meta = load_meta(apk)
     groups = 0
+    # OriginOS DynamicCalendarIcon / DynamicWeatherIcon draw assets directly onto the cell without
+    # static icon_mask scaling; use zero extra inset so dynamic icons match static icon dimensions.
+    dyn_inset = 0
+    # DynamicClockIcon scales manifest offsets by 4/3 (320/240) and draws full 320x320 hand bitmaps
+    # starting from the dial center, so shift left/top by -(size * 3 // 8) = -120 (-> -160 px).
+    clock_offset = -(size * 3 // 8) if size >= 300 else -(size // 2)
 
     # 1. Live calendar: styled dynamic sprites or 31-day sprites mode takes precedence over background mode.
     cal_dir = "icons/dynamic_icon/com.bbk.calendar/"
     if use_styled_calendar(apk, meta):
         cal_files = [
-            (f"{cal_dir}{day}.png", render_styled_calendar_png(apk, day, size, inset, meta))
+            (f"{cal_dir}{day}.png", render_styled_calendar_png(apk, day, size, dyn_inset, meta))
             for day in range(1, 32)
         ]
         manifest = (
             '<?xml version="1.0" encoding="utf-8"?>\n'
-            "<calendar>\n"
+            '<ICON Version="3">\n'
             "  <calendar>false</calendar>\n"
             "  <vivodefault>false</vivodefault>\n"
             "  <dateimage>true</dateimage>\n"
-            "</calendar>\n"
+            "  <calendartweek>false</calendartweek>\n"
+            "  <weektextsize>0</weektextsize>\n"
+            "  <weektopoffset>-300</weektopoffset>\n"
+            "  <calendardate>false</calendardate>\n"
+            "</ICON>\n"
         ).encode("utf-8")
         cal_files.append((cal_dir + "manifest.xml", manifest))
         if _put_all(outer, cal_files):
             groups += 1
     elif has_full_calendar_sprites(apk):
         cal_files = [
-            (f"{cal_dir}{day}.png", _render_asset_png(apk, f"calendar_d{day}", size, inset))
+            (f"{cal_dir}{day}.png", _render_asset_png(apk, f"calendar_d{day}", size, dyn_inset))
             for day in range(1, 32)
         ]
         manifest = (
             '<?xml version="1.0" encoding="utf-8"?>\n'
-            "<calendar>\n"
+            '<ICON Version="3">\n'
             "  <calendar>false</calendar>\n"
             "  <vivodefault>false</vivodefault>\n"
             "  <dateimage>true</dateimage>\n"
-            "</calendar>\n"
+            "  <calendartweek>false</calendartweek>\n"
+            "  <weektextsize>0</weektextsize>\n"
+            "  <weektopoffset>-300</weektopoffset>\n"
+            "  <calendardate>false</calendardate>\n"
+            "</ICON>\n"
         ).encode("utf-8")
         cal_files.append((cal_dir + "manifest.xml", manifest))
         if _put_all(outer, cal_files):
             groups += 1
     elif has_asset(apk, CALENDAR_BG):
-        light = _render_asset_png(apk, CALENDAR_BG, size, inset)
-        dark = _render_asset_png(apk, CALENDAR_BG_DARK, size, inset) if has_asset(apk, CALENDAR_BG_DARK) else light
+        light = _render_asset_png(apk, CALENDAR_BG, size, dyn_inset)
+        dark = _render_asset_png(apk, CALENDAR_BG_DARK, size, dyn_inset) if has_asset(apk, CALENDAR_BG_DARK) else light
         week_rgb = _hex_to_rgb_int(meta["calendarWeekdayColor"])
         date_rgb = _hex_to_rgb_int(meta["calendarDateColor"])
         manifest = (
             '<?xml version="1.0" encoding="utf-8"?>\n'
-            "<calendar>\n"
+            '<ICON Version="3">\n'
             "  <calendar>false</calendar>\n"
             "  <vivodefault>false</vivodefault>\n"
             "  <dateimage>false</dateimage>\n"
@@ -667,7 +681,7 @@ def write_vivo_dynamic(apk: ZipFile, outer, size: int, inset: int) -> int:
             f"  <weektextcolor>{week_rgb}</weektextcolor>\n"
             "  <calendardate>true</calendardate>\n"
             f"  <datetextcolor>{date_rgb}</datetextcolor>\n"
-            "</calendar>\n"
+            "</ICON>\n"
         ).encode("utf-8")
         cal_files = [
             (cal_dir + "calendar_bg.png", light),
@@ -685,25 +699,25 @@ def write_vivo_dynamic(apk: ZipFile, outer, size: int, inset: int) -> int:
         clk_dir = "icons/dynamic_icon/com.android.BBKClock/"
         has_second = has_asset(apk, CLOCK_SECOND)
         clk_files = [
-            (clk_dir + "clock_dial.png", _render_asset_png(apk, CLOCK_DIAL, size, inset, 0)),
-            (clk_dir + "clock_hour.png", _render_asset_png(apk, CLOCK_HOUR, size, inset, 180)),
-            (clk_dir + "clock_minute.png", _render_asset_png(apk, CLOCK_MINUTE, size, inset, 180)),
+            (clk_dir + "clock_dial.png", _render_asset_png(apk, CLOCK_DIAL, size, dyn_inset, 0)),
+            (clk_dir + "clock_hour.png", _render_asset_png(apk, CLOCK_HOUR, size, dyn_inset, 180)),
+            (clk_dir + "clock_minute.png", _render_asset_png(apk, CLOCK_MINUTE, size, dyn_inset, 180)),
         ]
         if has_second:
-            clk_files.append((clk_dir + "clock_dial_center.png", _render_asset_png(apk, CLOCK_SECOND, size, inset, 180)))
+            clk_files.append((clk_dir + "clock_dial_center.png", _render_asset_png(apk, CLOCK_SECOND, size, dyn_inset, 180)))
         sec_flag = "true" if has_second else "false"
         manifest = (
             '<?xml version="1.0" encoding="utf-8"?>\n'
-            "<clock>\n"
-            "  <enableClock>true</enableClock>\n"
+            '<ICON Version="3">\n'
+            "  <enableClock>false</enableClock>\n"
             f"  <enableSecond>{sec_flag}</enableSecond>\n"
-            "  <hourleftoffset>0</hourleftoffset>\n"
-            "  <hourtopoffset>0</hourtopoffset>\n"
-            "  <minleftoffset>0</minleftoffset>\n"
-            "  <mintopoffset>0</mintopoffset>\n"
-            "  <centerleftoffset>0</centerleftoffset>\n"
-            "  <centertopoffset>0</centertopoffset>\n"
-            "</clock>\n"
+            f"  <hourleftoffset>{clock_offset}</hourleftoffset>\n"
+            f"  <hourtopoffset>{clock_offset}</hourtopoffset>\n"
+            f"  <minleftoffset>{clock_offset}</minleftoffset>\n"
+            f"  <mintopoffset>{clock_offset}</mintopoffset>\n"
+            f"  <centerleftoffset>{clock_offset}</centerleftoffset>\n"
+            f"  <centertopoffset>{clock_offset}</centertopoffset>\n"
+            "</ICON>\n"
         ).encode("utf-8")
         clk_files.append((clk_dir + "manifest.xml", manifest))
         if _put_all(outer, clk_files):
@@ -715,12 +729,12 @@ def write_vivo_dynamic(apk: ZipFile, outer, size: int, inset: int) -> int:
         w_files: list[tuple[str, bytes]] = []
         for src_key, dst_name in VIVO_WEATHER_MAP:
             if has_asset(apk, src_key):
-                w_files.append((w_dir + dst_name, _render_asset_png(apk, src_key, size, inset, 0)))
+                w_files.append((w_dir + dst_name, _render_asset_png(apk, src_key, size, dyn_inset, 0)))
         manifest = (
             '<?xml version="1.0" encoding="utf-8"?>\n'
-            "<weather>\n"
+            '<ICON Version="3">\n'
             "  <enableWeather>true</enableWeather>\n"
-            "</weather>\n"
+            "</ICON>\n"
         ).encode("utf-8")
         w_files.append((w_dir + "manifest.xml", manifest))
         if _put_all(outer, w_files):
