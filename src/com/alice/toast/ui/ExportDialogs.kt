@@ -1,5 +1,7 @@
 package com.alice.toast
 
+import android.content.ClipData
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -254,6 +256,15 @@ internal fun LocalIconConfirmSheet(state: ToastAppState) {
     }
 }
 
+private const val ASSISTANT_PACKAGE = "com.alice.toast.assistant"
+private const val ASSISTANT_IMPORT_ACTION = "com.alice.toast.assistant.ACTION_IMPORT_THEME"
+
+private fun isAssistantInstalled(ctx: Context): Boolean =
+    runCatching {
+        ctx.packageManager.getPackageInfo(ASSISTANT_PACKAGE, 0)
+        true
+    }.getOrDefault(false)
+
 @Composable
 internal fun AppDialogs(state: ToastAppState) {
     val ctx = LocalContext.current
@@ -263,11 +274,13 @@ internal fun AppDialogs(state: ToastAppState) {
     val isFeedbackZip = exportRes != null && !exportRes.failed && exportRes.isFeedbackZip
     val canInstallNow = exportRes != null && !exportRes.failed && !exportRes.needsUninstallConflict && !exportRes.needsInstallPermission && !exportRes.isFeedbackZip && exportRes.installApkFile != null
     val canOpenSaved = exportRes != null && !exportRes.failed && !exportRes.isFeedbackZip && exportRes.savedUri != null
+    val canOpenWithAssistant = canOpenSaved && exportRes?.isVivoItz == true && remember(exportRes) { isAssistantInstalled(ctx) }
     val confirmLabel = when {
         canUninstallConflict -> "卸载旧自选包"
         canOpenPermission -> "去开启权限"
         isFeedbackZip -> "复制邮箱"
         canInstallNow -> "立即安装"
+        canOpenWithAssistant -> "用吐司主题助手应用"
         else -> "知道了"
     }
     val dismissLabel = when {
@@ -275,6 +288,7 @@ internal fun AppDialogs(state: ToastAppState) {
         canOpenPermission -> "稍后"
         isFeedbackZip -> "分享附件"
         canInstallNow -> "知道了"
+        canOpenWithAssistant -> "知道了"
         canOpenSaved -> if (exportRes?.savedMime == UpdateProvider.TYPE) "立即安装" else "用其他应用打开"
         else -> null
     }
@@ -336,6 +350,31 @@ internal fun AppDialogs(state: ToastAppState) {
                         state.toast("无法打开系统安装器，请检查系统安装程序是否可用")
                     }
                 }
+                canOpenWithAssistant && res?.savedUri != null -> {
+                    state.exportResult = null
+                    val uri = res.savedUri
+                    val mime = res.savedMime ?: "application/octet-stream"
+                    val primary = Intent(ASSISTANT_IMPORT_ACTION)
+                        .setPackage(ASSISTANT_PACKAGE)
+                        .setDataAndType(uri, mime)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        .apply { clipData = ClipData.newRawUri(null, uri) }
+                    try {
+                        ctx.startActivity(primary)
+                    } catch (_: Exception) {
+                        try {
+                            ctx.startActivity(
+                                Intent(Intent.ACTION_VIEW)
+                                    .setPackage(ASSISTANT_PACKAGE)
+                                    .setDataAndType(uri, mime)
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    .apply { clipData = ClipData.newRawUri(null, uri) },
+                            )
+                        } catch (_: Exception) {
+                            state.toast("无法打开吐司主题助手，请确认已安装最新版本")
+                        }
+                    }
+                }
                 else -> state.exportResult = null
             }
         },
@@ -355,7 +394,7 @@ internal fun AppDialogs(state: ToastAppState) {
                     } catch (_: Exception) {
                         state.toast("请手动打开邮箱，将刚保存的 ZIP 作为附件发往 ${Feedback.EMAIL}")
                     }
-                } else if (canOpenSaved && res?.savedUri != null) {
+                } else if (canOpenSaved && !canOpenWithAssistant && res?.savedUri != null) {
                     val mime = res.savedMime ?: "application/octet-stream"
                     try {
                         ctx.startActivity(
