@@ -19,9 +19,12 @@ final class AppearanceRecipe {
     private static final int PACKET_LEN_V1 = PAYLOAD_LEN_V1 + 1;
     private static final int PAYLOAD_LEN_V2 = 51;
     private static final int PACKET_LEN_V2 = PAYLOAD_LEN_V2 + 1;
+    private static final int PAYLOAD_LEN_V3 = 53;
+    private static final int PACKET_LEN_V3 = PAYLOAD_LEN_V3 + 1;
     private static final int FORMAT_VERSION_V1 = 1;
     private static final int FORMAT_VERSION_V2 = 2;
-    private static final Pattern CODE_PATTERN = Pattern.compile("TR1-[A-Za-z0-9_-]{46,84}");
+    private static final int FORMAT_VERSION_V3 = 3;
+    private static final Pattern CODE_PATTERN = Pattern.compile("TR1-[A-Za-z0-9_-]{46,96}");
 
     private AppearanceRecipe() {}
 
@@ -67,15 +70,21 @@ final class AppearanceRecipe {
     static String encode(IconBackdrop b, IconTone t) {
         IconBackdrop bd = (Product.BACKDROP && b != null) ? b : IconBackdrop.NONE;
         IconTone tn = t == null ? IconTone.DEFAULT : t;
-        boolean needsV2 = bd.plateTexture != IconBackdrop.TEXTURE_NONE
+        boolean needsV3 = bd.style >= IconBackdrop.STYLE_KEYCAP
+                || bd.plateVariant != IconBackdrop.DEFAULT_PLATE_VARIANT
+                || bd.plateDepth != IconBackdrop.DEFAULT_PLATE_DEPTH
+                || bd.plateTexture > IconBackdrop.TEXTURE_MICRO_GRID
+                || tn.fgStyle > IconTone.FG_DUOTONE;
+        boolean needsV2 = needsV3
+                || bd.plateTexture != IconBackdrop.TEXTURE_NONE
                 || bd.plateTextureStrength != 0
                 || bd.dualColorPlate
                 || tn.fgStyle >= IconTone.FG_OUTLINE_BRAND
                 || tn.colorHarmony != IconTone.HARMONY_NONE
                 || tn.colorHarmonyStrength != 0;
-        int payloadLen = needsV2 ? PAYLOAD_LEN_V2 : PAYLOAD_LEN_V1;
+        int payloadLen = needsV3 ? PAYLOAD_LEN_V3 : (needsV2 ? PAYLOAD_LEN_V2 : PAYLOAD_LEN_V1);
         byte[] buf = new byte[payloadLen + 1];
-        buf[0] = (byte) (needsV2 ? FORMAT_VERSION_V2 : FORMAT_VERSION_V1);
+        buf[0] = (byte) (needsV3 ? FORMAT_VERSION_V3 : (needsV2 ? FORMAT_VERSION_V2 : FORMAT_VERSION_V1));
         // Backdrop (23 bytes: [1..23])
         buf[1] = (byte) (bd.style & 0xFF);
         buf[2] = (byte) (bd.corner & 0xFF);
@@ -131,6 +140,11 @@ final class AppearanceRecipe {
             buf[49] = (byte) (tn.colorHarmony & 0xFF);
             buf[50] = (byte) (tn.colorHarmonyStrength & 0xFF);
         }
+        if (needsV3) {
+            // V3 extension (2 bytes: [51..52])
+            buf[51] = (byte) (bd.plateVariant & 0xFF);
+            buf[52] = (byte) (bd.plateDepth & 0xFF);
+        }
         buf[payloadLen] = crc8(buf, payloadLen);
         return PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(buf);
     }
@@ -152,6 +166,8 @@ final class AppearanceRecipe {
                 payloadLen = PAYLOAD_LEN_V1;
             } else if (ver == FORMAT_VERSION_V2 && buf.length == PACKET_LEN_V2) {
                 payloadLen = PAYLOAD_LEN_V2;
+            } else if (ver == FORMAT_VERSION_V3 && buf.length == PACKET_LEN_V3) {
+                payloadLen = PAYLOAD_LEN_V3;
             } else {
                 continue;
             }
@@ -164,7 +180,9 @@ final class AppearanceRecipe {
             int fgSecondaryColor = IconTone.DEFAULT_FG_SECONDARY_COLOR;
             int colorHarmony = IconTone.HARMONY_NONE;
             int colorHarmonyStrength = 0;
-            if (ver == FORMAT_VERSION_V2) {
+            int plateVariant = IconBackdrop.DEFAULT_PLATE_VARIANT;
+            int plateDepth = IconBackdrop.DEFAULT_PLATE_DEPTH;
+            if (ver >= FORMAT_VERSION_V2) {
                 plateTexture = u8(buf[40]);
                 plateTextureStrength = u8(buf[41]);
                 dualColorPlate = (buf[42] & 1) != 0;
@@ -172,6 +190,10 @@ final class AppearanceRecipe {
                 fgSecondaryColor = 0xFF000000 | (u8(buf[46]) << 16) | (u8(buf[47]) << 8) | u8(buf[48]);
                 colorHarmony = u8(buf[49]);
                 colorHarmonyStrength = u8(buf[50]);
+            }
+            if (ver == FORMAT_VERSION_V3) {
+                plateVariant = u8(buf[51]);
+                plateDepth = u8(buf[52]);
             }
 
             IconBackdrop backdrop = IconBackdrop.NONE;
@@ -184,7 +206,8 @@ final class AppearanceRecipe {
                     u8(buf[7]), u8(buf[8]), u8(buf[9]), u8(buf[10]), customColor,
                     u8(buf[14]), u8(buf[15]), u8(buf[16]), u8(buf[17]),
                     lightAngle, u8(buf[20]), u8(buf[21]), u8(buf[22]), u8(buf[23]),
-                    plateTexture, plateTextureStrength, secondaryColor, dualColorPlate
+                    plateTexture, plateTextureStrength, secondaryColor, dualColorPlate,
+                    0, plateVariant, plateDepth
                 );
             }
             int fgCustomColor = 0xFF000000 | (u8(buf[30]) << 16) | (u8(buf[31]) << 8) | u8(buf[32]);

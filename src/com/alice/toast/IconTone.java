@@ -93,6 +93,10 @@ final class IconTone implements PackWriter.Transform {
     static final int FG_OUTLINE_WHITE = 8;
     static final int FG_OUTLINE_CUSTOM = 9;
     static final int FG_DUOTONE = 10;
+    static final int FG_INK_OUTLINE = 11;
+    static final int FG_METAL_RELIEF = 12;
+    static final int FG_DEBOSSED = 13;
+    static final int FG_PHOSPHOR = 14;
 
     static final int HARMONY_NONE = 0;
     static final int HARMONY_FILM = 1;
@@ -146,7 +150,7 @@ final class IconTone implements PackWriter.Transform {
         this.saturation = limit(saturation, 0, 160);
         this.contrast = limit(contrast, -30, 30);
         this.scale = limit(scale, MIN_SCALE, MAX_SCALE);
-        this.fgStyle = limit(fgStyle, FG_AUTO, FG_DUOTONE);
+        this.fgStyle = limit(fgStyle, FG_AUTO, FG_PHOSPHOR);
         this.fgCustomColor = (fgCustomColor & 0x00FFFFFF) | 0xFF000000;
         this.fgSecondaryColor = (fgSecondaryColor & 0x00FFFFFF) | 0xFF000000;
         this.fgOpacity = limit(fgOpacity, MIN_FG_OPACITY, MAX_FG_OPACITY);
@@ -220,8 +224,12 @@ final class IconTone implements PackWriter.Transform {
     boolean needsDarkPreviewWithoutPlate() {
         if (fgGlow > 0) return true;
         if (fgStyle == FG_FROSTED_WHITE || fgStyle == FG_TINTED_GLASS || fgStyle == FG_MONO_WHITE
-                || fgStyle == FG_OUTLINE_WHITE || fgStyle == FG_OUTLINE_BRAND) {
+                || fgStyle == FG_OUTLINE_WHITE || fgStyle == FG_OUTLINE_BRAND || fgStyle == FG_PHOSPHOR) {
             return true;
+        }
+        if (fgStyle == FG_METAL_RELIEF) {
+            return 0.5 * (IconBackdrop.relativeLuminance(fgCustomColor)
+                    + IconBackdrop.relativeLuminance(fgSecondaryColor)) >= 0.35;
         }
         if (fgStyle == FG_OUTLINE_CUSTOM) {
             return IconBackdrop.relativeLuminance(fgCustomColor) >= 0.35;
@@ -310,6 +318,10 @@ final class IconTone implements PackWriter.Transform {
             case FG_OUTLINE_WHITE: return "纯白线框";
             case FG_OUTLINE_CUSTOM: return "自选线框";
             case FG_DUOTONE: return "双色渐变";
+            case FG_INK_OUTLINE: return "漫画描边";
+            case FG_METAL_RELIEF: return "金属浮雕";
+            case FG_DEBOSSED: return "热升华凹印";
+            case FG_PHOSPHOR: return "荧光扫描";
             case FG_ORIGINAL: return "原彩";
             case FG_AUTO:
             default: return "自动";
@@ -682,7 +694,8 @@ final class IconTone implements PackWriter.Transform {
             if (Product.SMARTISAN || !key.startsWith("s/")) {
                 AppearanceRecipe.Entry full = styleOverrides.get(key);
                 if (full != null) {
-                    return (Product.BACKDROP && full.backdrop.isEnabled()) ? full.backdrop : null;
+                    if (!Product.BACKDROP || !full.backdrop.isEnabled()) return null;
+                    return tuning.isEmpty() ? full.backdrop : tuning.applyBackdrop(key, full.backdrop);
                 }
             }
             if (!backdrop.applies(key)) return null;

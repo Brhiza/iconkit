@@ -170,6 +170,10 @@ internal val FOREGROUND_MATERIALS = listOf(
     "原彩线框" to IconTone.FG_OUTLINE_BRAND,
     "纯白线框" to IconTone.FG_OUTLINE_WHITE,
     "自选线框" to IconTone.FG_OUTLINE_CUSTOM,
+    "漫画描边" to IconTone.FG_INK_OUTLINE,
+    "金属浮雕" to IconTone.FG_METAL_RELIEF,
+    "热升华凹印" to IconTone.FG_DEBOSSED,
+    "荧光扫描" to IconTone.FG_PHOSPHOR,
 )
 
 internal val PLATE_TEXTURES = listOf(
@@ -177,6 +181,11 @@ internal val PLATE_TEXTURES = listOf(
     "AG磨砂" to IconBackdrop.TEXTURE_FROST_GRAIN,
     "金属拉丝" to IconBackdrop.TEXTURE_BRUSHED_METAL,
     "碳纤微格" to IconBackdrop.TEXTURE_MICRO_GRID,
+    "PBT颗粒" to IconBackdrop.TEXTURE_PBT_GRAIN,
+    "棉纸纤维" to IconBackdrop.TEXTURE_PAPER_FIBER,
+    "半调网点" to IconBackdrop.TEXTURE_HALFTONE,
+    "扫描线" to IconBackdrop.TEXTURE_SCANLINES,
+    "太阳纹" to IconBackdrop.TEXTURE_SUNBURST,
 )
 
 internal val COLOR_HARMONIES = listOf(
@@ -199,6 +208,65 @@ internal val DUOTONE_PALETTES = listOf(
     DuotonePalette("深海冰蓝", 0xFF93C5FD.toInt(), 0xFF1D4ED8.toInt()),
 )
 
+internal val METAL_RELIEF_PALETTES = listOf(
+    DuotonePalette("香槟鎏金", 0xFFF4D88C.toInt(), 0xFF8C6122.toInt()),
+    DuotonePalette("精工银", 0xFFEFF4FA.toInt(), 0xFF7D889B.toInt()),
+    DuotonePalette("玫瑰金", 0xFFFAD9CE.toInt(), 0xFF9E5E52.toInt()),
+    DuotonePalette("冷钛银", 0xFFDCE4EE.toInt(), 0xFF5A6373.toInt()),
+)
+
+internal fun stylizedVariantOptions(style: Int): List<Pair<String, Int>> = when (style) {
+    IconBackdrop.STYLE_KEYCAP -> listOf("暗黑 PBT" to 0, "奶白瓷" to 1, "冰透亚克力" to 2, "撞色顶面" to 3)
+    IconBackdrop.STYLE_BEZEL -> listOf("香槟鎏金" to 0, "冷钛银" to 1, "玫瑰金" to 2, "精钢原彩" to 3)
+    IconBackdrop.STYLE_POP -> listOf("智能撞色" to 0, "复古报刊" to 1, "自选底色" to 2)
+    IconBackdrop.STYLE_FRAME -> listOf("暖白卡纸" to 0, "宽边画廊" to 1, "暗夜相框" to 2)
+    IconBackdrop.STYLE_ACRYLIC -> listOf("底部灯条" to 0, "四周霓虹" to 1, "自选导光" to 2)
+    IconBackdrop.STYLE_CARTRIDGE -> listOf("掌机灰" to 0, "暗炭黑" to 1, "彩壳版" to 2)
+    IconBackdrop.STYLE_SCULPT -> listOf("暖白瓷" to 0, "暗曜瓷" to 1, "自选彩瓷" to 2)
+    IconBackdrop.STYLE_COIN -> listOf("滚边银徽" to 0, "鎏金徽章" to 1, "暗黑徽章" to 2)
+    IconBackdrop.STYLE_CRT -> listOf("暗磷屏" to 0, "经典绿磷" to 1, "暖琥珀屏" to 2)
+    IconBackdrop.STYLE_STAMP -> listOf("暖棉纸" to 0, "素白纸" to 1, "暗夜藏品" to 2)
+    IconBackdrop.STYLE_PRISM -> listOf("冰蓝水晶" to 0, "玫瑰水晶" to 1, "翡翠水晶" to 2)
+    else -> emptyList()
+}
+
+internal fun applyStylizedVariantDefaults(
+    curBackdrop: IconBackdrop,
+    variant: Int,
+    curTone: IconTone,
+): Pair<IconBackdrop, IconTone> {
+    val nextBd = curBackdrop.copy(plateVariant = variant)
+    val nextTone = when (curBackdrop.style) {
+        IconBackdrop.STYLE_KEYCAP -> when (variant) {
+            1 -> curTone.copy(fgStyle = IconTone.FG_DEBOSSED, fgTint = 62, fgGlow = 0, fgShadow = 26)
+            2 -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 36)
+            3 -> curTone.copy(fgStyle = IconTone.FG_MONO_WHITE, fgGlow = 0, fgShadow = 32)
+            else -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 48)
+        }
+        IconBackdrop.STYLE_BEZEL -> when (variant) {
+            1 -> curTone.copy(fgStyle = IconTone.FG_METAL_RELIEF, fgCustomColor = 0xFFDCE4EE.toInt(), fgSecondaryColor = 0xFF5A6373.toInt(), fgTint = 56, fgGlow = 0, fgShadow = 68)
+            2 -> curTone.copy(fgStyle = IconTone.FG_METAL_RELIEF, fgCustomColor = 0xFFFAD9CE.toInt(), fgSecondaryColor = 0xFF9E5E52.toInt(), fgTint = 56, fgGlow = 0, fgShadow = 68)
+            3 -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 64)
+            else -> curTone.copy(fgStyle = IconTone.FG_METAL_RELIEF, fgCustomColor = 0xFFF4D88C.toInt(), fgSecondaryColor = 0xFF8C6122.toInt(), fgTint = 56, fgGlow = 0, fgShadow = 68)
+        }
+        IconBackdrop.STYLE_POP -> when (variant) {
+            1 -> curTone.copy(fgStyle = IconTone.FG_MONO_CHARCOAL, fgEmboss = 0, fgGlow = 0, fgShadow = 0)
+            else -> curTone.copy(fgStyle = IconTone.FG_INK_OUTLINE, fgTint = 56, fgGlow = 0, fgShadow = 0)
+        }
+        IconBackdrop.STYLE_COIN -> when (variant) {
+            1 -> curTone.copy(fgStyle = IconTone.FG_METAL_RELIEF, fgCustomColor = 0xFFF4D88C.toInt(), fgSecondaryColor = 0xFF8C6122.toInt(), fgTint = 58, fgGlow = 0, fgShadow = 68)
+            else -> curTone.copy(fgStyle = IconTone.FG_METAL_RELIEF, fgCustomColor = 0xFFEFF4FA.toInt(), fgSecondaryColor = 0xFF7D889B.toInt(), fgTint = 58, fgGlow = 0, fgShadow = 68)
+        }
+        IconBackdrop.STYLE_CRT -> curTone.copy(fgStyle = IconTone.FG_PHOSPHOR, fgTint = 48, fgGlow = 42, fgShadow = 0)
+        IconBackdrop.STYLE_SCULPT -> curTone.copy(
+            fgStyle = if (variant == 1) IconTone.FG_ORIGINAL else IconTone.FG_DEBOSSED,
+            fgTint = 56, fgGlow = 0, fgShadow = 32,
+        )
+        else -> curTone
+    }
+    return nextBd to nextTone
+}
+
 internal val NO_PLATE_FOREGROUND_MATERIALS = FOREGROUND_MATERIALS.filter { it.second != IconTone.FG_AUTO }
 
 internal data class BackdropShape(val label: String, val corner: Int, val squircle: Boolean = false)
@@ -214,6 +282,8 @@ internal val SIZE_QUICK_PRESETS = listOf(80, 90, 100, 110, 120)
 
 internal enum class GlassLookCategory(val label: String) {
     ALL("全部"),
+    HARDWARE("器物"),
+    CRAFT("艺韵"),
     GLASS("通透"),
     DARK("暗夜"),
     SOLID("纯彩"),
@@ -242,9 +312,10 @@ internal data class GlassLookPreset(
         val colorMatch = when (expectedFg) {
             IconTone.FG_MONO_CUSTOM, IconTone.FG_OUTLINE_CUSTOM ->
                 curTone.fgCustomColor == tone.fgCustomColor && curTone.fgTint == tone.fgTint
-            IconTone.FG_DUOTONE ->
+            IconTone.FG_DUOTONE, IconTone.FG_METAL_RELIEF ->
                 curTone.fgCustomColor == tone.fgCustomColor && curTone.fgSecondaryColor == tone.fgSecondaryColor && curTone.fgTint == tone.fgTint
-            IconTone.FG_OUTLINE_BRAND, IconTone.FG_OUTLINE_WHITE ->
+            IconTone.FG_OUTLINE_BRAND, IconTone.FG_OUTLINE_WHITE,
+            IconTone.FG_INK_OUTLINE, IconTone.FG_DEBOSSED, IconTone.FG_PHOSPHOR ->
                 curTone.fgTint == tone.fgTint
             else -> true
         }
@@ -298,7 +369,28 @@ private fun glassTone(
 )
 
 internal val GLASS_LOOK_PRESETS = listOf(
-    // 通透 (10)
+    // 器物 (11)
+    GlassLookPreset("keycap_dark", "暗黑黑键", GlassLookCategory.HARDWARE, IconBackdrop.KEYCAP_DARK, glassTone(IconTone.FG_ORIGINAL, fgShadow = 48), darkCardStage = true),
+    GlassLookPreset("keycap_cream", "复古奶键", GlassLookCategory.HARDWARE, IconBackdrop.KEYCAP_CREAM, glassTone(IconTone.FG_DEBOSSED, fgTint = 62, fgShadow = 26), darkCardStage = false),
+    GlassLookPreset("keycap_ice", "冰透键帽", GlassLookCategory.HARDWARE, IconBackdrop.KEYCAP_ICE, glassTone(IconTone.FG_ORIGINAL, fgShadow = 36), darkCardStage = false),
+    GlassLookPreset("keycap_twotone", "撞色键帽", GlassLookCategory.HARDWARE, IconBackdrop.KEYCAP_TWOTONE, glassTone(IconTone.FG_MONO_WHITE, fgShadow = 32), darkCardStage = true),
+    GlassLookPreset("bezel_gold", "精工黑金", GlassLookCategory.HARDWARE, IconBackdrop.BEZEL_GOLD, glassTone(IconTone.FG_METAL_RELIEF, fgTint = 56, fgCustomColor = 0xFFF4D88C.toInt(), fgSecondaryColor = 0xFF8C6122.toInt(), fgShadow = 68), darkCardStage = true),
+    GlassLookPreset("bezel_titanium", "冷钛表圈", GlassLookCategory.HARDWARE, IconBackdrop.BEZEL_TITANIUM, glassTone(IconTone.FG_METAL_RELIEF, fgTint = 56, fgCustomColor = 0xFFDCE4EE.toInt(), fgSecondaryColor = 0xFF5A6373.toInt(), fgShadow = 68), darkCardStage = true),
+    GlassLookPreset("bezel_rose_gold", "玫瑰金瓷", GlassLookCategory.HARDWARE, IconBackdrop.BEZEL_ROSE_GOLD, glassTone(IconTone.FG_METAL_RELIEF, fgTint = 56, fgCustomColor = 0xFFFAD9CE.toInt(), fgSecondaryColor = 0xFF9E5E52.toInt(), fgShadow = 68), darkCardStage = true),
+    GlassLookPreset("bezel_steel", "精钢原彩", GlassLookCategory.HARDWARE, IconBackdrop.BEZEL_STEEL, glassTone(IconTone.FG_ORIGINAL, fgShadow = 64), darkCardStage = true),
+    GlassLookPreset("coin_medallion", "滚边银徽", GlassLookCategory.HARDWARE, IconBackdrop.COIN_MEDALLION, glassTone(IconTone.FG_METAL_RELIEF, fgTint = 58, fgCustomColor = 0xFFEFF4FA.toInt(), fgSecondaryColor = 0xFF7D889B.toInt(), fgShadow = 68), darkCardStage = true),
+    GlassLookPreset("retro_cartridge", "复古卡带", GlassLookCategory.HARDWARE, IconBackdrop.RETRO_CARTRIDGE, glassTone(IconTone.FG_ORIGINAL, fgShadow = 44), darkCardStage = false),
+    GlassLookPreset("crt_display", "荧光机匣", GlassLookCategory.HARDWARE, IconBackdrop.CRT_DISPLAY, glassTone(IconTone.FG_PHOSPHOR, fgTint = 48, fgGlow = 42, fgShadow = 0), darkCardStage = true),
+    // 艺韵 (5)
+    GlassLookPreset("pop_comic", "波普漫卡", GlassLookCategory.CRAFT, IconBackdrop.POP_COMIC, glassTone(IconTone.FG_INK_OUTLINE, fgTint = 56, fgShadow = 0), darkCardStage = false),
+    GlassLookPreset("pop_newspaper", "复古报刊", GlassLookCategory.CRAFT, IconBackdrop.POP_NEWSPAPER, glassTone(IconTone.FG_MONO_CHARCOAL, fgShadow = 0), darkCardStage = false),
+    GlassLookPreset("polaroid_frame", "胶片画框", GlassLookCategory.CRAFT, IconBackdrop.POLAROID_FRAME, glassTone(IconTone.FG_ORIGINAL, fgShadow = 28, colorHarmony = IconTone.HARMONY_FILM, colorHarmonyStrength = 72), darkCardStage = false),
+    GlassLookPreset("postage_stamp", "齿孔邮票", GlassLookCategory.CRAFT, IconBackdrop.POSTAGE_STAMP, glassTone(IconTone.FG_ORIGINAL, fgShadow = 28, colorHarmony = IconTone.HARMONY_FILM, colorHarmonyStrength = 64), darkCardStage = false),
+    GlassLookPreset("soft_sculpt", "陶瓷软雕", GlassLookCategory.CRAFT, IconBackdrop.SOFT_SCULPT, glassTone(IconTone.FG_DEBOSSED, fgTint = 56, fgShadow = 32), darkCardStage = false),
+    // 通透 (13)
+    GlassLookPreset("acrylic_neon", "导光灯牌", GlassLookCategory.GLASS, IconBackdrop.ACRYLIC_NEON, glassTone(IconTone.FG_ORIGINAL, fgGlow = 32, fgShadow = 46), darkCardStage = true),
+    GlassLookPreset("acrylic_full_rim", "霓虹灯框", GlassLookCategory.GLASS, IconBackdrop.ACRYLIC_FULL_RIM, glassTone(IconTone.FG_ORIGINAL, fgGlow = 36, fgShadow = 44), darkCardStage = true),
+    GlassLookPreset("ice_prism", "棱镜冰砖", GlassLookCategory.GLASS, IconBackdrop.ICE_PRISM, glassTone(IconTone.FG_ORIGINAL, fgShadow = 48), darkCardStage = true),
     GlassLookPreset("liquid_ice", "液态冰晶", GlassLookCategory.GLASS, IconBackdrop.HYPER_GLASS, glassTone(IconTone.FG_FROSTED_WHITE), darkCardStage = true),
     GlassLookPreset("crystal_caustics", "水晶焦散", GlassLookCategory.GLASS, IconBackdrop.CRYSTAL_CAUSTICS, glassTone(IconTone.FG_FROSTED_WHITE, fgEmboss = 58, fgShadow = 58), darkCardStage = true),
     GlassLookPreset("aurora_glass", "极光琉璃", GlassLookCategory.GLASS, IconBackdrop.AURORA_GLASS, glassTone(IconTone.FG_FROSTED_WHITE, fgEmboss = 36, fgShadow = 52), darkCardStage = true),
@@ -366,6 +458,8 @@ internal fun detectGlassContrastWarning(backdrop: IconBackdrop, tone: IconTone):
         IconBackdrop.relativeLuminance(backdrop.customColor)
     }
     val plateIsLight = when {
+        backdrop.isLightStylizedPlate() -> true
+        backdrop.style == IconBackdrop.STYLE_POP && backdrop.plateVariant == 1 -> true
         backdrop.isGlass() && backdrop.glassTint == IconBackdrop.GLASS_TINT_FROST && backdrop.fillOpacity >= 40 -> true
         backdrop.style == IconBackdrop.STYLE_BRAND &&
             (backdrop.brandMode == IconBackdrop.BRAND_MODE_WHITE || backdrop.brandMode == IconBackdrop.BRAND_MODE_TINT) -> true
@@ -375,6 +469,7 @@ internal fun detectGlassContrastWarning(backdrop: IconBackdrop, tone: IconTone):
         else -> false
     }
     val plateIsDark = when {
+        backdrop.isDarkStylizedPlate() -> true
         backdrop.style == IconBackdrop.STYLE_DARK -> true
         backdrop.isGlass() && backdrop.glassTint == IconBackdrop.GLASS_TINT_SMOKE && backdrop.fillOpacity >= 38 -> true
         backdrop.isGlass() && backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM &&
@@ -484,11 +579,14 @@ internal fun IconBackdrop.copy(
     secondaryColor: Int = this.secondaryColor,
     dualColorPlate: Boolean = this.dualColorPlate,
     tintOverride: Int = this.tintOverride,
+    plateVariant: Int = this.plateVariant,
+    plateDepth: Int = this.plateDepth,
 ): IconBackdrop = IconBackdrop(
     style, corner, iconScale, outerInset, official, local, rim, squircle,
     glassTint, fillOpacity, chromatic, brandMode, customColor, plateLightness, plateGradient, innerGlow, shadow,
     lightAngle, rimWidth, ambientGlow, caustics, specularSweep,
     plateTexture, plateTextureStrength, secondaryColor, dualColorPlate, tintOverride,
+    plateVariant, plateDepth,
 )
 
 internal fun formatAngleLabel(angle: Int): String = when (((angle % 360) + 360) % 360) {
