@@ -3,7 +3,10 @@ package com.alice.toast
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -20,12 +24,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.orange.core.motion.orangeOverScroll
+import com.orange.core.shape.G2RoundedCornerShape
 import com.orange.core.theme.OrangeTheme
 import com.orange.ui.OrangeBottomSheet
 import com.orange.ui.OrangeButton
@@ -100,14 +106,44 @@ internal fun AppearanceRecipeSheet(state: ToastAppState) {
             }
 
             if (saved.isNotEmpty()) {
+                val sampleKey = remember(state.library) { studioSampleIconOptions(state).first().first }
+                val miniShape = G2RoundedCornerShape(12.dp)
                 OrangeDivider()
                 saved.forEach { item ->
+                    val darkStage = IconBackdrop.needsDarkPreview(item.backdrop, item.tone)
+                    val brandHint = remember(sampleKey, state.brandColors) {
+                        if (!state.brandColors.isEmpty()) state.brandColors.colorForKey(sampleKey) else 0
+                    }
+                    val itemBackdrop = if (Product.BACKDROP) {
+                        item.backdrop.takeIf { it.isEnabled }?.let { bd ->
+                            if (bd.tintOverride == 0 && brandHint != 0) bd.withTintOverride(brandHint) else bd
+                        }
+                    } else null
+                    val itemTone = item.tone.copy(scale = IconTone.DEFAULT_SCALE).let { tn ->
+                        if (tn.brandHint == 0 && brandHint != 0) tn.withBrandHint(brandHint) else tn
+                    }
                     OrangeCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .clip(miniShape)
+                                    .background(if (darkStage) GlassShowcaseBrush else GlassLightShowcaseBrush)
+                                    .border(1.dp, colors.divider, miniShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                ToastIconImage(
+                                    loader = state.iconLoader,
+                                    key = sampleKey,
+                                    tone = itemTone,
+                                    size = 34.dp,
+                                    backdrop = itemBackdrop,
+                                )
+                            }
                             Column(modifier = Modifier.weight(1f)) {
                                 OrangeText(
                                     item.name,
