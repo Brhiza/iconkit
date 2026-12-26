@@ -57,29 +57,39 @@ internal fun SingleToneSheet(state: ToastAppState) {
     }
 }
 
+private fun GlassLookPreset.tunedFor(key: String, tuning: GlassIconTuning): Pair<IconBackdrop, IconTone> {
+    val active = !tuning.isEmpty && (backdrop.isEnabled || !tone.isDefault)
+    val tunedBd = if (backdrop.isEnabled && active) tuning.applyBackdrop(key, backdrop) else backdrop
+    val tunedTn = if (active) tuning.applyTone(key, tone, tunedBd.takeIf { it.isEnabled }) ?: tone else tone
+    return tunedBd to tunedTn
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget) {
     val colors = OrangeTheme.colors
     val existingFull = state.toneProfile.styleOverrides[target.key]
     val existingTone = state.toneProfile.overrides[target.key]
-    val globalBackdrop = state.effectiveBackdrop()
     val globalTone = state.effectiveGlobalTone()
 
     val initialBackdrop = remember(target.key) {
-        existingFull?.backdrop ?: globalBackdrop
+        when {
+            existingFull != null -> {
+                val bd = existingFull.backdrop
+                if (!state.glassIconTuning.isEmpty && bd.isEnabled) {
+                    state.glassIconTuning.applyBackdrop(target.key, bd)
+                } else {
+                    bd
+                }
+            }
+            else -> state.effectiveBackdropFor(target.key) ?: IconBackdrop.NONE
+        }
     }
     val initialTone = remember(target.key) {
         when {
             existingFull != null -> existingFull.tone
-            existingTone != null -> {
-                if (globalTone.appliesColor(target.key) && globalTone.hasPixelEffect()) {
-                    existingTone.withForegroundFrom(globalTone)
-                } else {
-                    existingTone
-                }
-            }
-            else -> globalTone
+            else -> state.effectiveToneFor(target.key)
+                ?: if (globalTone.appliesColor(target.key)) globalTone else IconTone.DEFAULT
         }
     }
 
@@ -166,14 +176,21 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(GLASS_LOOK_PRESETS, key = { it.id }) { preset ->
-                        val selected = preset.matches(draftBackdrop, draftTone)
+                        val (tunedPresetBd, tunedPresetTn) = remember(target.key, preset.id, state.glassIconTuning) {
+                            preset.tunedFor(target.key, state.glassIconTuning)
+                        }
+                        val tunedPreset = remember(preset, tunedPresetBd, tunedPresetTn) {
+                            preset.copy(backdrop = tunedPresetBd, tone = tunedPresetTn)
+                        }
+                        val selected = preset.matches(draftBackdrop, draftTone) ||
+                            tunedPreset.matches(draftBackdrop, draftTone)
                         val stageShape = G2RoundedCornerShape(14.dp)
                         Column(
                             modifier = Modifier
                                 .width(64.dp)
                                 .clip(G2RoundedCornerShape(15.dp))
                                 .clickable {
-                                    val (nb, nt) = preset.applyTo(draftBackdrop, draftTone)
+                                    val (nb, nt) = tunedPreset.applyTo(draftBackdrop, draftTone)
                                     draftBackdrop = nb
                                     draftTone = nt
                                     customized = true
@@ -196,9 +213,9 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                                 ToastIconImage(
                                     loader = state.iconLoader,
                                     key = target.key,
-                                    tone = preset.tone.copy(scale = IconTone.DEFAULT_SCALE),
+                                    tone = tunedPresetTn.copy(scale = IconTone.DEFAULT_SCALE),
                                     size = 38.dp,
-                                    backdrop = preset.backdrop.takeIf { it.isEnabled },
+                                    backdrop = tunedPresetBd.takeIf { it.isEnabled },
                                 )
                             }
                             Spacer(Modifier.height(4.dp))
@@ -224,23 +241,44 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                     modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
                 )
                 val family = currentBaseFamily(draftBackdrop)
-                FlowRow(
+                LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    GlassBaseFamily.entries.forEach { targetFamily ->
+                    items(GlassBaseFamily.entries, key = { it.name }) { targetFamily ->
                         OrangeChip(
                             label = targetFamily.label,
                             selected = family == targetFamily,
                             minHeight = 30.dp,
                             onClick = {
                                 val (nb, nt) = switchBaseFamily(targetFamily, draftBackdrop, draftTone)
-                                draftBackdrop = nb
+                                draftBackdrop = if (nb.isEnabled && !state.glassIconTuning.isEmpty) {
+                                    state.glassIconTuning.applyBackdrop(target.key, nb)
+                                } else {
+                                    nb
+                                }
                                 draftTone = nt
                                 customized = true
                             },
                         )
+                    }
+                }
+
+                val variantOptions = remember(draftBackdrop.style) { stylizedVariantOptions(draftBackdrop.style) }
+                if (draftBackdrop.isStylized() && variantOptions.isNotEmpty()) {
+                    OrangeText(
+                        "材质变体",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textSecondary,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                    )
+                    BackdropChoiceRow(variantOptions, draftBackdrop.plateVariant) { variant ->
+                        val (nb, nt) = applyStylizedVariantDefaults(draftBackdrop, variant, draftTone)
+                        draftBackdrop = nb
+                        draftTone = nt
+                        customized = true
                     }
                 }
 
@@ -297,7 +335,19 @@ private fun GlassSingleStyleSheet(state: ToastAppState, target: SingleToneTarget
                     customized = true
                 }
 
-                if (draftTone.fgStyle == IconTone.FG_DUOTONE) {
+                if (draftTone.fgStyle == IconTone.FG_METAL_RELIEF) {
+                    Spacer(Modifier.height(6.dp))
+                    DuotonePaletteStrip(
+                        selectedStart = draftTone.fgCustomColor,
+                        selectedEnd = draftTone.fgSecondaryColor,
+                        fadeColor = fadeColor,
+                        palettes = METAL_RELIEF_PALETTES,
+                        onSelect = { pal ->
+                            draftTone = draftTone.copy(fgCustomColor = pal.startColor, fgSecondaryColor = pal.endColor)
+                            customized = true
+                        },
+                    )
+                } else if (draftTone.fgStyle == IconTone.FG_DUOTONE) {
                     Spacer(Modifier.height(6.dp))
                     DuotonePaletteStrip(
                         selectedStart = draftTone.fgCustomColor,
@@ -439,9 +489,9 @@ private fun ClassicSingleToneSheet(state: ToastAppState, target: SingleToneTarge
             targetKey = target.key,
             targetLabel = "当前（实时）",
             previewTone = previewRenderedTone,
-            previewBackdrop = state.toneProfile.resolveBackdrop(target.key),
-            refTone = state.toneProfile.resolve(refKey),
-            refBackdrop = state.toneProfile.resolveBackdrop(refKey),
+            previewBackdrop = state.effectiveBackdropFor(target.key),
+            refTone = state.effectiveToneFor(refKey),
+            refBackdrop = state.effectiveBackdropFor(refKey),
             darkBg = darkBg,
         )
 

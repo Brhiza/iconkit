@@ -16,6 +16,7 @@ def common(root):
                 *SHARED_TABLES,
                 'tests/retired.sha256', 'tests/Check*.java', 'tests/test_*.py', 'tests/verify.py',
                 'res/mipmap-anydpi-v26/ic_launcher.xml', 'res/values/styles.xml', 'res/values-night/styles.xml',
+                'res/raw/reward_qr.png',
                 'res/xml/network_security_config.xml')
     paths = {p.relative_to(root) for pattern in patterns for p in root.glob(pattern)}
     paths.update(Path('tools') / name for name in (

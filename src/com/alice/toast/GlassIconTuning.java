@@ -122,7 +122,8 @@ final class GlassIconTuning {
         if (entry.embossDelta != 0 && (src.fgEmboss > 0
                 || effFg == IconTone.FG_FROSTED_WHITE
                 || effFg == IconTone.FG_DUOTONE
-                || effFg == IconTone.FG_MONO_CUSTOM)) {
+                || effFg == IconTone.FG_MONO_CUSTOM
+                || effFg == IconTone.FG_METAL_RELIEF)) {
             nextEmboss = clamp(src.fgEmboss + entry.embossDelta, 0, 100);
         }
         int nextGlow = src.fgGlow;

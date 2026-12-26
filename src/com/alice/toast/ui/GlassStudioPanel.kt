@@ -61,6 +61,17 @@ private enum class GlassStudioTab(val label: String) {
 internal enum class GlassBaseFamily(val label: String) {
     NONE("无底板"),
     LIQUID("液态玻璃"),
+    KEYCAP("立体键帽"),
+    BEZEL("精工表圈"),
+    COIN("滚边银币"),
+    ACRYLIC("导光灯牌"),
+    PRISM("棱镜冰砖"),
+    POP("波普漫卡"),
+    FRAME("胶片画框"),
+    STAMP("齿孔邮票"),
+    CARTRIDGE("复古卡带"),
+    CRT("荧光机匣"),
+    SCULPT("陶瓷软雕"),
     OUTLINE("细框"),
     DARK("暗夜黑曜"),
     SOLID("陶瓷纯彩"),
@@ -69,6 +80,17 @@ internal enum class GlassBaseFamily(val label: String) {
 internal fun currentBaseFamily(backdrop: IconBackdrop): GlassBaseFamily = when {
     !backdrop.hasPlate() -> GlassBaseFamily.NONE
     backdrop.isGlass() -> GlassBaseFamily.LIQUID
+    backdrop.style == IconBackdrop.STYLE_KEYCAP -> GlassBaseFamily.KEYCAP
+    backdrop.style == IconBackdrop.STYLE_BEZEL -> GlassBaseFamily.BEZEL
+    backdrop.style == IconBackdrop.STYLE_COIN -> GlassBaseFamily.COIN
+    backdrop.style == IconBackdrop.STYLE_ACRYLIC -> GlassBaseFamily.ACRYLIC
+    backdrop.style == IconBackdrop.STYLE_PRISM -> GlassBaseFamily.PRISM
+    backdrop.style == IconBackdrop.STYLE_POP -> GlassBaseFamily.POP
+    backdrop.style == IconBackdrop.STYLE_FRAME -> GlassBaseFamily.FRAME
+    backdrop.style == IconBackdrop.STYLE_STAMP -> GlassBaseFamily.STAMP
+    backdrop.style == IconBackdrop.STYLE_CARTRIDGE -> GlassBaseFamily.CARTRIDGE
+    backdrop.style == IconBackdrop.STYLE_CRT -> GlassBaseFamily.CRT
+    backdrop.style == IconBackdrop.STYLE_SCULPT -> GlassBaseFamily.SCULPT
     backdrop.isOutline() -> GlassBaseFamily.OUTLINE
     backdrop.style == IconBackdrop.STYLE_DARK -> GlassBaseFamily.DARK
     else -> GlassBaseFamily.SOLID
@@ -85,28 +107,40 @@ internal fun switchBaseFamily(
     val base = when (family) {
         GlassBaseFamily.NONE -> IconBackdrop.NONE
         GlassBaseFamily.LIQUID -> IconBackdrop.HYPER_GLASS.copy(corner = corner, squircle = squircle)
+        GlassBaseFamily.KEYCAP -> IconBackdrop.KEYCAP_DARK
+        GlassBaseFamily.BEZEL -> IconBackdrop.BEZEL_GOLD
+        GlassBaseFamily.COIN -> IconBackdrop.COIN_MEDALLION
+        GlassBaseFamily.ACRYLIC -> IconBackdrop.ACRYLIC_NEON
+        GlassBaseFamily.PRISM -> IconBackdrop.ICE_PRISM
+        GlassBaseFamily.POP -> IconBackdrop.POP_COMIC
+        GlassBaseFamily.FRAME -> IconBackdrop.POLAROID_FRAME
+        GlassBaseFamily.STAMP -> IconBackdrop.POSTAGE_STAMP
+        GlassBaseFamily.CARTRIDGE -> IconBackdrop.RETRO_CARTRIDGE
+        GlassBaseFamily.CRT -> IconBackdrop.CRT_DISPLAY
+        GlassBaseFamily.SCULPT -> IconBackdrop.SOFT_SCULPT
         GlassBaseFamily.OUTLINE -> IconBackdrop.NEON_FRAME.copy(corner = corner, squircle = squircle)
         GlassBaseFamily.DARK -> IconBackdrop.OBSIDIAN_SQUIRCLE.copy(corner = corner, squircle = squircle)
         GlassBaseFamily.SOLID -> IconBackdrop.CERAMIC_SQUIRCLE.copy(corner = corner, squircle = squircle)
     }.copy(official = curBackdrop.official, local = curBackdrop.local)
 
-    val nextFg = when (family) {
-        GlassBaseFamily.NONE -> if (curTone.fgStyle == IconTone.FG_AUTO) IconTone.FG_ORIGINAL else curTone.fgStyle
-        GlassBaseFamily.LIQUID -> IconTone.FG_FROSTED_WHITE
-        GlassBaseFamily.OUTLINE -> IconTone.FG_ORIGINAL
-        GlassBaseFamily.DARK -> if (curTone.fgStyle == IconTone.FG_MONO_CHARCOAL) IconTone.FG_FROSTED_WHITE else IconTone.FG_ORIGINAL
-        GlassBaseFamily.SOLID -> if (curTone.fgStyle == IconTone.FG_MONO_WHITE || curTone.fgStyle == IconTone.FG_FROSTED_WHITE) IconTone.FG_ORIGINAL else curTone.fgStyle
+    val nextTone = when (family) {
+        GlassBaseFamily.NONE -> curTone.copy(fgStyle = if (curTone.fgStyle == IconTone.FG_AUTO) IconTone.FG_ORIGINAL else curTone.fgStyle, fgGlow = 0, fgShadow = IconTone.FG_SHADOW_AUTO)
+        GlassBaseFamily.LIQUID -> curTone.copy(fgStyle = IconTone.FG_FROSTED_WHITE, fgGlow = 0, fgShadow = IconTone.FG_SHADOW_AUTO)
+        GlassBaseFamily.KEYCAP -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 48)
+        GlassBaseFamily.BEZEL -> curTone.copy(fgStyle = IconTone.FG_METAL_RELIEF, fgCustomColor = 0xFFF4D88C.toInt(), fgSecondaryColor = 0xFF8C6122.toInt(), fgTint = 56, fgGlow = 0, fgShadow = 68)
+        GlassBaseFamily.COIN -> curTone.copy(fgStyle = IconTone.FG_METAL_RELIEF, fgCustomColor = 0xFFEFF4FA.toInt(), fgSecondaryColor = 0xFF7D889B.toInt(), fgTint = 58, fgGlow = 0, fgShadow = 68)
+        GlassBaseFamily.ACRYLIC -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 32, fgShadow = 46)
+        GlassBaseFamily.PRISM -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 48)
+        GlassBaseFamily.POP -> curTone.copy(fgStyle = IconTone.FG_INK_OUTLINE, fgTint = 56, fgGlow = 0, fgShadow = 0)
+        GlassBaseFamily.FRAME -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 28, colorHarmony = IconTone.HARMONY_FILM, colorHarmonyStrength = 72)
+        GlassBaseFamily.STAMP -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 28, colorHarmony = IconTone.HARMONY_FILM, colorHarmonyStrength = 64)
+        GlassBaseFamily.CARTRIDGE -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 44)
+        GlassBaseFamily.CRT -> curTone.copy(fgStyle = IconTone.FG_PHOSPHOR, fgTint = 48, fgGlow = 42, fgShadow = 0)
+        GlassBaseFamily.SCULPT -> curTone.copy(fgStyle = IconTone.FG_DEBOSSED, fgTint = 56, fgGlow = 0, fgShadow = 32)
+        GlassBaseFamily.OUTLINE -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = curTone.fgGlow.coerceAtLeast(24), fgShadow = 28)
+        GlassBaseFamily.DARK -> curTone.copy(fgStyle = if (curTone.fgStyle == IconTone.FG_MONO_CHARCOAL) IconTone.FG_FROSTED_WHITE else IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 48)
+        GlassBaseFamily.SOLID -> curTone.copy(fgStyle = if (curTone.fgStyle == IconTone.FG_MONO_WHITE || curTone.fgStyle == IconTone.FG_FROSTED_WHITE) IconTone.FG_ORIGINAL else curTone.fgStyle, fgGlow = 0, fgShadow = 18)
     }
-    val nextTone = curTone.copy(
-        fgStyle = nextFg,
-        fgGlow = if (family == GlassBaseFamily.OUTLINE) curTone.fgGlow.coerceAtLeast(24) else 0,
-        fgShadow = when (family) {
-            GlassBaseFamily.SOLID -> 18
-            GlassBaseFamily.DARK -> 48
-            GlassBaseFamily.OUTLINE -> 28
-            else -> IconTone.FG_SHADOW_AUTO
-        },
-    )
     return base to nextTone
 }
 
@@ -461,16 +495,18 @@ private fun GlassPresetsTab(
             (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM)
         )
     val fgUsesDual = tone.fgStyle == IconTone.FG_DUOTONE
+    val fgUsesMetal = tone.fgStyle == IconTone.FG_METAL_RELIEF
     val plateUsesDual = plateUsesCustomColor && backdrop.dualColorPlate
     val fgUsesCustomColor = tone.fgStyle == IconTone.FG_MONO_CUSTOM || tone.fgStyle == IconTone.FG_OUTLINE_CUSTOM
-    if (fgUsesDual || plateUsesDual) {
+    if (fgUsesDual || fgUsesMetal || plateUsesDual) {
         Spacer(Modifier.height(6.dp))
         DuotonePaletteStrip(
-            selectedStart = if (fgUsesDual) tone.fgCustomColor else backdrop.customColor,
-            selectedEnd = if (fgUsesDual) tone.fgSecondaryColor else backdrop.secondaryColor,
+            selectedStart = if (fgUsesDual || fgUsesMetal) tone.fgCustomColor else backdrop.customColor,
+            selectedEnd = if (fgUsesDual || fgUsesMetal) tone.fgSecondaryColor else backdrop.secondaryColor,
             fadeColor = fadeColor,
+            palettes = if (fgUsesMetal) METAL_RELIEF_PALETTES else DUOTONE_PALETTES,
             onSelect = { pal ->
-                if (fgUsesDual) {
+                if (fgUsesDual || fgUsesMetal) {
                     onUpdateTone(tone.copy(fgCustomColor = pal.startColor, fgSecondaryColor = pal.endColor))
                 } else {
                     val nextBd = backdrop.copy(customColor = pal.startColor, secondaryColor = pal.endColor)
@@ -514,6 +550,7 @@ internal fun DuotonePaletteStrip(
     selectedStart: Int,
     selectedEnd: Int,
     fadeColor: Color,
+    palettes: List<DuotonePalette> = DUOTONE_PALETTES,
     onSelect: (DuotonePalette) -> Unit,
 ) {
     val colors = OrangeTheme.colors
@@ -524,7 +561,7 @@ internal fun DuotonePaletteStrip(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            items(DUOTONE_PALETTES, key = { it.name }) { pal ->
+            items(palettes, key = { it.name }) { pal ->
                 val checked = selectedStart == pal.startColor && selectedEnd == pal.endColor
                 Row(
                     modifier = Modifier
@@ -713,30 +750,54 @@ private fun GlassCustomTab(
     val family = currentBaseFamily(backdrop)
 
     StudioSectionTitle("底板基底")
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        GlassBaseFamily.entries.forEach { target ->
-            OrangeChip(
-                label = target.label,
-                selected = family == target,
-                minHeight = 30.dp,
-                onClick = {
-                    val (nb, nt) = switchBaseFamily(target, backdrop, tone)
-                    onApplyPair(nb, nt)
-                },
-            )
+    val fadeColor = colors.pageBackground.copy(alpha = 0.90f)
+    Box(modifier = Modifier.fillMaxWidth()) {
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(end = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(GlassBaseFamily.entries, key = { it.name }) { target ->
+                OrangeChip(
+                    label = target.label,
+                    selected = family == target,
+                    minHeight = 30.dp,
+                    onClick = {
+                        val (nb, nt) = switchBaseFamily(target, backdrop, tone)
+                        onApplyPair(nb, nt)
+                    },
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(18.dp)
+                .height(30.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
+        )
+    }
+
+    val variantOptions = remember(backdrop.style) { stylizedVariantOptions(backdrop.style) }
+    if (backdrop.isStylized() && variantOptions.isNotEmpty()) {
+        StudioSectionTitle("材质变体")
+        BackdropChoiceRow(variantOptions, backdrop.plateVariant) { variant ->
+            val (nb, nt) = applyStylizedVariantDefaults(backdrop, variant, tone)
+            onApplyPair(nb, nt)
         }
     }
 
     var editPlateEnd by remember { mutableStateOf(false) }
     var editFgEnd by remember { mutableStateOf(false) }
-    val plateCustomVisible = (backdrop.isGlass() || backdrop.isOutline()) && backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM ||
+    val stylizedCustomColor = (backdrop.style == IconBackdrop.STYLE_POP && backdrop.plateVariant == 2) ||
+        (backdrop.style == IconBackdrop.STYLE_ACRYLIC && backdrop.plateVariant == 2) ||
+        (backdrop.style == IconBackdrop.STYLE_SCULPT && backdrop.plateVariant == 2)
+    val plateCustomVisible = stylizedCustomColor ||
+        (backdrop.isGlass() || backdrop.isOutline()) && backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM ||
         (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM)
 
-    if (backdrop.hasPlate()) {
+    if (backdrop.hasPlate() && !backdrop.isStylized()) {
         StudioSectionTitle("着色")
         when {
             backdrop.isGlass() -> BackdropChoiceRow(GLASS_TINTS, backdrop.glassTint) { tint ->
@@ -830,6 +891,29 @@ private fun GlassCustomTab(
         }
     }
 
+    if (backdrop.hasPlate() && backdrop.isStylized()) {
+        if (stylizedCustomColor) {
+            Spacer(Modifier.height(4.dp))
+            BackdropColorPicker(
+                selected = backdrop.customColor,
+                wallpaperColors = state.wallpaperPaletteColors,
+                compact = true,
+            ) { color ->
+                onUpdateBackdrop(backdrop.copy(customColor = color))
+            }
+        }
+        StudioSectionTitle("材质纹理")
+        BackdropChoiceRow(PLATE_TEXTURES, backdrop.plateTexture) { tex ->
+            onUpdateBackdrop(
+                backdrop.copy(
+                    plateTexture = tex,
+                    plateTextureStrength = if (tex == IconBackdrop.TEXTURE_NONE) 0
+                    else if (backdrop.plateTextureStrength < 20) 56 else backdrop.plateTextureStrength,
+                ),
+            )
+        }
+    }
+
     StudioSectionTitle("前景材质")
     val hasPlate = backdrop.hasPlate()
     val displayedFg = if (!hasPlate && tone.fgStyle == IconTone.FG_AUTO) IconTone.FG_ORIGINAL else tone.fgStyle
@@ -839,7 +923,18 @@ private fun GlassCustomTab(
     ) { fg ->
         onUpdateTone(tone.copy(fgStyle = fg))
     }
-    if (tone.fgStyle == IconTone.FG_MONO_CUSTOM || tone.fgStyle == IconTone.FG_OUTLINE_CUSTOM) {
+    if (tone.fgStyle == IconTone.FG_METAL_RELIEF) {
+        Spacer(Modifier.height(4.dp))
+        DuotonePaletteStrip(
+            selectedStart = tone.fgCustomColor,
+            selectedEnd = tone.fgSecondaryColor,
+            fadeColor = fadeColor,
+            palettes = METAL_RELIEF_PALETTES,
+            onSelect = { pal ->
+                onUpdateTone(tone.copy(fgCustomColor = pal.startColor, fgSecondaryColor = pal.endColor))
+            },
+        )
+    } else if (tone.fgStyle == IconTone.FG_MONO_CUSTOM || tone.fgStyle == IconTone.FG_OUTLINE_CUSTOM) {
         BackdropColorPicker(
             selected = tone.fgCustomColor,
             wallpaperColors = state.wallpaperPaletteColors,
@@ -927,7 +1022,77 @@ private fun GlassCustomTab(
 
     StudioSectionTitle("快捷质感")
     val defPreset = IconBackdrop.defaultPresetFor(backdrop.style)
-    if (tone.isOutlineStyle()) {
+    if (backdrop.isStylized()) {
+        when (family) {
+            GlassBaseFamily.KEYCAP -> {
+                BackdropSlider("键帽深浅", backdrop.plateDepth, defPreset.plateDepth) {
+                    onUpdateBackdrop(backdrop.copy(plateDepth = it))
+                }
+                BackdropSlider("透光背光", backdrop.ambientGlow, defPreset.ambientGlow) {
+                    onUpdateBackdrop(backdrop.copy(ambientGlow = it))
+                }
+                BackdropSlider("颗粒强度", backdrop.plateTextureStrength, defPreset.plateTextureStrength) {
+                    onUpdateBackdrop(backdrop.copy(plateTextureStrength = it))
+                }
+            }
+            GlassBaseFamily.BEZEL, GlassBaseFamily.COIN -> {
+                BackdropSlider("表圈厚度", backdrop.plateDepth, defPreset.plateDepth) {
+                    onUpdateBackdrop(backdrop.copy(plateDepth = it))
+                }
+                BackdropSlider("金属光感", backdrop.rim, defPreset.rim) {
+                    onUpdateBackdrop(backdrop.copy(rim = it))
+                }
+                BackdropSlider("浮雕立体", tone.fgTint, 56) {
+                    onUpdateTone(tone.copy(fgTint = it))
+                }
+            }
+            GlassBaseFamily.POP -> {
+                BackdropSlider("硬影线宽", backdrop.plateDepth, defPreset.plateDepth) {
+                    onUpdateBackdrop(backdrop.copy(plateDepth = it))
+                }
+                BackdropSlider("网点强度", backdrop.plateTextureStrength, defPreset.plateTextureStrength) {
+                    onUpdateBackdrop(backdrop.copy(plateTextureStrength = it))
+                }
+                BackdropSlider("描边粗细", tone.fgTint, 56) {
+                    onUpdateTone(tone.copy(fgTint = it))
+                }
+            }
+            GlassBaseFamily.ACRYLIC, GlassBaseFamily.PRISM -> {
+                BackdropSlider("棱壁厚度", backdrop.plateDepth, defPreset.plateDepth) {
+                    onUpdateBackdrop(backdrop.copy(plateDepth = it))
+                }
+                BackdropSlider("导光焦散", maxOf(backdrop.ambientGlow, backdrop.caustics), defPreset.ambientGlow) {
+                    onUpdateBackdrop(backdrop.copy(ambientGlow = it, caustics = it))
+                }
+                BackdropSlider("镜面扫光", backdrop.specularSweep, defPreset.specularSweep) {
+                    onUpdateBackdrop(backdrop.copy(specularSweep = it))
+                }
+            }
+            GlassBaseFamily.CRT -> {
+                BackdropSlider("屏框深浅", backdrop.plateDepth, defPreset.plateDepth) {
+                    onUpdateBackdrop(backdrop.copy(plateDepth = it))
+                }
+                BackdropSlider("扫描线", backdrop.plateTextureStrength, defPreset.plateTextureStrength) {
+                    onUpdateBackdrop(backdrop.copy(plateTextureStrength = it))
+                }
+                BackdropSlider("磷光余辉", tone.fgGlow, 42) {
+                    onUpdateTone(tone.copy(fgGlow = it))
+                    onUpdateBackdrop(backdrop.copy(ambientGlow = it))
+                }
+            }
+            else -> {
+                BackdropSlider("框体比例", backdrop.plateDepth, defPreset.plateDepth) {
+                    onUpdateBackdrop(backdrop.copy(plateDepth = it))
+                }
+                BackdropSlider("材质质感", backdrop.plateTextureStrength, defPreset.plateTextureStrength) {
+                    onUpdateBackdrop(backdrop.copy(plateTextureStrength = it))
+                }
+                BackdropSlider("立体阴影", backdrop.shadow, defPreset.shadow) {
+                    onUpdateBackdrop(backdrop.copy(shadow = it))
+                }
+            }
+        }
+    } else if (tone.isOutlineStyle()) {
         BackdropSlider("线条粗细", tone.fgTint, 48) {
             onUpdateTone(tone.copy(fgTint = it))
         }
@@ -1009,6 +1174,7 @@ private fun GlassCustomTab(
                 onUpdateTone(tone.copy(fgEmboss = v, fgShadow = (v * 0.72f).roundToInt().coerceIn(0, 100)))
             }
         }
+        else -> Unit
     }
 }
 
@@ -1038,8 +1204,16 @@ private fun GlassAdvancedTab(
         ) { angle ->
             onUpdateBackdrop(backdrop.copy(lightAngle = (angle.roundToInt() % 360 + 360) % 360))
         }
-        BackdropSlider("圆角", backdrop.corner, preset.corner, IconBackdrop.MIN_CORNER..IconBackdrop.MAX_CORNER) {
-            onUpdateBackdrop(backdrop.copy(corner = it))
+        val fixedSilhouette = backdrop.style == IconBackdrop.STYLE_COIN || backdrop.style == IconBackdrop.STYLE_STAMP
+        if (backdrop.isStylized()) {
+            BackdropSlider("结构深度", backdrop.plateDepth, preset.plateDepth) {
+                onUpdateBackdrop(backdrop.copy(plateDepth = it))
+            }
+        }
+        if (!fixedSilhouette) {
+            BackdropSlider("圆角", backdrop.corner, preset.corner, IconBackdrop.MIN_CORNER..IconBackdrop.MAX_CORNER) {
+                onUpdateBackdrop(backdrop.copy(corner = it))
+            }
         }
         BackdropSlider("底板边距", backdrop.outerInset, preset.outerInset, IconBackdrop.MIN_INSET..IconBackdrop.MAX_INSET) {
             onUpdateBackdrop(backdrop.copy(outerInset = it))
@@ -1047,7 +1221,7 @@ private fun GlassAdvancedTab(
         BackdropSlider("图标占比", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
             onUpdateBackdrop(backdrop.copy(iconScale = it))
         }
-        if (backdrop.corner in 1..47) {
+        if (!fixedSilhouette && backdrop.corner in 1..47) {
             BackdropCheckbox("连续曲率（超椭圆）", backdrop.squircle) {
                 onUpdateBackdrop(backdrop.copy(squircle = it))
             }
