@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.orange.core.shape.G2RoundedCornerShape
@@ -53,8 +54,25 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val AUTHOR_SITE_URL = "https://lk.sydf.cc"
+internal const val AUTHOR_SITE_URL = "https://lk.sydf.cc"
+internal const val AUTHOR_COOLAPK_URL = "https://www.coolapk.com/u/813779"
+internal const val AUTHOR_COOLAPK_NICKNAME = "吃饭没"
 private const val REWARD_QR_FILE_NAME = "toast-reward-qr.png"
+
+internal fun openExternalUrl(
+    ctx: Context,
+    state: ToastAppState,
+    label: String,
+    url: String,
+) {
+    try {
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (_: Exception) {
+        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        cm?.setPrimaryClip(ClipData.newPlainText(label, url))
+        state.toast("无法打开浏览器，已复制 $url")
+    }
+}
 
 @Composable
 internal fun SponsorSheet(state: ToastAppState) {
@@ -147,16 +165,6 @@ internal fun SponsorSheet(state: ToastAppState) {
         }
     }
 
-    fun openAuthorSite() {
-        try {
-            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AUTHOR_SITE_URL)))
-        } catch (_: Exception) {
-            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            cm?.setPrimaryClip(ClipData.newPlainText("作者主页", AUTHOR_SITE_URL))
-            state.toast("无法打开浏览器，已复制 $AUTHOR_SITE_URL")
-        }
-    }
-
     OrangeBottomSheet(
         visible = true,
         onDismissRequest = { state.showSponsorSheet = false },
@@ -209,34 +217,54 @@ internal fun SponsorSheet(state: ToastAppState) {
                 )
             }
 
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                OrangeButton(
-                    onClick = { openAuthorSite() },
-                    style = OrangeButtonStyle.Secondary,
-                    modifier = Modifier.weight(0.85f),
-                ) {
-                    OrangeText(
-                        text = "作者主页",
-                        color = colors.buttonGrayText,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                }
                 OrangeButton(
                     onClick = { saveRewardQr() },
                     style = OrangeButtonStyle.Primary,
                     enabled = !saving,
-                    modifier = Modifier.weight(1.15f),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     OrangeText(
                         text = if (saving) "保存中…" else "保存赞赏码",
                         color = colors.onPrimary,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    OrangeButton(
+                        onClick = { openExternalUrl(ctx, state, "作者主页", AUTHOR_SITE_URL) },
+                        style = OrangeButtonStyle.Secondary,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        OrangeText(
+                            text = "作者主页",
+                            color = colors.buttonGrayText,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    OrangeButton(
+                        onClick = { openExternalUrl(ctx, state, "酷安主页", AUTHOR_COOLAPK_URL) },
+                        style = OrangeButtonStyle.Secondary,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        OrangeText(
+                            text = "酷安 @$AUTHOR_COOLAPK_NICKNAME",
+                            color = colors.buttonGrayText,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
