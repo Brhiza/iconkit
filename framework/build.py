@@ -147,6 +147,35 @@ def stage(product, work, cache, use_cache, release=False, webp_method=None):
     tuning_path = ROOT / 'assets/glass-icon-tuning.tsv'
     if product.style == 'glass' and tuning_path.is_file():
         shutil.copyfile(tuning_path, assets / 'glass-icon-tuning.tsv')
+    brand_colors_path = ROOT / 'assets/brand-colors.tsv'
+    if product.style == 'line' and brand_colors_path.is_file():
+        shutil.copyfile(brand_colors_path, assets / 'brand-colors.tsv')
+    backdrops_dir = ROOT / 'assets/backdrops'
+    if product.backdrop and backdrops_dir.is_dir():
+        backdrops_out = assets / 'backdrops'
+        copied_backdrops = 0
+        for item in sorted(backdrops_dir.iterdir()):
+            if not item.is_file() or item.is_symlink():
+                continue
+            if item.suffix.lower() in ('.webp', '.png'):
+                backdrops_out.mkdir(exist_ok=True)
+                shutil.copyfile(item, backdrops_out / item.name)
+                copied_backdrops += 1
+        if copied_backdrops:
+            print(f'打包图片底板素材 {copied_backdrops} 项', flush=True)
+    overlays_dir = ROOT / 'assets/overlays'
+    if product.backdrop and overlays_dir.is_dir():
+        overlays_out = assets / 'overlays'
+        copied_overlays = 0
+        for item in sorted(overlays_dir.iterdir()):
+            if not item.is_file() or item.is_symlink():
+                continue
+            if item.suffix.lower() in ('.webp', '.png'):
+                overlays_out.mkdir(exist_ok=True)
+                shutil.copyfile(item, overlays_out / item.name)
+                copied_overlays += 1
+        if copied_overlays:
+            print(f'打包顶层封层素材 {copied_overlays} 项', flush=True)
     dynamic_dir = ROOT / 'assets/dynamic'
     if dynamic_dir.is_dir():
         dynamic_out = assets / 'dynamic'
