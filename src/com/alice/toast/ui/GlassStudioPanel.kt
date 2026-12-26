@@ -1,8 +1,6 @@
 package com.alice.toast
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,53 +12,31 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.orange.core.shape.G2RoundedCornerShape
 import com.orange.core.theme.OrangeTheme
 import com.orange.ui.OrangeCard
 import com.orange.ui.OrangeChip
-import com.orange.ui.OrangeSegmentedTabRow
 import com.orange.ui.OrangeText
 import kotlin.math.roundToInt
-import kotlin.random.Random
-
-private enum class GlassStudioTab(val label: String) {
-    PRESETS("预设"),
-    CUSTOM("定制"),
-    ADVANCED("精调"),
-}
 
 internal enum class GlassBaseFamily(val label: String) {
     NONE("无底板"),
     LIQUID("液态玻璃"),
+    IMAGE_PLATE("实拍材质"),
     KEYCAP("立体键帽"),
     BEZEL("精工表圈"),
     COIN("滚边银币"),
@@ -80,6 +56,7 @@ internal enum class GlassBaseFamily(val label: String) {
 internal fun currentBaseFamily(backdrop: IconBackdrop): GlassBaseFamily = when {
     !backdrop.hasPlate() -> GlassBaseFamily.NONE
     backdrop.isGlass() -> GlassBaseFamily.LIQUID
+    backdrop.isImagePlate() -> GlassBaseFamily.IMAGE_PLATE
     backdrop.style == IconBackdrop.STYLE_KEYCAP -> GlassBaseFamily.KEYCAP
     backdrop.style == IconBackdrop.STYLE_BEZEL -> GlassBaseFamily.BEZEL
     backdrop.style == IconBackdrop.STYLE_COIN -> GlassBaseFamily.COIN
@@ -107,6 +84,7 @@ internal fun switchBaseFamily(
     val base = when (family) {
         GlassBaseFamily.NONE -> IconBackdrop.NONE
         GlassBaseFamily.LIQUID -> IconBackdrop.HYPER_GLASS.copy(corner = corner, squircle = squircle)
+        GlassBaseFamily.IMAGE_PLATE -> IconBackdrop.PLATE_WOOL_FELT
         GlassBaseFamily.KEYCAP -> IconBackdrop.KEYCAP_DARK
         GlassBaseFamily.BEZEL -> IconBackdrop.BEZEL_GOLD
         GlassBaseFamily.COIN -> IconBackdrop.COIN_MEDALLION
@@ -126,6 +104,7 @@ internal fun switchBaseFamily(
     val nextTone = when (family) {
         GlassBaseFamily.NONE -> curTone.copy(fgStyle = if (curTone.fgStyle == IconTone.FG_AUTO) IconTone.FG_ORIGINAL else curTone.fgStyle, fgGlow = 0, fgShadow = IconTone.FG_SHADOW_AUTO)
         GlassBaseFamily.LIQUID -> curTone.copy(fgStyle = IconTone.FG_FROSTED_WHITE, fgGlow = 0, fgShadow = IconTone.FG_SHADOW_AUTO)
+        GlassBaseFamily.IMAGE_PLATE -> curTone.copy(fgStyle = IconTone.FG_DEBOSSED, fgTint = 56, fgGlow = 0, fgShadow = 28, colorHarmony = IconTone.HARMONY_MORANDI, colorHarmonyStrength = 56)
         GlassBaseFamily.KEYCAP -> curTone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = 48)
         GlassBaseFamily.BEZEL -> curTone.copy(fgStyle = IconTone.FG_METAL_RELIEF, fgCustomColor = 0xFFF4D88C.toInt(), fgSecondaryColor = 0xFF8C6122.toInt(), fgTint = 56, fgGlow = 0, fgShadow = 68)
         GlassBaseFamily.COIN -> curTone.copy(fgStyle = IconTone.FG_METAL_RELIEF, fgCustomColor = 0xFFEFF4FA.toInt(), fgSecondaryColor = 0xFF7D889B.toInt(), fgTint = 58, fgGlow = 0, fgShadow = 68)
@@ -144,585 +123,39 @@ internal fun switchBaseFamily(
     return base to nextTone
 }
 
-@Composable
-internal fun GlassStudioContent(
-    state: ToastAppState,
-    onOpenOverrides: () -> Unit,
-    onPickWallpaper: () -> Unit,
-    fadeColor: Color = OrangeTheme.colors.pageBackground.copy(alpha = 0.90f),
-    scrollableModifier: Modifier,
-) {
-    var activeTabIndex by remember { mutableIntStateOf(0) }
-    val activeTab = GlassStudioTab.entries[activeTabIndex.coerceIn(0, GlassStudioTab.entries.lastIndex)]
-    var selectedCategory by remember { mutableStateOf(GlassLookCategory.ALL) }
-    var sampleIndex by remember { mutableIntStateOf(0) }
-
-    val backdrop = state.effectiveBackdrop()
-    val tone = state.effectiveGlobalTone()
-    val sampleOptions = remember(state.library) {
-        val preferredSpecs = listOf(
-            "iconbe3df197" to "微信",
-            "cn_red" to "小红书",
-            "icone350847b" to "高德",
-            "iconb800c572" to "Chrome",
-        )
-        val found = ArrayList<Pair<String, String>>(4)
-        for ((id, label) in preferredSpecs) {
-            if (state.hasIcon(id)) {
-                found.add("t/$id" to label)
-            }
-        }
-        if (found.isEmpty()) {
-            state.library.asSequence().filter { !it.officialOnly }.take(4).forEach {
-                found.add("t/${it.id}" to it.shortLabel)
-            }
-        }
-        if (found.isEmpty()) {
-            found.add("t/toast_self" to "自身")
-        }
-        found.toList()
-    }
-    val safeSampleIndex = sampleIndex.coerceIn(0, sampleOptions.lastIndex)
-    val (sampleKey, sampleLabel) = sampleOptions[safeSampleIndex]
-
-    fun updateBackdrop(next: IconBackdrop) {
-        state.comparingOriginalAppearance = false
-        state.ensureAppearanceDraftInitialized()
-        state.updateBackdropDraft(next)
-    }
-
-    fun updateTone(next: IconTone) {
-        state.comparingOriginalAppearance = false
-        state.ensureAppearanceDraftInitialized()
-        state.updateToneDraft(next)
-    }
-
-    fun applyPair(nextBd: IconBackdrop, nextTone: IconTone) {
-        state.comparingOriginalAppearance = false
-        state.ensureAppearanceDraftInitialized()
-        state.updateBackdropDraft(nextBd)
-        state.updateToneDraft(nextTone)
-    }
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        OrangeSegmentedTabRow(
-            tabs = GlassStudioTab.entries.map { it.label },
-            selectedIndex = activeTabIndex,
-            onTabSelected = { activeTabIndex = it },
-            accentSelected = true,
-            height = 36.dp,
-        )
-        Spacer(Modifier.height(8.dp))
-
-        GlassStudioQuickRow(state = state, fadeColor = fadeColor, onPickWallpaper = onPickWallpaper)
-        Spacer(Modifier.height(8.dp))
-
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = scrollableModifier) {
-                when (activeTab) {
-                    GlassStudioTab.PRESETS -> GlassPresetsTab(
-                        state = state,
-                        sampleKey = sampleKey,
-                        sampleLabel = sampleLabel,
-                        showSampleSwitch = sampleOptions.size > 1,
-                        onCycleSample = { sampleIndex = (safeSampleIndex + 1) % sampleOptions.size },
-                        backdrop = backdrop,
-                        tone = tone,
-                        fadeColor = fadeColor,
-                        selectedCategory = selectedCategory,
-                        onSelectCategory = { selectedCategory = it },
-                        onUpdateBackdrop = ::updateBackdrop,
-                        onUpdateTone = ::updateTone,
-                        onApplyPair = ::applyPair,
-                    )
-                    GlassStudioTab.CUSTOM -> GlassCustomTab(
-                        state = state,
-                        backdrop = backdrop,
-                        tone = tone,
-                        onUpdateBackdrop = ::updateBackdrop,
-                        onUpdateTone = ::updateTone,
-                        onApplyPair = ::applyPair,
-                    )
-                    GlassStudioTab.ADVANCED -> GlassAdvancedTab(
-                        state = state,
-                        backdrop = backdrop,
-                        tone = tone,
-                        onUpdateBackdrop = ::updateBackdrop,
-                        onUpdateTone = ::updateTone,
-                        onOpenOverrides = onOpenOverrides,
-                    )
-                }
-                if (activeTab != GlassStudioTab.PRESETS) {
-                    Spacer(Modifier.height(10.dp))
-                }
-            }
-            if (activeTab != GlassStudioTab.PRESETS) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(16.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, fadeColor))),
-                )
-            }
-        }
-    }
+internal fun defaultBackdropForProduct(): IconBackdrop = when (Product.STYLE) {
+    "glass" -> IconBackdrop.HYPER_GLASS
+    "line" -> IconBackdrop.OBSIDIAN_SQUIRCLE
+    else -> IconBackdrop.NONE
 }
 
-@Composable
-private fun GlassStudioQuickRow(
-    state: ToastAppState,
-    fadeColor: Color,
-    onPickWallpaper: () -> Unit,
-) {
-    Box(modifier = Modifier.fillMaxWidth()) {
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(end = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            item(key = "bg_system") {
-                OrangeChip(
-                    label = "系统",
-                    selected = state.previewBackdropMode == PreviewBackdropMode.SYSTEM,
-                    minHeight = 28.dp,
-                    onClick = { state.setPreviewBackdropModeValue(PreviewBackdropMode.SYSTEM) },
-                )
-            }
-            item(key = "bg_custom") {
-                OrangeChip(
-                    label = "相册",
-                    selected = state.previewBackdropMode == PreviewBackdropMode.CUSTOM,
-                    minHeight = 28.dp,
-                    onClick = {
-                        if (state.customWallpaperBitmap == null) onPickWallpaper()
-                        else state.setPreviewBackdropModeValue(PreviewBackdropMode.CUSTOM)
-                    },
-                )
-            }
-            if (state.customWallpaperBitmap != null) {
-                item(key = "bg_pick") {
-                    OrangeChip(
-                        label = "换图",
-                        minHeight = 28.dp,
-                        onClick = onPickWallpaper,
-                    )
-                }
-            }
-            item(key = "bg_preset") {
-                OrangeChip(
-                    label = "深蓝",
-                    selected = state.previewBackdropMode == PreviewBackdropMode.PRESET,
-                    minHeight = 28.dp,
-                    onClick = { state.setPreviewBackdropModeValue(PreviewBackdropMode.PRESET) },
-                )
-            }
-            item(key = "bg_light") {
-                OrangeChip(
-                    label = "浅雾",
-                    selected = state.previewBackdropMode == PreviewBackdropMode.LIGHT,
-                    minHeight = 28.dp,
-                    onClick = { state.setPreviewBackdropModeValue(PreviewBackdropMode.LIGHT) },
-                )
-            }
-            if (state.wallpaperPaletteColors.isNotEmpty()) {
-                item(key = "harmony") {
-                    OrangeChip(
-                        label = "随壁纸配色",
-                        minHeight = 28.dp,
-                        onClick = { state.applyGlassWallpaperHarmony() },
-                    )
-                }
-            }
-            item(key = "size_jump") {
-                OrangeChip(
-                    label = "大小",
-                    minHeight = 28.dp,
-                    onClick = { state.inlineAppearanceTab = AppearanceTab.SIZE },
-                )
-            }
-            item(key = "recipe") {
-                OrangeChip(
-                    label = if (state.savedAppearancePresets.isEmpty()) "我的配方" else "配方 ${state.savedAppearancePresets.size}",
-                    minHeight = 28.dp,
-                    onClick = { state.showAppearanceRecipeSheet = true },
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .width(18.dp)
-                .height(28.dp)
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
-        )
-    }
-}
+internal fun defaultToneForBackdropProduct(scale: Int = IconTone.DEFAULT_SCALE): IconTone =
+    IconTone.DEFAULT.copy(
+        scale = scale,
+        fgStyle = if ("glass" == Product.STYLE) IconTone.FG_FROSTED_WHITE else IconTone.FG_ORIGINAL,
+    )
 
-@Composable
-private fun GlassPresetsTab(
-    state: ToastAppState,
-    sampleKey: String,
-    sampleLabel: String,
-    showSampleSwitch: Boolean,
-    onCycleSample: () -> Unit,
-    backdrop: IconBackdrop,
-    tone: IconTone,
-    fadeColor: Color,
-    selectedCategory: GlassLookCategory,
-    onSelectCategory: (GlassLookCategory) -> Unit,
-    onUpdateBackdrop: (IconBackdrop) -> Unit,
-    onUpdateTone: (IconTone) -> Unit,
-    onApplyPair: (IconBackdrop, IconTone) -> Unit,
-) {
-    val filtered = remember(selectedCategory) {
-        if (selectedCategory == GlassLookCategory.ALL) GLASS_LOOK_PRESETS
-        else GLASS_LOOK_PRESETS.filter { it.category == selectedCategory }
+internal fun canResetBackdropStudio(backdrop: IconBackdrop, tone: IconTone): Boolean {
+    val defaultBd = defaultBackdropForProduct()
+    val defaultFg = if ("glass" == Product.STYLE) IconTone.FG_FROSTED_WHITE else IconTone.FG_ORIGINAL
+    val fgChanged = if ("glass" == Product.STYLE) {
+        tone.fgStyle != IconTone.FG_AUTO && tone.fgStyle != defaultFg
+    } else {
+        tone.fgStyle != IconTone.FG_AUTO && tone.fgStyle != defaultFg
     }
-    val cardsRowState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val savedOffset = if (selectedCategory == GlassLookCategory.ALL) state.savedAppearancePresets.size else 0
-    Box(modifier = Modifier.fillMaxWidth()) {
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(end = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items(GlassLookCategory.entries, key = { it.name }) { cat ->
-                OrangeChip(
-                    label = cat.label,
-                    selected = selectedCategory == cat,
-                    minHeight = 30.dp,
-                    onClick = { onSelectCategory(cat) },
-                )
-            }
-            item(key = "shuffle") {
-                OrangeChip(
-                    label = "随机灵感",
-                    minHeight = 30.dp,
-                    onClick = {
-                        val candidates = filtered.filterNot { it.matches(backdrop, tone) }.ifEmpty { GLASS_LOOK_PRESETS }
-                        val pick = candidates[Random.nextInt(candidates.size)]
-                        val (nb, nt) = pick.applyTo(backdrop, tone)
-                        onApplyPair(nb, nt)
-                    },
-                )
-            }
-            if (showSampleSwitch) {
-                item(key = "sample_switch") {
-                    OrangeChip(
-                        label = "样板 · $sampleLabel",
-                        minHeight = 30.dp,
-                        onClick = onCycleSample,
-                    )
-                }
-            }
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .width(18.dp)
-                .height(30.dp)
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
-        )
-    }
-    Spacer(Modifier.height(6.dp))
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        LazyRow(
-            state = cardsRowState,
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(end = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            if (selectedCategory == GlassLookCategory.ALL && state.savedAppearancePresets.isNotEmpty()) {
-                itemsIndexed(state.savedAppearancePresets, key = { _, it -> "saved_${it.id}" }) { idx, saved ->
-                    GlassLookPreviewCard(
-                        loader = state.iconLoader,
-                        sampleKey = sampleKey,
-                        label = saved.name,
-                        backdrop = saved.backdrop,
-                        tone = saved.tone,
-                        tuning = state.glassIconTuning,
-                        darkStage = IconBackdrop.needsDarkPreview(saved.backdrop, saved.tone),
-                        selected = saved.matches(backdrop, tone),
-                        onClick = {
-                            onApplyPair(
-                                saved.backdrop.copy(official = backdrop.official, local = backdrop.local),
-                                saved.tone.copy(
-                                    scale = tone.scale,
-                                    official = tone.official,
-                                    local = tone.local,
-                                ),
-                            )
-                            scope.launch { cardsRowState.animateScrollToItem(idx) }
-                        },
-                    )
-                }
-            }
-            itemsIndexed(filtered, key = { _, it -> it.id }) { idx, preset ->
-                GlassLookPreviewCard(
-                    loader = state.iconLoader,
-                    sampleKey = sampleKey,
-                    label = preset.name,
-                    backdrop = preset.backdrop,
-                    tone = preset.tone,
-                    tuning = state.glassIconTuning,
-                    darkStage = preset.darkCardStage,
-                    selected = preset.matches(backdrop, tone),
-                    onClick = {
-                        val (nb, nt) = preset.applyTo(backdrop, tone)
-                        onApplyPair(nb, nt)
-                        scope.launch { cardsRowState.animateScrollToItem(savedOffset + idx) }
-                    },
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .width(18.dp)
-                .height(82.dp)
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
-        )
-    }
-
-    val plateUsesCustomColor = backdrop.hasPlate() && (
-        ((backdrop.isGlass() || backdrop.isOutline()) && backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM) ||
-            (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM)
-        )
-    val fgUsesDual = tone.fgStyle == IconTone.FG_DUOTONE
-    val fgUsesMetal = tone.fgStyle == IconTone.FG_METAL_RELIEF
-    val plateUsesDual = plateUsesCustomColor && backdrop.dualColorPlate
-    val fgUsesCustomColor = tone.fgStyle == IconTone.FG_MONO_CUSTOM || tone.fgStyle == IconTone.FG_OUTLINE_CUSTOM
-    if (fgUsesDual || fgUsesMetal || plateUsesDual) {
-        Spacer(Modifier.height(6.dp))
-        DuotonePaletteStrip(
-            selectedStart = if (fgUsesDual || fgUsesMetal) tone.fgCustomColor else backdrop.customColor,
-            selectedEnd = if (fgUsesDual || fgUsesMetal) tone.fgSecondaryColor else backdrop.secondaryColor,
-            fadeColor = fadeColor,
-            palettes = if (fgUsesMetal) METAL_RELIEF_PALETTES else DUOTONE_PALETTES,
-            onSelect = { pal ->
-                if (fgUsesDual || fgUsesMetal) {
-                    onUpdateTone(tone.copy(fgCustomColor = pal.startColor, fgSecondaryColor = pal.endColor))
-                } else {
-                    val nextBd = backdrop.copy(customColor = pal.startColor, secondaryColor = pal.endColor)
-                    if (backdrop.style == IconBackdrop.STYLE_BRAND) {
-                        val lum = 0.5 * (IconBackdrop.relativeLuminance(pal.startColor) + IconBackdrop.relativeLuminance(pal.endColor))
-                        onApplyPair(nextBd, tone.copy(fgStyle = if (lum > 0.56) IconTone.FG_MONO_CHARCOAL else IconTone.FG_MONO_WHITE))
-                    } else {
-                        onUpdateBackdrop(nextBd)
-                    }
-                }
-            },
-        )
-    } else if (plateUsesCustomColor || fgUsesCustomColor) {
-        val activeColor = if (plateUsesCustomColor) backdrop.customColor else tone.fgCustomColor
-        Spacer(Modifier.height(6.dp))
-        MonetQuickColorStrip(
-            selected = activeColor,
-            wallpaperColors = state.wallpaperPaletteColors,
-            fadeColor = fadeColor,
-            onSelect = { color ->
-                if (plateUsesCustomColor) {
-                    val nextBd = backdrop.copy(customColor = color)
-                    if (backdrop.style == IconBackdrop.STYLE_BRAND) {
-                        val bright = ColorContrastPolicy.isBright(color)
-                        val nextFg = if (bright) IconTone.FG_MONO_CHARCOAL else IconTone.FG_MONO_WHITE
-                        onApplyPair(nextBd, tone.copy(fgStyle = nextFg))
-                    } else {
-                        onUpdateBackdrop(nextBd)
-                    }
-                } else {
-                    onUpdateTone(tone.copy(fgCustomColor = color))
-                }
-            },
-        )
-    }
-    Spacer(Modifier.height(4.dp))
-}
-
-@Composable
-internal fun DuotonePaletteStrip(
-    selectedStart: Int,
-    selectedEnd: Int,
-    fadeColor: Color,
-    palettes: List<DuotonePalette> = DUOTONE_PALETTES,
-    onSelect: (DuotonePalette) -> Unit,
-) {
-    val colors = OrangeTheme.colors
-    Box(modifier = Modifier.fillMaxWidth()) {
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(end = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items(palettes, key = { it.name }) { pal ->
-                val checked = selectedStart == pal.startColor && selectedEnd == pal.endColor
-                Row(
-                    modifier = Modifier
-                        .clip(G2RoundedCornerShape(16.dp))
-                        .background(if (checked) colors.primary.copy(alpha = 0.14f) else colors.buttonGrayFill)
-                        .border(
-                            width = if (checked) 1.5.dp else 1.dp,
-                            color = if (checked) colors.primary else colors.divider,
-                            shape = G2RoundedCornerShape(16.dp),
-                        )
-                        .clickable { onSelect(pal) }
-                        .padding(horizontal = 9.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Box(
-                        Modifier
-                            .size(16.dp)
-                            .clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(Color(pal.startColor), Color(pal.endColor))))
-                            .border(1.dp, colors.textPrimary.copy(alpha = 0.2f), CircleShape),
-                    )
-                    OrangeText(
-                        pal.name,
-                        fontSize = 11.sp,
-                        fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium,
-                        color = if (checked) colors.primary else colors.textPrimary,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .width(18.dp)
-                .height(30.dp)
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
-        )
-    }
-}
-
-@Composable
-internal fun MonetQuickColorStrip(
-    selected: Int,
-    wallpaperColors: List<Int>,
-    fadeColor: Color,
-    onSelect: (Int) -> Unit,
-) {
-    val colors = OrangeTheme.colors
-    val palette = remember(wallpaperColors) {
-        buildList {
-            wallpaperColors.forEachIndexed { idx, c -> add("壁纸色 ${idx + 1}" to c) }
-            MONET_QUICK_COLORS.forEach { (label, c) ->
-                if (none { it.second == c }) add(label to c)
-            }
-        }
-    }
-    Box(modifier = Modifier.fillMaxWidth()) {
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(end = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items(palette, key = { "${it.first}_${it.second}" }) { (label, value) ->
-                val checked = selected == value
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .selectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(value) })
-                        .semantics { contentDescription = label },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (checked) {
-                        Box(Modifier.size(28.dp).border(2.dp, colors.textPrimary, CircleShape))
-                    }
-                    Box(
-                        Modifier
-                            .size(22.dp)
-                            .background(Color(value), CircleShape)
-                            .border(1.dp, colors.textPrimary.copy(alpha = 0.24f), CircleShape),
-                    )
-                }
-            }
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .width(18.dp)
-                .height(32.dp)
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, fadeColor))),
-        )
-    }
-}
-
-@Composable
-private fun GlassLookPreviewCard(
-    loader: IconLoader,
-    sampleKey: String,
-    label: String,
-    backdrop: IconBackdrop,
-    tone: IconTone,
-    tuning: GlassIconTuning = GlassIconTuning.EMPTY,
-    darkStage: Boolean,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = OrangeTheme.colors
-    val stageShape = G2RoundedCornerShape(16.dp)
-    val cardShape = G2RoundedCornerShape(18.dp)
-    val tuningActive = !tuning.isEmpty && (backdrop.isEnabled || !tone.isDefault)
-    val tunedBackdrop = remember(sampleKey, backdrop.cacheKey(), tuning, tuningActive) {
-        if (backdrop.isEnabled && tuningActive) tuning.applyBackdrop(sampleKey, backdrop)
-        else backdrop.takeIf { it.isEnabled }
-    }
-    val previewTone = remember(sampleKey, tone.cacheKey(), tunedBackdrop?.cacheKey(), tuning, tuningActive) {
-        val base = tone.copy(scale = IconTone.DEFAULT_SCALE)
-        if (tuningActive) tuning.applyTone(sampleKey, base, tunedBackdrop) ?: base else base
-    }
-    Column(
-        modifier = Modifier
-            .width(78.dp)
-            .clip(cardShape)
-            .clickable(onClick = onClick)
-            .padding(vertical = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(60.dp)
-                .clip(stageShape)
-                .background(if (darkStage) GlassShowcaseBrush else GlassLightShowcaseBrush)
-                .border(
-                    width = if (selected) 2.dp else 1.dp,
-                    color = if (selected) colors.primary else colors.divider,
-                    shape = stageShape,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            ToastIconImage(
-                loader = loader,
-                key = sampleKey,
-                tone = previewTone,
-                size = 48.dp,
-                backdrop = tunedBackdrop,
-            )
-        }
-        Spacer(Modifier.height(5.dp))
-        OrangeText(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) colors.primary else colors.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+    return !defaultBd.matchesPreset(backdrop) ||
+        fgChanged ||
+        tone.brightness != 0 || tone.warmth != 0 || tone.saturation != 100 || tone.contrast != 0 ||
+        tone.fgOpacity != IconTone.DEFAULT_FG_OPACITY || tone.fgEmboss != 0 || tone.fgGlow != 0 ||
+        tone.fgShadow != IconTone.FG_SHADOW_AUTO ||
+        tone.colorHarmony != IconTone.HARMONY_NONE || tone.colorHarmonyStrength != 0 ||
+        backdrop.plateTexture != IconBackdrop.TEXTURE_NONE || backdrop.dualColorPlate ||
+        backdrop.plateVariant != IconBackdrop.DEFAULT_PLATE_VARIANT ||
+        backdrop.plateDepth != IconBackdrop.DEFAULT_PLATE_DEPTH ||
+        backdrop.plateImageKey.isNotEmpty() ||
+        backdrop.plateOverlay != IconBackdrop.OVERLAY_NONE ||
+        backdrop.official || tone.official ||
+        backdrop.local || tone.local
 }
 
 @Composable
@@ -738,19 +171,20 @@ private fun StudioSectionTitle(label: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GlassCustomTab(
+internal fun GlassCustomTab(
     state: ToastAppState,
     backdrop: IconBackdrop,
     tone: IconTone,
+    fadeColor: Color = OrangeTheme.colors.pageBackground,
     onUpdateBackdrop: (IconBackdrop) -> Unit,
     onUpdateTone: (IconTone) -> Unit,
     onApplyPair: (IconBackdrop, IconTone) -> Unit,
+    onPickBackdropImage: () -> Unit = {},
 ) {
     val colors = OrangeTheme.colors
     val family = currentBaseFamily(backdrop)
 
     StudioSectionTitle("底板基底")
-    val fadeColor = colors.pageBackground.copy(alpha = 0.90f)
     Box(modifier = Modifier.fillMaxWidth()) {
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
@@ -780,7 +214,121 @@ private fun GlassCustomTab(
     }
 
     val variantOptions = remember(backdrop.style) { stylizedVariantOptions(backdrop.style) }
-    if (backdrop.isStylized() && variantOptions.isNotEmpty()) {
+    if (backdrop.isImagePlate()) {
+        StudioSectionTitle("实拍底板")
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val plateOptions = remember { activeImagePlateOptions() }
+            plateOptions.forEach { (label, variant) ->
+                OrangeChip(
+                    label = label,
+                    selected = backdrop.plateImageKey.isEmpty() && backdrop.plateVariant == variant,
+                    minHeight = 30.dp,
+                    onClick = {
+                        val (nb, nt) = applyImagePlateVariantDefaults(backdrop, variant, tone)
+                        onApplyPair(nb, nt)
+                    },
+                )
+            }
+            state.customBackdropPlates.forEach { item ->
+                OrangeChip(
+                    label = item.label,
+                    selected = backdrop.plateImageKey == item.key,
+                    minHeight = 30.dp,
+                    onClick = {
+                        onApplyPair(
+                            backdrop.copy(
+                                plateImageKey = item.key,
+                                squircle = !item.hasNativeAlpha,
+                                glassTint = IconBackdrop.GLASS_TINT_CLEAR,
+                                fillOpacity = 0,
+                            ),
+                            tone.copy(fgStyle = IconTone.FG_ORIGINAL, fgGlow = 0, fgShadow = if (item.isDark) 54 else 28),
+                        )
+                    },
+                )
+            }
+            OrangeChip(
+                label = "上传底板",
+                selected = false,
+                minHeight = 30.dp,
+                onClick = onPickBackdropImage,
+            )
+            if (backdrop.plateImageKey.startsWith(BackdropImageStore.CUSTOM_KEY_PREFIX)) {
+                val selectedId = backdrop.plateImageKey.removePrefix(BackdropImageStore.CUSTOM_KEY_PREFIX)
+                OrangeChip(
+                    label = "删除当前",
+                    selected = false,
+                    minHeight = 30.dp,
+                    onClick = { state.deleteCustomBackdrop(selectedId) },
+                )
+            }
+        }
+        StudioSectionTitle("底板染色")
+        BackdropChoiceRow(IMAGE_PLATE_TINT_MODES, backdrop.glassTint.let {
+            if (it == IconBackdrop.GLASS_TINT_BRAND || it == IconBackdrop.GLASS_TINT_CUSTOM) it else IconBackdrop.GLASS_TINT_CLEAR
+        }) { tint ->
+            onUpdateBackdrop(
+                backdrop.copy(
+                    glassTint = tint,
+                    fillOpacity = if (tint == IconBackdrop.GLASS_TINT_CLEAR) 0
+                    else if (backdrop.fillOpacity < 20) 78 else backdrop.fillOpacity,
+                ),
+            )
+        }
+        if (backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM) {
+            BackdropColorPicker(
+                selected = backdrop.customColor,
+                wallpaperColors = state.wallpaperPaletteColors,
+                compact = true,
+            ) { color ->
+                onUpdateBackdrop(backdrop.copy(customColor = color))
+            }
+        }
+        StudioSectionTitle("轮廓裁切")
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            OrangeChip(
+                label = "原图轮廓",
+                selected = !backdrop.squircle,
+                minHeight = 30.dp,
+                onClick = { onUpdateBackdrop(backdrop.copy(squircle = false)) },
+            )
+            OrangeChip(
+                label = "形状裁切",
+                selected = backdrop.squircle,
+                minHeight = 30.dp,
+                onClick = {
+                    val c = if (backdrop.corner == 0 || backdrop.corner >= 48) 25 else backdrop.corner
+                    onUpdateBackdrop(backdrop.copy(squircle = true, corner = c))
+                },
+            )
+        }
+        if (backdrop.squircle) {
+            Spacer(Modifier.height(4.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                CORNER_PRESETS.forEach { shape ->
+                    val selected = if (shape.corner >= 48) backdrop.corner >= 48 else backdrop.corner == shape.corner
+                    OrangeChip(
+                        label = shape.label,
+                        selected = selected,
+                        minHeight = 30.dp,
+                        onClick = { onUpdateBackdrop(backdrop.copy(corner = shape.corner, squircle = true)) },
+                    )
+                }
+            }
+        }
+    } else if (backdrop.isStylized() && variantOptions.isNotEmpty()) {
         StudioSectionTitle("材质变体")
         BackdropChoiceRow(variantOptions, backdrop.plateVariant) { variant ->
             val (nb, nt) = applyStylizedVariantDefaults(backdrop, variant, tone)
@@ -789,7 +337,6 @@ private fun GlassCustomTab(
     }
 
     var editPlateEnd by remember { mutableStateOf(false) }
-    var editFgEnd by remember { mutableStateOf(false) }
     val stylizedCustomColor = (backdrop.style == IconBackdrop.STYLE_POP && backdrop.plateVariant == 2) ||
         (backdrop.style == IconBackdrop.STYLE_ACRYLIC && backdrop.plateVariant == 2) ||
         (backdrop.style == IconBackdrop.STYLE_SCULPT && backdrop.plateVariant == 2)
@@ -797,7 +344,7 @@ private fun GlassCustomTab(
         (backdrop.isGlass() || backdrop.isOutline()) && backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM ||
         (backdrop.style == IconBackdrop.STYLE_BRAND && backdrop.brandMode == IconBackdrop.BRAND_MODE_CUSTOM)
 
-    if (backdrop.hasPlate() && !backdrop.isStylized()) {
+    if (backdrop.hasPlate() && !backdrop.isStylized() && !backdrop.isImagePlate()) {
         StudioSectionTitle("着色")
         when {
             backdrop.isGlass() -> BackdropChoiceRow(GLASS_TINTS, backdrop.glassTint) { tint ->
@@ -840,7 +387,7 @@ private fun GlassCustomTab(
                 DuotonePaletteStrip(
                     selectedStart = backdrop.customColor,
                     selectedEnd = backdrop.secondaryColor,
-                    fadeColor = colors.pageBackground.copy(alpha = 0.90f),
+                    fadeColor = fadeColor,
                     onSelect = { pal ->
                         onUpdateBackdrop(backdrop.copy(customColor = pal.startColor, secondaryColor = pal.endColor))
                     },
@@ -914,81 +461,40 @@ private fun GlassCustomTab(
         }
     }
 
-    StudioSectionTitle("前景材质")
     val hasPlate = backdrop.hasPlate()
-    val displayedFg = if (!hasPlate && tone.fgStyle == IconTone.FG_AUTO) IconTone.FG_ORIGINAL else tone.fgStyle
-    BackdropChoiceRow(
-        if (hasPlate) FOREGROUND_MATERIALS else NO_PLATE_FOREGROUND_MATERIALS,
-        displayedFg,
-    ) { fg ->
-        onUpdateTone(tone.copy(fgStyle = fg))
-    }
-    if (tone.fgStyle == IconTone.FG_METAL_RELIEF) {
-        Spacer(Modifier.height(4.dp))
-        DuotonePaletteStrip(
-            selectedStart = tone.fgCustomColor,
-            selectedEnd = tone.fgSecondaryColor,
-            fadeColor = fadeColor,
-            palettes = METAL_RELIEF_PALETTES,
-            onSelect = { pal ->
-                onUpdateTone(tone.copy(fgCustomColor = pal.startColor, fgSecondaryColor = pal.endColor))
-            },
-        )
-    } else if (tone.fgStyle == IconTone.FG_MONO_CUSTOM || tone.fgStyle == IconTone.FG_OUTLINE_CUSTOM) {
-        BackdropColorPicker(
-            selected = tone.fgCustomColor,
-            wallpaperColors = state.wallpaperPaletteColors,
-            compact = true,
-        ) { color ->
-            onUpdateTone(tone.copy(fgCustomColor = color))
-        }
-    } else if (tone.fgStyle == IconTone.FG_DUOTONE) {
-        Spacer(Modifier.height(4.dp))
-        DuotonePaletteStrip(
-            selectedStart = tone.fgCustomColor,
-            selectedEnd = tone.fgSecondaryColor,
-            fadeColor = colors.pageBackground.copy(alpha = 0.90f),
-            onSelect = { pal ->
-                onUpdateTone(tone.copy(fgCustomColor = pal.startColor, fgSecondaryColor = pal.endColor))
-            },
-        )
-        Spacer(Modifier.height(4.dp))
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            OrangeChip(label = "起色", selected = !editFgEnd, minHeight = 28.dp, onClick = { editFgEnd = false })
-            OrangeChip(label = "终色", selected = editFgEnd, minHeight = 28.dp, onClick = { editFgEnd = true })
-        }
-        BackdropColorPicker(
-            selected = if (editFgEnd) tone.fgSecondaryColor else tone.fgCustomColor,
-            wallpaperColors = state.wallpaperPaletteColors,
-            compact = true,
-        ) { color ->
-            onUpdateTone(if (editFgEnd) tone.copy(fgSecondaryColor = color) else tone.copy(fgCustomColor = color))
-        }
-    }
-    if (displayedFg == IconTone.FG_ORIGINAL || displayedFg == IconTone.FG_AUTO || displayedFg == IconTone.FG_TINTED_GLASS) {
-        StudioSectionTitle("氛围色系")
-        BackdropChoiceRow(COLOR_HARMONIES, tone.colorHarmony) { mode ->
-            val anchor = if (mode == IconTone.HARMONY_WALLPAPER) {
-                state.wallpaperPaletteColors.firstOrNull() ?: tone.fgCustomColor
-            } else tone.fgCustomColor
-            onUpdateTone(
-                tone.copy(
-                    colorHarmony = mode,
-                    fgCustomColor = anchor,
-                    colorHarmonyStrength = if (mode == IconTone.HARMONY_NONE) 0
-                    else if (tone.colorHarmonyStrength < 20) 70 else tone.colorHarmonyStrength,
+    if (hasPlate) {
+        StudioSectionTitle("顶层封层")
+        BackdropChoiceRow(PLATE_OVERLAY_OPTIONS, backdrop.plateOverlay) { ov ->
+            onUpdateBackdrop(
+                backdrop.copy(
+                    plateOverlay = ov,
+                    plateOverlayStrength = if (ov == IconBackdrop.OVERLAY_NONE) 0
+                    else if (backdrop.plateOverlayStrength < 15) IconBackdrop.DEFAULT_OVERLAY_STRENGTH
+                    else backdrop.plateOverlayStrength,
                 ),
             )
         }
-        if (tone.colorHarmony != IconTone.HARMONY_NONE) {
-            BackdropSlider("氛围浓度", tone.colorHarmonyStrength, 70) {
-                onUpdateTone(tone.copy(colorHarmonyStrength = it))
+        if (backdrop.plateOverlay != IconBackdrop.OVERLAY_NONE) {
+            BackdropSlider("封层强度", backdrop.plateOverlayStrength, IconBackdrop.DEFAULT_OVERLAY_STRENGTH) {
+                onUpdateBackdrop(backdrop.copy(plateOverlayStrength = it))
             }
         }
     }
+
+    ForegroundMaterialSection(
+        state = state,
+        tone = tone,
+        hasPlate = hasPlate,
+        fadeColor = fadeColor,
+        onUpdateTone = onUpdateTone,
+    )
+
+    ColorHarmonySection(
+        state = state,
+        tone = tone,
+        fadeColor = fadeColor,
+        onUpdateTone = onUpdateTone,
+    )
 
     val warning = detectGlassContrastWarning(backdrop, tone)
     if (warning != null) {
@@ -1022,7 +528,27 @@ private fun GlassCustomTab(
 
     StudioSectionTitle("快捷质感")
     val defPreset = IconBackdrop.defaultPresetFor(backdrop.style)
-    if (backdrop.isStylized()) {
+    if (backdrop.isImagePlate()) {
+        val tintActive = backdrop.glassTint == IconBackdrop.GLASS_TINT_BRAND || backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM
+        val isVinyl = backdrop.plateImageKey.isEmpty() && backdrop.plateVariant == 6
+        when {
+            tintActive -> BackdropSlider("染色浓度", backdrop.fillOpacity, 78) {
+                onUpdateBackdrop(backdrop.copy(fillOpacity = it))
+            }
+            isVinyl -> BackdropSlider("标心点缀", backdrop.plateDepth, 58) {
+                onUpdateBackdrop(backdrop.copy(plateDepth = it))
+            }
+            else -> BackdropSlider("图标占比", backdrop.iconScale, defPreset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
+                onUpdateBackdrop(backdrop.copy(iconScale = it))
+            }
+        }
+        BackdropSlider("封层光泽", backdrop.specularSweep, defPreset.specularSweep) {
+            onUpdateBackdrop(backdrop.copy(specularSweep = it))
+        }
+        BackdropSlider("底部落影", backdrop.shadow, defPreset.shadow) {
+            onUpdateBackdrop(backdrop.copy(shadow = it))
+        }
+    } else if (backdrop.isStylized()) {
         when (family) {
             GlassBaseFamily.KEYCAP -> {
                 BackdropSlider("键帽深浅", backdrop.plateDepth, defPreset.plateDepth) {
@@ -1091,6 +617,36 @@ private fun GlassCustomTab(
                     onUpdateBackdrop(backdrop.copy(shadow = it))
                 }
             }
+        }
+    } else if (tone.fgStyle == IconTone.FG_STICKER_BORDER) {
+        BackdropSlider("边框浓淡", tone.fgTint, 100) {
+            onUpdateTone(tone.copy(fgTint = it))
+        }
+        BackdropSlider("镭射光泽", tone.fgEmboss, 72) {
+            onUpdateTone(tone.copy(fgEmboss = it))
+        }
+        BackdropSlider("贴纸辉光", tone.fgGlow, 0) {
+            onUpdateTone(tone.copy(fgGlow = it))
+        }
+    } else if (tone.fgStyle == IconTone.FG_DUOTONE_REMAP) {
+        BackdropSlider("复古扫描线", tone.fgTint, 0) {
+            onUpdateTone(tone.copy(fgTint = it))
+        }
+        BackdropSlider("像素锐度", tone.fgEmboss, 30) {
+            onUpdateTone(tone.copy(fgEmboss = it))
+        }
+        BackdropSlider("荧光余辉", tone.fgGlow, 0) {
+            onUpdateTone(tone.copy(fgGlow = it))
+        }
+    } else if (tone.fgStyle == IconTone.FG_LINE_NEON) {
+        BackdropSlider("线条粗细", tone.fgTint, 50) {
+            onUpdateTone(tone.copy(fgTint = it))
+        }
+        BackdropSlider("灯管白芯", tone.fgEmboss, 55) {
+            onUpdateTone(tone.copy(fgEmboss = it))
+        }
+        BackdropSlider("霓虹辉光", tone.fgGlow, 68) {
+            onUpdateTone(tone.copy(fgGlow = it))
         }
     } else if (tone.isOutlineStyle()) {
         BackdropSlider("线条粗细", tone.fgTint, 48) {
@@ -1180,7 +736,7 @@ private fun GlassCustomTab(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GlassAdvancedTab(
+internal fun GlassAdvancedTab(
     state: ToastAppState,
     backdrop: IconBackdrop,
     tone: IconTone,
@@ -1188,12 +744,45 @@ private fun GlassAdvancedTab(
     onUpdateTone: (IconTone) -> Unit,
     onOpenOverrides: () -> Unit,
 ) {
-    val colors = OrangeTheme.colors
     val preset = IconBackdrop.defaultPresetFor(backdrop.style)
     val hasPlate = backdrop.hasPlate()
-    val displayedFg = if (!hasPlate && tone.fgStyle == IconTone.FG_AUTO) IconTone.FG_ORIGINAL else tone.fgStyle
 
-    if (hasPlate) {
+    if (backdrop.isImagePlate()) {
+        // Only expose sliders that visibly affect STYLE_IMAGE_PLATE rendering.
+        BackdropSectionTitle("实拍底板精调")
+        BackdropSlider("底板边距", backdrop.outerInset, preset.outerInset, IconBackdrop.MIN_INSET..IconBackdrop.MAX_INSET) {
+            onUpdateBackdrop(backdrop.copy(outerInset = it))
+        }
+        BackdropSlider("图标占比", backdrop.iconScale, preset.iconScale, IconBackdrop.MIN_ICON_SCALE..IconBackdrop.MAX_ICON_SCALE) {
+            onUpdateBackdrop(backdrop.copy(iconScale = it))
+        }
+        if (backdrop.squircle) {
+            BackdropSlider("圆角", backdrop.corner, preset.corner, IconBackdrop.MIN_CORNER..IconBackdrop.MAX_CORNER) {
+                onUpdateBackdrop(backdrop.copy(corner = it))
+            }
+        }
+        if (backdrop.glassTint == IconBackdrop.GLASS_TINT_BRAND || backdrop.glassTint == IconBackdrop.GLASS_TINT_CUSTOM) {
+            BackdropSlider("染色浓度", backdrop.fillOpacity, 78) {
+                onUpdateBackdrop(backdrop.copy(fillOpacity = it))
+            }
+        }
+        if (backdrop.plateImageKey.isEmpty() && backdrop.plateVariant == 6) {
+            BackdropSlider("标心点缀", backdrop.plateDepth, 58) {
+                onUpdateBackdrop(backdrop.copy(plateDepth = it))
+            }
+        }
+        BackdropSlider("封层光泽", backdrop.specularSweep, preset.specularSweep) {
+            onUpdateBackdrop(backdrop.copy(specularSweep = it))
+        }
+        if (backdrop.plateOverlay != IconBackdrop.OVERLAY_NONE) {
+            BackdropSlider("封层强度", backdrop.plateOverlayStrength, IconBackdrop.DEFAULT_OVERLAY_STRENGTH) {
+                onUpdateBackdrop(backdrop.copy(plateOverlayStrength = it))
+            }
+        }
+        BackdropSlider("底部落影", backdrop.shadow, preset.shadow) {
+            onUpdateBackdrop(backdrop.copy(shadow = it))
+        }
+    } else if (hasPlate) {
         BackdropSectionTitle("底板光学与几何")
         ToneSliderRow(
             "光向角度",
@@ -1272,6 +861,11 @@ private fun GlassAdvancedTab(
         BackdropSlider("棱边粗细", backdrop.rimWidth, preset.rimWidth, IconBackdrop.MIN_RIM_WIDTH..IconBackdrop.MAX_RIM_WIDTH) {
             onUpdateBackdrop(backdrop.copy(rimWidth = it))
         }
+        if (backdrop.plateOverlay != IconBackdrop.OVERLAY_NONE) {
+            BackdropSlider("封层强度", backdrop.plateOverlayStrength, IconBackdrop.DEFAULT_OVERLAY_STRENGTH) {
+                onUpdateBackdrop(backdrop.copy(plateOverlayStrength = it))
+            }
+        }
         if (!backdrop.isOutline()) {
             BackdropSlider("内侧柔光", backdrop.innerGlow, preset.innerGlow) {
                 onUpdateBackdrop(backdrop.copy(innerGlow = it))
@@ -1283,7 +877,7 @@ private fun GlassAdvancedTab(
     }
 
     BackdropSectionTitle("前景材质精调")
-    if (hasPlate && backdrop.plateTexture != IconBackdrop.TEXTURE_NONE) {
+    if (hasPlate && !backdrop.isImagePlate() && backdrop.plateTexture != IconBackdrop.TEXTURE_NONE) {
         BackdropSlider("纹理强度", backdrop.plateTextureStrength, 62) {
             onUpdateBackdrop(backdrop.copy(plateTextureStrength = it))
         }
@@ -1322,7 +916,7 @@ private fun GlassAdvancedTab(
     ) {
         TONE_PRESETS.forEachIndexed { idx, tonePreset ->
             val selected = if (idx == 0) {
-                tone.brightness == 0 && tone.warmth == 0 && tone.saturation == 100 && tone.contrast == 0
+                tone.isColorDefault
             } else {
                 tone.brightness == tonePreset.tone.brightness &&
                     tone.warmth == tonePreset.tone.warmth &&
@@ -1351,31 +945,22 @@ private fun GlassAdvancedTab(
         }
     }
     Spacer(Modifier.height(4.dp))
-    ToneColorSliders(tone = tone, onChange = onUpdateTone)
+    ToneColorSliders(tone = tone, includeScale = false, onChange = onUpdateTone)
 
     BackdropSectionTitle("适用范围")
+    if (Product.SMARTISAN) {
+        BackdropCheckbox("${Product.ORIGINALS_LABEL}图标", backdrop.official, Modifier.fillMaxWidth()) { checked ->
+            onUpdateBackdrop(backdrop.copy(official = checked))
+            onUpdateTone(tone.copy(official = checked))
+        }
+    }
     BackdropCheckbox("自选导入图（相册 / 原图 / 其他图标包）", tone.local, Modifier.fillMaxWidth()) { checked ->
         onUpdateBackdrop(backdrop.copy(local = checked))
         onUpdateTone(tone.copy(local = checked))
     }
 
-    if (state.toneProfile.overrideCount() > 0) {
-        Spacer(Modifier.height(6.dp))
-        OrangeCard(
-            containerColor = colors.primary.copy(alpha = 0.08f),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
-            onClick = onOpenOverrides,
-        ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                OrangeText(
-                    "另有 ${state.toneProfile.overrideCount()} 枚单枚微调优先于全局",
-                    fontSize = 12.sp,
-                    color = colors.primary,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
-                OrangeText("管理", fontSize = 12.sp, color = colors.primary, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
+    StudioOverridesHintCard(
+        overrideCount = state.toneProfile.overrideCount(),
+        onClick = onOpenOverrides,
+    )
 }
