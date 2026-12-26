@@ -30,6 +30,15 @@ final class BackdropRenderer {
     private static volatile Bitmap sBrushedMetalTile;
     private static volatile Bitmap sMicroGridTile;
     private static volatile BitmapShader sMicroGridShader;
+    private static volatile Bitmap sPbtGrainTile;
+    private static volatile BitmapShader sPbtGrainShader;
+    private static volatile Bitmap sPaperFiberTile;
+    private static volatile BitmapShader sPaperFiberShader;
+    private static volatile Bitmap sHalftoneTile;
+    private static volatile BitmapShader sHalftoneShader;
+    private static volatile Bitmap sScanlinesTile;
+    private static volatile BitmapShader sScanlinesShader;
+    private static volatile Bitmap sSunburstTile;
 
     private BackdropRenderer() {}
 
@@ -88,7 +97,7 @@ final class BackdropRenderer {
         return unit;
     }
 
-    private static int resolveTintColor(IconBackdrop b, IconForegroundPipeline.SourceAnalysis analysis) {
+    static int resolveTintColor(IconBackdrop b, IconForegroundPipeline.SourceAnalysis analysis) {
         return (b != null && b.tintOverride != 0) ? b.tintOverride : analysis.tintColor;
     }
 
@@ -102,7 +111,7 @@ final class BackdropRenderer {
         return s <= .04045 ? s / 12.92 : Math.pow((s + .055) / 1.055, 2.4);
     }
 
-    private static int rgb(int r, int g, int b) {
+    static int rgb(int r, int g, int b) {
         return Color.rgb(IconForegroundPipeline.limit(r, 0, 255),
                 IconForegroundPipeline.limit(g, 0, 255),
                 IconForegroundPipeline.limit(b, 0, 255));
@@ -112,7 +121,7 @@ final class BackdropRenderer {
         return rgb(Color.red(color) + delta, Color.green(color) + delta, Color.blue(color) + delta);
     }
 
-    private static int scaledAlpha(int rgb, int peakAlpha, float strength) {
+    static int scaledAlpha(int rgb, int peakAlpha, float strength) {
         return IconForegroundPipeline.withAlpha(rgb, IconForegroundPipeline.limit(Math.round(peakAlpha * strength), 0, 255));
     }
 
@@ -134,6 +143,7 @@ final class BackdropRenderer {
         Path plate = hasPlate ? buildPlatePath(card, plateCfg.corner, plateCfg.squircle) : null;
         boolean glass = plateCfg.isGlass();
         boolean outline = plateCfg.isOutline();
+        boolean stylized = plateCfg.isStylized();
         boolean brandColor = false;
         int fgStyle = toneCfg.resolvedFgStyle(plateCfg);
         int lightAngle = hasPlate ? plateCfg.lightAngle : toneCfg.fgLightAngle;
@@ -143,8 +153,18 @@ final class BackdropRenderer {
         IconForegroundPipeline.SourceAnalysis analysis = IconForegroundPipeline.analyzeForPipeline(source, srcPixelsReady);
         if (cancelled != null && cancelled.getAsBoolean()) return;
 
+        RectF fgRect = stylized ? StylizedPlateRenderer.foregroundRect(card, plateCfg) : card;
+        Path fgClip = stylized ? StylizedPlateRenderer.foregroundClipPath(card, plateCfg) : plate;
+
         Paint platePaint = hasPlate ? new Paint(Paint.ANTI_ALIAS_FLAG) : null;
-        if (hasPlate && !outline) {
+        if (stylized) {
+            StylizedPlateRenderer.drawPlateBackground(canvas, bounds, card, plate, platePaint, plateCfg, toneCfg, analysis);
+            if (plateCfg.plateTexture != IconBackdrop.TEXTURE_NONE && plateCfg.plateTextureStrength > 0) {
+                Path texClip = plateCfg.style == IconBackdrop.STYLE_POP ? fgClip : plate;
+                RectF texRect = plateCfg.style == IconBackdrop.STYLE_POP ? fgRect : card;
+                drawPlateTexture(canvas, texRect, texClip, platePaint, plateCfg);
+            }
+        } else if (hasPlate && !outline) {
             drawPlateShadow(canvas, bounds, card, plate, platePaint, plateCfg.shadow / 100f);
             if (glass) {
                 drawGlassFill(canvas, card, plate, platePaint, plateCfg, analysis);
@@ -184,12 +204,12 @@ final class BackdropRenderer {
 
         boolean lightTone = false, lightShadow = false;
         boolean frostLightPlate = plateCfg.isGlass() && plateCfg.glassTint == IconBackdrop.GLASS_TINT_FROST && plateCfg.fillOpacity >= 45;
-        if (((plateCfg.style == IconBackdrop.STYLE_BRAND && !brandColor) || frostLightPlate)
+        if (((plateCfg.style == IconBackdrop.STYLE_BRAND && !brandColor) || frostLightPlate || plateCfg.isLightStylizedPlate())
                 && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO)) {
             lightTone = analysis.lightTone;
             lightShadow = analysis.lightShadow;
         }
-        boolean isDarkPlate = plateCfg.style == IconBackdrop.STYLE_DARK;
+        boolean isDarkPlate = plateCfg.style == IconBackdrop.STYLE_DARK || plateCfg.isDarkStylizedPlate();
         int darkClass = (isDarkPlate && (fgStyle == IconTone.FG_ORIGINAL || fgStyle == IconTone.FG_AUTO))
                 ? analysis.darkClass : IconForegroundPipeline.DARK_FG_NONE;
 
@@ -200,27 +220,42 @@ final class BackdropRenderer {
         Bitmap drawn = foreground;
         int checkpoint = canvas.save();
         try {
-            if (hasPlate) canvas.clipPath(plate);
+            if (hasPlate) canvas.clipPath(fgClip);
             else canvas.clipRect(bounds);
-            float fit = Math.min(card.width() / source.getWidth(), card.height() / source.getHeight());
+            float fit = Math.min(fgRect.width() / source.getWidth(), fgRect.height() / source.getHeight());
             float scale = fit * (hasPlate ? plateCfg.iconScaleFactor() : 1f) * toneCfg.scaleFactor();
             float hw = source.getWidth() * scale / 2f, hh = source.getHeight() * scale / 2f;
-            float[] offset = hasPlate ? analysis.opticalOffset(card, hw * 2f, hh * 2f) : new float[]{0f, 0f};
+            float[] offset = hasPlate ? analysis.opticalOffset(fgRect, hw * 2f, hh * 2f) : new float[]{0f, 0f};
             RectF dest = new RectF(
-                    card.centerX() - hw + offset[0],
-                    card.centerY() - hh + offset[1],
-                    card.centerX() + hw + offset[0],
-                    card.centerY() + hh + offset[1]);
+                    fgRect.centerX() - hw + offset[0],
+                    fgRect.centerY() - hh + offset[1],
+                    fgRect.centerX() + hw + offset[0],
+                    fgRect.centerY() + hh + offset[1]);
             if (dest.width() >= 16f && foreground.getWidth() > dest.width() * 2.1f && foreground.getHeight() > dest.height() * 2.1f) {
                 drawn = Bitmap.createScaledBitmap(foreground, Math.max(1, foreground.getWidth() / 2),
                         Math.max(1, foreground.getHeight() / 2), true);
             }
+            if (fgStyle == IconTone.FG_INK_OUTLINE && (plateCfg.style == IconBackdrop.STYLE_POP || toneCfg.resolvedFgShadow(plateCfg) > 0)
+                    && dest.width() >= 16f) {
+                float offX = fgRect.width() * 0.022f;
+                float offY = fgRect.height() * 0.025f;
+                Paint hardShPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                hardShPaint.setColorFilter(new android.graphics.PorterDuffColorFilter(0xFF111318, android.graphics.PorterDuff.Mode.SRC_IN));
+                RectF shDest = new RectF(dest);
+                shDest.offset(offX, offY);
+                canvas.drawBitmap(drawn, null, shDest, hardShPaint);
+            }
+            boolean stylizedGlow = stylized && plateCfg.ambientGlow > 0
+                    && ((plateCfg.style == IconBackdrop.STYLE_KEYCAP && (plateCfg.plateVariant == 0 || plateCfg.plateVariant == 3))
+                    || plateCfg.style == IconBackdrop.STYLE_ACRYLIC
+                    || plateCfg.style == IconBackdrop.STYLE_CRT
+                    || plateCfg.style == IconBackdrop.STYLE_PRISM);
             if (toneCfg.fgGlow > 0 && dest.width() >= 16f) {
                 float glowStrength = toneCfg.fgGlow / 100f;
                 int glowColor;
                 if (fgStyle == IconTone.FG_MONO_CUSTOM || fgStyle == IconTone.FG_OUTLINE_CUSTOM) {
                     glowColor = IconForegroundPipeline.boostGlowColor(toneCfg.fgCustomColor);
-                } else if (fgStyle == IconTone.FG_DUOTONE) {
+                } else if (fgStyle == IconTone.FG_DUOTONE || fgStyle == IconTone.FG_METAL_RELIEF) {
                     glowColor = IconForegroundPipeline.boostGlowColor(
                             IconForegroundPipeline.mixArgb(toneCfg.fgCustomColor, toneCfg.fgSecondaryColor, 0.5f));
                 } else if (fgStyle == IconTone.FG_MONO_WHITE || fgStyle == IconTone.FG_FROSTED_WHITE
@@ -241,7 +276,7 @@ final class BackdropRenderer {
                 } finally {
                     if (small != drawn) small.recycle();
                 }
-            } else if (plateCfg.style == IconBackdrop.STYLE_DARK && plateCfg.ambientGlow > 0 && dest.width() >= 16f) {
+            } else if ((plateCfg.style == IconBackdrop.STYLE_DARK || stylizedGlow) && plateCfg.ambientGlow > 0 && dest.width() >= 16f) {
                 float glowStrength = plateCfg.ambientGlow / 100f;
                 int rawTint = resolveTintColor(plateCfg, analysis);
                 int glowColor = IconForegroundPipeline.boostGlowColor(rawTint);
@@ -251,9 +286,9 @@ final class BackdropRenderer {
                 Bitmap small = Bitmap.createScaledBitmap(drawn, sw, sh, true);
                 try {
                     drawAmbientGlowLayer(canvas, small, dest, 9.5f, glowColor, Math.round(115 * glowStrength));
-                    drawAmbientGlowLayer(canvas, small, dest, 4.5f, glowColor, Math.round(55 * glowStrength));
+                    drawAmbientGlowLayer(canvas, small, dest, 4.5f, glowColor, Math.round(58 * glowStrength));
                     drawAmbientGlowLayer(canvas, small, dest, Math.max(1.0f, sw * 0.018f),
-                            0x0E1118, Math.round(140 * glowStrength));
+                            0x0E1118, Math.round(130 * glowStrength));
                 } finally {
                     if (small != drawn) small.recycle();
                 }
@@ -295,8 +330,12 @@ final class BackdropRenderer {
             if (foreground != source) foreground.recycle();
         }
         if (hasPlate) {
-            drawPlateRim(canvas, card, platePaint, plateCfg, brandColor, analysis);
-            if (glass && plateCfg.chromatic > 0) drawDispersion(canvas, card, platePaint, plateCfg);
+            if (stylized) {
+                StylizedPlateRenderer.drawPlateForegroundOverlay(canvas, card, platePaint, plateCfg, analysis);
+            } else {
+                drawPlateRim(canvas, card, platePaint, plateCfg, brandColor, analysis);
+                if (glass && plateCfg.chromatic > 0) drawDispersion(canvas, card, platePaint, plateCfg);
+            }
         }
     }
 
@@ -324,8 +363,8 @@ final class BackdropRenderer {
         }
     }
 
-    private static void drawPlateShadow(Canvas canvas, RectF bounds, RectF card, Path plate, Paint paint,
-                                        float strength) {
+    static void drawPlateShadow(Canvas canvas, RectF bounds, RectF card, Path plate, Paint paint,
+                                float strength) {
         float pad = Math.min(card.left - bounds.left, card.top - bounds.top);
         if (strength == 0f || pad <= 0f) return;
         float blur = Math.min(card.width() * (.04f + strength * .09f), pad * .54f);
@@ -576,7 +615,7 @@ final class BackdropRenderer {
         canvas.drawPath(fringe, paint);
     }
 
-    private static LinearGradient directional(RectF card, int angleDeg, int[] colors, float[] stops) {
+    static LinearGradient directional(RectF card, int angleDeg, int[] colors, float[] stops) {
         float[] lv = IconForegroundPipeline.lightVector(angleDeg);
         float scale = 1f / Math.max(.001f, Math.max(Math.abs(lv[0]), Math.abs(lv[1])));
         float hx = lv[0] * scale * card.width() / 2f;
@@ -585,8 +624,8 @@ final class BackdropRenderer {
                 card.centerX() - hx, card.centerY() - hy, colors, stops, Shader.TileMode.CLAMP);
     }
 
-    private static void drawGlow(Canvas canvas, RectF card, Path plate, Paint paint,
-                                 float x, float y, float radius, int color) {
+    static void drawGlow(Canvas canvas, RectF card, Path plate, Paint paint,
+                         float x, float y, float radius, int color) {
         paint.setShader(new RadialGradient(card.left + card.width() * x, card.top + card.height() * y,
                 card.width() * radius, color, IconForegroundPipeline.withAlpha(color, 0), Shader.TileMode.CLAMP));
         canvas.drawPath(plate, paint);
@@ -735,18 +774,32 @@ final class BackdropRenderer {
         canvas.drawPath(rim, paint);
     }
 
-    private static void drawPlateTexture(Canvas canvas, RectF card, Path plate, Paint paint, IconBackdrop b) {
+    static void drawPlateTexture(Canvas canvas, RectF card, Path plate, Paint paint, IconBackdrop b) {
         Bitmap tile = getTextureTile(b.plateTexture);
         if (tile == null || tile.isRecycled()) return;
         float strength = b.plateTextureStrength / 100f;
         if (strength <= 0f) return;
-        int alpha = IconForegroundPipeline.limit(Math.round((b.plateTexture == IconBackdrop.TEXTURE_BRUSHED_METAL ? 76
-                : b.plateTexture == IconBackdrop.TEXTURE_MICRO_GRID ? 66 : 54) * strength), 0, 140);
+        int peak = b.plateTexture == IconBackdrop.TEXTURE_BRUSHED_METAL ? 76
+                : b.plateTexture == IconBackdrop.TEXTURE_MICRO_GRID ? 66
+                : b.plateTexture == IconBackdrop.TEXTURE_HALFTONE ? 68
+                : b.plateTexture == IconBackdrop.TEXTURE_SCANLINES ? 58
+                : b.plateTexture == IconBackdrop.TEXTURE_PBT_GRAIN ? 48
+                : b.plateTexture == IconBackdrop.TEXTURE_PAPER_FIBER ? 52
+                : b.plateTexture == IconBackdrop.TEXTURE_SUNBURST ? 64 : 54;
+        int alpha = IconForegroundPipeline.limit(Math.round(peak * strength), 0, 140);
         BitmapShader shader;
         if (b.plateTexture == IconBackdrop.TEXTURE_BRUSHED_METAL) {
             shader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
             Matrix m = new Matrix();
             m.setRotate((b.lightAngle + 90) % 360, card.centerX(), card.centerY());
+            shader.setLocalMatrix(m);
+        } else if (b.plateTexture == IconBackdrop.TEXTURE_SUNBURST) {
+            shader = new BitmapShader(tile, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            Matrix m = new Matrix();
+            float sx = card.width() / Math.max(1f, tile.getWidth());
+            float sy = card.height() / Math.max(1f, tile.getHeight());
+            m.setScale(sx, sy);
+            m.postTranslate(card.left, card.top);
             shader.setLocalMatrix(m);
         } else {
             shader = getStaticTextureShader(b.plateTexture, tile);
@@ -785,6 +838,46 @@ final class BackdropRenderer {
                     sMicroGridShader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
                 }
                 return sMicroGridShader;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_PBT_GRAIN) {
+            BitmapShader cached = sPbtGrainShader;
+            if (cached != null) return cached;
+            synchronized (BackdropRenderer.class) {
+                if (sPbtGrainShader == null) {
+                    sPbtGrainShader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sPbtGrainShader;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_PAPER_FIBER) {
+            BitmapShader cached = sPaperFiberShader;
+            if (cached != null) return cached;
+            synchronized (BackdropRenderer.class) {
+                if (sPaperFiberShader == null) {
+                    sPaperFiberShader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sPaperFiberShader;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_HALFTONE) {
+            BitmapShader cached = sHalftoneShader;
+            if (cached != null) return cached;
+            synchronized (BackdropRenderer.class) {
+                if (sHalftoneShader == null) {
+                    sHalftoneShader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sHalftoneShader;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_SCANLINES) {
+            BitmapShader cached = sScanlinesShader;
+            if (cached != null) return cached;
+            synchronized (BackdropRenderer.class) {
+                if (sScanlinesShader == null) {
+                    sScanlinesShader = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sScanlinesShader;
             }
         }
         return new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
@@ -854,6 +947,127 @@ final class BackdropRenderer {
                     sMicroGridShader = new BitmapShader(sMicroGridTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
                 }
                 return sMicroGridTile;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_PBT_GRAIN) {
+            Bitmap b = sPbtGrainTile;
+            if (b != null && !b.isRecycled()) return b;
+            synchronized (BackdropRenderer.class) {
+                if (sPbtGrainTile == null || sPbtGrainTile.isRecycled()) {
+                    int sz = 64;
+                    int[] px = new int[sz * sz];
+                    Random rnd = new Random(20261226L);
+                    for (int i = 0; i < px.length; i++) {
+                        int v = rnd.nextBoolean() ? 245 : 22;
+                        int a = 18 + rnd.nextInt(54);
+                        px[i] = Color.argb(a, v, v, v);
+                    }
+                    sPbtGrainTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                    sPbtGrainShader = new BitmapShader(sPbtGrainTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sPbtGrainTile;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_PAPER_FIBER) {
+            Bitmap b = sPaperFiberTile;
+            if (b != null && !b.isRecycled()) return b;
+            synchronized (BackdropRenderer.class) {
+                if (sPaperFiberTile == null || sPaperFiberTile.isRecycled()) {
+                    int sz = 128;
+                    int[] px = new int[sz * sz];
+                    Random rnd = new Random(19880512L);
+                    for (int i = 0; i < px.length; i++) {
+                        int v = rnd.nextBoolean() ? 255 : 158;
+                        int a = 12 + rnd.nextInt(32);
+                        px[i] = Color.argb(a, v, v - 2, v - 6);
+                    }
+                    for (int f = 0; f < 90; f++) {
+                        int x0 = rnd.nextInt(sz), y0 = rnd.nextInt(sz);
+                        int len = 4 + rnd.nextInt(8);
+                        boolean horiz = rnd.nextBoolean();
+                        int col = rnd.nextBoolean() ? 0x26FFFFFF : 0x228A7E6B;
+                        for (int k = 0; k < len; k++) {
+                            int x = (x0 + (horiz ? k : 0)) & (sz - 1);
+                            int y = (y0 + (horiz ? 0 : k)) & (sz - 1);
+                            px[y * sz + x] = col;
+                        }
+                    }
+                    sPaperFiberTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                    sPaperFiberShader = new BitmapShader(sPaperFiberTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sPaperFiberTile;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_HALFTONE) {
+            Bitmap b = sHalftoneTile;
+            if (b != null && !b.isRecycled()) return b;
+            synchronized (BackdropRenderer.class) {
+                if (sHalftoneTile == null || sHalftoneTile.isRecycled()) {
+                    int sz = 32;
+                    int[] px = new int[sz * sz];
+                    // Staggered 45° Ben-Day dot pattern
+                    float rDot = 2.6f;
+                    for (int y = 0; y < sz; y++) {
+                        for (int x = 0; x < sz; x++) {
+                            float dx0 = ((x % 16) - 8f);
+                            float dy0 = ((y % 16) - 8f);
+                            float dx1 = (((x + 8) % 16) - 8f);
+                            float dy1 = (((y + 8) % 16) - 8f);
+                            float d = Math.min((float) Math.sqrt(dx0 * dx0 + dy0 * dy0),
+                                    (float) Math.sqrt(dx1 * dx1 + dy1 * dy1));
+                            float cov = Math.max(0f, Math.min(1f, 1f - (d - rDot) / 1.1f));
+                            px[y * sz + x] = Color.argb(Math.round(cov * 66f), 17, 19, 24);
+                        }
+                    }
+                    sHalftoneTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                    sHalftoneShader = new BitmapShader(sHalftoneTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sHalftoneTile;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_SCANLINES) {
+            Bitmap b = sScanlinesTile;
+            if (b != null && !b.isRecycled()) return b;
+            synchronized (BackdropRenderer.class) {
+                if (sScanlinesTile == null || sScanlinesTile.isRecycled()) {
+                    int sz = 16;
+                    int[] px = new int[sz * sz];
+                    for (int y = 0; y < sz; y++) {
+                        int a = (y % 4 == 0) ? 72 : (y % 4 == 1 ? 34 : 0);
+                        int col = Color.argb(a, 0, 0, 0);
+                        for (int x = 0; x < sz; x++) {
+                            px[y * sz + x] = col;
+                        }
+                    }
+                    sScanlinesTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                    sScanlinesShader = new BitmapShader(sScanlinesTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                }
+                return sScanlinesTile;
+            }
+        }
+        if (texture == IconBackdrop.TEXTURE_SUNBURST) {
+            Bitmap b = sSunburstTile;
+            if (b != null && !b.isRecycled()) return b;
+            synchronized (BackdropRenderer.class) {
+                if (sSunburstTile == null || sSunburstTile.isRecycled()) {
+                    int sz = 128;
+                    int[] px = new int[sz * sz];
+                    float c = sz * 0.5f;
+                    for (int y = 0; y < sz; y++) {
+                        for (int x = 0; x < sz; x++) {
+                            float dx = (x + 0.5f - c) / c;
+                            float dy = (y + 0.5f - c) / c;
+                            float dist = (float) Math.sqrt(dx * dx + dy * dy);
+                            float fade = Math.max(0f, 1f - dist);
+                            float ring = (float) Math.sin(dist * 72f);
+                            int v = ring >= 0f ? 255 : 0;
+                            int a = Math.round(Math.abs(ring) * fade * 34f);
+                            px[y * sz + x] = Color.argb(a, v, v, v);
+                        }
+                    }
+                    sSunburstTile = Bitmap.createBitmap(px, sz, sz, Bitmap.Config.ARGB_8888);
+                }
+                return sSunburstTile;
             }
         }
         return null;

@@ -134,6 +134,7 @@ data class ExportResultState(
     val isFeedbackZip: Boolean = false,
     val savedUri: Uri? = null,
     val savedMime: String? = null,
+    val isVivoItz: Boolean = false,
     val sentRedrawKeys: List<String> = emptyList(),
 )
 
@@ -220,9 +221,13 @@ internal class ToastAppState(
         private set
     var vivoCompat192 by mutableStateOf(packPrefs.getBoolean("vivo_compat_192", false))
         private set
-    var exportDynamicIcons by mutableStateOf(packPrefs.getBoolean("export_dynamic_icons", false))
+    var exportDynamicIcons by mutableStateOf(packPrefs.getBoolean("export_dynamic_icons", true))
+        private set
+    var exportFullTheme by mutableStateOf(packPrefs.getBoolean("export_full_theme", true))
         private set
     var dynamicSupport by mutableStateOf(ThemeExport.DynamicSupport.NONE)
+        private set
+    var fullThemeSupport by mutableStateOf(ThemeExport.FullThemeSupport.NONE)
         private set
     var preferredExportFormat by mutableStateOf(loadPreferredExportFormat())
         private set
@@ -248,6 +253,7 @@ internal class ToastAppState(
     var showClearAllChoicesConfirm by mutableStateOf(false)
     var showExportSheet by mutableStateOf(false)
     var showSeriesSheet by mutableStateOf(false)
+    var showSponsorSheet by mutableStateOf(false)
     var showAppearanceRecipeSheet by mutableStateOf(false)
     var showOverridesSheet by mutableStateOf(false)
     var savedAppearancePresets by mutableStateOf<List<AppearanceRecipe.SavedPreset>>(loadSavedAppearancePresets())
@@ -467,6 +473,7 @@ internal class ToastAppState(
                 val loadedTuning = IconTone.Profile.loadGlassTuning(appContext)
                 val loadedProfile = IconTone.Profile.load(appearancePrefs, loadedTuning)
                 val loadedDynamicSupport = ThemeExport.detectDynamicSupport(appContext)
+                val loadedFullThemeSupport = ThemeExport.detectFullThemeSupport(appContext)
                 val aliases = snapshot.searchAliases
                 val inactive = snapshot.noLauncherNotes
                 val data = ArrayList<ToastIconEntry>(snapshot.catalogLines.size + snapshot.officialVariantLines.size)
@@ -549,6 +556,7 @@ internal class ToastAppState(
                     glassIconTuning = loadedTuning
                     toneProfile = loadedProfile
                     dynamicSupport = loadedDynamicSupport
+                    fullThemeSupport = loadedFullThemeSupport
                     library = data
                     libraryIds = ids
                     libraryById = byId
@@ -732,6 +740,11 @@ internal class ToastAppState(
     fun setExportDynamicIconsValue(on: Boolean) {
         exportDynamicIcons = on
         packPrefs.edit().putBoolean("export_dynamic_icons", on).apply()
+    }
+
+    fun setExportFullThemeValue(on: Boolean) {
+        exportFullTheme = on
+        packPrefs.edit().putBoolean("export_full_theme", on).apply()
     }
 
     fun trimMemory(aggressive: Boolean) {
@@ -994,7 +1007,8 @@ internal class ToastAppState(
             if (Product.SMARTISAN || !key.startsWith("s/")) {
                 val full = toneProfile.styleOverrides[key]
                 if (full != null) {
-                    return@run full.backdrop.takeIf { it.isEnabled }
+                    val bd = full.backdrop.takeIf { it.isEnabled } ?: return@run null
+                    return@run if (!glassIconTuning.isEmpty) glassIconTuning.applyBackdrop(key, bd) else bd
                 }
             }
             if (!b.applies(key)) return@run null
@@ -1225,6 +1239,29 @@ internal class ToastAppState(
                         fgEmboss = 48,
                         fgGlow = if (brightBg) 0 else 28,
                         fgShadow = if (brightBg) 28 else 36,
+                    ),
+                )
+            }
+            curBackdrop.style == IconBackdrop.STYLE_ACRYLIC ||
+                curBackdrop.style == IconBackdrop.STYLE_POP ||
+                curBackdrop.style == IconBackdrop.STYLE_SCULPT -> {
+                updateBackdropDraft(
+                    curBackdrop.copy(
+                        plateVariant = 2,
+                        customColor = primary,
+                        secondaryColor = secondary,
+                    ),
+                )
+                if (curBackdrop.style == IconBackdrop.STYLE_POP) {
+                    updateToneDraft(curTone.copy(fgStyle = IconTone.FG_INK_OUTLINE, fgTint = 56))
+                }
+            }
+            curBackdrop.isStylized() -> {
+                updateToneDraft(
+                    curTone.copy(
+                        colorHarmony = IconTone.HARMONY_WALLPAPER,
+                        fgCustomColor = primary,
+                        colorHarmonyStrength = if (curTone.colorHarmonyStrength < 20) 65 else curTone.colorHarmonyStrength,
                     ),
                 )
             }
@@ -1641,6 +1678,7 @@ internal class ToastAppState(
         val seriesSnap = effectiveSeriesOverrides()
         val toneSnap = toneProfile
         val dynamicSnap = exportDynamicIcons
+        val fullThemeSnap = exportFullTheme && fullThemeSupport.available
         appScope.launch {
             try {
                 val onProgress = java.util.function.Consumer<String> { msg ->
@@ -1650,12 +1688,18 @@ internal class ToastAppState(
                     val msg = withContext(Dispatchers.IO) {
                         ThemeExport.save(
                             appContext, uri, format.format, deviceOnly,
-                            smartisanSnap, seriesSnap, choiceSnap, toneSnap, dynamicSnap, onProgress, token,
+                            smartisanSnap, seriesSnap, choiceSnap, toneSnap, dynamicSnap, fullThemeSnap, onProgress, token,
                         )
                     }
                     exportBusy = false
                     clearPendingChanges()
-                    exportResult = ExportResultState(false, msg, savedUri = uri, savedMime = format.mimeType())
+                    exportResult = ExportResultState(
+                        false,
+                        msg,
+                        savedUri = uri,
+                        savedMime = format.mimeType(),
+                        isVivoItz = format.format?.vivo() == true,
+                    )
                 } else {
                     val iconCount = withContext(Dispatchers.IO) {
                         CustomPack.export(
