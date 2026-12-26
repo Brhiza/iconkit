@@ -3,8 +3,6 @@ package com.alice.toast
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -44,15 +42,9 @@ import com.orange.preference.OrangePreferenceCategory
 import com.orange.preference.OrangePreferenceDivider
 import com.orange.preference.OrangeSwitchPreference
 import com.orange.preference.OrangeTextPreference
-import com.orange.ui.OrangeCard
-import com.orange.ui.OrangeTag
-import com.orange.ui.OrangeTagTone
 import com.orange.ui.OrangeText
 
-private const val AUTHOR_SITE_HOST = "lk.sydf.cc"
-private const val AUTHOR_SITE_URL = "https://lk.sydf.cc"
-
-/** Full-screen About page: Support Author (top), individually collapsible illustrated tutorials, uniform feedback & updates. */
+/** Full-screen About page: individually collapsible illustrated tutorials, uniform feedback & updates. */
 @Composable
 internal fun AboutPage(
     state: ToastAppState,
@@ -97,52 +89,7 @@ internal fun AboutPage(
                 .padding(top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // 1. Top-most: Support Author
-            OrangeCard(
-                containerColor = colors.primary.copy(alpha = 0.10f),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 15.dp),
-                onClick = {
-                    try {
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AUTHOR_SITE_URL)))
-                    } catch (_: Exception) {
-                        copyText("作者主页", AUTHOR_SITE_URL, "无法打开浏览器，已复制 $AUTHOR_SITE_URL")
-                    }
-                },
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(colors.primary.copy(alpha = 0.14f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ToastHeartIcon(filled = true, size = 22.dp, tint = colors.primary)
-                    }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        OrangeText(
-                            text = "支持作者",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.textPrimary,
-                        )
-                        OrangeText(
-                            text = "$AUTHOR_SITE_HOST · 收款码与作者主页",
-                            fontSize = 12.sp,
-                            color = colors.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    OrangeTag("前往", tone = OrangeTagTone.Primary)
-                }
-            }
-
-            // 2. Individually collapsible illustrated tutorials (all collapsed by default)
+            // 1. Individually collapsible illustrated tutorials (all collapsed by default)
             OrangePreferenceCategory(title = "使用图文教程") {
                 CollapsibleTutorialItem(
                     step = 1,
@@ -206,7 +153,7 @@ internal fun AboutPage(
                 }
             }
 
-            // 3. Uniform bottom Feedback & Version category (all action rows share OrangeTextPreference without leading icons)
+            // 2. Uniform bottom Feedback & Version category (all action rows share OrangeTextPreference without leading icons)
             OrangePreferenceCategory(
                 title = "反馈与版本",
                 footer = footerText,
