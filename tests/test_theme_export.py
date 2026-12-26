@@ -370,14 +370,14 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         out = self.root / "truncated.itz"
         subprocess.run(
             [sys.executable, str(EXPORT_SCRIPT), str(self.apk), str(out),
-             "--title", "吐司截断测试", "--author", "Brhiza", "--version", "1.9.8", "--max-icons", "10"],
+             "--title", "吐司截断测试", "--author", "Brhiza", "--version", "1.9.8", "--max-icons", "12"],
             check=True,
             capture_output=True,
             text=True,
         )
         with ZipFile(out) as zf:
             names = {n for n in zf.namelist() if n.startswith("icons/") and n.endswith(".png")}
-            self.assertEqual(len(names), 10)
+            self.assertEqual(len(names), 12)
             for req in (
                 "icons/com.android.bbkcalculator.png",
                 "icons/com.bbk.calculator.png",
@@ -419,6 +419,9 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                     self.assertIn("icons/dynamic_icon/com.bbk.calendar/1.png", zf.namelist())
                     self.assertIn("icons/dynamic_icon/com.bbk.calendar/31.png", zf.namelist())
                     self.assertIn(b"<dateimage>true</dateimage>", zf.read("icons/dynamic_icon/com.bbk.calendar/manifest.xml"))
+                    self.assertIn(b"<calendartweek>false</calendartweek>", zf.read("icons/dynamic_icon/com.bbk.calendar/manifest.xml"))
+                    self.assertIn(b"<weektextsize>0</weektextsize>", zf.read("icons/dynamic_icon/com.bbk.calendar/manifest.xml"))
+                    self.assertIn(b"<weektopoffset>-300</weektopoffset>", zf.read("icons/dynamic_icon/com.bbk.calendar/manifest.xml"))
 
         # 2. Full dynamic assets APK (calendar_bg + digits + clock + weather + meta.json)
         # Use an asymmetric clock_hour PNG so we can verify exact 180° rotation for OriginOS.
@@ -464,8 +467,29 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                         # Source red bar was at top (y=4..24); after 180° rotation inside 320px/inset=34, bottom should be red and top transparent.
                         self.assertEqual(im.getpixel((160, 260))[3], 255)
                         self.assertEqual(im.getpixel((160, 60))[3], 0)
-                    self.assertIn(b"<enableSecond>true</enableSecond>", zf.read("icons/dynamic_icon/com.android.BBKClock/manifest.xml"))
+                    clk_manifest = zf.read("icons/dynamic_icon/com.android.BBKClock/manifest.xml")
+                    self.assertIn(b"<enableClock>false</enableClock>", clk_manifest)
+                    self.assertIn(b"<enableSecond>true</enableSecond>", clk_manifest)
+                    self.assertIn(b"<hourleftoffset>-120</hourleftoffset>", clk_manifest)
+                    self.assertIn(b"<minleftoffset>-120</minleftoffset>", clk_manifest)
+                    self.assertIn(b"<centerleftoffset>-120</centerleftoffset>", clk_manifest)
                     self.assertIn(b"<enableWeather>true</enableWeather>", zf.read("icons/dynamic_icon/com.vivo.weather/manifest.xml"))
+
+        # Default-ON check and explicit --no-dynamic-icons check
+        default_on = self.root / "default_on_dyn.itz"
+        subprocess.run(
+            [sys.executable, str(EXPORT_SCRIPT), str(full_apk), str(default_on),
+             "--title", "DefaultOn", "--author", "Brhiza", "--version", "1.0.0"],
+            check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(audit_theme(default_on)["metrics"]["dynamic_icons"], 3)
+        forced_off = self.root / "forced_off_dyn.itz"
+        subprocess.run(
+            [sys.executable, str(EXPORT_SCRIPT), str(full_apk), str(forced_off),
+             "--title", "ForcedOff", "--author", "Brhiza", "--version", "1.0.0", "--no-dynamic-icons"],
+            check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(audit_theme(forced_off)["metrics"]["dynamic_icons"], 0)
 
         # 3. Audit negative cases for dynamic icons
         # 3a. Empty dynamic_icons/ directory in HNT
@@ -641,7 +665,341 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 elif fmt_name == "hnt":
                     self.assertNotIn("com.hihonor.android.launcher", zf.namelist())
                 elif fmt_name == "itz":
-                    self.assertIn(b"<dateimage>true</dateimage>", zf.read("icons/dynamic_icon/com.bbk.calendar/manifest.xml"))
+                    cal_manifest = zf.read("icons/dynamic_icon/com.bbk.calendar/manifest.xml")
+                    self.assertIn(b"<dateimage>true</dateimage>", cal_manifest)
+                    self.assertIn(b"<weektextsize>0</weektextsize>", cal_manifest)
+                    self.assertIn(b"<weektopoffset>-300</weektopoffset>", cal_manifest)
+
+    def test_full_theme_export_all_vendors_and_audit_negatives(self):
+        theme_meta = (
+            '{"schemaVersion":1,"style":"toast","displayName":"吐司拟物主题",'
+            '"palette":{"accent":"#C86432","qsActiveBg":"#C86432","folderBgLight":"#CCFAF3E8"},'
+            '"lockscreen":{"clockColor":"#FFF8EE","dateColor":"#E8D9C5","unlockHint":"上滑解锁","styleVariant":"skeuo"},'
+            '"launcher":{"folderCornerRadius":22,"indicatorActive":"#C86432"}}'
+        ).encode("utf-8")
+        full_apk = self.root / "full_theme.apk"
+        wall_buf = BytesIO()
+        Image.new("RGB", (320, 640), (242, 232, 218)).save(wall_buf, "WEBP", quality=80)
+        wall_webp = wall_buf.getvalue()
+        land_buf = BytesIO()
+        Image.new("RGB", (640, 400), (238, 226, 210)).save(land_buf, "WEBP", quality=80)
+        land_webp = land_buf.getvalue()
+        ui_png = _make_png((200, 100, 50, 220), size=96)
+        with ZipFile(self.apk, "r") as src, ZipFile(full_apk, "w", compression=ZIP_DEFLATED) as dst:
+            for item in src.infolist():
+                dst.writestr(item, src.read(item.filename))
+            dst.writestr("assets/theme/theme.json", theme_meta)
+            dst.writestr("assets/theme/wallpaper_home_light.webp", wall_webp)
+            dst.writestr("assets/theme/wallpaper_home_dark.webp", wall_webp)
+            dst.writestr("assets/theme/wallpaper_lock.webp", wall_webp)
+            dst.writestr("assets/theme/wallpaper_land.webp", land_webp)
+            for name in (
+                "folder_bg.png", "folder_bg_dark.png", "indicator_active.png", "indicator_inactive.png",
+                "qs_tile_on.png", "qs_tile_off.png", "qs_tile_off_dark.png", "status_battery_frame.png",
+                "lock_clock_frame.png", "lock_badge.png", "dial_btn.png", "dial_btn_dark.png", "dial_call.png",
+                "mms_bubble_out.png", "mms_bubble_in.png",
+                *(f"status_wifi_{i}.png" for i in range(5)),
+                *(f"status_signal_{i}.png" for i in range(5)),
+            ):
+                dst.writestr(f"assets/theme/{name}", ui_png)
+            for kind in ("wifi", "bt", "display", "sound", "battery", "storage", "security", "about"):
+                dst.writestr(f"assets/theme/settings/{kind}.png", ui_png)
+            for name in ("calendar_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png", "weather_sunny.png"):
+                dst.writestr(f"assets/dynamic/{name}", ui_png)
+            dst.writestr("assets/dynamic/meta.json", b'{"calendarDateColor":"#262320","calendarWeekdayColor":"#D93829"}')
+
+        for fmt_name, exp_min in (("itz", 11), ("hwt", 7), ("hnt", 7), ("mtz", 8), ("theme", 7)):
+            out = self.root / f"toast_full_test.{fmt_name}"
+            subprocess.run(
+                [sys.executable, str(EXPORT_SCRIPT), str(full_apk), str(out),
+                 "--title", "吐司完整测试", "--author", "Brhiza", "--version", "1.12.9",
+                 "--full-theme", "--dynamic-icons"],
+                check=True, capture_output=True, text=True,
+            )
+            rep = audit_theme(out)
+            self.assertTrue(rep["ok"], f"{fmt_name} full errors: {rep['errors']}")
+            self.assertEqual(rep["warnings"], [], f"{fmt_name} full warnings: {rep['warnings']}")
+            self.assertGreaterEqual(rep["metrics"]["full_theme_modules"], exp_min, f"{fmt_name} modules low")
+            if fmt_name == "itz":
+                self.assertEqual(rep["metrics"]["binary_nptc"], 0)
+                self.assertEqual(rep["metrics"]["sw360dp_nptc"], 0)
+                with ZipFile(out) as zf:
+                    names = set(zf.namelist())
+                    for req in ("lockscreen", "vivo", "com.android.systemui", "com.vivo.systemuiplugin", "com.bbk.launcher2",
+                                "com.android.settings", "com.android.dialer", "com.android.contacts",
+                                "com.android.incallui", "com.android.mms", "com.android.filemanager",
+                                "com.vivo.widget.gallery", "com.vivo.originui.aar", "com.vivo.originui", "originui",
+                                "com.vivo.wallet", "com.android.bbkcalculator", "com.vivo.weather",
+                                "com.android.packageinstaller", "launcher/app_group_info.xml", "framework-res"):
+                        self.assertIn(req, names)
+                    with ZipFile(BytesIO(zf.read("lockscreen"))) as lsz:
+                        self.assertIn("lockscreen.itz", lsz.namelist())
+                        self.assertIn("bg.jpg", lsz.namelist())
+                        with ZipFile(BytesIO(lsz.read("lockscreen.itz"))) as li:
+                            self.assertIn("lockscreen/1720772889149.zip", li.namelist())
+                    with ZipFile(BytesIO(zf.read("com.android.systemui"))) as sz:
+                        self.assertIn(b"<vivo_theme_values>", sz.read("theme_values.xml"))
+                        self.assertIn("vivo_battery_20_19_color.png", sz.namelist())
+                        self.assertIn("vivo_battery_charge_20_00_white.png", sz.namelist())
+                # Verify OS 4/5 dual-track compatibility mode also passes audit.
+                out45 = self.root / "toast_full_os45.itz"
+                subprocess.run(
+                    [sys.executable, str(EXPORT_SCRIPT), str(full_apk), str(out45),
+                     "--title", "吐司OS45测试", "--author", "Brhiza", "--version", "1.12.9",
+                     "--full-theme", "--dynamic-icons", "--vivo-os", "os4-5"],
+                    check=True, capture_output=True, text=True,
+                )
+                rep45 = audit_theme(out45)
+                self.assertTrue(rep45["ok"], f"os4-5 errors: {rep45['errors']}")
+                self.assertEqual(rep45["metrics"]["binary_nptc"], 0)
+                self.assertGreater(rep45["metrics"]["sw360dp_nptc"], 0)
+            if fmt_name == "hnt":
+                with ZipFile(out) as zf:
+                    with ZipFile(BytesIO(zf.read("com.hihonor.android.launcher"))) as lz:
+                        self.assertIn(b"calendar_dynamic_date", lz.read("theme.xml"))
+
+        # Audit negative: broken XML inside nested module ZIP.
+        bad_mod = self.root / "bad_mod.mtz"
+        def break_mod(entries):
+            out = []
+            for i, d in entries:
+                if i.filename == "com.android.systemui":
+                    buf = BytesIO()
+                    with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
+                        for ii in zin.infolist():
+                            payload = b"<broken" if ii.filename == "theme_values.xml" else zin.read(ii.filename)
+                            zi = ZipInfo(ii.filename, date_time=ii.date_time)
+                            zi.create_system = ii.create_system
+                            zi.compress_type = ii.compress_type
+                            zi.external_attr = ii.external_attr
+                            zi.flag_bits = ii.flag_bits
+                            zout.writestr(zi, payload)
+                    d = buf.getvalue()
+                out.append((i, d))
+            return out
+        _rewrite_zip(self.root / "toast_full_test.mtz", bad_mod, break_mod)
+        self.assertFalse(audit_theme(bad_mod)["ok"])
+
+        # Audit negative: npTc .9.png inside nested module ZIP.
+        bad_nptc = self.root / "bad_nptc.hwt"
+        def add_nptc(entries):
+            out = []
+            for i, d in entries:
+                if i.filename == "com.android.systemui":
+                    buf = BytesIO()
+                    with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
+                        for ii in zin.infolist():
+                            zi = ZipInfo(ii.filename, date_time=ii.date_time)
+                            zi.create_system = ii.create_system
+                            zi.compress_type = ii.compress_type
+                            zi.external_attr = ii.external_attr
+                            zi.flag_bits = ii.flag_bits
+                            zout.writestr(zi, zin.read(ii.filename))
+                        fi = ZipInfo("res/drawable-xxhdpi/bad.9.png")
+                        fi.create_system = 0
+                        fi.external_attr = 0x20
+                        zout.writestr(fi, b"\x89PNG\r\n\x1a\nxxxxnpTcxxxx")
+                    d = buf.getvalue()
+                out.append((i, d))
+            return out
+        _rewrite_zip(self.root / "toast_full_test.hwt", bad_nptc, add_nptc)
+        self.assertTrue(any("npTc" in e for e in audit_theme(bad_nptc)["errors"]))
+
+        # Audit negative: ColorOS missing declared package in packageInfo.
+        bad_pkg = self.root / "bad_pkg.theme"
+        _rewrite_zip(
+            self.root / "toast_full_test.theme",
+            bad_pkg,
+            lambda entries: [
+                (i, d.replace(b'<package name="framework-res" version="001" />', b"") if i.filename == "themeInfo.xml" else d)
+                for i, d in entries
+            ],
+        )
+        self.assertTrue(any("framework-res" in e for e in audit_theme(bad_pkg)["errors"]))
+
+    def test_installed_packages_filter_keeps_only_installed_and_aliases(self):
+        ext_apk = self.root / "installed_filter.apk"
+        with ZipFile(self.apk, "r") as src, ZipFile(ext_apk, "w", compression=ZIP_DEFLATED) as dst:
+            for item in src.infolist():
+                if item.filename == "assets/appfilter.xml":
+                    xml_txt = src.read(item.filename).decode("utf-8").replace(
+                        "</resources>",
+                        '  <item component="ComponentInfo{com.ss.android.ugc.aweme/com.ss.android.ugc.aweme.main.MainActivity}" drawable="market" />\n'
+                        '  <item component="ComponentInfo{com.xingin.xhs/com.xingin.xhs.index.v2.IndexActivityV2}" drawable="gallery" />\n'
+                        '  <item component="ComponentInfo{com.uninstalled.filler/com.uninstalled.filler.Main}" drawable="calc" />\n'
+                        "</resources>",
+                    )
+                    dst.writestr(item, xml_txt.encode("utf-8"))
+                else:
+                    dst.writestr(item, src.read(item.filename))
+        pkg_file = self.root / "installed.txt"
+        pkg_file.write_text(
+            "package:com.ss.android.ugc.aweme\n"
+            "package:com.xingin.xhs\n"
+            "package:com.android.bbkcalculator\n",
+            encoding="utf-8",
+        )
+        out = self.root / "installed_only.itz"
+        subprocess.run(
+            [sys.executable, str(EXPORT_SCRIPT), str(ext_apk), str(out),
+             "--title", "仅本机测试", "--author", "Brhiza", "--version", "1.12.9",
+             "--installed-packages", str(pkg_file)],
+            check=True, capture_output=True, text=True,
+        )
+        rep = audit_theme(out)
+        self.assertTrue(rep["ok"], f"installed_only errors: {rep['errors']}")
+        self.assertEqual(rep["warnings"], [], f"installed_only warnings: {rep['warnings']}")
+        with ZipFile(out) as zf:
+            icons = {n for n in zf.namelist() if n.startswith("icons/") and n.endswith(".png")}
+            self.assertIn("icons/com.ss.android.ugc.aweme.png", icons)
+            self.assertIn("icons/com.xingin.xhs.png", icons)
+            self.assertIn("icons/com.android.bbkcalculator.png", icons)
+            self.assertIn("icons/com.bbk.calculator.png", icons)
+            self.assertNotIn("icons/com.uninstalled.filler.png", icons)
+            self.assertNotIn("icons/com.miui.gallery.png", icons)
+            self.assertNotIn("icons/com.huawei.browser.png", icons)
+
+    def test_v9_no_cc_switch_overrides_and_battery_20_colors(self):
+        webp_anim = _make_webp((200, 90, 40, 255), size=48)
+        png_off = _make_png((74, 63, 53, 255), size=48)
+        png_vol = _make_png((10, 20, 30, 255), size=48)
+        png_music_bg = _make_png((245, 232, 215, 255), size=48)
+        png_footer_vol = _make_png((235, 222, 205, 255), size=48)
+        png_power = _make_png((200, 100, 50, 255), size=48)
+        theme_meta = (
+            '{"schemaVersion":1,"style":"toast","displayName":"吐司拟物主题",'
+            '"palette":{"accent":"#C86432","qsActiveBg":"#C86432","folderBgLight":"#CCFAF3E8"},'
+            '"lockscreen":{"clockColor":"#FFF8EE","dateColor":"#E8D9C5","unlockHint":"上滑解锁","styleVariant":"skeuo"},'
+            '"launcher":{"folderCornerRadius":22,"indicatorActive":"#C86432"}}'
+        ).encode("utf-8")
+        wall_buf = BytesIO()
+        Image.new("RGB", (320, 640), (242, 232, 218)).save(wall_buf, "WEBP", quality=80)
+        land_buf = BytesIO()
+        Image.new("RGB", (640, 400), (238, 226, 210)).save(land_buf, "WEBP", quality=80)
+        v9_apk = self.root / "v9_full.apk"
+        with ZipFile(self.apk, "r") as src, ZipFile(v9_apk, "w", compression=ZIP_DEFLATED) as dst:
+            for item in src.infolist():
+                dst.writestr(item, src.read(item.filename))
+            dst.writestr("assets/theme/theme.json", theme_meta)
+            dst.writestr("assets/theme/wallpaper_home_light.webp", wall_buf.getvalue())
+            dst.writestr("assets/theme/wallpaper_home_dark.webp", wall_buf.getvalue())
+            dst.writestr("assets/theme/wallpaper_lock.webp", wall_buf.getvalue())
+            dst.writestr("assets/theme/wallpaper_land.webp", land_buf.getvalue())
+            # Legacy qs/cc/focus files must be completely ignored by v9.0 engine.
+            dst.writestr("assets/theme/qs/qs_wifi_on.webp", webp_anim)
+            dst.writestr("assets/theme/qs/qs_wifi_off.png", png_off)
+            dst.writestr("assets/theme/qs/qs_monster_off.png", png_off)
+            dst.writestr("assets/theme/focus/sleep_on.webp", webp_anim)
+            dst.writestr("assets/theme/focus/sleep_off.png", png_off)
+            dst.writestr("assets/theme/cc/cc_setting.png", png_off)
+            dst.writestr("assets/theme/cc/cc_music_play.png", png_off)
+            dst.writestr("assets/theme/cc/cc_volume_speaker.png", png_off)
+            dst.writestr("assets/theme/cc/cc_focus_guide.png", png_off)
+            # Kept v9.0 assets
+            dst.writestr("assets/theme/qs_music_tile_bg.png", png_music_bg)
+            dst.writestr("assets/theme/footer_volume_bg.png", png_footer_vol)
+            dst.writestr("assets/theme/vol/vol_media_light.png", png_vol)
+            dst.writestr("assets/theme/vol/vol_media_mute_light.png", png_vol)
+            for pk in ("reboot", "shutdown", "sos", "update"):
+                dst.writestr(f"assets/theme/power/{pk}.png", png_power)
+
+        out = self.root / "toast_v9.itz"
+        subprocess.run(
+            [sys.executable, str(EXPORT_SCRIPT), str(v9_apk), str(out),
+             "--title", "V90测试", "--author", "Brhiza", "--version", "1.12.9", "--full-theme"],
+            check=True, capture_output=True, text=True,
+        )
+        rep = audit_theme(out)
+        self.assertTrue(rep["ok"], f"v9 errors: {rep['errors']}")
+        self.assertEqual(rep["warnings"], [], f"v9 warnings: {rep['warnings']}")
+        forbidden_prefixes = (
+            "vivo_super_qs_", "vivo_quick_settings_", "vivo_qs_focus_mode_", "qs_control_center_music_icon_",
+        )
+        with ZipFile(out) as zf:
+            with ZipFile(BytesIO(zf.read("com.vivo.systemuiplugin"))) as pz:
+                for fn in pz.namelist():
+                    self.assertFalse(fn.startswith(forbidden_prefixes), f"forbidden plugin entry: {fn}")
+                self.assertEqual(pz.read("control_center_music_qs_tile_bg.png"), png_music_bg)
+                self.assertEqual(pz.read("vivo_footer_volume_bg.png"), png_footer_vol)
+                self.assertEqual(pz.read("vivo_volume_ic_audio_vol.png"), png_vol)
+                for pw_fn in ("vivo_reboot_image.png", "vivo_shutdown_image.png", "vivo_shutdown_sos_button.png", "vivo_shutdown_dialog_update.png"):
+                    self.assertEqual(pz.read(pw_fn), png_power)
+                tv_xml = pz.read("theme_values.xml").decode("utf-8")
+                self.assertIn("vivo_qs_battery_default_color", tv_xml)
+                self.assertIn("vivo_qs_battery_click_color", tv_xml)
+                self.assertIn("vivo_qs_battery_black_thme_fill_color", tv_xml)
+                self.assertIn("vivo_qs_battery_spring_thme_fill_active_color", tv_xml)
+                self.assertIn('name="vivo_qs_battery_default_theme_fill_color">#FF8C4E2B</color>', tv_xml)
+            with ZipFile(BytesIO(zf.read("com.android.systemui"))) as sz:
+                self.assertEqual(sz.read("vivo_volume_ic_audio_vol.png"), png_vol)
+                for fn in sz.namelist():
+                    self.assertFalse(fn.startswith("vivo_qs_focus_mode_"), f"forbidden sysui entry: {fn}")
+
+        # Audit negative: injecting any forbidden CC switch/focus/music-btn override or dropping a battery key must fail.
+        bad_v9 = self.root / "bad_v9_cc.itz"
+        def poison_v9(entries):
+            out_entries = []
+            for i, d in entries:
+                if i.filename == "com.vivo.systemuiplugin":
+                    buf = BytesIO()
+                    with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
+                        for ii in zin.infolist():
+                            payload = zin.read(ii.filename)
+                            if ii.filename == "theme_values.xml":
+                                payload = payload.replace(b"vivo_qs_battery_default_color", b"removed_key")
+                            zi = ZipInfo(ii.filename, date_time=ii.date_time)
+                            zi.create_system = ii.create_system
+                            zi.compress_type = ii.compress_type
+                            zi.external_attr = ii.external_attr
+                            zi.flag_bits = ii.flag_bits
+                            zout.writestr(zi, payload)
+                        for bad_fn in (
+                            "vivo_super_qs_wifi_on.png",
+                            "vivo_quick_settings_fm_guide_active.png",
+                            "vivo_qs_focus_mode_sleep_on.png",
+                            "qs_control_center_music_icon_play.png",
+                        ):
+                            zi = ZipInfo(bad_fn)
+                            zi.create_system = 0
+                            zi.external_attr = 0x20
+                            zout.writestr(zi, png_off)
+                    d = buf.getvalue()
+                out_entries.append((i, d))
+            return out_entries
+        _rewrite_zip(out, bad_v9, poison_v9)
+        bad_errs = audit_theme(bad_v9)["errors"]
+        self.assertTrue(any("vivo_super_qs_wifi_on.png" in e for e in bad_errs))
+        self.assertTrue(any("vivo_quick_settings_fm_guide_active.png" in e for e in bad_errs))
+        self.assertTrue(any("vivo_qs_focus_mode_sleep_on.png" in e for e in bad_errs))
+        self.assertTrue(any("qs_control_center_music_icon_play.png" in e for e in bad_errs))
+        self.assertTrue(any("省电模式电池配色键" in e for e in bad_errs))
+
+        # Verify derived palette for non-toast/sugar/voxel style (e.g. liuli).
+        liuli_apk = self.root / "v9_liuli.apk"
+        liuli_meta = (
+            '{"schemaVersion":1,"style":"liuli","displayName":"吐司琉璃主题",'
+            '"palette":{"accent":"#2E86AB","accentSecondary":"#1B5E7A",'
+            '"surfaceLight":"#F0F7FA","surfaceCardLight":"#FFFFFF","textPrimaryDark":"#EAF6FA"}}'
+        ).encode("utf-8")
+        with ZipFile(self.apk, "r") as src, ZipFile(liuli_apk, "w", compression=ZIP_DEFLATED) as dst:
+            for item in src.infolist():
+                dst.writestr(item, src.read(item.filename))
+            dst.writestr("assets/theme/theme.json", liuli_meta)
+            dst.writestr("assets/theme/wallpaper_home_light.webp", wall_buf.getvalue())
+            dst.writestr("assets/theme/wallpaper_home_dark.webp", wall_buf.getvalue())
+            dst.writestr("assets/theme/wallpaper_lock.webp", wall_buf.getvalue())
+            dst.writestr("assets/theme/wallpaper_land.webp", land_buf.getvalue())
+        liuli_out = self.root / "liuli_v9.itz"
+        subprocess.run(
+            [sys.executable, str(EXPORT_SCRIPT), str(liuli_apk), str(liuli_out),
+             "--title", "Liuli90", "--author", "Brhiza", "--version", "1.0.0", "--full-theme"],
+            check=True, capture_output=True, text=True,
+        )
+        self.assertTrue(audit_theme(liuli_out)["ok"])
+        with ZipFile(liuli_out) as zf, ZipFile(BytesIO(zf.read("com.vivo.systemuiplugin"))) as pz:
+            xml = pz.read("theme_values.xml").decode("utf-8")
+            self.assertIn('name="vivo_qs_battery_black_thme_fill_color">#FFA8CFDE</color>', xml)
+            self.assertIn('name="vivo_qs_battery_merge_dark_fill_color">#FFB5D7E4</color>', xml)
 
 
 if __name__ == "__main__":
