@@ -71,6 +71,8 @@ internal fun AppearanceLiveDock(
             tone.fgShadow != IconTone.FG_SHADOW_AUTO ||
             tone.colorHarmony != IconTone.HARMONY_NONE || tone.colorHarmonyStrength != 0 ||
             backdrop.plateTexture != IconBackdrop.TEXTURE_NONE || backdrop.dualColorPlate ||
+            backdrop.plateVariant != IconBackdrop.DEFAULT_PLATE_VARIANT ||
+            backdrop.plateDepth != IconBackdrop.DEFAULT_PLATE_DEPTH ||
             backdrop.local || tone.local
         activeTab == AppearanceTab.BACKDROP -> backdrop.isEnabled || backdrop.official || backdrop.local
         activeTab == AppearanceTab.SIZE -> tone.scale != IconTone.DEFAULT_SCALE || (

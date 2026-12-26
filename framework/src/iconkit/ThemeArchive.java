@@ -133,6 +133,120 @@ public final class ThemeArchive {
         default void dynamicAsset(String relPath, int size, int inset, int rotateDegrees, OutputStream out) throws IOException {
             dynamicAsset(relPath, size, inset, out);
         }
+        default boolean hasFullThemeAsset(String relPath) { return false; }
+        default byte[] readFullThemeMeta() throws IOException { return null; }
+        default byte[] readFullThemeAssetBytes(String relPath) throws IOException { return null; }
+        default void themeImage(String relPath, int w, int h, boolean png, OutputStream out) throws IOException {
+            throw new IOException("不支持完整主题素材：" + relPath);
+        }
+        default byte[] themeImageNinePatch(String relPath, int w, int h) throws IOException {
+            return null;
+        }
+        default byte[] themeImageCompiledNinePatch(String relPath, int w, int h) throws IOException {
+            return null;
+        }
+        default void renderFullPreview(String kind, int w, int h, boolean png, OutputStream out) throws IOException {
+            if ("lock".equals(kind)) {
+                wallpaper(w, h, true, png, out);
+            } else {
+                int cols = "land".equals(kind) ? 6 : 4;
+                int rows = "land".equals(kind) ? 4 : 6;
+                int offset = "icons2".equals(kind) ? 32 : 0;
+                preview(offset, cols, rows, w, h, png, out);
+            }
+        }
+    }
+
+    public static final class FullThemeMeta {
+        public final String style, displayName;
+        public final String accent, accentSecondary, accentPressed;
+        public final String surfaceLight, surfaceDark, surfaceCardLight, surfaceCardDark;
+        public final String textPrimaryLight, textPrimaryDark, textSecondaryLight, textSecondaryDark;
+        public final String folderBgLight, folderBgDark, folderTextLight, folderTextDark;
+        public final String qsActiveBg, qsInactiveBgLight, qsInactiveBgDark, qsIconActive, qsIconInactiveLight, qsIconInactiveDark;
+        public final String statusBarTintLight, statusBarTintDark;
+        public final String dialerBgLight, dialerBgDark, dialerKeyBgLight, dialerKeyBgDark, dialerCallBtn;
+        public final String mmsBubbleOut, mmsBubbleOutText, mmsBubbleInLight, mmsBubbleInDark;
+        public final String settingsBgLight, settingsBgDark, settingsCardLight, settingsCardDark;
+        public final String clockColor, dateColor, hintColor, pillFill, pillBorder, unlockHint, styleVariant;
+        public final int pillRadius, clockSize, dateSize, folderCornerRadius;
+        public final float clockYRatio;
+        public final boolean antiAlias;
+        public final String indicatorActive, indicatorInactive;
+
+        FullThemeMeta(String style, String displayName,
+                      String accent, String accentSecondary, String accentPressed,
+                      String surfaceLight, String surfaceDark, String surfaceCardLight, String surfaceCardDark,
+                      String textPrimaryLight, String textPrimaryDark, String textSecondaryLight, String textSecondaryDark,
+                      String folderBgLight, String folderBgDark, String folderTextLight, String folderTextDark,
+                      String qsActiveBg, String qsInactiveBgLight, String qsInactiveBgDark,
+                      String qsIconActive, String qsIconInactiveLight, String qsIconInactiveDark,
+                      String statusBarTintLight, String statusBarTintDark,
+                      String dialerBgLight, String dialerBgDark, String dialerKeyBgLight, String dialerKeyBgDark, String dialerCallBtn,
+                      String mmsBubbleOut, String mmsBubbleOutText, String mmsBubbleInLight, String mmsBubbleInDark,
+                      String settingsBgLight, String settingsBgDark, String settingsCardLight, String settingsCardDark,
+                      String clockColor, String dateColor, String hintColor, String pillFill, String pillBorder,
+                      int pillRadius, float clockYRatio, int clockSize, int dateSize, boolean antiAlias,
+                      String unlockHint, String styleVariant,
+                      int folderCornerRadius, String indicatorActive, String indicatorInactive) {
+            this.style = style;
+            this.displayName = displayName;
+            this.accent = accent;
+            this.accentSecondary = accentSecondary;
+            this.accentPressed = accentPressed;
+            this.surfaceLight = surfaceLight;
+            this.surfaceDark = surfaceDark;
+            this.surfaceCardLight = surfaceCardLight;
+            this.surfaceCardDark = surfaceCardDark;
+            this.textPrimaryLight = textPrimaryLight;
+            this.textPrimaryDark = textPrimaryDark;
+            this.textSecondaryLight = textSecondaryLight;
+            this.textSecondaryDark = textSecondaryDark;
+            this.folderBgLight = folderBgLight;
+            this.folderBgDark = folderBgDark;
+            this.folderTextLight = folderTextLight;
+            this.folderTextDark = folderTextDark;
+            this.qsActiveBg = qsActiveBg;
+            this.qsInactiveBgLight = qsInactiveBgLight;
+            this.qsInactiveBgDark = qsInactiveBgDark;
+            this.qsIconActive = qsIconActive;
+            this.qsIconInactiveLight = qsIconInactiveLight;
+            this.qsIconInactiveDark = qsIconInactiveDark;
+            this.statusBarTintLight = statusBarTintLight;
+            this.statusBarTintDark = statusBarTintDark;
+            this.dialerBgLight = dialerBgLight;
+            this.dialerBgDark = dialerBgDark;
+            this.dialerKeyBgLight = dialerKeyBgLight;
+            this.dialerKeyBgDark = dialerKeyBgDark;
+            this.dialerCallBtn = dialerCallBtn;
+            this.mmsBubbleOut = mmsBubbleOut;
+            this.mmsBubbleOutText = mmsBubbleOutText;
+            this.mmsBubbleInLight = mmsBubbleInLight;
+            this.mmsBubbleInDark = mmsBubbleInDark;
+            this.settingsBgLight = settingsBgLight;
+            this.settingsBgDark = settingsBgDark;
+            this.settingsCardLight = settingsCardLight;
+            this.settingsCardDark = settingsCardDark;
+            this.clockColor = clockColor;
+            this.dateColor = dateColor;
+            this.hintColor = hintColor;
+            this.pillFill = pillFill;
+            this.pillBorder = pillBorder;
+            this.pillRadius = pillRadius;
+            this.clockYRatio = clockYRatio;
+            this.clockSize = clockSize;
+            this.dateSize = dateSize;
+            this.antiAlias = antiAlias;
+            this.unlockHint = unlockHint;
+            this.styleVariant = styleVariant;
+            this.folderCornerRadius = folderCornerRadius;
+            this.indicatorActive = indicatorActive;
+            this.indicatorInactive = indicatorInactive;
+        }
+
+        public static FullThemeMeta parse(byte[] raw) {
+            return ThemeFullPack.parseMeta(raw);
+        }
     }
 
     public static final class DynamicMeta {
@@ -196,17 +310,23 @@ public final class ThemeArchive {
         public final int limitSkipped;
         public final long bytes;
         public final int dynamicWritten;
+        public final int fullThemeModules;
 
         Result(int written, int caseSkipped, int limitSkipped, long bytes) {
-            this(written, caseSkipped, limitSkipped, bytes, 0);
+            this(written, caseSkipped, limitSkipped, bytes, 0, 0);
         }
 
         Result(int written, int caseSkipped, int limitSkipped, long bytes, int dynamicWritten) {
+            this(written, caseSkipped, limitSkipped, bytes, dynamicWritten, 0);
+        }
+
+        Result(int written, int caseSkipped, int limitSkipped, long bytes, int dynamicWritten, int fullThemeModules) {
             this.written = written;
             this.caseSkipped = caseSkipped;
             this.limitSkipped = limitSkipped;
             this.bytes = bytes;
             this.dynamicWritten = dynamicWritten;
+            this.fullThemeModules = fullThemeModules;
         }
     }
 
@@ -458,8 +578,29 @@ public final class ThemeArchive {
         return ThemeVendorRules.fallbacks(format);
     }
 
+    public static byte[] injectFullStretchNpTc(byte[] pngBytes, int w, int h) {
+        return ThemeFullPack.injectFullStretchNpTc(pngBytes, w, h);
+    }
+
     public static boolean isVendorSystemKey(Format format, String key) {
         return ThemeVendorRules.isVendorSystemKey(format, key);
+    }
+
+    private static boolean matchesInstalledPackage(String target, Set<String> installedPackages) {
+        String low = target.trim().toLowerCase(Locale.ROOT);
+        if (low.isEmpty()) return false;
+        if (low.indexOf('.') < 0) return true;
+        if (installedPackages.contains(low) || installedPackages.contains(target)) return true;
+        int us = low.indexOf('_');
+        String base = us > 0 ? low.substring(0, us) : low;
+        if (installedPackages.contains(base)) return true;
+        String cand = base;
+        int dot;
+        while ((dot = cand.lastIndexOf('.')) > 0) {
+            cand = cand.substring(0, dot);
+            if (installedPackages.contains(cand)) return true;
+        }
+        return false;
     }
 
     public static LinkedHashMap<String, String> supplementSystemSlots(
@@ -476,12 +617,19 @@ public final class ThemeArchive {
         for (String key : out.keySet()) {
             existingLower.add(key.toLowerCase(Locale.ROOT));
         }
+        Set<String> installedLower = null;
+        if (installedPackages != null) {
+            installedLower = new HashSet<>();
+            for (String pkg : installedPackages) {
+                if (pkg != null && !pkg.isEmpty()) installedLower.add(pkg.toLowerCase(Locale.ROOT));
+            }
+        }
         for (ThemeVendorRules.SystemFallback rule : rules) {
             String lower = rule.target.toLowerCase(Locale.ROOT);
             if (existingLower.contains(lower)) {
                 continue;
             }
-            if (!rule.alwaysEmit && installedPackages != null && !installedPackages.contains(rule.target)) {
+            if (!rule.alwaysEmit && installedLower != null && !matchesInstalledPackage(rule.target, installedLower)) {
                 continue;
             }
             String effective = resolveAvailableDrawable.apply(rule.drawableId);
@@ -535,6 +683,11 @@ public final class ThemeArchive {
 
     private static String metadata(Format f, String name, String asciiTitle, String author,
                                    String version, String colorEditorVersion) {
+        return metadata(f, name, asciiTitle, author, version, colorEditorVersion, false);
+    }
+
+    private static String metadata(Format f, String name, String asciiTitle, String author,
+                                   String version, String colorEditorVersion, boolean fullTheme) {
         String title = xml(name);
         String enTitle = xml(asciiTitle);
         String by = xml(author);
@@ -628,6 +781,15 @@ public final class ThemeArchive {
                 String uuid = UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.ROOT);
                 SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT);
                 String modified = df.format(new Date(now));
+                StringBuilder pkgs = new StringBuilder();
+                if (fullTheme) {
+                    for (String mod : ThemeFullPack.COLOR_PACKAGES) {
+                        pkgs.append("    <package name=\"").append(mod).append("\" version=\"001\"/>\n");
+                    }
+                } else {
+                    pkgs.append("    <package name=\"icons\" version=\"001\"/>\n");
+                    pkgs.append("    <package name=\"wallpaper\" version=\"001\"/>\n");
+                }
                 return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
                         + "<OplusSmartPhoneThemeInfo>\n"
                         + "  <Author>" + by + "</Author>\n"
@@ -635,7 +797,7 @@ public final class ThemeArchive {
                         + "  <Description>" + title + "</Description>\n"
                         + "  <EditorVersion>" + xml(normalizeEditorVersion(colorEditorVersion)) + "</EditorVersion>\n"
                         + "  <LastModifyTime>" + modified + "</LastModifyTime>\n"
-                        + "  <IsGlobalTheme>0</IsGlobalTheme>\n"
+                        + "  <IsGlobalTheme>" + (fullTheme ? "1" : "0") + "</IsGlobalTheme>\n"
                         + "  <UUID>" + uuid + "</UUID>\n"
                         + "  <PackageName>" + uuid + "</PackageName>\n"
                         + "  <StandardVersion>1</StandardVersion>\n"
@@ -644,8 +806,7 @@ public final class ThemeArchive {
                         + "  <disableLockPictorial>1</disableLockPictorial>\n"
                         + "  <enableLauncherApplyEffect>1</enableLauncherApplyEffect>\n"
                         + "  <packageInfo>\n"
-                        + "    <package name=\"icons\" version=\"001\"/>\n"
-                        + "    <package name=\"wallpaper\" version=\"001\"/>\n"
+                        + pkgs
                         + "  </packageInfo>\n"
                         + "  <resolutionInfo>\n"
                         + "    <resolution>2400*1080</resolution>\n"
@@ -828,25 +989,56 @@ public final class ThemeArchive {
                                String author, String version, String colorEditorVersion, Map<String, String> icons,
                                Renderer renderer, File tempDir, BooleanSupplier cancelled) throws IOException {
         return write(destination, format, name, asciiTitle, author, version,
-                colorEditorVersion, icons, renderer, tempDir, cancelled, false);
+                colorEditorVersion, icons, renderer, tempDir, cancelled, true);
     }
 
     public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
                                String author, String version, String colorEditorVersion, Map<String, String> icons,
                                Renderer renderer, File tempDir, BooleanSupplier cancelled,
                                boolean includeDynamicIcons) throws IOException {
+        return write(destination, format, name, asciiTitle, author, version,
+                colorEditorVersion, icons, renderer, tempDir, cancelled, includeDynamicIcons, false);
+    }
+
+    public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
+                               String author, String version, String colorEditorVersion, Map<String, String> icons,
+                               Renderer renderer, File tempDir, BooleanSupplier cancelled,
+                               boolean includeDynamicIcons, boolean fullTheme) throws IOException {
+        return write(destination, format, name, asciiTitle, author, version,
+                colorEditorVersion, icons, renderer, tempDir, cancelled, includeDynamicIcons, fullTheme, false);
+    }
+
+    public static Result write(OutputStream destination, Format format, String name, String asciiTitle,
+                               String author, String version, String colorEditorVersion, Map<String, String> icons,
+                               Renderer renderer, File tempDir, BooleanSupplier cancelled,
+                               boolean includeDynamicIcons, boolean fullTheme,
+                               boolean legacySw360NpTc) throws IOException {
         if (icons.isEmpty()) {
             throw new IOException("没有可导出的图标，请手选图标或切换到完整图库");
         }
         String safeAscii = (asciiTitle == null || asciiTitle.trim().isEmpty())
                 ? defaultAscii(name, version) : asciiTitle.trim();
+        boolean useFullTheme = fullTheme && !format.magisk() && format != Format.ZIP
+                && renderer.hasFullThemeAsset(ThemeFullPack.META_PATH);
+        int fullModules = 0;
         File iconsTmp = null;
         File wallTmp = null;
         ThemeZip outer = new ThemeZip(destination);
         outer.setCancelled(cancelled);
         try {
             outer.setLimits(Integer.MAX_VALUE, format.maxBytes());
-            if (format == Format.HWT || format == Format.HNT) {
+            if (useFullTheme) {
+                FullThemeMeta meta = FullThemeMeta.parse(renderer.readFullThemeMeta());
+                if (format == Format.COLOR) {
+                    requirePutBytes(outer, "themeInfo.xml",
+                            metadata(format, name, safeAscii, author, version, colorEditorVersion, true).getBytes(StandardCharsets.UTF_8), true);
+                } else {
+                    requirePutBytes(outer, "description.xml",
+                            metadata(format, name, safeAscii, author, version, colorEditorVersion, true).getBytes(StandardCharsets.UTF_8), true);
+                }
+                fullModules = ThemeFullPack.writeFullShell(
+                        outer, format, meta, renderer, includeDynamicIcons, tempDir, cancelled, legacySw360NpTc);
+            } else if (format == Format.HWT || format == Format.HNT) {
                 byte[] lockWall = renderWallpaper(renderer, 1080, 2160, true, false);
                 requirePutBytes(outer, "wallpaper/home_wallpaper_0.jpg", renderWallpaper(renderer, 2160, 2160, false, false), false);
                 requirePutBytes(outer, "wallpaper/unlock_wallpaper_0.jpg", lockWall, false);
@@ -948,7 +1140,7 @@ public final class ThemeArchive {
             int[] stats;
             int dynamicWritten = 0;
             if (format.nested()) {
-                if (includeDynamicIcons && (format == Format.HWT || format == Format.HNT)) {
+                if (!useFullTheme && includeDynamicIcons && (format == Format.HWT || format == Format.HNT)) {
                     ThemeDynamicIcons.writeOuterLauncherModule(outer, format, renderer, tempDir, cancelled);
                 }
                 long remaining = format.maxBytes() == Long.MAX_VALUE
@@ -991,7 +1183,7 @@ public final class ThemeArchive {
                 }
             }
             outer.finish();
-            return new Result(stats[0], stats[1], stats[2], outer.size(), dynamicWritten);
+            return new Result(stats[0], stats[1], stats[2], outer.size(), dynamicWritten, fullModules);
         } catch (Throwable t) {
             outer.abort();
             throw t;

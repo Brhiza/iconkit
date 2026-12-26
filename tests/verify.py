@@ -73,6 +73,7 @@ for path in cli.apks:
         assert len(names) == len(z.namelist())
         assert 'res/xml/appfilter.xml' in names
         assert 'res/mipmap-anydpi-v26/ic_launcher.xml' in names
+        assert 'res/raw/reward_qr.png' in names, 'APK 缺少内置赞赏码 res/raw/reward_qr.png'
         assert z.read('res/mipmap-xxhdpi-v4/ic_launcher.png') == z.read('res/drawable-nodpi-v4/toast_self.png')
         assert z.read('assets/catalog.tsv') == _tsv_bytes(mat.catalog_rows), 'catalog.tsv'
         assert z.read('assets/aliases.tsv') == _tsv_bytes(mat.alias_rows), 'aliases.tsv'
