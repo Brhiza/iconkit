@@ -19,11 +19,10 @@ GALLERY_CARD_ART = "theme/gallery_card_art.webp"
 UI_BG_LIGHT = "theme/ui_window_bg_light.webp"
 UI_BG_DARK = "theme/ui_window_bg_dark.webp"
 
-SETTINGS_KINDS = ("wifi", "bt", "display", "sound", "battery", "storage", "security", "about")
-
 COLOR_PACKAGES = (
-    "icons", "wallpaper", "lockscreen", "com.android.systemui", "com.oppo.launcher",
-    "com.android.settings", "com.android.contacts", "com.android.mms", "framework-res",
+    "assets", "icons", "wallpaper", "lockscreen", "com.android.systemui",
+    "com.android.launcher", "com.android.settings", "com.android.contacts",
+    "com.android.incallui", "com.android.mms", "com.coloros.alarmclock",
 )
 
 VIVO_BACKDROP_SLOTS = (
@@ -429,89 +428,6 @@ def render_full_preview(apk: ZipFile, samples: list[bytes], meta: dict, kind: st
     return buf.getvalue()
 
 
-def _system_ui_colors(m: dict, dark: bool) -> list[tuple[str, str]]:
-    return [
-        ("qs_tile_active_background_color", m["qsActiveBg"]),
-        ("qs_tile_inactive_background_color", m["qsInactiveBgDark"] if dark else m["qsInactiveBgLight"]),
-        ("qs_tile_icon_active_color", m["qsIconActive"]),
-        ("qs_tile_icon_inactive_color", m["qsIconInactiveDark"] if dark else m["qsIconInactiveLight"]),
-        ("qs_tile_label_text_color", m["textPrimaryDark"] if dark else m["textPrimaryLight"]),
-        ("status_bar_tint_color", m["statusBarTintDark"] if dark else m["statusBarTintLight"]),
-        ("control_center_accent_color", m["accent"]),
-        ("notification_card_background_color", m["surfaceCardDark"] if dark else m["surfaceCardLight"]),
-        ("notification_primary_text_color", m["textPrimaryDark"] if dark else m["textPrimaryLight"]),
-        ("notification_secondary_text_color", m["textSecondaryDark"] if dark else m["textSecondaryLight"]),
-    ]
-
-
-def _framework_colors(m: dict, dark: bool, hw: bool) -> list[tuple[str, str]]:
-    if hw:
-        return [
-            ("emui_accent", m["accent"]),
-            ("emui_accent_pressed", m["accentPressed"]),
-            ("emui_color_primary", m["accent"]),
-            ("emui_color_bg", m["surfaceDark"] if dark else m["surfaceLight"]),
-            ("emui_color_card_bg", m["surfaceCardDark"] if dark else m["surfaceCardLight"]),
-            ("emui_text_primary", m["textPrimaryDark"] if dark else m["textPrimaryLight"]),
-            ("emui_text_secondary", m["textSecondaryDark"] if dark else m["textSecondaryLight"]),
-        ]
-    return [
-        ("accent_color", m["accent"]),
-        ("accent_color_pressed", m["accentPressed"]),
-        ("color_accent_secondary", m["accentSecondary"]),
-        ("window_background_color", m["surfaceDark"] if dark else m["surfaceLight"]),
-        ("card_background_color", m["surfaceCardDark"] if dark else m["surfaceCardLight"]),
-        ("text_primary_color", m["textPrimaryDark"] if dark else m["textPrimaryLight"]),
-        ("text_secondary_color", m["textSecondaryDark"] if dark else m["textSecondaryLight"]),
-    ]
-
-
-def _launcher_colors(m: dict, dark: bool, dyn: dict | None = None) -> list[tuple[str, str]]:
-    rows = [
-        ("folder_background_color", m["folderBgDark"] if dark else m["folderBgLight"]),
-        ("folder_title_text_color", m["folderTextDark"] if dark else m["folderTextLight"]),
-        ("workspace_indicator_active_color", m["indicatorActive"]),
-        ("workspace_indicator_inactive_color", m["indicatorInactive"]),
-    ]
-    if dyn is not None:
-        rows.extend([
-            ("calendar_dynamic_date", dyn["calendarDateColor"]),
-            ("calendar_dynamic", dyn["calendarWeekdayColor"]),
-            ("calendar_dynamic_shadow", dyn["calendarShadowColor"]),
-        ])
-    return rows
-
-
-def _settings_colors(m: dict, dark: bool) -> list[tuple[str, str]]:
-    return [
-        ("settings_background_color", m["settingsBgDark"] if dark else m["settingsBgLight"]),
-        ("settings_card_background_color", m["settingsCardDark"] if dark else m["settingsCardLight"]),
-        ("settings_accent_color", m["accent"]),
-        ("settings_title_color", m["textPrimaryDark"] if dark else m["textPrimaryLight"]),
-        ("settings_summary_color", m["textSecondaryDark"] if dark else m["textSecondaryLight"]),
-    ]
-
-
-def _contacts_colors(m: dict, dark: bool) -> list[tuple[str, str]]:
-    return [
-        ("dialer_background_color", m["dialerBgDark"] if dark else m["dialerBgLight"]),
-        ("dialer_key_background_color", m["dialerKeyBgDark"] if dark else m["dialerKeyBgLight"]),
-        ("dialer_call_button_color", m["dialerCallBtn"]),
-        ("contacts_accent_color", m["accent"]),
-        ("contacts_primary_text_color", m["textPrimaryDark"] if dark else m["textPrimaryLight"]),
-    ]
-
-
-def _mms_colors(m: dict, dark: bool) -> list[tuple[str, str]]:
-    return [
-        ("mms_bubble_out_color", m["mmsBubbleOut"]),
-        ("mms_bubble_out_text_color", m["mmsBubbleOutText"]),
-        ("mms_bubble_in_color", m["mmsBubbleInDark"] if dark else m["mmsBubbleInLight"]),
-        ("mms_bubble_in_text_color", m["textPrimaryDark"] if dark else m["textPrimaryLight"]),
-        ("mms_accent_color", m["accent"]),
-    ]
-
-
 def _vivo_iconsize_xml(m: dict, xxxhdpi: bool) -> bytes:
     rad = 14 if m["folderCornerRadius"] <= 8 else (66 if m["folderCornerRadius"] >= 28 else 48)
     folder_hex = "#" + m["folderBgLight"][1:].lower() if len(m["folderBgLight"]) == 9 else "#80f7f7f7"
@@ -623,71 +539,13 @@ def _maml_colon_nodes(cx: int, mid_y: int, c_size: int, color: str, variant: str
     if variant == "voxel":
         side = dot_r * 2
         return (
-            f'  <Rectangle x="{cx}" y="{mid_y - dot_gap}" w="{side}" h="{side}" align="center" alignV="center" fillColor="{color}"/>\n'
-            f'  <Rectangle x="{cx}" y="{mid_y + dot_gap}" w="{side}" h="{side}" align="center" alignV="center" fillColor="{color}"/>\n'
+            f'  <Rectangle x="{cx}" y="{mid_y - dot_gap}" w="{side}" h="{side}" cornerRadius="2,2" align="center" alignV="center" fillColor="{color}"/>\n'
+            f'  <Rectangle x="{cx}" y="{mid_y + dot_gap}" w="{side}" h="{side}" cornerRadius="2,2" align="center" alignV="center" fillColor="{color}"/>\n'
         )
     return (
         f'  <Circle x="{cx}" y="{mid_y - dot_gap}" r="{dot_r}" fillColor="{color}"/>\n'
         f'  <Circle x="{cx}" y="{mid_y + dot_gap}" r="{dot_r}" fillColor="{color}"/>\n'
     )
-
-
-def _maml_lockscreen_xml(m: dict, has_font: bool) -> bytes:
-    clock_y = int(round(2340 * m["clockYRatio"]))
-    mid_y = clock_y - 18
-    date_y = clock_y + 96
-    c_size = m["clockSize"]
-    num_gap = max(24, c_size // 4)
-    font_attr = ' fontPath="digits.ttf"' if has_font else ""
-    colon = _maml_colon_nodes(540, mid_y, c_size, m["clockColor"], m["styleVariant"])
-    return (
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<Lockscreen version="3" frameRate="30" screenWidth="1080">\n'
-        '  <Var name="unlock_y" expression="0" const="true"/>\n'
-        '  <Image x="0" y="0" w="1080" h="2340" src="lock_bg.jpg"/>\n'
-        f'  <Image x="540" y="{clock_y}" w="640" h="260" align="center" alignV="center" src="lock_clock_frame.png"/>\n'
-        f'  <Image x="540" y="{clock_y - 178}" w="92" h="92" align="center" alignV="center" src="lock_badge.png"/>\n'
-        f'  <DateTime x="{540 - num_gap}" y="{mid_y}" align="right" alignV="center" size="{c_size}" color="{m["clockColor"]}"{font_attr} format="HH"/>\n'
-        f"{colon}"
-        f'  <DateTime x="{540 + num_gap}" y="{mid_y}" align="left" alignV="center" size="{c_size}" color="{m["clockColor"]}"{font_attr} format="mm"/>\n'
-        f'  <DateTime x="540" y="{date_y}" align="center" alignV="center" size="{m["dateSize"]}" color="{m["dateColor"]}" format="M月d日 EEEE"/>\n'
-        f'  <Text x="540" y="2120" align="center" alignV="center" size="28" color="{m["hintColor"]}" text="{_xml_esc(m["unlockHint"])}"/>\n'
-        '  <Unlocker name="unlocker" bounceInitSpeed="2000">\n'
-        '    <StartPoint x="140" y="1960" w="800" h="340"/>\n'
-        '    <EndPoint x="140" y="1520" w="800" h="240"/>\n'
-        '  </Unlocker>\n'
-        "</Lockscreen>\n"
-    ).encode("utf-8")
-
-
-def _maml_clock_2x4_xml(m: dict, has_font: bool) -> bytes:
-    c_size = max(88, m["clockSize"] - 20)
-    mid_y = 160
-    num_gap = max(24, c_size // 4)
-    font_attr = ' fontPath="digits.ttf"' if has_font else ""
-    colon = _maml_colon_nodes(540, mid_y, c_size, m["clockColor"], m["styleVariant"])
-    return (
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<Clock version="1" frameRate="1" screenWidth="1080">\n'
-        '  <Image x="540" y="180" w="640" h="260" align="center" alignV="center" src="lock_clock_frame.png"/>\n'
-        f'  <DateTime x="{540 - num_gap}" y="{mid_y}" align="right" alignV="center" size="{c_size}" color="{m["clockColor"]}"{font_attr} format="HH"/>\n'
-        f"{colon}"
-        f'  <DateTime x="{540 + num_gap}" y="{mid_y}" align="left" alignV="center" size="{c_size}" color="{m["clockColor"]}"{font_attr} format="mm"/>\n'
-        f'  <DateTime x="540" y="245" align="center" alignV="center" size="{max(24, m["dateSize"] - 4)}" color="{m["dateColor"]}" format="M月d日 EEEE"/>\n'
-        "</Clock>\n"
-    ).encode("utf-8")
-
-
-def _huawei_unlock_xml(m: dict) -> bytes:
-    return (
-        '<?xml version="1.0" encoding="utf-8"?>\n<HWTheme>\n'
-        '  <item style="magazine"/>\n'
-        '  <item wallpaper="unlock_wallpaper_0.jpg"/>\n'
-        f'  <item clockColor="{m["clockColor"]}"/>\n'
-        f'  <item dateColor="{m["dateColor"]}"/>\n'
-        f'  <item accentColor="{m["accent"]}"/>\n'
-        "</HWTheme>\n"
-    ).encode("utf-8")
 
 
 def _with_alpha_hex(argb_hex: str, alpha_hex: str) -> str:
@@ -1192,20 +1050,37 @@ def _render_vivo_battery(level: int, white: bool, charging: bool, m: dict, engin
     return out.getvalue()
 
 
+def _maml_mode_dots(dot_y: int, accent: str, hint_color: str) -> str:
+    off_col = _with_alpha_hex(hint_color, "66")
+    parts = []
+    for idx, cx in enumerate((516, 540, 564)):
+        parts.append(
+            f'  <Rectangle x="{cx}" y="{dot_y}" w="12" h="12" cornerRadius="6,6"'
+            f' align="center" alignV="center" fillColor="{off_col}" visibility="1-eq(#clock_mode,{idx})"/>\n'
+            f'  <Rectangle x="{cx}" y="{dot_y}" w="12" h="12" cornerRadius="6,6"'
+            f' align="center" alignV="center" fillColor="{accent}" visibility="eq(#clock_mode,{idx})"/>\n'
+        )
+    return "".join(parts)
+
+
 def _vivo_lockscreen_xml(m: dict) -> bytes:
     clock_y = int(round(2340 * m["clockYRatio"]))
-    mid_y = clock_y - 18
-    date_y = clock_y + 96
+    mid_y = clock_y - 24
+    date_y = clock_y + 84
     c_size = m["clockSize"]
     num_gap = max(24, c_size // 4)
     colon = _maml_colon_nodes(540, mid_y, c_size, m["clockColor"], m["styleVariant"])
     dial_y = 310
+    dot_y = clock_y + 392
+    mode_dots = _maml_mode_dots(dot_y, m["accent"], m["hintColor"])
+    pill_rad = max(0, min(44, int(m["pillRadius"])))
+    track_col = _with_alpha_hex(m["hintColor"], "40")
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<Lockscreen version="1" frameRate="60" screenWidth="1080" vibrate="false">\n'
         '  <Var name="clock_mode" expression="0"/>\n'
         '  <Var name="drawer_open" expression="0"/>\n'
-        '  <Image x="0" y="0" w="1080" h="2340" src="lock_bg.jpg"/>\n'
+        '  <Image x="0" y="0" w="1080" h="max(#screen_height,2400)" src="lock_bg.jpg"/>\n'
         '  <Group visibility="eq(#clock_mode,0)">\n'
         f'    <Image x="540" y="{clock_y}" w="640" h="260" align="center" alignV="center" src="lock_clock_frame.png"/>\n'
         f'    <DateTime x="{540 - num_gap}" y="{mid_y}" align="right" alignV="center" size="{c_size}" color="{m["clockColor"]}" format="HH"/>\n'
@@ -1216,7 +1091,7 @@ def _vivo_lockscreen_xml(m: dict) -> bytes:
         '  </Group>\n'
         '  <Group visibility="eq(#clock_mode,1)">\n'
         f'    <DateTime x="540" y="{clock_y - 68}" align="center" alignV="center" size="184" color="{m["clockColor"]}" format="HH"/>\n'
-        f'    <Rectangle x="540" y="{clock_y + 38}" w="180" h="4" align="center" alignV="center" fillColor="#FFD4A259"/>\n'
+        f'    <Rectangle x="540" y="{clock_y + 38}" w="180" h="6" cornerRadius="3,3" align="center" alignV="center" fillColor="{m["accentSecondary"]}"/>\n'
         f'    <DateTime x="540" y="{clock_y + 148}" align="center" alignV="center" size="184" color="{m["accent"]}" format="mm"/>\n'
         f'    <DateTime x="540" y="{clock_y + 282}" align="center" alignV="center" size="{m["dateSize"]}" color="{m["dateColor"]}" format="M月d日 EEEE"/>\n'
         '  </Group>\n'
@@ -1227,6 +1102,7 @@ def _vivo_lockscreen_xml(m: dict) -> bytes:
         f'    <Image x="330" y="{dial_y}" w="420" h="420" pivotX="210" pivotY="210" rotation="#second*6" src="clock_hand_second.png"/>\n'
         f'    <DateTime x="540" y="{dial_y + 474}" align="center" alignV="center" size="{m["dateSize"]}" color="{m["dateColor"]}" format="M月d日 EEEE"/>\n'
         '  </Group>\n'
+        f"{mode_dots}"
         f'  <Button x="220" y="{clock_y - 120}" w="640" h="460">\n'
         '    <Triggers><Trigger action="up"><VariableCommand name="clock_mode" expression="(#clock_mode+1)%3"/></Trigger></Triggers>\n'
         '  </Button>\n'
@@ -1235,13 +1111,16 @@ def _vivo_lockscreen_xml(m: dict) -> bytes:
         '    <Triggers><Trigger action="up"><VariableCommand name="drawer_open" expression="1-#drawer_open"/></Trigger></Triggers>\n'
         '  </Button>\n'
         '  <Group visibility="eq(#drawer_open,1)">\n'
-        f'    <Rectangle x="540" y="{clock_y + 390}" w="620" h="88" cornerRadius="44,44" align="center" alignV="center" fillColor="{m["pillFill"]}" strokeColor="{m["pillBorder"]}" weight="2"/>\n'
-        f'    <Text x="540" y="{clock_y + 390}" align="center" alignV="center" size="28" color="{m["clockColor"]}" format="电量 %d%%  ·  %s" paras="#battery_level,@displayName"/>\n'
+        f'    <Rectangle x="540" y="{clock_y + 464}" w="620" h="88" cornerRadius="44,44" align="center" alignV="center" fillColor="{m["pillFill"]}" strokeColor="{m["pillBorder"]}" weight="2"/>\n'
+        f'    <Text x="540" y="{clock_y + 464}" align="center" alignV="center" size="28" color="{m["clockColor"]}" format="电量 %d%%  ·  %s" paras="#battery_level,@displayName"/>\n'
         '  </Group>\n'
         f'  <Var name="displayName" expression="\'{_xml_esc(m["displayName"])}\'" type="string"/>\n'
         '  <Group visibility="eq(#battery_state,1)+eq(#battery_state,3)">\n'
-        '    <Image x="468" y="1852" w="48" h="48" align="center" alignV="center" src="lock_charge_icon.png"/>\n'
-        f'    <Text x="510" y="1852" align="left" alignV="center" size="30" color="#FFE8C280" format="正在充电 %d%%" paras="#battery_level"/>\n'
+        f'    <Rectangle x="540" y="1848" w="560" h="108" cornerRadius="{pill_rad},{pill_rad}" align="center" alignV="center" fillColor="{m["pillFill"]}" strokeColor="{m["pillBorder"]}" weight="2"/>\n'
+        '    <Image x="312" y="1834" w="44" h="44" align="center" alignV="center" src="lock_charge_icon.png"/>\n'
+        f'    <Text x="352" y="1834" align="left" alignV="center" size="28" color="{m["clockColor"]}" format="正在充电  %d%%" paras="#battery_level"/>\n'
+        f'    <Rectangle x="300" y="1876" w="480" h="10" cornerRadius="5,5" fillColor="{track_col}"/>\n'
+        f'    <Rectangle x="300" y="1876" w="min(max(#battery_level,0),100)*4.8" h="10" cornerRadius="5,5" fillColor="{m["accent"]}"/>\n'
         '  </Group>\n'
         f'  <Text x="540" y="2120" align="center" alignV="center" size="28" color="{m["hintColor"]}" text="{_xml_esc(m["unlockHint"])}"/>\n'
         '  <Unlocker name="unlocker" bounceInitSpeed="2000">\n'
@@ -1257,19 +1136,19 @@ def _vivo_lockscreen_desc_xml(m: dict) -> bytes:
         '<?xml version="1.0" encoding="utf-8"?>\n<theme>\n'
         "  <id>1720772889149</id>\n"
         "  <version><![CDATA[3.0.0]]></version>\n"
-        f'  <titles><title locale="zh_CN"><![CDATA[{_xml_esc(m["displayName"])}]]></title></titles>\n'
+        '  <titles><title locale="zh_CN"><![CDATA[1720772889149]]></title></titles>\n'
         '  <authors><author locale="zh_CN"><![CDATA[Brhiza]]></author></authors>\n'
-        '  <designers><designer locale="zh_CN"><![CDATA[Brhiza]]></designer></designers>\n'
-        '  <descriptions><description locale="zh_CN"/></descriptions>\n'
+        '  <designers><designer locale="zh_CN"><![CDATA[-12]]></designer></designers>\n'
+        '  <descriptions><description local="zh_CN" locale="zh_CN"/></descriptions>\n'
         "</theme>\n"
     ).encode("utf-8")
 
 
-def _build_nested_zip_bytes(work_dir: Path, zip_cls, files: dict[str, bytes]) -> bytes:
+def _build_nested_zip_bytes(work_dir: Path, zip_cls, files: dict[str, bytes], deflate_all: bool = False) -> bytes:
     mod_path = work_dir / f".tmp_{len(files)}.zip"
     with zip_cls(mod_path) as mz:
         for path, data in files.items():
-            if not mz.put_bytes(path, data, deflate=path.endswith(".xml")):
+            if not mz.put_bytes(path, data, deflate=(deflate_all or path.endswith(".xml"))):
                 raise ValueError(f"无法写入嵌套主题文件：{path}")
     raw = mod_path.read_bytes()
     mod_path.unlink(missing_ok=True)
@@ -1283,77 +1162,15 @@ VIVO_QS_SWITCHERS = (
 )
 
 
-def _put_nested_zip(outer, mod_name: str, work_dir: Path, zip_cls, files: dict[str, bytes]):
+def _put_nested_zip(outer, mod_name: str, work_dir: Path, zip_cls, files: dict[str, bytes], deflate_all: bool = False):
     mod_path = work_dir / f".mod_{mod_name}"
     with zip_cls(mod_path, case_sensitive=(mod_name == "com.vivo.card")) as mz:
         for path, data in files.items():
-            if not mz.put_bytes(path, data, deflate=path.endswith(".xml")):
+            if not mz.put_bytes(path, data, deflate=(deflate_all or path.endswith(".xml"))):
                 raise ValueError(f"无法写入主题模块文件：{mod_name}/{path}")
     if not outer.put_file(mod_name, mod_path):
         raise ValueError(f"导出主题包超出厂商容量上限，无法写入模块：{mod_name}")
     mod_path.unlink(missing_ok=True)
-
-
-def _sysui_files(apk: ZipFile) -> dict[str, bytes]:
-    p = "res/drawable-xxhdpi/"
-    out: dict[str, bytes] = {}
-    for src, dst in (
-        ("theme/qs_tile_on.png", "qs_tile_on.png"),
-        ("theme/qs_tile_off.png", "qs_tile_off.png"),
-        ("theme/qs_tile_off_dark.png", "qs_tile_off_dark.png"),
-        ("theme/status_battery_frame.png", "stat_sys_battery.png"),
-    ):
-        if _has_asset(apk, src):
-            w, h = (64, 64) if "battery" in src else (168, 168)
-            out[p + dst] = render_theme_image(apk, src, w, h, True)
-    for i in range(5):
-        if _has_asset(apk, f"theme/status_wifi_{i}.png"):
-            out[f"{p}stat_sys_wifi_signal_{i}.png"] = render_theme_image(apk, f"theme/status_wifi_{i}.png", 64, 64, True)
-        if _has_asset(apk, f"theme/status_signal_{i}.png"):
-            out[f"{p}stat_sys_signal_{i}.png"] = render_theme_image(apk, f"theme/status_signal_{i}.png", 64, 64, True)
-    return out
-
-
-def _launcher_files(apk: ZipFile) -> dict[str, bytes]:
-    p = "res/drawable-xxhdpi/"
-    out: dict[str, bytes] = {}
-    for src, dst, sz in (
-        ("theme/folder_bg.png", "folder_bg.png", (256, 256)),
-        ("theme/folder_bg_dark.png", "folder_bg_dark.png", (256, 256)),
-        ("theme/indicator_active.png", "page_indicator_focused.png", (48, 48)),
-        ("theme/indicator_inactive.png", "page_indicator_normal.png", (48, 48)),
-    ):
-        if _has_asset(apk, src):
-            out[p + dst] = render_theme_image(apk, src, sz[0], sz[1], True)
-    return out
-
-
-def _settings_files(apk: ZipFile) -> dict[str, bytes]:
-    p = "res/drawable-xxhdpi/"
-    out: dict[str, bytes] = {}
-    for kind in SETTINGS_KINDS:
-        src = f"theme/settings/{kind}.png"
-        if _has_asset(apk, src):
-            out[f"{p}ic_settings_{kind}.png"] = render_theme_image(apk, src, 96, 96, True)
-    return out
-
-
-def _dialer_files(apk: ZipFile) -> dict[str, bytes]:
-    p = "res/drawable-xxhdpi/"
-    out: dict[str, bytes] = {}
-    for name in ("dial_btn.png", "dial_btn_dark.png", "dial_call.png"):
-        if _has_asset(apk, "theme/" + name):
-            out[p + name] = render_theme_image(apk, "theme/" + name, 168, 168, True)
-    return out
-
-
-def _mms_files(apk: ZipFile) -> dict[str, bytes]:
-    p = "res/drawable-xxhdpi/"
-    out: dict[str, bytes] = {}
-    for name in ("mms_bubble_out.png", "mms_bubble_in.png"):
-        if _has_asset(apk, "theme/" + name):
-            out[p + name] = render_theme_image(apk, "theme/" + name, 192, 96, True)
-    return out
 
 
 def _encode_transparent_168() -> bytes:
@@ -1375,159 +1192,33 @@ def write_full_shell(apk: ZipFile, outer, fmt: str, samples: list[bytes],
                      work_dir: Path, zip_cls, dyn_meta: dict | None = None,
                      legacy_sw360_nptc: bool = False) -> int:
     m = load_meta(apk)
-    modules = 0
-    home_h = 2376 if fmt == "itz" else 2160
-    home_prev = render_full_preview(apk, samples, m, "home", 1080, home_h, False)
-    lock_prev = render_full_preview(apk, samples, m, "lock", 1080, home_h, False)
-
     if fmt in ("hwt", "hnt"):
-        is_honor = fmt == "hnt"
-        root_tag = "resources" if is_honor else "hwthemes"
-        fw_mod = "framework-res-hnext" if is_honor else "framework-res-hwext"
-        launcher_mod = "com.hihonor.android.launcher" if is_honor else "com.huawei.android.launcher"
-
-        outer.put_bytes("wallpaper/home_wallpaper_0.jpg", render_theme_image(apk, WALL_HOME_LIGHT, 2160, 2160, False))
-        outer.put_bytes("wallpaper/unlock_wallpaper_0.jpg", render_theme_image(apk, WALL_LOCK, 1080, 2160, False))
-        outer.put_bytes("unlock/theme.xml", _huawei_unlock_xml(m), deflate=True)
-        if _has_asset(apk, "theme/lock_clock_frame.png"):
-            outer.put_bytes("unlock/lock_clock_frame.png", render_theme_image(apk, "theme/lock_clock_frame.png", 640, 260, True))
-        if _has_asset(apk, "theme/lock_badge.png"):
-            outer.put_bytes("unlock/lock_badge.png", render_theme_image(apk, "theme/lock_badge.png", 160, 160, True))
-        outer.put_bytes("preview/cover.jpg", render_full_preview(apk, samples, m, "home", 1080, 1920, False))
-        outer.put_bytes("preview/icon_small.jpg", render_full_preview(apk, samples, m, "icons", 510, 345 if is_honor else 340, False))
-        outer.put_bytes("preview/icon_small_1.jpg", render_full_preview(apk, samples, m, "icons", 640, 640, False))
-        outer.put_bytes("preview/preview_icons_0.jpg", home_prev)
-        outer.put_bytes("preview/preview_icons_1.jpg", render_full_preview(apk, samples, m, "icons2", 1080, 2160, False))
-        outer.put_bytes("preview/preview_unlock_0.jpg", lock_prev)
-        outer.put_bytes("preview/preview_widget_0.jpg", home_prev)
-        outer.put_bytes("preview/preview_widget_1.jpg", render_full_preview(apk, samples, m, "icons2", 1080, 2160, False))
-        land_prev = render_full_preview(apk, samples, m, "land", 2560, 1600, False)
-        outer.put_bytes("preview/preview_land_icons_0.jpg", land_prev)
-        outer.put_bytes("preview/preview_land_unlock_0.jpg", render_theme_image(apk, WALL_LAND, 2560, 1600, False))
-        outer.put_bytes("preview/preview_land_widget_0.jpg", land_prev)
-
-        _put_nested_zip(outer, fw_mod, work_dir, zip_cls, {
-            "theme.xml": _color_xml(root_tag, _framework_colors(m, False, True)),
-            "night/theme.xml": _color_xml(root_tag, _framework_colors(m, True, True)),
-        })
-        modules += 1
-
-        l_files = {
-            "theme.xml": _color_xml(root_tag, _launcher_colors(m, False, dyn_meta)),
-            "night/theme.xml": _color_xml(root_tag, _launcher_colors(m, True, dyn_meta)),
-            **_launcher_files(apk),
-        }
-        _put_nested_zip(outer, launcher_mod, work_dir, zip_cls, l_files)
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.systemui", work_dir, zip_cls, {
-            "theme.xml": _color_xml(root_tag, _system_ui_colors(m, False)),
-            "night/theme.xml": _color_xml(root_tag, _system_ui_colors(m, True)),
-            **_sysui_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.settings", work_dir, zip_cls, {
-            "theme.xml": _color_xml(root_tag, _settings_colors(m, False)),
-            "night/theme.xml": _color_xml(root_tag, _settings_colors(m, True)),
-            **_settings_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.contacts", work_dir, zip_cls, {
-            "theme.xml": _color_xml(root_tag, _contacts_colors(m, False)),
-            "night/theme.xml": _color_xml(root_tag, _contacts_colors(m, True)),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.mms", work_dir, zip_cls, {
-            "theme.xml": _color_xml(root_tag, _mms_colors(m, False)),
-            "night/theme.xml": _color_xml(root_tag, _mms_colors(m, True)),
-            **_mms_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.phone", work_dir, zip_cls, {
-            "theme.xml": _color_xml(root_tag, _contacts_colors(m, False)),
-            "night/theme.xml": _color_xml(root_tag, _contacts_colors(m, True)),
-            **_dialer_files(apk),
-        })
-        modules += 1
-        return modules
+        try:
+            from theme_full_huawei_honor import write_honor_full, write_huawei_full
+        except ImportError:
+            from .theme_full_huawei_honor import write_honor_full, write_huawei_full
+        if fmt == "hwt":
+            return write_huawei_full(apk, outer, m, samples, work_dir, zip_cls, dyn_meta=dyn_meta)
+        return write_honor_full(apk, outer, m, samples, work_dir, zip_cls, dyn_meta=dyn_meta)
 
     if fmt == "mtz":
-        lock_bg = render_theme_image(apk, WALL_LOCK, 1080, 2160, False)
-        outer.put_bytes("wallpaper/default_wallpaper.jpg", render_theme_image(apk, WALL_HOME_LIGHT, 1080, 2160, False))
-        outer.put_bytes("wallpaper/default_lock_wallpaper.jpg", lock_bg)
-        outer.put_bytes("preview/preview_icons_0.jpg", home_prev)
-        outer.put_bytes("preview/preview_launcher_0.jpg", home_prev)
-        outer.put_bytes("preview/en_US_icons_0.jpg", home_prev)
-        outer.put_bytes("preview/en_US_launcher_0.jpg", home_prev)
-        outer.put_bytes("preview/preview_lockscreen_0.jpg", lock_prev)
+        try:
+            from theme_full_xiaomi import write_xiaomi_full
+        except ImportError:
+            from .theme_full_xiaomi import write_xiaomi_full
+        return write_xiaomi_full(apk, outer, m, samples, work_dir, zip_cls)
 
-        font_bytes = apk.read("assets/dynamic/digits.ttf") if _has_asset(apk, "dynamic/digits.ttf") else None
-        has_font = bool(font_bytes)
+    if fmt == "theme":
+        try:
+            from theme_full_coloros import write_coloros_full
+        except ImportError:
+            from .theme_full_coloros import write_coloros_full
+        return write_coloros_full(apk, outer, m, samples, work_dir, zip_cls)
 
-        lock = {"advance/manifest.xml": _maml_lockscreen_xml(m, has_font), "advance/lock_bg.jpg": lock_bg}
-        if _has_asset(apk, "theme/lock_clock_frame.png"):
-            lock["advance/lock_clock_frame.png"] = render_theme_image(apk, "theme/lock_clock_frame.png", 640, 260, True)
-        if _has_asset(apk, "theme/lock_badge.png"):
-            lock["advance/lock_badge.png"] = render_theme_image(apk, "theme/lock_badge.png", 160, 160, True)
-        if has_font and font_bytes is not None:
-            lock["advance/digits.ttf"] = font_bytes
-        _put_nested_zip(outer, "lockscreen", work_dir, zip_cls, lock)
-        modules += 1
-
-        clock = {"advance/manifest.xml": _maml_clock_2x4_xml(m, has_font)}
-        if _has_asset(apk, "theme/lock_clock_frame.png"):
-            clock["advance/lock_clock_frame.png"] = render_theme_image(apk, "theme/lock_clock_frame.png", 640, 260, True)
-        if has_font and font_bytes is not None:
-            clock["advance/digits.ttf"] = font_bytes
-        _put_nested_zip(outer, "clock_2x4", work_dir, zip_cls, clock)
-        modules += 1
-
-        _put_nested_zip(outer, "com.miui.home", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("MIUI_Theme_Values", _launcher_colors(m, False)),
-            "nightmode/theme_values.xml": _color_xml("MIUI_Theme_Values", _launcher_colors(m, True)),
-            **_launcher_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.systemui", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("MIUI_Theme_Values", _system_ui_colors(m, False)),
-            "nightmode/theme_values.xml": _color_xml("MIUI_Theme_Values", _system_ui_colors(m, True)),
-            **_sysui_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "framework-miui-res", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("MIUI_Theme_Values", _framework_colors(m, False, False)),
-            "nightmode/theme_values.xml": _color_xml("MIUI_Theme_Values", _framework_colors(m, True, False)),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.settings", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("MIUI_Theme_Values", _settings_colors(m, False)),
-            "nightmode/theme_values.xml": _color_xml("MIUI_Theme_Values", _settings_colors(m, True)),
-            **_settings_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.contacts", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("MIUI_Theme_Values", _contacts_colors(m, False)),
-            "nightmode/theme_values.xml": _color_xml("MIUI_Theme_Values", _contacts_colors(m, True)),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.mms", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("MIUI_Theme_Values", _mms_colors(m, False)),
-            "nightmode/theme_values.xml": _color_xml("MIUI_Theme_Values", _mms_colors(m, True)),
-            **_mms_files(apk),
-        })
-        modules += 1
-        return modules
-
+    modules = 0
     if fmt == "itz":
+        home_prev = render_full_preview(apk, samples, m, "home", 1080, 2376, False)
+        lock_prev = render_full_preview(apk, samples, m, "lock", 1080, 2376, False)
         lock_bg = render_theme_image(apk, WALL_LOCK, 1440, 3200, False)
         variant = m["styleVariant"]
         rad = m["folderCornerRadius"]
@@ -1631,11 +1322,11 @@ def write_full_shell(apk: ZipFile, outer, fmt: str, samples: list[bytes],
             "description.xml": _vivo_lockscreen_desc_xml(m),
             "lockscreen/1720772889149.zip": ls_inner_zip,
             "preview/preview_lockscreen_0.jpg": lock_prev,
-        })
+            "preview/preview_lockscreen_1.jpg": lock_prev,
+        }, deflate_all=True)
         _put_nested_zip(outer, "lockscreen", work_dir, zip_cls, {
             "lockscreen.itz": ls_itz_bytes,
-            "bg.jpg": lock_bg,
-        })
+        }, deflate_all=True)
         modules += 1
 
         # SystemUI (Control Center tiles, 20-level battery sprites, sliders, statusbar, real <vivo_theme_values>)
@@ -1671,6 +1362,11 @@ def write_full_shell(apk: ZipFile, outer, fmt: str, samples: list[bytes],
                 ("vivo_panel_floor_cover_color_panel", _with_alpha_hex(m["surfaceLight"], "66")),
                 ("vivo_panel_floor_cover_night_color", _with_alpha_hex(m["surfaceDark"], "99")),
                 ("vivo_panel_floor_cover_normal_color", _with_alpha_hex(m["surfaceLight"], "9E")),
+                ("btn_statusbar_clean_normal_text_color", m["textPrimaryLight"]),
+                ("btn_statusbar_clean_press_text_color", m["accent"]),
+                ("btn_statusbar_shield_normal_text_color", m["textSecondaryLight"]),
+                ("btn_statusbar_shield_press_text_color", m["accent"]),
+                ("vivo_upslide_divider_background", _with_alpha_hex(m["textSecondaryLight"], "33")),
             ]),
         }
         for lvl in range(20):
@@ -2793,68 +2489,6 @@ def write_full_shell(apk: ZipFile, outer, fmt: str, samples: list[bytes],
             "theme_values.xml": _vivo_theme_values_xml(colors=[
                 ("alert_dialog_title", m["textPrimaryLight"]),
             ]),
-        })
-        modules += 1
-        return modules
-
-    if fmt == "theme":
-        lock_bg = render_theme_image(apk, WALL_LOCK, 1080, 2400, False)
-        _put_nested_zip(outer, "wallpaper", work_dir, zip_cls, {
-            "res/drawable-xxhdpi/oppo_default_wallpaper.jpg": render_theme_image(apk, WALL_HOME_LIGHT, 1080, 2400, False),
-            "res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg": lock_bg,
-        })
-        modules += 1
-
-        outer.put_bytes("picture/res/drawable-xxhdpi/preview_lock.png", render_full_preview(apk, samples, m, "lock", 1080, 2160, True))
-        outer.put_bytes("picture/res/drawable-xxhdpi/preview_menu.png", render_full_preview(apk, samples, m, "home", 1080, 2160, True))
-        outer.put_bytes("picture/res/drawable-xxhdpi/preview_third.png", render_full_preview(apk, samples, m, "icons2", 1080, 2160, True))
-        outer.put_bytes("picture/res/drawable-xxhdpi/thumbnail.png", render_full_preview(apk, samples, m, "home", 540, 720, True))
-
-        lock = {"advance/manifest.xml": _maml_lockscreen_xml(m, False), "advance/lock_bg.jpg": lock_bg}
-        if _has_asset(apk, "theme/lock_clock_frame.png"):
-            lock["advance/lock_clock_frame.png"] = render_theme_image(apk, "theme/lock_clock_frame.png", 640, 260, True)
-        if _has_asset(apk, "theme/lock_badge.png"):
-            lock["advance/lock_badge.png"] = render_theme_image(apk, "theme/lock_badge.png", 160, 160, True)
-        _put_nested_zip(outer, "lockscreen", work_dir, zip_cls, lock)
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.systemui", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("resources", _system_ui_colors(m, False)),
-            "night/theme_values.xml": _color_xml("resources", _system_ui_colors(m, True)),
-            **_sysui_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.oppo.launcher", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("resources", _launcher_colors(m, False)),
-            "night/theme_values.xml": _color_xml("resources", _launcher_colors(m, True)),
-            **_launcher_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.settings", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("resources", _settings_colors(m, False)),
-            "night/theme_values.xml": _color_xml("resources", _settings_colors(m, True)),
-            **_settings_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.contacts", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("resources", _contacts_colors(m, False)),
-            "night/theme_values.xml": _color_xml("resources", _contacts_colors(m, True)),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "com.android.mms", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("resources", _mms_colors(m, False)),
-            "night/theme_values.xml": _color_xml("resources", _mms_colors(m, True)),
-            **_mms_files(apk),
-        })
-        modules += 1
-
-        _put_nested_zip(outer, "framework-res", work_dir, zip_cls, {
-            "theme_values.xml": _color_xml("resources", _framework_colors(m, False, False)),
-            "night/theme_values.xml": _color_xml("resources", _framework_colors(m, True, False)),
         })
         modules += 1
         return modules

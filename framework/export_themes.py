@@ -51,7 +51,8 @@ VALID_NAME = re.compile(r"[A-Za-z0-9_$]+(?:\.[A-Za-z0-9_$]+)*")
 MIUI_TRANSFORM_CONFIG = _theme_dynamic.miui_transform_config(False)
 EMPTY_ZIP = b"PK\x05\x06" + b"\x00" * 18
 SYSTEM_PACKAGE_ALIASES: dict[str, tuple[str, ...]] = {
-    "com.android.contacts": ("com.android.dialer",),
+    # AOSP / vivo
+    "com.android.contacts": ("com.android.dialer", "com.huawei.contacts", "com.hihonor.contacts"),
     "com.android.dialer": ("com.android.contacts",),
     "com.android.phone": ("com.android.dialer",),
     "com.vivo.browser": ("com.android.browser",),
@@ -59,9 +60,9 @@ SYSTEM_PACKAGE_ALIASES: dict[str, tuple[str, ...]] = {
     "com.vivo.gallery": ("com.android.gallery3d",),
     "com.android.gallery3d": ("com.vivo.gallery",),
     "com.android.bbkclock": ("com.android.deskclock",),
-    "com.android.deskclock": ("com.android.bbkclock",),
+    "com.android.deskclock": ("com.android.bbkclock", "com.huawei.deskclock", "com.hihonor.deskclock"),
     "com.bbk.calendar": ("com.android.calendar",),
-    "com.android.calendar": ("com.bbk.calendar",),
+    "com.android.calendar": ("com.bbk.calendar", "com.xiaomi.calendar", "com.huawei.calendar", "com.hihonor.calendar"),
     "com.android.bbkcalculator": ("com.bbk.calculator", "com.vivo.calculator"),
     "com.bbk.calculator": ("com.android.bbkcalculator", "com.vivo.calculator"),
     "com.vivo.calculator": ("com.bbk.calculator", "com.android.bbkcalculator"),
@@ -73,6 +74,88 @@ SYSTEM_PACKAGE_ALIASES: dict[str, tuple[str, ...]] = {
     "com.vivo.cloud": ("com.bbk.cloud",),
     "com.vivo.space": ("com.vivo.tips",),
     "com.vivo.tips": ("com.vivo.space",),
+    # Xiaomi / HyperOS
+    "com.xiaomi.calendar": ("com.android.calendar",),
+    "com.miui.weather2": ("com.miui.weather",),
+    "com.miui.weather": ("com.miui.weather2",),
+    "com.xiaomi.market": ("com.miui.supermarket",),
+    "com.miui.supermarket": ("com.xiaomi.market",),
+    "com.miui.securitymanager": ("com.miui.securitycenter",),
+    "com.miui.securitycenter": ("com.miui.securitymanager",),
+    "com.miui.fm": ("com.miui.fmradio",),
+    "com.miui.fmradio": ("com.miui.fm",),
+    "com.miui.findmy": ("com.xiaomi.finddevice",),
+    "com.xiaomi.finddevice": ("com.miui.findmy",),
+    "com.miui.password": ("com.miui.passwords",),
+    "com.miui.passwords": ("com.miui.password",),
+    "com.miui.themestore": ("com.android.thememanager",),
+    "com.android.thememanager": ("com.miui.themestore",),
+    "com.miui.miservice": ("com.mi.misupport",),
+    "com.mi.misupport": ("com.miui.miservice",),
+    # Huawei / Honor
+    "com.huawei.contacts": ("com.android.contacts", "com.hihonor.contacts"),
+    "com.hihonor.contacts": ("com.android.contacts", "com.huawei.contacts"),
+    "com.huawei.himovie": ("com.huawei.himovie.overseas", "com.hihonor.hnvideoplayer", "com.hihonor.video"),
+    "com.huawei.himovie.overseas": ("com.huawei.himovie",),
+    "com.hihonor.hnvideoplayer": ("com.huawei.himovie", "com.hihonor.video"),
+    "com.hihonor.video": ("com.huawei.himovie", "com.hihonor.hnvideoplayer"),
+    "com.huawei.gamebox": ("com.huawei.gamecenter", "com.huawei.gamebox.global"),
+    "com.huawei.gamecenter": ("com.huawei.gamebox", "com.huawei.gamebox.global"),
+    "com.huawei.gamebox.global": ("com.huawei.gamebox", "com.huawei.gamecenter"),
+    "com.huawei.hwireader": ("com.huawei.hwread.dz",),
+    "com.huawei.hwread.dz": ("com.huawei.hwireader",),
+    "com.huawei.hwsearch": ("com.huawei.search",),
+    "com.huawei.search": ("com.huawei.hwsearch",),
+    "com.huawei.mirror": ("com.android.hwmirror",),
+    "com.android.hwmirror": ("com.huawei.mirror",),
+    "com.huawei.browser": ("com.honor.browser", "com.hihonor.android.browser"),
+    "com.honor.browser": ("com.huawei.browser", "com.hihonor.android.browser"),
+    "com.hihonor.android.browser": ("com.huawei.browser", "com.honor.browser"),
+    "com.huawei.music": ("com.hihonor.hnmusicplayer", "com.hihonor.music"),
+    "com.hihonor.hnmusicplayer": ("com.huawei.music", "com.hihonor.music"),
+    "com.hihonor.music": ("com.huawei.music", "com.hihonor.hnmusicplayer"),
+    "com.android.mms": ("com.hihonor.mms",),
+    "com.hihonor.mms": ("com.android.mms",),
+    "com.huawei.camera": ("com.hihonor.camera", "com.honor.camera"),
+    "com.hihonor.camera": ("com.huawei.camera", "com.honor.camera"),
+    "com.honor.camera": ("com.huawei.camera", "com.hihonor.camera"),
+    "com.huawei.calendar": ("com.android.calendar", "com.hihonor.calendar"),
+    "com.hihonor.calendar": ("com.android.calendar", "com.huawei.calendar"),
+    "com.huawei.deskclock": ("com.android.deskclock", "com.hihonor.deskclock"),
+    "com.hihonor.deskclock": ("com.android.deskclock", "com.huawei.deskclock"),
+    "com.huawei.calculator": ("com.hihonor.calculator",),
+    "com.hihonor.calculator": ("com.huawei.calculator",),
+    "com.huawei.photos": ("com.hihonor.photos",),
+    "com.hihonor.photos": ("com.huawei.photos",),
+    "com.huawei.hicloud": ("com.hihonor.hncloud",),
+    "com.hihonor.hncloud": ("com.huawei.hicloud",),
+    "com.huawei.kobackup": ("com.hihonor.kobackup",),
+    "com.hihonor.kobackup": ("com.huawei.kobackup",),
+    "com.huawei.tips": ("com.hihonor.tips",),
+    "com.hihonor.tips": ("com.huawei.tips",),
+    # ColorOS / OnePlus
+    "com.heytap.themestore": ("com.nearme.themespace",),
+    "com.nearme.themespace": ("com.heytap.themestore",),
+    "com.heytap.market": ("com.oppo.market",),
+    "com.oppo.market": ("com.heytap.market",),
+    "com.coloros.weather2": ("com.coloros.weather", "com.oneplus.weather", "net.oneplus.weather"),
+    "com.coloros.weather": ("com.coloros.weather2", "com.oneplus.weather", "net.oneplus.weather"),
+    "com.oneplus.weather": ("com.coloros.weather2", "com.coloros.weather", "net.oneplus.weather"),
+    "net.oneplus.weather": ("com.coloros.weather2", "com.coloros.weather", "com.oneplus.weather"),
+    "com.heytap.yoli": ("com.coloros.video",),
+    "com.coloros.video": ("com.heytap.yoli",),
+    "com.coloros.soundrecorder": ("com.oneplus.soundrecorder",),
+    "com.oneplus.soundrecorder": ("com.coloros.soundrecorder",),
+    "com.oplus.games": ("com.coloros.gamespace", "com.oplus.gamespace", "com.oneplus.gamespace", "com.coloros.gamespaceui"),
+    "com.coloros.gamespace": ("com.oplus.games", "com.oplus.gamespace", "com.oneplus.gamespace", "com.coloros.gamespaceui"),
+    "com.oplus.gamespace": ("com.oplus.games", "com.coloros.gamespace", "com.oneplus.gamespace", "com.coloros.gamespaceui"),
+    "com.oneplus.gamespace": ("com.oplus.games", "com.coloros.gamespace", "com.oplus.gamespace", "com.coloros.gamespaceui"),
+    "com.coloros.gamespaceui": ("com.oplus.games", "com.coloros.gamespace", "com.oplus.gamespace", "com.oneplus.gamespace"),
+    "com.coloros.calendar": ("com.oplus.calendar", "com.oneplus.calendar"),
+    "com.oplus.calendar": ("com.coloros.calendar", "com.oneplus.calendar"),
+    "com.oneplus.calendar": ("com.coloros.calendar", "com.oplus.calendar"),
+    "com.coloros.alarmclock": ("com.oneplus.deskclock",),
+    "com.oneplus.deskclock": ("com.coloros.alarmclock",),
 }
 
 
@@ -183,7 +266,7 @@ MAGISK_CUSTOMIZE = (
     "\n"
     'ui_print "- 正在安装吐司图标模块..."\n'
     "\n"
-    'unzip -oj "$ZIPFILE" module.prop post-fs-data.sh uninstall.sh -d "$MODPATH" >/dev/null 2>&1 || abort "! 模块解压失败"\n'
+    'unzip -oj "$ZIPFILE" module.prop post-fs-data.sh service.sh uninstall.sh -d "$MODPATH" >/dev/null 2>&1 || abort "! 模块解压失败"\n'
     "\n"
     "clear_caches() {\n"
     "  rm -rf /data/system/package_cache/* \\\n"
@@ -208,8 +291,16 @@ MAGISK_CUSTOMIZE = (
     'MIUI_VER="$(getprop ro.miui.ui.version.code 2>/dev/null)"\n'
     'VIVO_VER="$(getprop ro.vivo.os.build.display.id 2>/dev/null)"\n'
     "\n"
-    'if [ -n "$MIUI_VER" ] || [ -d /system/media/theme/default ] || [ -d /product/media/theme/default ]; then\n'
-    "  if [ -e /system/media ]; then\n"
+    'if [ -n "$MIUI_VER" ] || [ -d /mi_ext/product/media/theme/default ] || [ -d /product/media/theme/default ] || [ -d /system/media/theme/default ] || [ -d /vendor/media/theme/default ]; then\n'
+    "  if [ -d /mi_ext/product/media/theme/default ]; then\n"
+    '    REAL_MEDIA="$(readlink -f /mi_ext/product/media 2>/dev/null || echo /mi_ext/product/media)"\n'
+    "  elif [ -d /product/media/theme/default ]; then\n"
+    '    REAL_MEDIA="$(readlink -f /product/media 2>/dev/null || echo /product/media)"\n'
+    "  elif [ -d /system/media/theme/default ]; then\n"
+    '    REAL_MEDIA="$(readlink -f /system/media 2>/dev/null || echo /system/media)"\n'
+    "  elif [ -d /vendor/media/theme/default ]; then\n"
+    '    REAL_MEDIA="$(readlink -f /vendor/media 2>/dev/null || echo /vendor/media)"\n'
+    "  elif [ -e /system/media ]; then\n"
     '    REAL_MEDIA="$(readlink -f /system/media 2>/dev/null || echo /system/media)"\n'
     "  elif [ -d /product/media ]; then\n"
     '    REAL_MEDIA="$(readlink -f /product/media 2>/dev/null || echo /product/media)"\n'
@@ -223,7 +314,6 @@ MAGISK_CUSTOMIZE = (
     "  esac\n"
     '  if [ -n "$MOUNT_MEDIA" ]; then\n'
     '    THEME_BASE="$MODPATH/$MOUNT_MEDIA/theme"\n'
-    '    REPLACE="/$MOUNT_MEDIA/theme/miui_mod_icons/dynamic"\n'
     '    ui_print "- 检测到 MIUI / HyperOS（$REAL_MEDIA）"\n'
     "  else\n"
     '    THEME_BASE="$MODPATH/payload/miui/theme"\n'
@@ -233,7 +323,10 @@ MAGISK_CUSTOMIZE = (
     '  mkdir -p "$THEME_BASE/default" "$THEME_BASE/miui_mod_icons"\n'
     '  unzip -oj "$ZIPFILE" icons -d "$THEME_BASE/default" >/dev/null 2>&1 || abort "! 写入 icons 失败"\n'
     '  unzip -oj "$THEME_BASE/default/icons" "res/drawable-xxhdpi/*.png" -d "$THEME_BASE/miui_mod_icons" >/dev/null 2>&1 || true\n'
-    '  write_empty_zip "$THEME_BASE/default/dynamicicons"\n'
+    '  if ! unzip -l "$THEME_BASE/default/icons" 2>/dev/null | grep -q \'fancy_icons/\'; then\n'
+    '    [ -n "$MOUNT_MEDIA" ] && REPLACE="/$MOUNT_MEDIA/theme/miui_mod_icons/dynamic"\n'
+    '    write_empty_zip "$THEME_BASE/default/dynamicicons"\n'
+    "  fi\n"
     "  clear_caches\n"
     'elif [ -n "$VIVO_VER" ] || [ -d /system/etc/theme/style/1/icons ] || [ -d /system/etc/theme/icons ]; then\n'
     "  if [ -d /system/etc/theme/style/1/icons ]; then\n"
@@ -265,6 +358,7 @@ MAGISK_CUSTOMIZE = (
     "\n"
     'set_perm_recursive "$MODPATH" 0 0 0755 0644\n'
     'set_perm "$MODPATH/post-fs-data.sh" 0 0 0755\n'
+    'set_perm "$MODPATH/service.sh" 0 0 0755\n'
     'set_perm "$MODPATH/uninstall.sh" 0 0 0755\n'
     'ui_print "- 完成，重启设备生效"\n'
 ).encode("utf-8")
@@ -272,13 +366,27 @@ MAGISK_POST_FS_DATA = (
     "#!/system/bin/sh\n"
     'MODDIR="${0%/*}"\n'
     "\n"
+    "seed_missing() {\n"
+    '  src_dir="$1"\n'
+    '  dst_dir="$2"\n'
+    '  [ -d "$src_dir" ] && [ -d "$dst_dir" ] || return 0\n'
+    '  for f in "$src_dir"/*; do\n'
+    '    [ -e "$f" ] || continue\n'
+    '    b="${f##*/}"\n'
+    '    [ -e "$dst_dir/$b" ] || cp -a "$f" "$dst_dir/$b" 2>/dev/null || true\n'
+    "  done\n"
+    "}\n"
+    "\n"
     'if [ -f "$MODDIR/.bind_target" ]; then\n'
     '  TARGET="$(cat "$MODDIR/.bind_target" 2>/dev/null)"\n'
     '  SRC="$MODDIR/payload/miui/theme"\n'
     '  if [ -n "$TARGET" ] && [ -d "$SRC" ]; then\n'
     '    [ -f "$SRC/default/icons" ] && [ -f "$TARGET/default/icons" ] && mount --bind "$SRC/default/icons" "$TARGET/default/icons" 2>/dev/null || true\n'
     '    [ -f "$SRC/default/dynamicicons" ] && [ -f "$TARGET/default/dynamicicons" ] && mount --bind "$SRC/default/dynamicicons" "$TARGET/default/dynamicicons" 2>/dev/null || true\n'
-    '    [ -d "$SRC/miui_mod_icons" ] && [ -d "$TARGET/miui_mod_icons" ] && mount --bind "$SRC/miui_mod_icons" "$TARGET/miui_mod_icons" 2>/dev/null || true\n'
+    '    if [ -d "$SRC/miui_mod_icons" ] && [ -d "$TARGET/miui_mod_icons" ]; then\n'
+    '      seed_missing "$TARGET/miui_mod_icons" "$SRC/miui_mod_icons"\n'
+    '      mount --bind "$SRC/miui_mod_icons" "$TARGET/miui_mod_icons" 2>/dev/null || true\n'
+    "    fi\n"
     "  fi\n"
     "fi\n"
     "\n"
@@ -286,10 +394,16 @@ MAGISK_POST_FS_DATA = (
     '  TARGET="$(cat "$MODDIR/.bind_dir" 2>/dev/null)"\n'
     '  SRC="$MODDIR/payload/vivo_icons"\n'
     '  if [ -n "$TARGET" ] && [ -d "$TARGET" ] && [ -d "$SRC" ]; then\n'
+    '    seed_missing "$TARGET" "$SRC"\n'
     '    mount --bind "$SRC" "$TARGET" 2>/dev/null || true\n'
     "  fi\n"
     "fi\n"
-    "\n"
+).encode("utf-8")
+MAGISK_SERVICE = (
+    "#!/system/bin/sh\n"
+    'while [ "$(getprop sys.boot_completed 2>/dev/null)" != "1" ]; do\n'
+    "  sleep 2\n"
+    "done\n"
     "for d in /data/user/0/com.xiaomi.market/files/download_icon /data/user/0/com.xiaomi.market/cache/icons; do\n"
     '  [ -d "$d" ] && rm -rf "$d"/* 2>/dev/null || true\n'
     "done\n"
@@ -308,6 +422,13 @@ HUAWEI_UNLOCK = (
     '  <item style="magazine"/>\n'
     '  <item wallpaper="unlock_wallpaper_0.jpg"/>\n'
     "</HWTheme>\n"
+).encode("utf-8")
+HONOR_UNLOCK = (
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    "<HnTheme>\n"
+    '  <item style="magazine"/>\n'
+    '  <item wallpaper="unlock_wallpaper_0.jpg"/>\n'
+    "</HnTheme>\n"
 ).encode("utf-8")
 VIVO_ICONSIZE = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -571,13 +692,17 @@ def supplement_system_slots(
     available: set[str],
     aliases: dict[str, str] | None = None,
     vivo_style=None,
+    installed_lower: set[str] | None = None,
 ) -> dict[str, str]:
     out = dict(entries)
     existing_lower = {k.lower() for k in out}
     alias_map = aliases or {}
-    for target, drawable_id, _always in _vendor_fallbacks(fmt, vivo_style):
+    expanded_installed = expand_installed_packages(installed_lower) if installed_lower is not None else None
+    for target, drawable_id, always in _vendor_fallbacks(fmt, vivo_style):
         low = target.lower()
         if low in existing_lower:
+            continue
+        if not always and expanded_installed is not None and not _matches_installed_package(target, expanded_installed):
             continue
         effective = alias_map.get(drawable_id, drawable_id)
         if effective in available:
@@ -634,11 +759,16 @@ def description(fmt: str, args, full_theme: bool = False) -> bytes:
         return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
     if fmt == "mtz":
+        try:
+            ui_num = int(str(args.ui).strip())
+        except ValueError:
+            ui_num = 15
+        adapter_ver = "2.0" if ui_num < 15 else "3.0"
         root = ET.Element("theme")
         for tag, val in (
             ("version", ver),
             ("uiVersion", args.ui),
-            ("miuiAdapterVersion", "3.2"),
+            ("miuiAdapterVersion", adapter_ver),
             ("author", author),
             ("designer", author),
             ("title", title),
@@ -940,7 +1070,7 @@ def write_icons(apk: ZipFile, entries: dict[str, str], archive: CompliantZip, fm
         xml_bytes = ET.tostring(icon_info, encoding="utf-8", xml_declaration=True)
         if not archive.put_bytes("allApps.xml", xml_bytes, deflate=True):
             raise ValueError("ColorOS allApps.xml 写入失败，超出容量上限")
-    elif fmt in ("mtz", "magisk"):
+    elif fmt == "mtz" or (fmt == "magisk" and style is not True):
         if not archive.put_bytes("transform_config.xml", _theme_dynamic.miui_transform_config(use_dynamic), deflate=True):
             raise ValueError("transform_config.xml 写入失败，超出容量上限")
     return rows, written
@@ -986,6 +1116,7 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int, full_theme: bool =
                 "module.prop",
                 "customize.sh",
                 "post-fs-data.sh",
+                "service.sh",
                 "uninstall.sh",
                 "icons",
             ):
@@ -997,12 +1128,13 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int, full_theme: bool =
             assert not re.search(r"\d", prop_lines["id"]), f"module.prop id 不应含版本号: {prop_lines['id']}"
             for key in ("name", "version", "versionCode", "author"):
                 assert prop_lines.get(key), f"module.prop 缺少 {key}"
-            for script in ("META-INF/com/google/android/update-binary", "customize.sh", "post-fs-data.sh", "uninstall.sh"):
+            for script in ("META-INF/com/google/android/update-binary", "customize.sh", "post-fs-data.sh", "service.sh", "uninstall.sh"):
                 raw = outer.read(script)
                 assert not raw.startswith(b"\xef\xbb\xbf"), f"{script} 含 UTF-8 BOM"
                 assert b"\r" not in raw, f"{script} 含 CRLF"
                 assert b"chattr" not in raw, f"{script} 不应包含 chattr"
-            assert b"com.xiaomi.market" in outer.read("post-fs-data.sh"), "post-fs-data.sh 缺少应用商店图标缓存清理"
+            assert b"com.xiaomi.market" in outer.read("service.sh"), "service.sh 缺少应用商店图标缓存清理"
+            assert b"/data/user/0" not in outer.read("post-fs-data.sh"), "post-fs-data.sh 不应访问 /data/user/0"
         else:
             meta_name = "themeInfo.xml" if fmt == "theme" else "description.xml"
             root = ET.fromstring(outer.read(meta_name))
@@ -1072,13 +1204,15 @@ def verify(path: Path, fmt: str, rows, style, max_icons: int, full_theme: bool =
             assert {prefix + e.attrib["name"] for e in idx} == set(png_names)
         else:
             assert len(png_names) == len(expected_entries), f"图标数不符: {len(png_names)} != {len(expected_entries)}"
-            if fmt in ("mtz", "magisk"):
+            if fmt == "mtz" or (fmt == "magisk" and style is not True):
                 tc = ET.fromstring(icons.read("transform_config.xml"))
                 assert tc.tag == "IconTransform", f"transform_config.xml 根节点异常: {tc.tag}"
                 has_fancy = any(n.startswith("fancy_icons/") and not n.endswith("/") for n in icons.namelist())
                 use_dyn = next((c.attrib.get("value") for c in tc.findall("Config") if c.attrib.get("name") == "UseDynamicIcon"), None)
                 if use_dyn is not None:
                     assert use_dyn == ("true" if has_fancy else "false"), f"UseDynamicIcon={use_dyn} 与 fancy_icons 不一致"
+            elif fmt == "magisk" and style is True:
+                assert "transform_config.xml" not in icons.namelist(), "MAGISK_VIVO 不应包含 transform_config.xml"
         for sample_name in (png_names[0], png_names[-1]):
             with Image.open(BytesIO(icons.read(sample_name))) as im:
                 assert im.format == "PNG" and im.size == (size, size) and im.mode == "RGBA"
@@ -1144,9 +1278,9 @@ def main():
         pkg_keys, pkg_items = parse_mapping(apk.read("assets/appfilter.xml"), aliases)
         entries, skipped_rows = resolve_entries(pkg_keys, pkg_items, cfg["activity"])
         avail = available_drawables(apk, aliases)
-        entries = supplement_system_slots(fmt, entries, avail, aliases, args.vivo_style)
-        entries = expand_vendor_aliases(fmt, entries, args.vivo_style)
         installed = load_installed_packages(args.installed_packages, args.adb_serial)
+        entries = supplement_system_slots(fmt, entries, avail, aliases, args.vivo_style, installed_lower=installed)
+        entries = expand_vendor_aliases(fmt, entries, args.vivo_style)
         if installed is not None:
             entries = filter_installed_entries(entries, installed)
             expanded = expand_installed_packages(installed)
@@ -1169,6 +1303,7 @@ def main():
                 outer.put_bytes("module.prop", module_prop(args), deflate=True)
                 outer.put_bytes("customize.sh", MAGISK_CUSTOMIZE, deflate=True)
                 outer.put_bytes("post-fs-data.sh", MAGISK_POST_FS_DATA, deflate=True)
+                outer.put_bytes("service.sh", MAGISK_SERVICE, deflate=True)
                 outer.put_bytes("uninstall.sh", MAGISK_UNINSTALL, deflate=True)
             elif use_full:
                 meta = description(fmt, args, full_theme=True)
@@ -1184,7 +1319,7 @@ def main():
                     lock_wall = render_wallpaper(1080, 2160, True)
                     outer.put_bytes("wallpaper/home_wallpaper_0.jpg", render_wallpaper(2160, 2160, False))
                     outer.put_bytes("wallpaper/unlock_wallpaper_0.jpg", lock_wall)
-                    outer.put_bytes("unlock/theme.xml", HUAWEI_UNLOCK, deflate=True)
+                    outer.put_bytes("unlock/theme.xml", HONOR_UNLOCK if fmt == "hnt" else HUAWEI_UNLOCK, deflate=True)
                     outer.put_bytes("preview/cover.jpg", render_grid(samples, 0, 3, 5, 1080, 1920))
                     outer.put_bytes("preview/icon_small.jpg", render_grid(samples, 0, 3, 2, 510, 340 if fmt == "hwt" else 345))
                     outer.put_bytes("preview/icon_small_1.jpg", render_grid(samples, 0, 2, 2, 640, 640))
@@ -1204,15 +1339,15 @@ def main():
                         wz.put_bytes("res/drawable-xxhdpi/oppo_default_wallpaper.jpg", render_wallpaper(1080, 2400, False))
                         wz.put_bytes("res/drawable-xxhdpi/oppo_default_keyguard_wallpaper.jpg", render_wallpaper(1080, 2400, True))
                     outer.put_file("wallpaper", wall_path)
-                    outer.put_bytes("picture/res/drawable-xxhdpi/preview_lock.png", render_wallpaper(1080, 2160, True, "PNG"))
-                    outer.put_bytes("picture/res/drawable-xxhdpi/preview_menu.png", render_grid(samples, 0, 4, 8, 1080, 2160, "PNG"))
-                    outer.put_bytes("picture/res/drawable-xxhdpi/preview_third.png", render_grid(samples, 32, 4, 8, 1080, 2160, "PNG"))
+                    outer.put_bytes("picture/res/drawable-xxhdpi/preview_lock.png", render_wallpaper(1080, 2400, True, "PNG"))
+                    outer.put_bytes("picture/res/drawable-xxhdpi/preview_menu.png", render_grid(samples, 0, 4, 8, 1080, 2400, "PNG"))
+                    outer.put_bytes("picture/res/drawable-xxhdpi/preview_third.png", render_grid(samples, 32, 4, 8, 1080, 2400, "PNG"))
                     outer.put_bytes("picture/res/drawable-xxhdpi/thumbnail.png", render_grid(samples, 0, 3, 4, 540, 720, "PNG"))
                 elif fmt == "mtz":
-                    lock_wall = render_wallpaper(1080, 2160, True)
-                    preview0 = render_grid(samples, 0, 4, 8, 1080, 2160)
+                    lock_wall = render_wallpaper(1080, 2400, True)
+                    preview0 = render_grid(samples, 0, 4, 8, 1080, 2400)
                     outer.put_bytes("description.xml", meta, deflate=True)
-                    outer.put_bytes("wallpaper/default_wallpaper.jpg", render_wallpaper(1080, 2160, False))
+                    outer.put_bytes("wallpaper/default_wallpaper.jpg", render_wallpaper(1080, 2400, False))
                     outer.put_bytes("wallpaper/default_lock_wallpaper.jpg", lock_wall)
                     outer.put_bytes("preview/preview_icons_0.jpg", preview0)
                     outer.put_bytes("preview/preview_launcher_0.jpg", preview0)
