@@ -647,7 +647,13 @@ class CheckThemes {
         check(itzSpriteOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/1.png")
                 && itzSpriteOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/31.png")
                 && new String(itzSpriteOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8)
-                        .contains("<dateimage>true</dateimage>"),
+                        .contains("<dateimage>true</dateimage>")
+                && new String(itzSpriteOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8)
+                        .contains("<calendartweek>false</calendartweek>")
+                && new String(itzSpriteOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8)
+                        .contains("<weektextsize>0</weektextsize>")
+                && new String(itzSpriteOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8)
+                        .contains("<weektopoffset>-300</weektopoffset>"),
                 "ITZ 31 天日历动态文件或 manifest 异常");
 
         // Verify full dynamic assets (calendar_bg + digits + clock + weather + meta.json).
@@ -741,8 +747,11 @@ class CheckThemes {
                 && itzFullOuter.containsKey("icons/dynamic_icon/com.android.BBKClock/clock_hour.png")
                 && itzFullOuter.containsKey("icons/dynamic_icon/com.android.BBKClock/clock_minute.png")
                 && itzFullOuter.containsKey("icons/dynamic_icon/com.android.BBKClock/clock_dial_center.png")
-                && itzClkManifest.contains("<enableClock>true</enableClock>")
-                && itzClkManifest.contains("<enableSecond>true</enableSecond>"),
+                && itzClkManifest.contains("<enableClock>false</enableClock>")
+                && itzClkManifest.contains("<enableSecond>true</enableSecond>")
+                && itzClkManifest.contains("<hourleftoffset>-120</hourleftoffset>")
+                && itzClkManifest.contains("<minleftoffset>-120</minleftoffset>")
+                && itzClkManifest.contains("<centerleftoffset>-120</centerleftoffset>"),
                 "ITZ 动态时钟文件或 manifest 异常");
         check(itzFullOuter.containsKey("icons/dynamic_icon/com.vivo.weather/dynamic_weather_sun.png")
                 && itzFullOuter.containsKey("icons/dynamic_icon/com.vivo.weather/dynamic_weather_rain.png")
@@ -815,9 +824,265 @@ class CheckThemes {
         check(styledDays.size() == 31
                 && itzStyledOuter.containsKey("icons/dynamic_icon/com.bbk.calendar/25.png")
                 && new String(itzStyledOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8)
-                        .contains("<dateimage>true</dateimage>"),
+                        .contains("<dateimage>true</dateimage>")
+                && new String(itzStyledOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8)
+                        .contains("<weektextsize>0</weektextsize>")
+                && new String(itzStyledOuter.get("icons/dynamic_icon/com.bbk.calendar/manifest.xml"), StandardCharsets.UTF_8)
+                        .contains("<weektopoffset>-300</weektopoffset>"),
                 "ITZ 定制字体日历应输出 31 张并置 dateimage=true");
 
-        System.out.println("主题映射、合规 ZIP 头、完整主题壳、Activity 救回、大小写去重、动态图标与上限校验通过");
+        // Verify full-theme mode fallback when assets/theme/theme.json is absent.
+        ByteArrayOutputStream noFullOut = new ByteArrayOutputStream();
+        ThemeArchive.Result noFullRes = ThemeArchive.write(noFullOut, ThemeArchive.Format.MTZ, "NoFull", "NoFull",
+                "Brhiza", "1.0", "16000", sampleIcons, renderer, null, null, false, true);
+        check(noFullRes.fullThemeModules == 0, "无 theme.json 时 fullThemeModules 应为 0");
+
+        // Verify full-theme mode across all 5 vendor formats (+ HNT 96 MiB & ITZ 2000-icon caps).
+        byte[] fullThemeMeta = ("{\"schemaVersion\":1,\"style\":\"toast\",\"displayName\":\"吐司拟物主题\","
+                + "\"palette\":{\"accent\":\"#C86432\",\"qsActiveBg\":\"#C86432\",\"folderBgLight\":\"#CCFAF3E8\"},"
+                + "\"lockscreen\":{\"clockColor\":\"#FFF8EE\",\"dateColor\":\"#E8D9C5\",\"unlockHint\":\"上滑解锁\",\"styleVariant\":\"skeuo\"},"
+                + "\"launcher\":{\"folderCornerRadius\":22,\"indicatorActive\":\"#C86432\"}}")
+                .getBytes(StandardCharsets.UTF_8);
+        Set<String> fullThemeFiles = new HashSet<>(Arrays.asList(
+                "theme/theme.json",
+                "theme/wallpaper_home_light.webp", "theme/wallpaper_home_dark.webp",
+                "theme/wallpaper_lock.webp", "theme/wallpaper_land.webp",
+                "theme/folder_bg.png", "theme/folder_bg_dark.png",
+                "theme/indicator_active.png", "theme/indicator_inactive.png",
+                "theme/qs_tile_on.png", "theme/qs_tile_off.png", "theme/qs_tile_off_dark.png",
+                "theme/status_battery_frame.png", "theme/lock_clock_frame.png", "theme/lock_badge.png",
+                "theme/dial_btn.png", "theme/dial_btn_dark.png", "theme/dial_call.png",
+                "theme/mms_bubble_out.png", "theme/mms_bubble_in.png",
+                "theme/settings/wifi.png", "theme/settings/bt.png", "theme/settings/display.png",
+                "theme/settings/sound.png", "theme/settings/battery.png", "theme/settings/storage.png",
+                "theme/settings/security.png", "theme/settings/about.png"
+        ));
+        for (int i = 0; i <= 4; i++) {
+            fullThemeFiles.add("theme/status_wifi_" + i + ".png");
+            fullThemeFiles.add("theme/status_signal_" + i + ".png");
+        }
+        ThemeArchive.Renderer fullThemeRenderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException { out.write(new byte[]{1, 2, 3, 4}); }
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{5, 6}); }
+            public boolean hasDynamicAsset(String relPath) { return fullDynSet.contains(relPath); }
+            public byte[] readDynamicMeta() { return styledMeta; }
+            public boolean hasFullThemeAsset(String relPath) { return fullThemeFiles.contains(relPath); }
+            public byte[] readFullThemeMeta() { return fullThemeMeta; }
+            public void themeImage(String relPath, int w, int h, boolean png, OutputStream out) throws IOException {
+                out.write(new byte[]{11, 22, 33, 44});
+            }
+            public void renderFullPreview(String kind, int w, int h, boolean png, OutputStream out) throws IOException {
+                out.write(new byte[]{55, 66, 77, 88});
+            }
+            public void dynamicAsset(String relPath, int size, int inset, OutputStream out) throws IOException {
+                out.write(new byte[]{7, 8, (byte) size});
+            }
+        };
+
+        for (ThemeArchive.Format fmt : new ThemeArchive.Format[]{
+                ThemeArchive.Format.ITZ, ThemeArchive.Format.HWT, ThemeArchive.Format.HNT,
+                ThemeArchive.Format.MTZ, ThemeArchive.Format.COLOR}) {
+            ByteArrayOutputStream fOut = new ByteArrayOutputStream();
+            ThemeArchive.Result fRes = ThemeArchive.write(fOut, fmt, "完整主题测试", "Toast Full",
+                    "Brhiza", "1.0", "16000", sampleIcons, fullThemeRenderer, null, null, true, true);
+            check(fRes.fullThemeModules >= 7, fmt + " fullThemeModules 过少: " + fRes.fullThemeModules);
+            Map<String, byte[]> outerMap = entries(fOut.toByteArray(), fmt.name() + ":full");
+            if (fmt == ThemeArchive.Format.HWT) {
+                check(outerMap.containsKey("framework-res-hwext") && outerMap.containsKey("com.huawei.android.launcher")
+                        && outerMap.containsKey("com.android.systemui") && outerMap.containsKey("com.android.settings")
+                        && outerMap.containsKey("com.android.contacts") && outerMap.containsKey("com.android.mms")
+                        && outerMap.containsKey("com.android.phone"), "HWT 完整模块缺失");
+            } else if (fmt == ThemeArchive.Format.HNT) {
+                check(outerMap.containsKey("framework-res-hnext") && outerMap.containsKey("com.hihonor.android.launcher")
+                        && outerMap.containsKey("com.android.systemui"), "HNT 完整模块缺失");
+                check(!new String(outerMap.get("description.xml"), StandardCharsets.UTF_8).contains("<screen>"),
+                        "HNT 完整主题不应含 <screen>");
+                Map<String, byte[]> launcherMap = entries(outerMap.get("com.hihonor.android.launcher"), "HNT:launcher");
+                check(new String(launcherMap.get("theme.xml"), StandardCharsets.UTF_8).contains("calendar_dynamic_date"),
+                        "HNT 完整主题合并动态日历时应保留 calendar_dynamic_date");
+            } else if (fmt == ThemeArchive.Format.MTZ) {
+                check(outerMap.containsKey("lockscreen") && outerMap.containsKey("clock_2x4")
+                        && outerMap.containsKey("framework-miui-res") && outerMap.containsKey("com.android.systemui")
+                        && outerMap.get("com.miui.home").length > 22, "MTZ 完整模块缺失或 com.miui.home 仍为空 ZIP");
+            } else if (fmt == ThemeArchive.Format.ITZ) {
+                check(outerMap.containsKey("lockscreen") && outerMap.containsKey("com.android.systemui")
+                        && outerMap.containsKey("com.vivo.systemuiplugin") && outerMap.containsKey("com.vivo.widget.gallery")
+                        && outerMap.containsKey("vivo") && outerMap.containsKey("com.bbk.launcher2")
+                        && outerMap.containsKey("com.android.dialer") && outerMap.containsKey("com.android.contacts")
+                        && outerMap.containsKey("com.android.incallui") && outerMap.containsKey("com.android.mms")
+                        && outerMap.containsKey("com.android.filemanager") && outerMap.containsKey("com.android.BBKClock")
+                        && outerMap.containsKey("com.android.bbkcalculator") && outerMap.containsKey("com.android.packageinstaller")
+                        && outerMap.containsKey("com.vivo.wallet") && outerMap.containsKey("com.vivo.weather")
+                        && outerMap.containsKey("com.vivo.originui.aar") && outerMap.containsKey("com.vivo.originui")
+                        && outerMap.containsKey("originui") && outerMap.containsKey("launcher/app_group_info.xml")
+                        && outerMap.containsKey("com.vivo.puresearch") && outerMap.containsKey("framework-res"),
+                        "ITZ 完整模块缺失");
+                Map<String, byte[]> lsMap = entries(outerMap.get("lockscreen"), "ITZ:lockscreen");
+                check(lsMap.containsKey("lockscreen.itz") && lsMap.containsKey("bg.jpg"), "ITZ lockscreen 缺少 lockscreen.itz 或 bg.jpg");
+                Map<String, byte[]> vivoMap = entries(outerMap.get("vivo"), "ITZ:vivo");
+                check(vivoMap.containsKey("vigour_bool_btn_handleft_normal_light.png")
+                        && vivoMap.containsKey("vigour_preference_unround_bg_light.9.png")
+                        && vivoMap.containsKey("vigour_list_search_bg_normal_light.9.png")
+                        && vivoMap.containsKey("vigour_list_search_bar_bg_light.9.png"),
+                        "ITZ vivo 缺少深层控件资源");
+                check(!vivoMap.containsKey("res/drawable-sw360dp-xxhdpi/vigour_preference_round_bg_light.9.png"),
+                        "ITZ 默认 OS6/7 模式不应写入 res/drawable-sw360dp-xxhdpi 点九图");
+                byte[] rootPref = vivoMap.get("vigour_preference_round_bg_light.9.png");
+                check(rootPref != null && !new String(rootPref, StandardCharsets.ISO_8859_1).contains("npTc"),
+                        "ITZ 根目录卡片不应含 npTc 块");
+                check(vivoMap.containsKey("vigour_dialog_full_light_os2.9.png"), "ITZ vivo 缺少 os2 弹窗背景");
+                Map<String, byte[]> plugMap = entries(outerMap.get("com.vivo.systemuiplugin"), "ITZ:plugin");
+                String plugXml = new String(plugMap.get("theme_values.xml"), StandardCharsets.UTF_8);
+                check(plugXml.contains("<bool name=\"new_style\">true</bool>")
+                        && plugXml.contains("vigour_color_track_gradient_startcolor"),
+                        "ITZ plugin 缺少 new_style 或音量轨道渐变配色");
+                Map<String, byte[]> sysMap = entries(outerMap.get("com.android.systemui"), "ITZ:sysui");
+                check(sysMap.containsKey("vivo_battery_engine_charge_20_19_color.png"),
+                        "ITZ systemui 缺少快充电量帧");
+                check(outerMap.keySet().stream().noneMatch(k -> k.startsWith("fonts/")), "ITZ 完整主题禁止包含 fonts/");
+            } else if (fmt == ThemeArchive.Format.COLOR) {
+                Element root = parseXml(outerMap.get("themeInfo.xml")).getDocumentElement();
+                check("1".equals(tagText(root, "IsGlobalTheme")), "COLOR 完整主题 IsGlobalTheme 应为 1");
+                check(outerMap.containsKey("lockscreen") && outerMap.containsKey("com.oppo.launcher")
+                        && outerMap.containsKey("com.android.systemui") && outerMap.containsKey("framework-res"),
+                        "COLOR 完整模块缺失");
+            }
+        }
+
+        // Verify HNT 96 MiB cap & ITZ 2000-icon cap still hold in full-theme mode.
+        ByteArrayOutputStream fullItzCap = new ByteArrayOutputStream();
+        ThemeArchive.Result fullItzRes = ThemeArchive.write(fullItzCap, ThemeArchive.Format.ITZ, "CapFull", "CapFull",
+                "Brhiza", "1.0", "16000", many, fullThemeRenderer, null, null, false, true);
+        check(fullItzRes.written == 2000 && fullItzRes.limitSkipped == 50,
+                "ITZ 完整主题数量上限截断异常: " + fullItzRes.written + "/" + fullItzRes.limitSkipped);
+
+        ThemeArchive.Renderer fullBigRenderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException { out.write(blob); }
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{1, 2}); }
+            public boolean hasFullThemeAsset(String relPath) { return fullThemeFiles.contains(relPath); }
+            public byte[] readFullThemeMeta() { return fullThemeMeta; }
+            public void themeImage(String relPath, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{1, 2}); }
+            public void renderFullPreview(String kind, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{3, 4}); }
+        };
+        ByteArrayOutputStream fullHntCap = new ByteArrayOutputStream();
+        ThemeArchive.Result fullHntRes = ThemeArchive.write(fullHntCap, ThemeArchive.Format.HNT, "BigFull", "BigFull",
+                "Brhiza", "1.0", "16000", bigMap, fullBigRenderer, null, null, false, true);
+        check(fullHntRes.written > 85 && fullHntRes.limitSkipped > 0 && fullHntCap.size() <= ThemeArchive.Format.HNT.maxBytes(),
+                "HNT 完整主题 96 MiB 上限截断异常: written=" + fullHntRes.written + " bytes=" + fullHntCap.size());
+
+        // Verify v9.0 clean Control Center: NO QS/CC/focus switch overrides, 20 battery keys + harmonious derived palette, kept music/footer/vol/power/lockscreen assets.
+        byte[] fakeWebpOn = new byte[]{'R', 'I', 'F', 'F', 10, 0, 0, 0, 'W', 'E', 'B', 'P', 'V', 'P', '8', 'X'};
+        byte[] fakePngOff = new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0, 0, 0};
+        byte[] fakeVolLight = new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 1, 2, 3, 4};
+        byte[] fakeMusicBg = new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 6, 6, 6, 6};
+        byte[] fakeFooterVol = new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 7, 7, 7, 7};
+        byte[] fakePower = new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 8, 8, 8, 8};
+        Map<String, byte[]> v9Assets = new HashMap<>();
+        // Deliberately include legacy qs/cc/focus assets to prove engine strips/ignores them in v9.0.
+        v9Assets.put("theme/qs/qs_wifi_on.webp", fakeWebpOn);
+        v9Assets.put("theme/qs/qs_wifi_off.png", fakePngOff);
+        v9Assets.put("theme/qs/qs_monster_off.png", fakePngOff);
+        v9Assets.put("theme/focus/sleep_on.webp", fakeWebpOn);
+        v9Assets.put("theme/focus/sleep_off.png", fakePngOff);
+        v9Assets.put("theme/cc/cc_setting.png", fakePngOff);
+        v9Assets.put("theme/cc/cc_music_play.png", fakePngOff);
+        v9Assets.put("theme/cc/cc_volume_speaker.png", fakePngOff);
+        v9Assets.put("theme/cc/cc_focus_guide.png", fakePngOff);
+        // Kept v9.0 assets
+        v9Assets.put("theme/qs_music_tile_bg.png", fakeMusicBg);
+        v9Assets.put("theme/footer_volume_bg.png", fakeFooterVol);
+        v9Assets.put("theme/vol/vol_media_light.png", fakeVolLight);
+        v9Assets.put("theme/vol/vol_media_mute_light.png", fakeVolLight);
+        for (String pk : new String[]{"reboot", "shutdown", "sos", "update"}) {
+            v9Assets.put("theme/power/" + pk + ".png", fakePower);
+        }
+        ThemeArchive.Renderer v9Renderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException { out.write(new byte[]{1, 2, 3, 4}); }
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{5, 6}); }
+            public boolean hasFullThemeAsset(String relPath) {
+                return fullThemeFiles.contains(relPath) || v9Assets.containsKey(relPath);
+            }
+            public byte[] readFullThemeMeta() { return fullThemeMeta; }
+            public byte[] readFullThemeAssetBytes(String relPath) { return v9Assets.get(relPath); }
+            public void themeImage(String relPath, int w, int h, boolean png, OutputStream out) throws IOException {
+                out.write(new byte[]{11, 22, 33, 44});
+            }
+            public void renderFullPreview(String kind, int w, int h, boolean png, OutputStream out) throws IOException {
+                out.write(new byte[]{55, 66, 77, 88});
+            }
+        };
+        ByteArrayOutputStream v9Out = new ByteArrayOutputStream();
+        ThemeArchive.write(v9Out, ThemeArchive.Format.ITZ, "V90", "Toast V90",
+                "Brhiza", "1.0", "16000", sampleIcons, v9Renderer, null, null, false, true);
+        Map<String, byte[]> v9Outer = entries(v9Out.toByteArray(), "ITZ-V90");
+        Map<String, byte[]> v9Plug = entries(v9Outer.get("com.vivo.systemuiplugin"), "ITZ-V90:plugin");
+        Map<String, byte[]> v9Sys = entries(v9Outer.get("com.android.systemui"), "ITZ-V90:sysui");
+        String v9PlugXml = new String(v9Plug.get("theme_values.xml"), StandardCharsets.UTF_8);
+        for (String bKey : new String[]{
+                "vivo_qs_battery_default_color", "vivo_qs_battery_click_color",
+                "vivo_qs_battery_default_theme_bg_color", "vivo_qs_battery_default_theme_fill_color",
+                "vivo_qs_battery_default_theme_bg_active_color", "vivo_qs_battery_default_theme_fill_active_color",
+                "vivo_qs_battery_black_theme_bg_color", "vivo_qs_battery_black_thme_fill_color",
+                "vivo_qs_battery_black_theme_bg_active_color", "vivo_qs_battery_black_thme_fill_active_color",
+                "vivo_qs_battery_spring_theme_bg_color", "vivo_qs_battery_spring_thme_fill_color",
+                "vivo_qs_battery_spring_theme_bg_active_color", "vivo_qs_battery_spring_thme_fill_active_color",
+                "vivo_qs_battery_merge_normal_bg_color", "vivo_qs_battery_merge_normal_fill_color",
+                "vivo_qs_battery_merge_dark_bg_color", "vivo_qs_battery_merge_dark_fill_color",
+                "vivo_qs_battery_merge_bg_active_color", "vivo_qs_battery_merge_fill_active_color"
+        }) {
+            check(v9PlugXml.contains("name=\"" + bKey + "\""), "v9.0 plugin 缺少电池配色键: " + bKey);
+        }
+        check(v9PlugXml.contains("name=\"vivo_qs_battery_default_color\">#FF8C4E2B</color>")
+                && v9PlugXml.contains("name=\"vivo_qs_battery_click_color\">#FFFFFDF9</color>")
+                && v9PlugXml.contains("name=\"vivo_qs_battery_default_theme_bg_color\">#38C85A2B</color>")
+                && v9PlugXml.contains("name=\"vivo_qs_battery_default_theme_fill_color\">#FF8C4E2B</color>")
+                && v9PlugXml.contains("name=\"vivo_qs_battery_default_theme_fill_active_color\">#FFC85A2B</color>"),
+                "toast v9.0 电池鲜明配色异常");
+        for (String fn : v9Plug.keySet()) {
+            check(!fn.startsWith("vivo_super_qs_")
+                    && !fn.startsWith("vivo_quick_settings_")
+                    && !fn.startsWith("vivo_qs_focus_mode_")
+                    && !fn.startsWith("qs_control_center_music_icon_"),
+                    "v9.0 plugin 不应包含开关/按钮覆盖图: " + fn);
+        }
+        for (String fn : v9Sys.keySet()) {
+            check(!fn.startsWith("vivo_qs_focus_mode_"),
+                    "v9.0 sysui 不应包含专注模式图标覆盖: " + fn);
+        }
+        check(Arrays.equals(v9Plug.get("control_center_music_qs_tile_bg.png"), fakeMusicBg), "v9.0 plugin 缺少音乐卡底图");
+        check(Arrays.equals(v9Plug.get("vivo_footer_volume_bg.png"), fakeFooterVol), "v9.0 plugin 缺少底部音量背景");
+        check(Arrays.equals(v9Plug.get("vivo_volume_ic_audio_vol.png"), fakeVolLight), "v9.0 plugin 音量图标应保留 vol/*");
+        check(Arrays.equals(v9Sys.get("vivo_volume_ic_audio_vol.png"), fakeVolLight), "v9.0 sysui 音量图标应保留 vol/*");
+        for (String pwFn : new String[]{"vivo_reboot_image.png", "vivo_shutdown_image.png", "vivo_shutdown_sos_button.png", "vivo_shutdown_dialog_update.png"}) {
+            check(Arrays.equals(v9Plug.get(pwFn), fakePower) && Arrays.equals(v9Sys.get(pwFn), fakePower),
+                    "v9.0 电源菜单图标缺失: " + pwFn);
+        }
+
+        // Verify derived 20-key battery palette for non-toast/sugar/voxel styles (e.g. light/liuli/dotmatrix).
+        byte[] lightMeta = ("{\"schemaVersion\":1,\"style\":\"liuli\",\"displayName\":\"吐司琉璃主题\","
+                + "\"palette\":{\"accent\":\"#2E86AB\",\"accentSecondary\":\"#1B5E7A\","
+                + "\"surfaceLight\":\"#F0F7FA\",\"surfaceCardLight\":\"#FFFFFF\",\"textPrimaryDark\":\"#EAF6FA\"}}")
+                .getBytes(StandardCharsets.UTF_8);
+        ThemeArchive.Renderer liuliRenderer = new ThemeArchive.Renderer() {
+            public void icon(String key, OutputStream out) throws IOException { out.write(new byte[]{1, 2, 3, 4}); }
+            public void preview(int i, int c, int r, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{5, 6}); }
+            public boolean hasFullThemeAsset(String relPath) { return fullThemeFiles.contains(relPath); }
+            public byte[] readFullThemeMeta() { return lightMeta; }
+            public void themeImage(String relPath, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{11, 22, 33, 44}); }
+            public void renderFullPreview(String kind, int w, int h, boolean png, OutputStream out) throws IOException { out.write(new byte[]{55, 66, 77, 88}); }
+        };
+        ByteArrayOutputStream liuliOut = new ByteArrayOutputStream();
+        ThemeArchive.write(liuliOut, ThemeArchive.Format.ITZ, "Liuli90", "Liuli V90",
+                "Brhiza", "1.0", "16000", sampleIcons, liuliRenderer, null, null, false, true);
+        Map<String, byte[]> liuliPlug = entries(entries(liuliOut.toByteArray(), "ITZ-LIULI").get("com.vivo.systemuiplugin"), "ITZ-LIULI:plugin");
+        String liuliXml = new String(liuliPlug.get("theme_values.xml"), StandardCharsets.UTF_8);
+        check(liuliXml.contains("name=\"vivo_qs_battery_default_color\">#FF1B5E7A</color>")
+                && liuliXml.contains("name=\"vivo_qs_battery_default_theme_bg_color\">#382E86AB</color>")
+                && liuliXml.contains("name=\"vivo_qs_battery_default_theme_fill_active_color\">#FF2E86AB</color>")
+                && liuliXml.contains("name=\"vivo_qs_battery_black_thme_fill_color\">#FFA8CFDE</color>")
+                && liuliXml.contains("name=\"vivo_qs_battery_merge_dark_fill_color\">#FFB5D7E4</color>"),
+                "v9.0 派生电池配色异常: " + liuliXml);
+
+        System.out.println("主题映射、合规 ZIP 头、完整主题壳、完整全局主题、Activity 救回、大小写去重、动态图标、v9.0 洁净控制中心与上限校验通过");
     }
 }
