@@ -200,23 +200,30 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 with Image.open(BytesIO(icons.read("res/drawable-xxhdpi/com.miui.weather.png"))) as im:
                     self.assertEqual(im.size, (256, 256))
 
-        # HWT & HNT 2160x2160 home wallpaper, landscape previews, shared-Activity contacts & Honor aliases
-        for key in ("hwt", "hnt"):
-            with ZipFile(self.outputs[key]) as zf:
-                with Image.open(BytesIO(zf.read("wallpaper/home_wallpaper_0.jpg"))) as im:
-                    self.assertEqual(im.size, (2160, 2160))
-                self.assertIn("preview/preview_widget_1.jpg", zf.namelist())
-                self.assertIn("preview/preview_land_unlock_0.jpg", zf.namelist())
-                self.assertIn("preview/preview_land_widget_0.jpg", zf.namelist())
-                with ZipFile(BytesIO(zf.read("icons"))) as icons:
-                    inames = set(icons.namelist())
-                    self.assertIn("com.huawei.contacts.png", inames)
-                    self.assertIn("com.hihonor.contacts.png", inames)
-                    self.assertIn("com.hihonor.android.browser.png", inames)
-                    self.assertIn("com.hihonor.hncloud.png", inames)
-                    self.assertIn("com.honor.club.png", inames)
+        # HWT & HNT 2160x2160 home wallpaper, landscape previews, clean unlock XML & split vendor aliases
+        with ZipFile(self.outputs["hwt"]) as zf:
+            with Image.open(BytesIO(zf.read("wallpaper/home_wallpaper_0.jpg"))) as im:
+                self.assertEqual(im.size, (2160, 2160))
+            self.assertEqual(ET.fromstring(zf.read("unlock/theme.xml")).tag, "HWTheme")
+            self.assertNotIn(b"clockColor", zf.read("unlock/theme.xml"))
+            self.assertIn("preview/preview_widget_1.jpg", zf.namelist())
+            self.assertIn("preview/preview_land_unlock_0.jpg", zf.namelist())
+            self.assertIn("preview/preview_land_widget_0.jpg", zf.namelist())
+            with ZipFile(BytesIO(zf.read("icons"))) as icons:
+                inames = set(icons.namelist())
+                self.assertIn("com.huawei.contacts.png", inames)
+                self.assertNotIn("com.hihonor.android.browser.png", inames)
+                self.assertNotIn("com.honor.club.png", inames)
         with ZipFile(self.outputs["hnt"]) as zf:
             self.assertNotIn(b"<screen>", zf.read("description.xml"))
+            self.assertEqual(ET.fromstring(zf.read("unlock/theme.xml")).tag, "HnTheme")
+            self.assertNotIn(b"clockColor", zf.read("unlock/theme.xml"))
+            with ZipFile(BytesIO(zf.read("icons"))) as icons:
+                inames = set(icons.namelist())
+                self.assertIn("com.hihonor.contacts.png", inames)
+                self.assertIn("com.hihonor.android.browser.png", inames)
+                self.assertIn("com.hihonor.hncloud.png", inames)
+                self.assertIn("com.honor.club.png", inames)
 
         # ColorOS allApps.xml rescues system multi-icon packages, aliases & shares duplicate PNGs
         with ZipFile(self.outputs["theme"]) as zf:
@@ -229,8 +236,14 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 for req in ("com.android.contacts", "com.android.dialer", "com.android.phone", "com.coloros.soundrecorder", "com.nearme.themespace", "com.coloros.gamespaceui", "com.oneplus.market"):
                     self.assertIn(req, pkgs)
 
-        # Magisk default 256 with HyperOS aliases; vivo-style 320 without HyperOS aliases
+        # Magisk default 256 with HyperOS aliases & service.sh; vivo-style 320 without HyperOS aliases or transform_config.xml
         with ZipFile(self.outputs["magisk"]) as zf:
+            self.assertIn("service.sh", zf.namelist())
+            self.assertNotIn(b"/data/user/0", zf.read("post-fs-data.sh"))
+            self.assertIn(b"com.xiaomi.market", zf.read("service.sh"))
+            self.assertIn(b"/mi_ext/product/media/theme/default", zf.read("customize.sh"))
+            self.assertIn(b"fancy_icons/", zf.read("customize.sh"))
+            self.assertIn(b"seed_missing", zf.read("post-fs-data.sh"))
             with ZipFile(BytesIO(zf.read("icons"))) as icons:
                 names = set(icons.namelist())
                 self.assertIn("res/drawable-xxhdpi/com.android.gallery.png", names)
@@ -239,6 +252,7 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         with ZipFile(self.outputs["magisk_vivo"]) as zf:
             with ZipFile(BytesIO(zf.read("icons"))) as icons:
                 names = set(icons.namelist())
+                self.assertNotIn("transform_config.xml", names)
                 self.assertNotIn("res/drawable-xxhdpi/com.android.gallery.png", names)
                 with Image.open(BytesIO(icons.read("res/drawable-xxhdpi/com.miui.gallery.png"))) as im:
                     self.assertEqual(im.size, (320, 320))
@@ -342,11 +356,13 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         self.assertTrue(any("com.miui.home" in e for e in rep["errors"]))
         self.assertTrue(any("HyperOS" in w for w in rep["warnings"]))
 
-        # 8. HWT missing Honor browser alias -> warning
-        bad_hwt = self.root / "bad_alias.hwt"
-        def break_hwt(entries):
+        # 8. HNT missing Honor browser alias -> warning, wrong unlock root -> error
+        bad_hnt = self.root / "bad_alias.hnt"
+        def break_hnt(entries):
             out = []
             for i, d in entries:
+                if i.filename == "unlock/theme.xml":
+                    d = b'<?xml version="1.0" encoding="utf-8"?><HWTheme><item style="magazine"/></HWTheme>'
                 if i.filename == "icons":
                     buf = BytesIO()
                     with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
@@ -362,9 +378,25 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                     d = buf.getvalue()
                 out.append((i, d))
             return out
-        _rewrite_zip(self.outputs["hwt"], bad_hwt, break_hwt)
-        rep = audit_theme(bad_hwt)
-        self.assertTrue(any("华为/荣耀" in w for w in rep["warnings"]))
+        _rewrite_zip(self.outputs["hnt"], bad_hnt, break_hnt)
+        rep = audit_theme(bad_hnt)
+        self.assertTrue(any("荣耀" in w for w in rep["warnings"]))
+        self.assertTrue(any("HnTheme" in e for e in rep["errors"]))
+
+        # 9. Magisk missing service.sh & post-fs-data.sh touching /data/user/0 -> errors
+        bad_magisk = self.root / "bad_magisk.zip"
+        _rewrite_zip(
+            self.outputs["magisk"],
+            bad_magisk,
+            lambda entries: [
+                (i, d + b"\nrm -rf /data/user/0/com.xiaomi.market/*\n" if i.filename == "post-fs-data.sh" else d)
+                for i, d in entries
+                if i.filename != "service.sh"
+            ],
+        )
+        m_errs = audit_theme(bad_magisk)["errors"]
+        self.assertTrue(any("service.sh" in e for e in m_errs))
+        self.assertTrue(any("/data/user/0" in e for e in m_errs))
 
     def test_itz_prioritizes_vendor_system_keys_under_cap(self):
         out = self.root / "truncated.itz"
@@ -407,7 +439,7 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             rep = audit_theme(out)
             self.assertTrue(rep["ok"], f"{fmt_name} sprite errors: {rep['errors']}")
             self.assertEqual(rep["warnings"], [], f"{fmt_name} sprite warnings: {rep['warnings']}")
-            self.assertEqual(rep["metrics"]["dynamic_icons"], 1)
+            self.assertEqual(rep["metrics"]["dynamic_icons"], 2 if fmt_name in ("mtz", "hnt", "theme") else 1)
             if fmt_name == "hnt":
                 with ZipFile(out) as zf:
                     self.assertNotIn("com.hihonor.android.launcher", zf.namelist())
@@ -436,18 +468,25 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         full_apk = self.root / "full_dyn.apk"
         with ZipFile(self.apk, "r") as src, ZipFile(full_apk, "w", compression=ZIP_DEFLATED) as dst:
             for item in src.infolist():
-                dst.writestr(item, src.read(item.filename))
+                payload = src.read(item.filename)
+                if item.filename == "assets/appfilter.xml":
+                    payload = payload.decode("utf-8").replace(
+                        "</resources>",
+                        '  <item component="ComponentInfo{com.vivo.weather/com.vivo.weather.Main}" drawable="weather" />\n</resources>',
+                    ).encode("utf-8")
+                dst.writestr(item, payload)
             for name in (
                 "calendar_bg.png", "calendar_bg_dark.png",
                 "clock_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png", "clock_second.png",
-                "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_rain.png",
+                "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_overcast.png",
+                "weather_fog.png", "weather_rain.png", "weather_thunder.png", "weather_snow.png",
                 *(f"calendar_digit_{d}.png" for d in range(10)),
             ):
                 payload = asym_png if name == "clock_hour.png" else _make_png((120, 160, 220, 255))
                 dst.writestr(f"assets/dynamic/{name}", payload)
             dst.writestr("assets/dynamic/meta.json", b'{"calendarDateColor":"#112233","weatherTextColor":"#FAFAFA"}')
 
-        expected_groups = {"mtz": 3, "hwt": 3, "hnt": 3, "itz": 3, "theme": 2, "magisk": 3}
+        expected_groups = {"mtz": 4, "hwt": 5, "hnt": 4, "itz": 3, "theme": 3, "magisk": 4}
         for fmt_name, exp in expected_groups.items():
             out_name = "full_dyn_magisk.zip" if fmt_name == "magisk" else f"full_dyn.{fmt_name}"
             out = self.root / out_name
@@ -473,7 +512,25 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                     self.assertIn(b"<hourleftoffset>-120</hourleftoffset>", clk_manifest)
                     self.assertIn(b"<minleftoffset>-120</minleftoffset>", clk_manifest)
                     self.assertIn(b"<centerleftoffset>-120</centerleftoffset>", clk_manifest)
-                    self.assertIn(b"<enableWeather>true</enableWeather>", zf.read("icons/dynamic_icon/com.vivo.weather/manifest.xml"))
+                    w_manifest = zf.read("icons/dynamic_icon/com.vivo.weather/manifest.xml")
+                    self.assertIn(b"<weatherEnabled>true</weatherEnabled>", w_manifest)
+                    self.assertIn(b"<version>3</version>", w_manifest)
+                    self.assertNotIn(b"<enableWeather>", w_manifest)
+                    self.assertIn(b"<degreetextcolor>16777215</degreetextcolor>", w_manifest)
+                    self.assertIn(b"<temperaturetopoffset>0</temperaturetopoffset>", w_manifest)
+                    self.assertIn(b"<temperaturetopoffset_46>0</temperaturetopoffset_46>", w_manifest)
+                    self.assertIn(b"<tempnumtextsize>48</tempnumtextsize>", w_manifest)
+                    self.assertIn(b"<tempoctextsize>44</tempoctextsize>", w_manifest)
+                    self.assertIn(b"<tempnumtextsize_46>48</tempnumtextsize_46>", w_manifest)
+                    self.assertIn(b"<tempoctextsize_46>44</tempoctextsize_46>", w_manifest)
+                    for fn in (
+                        "dynamic_weather_sun.png", "dynamic_weather_cloudy.png", "dynamic_weather_overcast.png",
+                        "dynamic_weather_fog.png", "dynamic_weather_haze.png", "dynamic_weather_rain.png",
+                        "dynamic_weather_thunder.png", "dynamic_weather_snow.png",
+                        "dynamic_weather_bg.png", "dynamic_weather_degree.png", "dynamic_weather_minus.png",
+                    ):
+                        self.assertIn(f"icons/dynamic_icon/com.vivo.weather/{fn}", zf.namelist())
+                    self.assertIn("icons/com.vivo.weather.WeatherMain.png", zf.namelist())
 
         # Default-ON check and explicit --no-dynamic-icons check
         default_on = self.root / "default_on_dyn.itz"
@@ -490,6 +547,37 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             check=True, capture_output=True, text=True,
         )
         self.assertEqual(audit_theme(forced_off)["metrics"]["dynamic_icons"], 0)
+
+        # Verify sketch-style light weatherPillFill inverts to dark capsule behind centered white temp text.
+        sketch_apk = self.root / "sketch_weather.apk"
+        with ZipFile(self.apk, "r") as src, ZipFile(sketch_apk, "w", compression=ZIP_DEFLATED) as dst:
+            for item in src.infolist():
+                dst.writestr(item, src.read(item.filename))
+            for name in (
+                "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_overcast.png",
+                "weather_fog.png", "weather_rain.png", "weather_thunder.png", "weather_snow.png",
+            ):
+                dst.writestr(f"assets/dynamic/{name}", _make_png((250, 246, 238, 255)))
+            dst.writestr(
+                "assets/dynamic/meta.json",
+                b'{"weatherTextColor":"#FF2C2623","weatherPillFill":"#F7FDF8EE","weatherPillBorder":"#FF2C2623","weatherPillBorderWidth":2,"weatherPillRadius":18}',
+            )
+        sketch_out = self.root / "sketch_weather.itz"
+        subprocess.run(
+            [sys.executable, str(EXPORT_SCRIPT), str(sketch_apk), str(sketch_out),
+             "--title", "SketchWeather", "--author", "Brhiza", "--version", "1.0.0", "--dynamic-icons"],
+            check=True, capture_output=True, text=True,
+        )
+        self.assertTrue(audit_theme(sketch_out)["ok"])
+        with ZipFile(sketch_out) as zf:
+            with Image.open(BytesIO(zf.read("icons/dynamic_icon/com.vivo.weather/dynamic_weather_cloudy.png"))) as im:
+                r, g, b, a = im.getpixel((im.width // 2, int(im.height * 0.475)))
+                lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+                self.assertLess(lum, 90.0, f"浅底托风格须反色为深胶囊：rgb=({r},{g},{b}), lum={lum}")
+                self.assertGreaterEqual(a, 220, f"胶囊透明度须 >= 220：a={a}")
+            with Image.open(BytesIO(zf.read("icons/dynamic_icon/com.vivo.weather/dynamic_weather_bg.png"))) as bg_im:
+                br, bg, bb, _ = bg_im.getpixel((bg_im.width // 2, int(bg_im.height * 0.475)))
+                self.assertGreater(0.2126 * br + 0.7152 * bg + 0.0722 * bb, 200.0, "dynamic_weather_bg.png 应保持纯底图不叠胶囊")
 
         # 3. Audit negative cases for dynamic icons
         # 3a. Empty dynamic_icons/ directory in HNT
@@ -541,7 +629,7 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         _rewrite_zip(self.root / "full_dyn.mtz", bad_flag, break_flag)
         self.assertTrue(any("UseDynamicIcon" in e for e in audit_theme(bad_flag)["errors"]))
 
-        # 3c. Broken manifest.xml inside fancy_icons/
+        # 3c. Broken manifest.xml inside fancy_icons/ & missing com.xiaomi.calendar
         bad_manifest = self.root / "bad_manifest.mtz"
         def break_manifest(entries):
             out = []
@@ -550,6 +638,8 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                     buf = BytesIO()
                     with ZipFile(BytesIO(d)) as zin, ZipFile(buf, "w") as zout:
                         for ii in zin.infolist():
+                            if ii.filename.startswith("fancy_icons/com.xiaomi.calendar/"):
+                                continue
                             data = zin.read(ii.filename)
                             if ii.filename == "fancy_icons/com.android.calendar/manifest.xml":
                                 data = b"<WrongRoot/>"
@@ -563,7 +653,9 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 out.append((i, d))
             return out
         _rewrite_zip(self.root / "full_dyn.mtz", bad_manifest, break_manifest)
-        self.assertTrue(any("manifest.xml" in e for e in audit_theme(bad_manifest)["errors"]))
+        bm_errs = audit_theme(bad_manifest)["errors"]
+        self.assertTrue(any("manifest.xml" in e for e in bm_errs))
+        self.assertTrue(any("com.xiaomi.calendar" in e for e in bm_errs))
 
         # 3d. ITZ dynamic_icon missing manifest.xml
         bad_itz_dyn = self.root / "bad_itz_dyn.itz"
@@ -574,6 +666,24 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         )
         self.assertTrue(any("manifest.xml" in e for e in audit_theme(bad_itz_dyn)["errors"]))
 
+        # 3e. ITZ com.vivo.weather deprecated <enableWeather> & missing dynamic_weather_degree.png
+        bad_itz_weather = self.root / "bad_itz_weather.itz"
+        def poison_weather(entries):
+            out_entries = []
+            for i, d in entries:
+                if i.filename == "icons/dynamic_icon/com.vivo.weather/dynamic_weather_degree.png":
+                    continue
+                if i.filename == "icons/dynamic_icon/com.vivo.weather/manifest.xml":
+                    d = b'<ICON Version="3"><enableWeather>true</enableWeather></ICON>'
+                out_entries.append((i, d))
+            return out_entries
+        _rewrite_zip(self.root / "full_dyn.itz", bad_itz_weather, poison_weather)
+        w_errs = audit_theme(bad_itz_weather)["errors"]
+        self.assertTrue(any("weatherEnabled" in e for e in w_errs))
+        self.assertTrue(any("version" in e for e in w_errs))
+        self.assertTrue(any("enableWeather" in e for e in w_errs))
+        self.assertTrue(any("dynamic_weather_degree.png" in e for e in w_errs))
+
     def test_stage_apk_dynamic_resources(self):
         sys.path.insert(0, str(ROOT / "framework"))
         import theme_dynamic
@@ -581,11 +691,15 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         dyn_src = self.root / "apk_dyn_src"
         dyn_src.mkdir()
         for name in (
-            "calendar_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png",
-            "weather_sunny.png", "weather_rain.png",
+            "calendar_bg.png", "clock_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png",
+            "clock_second.png", "weather_sunny.png", "weather_rain.png",
+            "weather_night_clear.png", "weather_night_cloudy.png",
         ):
-            (dyn_src / name).write_bytes(_make_png((90, 150, 230, 255)))
-        (dyn_src / "meta.json").write_text('{"calendarDateColor":"#112233","weatherTextColor":"#FAFAFA"}', encoding="utf-8")
+            (dyn_src / name).write_bytes(_make_png((90, 150, 230, 255), size=128))
+        (dyn_src / "meta.json").write_text(
+            '{"calendarDateColor":"#112233","weatherTextColor":"#2C2623","weatherPillFill":"#F7FDF8EE"}',
+            encoding="utf-8",
+        )
 
         res_dir = self.root / "apk_res_stage"
         (res_dir / "raw").mkdir(parents=True)
@@ -599,15 +713,28 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             xml_path = res_dir / "raw" / xml_name
             self.assertTrue(xml_path.is_file())
             ET.fromstring(xml_path.read_bytes())
-        self.assertIn("#FF112233", (res_dir / "raw/calendar.xml").read_text(encoding="utf-8"))
-        self.assertIn("#FFFAFAFA", (res_dir / "raw/weather.xml").read_text(encoding="utf-8"))
-        self.assertIn('res="ic_dynamic_weather_rain"', (res_dir / "raw/weather.xml").read_text(encoding="utf-8"))
-        self.assertIn('res="ic_dynamic_weather_sunny"', (res_dir / "raw/weather.xml").read_text(encoding="utf-8"))
+        cal_xml = (res_dir / "raw/calendar.xml").read_text(encoding="utf-8")
+        clk_xml = (res_dir / "raw/clock.xml").read_text(encoding="utf-8")
+        w_xml = (res_dir / "raw/weather.xml").read_text(encoding="utf-8")
+        self.assertIn("#FF112233", cal_xml)
+        self.assertIn('key="second_hand"', clk_xml)
+        self.assertIn('res="ic_dynamic_clock_second_hand"', clk_xml)
+        self.assertIn('alignX="center" alignY="center" offsetX="0dp"', w_xml)
+        self.assertIn("#FFFFFFFF", w_xml)
+        self.assertIn('value="1020" res="ic_dynamic_weather_night_clear"', w_xml)
+        self.assertIn('value="1021" res="ic_dynamic_weather_night_cloudy"', w_xml)
+        self.assertIn('res="ic_dynamic_weather_rain"', w_xml)
+        self.assertIn('res="ic_dynamic_weather_sunny"', w_xml)
         for stem in (
             "ic_dynamic_calendar", "ic_dynamic_clock_background", "ic_dynamic_clock_hour_hand",
-            "ic_dynamic_clock_minute_hand", "ic_dynamic_weather_sunny", "ic_dynamic_weather_rain",
+            "ic_dynamic_clock_minute_hand", "ic_dynamic_clock_second_hand",
+            "ic_dynamic_weather_sunny", "ic_dynamic_weather_rain",
+            "ic_dynamic_weather_night_clear", "ic_dynamic_weather_night_cloudy",
         ):
-            self.assertTrue((res_dir / "drawable-xxhdpi" / f"{stem}.png").is_file())
+            p = res_dir / "drawable-xxhdpi" / f"{stem}.png"
+            self.assertTrue(p.is_file())
+            with Image.open(p) as im:
+                self.assertEqual(im.size, (192, 192))
         self.assertFalse((res_dir / "drawable-nodpi").exists())
 
     def test_styled_font_and_weather_pill_export(self):
@@ -625,7 +752,8 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             for name in (
                 "calendar_bg.png", "calendar_bg_dark.png",
                 "clock_dial.png", "clock_hour.png", "clock_minute.png", "clock_second.png",
-                "weather_bg.png", "weather_sunny.png", "weather_rain.png",
+                "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_overcast.png",
+                "weather_fog.png", "weather_rain.png", "weather_thunder.png", "weather_snow.png",
             ):
                 dst.writestr(f"assets/dynamic/{name}", _make_png((235, 240, 248, 255)))
             dst.writestr("assets/dynamic/digits.ttf", font_bytes)
@@ -639,7 +767,7 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 ).encode("utf-8"),
             )
 
-        for fmt_name, exp in (("mtz", 3), ("hwt", 3), ("hnt", 3), ("itz", 3), ("theme", 2)):
+        for fmt_name, exp in (("mtz", 4), ("hwt", 5), ("hnt", 4), ("itz", 3), ("theme", 3)):
             out = self.root / f"styled_dyn.{fmt_name}"
             subprocess.run(
                 [sys.executable, str(EXPORT_SCRIPT), str(styled_apk), str(out),
@@ -704,11 +832,15 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 dst.writestr(f"assets/theme/{name}", ui_png)
             for kind in ("wifi", "bt", "display", "sound", "battery", "storage", "security", "about"):
                 dst.writestr(f"assets/theme/settings/{kind}.png", ui_png)
-            for name in ("calendar_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png", "weather_sunny.png"):
+            for name in (
+                "calendar_bg.png", "clock_dial.png", "clock_hour.png", "clock_minute.png",
+                "weather_bg.png", "weather_sunny.png", "weather_cloudy.png", "weather_overcast.png",
+                "weather_fog.png", "weather_rain.png", "weather_thunder.png", "weather_snow.png",
+            ):
                 dst.writestr(f"assets/dynamic/{name}", ui_png)
             dst.writestr("assets/dynamic/meta.json", b'{"calendarDateColor":"#262320","calendarWeekdayColor":"#D93829"}')
 
-        for fmt_name, exp_min in (("itz", 11), ("hwt", 7), ("hnt", 7), ("mtz", 8), ("theme", 7)):
+        for fmt_name, exp_min in (("itz", 11), ("hwt", 6), ("hnt", 11), ("mtz", 11), ("theme", 9)):
             out = self.root / f"toast_full_test.{fmt_name}"
             subprocess.run(
                 [sys.executable, str(EXPORT_SCRIPT), str(full_apk), str(out),
@@ -733,10 +865,25 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                                 "com.android.packageinstaller", "launcher/app_group_info.xml", "framework-res"):
                         self.assertIn(req, names)
                     with ZipFile(BytesIO(zf.read("lockscreen"))) as lsz:
-                        self.assertIn("lockscreen.itz", lsz.namelist())
-                        self.assertIn("bg.jpg", lsz.namelist())
+                        self.assertEqual([n for n in lsz.namelist() if not n.endswith("/")], ["lockscreen.itz"])
+                        self.assertEqual(lsz.getinfo("lockscreen.itz").compress_type, ZIP_DEFLATED)
                         with ZipFile(BytesIO(lsz.read("lockscreen.itz"))) as li:
                             self.assertIn("lockscreen/1720772889149.zip", li.namelist())
+                            self.assertIn("preview/preview_lockscreen_0.jpg", li.namelist())
+                            self.assertIn("preview/preview_lockscreen_1.jpg", li.namelist())
+                            dxml = li.read("description.xml").decode("utf-8")
+                            self.assertIn("<![CDATA[-12]]>", dxml)
+                            self.assertIn("<![CDATA[1720772889149]]>", dxml)
+                            self.assertEqual(li.getinfo("lockscreen/1720772889149.zip").compress_type, ZIP_DEFLATED)
+                            with ZipFile(BytesIO(li.read("lockscreen/1720772889149.zip"))) as lin:
+                                vxml = lin.read("manifest.xml").decode("utf-8")
+                                self.assertIn("clock_mode", vxml)
+                                self.assertIn("max(#screen_height,2400)", vxml)
+                                self.assertIn('cornerRadius="3,3"', vxml)
+                                self.assertIn("正在充电", vxml)
+                                self.assertIn("min(max(#battery_level,0),100)*4.8", vxml)
+                                self.assertNotIn("#FFD4A259", vxml)
+                                self.assertNotIn("#FFE8C280", vxml)
                     with ZipFile(BytesIO(zf.read("com.android.systemui"))) as sz:
                         self.assertIn(b"<vivo_theme_values>", sz.read("theme_values.xml"))
                         self.assertIn("vivo_battery_20_19_color.png", sz.namelist())
@@ -755,8 +902,76 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                 self.assertGreater(rep45["metrics"]["sw360dp_nptc"], 0)
             if fmt_name == "hnt":
                 with ZipFile(out) as zf:
+                    self.assertIn("com.hihonor.contacts", zf.namelist())
+                    self.assertIn("com.hihonor.mms", zf.namelist())
+                    self.assertIn("com.android.incallui", zf.namelist())
+                    self.assertIn("com.hihonor.filemanager", zf.namelist())
+                    self.assertIn("com.hihonor.deskclock", zf.namelist())
+                    self.assertIn("com.hihonor.calendar", zf.namelist())
+                    self.assertIn("com.hihonor.notepad", zf.namelist())
+                    self.assertIn("com.android.systemui.notification", zf.namelist())
+                    self.assertIn(b'dynamicPath="lockscreen"', zf.read("unlock/theme.xml"))
+                    self.assertIn(b"clock_mode", zf.read("unlock/lockscreen/manifest.xml"))
+                    self.assertIn(b"#battery_level", zf.read("unlock/lockscreen/manifest.xml"))
+                    self.assertNotIn("com.android.settings", zf.namelist())
+                    self.assertNotIn("com.android.phone", zf.namelist())
+                    self.assertEqual(ET.fromstring(zf.read("unlock/theme.xml")).tag, "HnTheme")
+                    self.assertNotIn("unlock/lock_clock_frame.png", zf.namelist())
+                    with ZipFile(BytesIO(zf.read("com.hihonor.notepad"))) as npz:
+                        self.assertEqual(len(ET.fromstring(npz.read("theme.xml")).findall("color")), 15)
+                    with ZipFile(BytesIO(zf.read("com.android.systemui.notification"))) as nfz:
+                        self.assertIn(b"hnnotification_center_theme_color", nfz.read("theme.xml"))
                     with ZipFile(BytesIO(zf.read("com.hihonor.android.launcher"))) as lz:
                         self.assertIn(b"calendar_dynamic_date", lz.read("theme.xml"))
+                        self.assertEqual(ET.fromstring(lz.read("theme.xml")).tag, "resources")
+                    with ZipFile(BytesIO(zf.read("com.android.systemui"))) as stz:
+                        self.assertIn("res/drawable-night-xxhdpi/volume_popup.9.png", stz.namelist())
+            if fmt_name == "hwt":
+                with ZipFile(out) as zf:
+                    self.assertIn("framework-res-hwext", zf.namelist())
+                    self.assertIn("com.android.contacts", zf.namelist())
+                    self.assertIn("com.android.incallui", zf.namelist())
+                    self.assertNotIn("com.huawei.contacts", zf.namelist())
+                    self.assertNotIn("com.android.settings", zf.namelist())
+                    self.assertNotIn("com.android.phone", zf.namelist())
+                    self.assertEqual(ET.fromstring(zf.read("unlock/theme.xml")).tag, "HWTheme")
+                    self.assertIn(b'dynamicPath="lockscreen"', zf.read("unlock/theme.xml"))
+                    self.assertIn(b"clock_mode", zf.read("unlock/lockscreen/manifest.xml"))
+                    self.assertNotIn("unlock/lock_clock_frame.png", zf.namelist())
+            if fmt_name == "mtz":
+                with ZipFile(out) as zf:
+                    self.assertIn("miui.systemui.plugin", zf.namelist())
+                    self.assertIn("com.miui.securitycenter", zf.namelist())
+                    self.assertIn("framework-res", zf.namelist())
+                    self.assertIn("framework-miui-res", zf.namelist())
+                    with Image.open(BytesIO(zf.read("wallpaper/default_wallpaper.jpg"))) as im:
+                        self.assertEqual(im.size, (1440, 3200))
+                    with ZipFile(BytesIO(zf.read("lockscreen"))) as lsz:
+                        mlxml = lsz.read("advance/manifest.xml")
+                        self.assertIn(b"#screen_height", mlxml)
+                        self.assertIn(b"clock_mode", mlxml)
+                        self.assertIn(b"#battery_level", mlxml)
+                    with ZipFile(BytesIO(zf.read("clock_2x4"))) as csz:
+                        self.assertIn(b"widget_mode", csz.read("advance/manifest.xml"))
+                    with ZipFile(BytesIO(zf.read("com.android.systemui"))) as sz:
+                        self.assertIn(b'template="LightTemplate"', sz.read("theme_values.xml"))
+                        self.assertIn("nightmode/res/drawable-xxhdpi/notification_heads_up_transparent_bg.9.png", sz.namelist())
+            if fmt_name == "theme":
+                with ZipFile(out) as zf:
+                    self.assertIn("assets", zf.namelist())
+                    self.assertIn("com.android.launcher", zf.namelist())
+                    self.assertIn("com.android.incallui", zf.namelist())
+                    self.assertIn("com.coloros.alarmclock", zf.namelist())
+                    self.assertNotIn("com.oppo.launcher", zf.namelist())
+                    self.assertNotIn("framework-res", zf.namelist())
+                    with ZipFile(BytesIO(zf.read("lockscreen"))) as lsz:
+                        for rm in ("advance/manifest.xml", "advance/19x9/manifest.xml", "advance/20x9/manifest.xml", "advance/11x5/manifest.xml"):
+                            self.assertIn(rm, lsz.namelist())
+                            rxml = lsz.read(rm)
+                            self.assertIn(b"clock_mode", rxml)
+                            self.assertIn(b"#battery_level", rxml)
+                    with Image.open(BytesIO(zf.read("picture/res/drawable-xxhdpi/preview_menu.png"))) as im:
+                        self.assertEqual(im.size, (1080, 2400))
 
         # Audit negative: broken XML inside nested module ZIP.
         bad_mod = self.root / "bad_mod.mtz"
@@ -780,9 +995,9 @@ class ThemeExportAndAuditTests(unittest.TestCase):
         _rewrite_zip(self.root / "toast_full_test.mtz", bad_mod, break_mod)
         self.assertFalse(audit_theme(bad_mod)["ok"])
 
-        # Audit negative: npTc .9.png inside nested module ZIP.
+        # Audit negative: uncompiled .9.png (missing npTc) inside non-ITZ nested module ZIP.
         bad_nptc = self.root / "bad_nptc.hwt"
-        def add_nptc(entries):
+        def add_uncompiled_nine(entries):
             out = []
             for i, d in entries:
                 if i.filename == "com.android.systemui":
@@ -795,14 +1010,14 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                             zi.external_attr = ii.external_attr
                             zi.flag_bits = ii.flag_bits
                             zout.writestr(zi, zin.read(ii.filename))
-                        fi = ZipInfo("res/drawable-xxhdpi/bad.9.png")
+                        fi = ZipInfo("res/drawable-xxhdpi/uncompiled.9.png")
                         fi.create_system = 0
                         fi.external_attr = 0x20
-                        zout.writestr(fi, b"\x89PNG\r\n\x1a\nxxxxnpTcxxxx")
+                        zout.writestr(fi, b"\x89PNG\r\n\x1a\nxxxxIEND")
                     d = buf.getvalue()
                 out.append((i, d))
             return out
-        _rewrite_zip(self.root / "toast_full_test.hwt", bad_nptc, add_nptc)
+        _rewrite_zip(self.root / "toast_full_test.hwt", bad_nptc, add_uncompiled_nine)
         self.assertTrue(any("npTc" in e for e in audit_theme(bad_nptc)["errors"]))
 
         # Audit negative: ColorOS missing declared package in packageInfo.
@@ -811,11 +1026,11 @@ class ThemeExportAndAuditTests(unittest.TestCase):
             self.root / "toast_full_test.theme",
             bad_pkg,
             lambda entries: [
-                (i, d.replace(b'<package name="framework-res" version="001" />', b"") if i.filename == "themeInfo.xml" else d)
+                (i, d.replace(b'<package name="com.coloros.alarmclock" version="001" />', b"") if i.filename == "themeInfo.xml" else d)
                 for i, d in entries
             ],
         )
-        self.assertTrue(any("framework-res" in e for e in audit_theme(bad_pkg)["errors"]))
+        self.assertTrue(any("com.coloros.alarmclock" in e for e in audit_theme(bad_pkg)["errors"]))
 
     def test_installed_packages_filter_keeps_only_installed_and_aliases(self):
         ext_apk = self.root / "installed_filter.apk"
@@ -953,22 +1168,24 @@ class ThemeExportAndAuditTests(unittest.TestCase):
                             zi.external_attr = ii.external_attr
                             zi.flag_bits = ii.flag_bits
                             zout.writestr(zi, payload)
-                        for bad_fn in (
-                            "vivo_super_qs_wifi_on.png",
-                            "vivo_quick_settings_fm_guide_active.png",
-                            "vivo_qs_focus_mode_sleep_on.png",
-                            "qs_control_center_music_icon_play.png",
+                        for bad_fn, bad_payload in (
+                            ("vivo_super_qs_wifi_on.png", png_off),
+                            ("vivo_super_qs_bt_on.webp", webp_anim),
+                            ("vivo_quick_settings_fm_guide_active.png", png_off),
+                            ("vivo_qs_focus_mode_sleep_on.png", png_off),
+                            ("qs_control_center_music_icon_play.png", png_off),
                         ):
                             zi = ZipInfo(bad_fn)
                             zi.create_system = 0
                             zi.external_attr = 0x20
-                            zout.writestr(zi, png_off)
+                            zout.writestr(zi, bad_payload)
                     d = buf.getvalue()
                 out_entries.append((i, d))
             return out_entries
         _rewrite_zip(out, bad_v9, poison_v9)
         bad_errs = audit_theme(bad_v9)["errors"]
         self.assertTrue(any("vivo_super_qs_wifi_on.png" in e for e in bad_errs))
+        self.assertTrue(any("vivo_super_qs_bt_on.webp" in e for e in bad_errs))
         self.assertTrue(any("vivo_quick_settings_fm_guide_active.png" in e for e in bad_errs))
         self.assertTrue(any("vivo_qs_focus_mode_sleep_on.png" in e for e in bad_errs))
         self.assertTrue(any("qs_control_center_music_icon_play.png" in e for e in bad_errs))
