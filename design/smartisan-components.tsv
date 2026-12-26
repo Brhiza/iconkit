@@ -97,7 +97,6 @@ com.ismaker.android.simsimi	com.ismaker.android.simsimi.Main	iuni
 com.ismaker.android.simsimi	com.ismaker.android.simsimi.MainActivity	lawn
 com.issuu.android.app	com.issuu.app.launch.LaunchActivity	delta
 com.jb.gokeyboard	com.jb.gokeyboard.MainActivity	iuni
-com.jesson.meishi	com.jesson.meishi.ui.main.SplashActivity	mist
 com.jiepang.android	com.jiepang.android.SplashActivity	iuni
 com.jsdev.instasize	com.jsdev.instasize.activities.MainActivity	delta,lawn
 com.jsdev.instasize	com.jsdev.instasize.activity.EditorActivity	delta
@@ -157,7 +156,6 @@ com.rayark.Cytus.full	com.prime31.UnityPlayerProxyActivity	iuni
 com.rayark.Cytus.full	com.unity3d.player.UnityPlayerActivity	delta
 com.redatoms.games.beatmasterpad	com.redatoms.beatmastersns.screen.StandAloneActivity	iuni
 com.renren.mobile.android	com.renren.mobile.android.ui.WelcomeScreen	iuni
-com.rovio.angrybirds	com.rovio.fusion.App	arc,delta,iuni
 com.rovio.angrybirdsgo	com.rovio.angrybirdsgo.AngryBirdsGoActivity	arc,delta
 com.rovio.angrybirdsspace.ads	com.rovio.fusion.App	arc,iuni
 com.rovio.angrybirdsstarwarsii.ads	com.rovio.fusion.App	arc
@@ -204,7 +202,6 @@ com.twentyfivesquares.press	com.twentyfivesquares.press.base.HomeActivity	delta
 com.twodboy.worldofgoofull	com.twodboy.worldofgoofull.WorldOfGooFull	delta,iuni
 com.underwood.calendar	com.android.calendar.AllInOneActivity	delta
 com.underwood.calendar	com.underwood.calendar.MainActivity	delta
-com.unnoo.quan	com.unnoo.quan.activities.StartActivity	mist
 com.uu.uunavi	com.uu.uunavi.MXNavi	iuni
 com.visionobjects.calculator	com.visionobjects.calculator.activity.MainActivity	arc
 com.voice360.main	com.voice360.main.Voice360	iuni
